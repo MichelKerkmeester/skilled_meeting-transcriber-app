@@ -279,6 +279,61 @@ struct AgentTerminalGuardrailTests {
         #expect(session.shellWasStillRunning)
         #expect(kill(pid, 0) != 0)
         #expect(AgentTerminalScreenPolicy.stillRunningMessage.contains("still running"))
+        session.endForPrivateMode(privateMode: false)
+        #expect(!session.shellWasStillRunning)
+    }
+
+    @Test("Private mode kills a foreground job that ignores SIGHUP in its own process group")
+    func privateModeKillsStubbornForegroundJob() async throws {
+        let policy = ContentPrivacy(enabled: false)
+        let session = AgentTerminalSession(privacyPolicy: policy)
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("agent-terminal-foreground-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let jobFile = folder.appendingPathComponent("job.pid")
+        let script = folder.appendingPathComponent("job.sh")
+        try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 30\n"
+            .write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        session.start(plan: AgentTerminalLaunchPlan(
+            executable: "/bin/sh",
+            arguments: ["-i"],
+            workingDirectory: folder.path,
+            environment: ["PATH": "/usr/bin:/bin"]
+        ))
+        let terminal = try #require(session.terminalView)
+        var shellPid: pid_t = 0
+        for _ in 0..<100 {
+            shellPid = terminal.process.shellPid
+            if shellPid > 0 { break }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        try #require(shellPid > 0 && parentPID(of: shellPid) == getpid(), "the test did not start its own shell")
+        try? await Task.sleep(for: .milliseconds(300))
+        terminal.send(txt: "\(script.path)\n")
+        var jobPid: pid_t = 0
+        for _ in 0..<100 {
+            if let text = try? String(contentsOf: jobFile, encoding: .utf8),
+               let parsed = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                jobPid = parsed
+                break
+            }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        try #require(jobPid > 0 && parentPID(of: jobPid) == shellPid, "the shell did not start its foreground job")
+        defer {
+            if kill(jobPid, 0) == 0 { kill(-jobPid, SIGKILL); kill(jobPid, SIGKILL) }
+            if kill(shellPid, 0) == 0, parentPID(of: shellPid) == getpid() { kill(shellPid, SIGKILL) }
+        }
+        #expect(getpgid(jobPid) != getpgid(shellPid), "job control must place the foreground job in its own group")
+        #expect(session.state == .running)
+        policy.setEnabled(true)
+        for _ in 0..<150 {
+            if kill(jobPid, 0) != 0 { break }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(kill(jobPid, 0) != 0)
     }
 
     // MARK: - Wiring
@@ -299,6 +354,8 @@ struct AgentTerminalGuardrailTests {
         #expect(view.contains("ContentPrivacy.didChangeNotification"))
         #expect(view.contains("endForPrivateMode"))
         #expect(view.contains("SIGKILL"))
+        #expect(view.contains("tcgetpgrp"))
+        #expect(view.contains("duplicatePrimaryDescriptor"))
         #expect(view.contains("shellWasStillRunning"))
         // The screen consults the start policy and the screen policy, not the session directly.
         let screen = try #require(sources.first { $0.name == "agent-terminal-screen.swift" }?.text)

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
+import Darwin
 import MuesliCore
 import Observation
 import SwiftTerm
@@ -31,6 +32,8 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     @ObservationIgnored private let privacyPolicy: ContentPrivacy
     /// The delayed kill that follows SIGHUP when a shell ignores it.
     @ObservationIgnored private var privateModeKillTask: Task<Void, Never>?
+    @ObservationIgnored private var privateModeForegroundGroup: pid_t?
+    @ObservationIgnored private var privateModeShellPid: pid_t?
     /// How long private mode waits after SIGHUP before force-ending a shell.
     static let privateModeHangupGraceMilliseconds = 500
 
@@ -62,6 +65,8 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
         guard state != .running else { return }
         privateModeKillTask?.cancel()
         privateModeKillTask = nil
+        privateModeForegroundGroup = nil
+        privateModeShellPid = nil
         shellWasStillRunning = false
         let view = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 800, height: 500))
         view.processDelegate = self
@@ -99,19 +104,60 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     /// and a test passes the flag without touching the shared policy. A shell that ignores
     /// the hangup is force-ended after a short wait so private mode leaves no live shell.
     func endForPrivateMode(privateMode: Bool) {
-        guard privateMode, state == .running else { return }
-        hangUp()
+        guard privateMode else {
+            privateModeKillTask?.cancel()
+            privateModeKillTask = nil
+            privateModeForegroundGroup = nil
+            privateModeShellPid = nil
+            shellWasStillRunning = false
+            return
+        }
+        guard state == .running else { return }
         guard let pid = terminalView?.process.shellPid, pid > 0 else { return }
+        let foregroundGroup = foregroundProcessGroup()
+        privateModeShellPid = pid
+        privateModeForegroundGroup = foregroundGroup
+        hangUp()
         privateModeKillTask?.cancel()
         privateModeKillTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(Self.privateModeHangupGraceMilliseconds))
-            guard !Task.isCancelled, let self, self.state == .running,
-                  let livePid = self.terminalView?.process.shellPid, livePid == pid else { return }
-            self.shellWasStillRunning = true
-            if kill(-livePid, SIGKILL) != 0 {
-                kill(livePid, SIGKILL)
+            guard !Task.isCancelled, let self else { return }
+            self.privateModeKillTask = nil
+            self.privateModeForegroundGroup = nil
+            self.privateModeShellPid = nil
+            if self.endPrivateModeTargets(shellPid: pid, foregroundGroup: foregroundGroup) {
+                self.shellWasStillRunning = true
             }
         }
+    }
+
+    /// The terminal's foreground process group from the pseudo terminal. An interactive shell
+    /// with job control puts its foreground job in a group of its own, outside the shell group.
+    private func foregroundProcessGroup() -> pid_t? {
+        guard let process = terminalView?.process,
+              case .success(let descriptor?) = process.duplicatePrimaryDescriptor() else { return nil }
+        defer { close(descriptor) }
+        let group = tcgetpgrp(descriptor)
+        return group > 0 ? group : nil
+    }
+
+    /// Sends SIGKILL to the shell's own group and to its foreground job group. The shell may
+    /// already have exited from the hangup while the foreground job kept the terminal open, so
+    /// the saved process id and foreground group are used without requiring a live shell id.
+    private func endPrivateModeTargets(shellPid: pid_t, foregroundGroup: pid_t?) -> Bool {
+        var groups: Set<pid_t> = [shellPid]
+        if let foregroundGroup, foregroundGroup > 0 {
+            groups.insert(foregroundGroup)
+        }
+        var signaled = false
+        for group in groups {
+            if kill(-group, SIGKILL) == 0 {
+                signaled = true
+            } else if kill(group, SIGKILL) == 0 {
+                signaled = true
+            }
+        }
+        return signaled
     }
 
     func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
@@ -122,8 +168,22 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
 
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         guard source === terminalView else { return }
-        privateModeKillTask?.cancel()
-        privateModeKillTask = nil
+        if exitCode != nil || !privacyPolicy.isEnabled {
+            privateModeKillTask?.cancel()
+            privateModeKillTask = nil
+            privateModeForegroundGroup = nil
+            privateModeShellPid = nil
+            shellWasStillRunning = false
+        } else if let foreground = privateModeForegroundGroup,
+                  let shell = privateModeShellPid, foreground != shell {
+            // The shell exited from the hangup while its foreground job still owns the terminal.
+            // Leave the pending escalation to end that job group.
+        } else {
+            privateModeKillTask?.cancel()
+            privateModeKillTask = nil
+            privateModeForegroundGroup = nil
+            privateModeShellPid = nil
+        }
         state = .exited(exitCode)
     }
 
