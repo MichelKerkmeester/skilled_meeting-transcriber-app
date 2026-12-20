@@ -1173,6 +1173,41 @@ struct NotesBlockEditorTests {
         #expect(tasks.dragAssignName == nil)
     }
 
+    @Test("Dropping a task onto an unassigned task or choosing Unassigned clears its owner")
+    func dragAndMoveClearTaskOwner() throws {
+        let source = "- [ ] Draft release note @owner(avery-quinn)\n- [ ] Unassigned follow-up\n"
+        let document = NotesBlockDocument.parse(source)
+        let blocks = document.blocks
+        let frames: [UUID: CGRect] = [
+            blocks[0].id: CGRect(x: 0, y: 0, width: 720, height: 20),
+            blocks[1].id: CGRect(x: 0, y: 28, width: 720, height: 20),
+        ]
+        let resolved = try #require(NotesBlockDragLogic.resolve(
+            draggedBlockID: blocks[0].id, pointerY: 36, orderedBlocks: blocks,
+            frames: frames, document: document, people: ["Avery Quinn"]))
+        #expect(resolved.assignName == "Unassigned")
+        #expect(resolved.moveTarget.ownerSlug == nil)
+        #expect(resolved.moveTarget.changesOwner)
+
+        let session = NotesBlockEditorSession(markdown: source, width: 720)
+        let sessionBlocks = session.visibleBlocks
+        let sessionFrames: [UUID: CGRect] = [
+            sessionBlocks[0].id: CGRect(x: 0, y: 0, width: 720, height: 20),
+            sessionBlocks[1].id: CGRect(x: 0, y: 28, width: 720, height: 20),
+        ]
+        session.people = ["Avery Quinn"]
+        session.endGripDrag(blockID: sessionBlocks[0].id, translation: CGSize(width: 0, height: 30),
+                            orderedBlocks: sessionBlocks, frames: sessionFrames)
+        #expect(session.document.taskItems().first { $0.blockID == sessionBlocks[0].id }?.ownerSlug == nil)
+        #expect(session.document.taskItems().map(\.text) == ["Draft release note", "Unassigned follow-up"])
+
+        let target = try #require(NotesBlockInteractions.moveTargets(
+            in: document, blockID: blocks[0].id, people: ["Avery Quinn"]
+        ).first { $0.title == "Assign to Unassigned" })
+        let moved = NotesBlockInteractions.moveTo(in: document, blockID: blocks[0].id, target: target)
+        #expect(moved.taskItems().first { $0.blockID == blocks[0].id }?.ownerSlug == nil)
+    }
+
     @Test("Link command opens URL entry and wraps the selection in one undo step")
     func linkEntryWrapsSelection() {
         #expect(NotesLinkEntryLogic.validURL("https://example.com") == "https://example.com")
