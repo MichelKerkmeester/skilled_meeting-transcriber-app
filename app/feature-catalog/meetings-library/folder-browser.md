@@ -67,7 +67,7 @@ At compact detail widths below 760 points the browser resolves to one List level
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1319: folderBrowserPage draws the header, search row, views and preview pane |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2106: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2475: personLinks builds each person's card, People route, filter and rename |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6926: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6915: openFolderBrowser moves the browser and keeps the selected folder in step |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 290: meetingsSection draws one Meetings row with no folder rows under it |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 83: MuesliAvatarStack draws up to three faces, collapsing to the count under width pressure |
 

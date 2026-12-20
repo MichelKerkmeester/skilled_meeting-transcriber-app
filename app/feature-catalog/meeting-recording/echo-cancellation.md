@@ -42,7 +42,7 @@ The `usesVoiceProcessing` flag stays off by default and no setting exposes it. A
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-neural-aec.swift` | Shared | line 107: MeetingNeuralAec aligns microphone frames with the host-time anchored system reference and returns the cleaned samples |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1624: enqueueRealtimeMicSamples passes the microphone audio and its start frame through the cleaner before the recorders see it |
+| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1637: enqueueRealtimeMicSamples passes the microphone audio and its start frame through the cleaner before the recorders see it |
 | `muesli-native/sources/muesli-native-app/streaming-mic-recorder.swift` | Shared | line 98: usesVoiceProcessing gates the optional operating system voice-processing experiment |
 | `muesli-native/sources/muesli-native-app/local-vqe-processor.swift` | Shared | line 157: LocalVQEAudioProcessor runs the local VQE model as the preferred processor |
 

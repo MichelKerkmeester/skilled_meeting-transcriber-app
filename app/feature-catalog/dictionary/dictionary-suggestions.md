@@ -50,7 +50,7 @@ The suggestions row explains beside its label what turning suggestions on does (
 | `muesli-native/sources/muesli-native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
 | `muesli-native/sources/muesli-native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
 | `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 579: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 5428: addDictionarySuggestion stores a suggestion and queues the prompt |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 5417: addDictionarySuggestion stores a suggestion and queues the prompt |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 1697: DictionarySuggestion carries the observed and replacement text |
 
 ### Validation And Tests
