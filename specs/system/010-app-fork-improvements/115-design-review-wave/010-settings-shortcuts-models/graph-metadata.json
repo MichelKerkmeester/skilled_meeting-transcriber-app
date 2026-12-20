@@ -234,7 +234,7 @@
     ],
     "causal_summary": "The settings review of 2026-12-19 read 38 dark renders and recorded 6 High, 23 Medium and 7 Low findings across Settings, Shortcuts, Models, About, notices and the sidebar",
     "created_at": "2026-12-19T07:05:10.797Z",
-    "last_save_at": "2026-12-19T23:58:36.697Z",
+    "last_save_at": "2026-12-20T00:18:07.511Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -244,13 +244,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1d4348c631b5fbf52646cb8b5fe6dcac4637784aae9e28540bf27d9c8e082407",
+    "source_fingerprint": "sha256:b83ccdf3dc4e2f98cbce9fb04b91e911648e7efed59aaad4e568d731485ead0f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "1bb508bff39a10a628dc650ec2f4522baaf56912296b06a8327e81a5864fef4e",
       "plan.md": "8b6a18dfcaafa4ef3bb9dd926211eeb146a8d57a684a8f7f53fa0418ad0f02fe",
       "tasks.md": "cfbb7d234758b8b3c6061e643fbcfbbc07c6a8eb67b51d2f4fe37c5358f64c2d",
-      "implementation-summary.md": "99b90485cd9346c79535396e9ea21fff8d83d148328d33767f15549ef1f6c671"
+      "implementation-summary.md": "d8f947a11dc3ebcd6f0f4ced5854002298bebd206ac71eb1cefbe4aa2a01544c"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -551,7 +551,7 @@ if not any_text(('shortcuts-view.swift', 'shortcuts-table-layout.swift', 'shortc
 if not any_text(('settings-window.swift', 'settings-section-list.swift'), 'Rewrite selected text'):
     sys.exit(1)
 settings_view = read('settings-view.swift')
-for term in ('Jump to section', 'Muted apps'):
+for term in ('Jump to section', 'SettingsMeetingsCopy.mutedAppsTitle'):
     if term not in settings_view:
         sys.exit(1)
 if not any_text(('about-view.swift', 'about-acknowledgements.swift'), 'Open updater'):
