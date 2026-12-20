@@ -21,6 +21,14 @@ FEAT=app/fork/features.tsv; [ -f "$FEAT" ] || FEAT=$(ls app/maintenance/features
 
 fail() { echo "FAIL $*"; exit 1; }
 
+# The inherited project name, split so this file does not match its own scan once the loop record is
+# scrubbed. The blocked IDs are the seven model groups that keep their upstream hosts.
+OLD_NAME="mues""li"
+BLOCKED_IDS="Muesli-HQ/medasr-coreml Muesli-HQ/cohere-transcribe-coreml-mixed-precision Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-litert Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-mlx-4bit Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-gguf Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-mlx-8bit Muesli-HQ/indic-transcribe-core-coreml-int8 Muesli-HQ/indic-transcribe-core-coreml Muesli-HQ/indic-transcribe-flex-coreml-int8 Muesli-HQ/indic-transcribe-flex-coreml"
+strip_blocked_ids() { local sedargs=() id; for id in $BLOCKED_IDS; do sedargs+=(-e "s#${id//./\\.}##g"); done; sed "${sedargs[@]}"; }
+PUB="$HOME/MEGA/Development/AI Systems/AI Systems/Skilled - Meeting Transcriber"
+REWRITE_BUNDLE="$HOME/muesli-recovery/backups/public-pre-rewrite.bundle"
+
 # A packet id is "NNN" for a top-level packet or "NNN/MMM" for a child phase.
 folder() {
   case "$1" in
@@ -348,7 +356,31 @@ case "${1:-}" in
     [ -n "$(git log --format=%H --grep='^Spec: system/010-app-fork-improvements/116-' -- app/assets/screenshots)" ] || fail "identity cleanup did not re-take the renders"
     [ -z "$left" ] || fail "tracked paths still carry the old names: $left"
     grep -q 'Suite "Identity migration" passed' "$LOGS/gate-afteridentity.log" || fail "afteridentity gate did not pass the Identity migration suite"
+    # The inherited name is gone from every tracked path and line, specs and notices included. The one
+    # exception is the blocked model groups' upstream repository IDs, which must sit in a single source
+    # table. The live loop record is skipped until the working folders it names are renamed.
+    pleft=$(git ls-files | grep -v "^$LOOP/" | grep -i "$OLD_NAME" | head -3)
+    [ -z "$pleft" ] || fail "tracked paths still carry the inherited name: $pleft"
+    cleft=$(git grep -i -n "$OLD_NAME" -- ":!$LOOP" | strip_blocked_ids | grep -i "$OLD_NAME" | head -3)
+    [ -z "$cleft" ] || fail "tracked lines still carry the inherited name: $cleft"
+    nf=$(git grep -l -F -f <(printf '%s\n' $BLOCKED_IDS) -- ":!$LOOP" | wc -l | tr -d ' ')
+    [ "$nf" -le 1 ] || fail "blocked model repository IDs appear in $nf files, not one source table"
     echo "OK land-116" ;;
+  history-rewrite)
+    # Run against the public checkout. The rollback tag keeps the old history locally, so every scan
+    # walks main only, which is what was force-pushed.
+    [ -d "$PUB/.git" ] || fail "public checkout missing"
+    [ -s "$REWRITE_BUNDLE" ] && git bundle verify "$REWRITE_BUNDLE" >/dev/null 2>&1 || fail "pre-rewrite backup bundle missing or invalid"
+    [ -n "$(git -C "$PUB" tag -l 'pre-rewrite-*')" ] || fail "no pre-rewrite rollback tag in the public checkout"
+    remote=$(git -C "$PUB" ls-remote origin refs/heads/main | cut -f1)
+    [ -n "$remote" ] && [ "$remote" = "$(git -C "$PUB" rev-parse main)" ] || fail "public main does not match the remote main"
+    p=$(git -C "$PUB" log main --name-only --format= | grep -i "$OLD_NAME" | head -3)
+    [ -z "$p" ] || fail "rewritten history still has paths with the inherited name: $p"
+    m=$(git -C "$PUB" log main --format=%B | grep -i "$OLD_NAME" | head -3)
+    [ -z "$m" ] || fail "rewritten history still has messages with the inherited name: $m"
+    c=$(git -C "$PUB" log main -p --format= | grep -a -i "$OLD_NAME" | strip_blocked_ids | grep -a -i "$OLD_NAME" | head -3)
+    [ -z "$c" ] || fail "rewritten history still has content with the inherited name: $c"
+    echo "OK history-rewrite $(git -C "$PUB" rev-parse --short main)" ;;
   review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
   review-2)
     rh=$(review_ok "$LOOP/scratch/review-2-summary.md") || { echo "$rh"; exit 1; }
