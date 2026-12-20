@@ -172,7 +172,18 @@ struct DesignSystemMoleculeTests {
         #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true))
         #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: false))
         #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: false) == false)
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
+                                                                  forcedInteraction: .disabled))
+        #expect(!MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
+                                                                   forcedInteraction: .rest))
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true,
+                                                                  forcedInteraction: .disabled))
+        #expect(!MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: true,
+                                                                   forcedInteraction: .disabled))
         let source = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-segmented-control.swift")
         #expect(source.contains("MuesliSegmentedControlLogic.showsSelectionOutline"))
+        #expect(source.contains("forcedInteraction: forcedInteraction"))
+        #expect(source.contains("guard isControlEnabled else { return MuesliTheme.textSecondary }"))
+        #expect(!source.contains("guard isEnabled else { return MuesliTheme.textTertiary }"))
     }
 }
