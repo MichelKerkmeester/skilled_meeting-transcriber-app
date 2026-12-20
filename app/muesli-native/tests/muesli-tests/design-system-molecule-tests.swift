@@ -164,4 +164,15 @@ struct DesignSystemMoleculeTests {
         #expect(form.contains("MuesliFieldStyle.edges(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)"))
         #expect(!form.contains("MuesliFieldStyle.edge(chrome: .boxed"))
     }
+
+    @Test("a disabled segmented control keeps the selected shape")
+    func disabledSegmentedControlKeepsSelectedShape() throws {
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true) == false)
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: false))
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true))
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: false))
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: false) == false)
+        let source = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-segmented-control.swift")
+        #expect(source.contains("MuesliSegmentedControlLogic.showsSelectionOutline"))
+    }
 }
