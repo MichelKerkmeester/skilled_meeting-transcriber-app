@@ -47,28 +47,28 @@
       "state"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/muesli-native/sources/muesli-native-app/insights-view.swift",
-      "app/muesli-native/sources/muesli-core/storage-models.swift",
-      "mockups/DESIGN-NOTES.md",
-      "app/assets/screenshots/screens/dark/21-insights.png",
-      "scripts/fork.sh",
-      "app/muesli-native/sources/muesli-native-app/insights-share-view.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift",
-      "app/muesli-native/sources/muesli-native-app/app-state.swift",
-      "app/muesli-native/tests/muesli-tests/insights-tests.swift",
+      "implementation-summary.md",
       "app/design-system/tokens/tokens.json",
-      "app/feature-catalog/search-and-insights/insights.md",
-      "app/manual-testing-playbook/search-and-insights/insights.md",
-      "app/changelog/v0.1.1.0.md"
+      "app/design-system/components.json",
+      "app/design-system/README.md",
+      "app/design-system/muesli-design-system.html",
+      "app/design-system/DESIGN.md",
+      "scratch/board-check.md",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/ARCHITECTURE.md",
+      "app/muesli-native/sources/muesli-native-app/README.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log"
     ],
     "entities": [
       {
@@ -96,75 +96,9 @@
         "source": "derived"
       },
       {
-        "name": "insights-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/insights-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "storage-models.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/storage-models.swift",
-        "source": "derived"
-      },
-      {
-        "name": "DESIGN-NOTES.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "mockups/DESIGN-NOTES.md",
-        "source": "derived"
-      },
-      {
-        "name": "21-insights.png",
-        "kind": "file",
-        "path": "app/assets/screenshots/screens/dark/21-insights.png",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "insights-share-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/insights-share-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-theme.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-list-row.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-action-bar.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-pane-header.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift",
-        "source": "derived"
-      },
-      {
-        "name": "app-state.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/app-state.swift",
-        "source": "derived"
-      },
-      {
-        "name": "insights-tests.swift",
-        "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/insights-tests.swift",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -174,15 +108,75 @@
         "source": "derived"
       },
       {
-        "name": "insights.md",
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
         "kind": "doc",
-        "path": "app/feature-catalog/search-and-insights/insights.md",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-design-system.html",
+        "kind": "file",
+        "path": "app/design-system/muesli-design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "board-check.md",
+        "kind": "doc",
+        "path": "scratch/board-check.md",
+        "source": "derived"
+      },
+      {
+        "name": "board-ledger.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
         "source": "derived"
       },
       {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
         "source": "derived"
       },
       {
@@ -214,25 +208,33 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Insights page carries its own Back to Meetings header with an INSIGHTS kicker that does not match the other main-window pages and loses the route when it opens from Dictations",
     "created_at": "2026-12-19T08:15:00Z",
-    "last_save_at": "2026-12-19T08:44:27.275Z",
+    "last_save_at": "2026-12-19T23:03:29.413Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a0bff110a0c142168c5f5c4d5f67eb93ced38717fbd76eb52df41ef5e5f5c96c",
+    "source_fingerprint": "sha256:f273548c312a1741a5e7dd5a31ac4fb7b012e88aac30f6423404601d9c61a1de",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "65a2244ab29ea4144b7638c24d77fa51636f9e3694a6934005aaa0d952dca280",
+      "spec.md": "2f703c3ebe26d07b0a7714047a18b0aa2a941c24fe2de3259f8f64e986c3b9af",
       "plan.md": "c76b4d6eae4b6ff2e7b8daeb19cc3facf5be46ab11e43cd2a1b74eac754c304e",
-      "tasks.md": "18aadce1f0b5f840b614fdbacc0a5623f18935b4b39cee83a75b76c311214baf"
+      "tasks.md": "8f9aa69a994191d9ad0b3a1e137a3b52fe318ea95a4bc2e9196d814c4ebcf3a5",
+      "implementation-summary.md": "e14c3d6bec165447bd9dd617edcae38671f4391b77be78d347cffde941f20b22"
     },
     "last_active_child_id": null,
     "last_active_at": null

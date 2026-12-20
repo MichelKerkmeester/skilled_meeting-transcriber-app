@@ -269,7 +269,10 @@
       "symbol",
       "shortcut",
       "dot",
-      "ring"
+      "ring",
+      "meter",
+      "stat",
+      "percent"
      ]
     }
    ],
@@ -278,7 +281,10 @@
     "icon",
     "title",
     "subtitle",
-    "accessories"
+    "accessories",
+    "excerpt",
+    "title column",
+    "meter"
    ],
    "parts": [],
    "model": [],
@@ -354,7 +360,8 @@
     "primary",
     "ask",
     "actions",
-    "close"
+    "close",
+    "detail glyph"
    ],
    "parts": [],
    "model": [],
@@ -1637,11 +1644,14 @@
     "leading icon",
     "title",
     "subtitle",
-    "accessory"
+    "accessory",
+    "crumbs",
+    "history buttons",
+    "header accessory"
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#pane-header",
    "html": "muesli-design-system.html#pane-header",
    "page": "components/pane-header/README.md",
    "gallery": "pane-header"
@@ -2016,6 +2026,101 @@
    "html": "muesli-design-system.html#page-actions",
    "page": "components/page-actions/README.md",
    "gallery": "page-actions"
+  },
+  {
+   "name": "Bar chart",
+   "tier": 2,
+   "swiftType": "MuesliBarChart",
+   "file": "design-system/organisms/muesli-bar-chart.swift",
+   "axes": [],
+   "slots": [
+    "points",
+    "plot height",
+    "empty state",
+    "crosshair",
+    "tooltip",
+    "axis labels",
+    "peak bar"
+   ],
+   "parts": [],
+   "model": [
+    "MuesliBarChartLogic"
+   ],
+   "readme": "README.md#bar-chart",
+   "html": "muesli-design-system.html#bar-chart",
+   "page": "components/bar-chart/README.md",
+   "gallery": "bar-chart"
+  },
+  {
+   "name": "Calendar heatmap",
+   "tier": 2,
+   "swiftType": "MuesliCalendarHeatmap",
+   "file": "design-system/organisms/muesli-calendar-heatmap.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "MuesliCalendarHeatmap.Size",
+     "values": [
+      "regular",
+      "compact"
+     ]
+    }
+   ],
+   "slots": [
+    "day cells",
+    "weekday labels",
+    "legend",
+    "tooltip",
+    "month pager"
+   ],
+   "parts": [
+    {
+     "slot": "legend",
+     "swiftType": "MuesliCalendarHeatmapLegend"
+    }
+   ],
+   "model": [
+    "MuesliCalendarHeatmapLogic"
+   ],
+   "readme": "README.md#calendar-heatmap",
+   "html": "muesli-design-system.html#calendar-heatmap",
+   "page": "components/calendar-heatmap/README.md",
+   "gallery": "calendar-heatmap"
+  },
+  {
+   "name": "Stat strip",
+   "tier": 1,
+   "swiftType": "MuesliStatStrip",
+   "file": "design-system/molecules/muesli-stat-strip.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "MuesliStatStrip.Size",
+     "values": [
+      "regular",
+      "compact"
+     ]
+    },
+    {
+     "property": "layout",
+     "swiftEnum": "MuesliStatStrip.Layout",
+     "values": [
+      "cells",
+      "inline"
+     ]
+    }
+   ],
+   "slots": [
+    "items",
+    "title",
+    "title glyph"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#stat-strip",
+   "html": "muesli-design-system.html#stat-strip",
+   "page": "components/stat-strip/README.md",
+   "gallery": "stat-strip"
   }
  ],
  "internals": [

@@ -100,7 +100,12 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `runtime-paths.swift` | Defines `RuntimePaths.resolve()`. Reads bundle resources or searches parent folders for a development asset root. |
 | `app-fonts.swift` | Defines `AppFonts`. Registers the Inter faces from `resources/fonts`, turns on tabular figures and caches `NSFont` instances. |
 | `design-system/tokens/muesli-palette.swift` | Defines `MuesliPalette`, the raw values the semantic roles read. |
-| `design-system/tokens/muesli-theme.swift` | Defines `MuesliTheme` colors and text styles plus the one dark appearance name. |
+| `design-system/tokens/muesli-theme.swift` | Defines `MuesliTheme` colors, chart roles and text styles, `MuesliChartMotion` and `MuesliChartMetrics` for the bklit chart motion and geometry, plus the one dark appearance name. |
+| `design-system/molecules/muesli-stat-strip.swift` | Defines `MuesliStatStrip`, the period cells and the inline All time strip. |
+| `muesli-flow-layout.swift` | Defines `MuesliWordFlowLayout`, the wrapping flow layout for word and filter chips. |
+| `muesli-date-formatting.swift` | Defines `MuesliDateFormatting`, the shared month, weekday, duration and day text rules. |
+| `design-system/organisms/muesli-bar-chart.swift` | Defines `MuesliBarChart` and `MuesliBarChartLogic`, the shared bar chart with aggregation, domain, ticks, hover and morph. |
+| `design-system/organisms/muesli-calendar-heatmap.swift` | Defines `MuesliCalendarHeatmap`, `MuesliCalendarHeatmapLogic` and `MuesliCalendarHeatmapLegend`, the numbered calendar heatmap. |
 | `muesli-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `muesliPage`, the shared page column. |
 | `muesli-setting.swift` | Defines `MuesliSetting` and the `apply` function in `MuesliSettings`. The apply path checks a selection before the setter runs and verifies the saved value. |
 | `muesli-settings-definitions.swift` | Adds the `MuesliSetting` definitions to `MuesliController` so the settings UI and the voice tools share one catalog. |
@@ -159,6 +164,10 @@ MuesliSearchBar("Search meetings…", text: $query, isFocused: $queryFocused,
 The field is `.muesliField(..., leadingSymbol: "magnifyingglass", font: 14, chrome: .bare)` inside `.muesliListSearchBar()`. Focus shows only the caret, with no focus ring and no border. While the field holds text a gray circled x sits at its trailing edge. It empties the query and keeps the caret in the field, so the list shows everything again (`MuesliSearchFieldLogic.cleared`). Escape empties a field that holds text, and an empty field gives the keyboard back to the list (`MuesliSearchFieldLogic.escape`). A bar that sits inside another line, such as the Chat page's, uses `MuesliSearchField` alone. A row that can match more than once ends its accessories with `MuesliMatchCount.accessory(count)`, which reads "1 match" or "50 matches". Read the counts from the search index (`GlobalSearchWorker.matchSummaries`) for the ids the list shows after its filter and sort, never with a scan per row, and keep the last counts on screen until the new read lands so they do not blink while typing.
 
 The global search panel uses `MuesliSearchBar` too. It routes the arrows, Return and Escape from its key monitor while the field has the caret, checks `MuesliSearchFieldLogic.isComposing` first so an input method keeps its keys, and passes `onTab` so Tab never leaves the panel.
+
+### Insights page
+
+`insights-view.swift` holds `InsightsView`, `InsightsPageLogic` and `InsightsMetric`. The page draws the shared `MuesliPaneHeader` breadcrumb form with the origin list then Insights, the period `MuesliSegmentedControl`, refresh and Save image, the period `MuesliStatStrip`, `MuesliBarChart` Daily activity, `MuesliCalendarHeatmap` Dictation streaks, the paired `MuesliListRow` breakdowns with meter accessories, separate word chip rows, the inline All time strip, the collapsed Curiosities row and the `MuesliActionBar` with Copy summary, Ask and Actions. The first-dictation state uses the titled `MuesliNotice` info card. `insights-share-view.swift` holds `InsightsShareContent`, `InsightsShareRenderer` and the PNG file writer for the local Save image export, which ranks meeting types anonymously with no template names.
 
 ---
 

@@ -21,9 +21,9 @@ SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
-# First commit that added this check is the planning head the build lane starts from.
-PLAN_SHA="$(git log --reverse --format=%H -- "$PKT/scripts/done-check.sh" 2>/dev/null | sed -n '1p')"
-[ -n "$PLAN_SHA" ] || PLAN_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
+# The lane forks after 011 lands, from the design branch merge that carries the 011 foundation.
+PLAN_SHA="c15b6179ad05baff023bf8b5a7064246c2f98e87"
+if [ -f "$SCRATCH/base-sha" ]; then PLAN_SHA="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
 SPEC_LINE='Spec: system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts'
 
 # 1. Build lane commits after the planning commit carry the child Spec trailer and a body.
@@ -106,14 +106,37 @@ T="$TESTS/insights-bklit-chart-tests.swift"
 for term in '@Suite("Insights bklit charts")' 'headerShowsOriginAndReturns' 'periodControls' 'periodTotals' 'dailyBarsStaggerToReveal' 'heatmapSweepsAndShowsFocusCount' 'reducedMotionSnapsBarsAndSkipsSprings' 'rangeMorphKeepsDomainAndRollsNumbers' 'sessionCountsAgreeAcrossOverviewAndApps' 'meetingTypesGroupUnclassified' 'firstDictationShowsDestinationAndNotice' 'narrowLayoutKeepsFourTotals' 'saveImageExcludesPrivateContent'; do
   grep -Fq "$term" "$T" 2>/dev/null || leg_tests=0
 done
-for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityHeatmap' 'WordFlowLayout' 'Your time with'; do
+for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityHeatmap' 'InsightsChipFlowLayout' 'Your time with'; do
   grep -Rqs "$term" "$SRC/insights-view.swift" "$SRC/app-state.swift" && leg_tests=0
 done
+grep -q 'MuesliWordFlowLayout' "$SRC/insights-view.swift" || leg_tests=0
+[ -s "$SRC/muesli-flow-layout.swift" ] || leg_tests=0
+grep -q 'struct MuesliWordFlowLayout: Layout' "$SRC/muesli-flow-layout.swift" || leg_tests=0
+if [ -e "$SRC/design-system/molecules/muesli-flow-layout.swift" ]; then leg_tests=0; fi
+[ -s "$SRC/muesli-date-formatting.swift" ] || leg_tests=0
+grep -q 'enum MuesliDateFormatting' "$SRC/muesli-date-formatting.swift" || leg_tests=0
+if [ -e "$SRC/design-system/molecules/muesli-date-formatting.swift" ]; then leg_tests=0; fi
+grep -q 'unitName: metric.unitName' "$SRC/insights-view.swift" || leg_tests=0
+for term in 'MuesliDateFormatting.shortDate' 'static func levelIndex(value: Int) -> Int' 'var accessibilityLabel: String' 'var unitName: String' 'var singularUnitName: String'; do
+  grep -Fq "$term" "$SRC/design-system/organisms/muesli-calendar-heatmap.swift" || leg_tests=0
+done
+if grep -Fq 'levelIndex(value: Int, maximum: Int)' "$SRC/design-system/organisms/muesli-calendar-heatmap.swift"; then leg_tests=0; fi
+if grep -q 'MuesliCalendarHeatmapLogic' "$SRC/design-system/organisms/muesli-bar-chart.swift"; then leg_tests=0; fi
+grep -Fq 'MuesliDateFormatting.columnIndex' "$SRC/design-system/organisms/muesli-bar-chart.swift" || leg_tests=0
+for term in axisLabelOffset datePillClamp tooltipClamp tooltipVerticalInset; do
+  grep -Fq "MuesliBarChartMetrics.$term" "$SRC/design-system/organisms/muesli-bar-chart.swift" || leg_tests=0
+done
+if grep -Fq 'snapshot: InsightsSnapshot?, originLabel' "$SRC/insights-view.swift"; then leg_tests=0; fi
+if grep -Fq 'AnyView' "$SRC/insights-view.swift"; then leg_tests=0; fi
 for term in 'struct MuesliBarChart' 'enum MuesliBarChartLogic' 'struct MuesliCalendarHeatmap' 'enum MuesliCalendarHeatmapLogic' 'struct MuesliStatStrip'; do
   grep -Rqs "$term" "$SRC/design-system" || leg_tests=0
 done
 grep -Rqs 'MuesliChartMotion' "$SRC/design-system/tokens" || leg_tests=0
-report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud and hero are gone and the shared chart, heatmap, stat strip and motion types exist"
+for phrase in 'approved Insights boards' 'the approved boards' 'the board scale' 'board render' 'fixed board snapshot' 'four approved Insights boards'; do
+  if grep -RFq "$phrase" "$SRC/design-system/organisms/muesli-calendar-heatmap.swift" "$SRC/design-system/organisms/muesli-bar-chart.swift" "$SRC/design-system/tokens/muesli-theme.swift" "$SRC/muesli-controller.swift" "$TESTS/screenshot-reference-render-tests.swift"; then leg_tests=0; fi
+done
+if grep -Fq '39. INSIGHTS COTYPIST TOTALS' "$APP/muesli-native/sources/muesli-core/storage-models.swift"; then leg_tests=0; fi
+report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud, hero and private chip layout are gone, the shared word flow layout, date formatter, parameterized heatmap and bar metric clamps hold and the shared chart, heatmap, stat strip and motion types exist"
 
 # 5. Wiring, action bar, Save image privacy boundary and comment hygiene.
 leg_wiring=1
@@ -132,6 +155,10 @@ if grep -Rqs 'NSSharingServicePicker\|Copy Image\|Share…' "$SRC/insights-share
 for term in 'Other apps' 'Unclassified' 'No completed meetings' 'First dictation today' 'Your first dictation is in'; do
   grep -Rqs "$term" "$SRC/insights-view.swift" || leg_wiring=0
 done
+grep -Fq 'BreakdownRow(name: "Type ' "$SRC/insights-share-view.swift" || leg_wiring=0
+grep -q 'MuesliDateFormatting.durationText' "$SRC/insights-share-view.swift" || leg_wiring=0
+if grep -q 'static func durationText' "$SRC/insights-share-view.swift"; then leg_wiring=0; fi
+if grep -q 'static func dayText' "$SRC/insights-share-view.swift"; then leg_wiring=0; fi
 python3 - "$SRC" <<'PY' || leg_wiring=0
 import os, re, sys
 src = sys.argv[1]
@@ -263,13 +290,20 @@ if not design:
 for term in ['Bar chart', 'Calendar heatmap', 'Motion', 'Search highlight', 'Dark']:
     if term.lower() not in design.lower():
         sys.exit(1)
-tokens_text = json.dumps(json.load(open(os.path.join(ds, 'tokens', 'tokens.json')))).lower()
+tokens_data = json.load(open(os.path.join(ds, 'tokens', 'tokens.json')))
+tokens_text = json.dumps(tokens_data).lower()
+for role in ['tooltipFadeOut', 'chartPlotLeadingMargin', 'chartPlotTrailingMargin', 'chartPlotTopMargin',
+             'chartAxisLabelGap', 'chartAxisLabelSize', 'chartCardHeight', 'chartCardHeightNarrow',
+             'chartCardPadding', 'chartTooltipCornerRadius', 'chartLegendGap']:
+    if role not in tokens_data.get('Motion', {}).get('chart', {}):
+        sys.exit(1)
 for term in ['grid', 'axis', 'crosshair', 'series']:
     if term not in tokens_text:
         sys.exit(1)
 if 'chart' not in tokens_text:
     sys.exit(1)
-if sum(tokens_text.count(f'scale{i}') for i in range(5)) < 5 and sum(tokens_text.count(f'step{i}') for i in range(5)) < 5:
+sequential = sum(tokens_text.count(f'chartsequential{i}') for i in range(1, 6))
+if sum(tokens_text.count(f'scale{i}') for i in range(5)) < 5 and sum(tokens_text.count(f'step{i}') for i in range(5)) < 5 and sequential < 5:
     names = re.findall(r'"([a-z0-9]*(?:scale|step)[a-z0-9]*)"', tokens_text)
     if len(set(names)) < 5:
         sys.exit(1)
@@ -289,13 +323,13 @@ baseline="$SCRATCH/checkers-baseline.txt"
 cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 | tail -1)"
 play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1)"
 conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 | tail -1)"
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 | tail -1)"
+img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 | grep '^readme_images=' | tail -1)"
 python3 - "$baseline" "$cat_out" "$play_out" "$conv_out" "$img_out" <<'PY' || leg_docs=0
 import re, sys
 base, cat, play, conv, img = sys.argv[1:6]
 text = open(base).read()
 def num(pat, src):
-    m = re.search(pat, src)
+    m = re.search(pat, src, re.M)
     return int(m.group(1)) if m else None
 base_cat = num(r'^catalog[^\n]*violations=(\d+)', text) if re.search(r'^catalog', text, re.M) else num(r'catalog[^\n]*violations=(\d+)', text)
 base_play = num(r'^playbook[^\n]*violations=(\d+)', text) if re.search(r'^playbook', text, re.M) else num(r'playbook[^\n]*violations=(\d+)', text)

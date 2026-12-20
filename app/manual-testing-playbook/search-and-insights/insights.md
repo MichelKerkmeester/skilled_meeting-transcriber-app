@@ -1,6 +1,6 @@
 ---
 title: "MUE-142 -- Insights"
-description: "This scenario checks Insights for MUE-142: the all-time totals, the four ranges, the daily activity heatmap and the word clouds all load from local history."
+description: "This scenario checks Insights for MUE-142: the shared breadcrumb header, the 30 day default period, the four period totals, the Daily activity bar chart, the numbered Dictation streaks calendar, the app and meeting type breakdowns, the word chips and the action bar all load from local history."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Insights screen opens from a figure of the Meetings gray line and shows the all-time totals, a range that can be changed, a heatmap that switches between dictated words and meetings and one word cloud for dictations and one for meetings. It matters because these panels are the only place that sums a person's local history in one view.
+This scenario checks that the Insights screen opens from a figure of the Meetings gray line, names the origin list then Insights and shows the redesigned page: the period totals under Overview, the Daily activity bar chart, the numbered Dictation streaks calendar, the app and meeting type breakdowns, separate Dictation and Meetings word chips, the All time row and the collapsed Curiosities row. It matters because these panels are the only place that sums a person's local history in one view.
 
 ---
 
@@ -19,35 +19,37 @@ This scenario checks that the Insights screen opens from a figure of the Meeting
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording exists in the library and its meeting shows **Completed**.
 - A dictation exists that holds the word `lantern`.
 
 - Feature ID: MUE-142
 - Feature Name: Insights
-- Scenario Objective: Every panel renders from local history and the range picker and the activity metric each change what they control.
+- Scenario Objective: Every panel renders from local history, the period picker and the activity switch each change what they control and Back returns to the origin list.
 - Exact Prompt: `I want to see my totals and my daily activity and then look at the last thirty days instead.`
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Meetings** in the sidebar.
+1. Open Skilled Transcriber and click **Meetings** in the sidebar.
 2. Click the **words** figure in the gray line under the search field.
-3. Read the header and the four range choices.
-4. Read the numbers in the top panel under **Words dictated · all time** and **Words transcribed in meetings · all time**.
-5. Click **30 days**.
-6. In **DAILY ACTIVITY** click **Meetings** and point at a filled cell.
-7. Scroll to **STREAKS** and then to **MOST-USED WORDS**.
-8. Click **Back to Meetings**.
+3. Read the breadcrumb header and the four period choices.
+4. Read the four totals under **Overview** and the date range beside it.
+5. Click **90 days**, then click **30 days**.
+6. In **Daily activity** click **Meetings** and point at a bar.
+7. Scroll to **Dictation streaks** and point at a day cell.
+8. Scroll to **Most-used words** and **Curiosities**, then click **Actions**.
+9. Click **Copy summary** and then the Back history button.
 
 ### Expected Signals
 
-- Step 2: the Insights screen replaces the Meetings page and the header reads **INSIGHTS** with **Private and on-device** beneath it.
-- Step 3: the range picker offers **30 days**, **90 days**, **12 months** and **All time** with **90 days** selected.
-- Step 4: the large number is the all-time dictated words and the line under it reads **Words dictated · all time**, with a meeting word count beneath.
-- Step 5: the picker marks **30 days** and the **OVERVIEW** panel reads **Active days** with a number of 30 or less.
-- Step 6: the subtitle under **DAILY ACTIVITY** changes to **Meetings recorded each day** and a cell shows a count and a date.
-- Step 7: **STREAKS** shows **Current streak**, **Longest streak** and **Active in this period**. **MOST-USED WORDS** shows a **DICTATIONS** cloud and a **MEETINGS** cloud.
-- Step 8: the Meetings page is back with the same figures in its gray line.
+- Step 2: the Insights screen replaces the Meetings page and the header reads **Meetings**, then **Insights**, with the period picker, refresh and **Save image** on the right.
+- Step 3: the period picker offers **30 days**, **90 days**, **12 months** and **All time** with **30 days** selected.
+- Step 4: **Overview** shows the date range and four totals: **Words dictated** with a session count, **Words transcribed** with **In meetings**, **Meetings** with the recorded duration and **Dictation pace** with words per minute.
+- Step 5: the date range and every figure update with the chosen period.
+- Step 6: the subtitle under **Daily activity** changes to **Meetings recorded per day** and a tooltip shows the bar's date and value.
+- Step 7: **Dictation streaks** shows **Current streak** and **All-time best** above the numbered calendar and a cell tooltip shows its day count and date.
+- Step 8: **Most-used words** shows **Dictations** and **Meetings** chip rows, **Curiosities** is collapsed below **All time**, and the action panel lists Refresh insights, Save image, Copy summary, Ask about activity and the Period and Daily activity choices.
+- Step 9: **Copied summary** appears in the action bar, and the Meetings page returns with the same figures in its gray line.
 
 ### Evidence
 
@@ -55,13 +57,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when every panel fills from local history and both the range picker and the **Meetings** metric change the figures they control.
-- FAIL when a panel stays empty or on its loading state, the range picker leaves **90 days** selected or **Meetings** leaves the heatmap on dictated words.
+- PASS when every panel fills from local history and the period picker and the **Meetings** switch change the figures they control.
+- FAIL when a panel stays empty or on its loading state, the period picker leaves **30 days** unchecked at start or **Meetings** leaves the chart on dictated words.
 
 ### Failure Triage
 
 1. Click the refresh button in the header, because the first load can fail while the index is still being built.
-2. Click **All time** in the range picker, because a range that starts after the recording leaves its words out.
+2. Click **All time** in the period picker, because a range that starts after the recording leaves its words out.
 3. Check that the fixture meeting shows **Completed**, because a meeting still processing adds no meeting words.
 
 ---

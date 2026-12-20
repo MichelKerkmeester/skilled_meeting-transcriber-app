@@ -184,26 +184,14 @@ struct MuesliMetricsTests {
         #expect(MuesliZoomWindowSizing.contentSize(base: base, factor: 2, visible: CGSize(width: 300, height: 200)) == base)
     }
 
-    @Test("the share sheet preview is bounded above actual size so the sheet fits the screen")
-    func sharePreviewBoundFitsScreen() {
-        let laptop = CGSize(width: 1440, height: 875)
-        // At actual size and below there is no bound, whatever the screen.
-        for step in MuesliZoomStep.allCases where step <= .actualSize {
-            #expect(InsightsShareSheet.previewMaxWidth(factor: step.factor, visible: laptop) == nil)
+    @Test("the save image card keeps its fixed points at every zoom step")
+    @MainActor
+    func shareImageFixedPointsAtEveryZoom() {
+        defer { MuesliTheme.zoom.set(.percent100) }
+        for step in MuesliZoomStep.allCases {
+            MuesliTheme.zoom.set(step)
+            #expect(InsightsShareRenderer.size == CGSize(width: 1200, height: 630))
         }
-        #expect(InsightsShareSheet.previewMaxWidth(factor: 2, visible: nil) == nil)
-        // Zoomed, the bound is what is left of 90 percent of the screen height after the chrome
-        // (about 160 points at actual size, scaled), at the card's 1200 by 630 ratio.
-        let expected: [(MuesliZoomStep, CGFloat)] = [
-            (.percent110, 1164.8), (.percent125, 1119.0), (.percent150, 1042.9),
-            (.percent175, 966.7), (.percent200, 890.5),
-        ]
-        for (step, width) in expected {
-            let bound = try? #require(InsightsShareSheet.previewMaxWidth(factor: step.factor, visible: laptop))
-            #expect(abs((bound ?? 0) - width) < 0.5, "\(step.rawValue)%: \(String(describing: bound))")
-        }
-        // A screen too short for the bound still gets the preview an unzoomed sheet has.
-        #expect(InsightsShareSheet.previewMaxWidth(factor: 2, visible: CGSize(width: 1440, height: 300)) == 832)
     }
 
     @Test("a window at actual size keeps its frame and the base minimum")

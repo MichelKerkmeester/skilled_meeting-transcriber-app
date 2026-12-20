@@ -161,6 +161,70 @@ struct DesignTokenExportTests {
         ]
     }
 
+    /// The chart motion and chart geometry roles, exported as one Motion collection so a designer
+    /// can read the exact values the charts animate and draw with.
+    static var motion: [(name: String, value: Double)] {
+        [
+            ("reveal", MuesliChartMotion.reveal),
+            ("barStaggerWindow", MuesliChartMotion.barStaggerWindow),
+            ("heatmapSweep", MuesliChartMotion.heatmapSweep),
+            ("cellSettle", MuesliChartMotion.cellSettle),
+            ("sparklineDraw", MuesliChartMotion.sparklineDraw),
+            ("pieTick", MuesliChartMotion.pieTick),
+            ("morph", MuesliChartMotion.morph),
+            ("tooltipFadeOutDelay", MuesliChartMotion.tooltipFadeOutDelay),
+            ("tooltipFadeIn", MuesliChartMotion.tooltipFadeIn),
+            ("tooltipFadeOut", MuesliChartMotion.tooltipFadeOut),
+            ("reducedMotionFade", MuesliChartMotion.reducedMotionFade),
+            ("shimmerSweep", MuesliChartMotion.shimmerSweep),
+            ("curveX1", MuesliChartMotion.curveX1),
+            ("curveY1", MuesliChartMotion.curveY1),
+            ("curveX2", MuesliChartMotion.curveX2),
+            ("curveY2", MuesliChartMotion.curveY2),
+            ("crosshairStiffness", MuesliChartMotion.crosshairStiffness),
+            ("crosshairDamping", MuesliChartMotion.crosshairDamping),
+            ("tooltipStiffness", MuesliChartMotion.tooltipStiffness),
+            ("tooltipDamping", MuesliChartMotion.tooltipDamping),
+            ("chartPlotMargin", Double(MuesliChartMetrics.plotMargin)),
+            ("chartPreferredAspect", MuesliChartMetrics.preferredAspect),
+            ("chartGridDashOn", Double(MuesliChartMetrics.gridDashOn)),
+            ("chartGridDashOff", Double(MuesliChartMetrics.gridDashOff)),
+            ("chartGridRowCount", Double(MuesliChartMetrics.gridRowCount)),
+            ("chartBarCornerRadius", Double(MuesliChartMetrics.barCornerRadius)),
+            ("chartBarSlotInset", MuesliChartMetrics.barSlotInset),
+            ("chartZeroBarHeight", Double(MuesliChartMetrics.zeroBarHeight)),
+            ("chartDimmedOpacity", MuesliChartMetrics.dimmedOpacity),
+            ("chartPlotHeight", Double(MuesliChartMetrics.plotHeight)),
+            ("chartPlotHeightNarrow", Double(MuesliChartMetrics.plotHeightNarrow)),
+            ("chartPlotLeadingMargin", Double(MuesliChartMetrics.plotLeadingMargin)),
+            ("chartPlotTrailingMargin", Double(MuesliChartMetrics.plotTrailingMargin)),
+            ("chartPlotTopMargin", Double(MuesliChartMetrics.plotTopMargin)),
+            ("chartAxisLabelGap", Double(MuesliChartMetrics.axisLabelGap)),
+            ("chartAxisLabelSize", Double(MuesliChartMetrics.axisLabelSize)),
+            ("chartCardHeight", Double(MuesliChartMetrics.chartCardHeight)),
+            ("chartCardHeightNarrow", Double(MuesliChartMetrics.chartCardHeightNarrow)),
+            ("chartCardPadding", Double(MuesliChartMetrics.chartCardPadding)),
+            ("chartTooltipCornerRadius", Double(MuesliChartMetrics.tooltipCornerRadius)),
+            ("chartCellHeight", Double(MuesliChartMetrics.cellHeight)),
+            ("chartCellHeightNarrow", Double(MuesliChartMetrics.cellHeightNarrow)),
+            ("chartCellGap", Double(MuesliChartMetrics.cellGap)),
+            ("chartCellCornerRadius", Double(MuesliChartMetrics.cellCornerRadius)),
+            ("chartHeatmapWidth", Double(MuesliChartMetrics.heatmapWidth)),
+            ("chartHeatmapWidthNarrow", Double(MuesliChartMetrics.heatmapWidthNarrow)),
+            ("chartHeatmapCardWidth", Double(MuesliChartMetrics.heatmapCardWidth)),
+            ("chartHeatmapCardHeight", Double(MuesliChartMetrics.heatmapCardHeight)),
+            ("chartHeatmapCardHeightNarrow", Double(MuesliChartMetrics.heatmapCardHeightNarrow)),
+            ("chartLegendSwatchSize", Double(MuesliChartMetrics.legendSwatchSize)),
+            ("chartLegendSwatchRadius", Double(MuesliChartMetrics.legendSwatchRadius)),
+            ("chartLegendGap", Double(MuesliChartMetrics.legendGap)),
+        ]
+    }
+
+    /// The exported key of a chart metric role: its Swift name with the `chart` prefix.
+    static func metricExportName(_ name: String) -> String {
+        name.hasPrefix("chart") ? name : "chart" + name.prefix(1).uppercased() + String(name.dropFirst())
+    }
+
     /// Colors that resolve through the app but stay outside the export, with the reason.
     static let skippedColors: [String: String] = [:]
 
@@ -207,6 +271,24 @@ struct DesignTokenExportTests {
         return regex.matches(in: source, range: range).compactMap { match in
             Range(match.range(at: 1), in: source).map { String(source[$0]) }
         }
+    }
+
+    /// The body of one enum declaration, so its static roles can be checked without matching
+    /// the theme's unrelated declarations.
+    static func enumBody(named name: String, in source: String) -> String? {
+        guard let start = source.range(of: "enum \(name) {") else { return nil }
+        var depth = 1
+        var index = start.upperBound
+        while index < source.endIndex {
+            let character = source[index]
+            if character == "{" { depth += 1 }
+            if character == "}" {
+                depth -= 1
+                if depth == 0 { return String(source[start.upperBound..<index]) }
+            }
+            index = source.index(after: index)
+        }
+        return nil
     }
 
     // MARK: - Building the document
@@ -270,12 +352,16 @@ struct DesignTokenExportTests {
                     ("fontWeight", .object([("$type", .string("number")), ("$value", .number(Double(style.weight)))])),
                 ]))
             }
+        let motionTokens: [(String, Node)] = motion.map { item in
+            (item.name, .object([("$type", .string("number")), ("$value", .number(item.value))]))
+        }
 
         return .object([
             ("$description", .string("Exported from app/muesli-native/sources/muesli-native-app/design-system/tokens by DesignTokenExportTests. Do not edit by hand: change the Swift theme and run the regenerate command the test prints.")),
             ("Primitives", .object([("color", .object(primitiveTokens))])),
             ("Roles", .object([("color", .object(roleTokens)), ("opacity", .object(opacityTokens))])),
             ("Metrics", .object(lengthGroups + [("type", .object(typeTokens))])),
+            ("Motion", .object([("chart", .object(motionTokens))])),
         ])
     }
 
@@ -342,6 +428,17 @@ struct DesignTokenExportTests {
         let lengthNames = Set(Self.lengths.map(\.name))
         for name in Self.declaredNames(#"^\s*var (\w+): CGFloat \{"#, in: theme) {
             #expect(lengthNames.contains(name), "MuesliMetrics.\(name) is a length missing from the export")
+        }
+
+        let motionNames = Set(Self.motion.map(\.name))
+        let motionBody = try #require(Self.enumBody(named: "MuesliChartMotion", in: theme), "MuesliChartMotion is missing from the theme")
+        for name in Self.declaredNames(#"^\s*static let (\w+)"#, in: motionBody) {
+            #expect(motionNames.contains(name), "MuesliChartMotion.\(name) is a motion role missing from the export")
+        }
+        let metricsBody = try #require(Self.enumBody(named: "MuesliChartMetrics", in: theme), "MuesliChartMetrics is missing from the theme")
+        for name in Self.declaredNames(#"^\s*static (?:let|var) (\w+)"#, in: metricsBody) {
+            let exported = Self.metricExportName(name)
+            #expect(motionNames.contains(exported), "MuesliChartMetrics.\(name) is a chart metric missing from the export as \(exported)")
         }
 
         let styles = Self.textStyles(in: theme)

@@ -1,6 +1,6 @@
 ---
 title: "MUE-143 -- Share insights"
-description: "This scenario checks Share insights for MUE-143: the card repeats the Insights numbers and both copy and save report a confirmation."
+description: "This scenario checks Save image for MUE-143: the Insights Save image button writes a local 1200 by 630 aggregate PNG with anonymous meeting type ranks and no transcript, person name, template name, meeting title or email address and reports the save in the action bar."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the share sheet draws the current insights snapshot as a card, that copying reports a confirmation and that saving writes a PNG of the fixed size 1200 by 630. The card is the one image a person can hand to someone else, so it must carry the same numbers as the screen and no transcript.
+This scenario checks that Save image on the Insights header writes a local PNG of aggregate figures only at 1200 by 630 points. The card carries the period totals, streaks and aggregate breakdowns, so it must carry the same numbers as the screen and no transcript, person name, template name, meeting title or email address.
 
 ---
 
@@ -25,27 +25,24 @@ Preconditions:
 
 - Feature ID: MUE-143
 - Feature Name: Share insights
-- Scenario Objective: The share card repeats the Insights figures and both actions confirm themselves.
+- Scenario Objective: Save image writes a local aggregate PNG at the fixed size and confirms the save.
 - Exact Prompt: `I want to save a picture of my activity numbers to show someone.`
 
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Meetings** in the sidebar.
-2. Click the **words dictated** card, then find the panel titled **DICTATIONS AND MEETINGS** and read the number beside **Dictated words**.
-3. Scroll back to the top and click **Share**.
-4. Read the sheet header, the subtitle and the card.
-5. Click **Copy Image**.
-6. Click **Save PNG** and save the file into a folder you choose.
-7. Open the saved file in Finder and read its size.
-8. Click **Done**.
+2. Click the **words** figure to open Insights and read the four totals under **Overview**.
+3. Click **Save image** in the header.
+4. Choose a folder and file name in the save panel and save.
+5. Open the saved file in Finder and read its size and contents.
+6. Return to Insights and click **Actions**, then **Copy summary**.
 
 ### Expected Signals
 
-- Step 3: a sheet opens over the Insights screen with a wide dark card in the middle and three buttons beneath it.
-- Step 4: the header reads **Share your activity** with **A private snapshot with no transcripts or account details** beneath it, and the card shows **WORDS DICTATED** with the number from step 2 plus a row with **MEETINGS**, **DICTATION WPM**, **CURRENT STREAK** and **LONGEST STREAK**.
-- Step 5: **Copied** appears to the right of the buttons and fades after about two seconds.
-- Step 6: the save sheet proposes a name that begins with `Skilled Transcriber activity` and after saving **Saved** appears and fades.
-- Step 7: the file is a PNG and its dimensions read 1200 by 630.
+- Step 3: a save panel opens for a PNG file named after the app, activity and period. No share sheet opens.
+- Step 4: the file saves and **Saved image** appears in the action bar.
+- Step 5: the file is a PNG of 1200 by 630 points showing the range label, the period totals, the current and all-time streaks, aggregate app names and numbered anonymous meeting type ranks with no template names, and no transcript, person name, meeting title or email address.
+- Step 6: the action panel opens through MuesliActionPanel and **Copied summary** appears after Copy summary.
 
 ### Evidence
 
@@ -53,21 +50,21 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card repeats the Insights figures and both copy and save report their confirmation.
-- FAIL when the preview stays a placeholder, no confirmation appears or the saved image has another size or no PNG content.
+- PASS when the saved PNG repeats the aggregate figures at 1200 by 630 and carries no transcript, person name, meeting title or email address.
+- FAIL when the saved image has another size, contains private content such as a meeting template name, or no confirmation appears.
 
 ### Failure Triage
 
-1. Wait a moment before clicking, because the three buttons stay disabled until the card has been drawn.
-2. Click **Back to Meetings**, open Insights again and retry, because **Share** is disabled until a snapshot has loaded.
-3. Save into a folder you own, because a protected folder makes the write fail and the sheet then reports that the image could not be saved.
+1. Wait a moment before clicking Save image, because the button stays disabled until a snapshot has loaded.
+2. Return to Meetings and open Insights again, because Save image is disabled until the snapshot loads.
+3. Save into a folder you own, because a protected folder makes the write fail and the action bar then reports that the image could not be saved.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the library has no history so **Share** stays disabled.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the library has no history so Save image stays disabled.
 - Undo: delete the saved PNG from the folder you chose.
 
 ---

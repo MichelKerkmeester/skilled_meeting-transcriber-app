@@ -96,6 +96,20 @@ struct ProgressStatusRow: Equatable, Identifiable {
     }
 }
 
+/// The geometry of the titled info notice card at actual size.
+enum MuesliNoticeMetrics {
+    static var titleSize: CGFloat { rem(15) }
+    static var messageSize: CGFloat { rem(12) }
+    static var actionSize: CGFloat { rem(13) }
+    static var rowGap: CGFloat { rem(12) }
+    static var textGap: CGFloat { MuesliTheme.spacing4 }
+    static var actionGap: CGFloat { MuesliTheme.spacing6 }
+    static var actionHeight: CGFloat { rem(28) }
+    static var rowPadding: CGFloat { MuesliTheme.spacing20 }
+    static var cardRadius: CGFloat { MuesliTheme.cornerMedium }
+    static var glyphSize: CGFloat { MuesliTheme.glyphLarge }
+}
+
 /// One notice model for an inline update, error, success or progress state, for an action-bar
 /// invitation and for an action-bar toast. Each style keeps its existing chrome, so the move from
 /// the four notice views leaves every screen looking the same.
@@ -178,18 +192,22 @@ struct MuesliNotice: View {
                         background: MuesliTheme.warningText.opacity(MuesliTheme.warningTintRest),
                         stroke: MuesliTheme.warningBorder)
         case .info:
-            Text(message)
-                .font(MuesliTheme.font(size: 12))
-                .foregroundStyle(MuesliTheme.info)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, rem(9))
-                .padding(.vertical, rem(6))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(MuesliTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                .overlay {
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                        .strokeBorder(MuesliTheme.info.opacity(0.25), lineWidth: 1)
-                }
+            if title != nil {
+                infoCard
+            } else {
+                Text(message)
+                    .font(MuesliTheme.font(size: 12))
+                    .foregroundStyle(MuesliTheme.info)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, rem(9))
+                    .padding(.vertical, rem(6))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(MuesliTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                            .strokeBorder(MuesliTheme.info.opacity(0.25), lineWidth: 1)
+                    }
+            }
         case .success:
             HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
                 MuesliIcon(.checkCircle, size: MuesliTheme.glyphSmall, weight: .state)
@@ -233,6 +251,53 @@ struct MuesliNotice: View {
                 RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                     .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
             }
+        }
+    }
+
+    /// A titled info notice on the raised card: a leading info glyph, the title over the message
+    /// and an optional trailing quiet action, for a standing first-run or next-step invitation.
+    private var infoCard: some View {
+        HStack(spacing: MuesliNoticeMetrics.rowGap) {
+            MuesliIcon(.info, size: MuesliNoticeMetrics.glyphSize)
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: MuesliNoticeMetrics.textGap) {
+                if let title {
+                    Text(title)
+                        .font(MuesliTheme.font(size: MuesliNoticeMetrics.titleSize, weight: .semibold))
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                }
+                if !message.isEmpty {
+                    Text(message)
+                        .font(MuesliTheme.font(size: MuesliNoticeMetrics.messageSize, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: MuesliNoticeMetrics.rowGap)
+            if let actionTitle, let action {
+                Button(action: action) {
+                    HStack(spacing: MuesliNoticeMetrics.actionGap) {
+                        Text(actionTitle)
+                            .font(MuesliTheme.font(size: MuesliNoticeMetrics.actionSize, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                        MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                    .frame(minHeight: MuesliNoticeMetrics.actionHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.muesli(.quiet))
+                .fixedSize()
+                .disabled(!actionIsEnabled)
+            }
+        }
+        .padding(MuesliNoticeMetrics.rowPadding)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliNoticeMetrics.cardRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliNoticeMetrics.cardRadius)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                .allowsHitTesting(false)
         }
     }
 

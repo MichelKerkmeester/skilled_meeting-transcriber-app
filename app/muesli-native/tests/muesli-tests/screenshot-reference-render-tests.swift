@@ -397,6 +397,9 @@ final class Fixture {
         }
         state.meetingSearchTarget = nil
         state.meetingsActivity = .meetings
+        controller.insightsRenderSnapshot = nil
+        state.insightsReturnTab = .meetings
+        state.insightsInitialSection = .words
         state.privateMode = false
         state.pendingFeatureTourInvitation = nil
         state.activeFeatureTour = nil
@@ -536,6 +539,15 @@ final class Fixture {
         default: appState.selectedTab = tab
         }
         controller.syncAppState()
+    }
+
+    /// Opens the Insights page on a fixed snapshot, so a render does not depend on the fixture
+    /// store's figures.
+    func showInsights(_ snapshot: InsightsSnapshot) {
+        controller.insightsRenderSnapshot = snapshot
+        appState.insightsInitialSection = .words
+        appState.insightsReturnTab = .meetings
+        show(.insights)
     }
 
     /// Saves one answered question about the first meeting as a chat and returns its id.
@@ -1520,7 +1532,7 @@ enum ScreenCatalog {
     static let fullHeights: [String: CGFloat] = [
         "settings-general": 830, "settings-dictation": 980, "settings-meetings": 2640,
         "settings-appearance": 800, "settings-experimental": 1000,
-        "insights": 1790,
+        "insights": 1220,
         "shortcuts": 3000, "about": 3960,
     ]
 
@@ -2115,6 +2127,14 @@ enum ScreenCatalog {
                     .aiElementsTheme(MuesliTheme.metrics.chatElements))
             },
             page("21-insights", "Insights page") { $0.show(.insights) },
+            page("21b-insights-board-wide", "Insights at the approved Wide board 1440 by 1200: the Meetings then Insights breadcrumb header with the period control, refresh and Save image, the Overview date range and four period totals, Daily activity with the Dictated switch, busiest day footer and active days, Dictation streaks with the numbered calendar, the paired app and meeting type meter rows, the separate word chips, the All time row, the collapsed Curiosities row and the privacy action bar",
+                 size: NSSize(width: 1440, height: 1200)) { $0.showInsights(InsightsBoardFixture.wide) },
+            page("21c-insights-board-first-view", "Insights at the approved FirstView board 1440 by 900: the first viewport without scrolling under the same Wide figures",
+                 size: NSSize(width: 1440, height: 900)) { $0.showInsights(InsightsBoardFixture.wide) },
+            page("21d-insights-board-first-dictation", "Insights at the approved FirstDictation board 1440 by 900: the first dictation notice naming Notes and today, the single white bar with the First dictation today footer, one day current and all-time best streaks, the one-line app row, the empty meeting type card and the deferred words, All time and Curiosities sections",
+                 size: NSSize(width: 1440, height: 900)) { $0.showInsights(InsightsBoardFixture.firstDictation) },
+            page("21e-insights-board-narrow", "Insights at the approved Narrow board 740 by 900: the 68 point rail, the period control beside Overview, four compact totals in one row, the stacked Daily activity and Dictation streaks cards with the compact numbered calendar, and the breakdowns still side by side",
+                 size: NSSize(width: 740, height: 900)) { $0.showInsights(InsightsBoardFixture.wide) },
             settings("22-shortcuts", "Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed") { $0.show(.shortcuts) },
             settings("22b-shortcuts-recording", "Shortcuts with the dictation shortcut recording, Control and Option held") { fixture in
                 fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation", recording: .dictation, held: [.control, .option])
@@ -3124,6 +3144,11 @@ enum ComponentCatalog {
                     row("count") {
                         MuesliActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
                     }
+                    row("detail glyph") {
+                        MuesliActionBar(title: "Insights", detail: "All stats stay on this Mac.", detailSymbol: .lockSimple,
+                                        secondaryLabel: "Copy summary", secondaryShortcut: MuesliShortcut("c", .command), onSecondary: {},
+                                        onAsk: {}, onActions: {})
+                    }
                     row("toast") {
                         MuesliActionBar(title: "Meetings", toast: "Moved to \(SampleLibrary.clientFolderName)", primaryLabel: "Join & transcribe", onAsk: {}, onActions: {})
                     }
@@ -3504,7 +3529,7 @@ enum ComponentCatalog {
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).muesliEditor(isFocused: false, isInvalid: true) }
                 })
             },
-            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge", width: 560) { _ in
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge, and the breadcrumb header form with back and forward history, the Meetings to Insights crumbs and a trailing accessory", width: 760) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     MuesliPaneHeader(
                         title: "Parakeet",
@@ -3514,6 +3539,14 @@ enum ComponentCatalog {
                     )
                     MuesliPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
                                      titleInk: MuesliTheme.textTertiary)
+                    MuesliPaneHeader(
+                        crumbs: [MuesliPaneCrumb(title: "Meetings", symbol: .users),
+                                 MuesliPaneCrumb(title: "Insights", symbol: .chartBar, isCurrentPage: true)],
+                        canGoBack: true, canGoForward: false, onBack: {}, onForward: {},
+                        accessory: {
+                            MuesliSegmentedControl(options: ["30 days", "90 days"], selection: .constant("30 days"),
+                                                   accessibilityLabel: "Time range", selectedKind: .tinted, title: { $0 })
+                        })
                 })
             },
             gallery("notice", "Notice panel, progress banner, bar and toast styles with honest processing status rows", width: 640) { _ in
@@ -3623,10 +3656,12 @@ enum ComponentCatalog {
                     row("selected") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: true); Text("Selected").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
                 })
             },
-            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, selected and plain") { _ in
+            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, selected and plain, and the meter, stat and percent accessories in a ranked breakdown row") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("plain") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
                     row("highlighted") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", excerpt: "The Quillet beta is ready", titleHighlights: ["quillet"], subtitleHighlights: ["beta"], excerptHighlights: ["quillet", "beta"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
+                    row("meter") { MuesliListRow(icon: .symbol("note.text"), title: "Notes", titleColumnWidth: 136, accessories: [.meter(74.0 / 184.0, label: "Notes meter, 40%"), .stat("74"), .percent("40%")], isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
+                    row("folded") { MuesliListRow(icon: .symbol("square.grid.2x2"), title: "Other apps", titleColumnWidth: 136, accessories: [.meter(11.0 / 184.0, label: "Other apps meter, 6%"), .stat("11"), .percent("6%")], isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
                 })
             },
             gallery("avatar-stack", "Overlapping person avatars with the overflow count") { _ in
@@ -3829,6 +3864,41 @@ enum ComponentCatalog {
                                                  onSeekChapter: { _ in }, onOpenRelated: { _ in }, onOpenFolder: {})
                     .frame(width: 344, height: 640)
                     .background(MuesliTheme.backgroundBase))
+            },
+            gallery("stat-strip", "Stat strip: four period cells regular and compact, and the inline All time row", width: 760) { _ in
+                let items = InsightsPageLogic.periodItems(InsightsBoardFixture.wide)
+                return AnyView(VStack(alignment: .leading, spacing: 12) {
+                    row("cells") { MuesliStatStrip(items: items, size: .regular, layout: .cells, accessibilityLabel: "Period totals") }
+                    row("compact") { MuesliStatStrip(items: items, size: .compact, layout: .cells, accessibilityLabel: "Period totals") }
+                    row("inline") { MuesliStatStrip(items: InsightsPageLogic.lifetimeItems(InsightsBoardFixture.wide), layout: .inline,
+                                                     title: "All time", titleSymbol: .clock, accessibilityLabel: "All time totals") }
+                })
+            },
+            gallery("bar-chart", "Bar chart: Daily activity with thirty daily bars, the dashed grid and axis labels, the peak bar in white, the busiest bar crosshair, dot, date pill and tooltip, and the footer line", width: 760) { _ in
+                let snapshot = InsightsBoardFixture.wide
+                let points = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .thirtyDays, metric: .words)
+                let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: snapshot.generatedAt, unitName: InsightsMetric.words.unitName)
+                return AnyView(VStack(alignment: .leading, spacing: 12) {
+                    MuesliBarChart(points: points, accessibilityLabel: "Daily words dictated chart", unitName: "words", restingIndex: 19)
+                    HStack(spacing: 8) {
+                        MuesliIcon(.chartBar, size: MuesliTheme.glyphSmall).foregroundStyle(MuesliTheme.textSecondary)
+                        Text(footer.label).font(MuesliTheme.captionMedium()).foregroundStyle(MuesliTheme.textSecondary)
+                        Text(footer.value).font(MuesliTheme.font(size: 12, weight: .semibold)).foregroundStyle(MuesliTheme.textPrimary)
+                        Spacer()
+                        Text(InsightsPageLogic.activeDaysCaption(active: snapshot.activeDaysInRange, total: snapshot.dailyActivity.count))
+                            .font(MuesliTheme.captionMedium()).foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                })
+            },
+            gallery("calendar-heatmap", "Calendar heatmap: regular and compact numbered calendars on the five-step sequential scale with today outlined, the in-surface tooltip, the Fewer words to More legend and a paged long range", width: 620) { _ in
+                let snapshot = InsightsBoardFixture.wide
+                let calendar = InsightsBoardFixture.calendar
+                let days = InsightsPageLogic.heatmapDays(snapshot)
+                let peak = days[19].date
+                return AnyView(VStack(alignment: .leading, spacing: 16) {
+                    row("regular") { MuesliCalendarHeatmap(days: days, now: snapshot.generatedAt, calendar: calendar, size: .regular, showsLegend: true, restingDate: peak) }
+                    row("compact") { MuesliCalendarHeatmap(days: days, now: snapshot.generatedAt, calendar: calendar, size: .compact, showsLegend: true) }
+                })
             },
             gallery("list-screen", "List screen shell: search bar, content and empty action bar", width: 760) { _ in
                 AnyView(
@@ -4040,6 +4110,79 @@ private struct ActionsBoardPreview: View {
         .padding(.horizontal, 10).frame(height: 42)
         .background(selected ? MuesliTheme.surfaceSelected : Color.clear, in: RoundedRectangle(cornerRadius: 6))
     }
+/// The fixed aggregate snapshots the Insights renders draw.
+enum InsightsBoardFixture {
+    static var calendar: Calendar {
+        var value = Calendar(identifier: .gregorian)
+        value.timeZone = .current
+        return value
+    }
+
+    private static var now: Date {
+        let parts = DateComponents(year: 2026, month: 12, day: 19, hour: 12)
+        return calendar.date(from: parts) ?? Date(timeIntervalSince1970: 1_798_761_600)
+    }
+
+    private static let barValues = [435, 180, 0, 620, 930, 710, 380, 565, 0, 0, 805, 1040, 480, 630, 395, 145, 0, 745, 925, 1320, 840, 500, 0, 0, 650, 1030, 720, 950, 485, 275]
+
+    private static func activity(_ values: [Int]) -> [InsightsDailyActivity] {
+        let start = calendar.startOfDay(for: calendar.date(from: DateComponents(year: 2026, month: 11, day: 20)) ?? now)
+        return values.enumerated().map { index, value in
+            let date = calendar.date(byAdding: .day, value: index, to: start) ?? start
+            return InsightsDailyActivity(date: date, words: value, meetings: 0, meetingWords: 0)
+        }
+    }
+
+    static let wide: InsightsSnapshot = {
+        let selected = InsightsTotals(dictationWords: 15755, dictationSessions: 184, meetingWords: 48360,
+                                      meetings: 24, averageWPM: 138, meetingDurationSeconds: 45600)
+        let lifetime = InsightsTotals(dictationWords: 58412, dictationSessions: 642, meetingWords: 174620,
+                                      meetings: 86, averageWPM: 131, meetingDurationSeconds: 200000)
+        return InsightsSnapshot(
+            range: .thirtyDays, generatedAt: now, lifetime: lifetime, selected: selected,
+            dailyActivity: activity(barValues), currentStreakDays: 6, longestStreakDays: 12, activeDaysInRange: 24,
+            dictationWords: [
+                InsightsWordFrequency(word: "review", count: 42), InsightsWordFrequency(word: "launch", count: 36),
+                InsightsWordFrequency(word: "Quillet", count: 28), InsightsWordFrequency(word: "brief", count: 24),
+                InsightsWordFrequency(word: "notes", count: 21),
+            ],
+            meetingWords: [
+                InsightsWordFrequency(word: "design", count: 96), InsightsWordFrequency(word: "release", count: 83),
+                InsightsWordFrequency(word: "testing", count: 67), InsightsWordFrequency(word: "Halvik", count: 48),
+                InsightsWordFrequency(word: "roadmap", count: 39),
+            ],
+            appUsage: [
+                InsightsUsage(id: "bundle:com.apple.Notes", name: "Notes", sessions: 74, words: 10738),
+                InsightsUsage(id: "bundle:com.apple.mail", name: "Mail", sessions: 46, words: 5000),
+                InsightsUsage(id: "bundle:com.tinyspeck.slackmacgap", name: "Slack", sessions: 32, words: 3100),
+                InsightsUsage(id: "bundle:com.apple.Safari", name: "Safari", sessions: 21, words: 2100),
+                InsightsUsage(id: "bundle:com.apple.iCal", name: "Calendar", sessions: 7, words: 700),
+                InsightsUsage(id: "bundle:com.apple.MobileSMS", name: "Messages", sessions: 4, words: 400),
+            ],
+            meetingTypeUsage: [
+                InsightsUsage(id: "type:standup", name: "Standup", sessions: 9, words: 5000),
+                InsightsUsage(id: "type:design review", name: "Design review", sessions: 6, words: 4000),
+                InsightsUsage(id: "type:one-on-one", name: "One-on-one", sessions: 4, words: 2500),
+                InsightsUsage(id: "type:planning", name: "Planning", sessions: 3, words: 1800),
+                InsightsUsage(id: "type:workshop", name: "Workshop", sessions: 2, words: 1100),
+            ]
+        )
+    }()
+
+    static let firstDictation: InsightsSnapshot = {
+        var values = [Int](repeating: 0, count: 30)
+        values[29] = 24
+        let totals = InsightsTotals(dictationWords: 24, dictationSessions: 1, meetingWords: 0,
+                                    meetings: 0, averageWPM: 96, meetingDurationSeconds: 0)
+        let first = InsightsFirstDictation(destinationName: "Notes", day: calendar.startOfDay(for: now), words: 24)
+        return InsightsSnapshot(
+            range: .thirtyDays, generatedAt: now, lifetime: totals, selected: totals,
+            dailyActivity: activity(values), currentStreakDays: 1, longestStreakDays: 1, activeDaysInRange: 1,
+            dictationWords: [InsightsWordFrequency(word: "today", count: 1)], meetingWords: [],
+            appUsage: [InsightsUsage(id: "bundle:com.apple.Notes", name: "Notes", sessions: 1, words: 24)],
+            meetingTypeUsage: [], firstDictation: first
+        )
+    }()
 }
 
 /// A model that never answers, so a chat stays in its streaming state for a picture.

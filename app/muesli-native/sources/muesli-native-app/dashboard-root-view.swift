@@ -698,12 +698,21 @@ struct DashboardRootView: View {
             case .insights:
                 InsightsView(
                     initialSection: appState.insightsInitialSection,
-                    loadSnapshot: { range in try await controller.insightsSnapshot(range: range) },
+                    loadSnapshot: { range in
+                        if let rendered = controller.insightsRenderSnapshot { return rendered }
+                        return try await controller.insightsSnapshot(range: range)
+                    },
                     loadCuriosity: { range, now in
                         try await controller.insightsWordsBeforeCodeSwitch(range: range, now: now)
                     },
                     onBack: { controller.closeInsights() },
-                    backLabel: appState.insightsBackLabel
+                    originTab: appState.insightsReturnTab,
+                    onAsk: { controller.showMeetingChatWindow() },
+                    onOpenDictations: {
+                        appState.meetingsNavigationState = .browser
+                        appState.selectedTab = .dictations
+                        controller.syncAppState()
+                    }
                 )
             case .meetings:
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)

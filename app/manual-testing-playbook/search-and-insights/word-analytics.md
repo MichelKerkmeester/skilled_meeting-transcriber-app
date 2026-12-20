@@ -33,7 +33,7 @@ Preconditions:
 1. Open Skilled Transcriber and click **About** in the sidebar.
 2. Check that the page has no analytics switch or analytics card.
 3. Click **Meetings** in the sidebar.
-4. Click the **words** figure and read the number under **Words dictated · all time**.
+4. Click the **words** figure and read the **Words dictated** value under **Overview** and the **All time** row.
 5. Click **Back to Meetings** and dictate the fixture script through the app.
 6. Click the **words** figure again and read the same line.
 
@@ -42,9 +42,9 @@ Preconditions:
 - Step 1: the About page opens with its Support, Data and Acknowledgements cards.
 - Step 2: no analytics switch appears anywhere on the About page.
 - Step 3: the Meetings page opens with its three figures in one gray line under the search field, above the list.
-- Step 4: the Insights header reads **INSIGHTS** and the line under the large number reads **Words dictated · all time** with a whole number.
+- Step 4: the Insights header reads **Meetings**, then **Insights**, and **Overview** shows a whole number for **Words dictated** with its session count, while **All time** shows the lifetime words dictated.
 - Step 5: the new dictation appears under **Today** in the feed.
-- Step 6: the same line shows a larger number that has risen by about the words you spoke.
+- Step 6: the same totals show a larger number that has risen by about the words you spoke.
 
 ### Evidence
 

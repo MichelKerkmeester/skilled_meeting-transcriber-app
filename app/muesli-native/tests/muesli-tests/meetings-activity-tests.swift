@@ -52,7 +52,7 @@ struct MeetingsActivityScopeTests {
         #expect(state.selectedTab == .meetings)
         #expect(state.meetingsActivity == .meetings)
         #expect(state.insightsReturnTab == .meetings)
-        #expect(state.insightsBackLabel == "Back to Meetings")
+        #expect(state.insightsReturnTab == .meetings)
     }
 }
 
@@ -183,7 +183,7 @@ struct TimelineRedirectTests {
         controller.appState.selectedTab = .meetings
         controller.openInsights(section: .streak)
         #expect(controller.appState.selectedTab == .insights)
-        #expect(controller.appState.insightsBackLabel == "Back to Meetings")
+        #expect(controller.appState.insightsReturnTab == .meetings)
         controller.closeInsights()
         #expect(controller.appState.selectedTab == .meetings)
     }

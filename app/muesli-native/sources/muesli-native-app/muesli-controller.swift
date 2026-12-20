@@ -1937,6 +1937,10 @@ public final class MuesliController: NSObject {
         appState.selectedTab = appState.insightsReturnTab
     }
 
+    /// Set only by the screenshot harness, which injects a fixed aggregate snapshot so a render
+    /// draws the same figures instead of reading the fixture store.
+    var insightsRenderSnapshot: InsightsSnapshot?
+
     func insightsSnapshot(range: InsightsRange) async throws -> InsightsSnapshot {
         let databaseURL = dictationStore.resolvedDatabaseURL
         return try await Task.detached(priority: .utility) {
