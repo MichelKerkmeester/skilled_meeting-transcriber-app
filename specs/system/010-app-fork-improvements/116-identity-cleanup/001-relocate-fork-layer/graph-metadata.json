@@ -13,15 +13,27 @@
     "trigger_phrases": [
       "relocate fork layer",
       "retire app fork",
-      "app shell wrapper rename"
+      "app shell wrapper rename",
+      "relocate fork layer plan",
+      "identity cleanup relocate fork layer plan",
+      "relocate fork layer tasks",
+      "identity cleanup relocate fork layer tasks",
+      "relocate fork layer acceptance criteria",
+      "identity cleanup relocate fork layer acceptance criteria"
     ],
     "key_topics": [
-      "fork layer",
-      "checkers",
-      "maintenance",
-      "app.sh",
-      "test filters",
-      "gate config"
+      "relocate",
+      "fork",
+      "layer",
+      "retire",
+      "app",
+      "shell",
+      "wrapper",
+      "rename",
+      "plan",
+      "identity",
+      "cleanup",
+      "tasks"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -30,17 +42,22 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/fork/conversion/*",
-      "app/fork/features.tsv",
-      "app/fork/README.md",
-      "app/fork/",
       "scripts/fork.sh",
-      "scripts/gate-config.sh",
       "scripts/check_licenses.sh",
-      ".github/workflows/*.yml",
-      "README.md",
-      "app/feature-catalog/",
-      "scripts/checks/test_*.py"
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      "app/README.md",
+      "app/ARCHITECTURE.md",
+      "app/fork/features.tsv",
+      "scripts/README.md",
+      "references/system-map.md",
+      "references/code-conventions.md",
+      "references/history-and-open-items.md",
+      "references/upstream-ideas.md",
+      "app/design-system/README.md",
+      "app/feature-catalog/feature-catalog.md",
+      "specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/scripts/verify.sh",
+      "app/fork/README.md",
+      ".github/workflows/conversion-tools.yml"
     ],
     "entities": [
       {
@@ -66,11 +83,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
+        "kind": "script",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "PULL_REQUEST_TEMPLATE.md",
+        "kind": "doc",
+        "path": ".github/PULL_REQUEST_TEMPLATE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "features.tsv",
+        "kind": "file",
+        "path": "app/fork/features.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "references/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "upstream-ideas.md",
+        "kind": "doc",
+        "path": "references/upstream-ideas.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "verify.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/scripts/verify.sh",
+        "source": "derived"
+      },
+      {
+        "name": "conversion-tools.yml",
+        "kind": "config",
+        "path": ".github/workflows/conversion-tools.yml",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Move",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Retire app/fork by moving its four checkers and 119 tests to scripts/checks, its three data files to app/maintenance, and scripts/fork.sh to scripts/app.sh, update every caller and cache path, and share one package and test-filter definition with non-empty filter and missing-suite guards.",
+    "causal_summary": "`app/fork/` is the last maintenance layer inside the app tree",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T08:08:20.473Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -79,11 +216,11 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:ea1c6a438c0061b6ac5457fdd71214e612a1dbfc2fad83ba6b2ac482a0f6c67f",
+    "source_fingerprint": "sha256:a72cdce4e6e426c10c7012d3f32a5688b3df4f620dc7e15d83b6a317858cd9af",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bbfdf599ed97afe86c8a2cd69f1d2d0439d7317d5d65282b8dbc35edc522dd5d",
-      "plan.md": "4cd6eb19b24e607428f1543efbd00957b07da8054b5e29be1fa1aa3308a851e7",
+      "spec.md": "e8dbd363869cf3cde055c71b0368899cda324297e7a3a2c67ce3f5ac448d10d6",
+      "plan.md": "23086195f0c128d9136ffe58b8ccab99c62f5a042f010a38346bc527bc7d1a93",
       "tasks.md": "26aabb932337c834bdb7d114c1ea639da52c55534e6d1d55c145ec9270aee428"
     },
     "last_active_child_id": null,

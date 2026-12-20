@@ -65,7 +65,7 @@ One build wrapper and one checker folder outside the app tree with maintenance d
 - scripts/app.sh owns status, build, previews and install and reads app/maintenance records.
 - scripts/gate-config.sh owns package path and TEST_FILTERS and rejects empty filters and missing suites.
 - scripts/checks holds 4 checkers, 4 test files, exclusions.txt and README with 119 tests.
-- app/maintenance holds features.tsv 50 rows, markers.json 32 markers and settings.json 2 keys with exact moved bytes.
+- app/maintenance holds features.tsv 50 rows, markers.json 32 markers and settings.json 2 keys with exact moved bytes. Child 008 later rewrites the five old-name marker strings with their matching source literals in lockstep.
 
 ### Data Flow
 
