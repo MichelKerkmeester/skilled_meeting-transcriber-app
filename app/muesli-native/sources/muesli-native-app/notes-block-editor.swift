@@ -115,6 +115,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     var onSelectionChange: ((NSRange) -> Void)?
     var onGeometryChange: (([UUID: CGRect]) -> Void)?
     var onUndoAvailabilityChange: (() -> Void)?
+    var onSlashRequested: ((UUID) -> Void)?
     var reduceMotion: Bool = false
     var searchTerms: [String] = [] {
         didSet { if searchTerms != oldValue { applyStylesPreservingSelection() } }
@@ -616,8 +617,16 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             isRestyleDeferred = false
             applyStylesPreservingSelection()
         }
+        detectSlashInserter()
         publishIfChanged()
         onUndoAvailabilityChange?()
+    }
+
+    private func detectSlashInserter() {
+        guard let current = currentBlockRange() else { return }
+        guard displayText(for: current.block) == "/", current.selection.location == 1,
+              current.selection.length == 0 else { return }
+        onSlashRequested?(current.block.id)
     }
 
     private struct BlockRun {
@@ -647,23 +656,34 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         var newRanges: [UUID: NSRange] = [:]
         var updatedBlocks: [NotesBlock] = []
         let nsString = storage.string as NSString
+        var cursor = 0
 
         for block in updated.blocks {
-            guard let rangeForBlock = blockDisplayRanges[block.id] else {
+            guard blockDisplayRanges[block.id] != nil else {
                 updatedBlocks.append(block)
                 continue
             }
-            guard let run = runs.first(where: { $0.id == block.id }), run.range.location < storage.length, NSMaxRange(run.range) <= storage.length else {
-                updatedBlocks.append(block)
-                continue
+            if let run = runs.first(where: { $0.id == block.id }), NSMaxRange(run.range) <= storage.length {
+                let newDisplay = nsString.substring(with: run.range)
+                newRanges[block.id] = run.range
+                cursor = NSMaxRange(run.range) + 1
+                if newDisplay == displayText(for: block) {
+                    updatedBlocks.append(block)
+                    continue
+                }
+                updatedBlocks.append(applyingDisplayText(newDisplay, to: block))
+            } else {
+                // A block whose characters all left the text storage was cleared. It collapses to
+                // an empty range at the cursor so later edits and overlays use current coordinates.
+                let emptyRange = NSRange(location: min(cursor, nsString.length), length: 0)
+                newRanges[block.id] = emptyRange
+                cursor = emptyRange.location + 1
+                if displayText(for: block).isEmpty {
+                    updatedBlocks.append(block)
+                } else {
+                    updatedBlocks.append(applyingDisplayText("", to: block))
+                }
             }
-            let newDisplay = nsString.substring(with: run.range)
-            newRanges[block.id] = NSRange(location: rangeForBlock.location, length: run.range.length)
-            if newDisplay == displayText(for: block) {
-                updatedBlocks.append(block)
-                continue
-            }
-            updatedBlocks.append(applyingDisplayText(newDisplay, to: block))
         }
         updated = NotesBlockDocument(
             blocks: updatedBlocks,
@@ -673,9 +693,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             lineEnding: updated.lineEnding
         )
         document = updated
-        if presentation == .source {
-            blockDisplayRanges = newRanges
-        }
+        blockDisplayRanges = newRanges
         if let owner = block(at: textView.selectedRange().location) {
             textView.typingAttributes = typingAttributes(for: owner)
         } else {
@@ -773,17 +791,42 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         return updated
     }
 
-    /// Keeps existing inline mark ranges when rendered text is edited, clipping spans to the new
-    /// display length so typing inside styled text never drops the marks already there.
+    /// Keeps existing inline mark ranges when rendered text is edited, shifting each span by the
+    /// edit delta so marks stay on their characters and typing inside styled text keeps them.
     private func preservedRuns(from inline: NotesInlineContent, editingTo newText: String) -> [NotesInlineRun] {
         let ns = newText as NSString
         let length = ns.length
-        let spans = inline.spans.filter { $0.contentRange.length > 0 }
+        let spans = inline.derivedSpans.filter { $0.contentRange.length > 0 }
         guard !spans.isEmpty, length > 0 else {
             return [NotesInlineRun(text: newText, styles: [], link: nil, color: nil)]
         }
+        let oldText = inline.plainText as NSString
+        let oldLength = oldText.length
+        let shared = min(oldLength, length)
+        var prefix = 0
+        while prefix < shared, oldText.character(at: prefix) == ns.character(at: prefix) { prefix += 1 }
+        var suffix = 0
+        while suffix < shared - prefix,
+              oldText.character(at: oldLength - suffix - 1) == ns.character(at: length - suffix - 1) {
+            suffix += 1
+        }
+        let oldTailStart = oldLength - suffix
+        let newMiddleLength = length - suffix - prefix
+        func shifted(_ offset: Int) -> Int {
+            let clamped = min(max(0, offset), oldLength)
+            if clamped <= prefix { return clamped }
+            if clamped >= oldTailStart { return clamped + (length - oldLength) }
+            return prefix + min(clamped - prefix, newMiddleLength)
+        }
+        let mappedSpans = spans.map { span -> NotesInlineSpan in
+            var mapped = span
+            let start = shifted(span.contentRange.location)
+            let end = shifted(span.contentRange.location + span.contentRange.length)
+            mapped.contentRange = NSRange(location: start, length: max(0, end - start))
+            return mapped
+        }.filter { $0.contentRange.length > 0 }
         var boundaries = Set<Int>([0, length])
-        for span in spans {
+        for span in mappedSpans {
             boundaries.insert(min(max(0, span.contentRange.location), length))
             boundaries.insert(min(max(0, span.contentRange.location + span.contentRange.length), length))
         }
@@ -796,7 +839,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             var styles: NotesInlineStyle = []
             var link: String?
             var color: String?
-            for span in spans where span.contentRange.location < end && span.contentRange.location + span.contentRange.length > start {
+            for span in mappedSpans where span.contentRange.location < end && span.contentRange.location + span.contentRange.length > start {
                 styles.formUnion(span.styles)
                 if let spanLink = span.link, link == nil { link = spanLink }
                 if let spanColor = span.color, color == nil { color = spanColor }
@@ -1184,11 +1227,106 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
 enum NotesEditorPanel: Equatable {
     case blockMenu(UUID)
+    case blockType
     case overflow
     case owner(UUID)
     case due(UUID)
     case moveTo(UUID)
     case color(UUID)
+}
+
+enum NotesLinkEntryLogic {
+    /// Accepts a URL with a scheme and no whitespace so a link always commits a real destination.
+    static func validURL(_ raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              trimmed.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+              let url = URL(string: trimmed),
+              let scheme = url.scheme, !scheme.isEmpty else { return nil }
+        return trimmed
+    }
+}
+
+struct NotesBlockDragResolution: Equatable {
+    let previewBlockID: UUID?
+    let assignName: String?
+    let moveTarget: NotesBlockInteractions.MoveTarget
+}
+
+enum NotesBlockDragLogic {
+    /// Resolves a grip drag to the nearest row boundary and, for a task dragged across owner
+    /// groups, the owner of the nearest task row.
+    static func resolve(
+        draggedBlockID: UUID,
+        pointerY: CGFloat,
+        orderedBlocks: [NotesBlock],
+        frames: [UUID: CGRect],
+        document: NotesBlockDocument,
+        people: [String]
+    ) -> NotesBlockDragResolution? {
+        guard let draggedBlock = orderedBlocks.first(where: { $0.id == draggedBlockID }),
+              let draggedDocIndex = document.blockIndex(id: draggedBlockID) else { return nil }
+        let framed = orderedBlocks.compactMap { block -> (NotesBlock, CGRect)? in
+            guard let frame = frames[block.id] else { return nil }
+            return (block, frame)
+        }
+        guard framed.contains(where: { $0.0.id == draggedBlockID }), let first = framed.first, let last = framed.last else {
+            return nil
+        }
+        var boundaryY: [CGFloat] = [first.1.minY]
+        var boundaryPreview: [UUID?] = [nil]
+        for position in 1..<framed.count {
+            let previous = framed[position - 1].1
+            let current = framed[position].1
+            boundaryY.append((previous.maxY + current.minY) / 2)
+            boundaryPreview.append(framed[position - 1].0.id)
+        }
+        boundaryY.append(last.1.maxY)
+        boundaryPreview.append(last.0.id)
+        var bestIndex = 0
+        var bestDistance = CGFloat.greatestFiniteMagnitude
+        for index in boundaryY.indices {
+            let distance = abs(boundaryY[index] - pointerY)
+            if distance < bestDistance {
+                bestDistance = distance
+                bestIndex = index
+            }
+        }
+        let targetIndex: Int
+        if bestIndex >= framed.count {
+            targetIndex = max(document.blocks.count - 1, 0)
+        } else {
+            let anchor = framed[bestIndex].0
+            if let anchorDocIndex = document.blockIndex(id: anchor.id) {
+                targetIndex = anchorDocIndex - (draggedDocIndex < anchorDocIndex ? 1 : 0)
+            } else {
+                targetIndex = draggedDocIndex
+            }
+        }
+        var assignName: String?
+        var assignSlug: String?
+        var changesOwner = false
+        if case .task = draggedBlock.kind {
+            let tasks = framed.filter { if case .task = $0.0.kind { return true }; return false }
+            if let nearest = tasks.min(by: { verticalDistance($0.1, pointerY) < verticalDistance($1.1, pointerY) }),
+               nearest.0.task?.ownerSlug != draggedBlock.task?.ownerSlug {
+                assignSlug = nearest.0.task?.ownerSlug
+                assignName = assignSlug.map { NotesTaskMetadata.displayName(for: $0, people: people) } ?? "Unassigned"
+                changesOwner = true
+            }
+        }
+        let title = assignName.map { "Assign to \($0)" } ?? "Position \(targetIndex + 1)"
+        let target = NotesBlockInteractions.MoveTarget(title: title, index: targetIndex,
+                                                       ownerSlug: assignSlug, changesOwner: changesOwner)
+        return NotesBlockDragResolution(previewBlockID: boundaryPreview[bestIndex],
+                                        assignName: assignName, moveTarget: target)
+    }
+
+    private static func verticalDistance(_ frame: CGRect, _ y: CGFloat) -> CGFloat {
+        if y < frame.minY { return frame.minY - y }
+        if y > frame.maxY { return y - frame.maxY }
+        return 0
+    }
 }
 
 @MainActor
@@ -1220,6 +1358,7 @@ final class NotesBlockEditorSession: ObservableObject {
 
     let controller: NotesBlockEditorController
     let suggestionModel = NotesSuggestionModel()
+    var config: AppConfig
     var people: [String] = []
     var referenceDate = Date()
     var playheadSeconds = 0
@@ -1228,12 +1367,17 @@ final class NotesBlockEditorSession: ObservableObject {
     var onAskBlock: (UUID) -> Void = { _ in }
     var onRequestMeetingChat: () -> Void = {}
     var isNarrow = false
+    var reduceMotion: Bool = false {
+        didSet { controller.reduceMotion = reduceMotion }
+    }
     private var cancellables: Set<AnyCancellable> = []
     private var savedTask: DispatchWorkItem?
+    private var pendingDragTarget: NotesBlockInteractions.MoveTarget?
 
-    init(markdown: String, width: CGFloat) {
+    init(markdown: String, width: CGFloat, config: AppConfig = AppConfig()) {
         let parsed = NotesBlockDocument.parse(markdown)
         document = parsed
+        self.config = config
         controller = NotesBlockEditorController(document: parsed, width: width, presentation: .rendered)
         controller.onMarkdownChange = { [weak self] markdown in
             guard let self else { return }
@@ -1255,6 +1399,9 @@ final class NotesBlockEditorSession: ObservableObject {
             guard let self else { return }
             self.undoAvailable = self.controller.canUndo
             self.redoAvailable = self.controller.canRedo
+        }
+        controller.onSlashRequested = { [weak self] blockID in
+            self?.openSlash(for: blockID)
         }
         suggestionModel.$state
             .receive(on: RunLoop.main)
@@ -1340,8 +1487,9 @@ final class NotesBlockEditorSession: ObservableObject {
         var model = SelectionBubbleModel()
         model.blockType = toolbarBlockType
         model.activeMarks = Set(activeMarks.compactMap { SelectionBubbleMark(rawValue: $0.rawValue) })
-        model.isVisible = selectedRange.length > 0 && selectedBlockID != nil && panel == nil && slashBlockID == nil
+        model.isVisible = selectedRange.length > 0 && selectedBlockID != nil && panel == nil && slashBlockID == nil && !linkEntryRequested
         model.isPending = suggestionModel.isPending
+        model.reduceMotion = reduceMotion
         return model
     }
 
@@ -1364,14 +1512,11 @@ final class NotesBlockEditorSession: ObservableObject {
             controller.undo()
         case .redo:
             controller.redo()
-        case .blockType(let type):
-            panel = .overflow
-            _ = type
-            toggleBlockTypeMenu()
+        case .blockType(_):
+            openBlockTypeMenu()
         case .mark(let mark):
             if mark == .link {
-                linkEntryRequested = true
-                linkURL = ""
+                beginLinkEntry()
             } else {
                 controller.toggleMark(mark)
             }
@@ -1388,12 +1533,38 @@ final class NotesBlockEditorSession: ObservableObject {
         case .ask:
             if let id = selectedBlockID { onAskBlock(id) } else { onRequestMeetingChat() }
         case .moreFormatting:
+            linkEntryRequested = false
             panel = .overflow
         }
     }
 
+    func openBlockTypeMenu() {
+        linkEntryRequested = false
+        panel = .blockType
+        panelQuery = ""
+    }
+
     func toggleBlockTypeMenu() {
-        panel = .overflow
+        openBlockTypeMenu()
+    }
+
+    func beginLinkEntry() {
+        guard controller.currentBlockRange()?.selection.length ?? 0 > 0 else { return }
+        panel = nil
+        linkEntryRequested = true
+        linkURL = ""
+    }
+
+    func commitLinkEntry() {
+        guard let url = NotesLinkEntryLogic.validURL(linkURL) else { return }
+        controller.wrapSelectionInLink(url: url)
+        linkEntryRequested = false
+        linkURL = ""
+    }
+
+    func cancelLinkEntry() {
+        linkEntryRequested = false
+        linkURL = ""
     }
 
     func chooseBlockType(_ target: NotesBlockTypeTarget) {
@@ -1402,31 +1573,37 @@ final class NotesBlockEditorSession: ObservableObject {
     }
 
     func openBlockMenu(for blockID: UUID) {
+        linkEntryRequested = false
         panel = .blockMenu(blockID)
         panelQuery = ""
         turnIntoOpen = false
     }
 
     func openOwnerMenu(for blockID: UUID) {
+        linkEntryRequested = false
         panel = .owner(blockID)
     }
 
     func openDueMenu(for blockID: UUID) {
+        linkEntryRequested = false
         panel = .due(blockID)
         dueEntryText = controller.taskMetadata(blockID: blockID)?.dueDate ?? ""
     }
 
     func openMoveToMenu(for blockID: UUID) {
+        linkEntryRequested = false
         panel = .moveTo(blockID)
         panelQuery = ""
     }
 
     func openColorMenu(for blockID: UUID) {
+        linkEntryRequested = false
         panel = .color(blockID)
         panelQuery = ""
     }
 
     func openSlash(for blockID: UUID) {
+        linkEntryRequested = false
         slashBlockID = blockID
         slashQuery = ""
         panel = nil
@@ -1550,7 +1727,7 @@ final class NotesBlockEditorSession: ObservableObject {
         Task { @MainActor in
             await suggestionModel.request(skill: skill, selection: selection, context: "",
                                           blockID: targetBlockID, range: selectionRange,
-                                          config: AppConfig())
+                                          config: config)
         }
     }
 
@@ -1571,12 +1748,13 @@ final class NotesBlockEditorSession: ObservableObject {
 
     func previewSummary(generatedNotes: String) {
         _ = suggestionModel.previewSummaryRegeneration(generatedNotes: generatedNotes,
-                                                       previousNotes: document.serialized(), config: AppConfig())
+                                                       previousNotes: document.serialized(), config: config)
     }
 
     // MARK: Drag and grouping
 
     func beginDrag(blockID: UUID) {
+        pendingDragTarget = nil
         dragPreviewBlockID = blockID
         dragTargetBlockID = blockID
         dragAssignName = nil
@@ -1587,14 +1765,42 @@ final class NotesBlockEditorSession: ObservableObject {
         dragAssignName = assignName
     }
 
+    func updateGripDrag(blockID: UUID, translation: CGSize,
+                        orderedBlocks: [NotesBlock], frames: [UUID: CGRect]) {
+        if dragPreviewBlockID != blockID { beginDrag(blockID: blockID) }
+        guard let frame = frames[blockID],
+              let resolution = NotesBlockDragLogic.resolve(
+                draggedBlockID: blockID,
+                pointerY: frame.minY + rem(NotesEditorMetrics.handleRowOffset) + translation.height,
+                orderedBlocks: orderedBlocks,
+                frames: frames,
+                document: controller.document,
+                people: people) else { return }
+        updateDrag(targetBlockID: resolution.previewBlockID, assignName: resolution.assignName)
+        pendingDragTarget = resolution.moveTarget
+    }
+
+    func endGripDrag(blockID: UUID, translation: CGSize,
+                     orderedBlocks: [NotesBlock], frames: [UUID: CGRect]) {
+        updateGripDrag(blockID: blockID, translation: translation,
+                       orderedBlocks: orderedBlocks, frames: frames)
+        if let target = pendingDragTarget {
+            commitDrag(blockID: blockID, target: target)
+        } else {
+            cancelDrag()
+        }
+    }
+
     func commitDrag(blockID: UUID, target: NotesBlockInteractions.MoveTarget) {
         controller.moveBlock(blockID: blockID, to: target)
+        pendingDragTarget = nil
         dragPreviewBlockID = nil
         dragTargetBlockID = nil
         dragAssignName = nil
     }
 
     func cancelDrag() {
+        pendingDragTarget = nil
         dragPreviewBlockID = nil
         dragTargetBlockID = nil
         dragAssignName = nil
@@ -1628,12 +1834,14 @@ struct NotesBlockEditor: View {
     var savedStatus: NotesSavedStatus = .saved
     var isCompact: Bool = false
     var renderState: NotesEditorRenderState? = nil
+    var config: AppConfig = AppConfig()
     var onMarkdownChange: (String) -> Void = { _ in }
     var onSeek: (Int) -> Void = { _ in }
     var onAskBlock: (UUID) -> Void = { _ in }
     var onRequestMeetingChat: () -> Void = {}
     var onOpenChat: () -> Void = {}
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var session: NotesBlockEditorSession
     @State private var didApplyRender = false
     @State private var groupedTaskFrames: [UUID: CGRect] = [:]
@@ -1642,6 +1850,7 @@ struct NotesBlockEditor: View {
          playheadSeconds: Int = 0, searchTerms: [String] = [], citationBlockID: UUID? = nil,
          savedStatus: NotesSavedStatus = .saved, isCompact: Bool = false,
          renderState: NotesEditorRenderState? = nil,
+         config: AppConfig = AppConfig(),
          onMarkdownChange: @escaping (String) -> Void = { _ in },
          onSeek: @escaping (Int) -> Void = { _ in },
          onAskBlock: @escaping (UUID) -> Void = { _ in },
@@ -1657,13 +1866,16 @@ struct NotesBlockEditor: View {
         self.savedStatus = savedStatus
         self.isCompact = isCompact
         self.renderState = renderState
+        self.config = config
         self.onMarkdownChange = onMarkdownChange
         self.onSeek = onSeek
         self.onAskBlock = onAskBlock
         self.onRequestMeetingChat = onRequestMeetingChat
         self.onOpenChat = onOpenChat
-        _session = StateObject(wrappedValue: NotesBlockEditorSession(markdown: markdown,
-                                                                    width: min(NotesEditorMetrics.proseWidth, columnWidth)))
+        _session = StateObject(wrappedValue: NotesBlockEditorSession(
+            markdown: markdown,
+            width: min(NotesEditorMetrics.proseWidth, columnWidth),
+            config: config))
     }
 
     private var compact: Bool { isCompact || columnWidth <= NotesEditorMetrics.narrowContentWidth }
@@ -1687,6 +1899,8 @@ struct NotesBlockEditor: View {
             session.people = people
             session.referenceDate = referenceDate
             session.playheadSeconds = playheadSeconds
+            session.config = config
+            session.reduceMotion = reduceMotion
             session.onMarkdownChange = onMarkdownChange
             session.onSeek = onSeek
             session.onAskBlock = onAskBlock
@@ -1702,6 +1916,8 @@ struct NotesBlockEditor: View {
         .onChange(of: people) { _, newValue in session.people = newValue }
         .onChange(of: searchTerms) { _, newValue in session.controller.searchTerms = newValue }
         .onChange(of: citationBlockID) { _, newValue in session.controller.citationBlockID = newValue }
+        .onChange(of: config) { _, newValue in session.config = newValue }
+        .onChange(of: reduceMotion) { _, newValue in session.reduceMotion = newValue }
         .onChange(of: columnWidth) { _, _ in
             session.isNarrow = compact
         }
@@ -1823,7 +2039,16 @@ struct NotesBlockEditor: View {
                                   isVisible: true,
                                   isActive: session.panel != nil && session.selectedBlockID == hovered,
                                   onInsert: { session.openSlash(for: hovered) },
-                                  onActions: { session.openBlockMenu(for: hovered) })
+                                  onActions: { session.openBlockMenu(for: hovered) },
+                                  onGripDragChanged: { translation in
+                                      session.updateGripDrag(blockID: hovered, translation: translation,
+                                                             orderedBlocks: blocks, frames: frames)
+                                  },
+                                  onGripDragEnded: { translation in
+                                      session.endGripDrag(blockID: hovered, translation: translation,
+                                                          orderedBlocks: blocks, frames: frames)
+                                  },
+                                  reduceMotion: reduceMotion)
                     .offset(x: -rem(NotesEditorMetrics.handleOffset),
                             y: frame.minY + rem(NotesEditorMetrics.handleRowOffset))
             } else if let focused = session.selectedBlockID, let frame = frames[focused],
@@ -1832,7 +2057,16 @@ struct NotesBlockEditor: View {
                                   isVisible: true,
                                   isActive: session.panel != nil,
                                   onInsert: { session.openSlash(for: focused) },
-                                  onActions: { session.openBlockMenu(for: focused) })
+                                  onActions: { session.openBlockMenu(for: focused) },
+                                  onGripDragChanged: { translation in
+                                      session.updateGripDrag(blockID: focused, translation: translation,
+                                                             orderedBlocks: blocks, frames: frames)
+                                  },
+                                  onGripDragEnded: { translation in
+                                      session.endGripDrag(blockID: focused, translation: translation,
+                                                          orderedBlocks: blocks, frames: frames)
+                                  },
+                                  reduceMotion: reduceMotion)
                     .offset(x: -rem(NotesEditorMetrics.handleOffset),
                             y: frame.minY + rem(NotesEditorMetrics.handleRowOffset))
             }
@@ -1893,9 +2127,13 @@ struct NotesBlockEditor: View {
                renderState?.selectionBubbleIndex == nil, let selected = session.selectedBlockID,
                let frame = frames[selected] {
                 MuesliSelectionBubble(model: session.selectionBubbleModel,
-                                      onBlockType: { session.panel = .overflow },
+                                      onBlockType: { session.openBlockTypeMenu() },
                                       onMark: { mark in
-                                          session.controller.toggleMark(NotesToolbarMark(rawValue: mark.rawValue) ?? .bold)
+                                          if mark == .link {
+                                              session.beginLinkEntry()
+                                          } else {
+                                              session.controller.toggleMark(NotesToolbarMark(rawValue: mark.rawValue) ?? .bold)
+                                          }
                                       },
                                       onAsk: { session.onAskBlock(selected) },
                                       onSkill: { skill in
@@ -1937,7 +2175,7 @@ struct NotesBlockEditor: View {
             let frame = blockID.flatMap { session.blockFrames[$0] }
             return AnyView(NotesSuggestionCard(skillTitle: title, providerLabel: provider, proposedText: nil,
                                                errorMessage: message, onAccept: {}, onDiscard: { session.discardSuggestion() },
-                                               onRetry: { session.requestSkill(.blockImprove) })
+                                               onRetry: { Task { @MainActor in await session.suggestionModel.retry() } })
                 .offset(x: rem(NotesEditorMetrics.suggestionCardInset),
                         y: (frame?.maxY ?? 0) + rem(MuesliTheme.spacing8)))
         default:
@@ -2017,22 +2255,27 @@ struct NotesBlockEditor: View {
             if let targetID = session.dragTargetBlockID, let frame = frames[targetID] { return frame }
             return sourceFrame
         }()
+        let targetY: CGFloat = {
+            if let targetID = session.dragTargetBlockID, let frame = frames[targetID] { return frame.maxY }
+            if session.dragPreviewBlockID != nil, let first = blocks.first, let frame = frames[first.id] { return frame.minY }
+            return targetFrame.maxY
+        }()
         return ZStack(alignment: .topLeading) {
             Rectangle()
                 .fill(MuesliTheme.backgroundBase.opacity(1 - NotesEditorMetrics.dragSourceOpacity))
                 .frame(width: proseWidth, height: sourceFrame.height)
                 .offset(x: 0, y: sourceFrame.minY)
             preview
-                .rotationEffect(.degrees(NotesEditorMetrics.dragPreviewTiltDegrees))
+                .rotationEffect(.degrees(NotesBlockMotion.dragTilt(reduceMotion: reduceMotion)))
                 .offset(x: rem(NotesEditorMetrics.proseWidth * 0.35), y: targetFrame.maxY - rem(NotesEditorMetrics.dragPreviewPaddingY))
             Rectangle()
                 .fill(MuesliTheme.textPrimary)
                 .frame(width: proseWidth, height: rem(NotesEditorMetrics.dropIndicatorHeight))
-                .offset(x: 0, y: targetFrame.maxY)
+                .offset(x: 0, y: targetY)
             Circle()
                 .fill(MuesliTheme.textPrimary)
                 .frame(width: rem(NotesEditorMetrics.dropDotSize), height: rem(NotesEditorMetrics.dropDotSize))
-                .offset(x: -rem(NotesEditorMetrics.dropDotSize / 2), y: targetFrame.maxY - rem((NotesEditorMetrics.dropDotSize - NotesEditorMetrics.dropIndicatorHeight) / 2))
+                .offset(x: -rem(NotesEditorMetrics.dropDotSize / 2), y: targetY - rem((NotesEditorMetrics.dropDotSize - NotesEditorMetrics.dropIndicatorHeight) / 2))
             if let assign = session.dragAssignName {
                 HStack(spacing: rem(MuesliTheme.spacing4)) {
                     MuesliStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
@@ -2183,6 +2426,62 @@ struct NotesBlockEditor: View {
                 )
                 .offset(x: max(proseWidth - rem(280), 0), y: rem(NotesEditorMetrics.toolbarHeight + 8))
             }
+            if session.panel == .blockType {
+                let model = session.toolbarModel(compact: false)
+                let actions = model.blockTypeChoices.map { type in
+                    MuesliAction(id: "block-type-\(type.rawValue)", title: type.menuTitle,
+                                 symbol: type.symbol ?? "",
+                                 badges: type.badge.map { [MuesliActionBadge(text: $0)] } ?? [],
+                                 mark: type == model.blockType ? .on : .none)
+                }
+                MuesliActionPanel(
+                    sections: [MuesliActionSection(id: "block-type", title: "Block type", actions: actions)],
+                    selectedID: "block-type-\(model.blockType.rawValue)",
+                    query: $session.panelQuery,
+                    placeholder: "Search block types",
+                    width: rem(NotesEditorMetrics.blockMenuWidth),
+                    queryLabel: "Block type",
+                    onRun: { action in
+                        let raw = String(action.id.dropFirst("block-type-".count))
+                        if let type = NotesToolbarBlockType(rawValue: raw) {
+                            session.chooseBlockType(NotesBlockTypeTarget(toolbarType: type) ?? .text)
+                        }
+                    }
+                )
+                .offset(x: rem(MuesliTheme.spacing24),
+                        y: -rem(NotesEditorMetrics.documentTopGap) + rem(MuesliTheme.spacing4))
+            }
+            if session.linkEntryRequested, session.panel == nil {
+                let frame = session.selectedBlockID.flatMap { frames[$0] }
+                let valid = NotesLinkEntryLogic.validURL(session.linkURL) != nil
+                let sections = [MuesliActionSection(id: "link-entry", actions: [
+                    MuesliAction(id: "link-apply", title: "Apply link", symbol: "link", isEnabled: valid),
+                    MuesliAction(id: "link-cancel", title: "Cancel", symbol: "xmark"),
+                ])]
+                MuesliActionPanel(
+                    sections: sections,
+                    selectedID: valid ? "link-apply" : "link-cancel",
+                    query: .constant(""),
+                    width: rem(NotesEditorMetrics.blockMenuWidth),
+                    header: AnyView(NotesLinkEntryField(
+                        url: $session.linkURL,
+                        isValid: valid,
+                        onSubmit: { session.commitLinkEntry() },
+                        onCancel: { session.cancelLinkEntry() }
+                    )),
+                    queryLabel: "Link URL",
+                    showsFilterField: false,
+                    onRun: { action in
+                        if action.id == "link-apply" {
+                            session.commitLinkEntry()
+                        } else {
+                            session.cancelLinkEntry()
+                        }
+                    }
+                )
+                .offset(x: -rem(MuesliTheme.spacing32),
+                        y: (frame?.maxY ?? 0) + rem(MuesliTheme.spacing4))
+            }
             if case .owner(let blockID) = session.panel {
                 ownerMenu(blockID: blockID, frames: frames)
             }
@@ -2325,6 +2624,9 @@ struct NotesBlockEditor: View {
         let groups = session.document.ownerGroups(people: session.people)
         let progress = session.document.taskProgress()
         let blocks = session.visibleBlocks
+        let orderedTaskBlocks = groups.flatMap(\.tasks).compactMap { task in
+            blocks.first { $0.id == task.blockID }
+        }
         return GeometryReader { proxy in
             let proseWidth = min(rem(NotesEditorMetrics.proseWidth), proxy.size.width)
             let inset = max((proxy.size.width - proseWidth) / 2, 0)
@@ -2361,7 +2663,18 @@ struct NotesBlockEditor: View {
                                       isVisible: true,
                                       isActive: session.selectedBlockID == handleID,
                                       onInsert: { session.openSlash(for: handleID) },
-                                      onActions: { session.openBlockMenu(for: handleID) })
+                                      onActions: { session.openBlockMenu(for: handleID) },
+                                      onGripDragChanged: { translation in
+                                          session.updateGripDrag(blockID: handleID, translation: translation,
+                                                                 orderedBlocks: orderedTaskBlocks,
+                                                                 frames: groupedTaskFrames)
+                                      },
+                                      onGripDragEnded: { translation in
+                                          session.endGripDrag(blockID: handleID, translation: translation,
+                                                              orderedBlocks: orderedTaskBlocks,
+                                                              frames: groupedTaskFrames)
+                                      },
+                                      reduceMotion: reduceMotion)
                         .offset(x: frame.minX - rem(NotesEditorMetrics.handleOffset),
                                 y: frame.minY - rem(MuesliTheme.spacing2))
                 }
@@ -2478,14 +2791,35 @@ struct NotesBlockEditor: View {
 
     @ViewBuilder
     private func groupedRenderOverlay(groups: [NotesOwnerGroup], blocks: [NotesBlock], proseWidth: CGFloat) -> some View {
-        if let renderState = renderState, let dragIndex = renderState.dragBlockIndex,
-           blocks.indices.contains(dragIndex), let dragBlock = blocks.first(where: { $0.id == blocks[dragIndex].id }) {
+        let renderDragIndex = renderState?.dragBlockIndex
+        let dragBlock: NotesBlock? = {
+            if let dragIndex = renderDragIndex, blocks.indices.contains(dragIndex) {
+                return blocks.first { $0.id == blocks[dragIndex].id }
+            }
+            if let liveID = session.dragPreviewBlockID {
+                return blocks.first { $0.id == liveID }
+            }
+            return nil
+        }()
+        if let dragBlock {
             let rowHeight = rem(NotesEditorMetrics.taskRowHeight + MuesliTheme.spacing4)
             let sourceFrame = groupedTaskFrames[dragBlock.id]
             let dragY = sourceFrame?.minY ?? rem(52 + NotesEditorMetrics.groupHeaderHeight + 44)
-            let targetID = renderState.dragTargetBlockIndex.flatMap { blocks.indices.contains($0) ? blocks[$0].id : nil }
+            let targetID: UUID? = {
+                if renderDragIndex != nil {
+                    return renderState?.dragTargetBlockIndex.flatMap { blocks.indices.contains($0) ? blocks[$0].id : nil }
+                }
+                return session.dragTargetBlockID
+            }()
+            let assignName = renderDragIndex == nil ? session.dragAssignName : renderState?.dragAssignName
             let targetY: CGFloat = {
-                if let targetID, let frame = groupedTaskFrames[targetID] { return frame.minY }
+                if let targetID, let frame = groupedTaskFrames[targetID] {
+                    return renderDragIndex == nil ? frame.maxY : frame.minY
+                }
+                if renderDragIndex == nil, let firstTask = groups.flatMap(\.tasks).first,
+                   let frame = groupedTaskFrames[firstTask.blockID] {
+                    return frame.minY
+                }
                 return dragY + rowHeight * 2
             }()
             let previewHeight = rem(NotesEditorMetrics.taskRowHeight + NotesEditorMetrics.dragPreviewPaddingY * 2)
@@ -2495,7 +2829,7 @@ struct NotesBlockEditor: View {
                     .frame(width: proseWidth, height: sourceFrame?.height ?? rowHeight)
                     .offset(x: 0, y: dragY)
                 dragPreviewCard(block: dragBlock)
-                    .rotationEffect(.degrees(NotesEditorMetrics.dragPreviewTiltDegrees))
+                    .rotationEffect(.degrees(NotesBlockMotion.dragTilt(reduceMotion: reduceMotion)))
                     .offset(x: rem(MuesliTheme.spacing24), y: targetY - previewHeight / 2)
                 Rectangle()
                     .fill(MuesliTheme.textPrimary)
@@ -2506,7 +2840,7 @@ struct NotesBlockEditor: View {
                     .frame(width: rem(NotesEditorMetrics.dropDotSize), height: rem(NotesEditorMetrics.dropDotSize))
                     .offset(x: -rem(NotesEditorMetrics.dropDotSize / 2),
                             y: targetY - rem((NotesEditorMetrics.dropDotSize - NotesEditorMetrics.dropIndicatorHeight) / 2))
-                if let assign = renderState.dragAssignName {
+                if let assign = assignName {
                     HStack(spacing: rem(MuesliTheme.spacing4)) {
                         MuesliStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
                         Text("Assign to \(assign)")
@@ -2583,6 +2917,32 @@ private struct NotesBlockEditorRepresentable: NSViewRepresentable {
 }
 
 // MARK: - 8. PRIVATE EDITOR PARTS
+
+private struct NotesLinkEntryField: View {
+    @Binding var url: String
+    let isValid: Bool
+    let onSubmit: () -> Void
+    let onCancel: () -> Void
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        TextField("", text: $url)
+            .textFieldStyle(.plain)
+            .focused($isFocused)
+            .muesliField("Paste or type a link", value: url, isFocused: isFocused,
+                         isInvalid: !url.isEmpty && !isValid,
+                         leadingSymbol: "link", font: MuesliTheme.callout(),
+                         accessibilityLabel: "Link URL")
+            .padding(.horizontal, MuesliTheme.spacing10)
+            .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
+            .onSubmit {
+                if isValid { onSubmit() }
+            }
+            .onExitCommand { onCancel() }
+            .onAppear { isFocused = true }
+            .accessibilityIdentifier("notes-link-url")
+    }
+}
 
 private struct GroupedTaskFramePreference: PreferenceKey {
     static let defaultValue: [UUID: CGRect] = [:]

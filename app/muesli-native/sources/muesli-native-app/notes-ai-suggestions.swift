@@ -104,6 +104,8 @@ final class NotesSuggestionModel: ObservableObject {
     private let generator: NotesSuggestionGenerator
     private var lastRequest: NotesSuggestionRequest?
     private var lastConfig: AppConfig = AppConfig()
+    private var lastBlockID: UUID?
+    private var lastRange: NSRange?
 
     init(generator: NotesSuggestionGenerator? = nil) {
         self.generator = generator ?? { request, config in
@@ -137,6 +139,8 @@ final class NotesSuggestionModel: ObservableObject {
         let provider = NotesSuggestionProvider.label(config: config)
         lastRequest = request
         lastConfig = config
+        lastBlockID = blockID
+        lastRange = range
         state = .pending(skillTitle: skill.title, providerLabel: provider)
         do {
             let output = try await generator(request, config)
@@ -183,8 +187,8 @@ final class NotesSuggestionModel: ObservableObject {
                 providerLabel: pendingState.providerLabelOrEmpty,
                 originalText: request.selection,
                 proposedText: trimmed,
-                blockID: nil,
-                range: nil,
+                blockID: lastBlockID,
+                range: lastRange,
                 isSummaryPreview: false,
                 previousNotes: nil
             ))

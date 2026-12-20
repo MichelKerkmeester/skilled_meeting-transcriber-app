@@ -2162,7 +2162,7 @@ extension MeetingDetailView {
                 searchTerms: notesSearchTerms,
                 savedStatus: notesSaveStatus,
                 isCompact: notesCompact,
-                renderState: notesEditorRender,
+                renderState: notesEditorRender, config: appState.config,
                 onMarkdownChange: { notes in notesDidChange(notes, for: meeting) },
                 onSeek: { seconds in seekToNotesSource(seconds, meeting: meeting) },
                 onAskBlock: { _ in controller.showMeetingChatWindow() },
@@ -2314,7 +2314,7 @@ extension MeetingDetailView {
                 playheadSeconds: recordingPlayheadSeconds(),
                 searchTerms: [],
                 savedStatus: manualNotesSaveStatus == .saved ? .saved : .saving,
-                isCompact: column <= NotesEditorMetrics.narrowContentWidth * MuesliTheme.zoom.factor,
+                isCompact: column <= NotesEditorMetrics.narrowContentWidth * MuesliTheme.zoom.factor, config: appState.config,
                 onMarkdownChange: { notes in
                     guard editable else { return }
                     editableManualNotes = notes

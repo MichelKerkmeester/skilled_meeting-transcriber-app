@@ -60,6 +60,8 @@ struct NotesBlockInteractions {
         let title: String
         let index: Int
         let ownerSlug: String?
+        /// Whether the target assigns an owner, so an unassigned target clears the current owner.
+        var changesOwner: Bool = false
     }
 
     static func moveTargets(in document: NotesBlockDocument, blockID: UUID, people: [String]) -> [MoveTarget] {
@@ -70,16 +72,19 @@ struct NotesBlockInteractions {
         }
         for group in document.ownerGroups(people: people) {
             let index = group.tasks.first?.index ?? document.blocks.count - 1
-            targets.append(MoveTarget(title: "Assign to \(group.displayName)", index: index, ownerSlug: group.slug))
+            targets.append(MoveTarget(title: "Assign to \(group.displayName)", index: index,
+                                      ownerSlug: group.slug, changesOwner: true))
         }
         return targets
     }
 
     static func moveTo(in document: NotesBlockDocument, blockID: UUID, target: MoveTarget) -> NotesBlockDocument {
-        guard let index = document.blockIndex(id: blockID), case .task = document.blocks[index].kind, let owner = target.ownerSlug else {
+        guard let index = document.blockIndex(id: blockID), case .task = document.blocks[index].kind,
+              target.changesOwner else {
             return movingBlock(in: document, blockID: blockID, toIndex: target.index)
         }
-        return crossOwnerTaskDrop(in: document, taskID: blockID, targetOwnerSlug: owner, insertionIndex: target.index)
+        return crossOwnerTaskDrop(in: document, taskID: blockID, targetOwnerSlug: target.ownerSlug,
+                                  insertionIndex: target.index)
     }
 
     /// Keeps line separation intact after a block changes position. A block that used to be last
@@ -213,17 +218,39 @@ struct NotesBlockInteractions {
         }
         var updated = document
         let prefix = "<a id=\"\(anchor)\"></a>"
-        if block.kind == .task || block.kind == .quote || block.kind == .callout || block.kind == .codeBlock || block.kind == .toggle || block.kind == .divider {
-            var newBlock = block
-            newBlock.source = prefix + newBlock.source
-            newBlock.isDirty = false
-            updated.blocks[index] = newBlock
-        } else {
-            let newText = prefix + block.text
-            updated.blocks[index].text = newText
-            updated.blocks[index].inline = NotesInlineParser.parse(newText)
-            updated.blocks[index].isDirty = true
+        if block.kind == .divider {
+            // A divider line has no content slot for inline markup, so the anchor sits in its own
+            // paragraph directly above it and the divider keeps its line.
+            let anchorBlock = NotesBlock(
+                id: UUID(), kind: .paragraph, source: "", trailingTerminator: document.lineEnding,
+                text: prefix, inline: NotesInlineParser.parse(prefix), task: nil, listMarker: nil,
+                calloutKind: nil, code: nil, toggle: nil, isDirty: true
+            )
+            updated.blocks.insert(anchorBlock, at: index)
+            updated.gaps.insert("", at: min(index, updated.gaps.count))
+            return (updated, anchor)
         }
+        if block.kind == .codeBlock, var payload = block.code {
+            if payload.bodyLines.isEmpty {
+                payload.bodyLines = [prefix]
+            } else {
+                payload.bodyLines[0] = prefix + payload.bodyLines[0]
+            }
+            updated.blocks[index].code = payload
+            updated.blocks[index].text = payload.bodyLines.joined(separator: "\n")
+            updated.blocks[index].isDirty = true
+            return (updated, anchor)
+        }
+        if block.kind == .toggle, var payload = block.toggle {
+            payload.body = prefix + payload.body
+            updated.blocks[index].toggle = payload
+            updated.blocks[index].isDirty = true
+            return (updated, anchor)
+        }
+        let newText = prefix + block.text
+        updated.blocks[index].text = newText
+        updated.blocks[index].inline = NotesInlineParser.parse(newText)
+        updated.blocks[index].isDirty = true
         return (updated, anchor)
     }
 
@@ -355,11 +382,11 @@ extension NotesBlockInteractions {
             converted.task = block.task ?? NotesTaskMetadata()
         case .quote:
             converted.kind = .quote
-            converted.text = plain
+            converted.text = content
             converted.inline = nil
         case .callout:
             converted.kind = .callout
-            converted.text = plain
+            converted.text = content
             converted.calloutKind = "NOTE"
             converted.inline = nil
         case .codeBlock:
@@ -564,26 +591,23 @@ extension NotesBlockInteractions {
 
     // MARK: Action items
 
-    /// Converts the selected text into a task block in one edit, inheriting the owner of an
-    /// owner group when one is present.
+    /// Converts the block that holds the selection into a task block in one edit, inheriting the
+    /// owner of an owner group when one is present. The whole block keeps its text so text outside
+    /// the selection is never deleted.
     static func makingActionItem(in document: NotesBlockDocument, blockID: UUID, range: NSRange,
                                  inheritedOwnerSlug: String? = nil) -> NotesBlockDocument {
         guard let index = document.blockIndex(id: blockID) else { return document }
         var updated = document
         var block = updated.blocks[index]
-        let plain = block.inline?.plainText ?? block.text
-        let ns = plain as NSString
-        let location = min(max(0, range.location), ns.length)
-        let length = min(max(0, range.length), ns.length - location)
-        let selected = range.length > 0 ? ns.substring(with: NSRange(location: location, length: length)) : plain
+        let content = block.inline?.canonicalMarkdown ?? block.text
         let owner = block.task?.ownerSlug ?? inheritedOwnerSlug
         var metadata = block.task ?? NotesTaskMetadata()
         metadata.ownerSlug = owner
         block.kind = .task
         block.listMarker = .bullet("-")
         block.task = metadata
-        block.text = selected
-        block.inline = NotesInlineParser.parse(selected)
+        block.text = content
+        block.inline = NotesInlineParser.parse(content)
         block.calloutKind = nil
         block.code = nil
         block.toggle = nil
@@ -614,6 +638,8 @@ extension NotesBlockInteractions {
         } else if insertionIndex == blocks.count - 1, gaps.count < blocks.count - 1 {
             gaps.append(document.gaps.last ?? document.lineEnding)
         }
+        normalizeTerminators(of: &blocks, lineEnding: document.lineEnding,
+                             finalTerminator: document.blocks.last?.trailingTerminator ?? "")
         return (NotesBlockDocument(blocks: blocks, prefix: document.prefix, gaps: gaps,
                                    suffix: document.suffix, lineEnding: document.lineEnding), newBlock.id)
     }

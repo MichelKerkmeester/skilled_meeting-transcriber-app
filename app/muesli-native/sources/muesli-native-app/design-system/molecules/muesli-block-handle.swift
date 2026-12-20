@@ -32,11 +32,13 @@ struct MuesliBlockHandle: View {
     let onActions: () -> Void
     var onGripDragChanged: ((CGSize) -> Void)? = nil
     var onGripDragEnded: ((CGSize) -> Void)? = nil
+    var reduceMotion: Bool = false
 
     init(blockName: String = "", isVisible: Bool = true, isActive: Bool = false,
          onInsert: @escaping () -> Void, onActions: @escaping () -> Void,
          onGripDragChanged: ((CGSize) -> Void)? = nil,
-         onGripDragEnded: ((CGSize) -> Void)? = nil) {
+         onGripDragEnded: ((CGSize) -> Void)? = nil,
+         reduceMotion: Bool = false) {
         self.blockName = blockName
         self.isVisible = isVisible
         self.isActive = isActive
@@ -44,6 +46,7 @@ struct MuesliBlockHandle: View {
         self.onActions = onActions
         self.onGripDragChanged = onGripDragChanged
         self.onGripDragEnded = onGripDragEnded
+        self.reduceMotion = reduceMotion
     }
 
     var body: some View {
@@ -55,7 +58,7 @@ struct MuesliBlockHandle: View {
         .frame(width: rem(NotesEditorMetrics.handleStripWidth))
         .opacity(isVisible ? 1 : 0)
         .allowsHitTesting(isVisible)
-        .animation(.easeOut(duration: NotesBlockMotion.revealDuration(reduceMotion: false)), value: isVisible)
+        .animation(.easeOut(duration: NotesBlockMotion.revealDuration(reduceMotion: reduceMotion)), value: isVisible)
         .accessibilityElement(children: .contain)
     }
 

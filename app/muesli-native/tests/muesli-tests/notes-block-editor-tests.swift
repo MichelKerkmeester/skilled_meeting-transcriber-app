@@ -446,9 +446,9 @@ struct NotesBlockEditorTests {
                                                               range: NSRange(location: 6, length: 17),
                                                               inheritedOwnerSlug: "jordan-vale")
         #expect(unowned.blocks[0].kind == .task)
-        #expect(unowned.blocks[0].text == "dictionary import")
+        #expect(unowned.blocks[0].text == "Check dictionary import on a clean Mac.")
         #expect(unowned.blocks[0].task?.ownerSlug == "jordan-vale")
-        #expect(unowned.serialized().contains("- [ ] dictionary import @owner(jordan-vale)"))
+        #expect(unowned.serialized().contains("- [ ] Check dictionary import on a clean Mac. @owner(jordan-vale)"))
     }
 
     // MARK: - Board 6: Review card and Ask
@@ -802,6 +802,13 @@ struct NotesBlockEditorTests {
         bubble.reduceMotion = true
         #expect(bubble.reduceMotion)
         #expect(NotesBlockMotion.dropIndicatorHeight(reduceMotion: true) < NotesBlockMotion.dropIndicatorHeight(reduceMotion: false))
+        let session = NotesBlockEditorSession(markdown: "Alpha.\n", width: 720)
+        #expect(!session.controller.reduceMotion)
+        session.reduceMotion = true
+        #expect(session.reduceMotion)
+        #expect(session.controller.reduceMotion)
+        _ = MuesliBlockHandle(blockName: "Summary", isVisible: true, isActive: false,
+                              onInsert: {}, onActions: {}, reduceMotion: true)
     }
 
     @Test("Narrow layout fits without horizontal scroll and keeps all commands")
@@ -934,5 +941,276 @@ struct NotesBlockEditorTests {
         #expect(!textView.hasMarkedText())
         #expect(published.count == 1)
         #expect(controller.document.serialized().contains("かな"))
+    }
+
+    // MARK: - Review fixes
+
+    @Test("Copy link anchor lands inside modeled blocks and keeps pending edits")
+    func blockAnchorKeepsKindAndPendingEdits() throws {
+        let harness = makeHarness(source: "- [ ] Draft release note\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let taskID = controller.document.blocks[0].id
+        controller.placeCaret(inBlock: taskID, offset: 18)
+        textView.insertText(" today", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(controller.document.blocks[0].isDirty)
+        let anchored = NotesBlockInteractions.addingBlockAnchor(in: controller.document, blockID: taskID)
+        let serialized = anchored.document.serialized()
+        #expect(serialized == "- [ ] <a id=\"b1\"></a>Draft release note today\n")
+        let reparsed = NotesBlockDocument.parse(serialized)
+        #expect(reparsed.blocks[0].kind == .task)
+        #expect(reparsed.blocks[0].inline?.anchors.contains { $0.id == "b1" } == true)
+        #expect(reparsed.blocks[0].renderedText == "Draft release note today")
+
+        let quoteDoc = NotesBlockDocument.parse("> Quoted line\n")
+        let quoted = NotesBlockInteractions.addingBlockAnchor(in: quoteDoc, blockID: quoteDoc.blocks[0].id)
+        #expect(quoted.document.serialized() == "> <a id=\"b1\"></a>Quoted line\n")
+        let quoteReload = NotesBlockDocument.parse(quoted.document.serialized())
+        #expect(quoteReload.blocks[0].kind == .quote)
+        #expect(NotesBlockInteractions.existingAnchorIDs(in: quoteReload) == ["b1"])
+
+        let calloutDoc = NotesBlockDocument.parse("> [!NOTE]\n> Body line\n")
+        let calloutAnchored = NotesBlockInteractions.addingBlockAnchor(in: calloutDoc, blockID: calloutDoc.blocks[0].id)
+        #expect(calloutAnchored.document.serialized() == "> [!NOTE]\n> <a id=\"b1\"></a>Body line\n")
+        #expect(NotesBlockDocument.parse(calloutAnchored.document.serialized()).blocks[0].kind == .callout)
+
+        let codeDoc = NotesBlockDocument.parse("```\nlet beta = 1\n```\n")
+        let codeAnchored = NotesBlockInteractions.addingBlockAnchor(in: codeDoc, blockID: codeDoc.blocks[0].id)
+        #expect(codeAnchored.document.serialized() == "```\n<a id=\"b1\"></a>let beta = 1\n```\n")
+        #expect(NotesBlockDocument.parse(codeAnchored.document.serialized()).blocks[0].kind == .codeBlock)
+
+        let toggleDoc = NotesBlockDocument.parse("<details>\n<summary>Details</summary>\n\nToggle body.\n</details>\n")
+        let toggleAnchored = NotesBlockInteractions.addingBlockAnchor(in: toggleDoc, blockID: toggleDoc.blocks[0].id)
+        let toggleReload = NotesBlockDocument.parse(toggleAnchored.document.serialized())
+        #expect(toggleReload.blocks[0].kind == .toggle)
+        #expect(toggleReload.blocks[0].toggle?.body.contains("<a id=\"b1\"></a>Toggle body.") == true)
+        #expect(toggleReload.blocks[0].toggle?.summary == "Details")
+
+        let dividerDoc = NotesBlockDocument.parse("Alpha.\n\n---\n")
+        let dividerID = try #require(dividerDoc.blocks.last?.id)
+        let dividerAnchored = NotesBlockInteractions.addingBlockAnchor(in: dividerDoc, blockID: dividerID)
+        let dividerReload = NotesBlockDocument.parse(dividerAnchored.document.serialized())
+        #expect(dividerReload.blocks.contains { $0.kind == .divider })
+        #expect(NotesBlockInteractions.existingAnchorIDs(in: dividerReload) == ["b1"])
+    }
+
+    @Test("Adding a task at the end of a note without a trailing newline keeps the list intact")
+    func insertingTaskAtEndWithoutTrailingNewline() {
+        let document = NotesBlockDocument.parse("- [ ] a\n- [ ] b")
+        let added = NotesBlockInteractions.insertingTask(in: document, taskBlockID: nil, ownerSlug: nil)
+        #expect(added.document.serialized() == "- [ ] a\n- [ ] b\n- [ ] ")
+        let reparsed = NotesBlockDocument.parse(added.document.serialized())
+        #expect(reparsed.taskItems().count == 3)
+        #expect(reparsed.taskItems().last?.text == "")
+        let trailing = NotesBlockDocument.parse("- [ ] a\n- [ ] b\n")
+        let addedWithNewline = NotesBlockInteractions.insertingTask(in: trailing, taskBlockID: nil, ownerSlug: nil)
+        #expect(addedWithNewline.document.serialized() == "- [ ] a\n- [ ] b\n- [ ] \n")
+    }
+
+    @Test("Turn into Quote and Callout keeps inline marks")
+    func turnIntoQuoteAndCalloutKeepsMarks() {
+        let source = "Ship the **beta** on *Friday* with [notes](https://example.com).\n"
+        let document = NotesBlockDocument.parse(source)
+        let blockID = document.blocks[0].id
+        let quote = NotesBlockInteractions.convertingBlock(in: document, blockID: blockID, to: .quote)
+        #expect(quote.serialized() == "> Ship the **beta** on *Friday* with [notes](https://example.com).\n")
+        let callout = NotesBlockInteractions.convertingBlock(in: document, blockID: blockID, to: .callout)
+        #expect(callout.serialized() == "> [!NOTE]\n> Ship the **beta** on *Friday* with [notes](https://example.com).\n")
+    }
+
+    @Test("Deleting a block's whole text reaches the model and updates display ranges")
+    func deletingWholeBlockTextUpdatesModel() throws {
+        let harness = makeHarness(source: "Alpha.\n\nBeta.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let betaID = controller.document.blocks[1].id
+        let range = try #require(controller.displayRange(forBlockAt: 1))
+        textView.textStorage?.replaceCharacters(in: range, with: "")
+        controller.handleTextChange()
+        #expect(controller.document.blocks[1].plainText == "")
+        #expect(!controller.document.serialized().contains("Beta"))
+        #expect(controller.blockID(at: range.location) == betaID)
+        #expect(controller.displayRange(for: betaID)?.length == 0)
+    }
+
+    @Test("Rendered typing refreshes block display ranges")
+    func renderedTypingRefreshesDisplayRanges() throws {
+        let harness = makeHarness(source: "Alpha.\n\nBeta.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let alphaID = controller.document.blocks[0].id
+        let betaID = controller.document.blocks[1].id
+        controller.placeCaret(inBlock: alphaID, offset: 5)
+        textView.insertText("!", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(controller.displayRange(for: alphaID)?.length == 7)
+        #expect(controller.displayRange(for: betaID) == NSRange(location: 8, length: 5))
+        #expect(controller.document.serialized() == "Alpha!.\n\nBeta.\n")
+    }
+
+    @Test("Rendered edits shift inline marks with the edit delta")
+    func renderedEditShiftsInlineMarks() throws {
+        let harness = makeHarness(source: "hello **world**\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let blockID = controller.document.blocks[0].id
+        controller.placeCaret(inBlock: blockID, offset: 0)
+        textView.insertText("X", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(controller.document.serialized() == "Xhello **world**\n")
+        controller.placeCaret(inBlock: blockID, offset: 0)
+        textView.insertText("Z", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(controller.document.serialized() == "ZXhello **world**\n")
+    }
+
+    @Test("Grip drag resolves drop targets and commits a cross-owner move")
+    func gripDragMovesBlocks() throws {
+        let session = NotesBlockEditorSession(markdown: "Alpha.\n\nBeta.\n\nGamma.\n", width: 720)
+        let blocks = session.visibleBlocks
+        let frames: [UUID: CGRect] = [
+            blocks[0].id: CGRect(x: 0, y: 0, width: 720, height: 20),
+            blocks[1].id: CGRect(x: 0, y: 28, width: 720, height: 20),
+            blocks[2].id: CGRect(x: 0, y: 56, width: 720, height: 20),
+        ]
+        let resolved = try #require(NotesBlockDragLogic.resolve(
+            draggedBlockID: blocks[0].id, pointerY: 90, orderedBlocks: blocks,
+            frames: frames, document: session.document, people: []))
+        #expect(resolved.previewBlockID == blocks[2].id)
+        #expect(resolved.moveTarget.index == 2)
+        #expect(resolved.moveTarget.title == "Position 3")
+        session.endGripDrag(blockID: blocks[0].id, translation: CGSize(width: 0, height: 70),
+                            orderedBlocks: blocks, frames: frames)
+        #expect(session.document.serialized() == "Beta.\n\nGamma.\n\nAlpha.\n")
+        #expect(session.dragPreviewBlockID == nil)
+        #expect(session.dragTargetBlockID == nil)
+
+        let tasks = NotesBlockEditorSession(markdown: "- [ ] Draft release note @owner(avery-quinn)\n- [ ] Check dictionary import @owner(jordan-vale)\n", width: 720)
+        let taskBlocks = tasks.visibleBlocks
+        let taskFrames: [UUID: CGRect] = [
+            taskBlocks[0].id: CGRect(x: 0, y: 0, width: 720, height: 20),
+            taskBlocks[1].id: CGRect(x: 0, y: 28, width: 720, height: 20),
+        ]
+        tasks.people = ["Avery Quinn", "Jordan Vale"]
+        tasks.endGripDrag(blockID: taskBlocks[0].id, translation: CGSize(width: 0, height: 34),
+                          orderedBlocks: taskBlocks, frames: taskFrames)
+        #expect(tasks.document.taskItems().map(\.ownerSlug) == ["jordan-vale", "jordan-vale"])
+        #expect(tasks.document.taskItems().map(\.text) == ["Check dictionary import", "Draft release note"])
+        #expect(tasks.dragAssignName == nil)
+    }
+
+    @Test("Link command opens URL entry and wraps the selection in one undo step")
+    func linkEntryWrapsSelection() {
+        #expect(NotesLinkEntryLogic.validURL("https://example.com") == "https://example.com")
+        #expect(NotesLinkEntryLogic.validURL("not a url") == nil)
+        #expect(NotesLinkEntryLogic.validURL("") == nil)
+        let session = NotesBlockEditorSession(markdown: "Owner: Priya today.\n", width: 720)
+        let blockID = session.document.blocks[0].id
+        session.controller.selectText(inBlock: blockID, range: NSRange(location: 7, length: 5))
+        session.run(.mark(.link))
+        #expect(session.linkEntryRequested)
+        session.linkURL = "not a url"
+        session.commitLinkEntry()
+        #expect(session.linkEntryRequested)
+        #expect(session.document.serialized() == "Owner: Priya today.\n")
+        session.linkURL = "https://example.com"
+        session.commitLinkEntry()
+        #expect(!session.linkEntryRequested)
+        #expect(session.document.serialized() == "Owner: [Priya](https://example.com) today.\n")
+        session.controller.undo()
+        #expect(session.document.serialized() == "Owner: Priya today.\n")
+    }
+
+    @Test("Block type command opens the block type panel and converts the block")
+    func blockTypeMenuOpensBlockTypes() {
+        let session = NotesBlockEditorSession(markdown: "First paragraph.\n", width: 720)
+        session.run(.blockType(.text))
+        #expect(session.panel == .blockType)
+        #expect(session.panel != .overflow)
+        #expect(NotesToolbarModel().blockTypeChoices == NotesToolbarBlockType.allCases.filter { $0 != .divider })
+        session.run(.moreFormatting)
+        #expect(session.panel == .overflow)
+        session.chooseBlockType(.heading1)
+        #expect(session.panel == nil)
+        #expect(session.document.serialized() == "# First paragraph.\n")
+    }
+
+    @Test("Notes editor suggestions use the supplied Ask configuration")
+    func suggestionsUseSuppliedConfig() {
+        var localConfig = AppConfig()
+        localConfig.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
+        let session = NotesBlockEditorSession(markdown: "Alpha.\n", width: 720, config: localConfig)
+        #expect(session.config == localConfig)
+        session.previewSummary(generatedNotes: "## Summary\nNew summary.\n")
+        #expect(session.suggestionModel.proposal?.providerLabel == "Ask · On this Mac")
+        #expect(session.suggestionModel.proposal?.isSummaryPreview == true)
+        _ = NotesBlockEditor(markdown: "Alpha.\n", columnWidth: 720, config: localConfig)
+    }
+
+    @Test("Retry re-runs the failed skill and keeps its block and range")
+    func retryRerunsFailedSkill() async throws {
+        actor Attempts {
+            private var count = 0
+            func next() -> Int {
+                count += 1
+                return count
+            }
+        }
+        let attempts = Attempts()
+        let model = NotesSuggestionModel { _, _ in
+            if await attempts.next() == 1 { throw MeetingTextGenerationError.emptyResponse }
+            return "Corrected text."
+        }
+        let blockID = UUID()
+        let range = NSRange(location: 0, length: 3)
+        await model.request(skill: .proofread, selection: "teh", context: "",
+                            blockID: blockID, range: range, config: AppConfig())
+        if case .failed(_, _, let message) = model.state {
+            #expect(!message.isEmpty)
+        } else {
+            Issue.record("Expected a failure state")
+        }
+        await model.retry()
+        let proposal = try #require(model.proposal)
+        #expect(proposal.skillTitle == "Proofread")
+        #expect(proposal.proposedText == "Corrected text.")
+        #expect(proposal.blockID == blockID)
+        #expect(proposal.range == range)
+    }
+
+    @Test("Typing a slash in an empty block opens the slash inserter")
+    func slashInEmptyBlockOpensInserter() throws {
+        _ = NSApplication.shared
+        let session = NotesBlockEditorSession(markdown: "Alpha.\n\nBeta.\n", width: 720)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 500),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = session.controller.scrollView
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let controller = session.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let betaID = try #require(controller.document.blocks.last?.id)
+        let range = try #require(controller.displayRange(forBlockAt: 1))
+        textView.textStorage?.replaceCharacters(in: range, with: "")
+        controller.handleTextChange()
+        #expect(controller.document.blocks.last?.plainText == "")
+        controller.placeCaret(inBlock: betaID)
+        textView.insertText("/", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(session.slashBlockID == betaID)
+        #expect(session.slashQuery == "")
     }
 }
