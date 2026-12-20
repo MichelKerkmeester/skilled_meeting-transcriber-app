@@ -1600,6 +1600,7 @@ struct ModelsView: View {
                     .font(MuesliTheme.sectionHeading())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 MuesliModelUseList(uses: uses)
+                changeQuillModelPopup(excluding: model)
                 SettingsDivider()
                 Text(ModelsRemovalPolicy.removeTitle)
                     .font(MuesliTheme.captionMedium())
@@ -1616,6 +1617,65 @@ struct ModelsView: View {
                 .disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
             }
         }
+    }
+
+    /// The full-width pop-up that switches Quill to another model, drawn under the shared uses
+    /// so the removal block's switch-first instruction has its control in the same pane.
+    private func changeQuillModelPopup(excluding model: Gemma4LiteRTModel) -> some View {
+        MuesliMenuTrigger(itemID: "models.change-quill-model", title: "Change Quill model",
+                          sections: quillModelChangeSections(excluding: model),
+                          keepsSectionTitles: true, help: "Switch Quill to another model") {
+            HStack(spacing: MuesliTheme.spacing8) {
+                Text("Change Quill model")
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                Spacer(minLength: MuesliTheme.spacing4)
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .frame(height: MuesliTheme.controlHeight)
+            .frame(maxWidth: .infinity)
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+        }
+        .accessibilityIdentifier("models.change-quill-model")
+    }
+
+    /// The picks the Change Quill model pop-up offers. Another installed general-purpose Gemma
+    /// can take over from this download; when none is installed the pop-up offers the missing
+    /// downloads instead, so nobody is told to switch to a model that is not on the Mac.
+    private func quillModelChangeSections(excluding model: Gemma4LiteRTModel) -> [MuesliActionSection] {
+        let installed = Gemma4LiteRTModel.generalPurpose.filter {
+            $0 != model && downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
+        }
+        if ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: installed.count) {
+            let downloads = Gemma4LiteRTModel.generalPurpose.filter {
+                !downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
+            }.map { choice in
+                MuesliAction(id: "quill-download-\(choice.repoID)", title: "Download \(choice.label)",
+                             symbol: "arrow.down.circle") {
+                    startDownload(BackendOption.gemma4LiteRT(choice))
+                }
+            }
+            return [MuesliActionSection(id: "quill-model-downloads", title: "Download a model", actions: downloads)]
+        }
+        let rows = installed.map { choice in
+            MuesliAction(id: "quill-model-\(choice.repoID)", title: choice.label, symbol: "",
+                         isChosen: appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
+                             && appState.config.quilModel == choice.repoID) {
+                selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)
+            }
+        }
+        return [MuesliActionSection(id: "quill-model-installed", title: "Installed models",
+                                    actions: rows, kind: .radio)]
     }
 
     private func postProcModelCard(_ option: PostProcessorOption, entry: ModelsListEntry) -> some View {

@@ -509,6 +509,18 @@ struct SettingsReviewTests {
         #expect(view.contains(".disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles"))
     }
 
+    @Test("The uses card offers a Change Quill model pop-up that switches or downloads")
+    func changeQuillModelPopupSwitchesOrDownloads() throws {
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("changeQuillModelPopup(excluding: model)"))
+        #expect(view.contains("models.change-quill-model"))
+        #expect(view.contains("ModelsRemovalPolicy.pickerOffersDownloads"))
+        #expect(view.contains("selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)"))
+        #expect(view.contains("startDownload(BackendOption.gemma4LiteRT(choice))"))
+        #expect(ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 0))
+        #expect(!ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 1))
+    }
+
     @Test("A model download shows its progress once with transferred size")
     func modelDownloadProgressShownOnceWithTransferredSize() {
         let summary = ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4",
