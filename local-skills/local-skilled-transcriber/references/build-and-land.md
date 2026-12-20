@@ -31,7 +31,7 @@ Hold the post-076 build and land rules: `fork.sh` reduced to `status`, `build` a
 
 ### Source
 
-- `scripts/fork.sh` lines 10-13 (usage), 26-50 (config), 455-478 (`verify_app`), 497-541 (`cmd_build`), 543-575 (`cmd_install`), 589-592 (dispatch).
+- `scripts/fork.sh` lines 10-15 (usage), 29-55 (config), 485-504 (`verify_app`), 527-571 (`cmd_build`), 586-622 (`cmd_install`), 628-640 (dispatch).
 - `app/fork/README.md` lines 108-175.
 - `app/AGENTS.md` lines 3-90 before the app contract became a pointer.
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh` lines 122-145 and 291-317.
@@ -79,7 +79,7 @@ Hold the post-076 build and land rules: `fork.sh` reduced to `status`, `build` a
 - Requirements: `brew install xcodegen` and full Xcode. `MUESLI_USE_XCODE_BUILD=1` enables the path. `MUESLI_USE_XCODE_BUILD=0` is the emergency SwiftPM-only escape hatch and ships without Shortcuts metadata.
 - `fork.sh build` writes an xcconfig that leaves out the app shell READMEs and `.metal` shaders. It builds with `MUESLI_USE_XCODE_BUILD=1`, local-only entitlements, `MUESLI_REQUIRE_LOCALVQE=1`, an empty Sparkle feed and the cache scratch path.
 - After the build it unregisters Xcode's throwaway app from Launch Services.
-- A change that adds an App Intent adds its type name to `SHORTCUT_ACTIONS` in `scripts/fork.sh` at lines 424-433.
+- A change that adds an App Intent adds its type name to `SHORTCUT_ACTIONS` in `scripts/fork.sh` at lines 456-463.
 
 ---
 
@@ -101,7 +101,7 @@ No identity is hardcoded because the repository is public.
 
 ## 7. INSTALL RULES
 
-- `install` refuses while Skilled Transcriber runs, at `scripts/fork.sh:546`. When to quit is the operator's call.
+- `install` refuses while Skilled Transcriber runs, at `scripts/fork.sh:589`. When to quit is the operator's call.
 - It verifies the staged app, then writes dated backups to `~/Library/Application Support/muesli-fork/backups/Muesli-<stamp>.app` and `~/Library/Application Support/Muesli/config-backup-<stamp>.json`. The stamp is to the minute. It refuses if a backup for that stamp exists.
 - It replaces the installed app, verifies the signature again, adds only fork settings the config does not set yet, launches the app and prints a one-line undo.
 - Install only on the operator's yes and after a check through `muesli-cli` that nothing is recording. Record `INSTALL installed` or `INSTALL deferred <reason>` in the land note.

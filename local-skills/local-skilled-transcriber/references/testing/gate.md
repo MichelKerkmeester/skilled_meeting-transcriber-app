@@ -31,7 +31,7 @@ Describe the filtered gate: the suite list in `scripts/fork.sh`, the lock and qu
 
 ### Source
 
-- `scripts/fork.sh` lines 79-370 (`TEST_FILTERS`), 372-392 (`run_checkers` and `run_tests`).
+- `scripts/fork.sh` lines 80-400 (`TEST_FILTERS`), 402-419 (`run_checkers` and `run_tests`).
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` lines 1-137.
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh` lines 32-35, 105-169.
 - `app/fork/README.md` lines 130-146.
@@ -40,7 +40,7 @@ Describe the filtered gate: the suite list in `scripts/fork.sh`, the lock and qu
 
 ## 2. TEST_FILTERS
 
-- `scripts/fork.sh` holds `readonly TEST_FILTERS=(...)` at lines 79-370.
+- `scripts/fork.sh` holds `readonly TEST_FILTERS=(...)` at lines 80-400.
 - A new suite is added in the same commit as its test file.
 - A filter matches a suite by its type name. A test file that holds several suites needs one line per suite, because a kebab-case file name never matches a suite name.
 - Four guard suites open source files by name and assert on their text: `ComputerUseSettingsTests`, `UpdateFailureGuidanceTests`, `FeedbackCaptureTranscriptTests` and `MeetingRecordingWriterTests`. A comment or file name change can break them.
@@ -61,7 +61,7 @@ Describe the filtered gate: the suite list in `scripts/fork.sh`, the lock and qu
 
 ## 4. CHECKERS AND BASELINES
 
-- `run_checkers` calls `python3 -I app/fork/conversion/check_readme_images.py --root <repo>` at `scripts/fork.sh:372-374`.
+- `run_checkers` calls `python3 -I app/fork/conversion/check_readme_images.py --root <repo>` at `scripts/fork.sh:402-404`.
 - `node-check.sh` holds the loop baselines in `ANCHOR_MAX`, `PLAYBOOK_MAX`, `CONV_SRC_MAX` and `CONV_TESTS_MAX` at lines 32-35 and checks them in `check_doc_checkers` at lines 155-169.
 - The four checkers are `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py` and `check_readme_images.py` under `app/fork/conversion/`.
 - A land may lower a checker count and never raise it. Record the baseline before and the count after.

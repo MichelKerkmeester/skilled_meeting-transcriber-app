@@ -33,7 +33,7 @@ Collect the app-specific debugging facts: how to read a gate log and flake rerun
 
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` lines 40-48, 109-136.
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh` lines 105-145.
-- `scripts/fork.sh` lines 30-50, 497-541, 543-575.
+- `scripts/fork.sh` lines 10-55, 527-571, 586-622.
 - `app/AGENTS.md` lines 3-90 before the app contract became a pointer.
 - `references/cli-capabilities.md` lines 92-100.
 

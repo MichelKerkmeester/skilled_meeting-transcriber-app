@@ -31,7 +31,7 @@ Set the concrete checks behind a completion claim for the app: the build line, t
 
 ### Source
 
-- `scripts/fork.sh` lines 455-478 and 497-541.
+- `scripts/fork.sh` lines 485-504 and 527-571.
 - `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh` lines 105-169 and 199-315.
 - `app/AGENTS.md` lines 3-66 and 200-227 before the app contract became a pointer.
 - `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` lines 1-30.
@@ -62,7 +62,7 @@ python3 -I app/fork/conversion/check_readme_images.py --root .
 
 - A land may lower a checker count and never raise it. Record the before and after counts.
 - The catalog anchor check must run after a source change because a moved line moves anchors.
-- When a visible screen or component changed, re-take its renders with `MUESLI_SCREENSHOT_RENDER=1` and a synthetic `CFFIXED_USER_HOME`. Run `check_set.py` with plain `python3`. Never run a gate beside a render.
+- When a visible screen or component changed, re-take its renders with `MUESLI_SCREENSHOT_RENDER=1` and a synthetic `CFFIXED_USER_HOME`. Run `python3 app/scripts/check_set.py app/assets/screenshots` with plain `python3`. Never run a gate beside a render.
 - Update `app/assets/screenshots/screens/index.md` and the contact sheet for the new or changed pictures.
 
 ---
@@ -86,7 +86,7 @@ Record the following in the land note or implementation summary:
 | Build | The `ok` line and exit 0 from the build log |
 | Gate 1 and gate 2 | Both counts equal and at or above the baseline, both logs end `gate exit=0` |
 | Checkers | The four ending count lines before and after |
-| Screenshots | Render command, picture count and `check_set.py` result |
+| Screenshots | Render command, picture count and `app/scripts/check_set.py` result |
 | Privacy | Fixtures only and the scan or read-back result |
 | Docs | `DOCS` line and the catalog, playbook and changelog checks |
 | Operator items | Pending install, manual checks, pushes and approvals listed as open |

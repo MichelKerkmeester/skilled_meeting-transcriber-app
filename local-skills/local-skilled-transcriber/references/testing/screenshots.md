@@ -56,7 +56,7 @@ Describe how the fixture-only render suite draws every screen and component, whi
 ## 3. OUTPUT AND CHECK
 
 - Output belongs under the screenshot library in `app/assets/screenshots/` with `screens/index.md`, `components/` and `contact-sheet.html`.
-- The two index files and the contact sheet are written from the manifest. `check_set.py` checks links, counts and that no picture is blank.
-- Run `check_set.py` with plain `python3`, not `-I`, after a render.
+- The two index files and the contact sheet are written from the manifest. `python3 app/scripts/check_set.py app/assets/screenshots` checks links, counts and that no picture is blank.
+- Run `app/scripts/check_set.py` with plain `python3`, not `-I`, after a render.
 - Never run a gate beside a render. The render suite is opt-in outside the gate.
 - Re-take the pictures for every changed screen or state and update the index rows.

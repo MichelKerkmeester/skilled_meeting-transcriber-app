@@ -50,7 +50,7 @@ Run every applicable section before the completion claim. Leave an inapplicable 
 - [ ] `check_readme_images.py --root .` ran and its counts did not worsen
 - [ ] Changed screens or components were rendered with `MUESLI_SCREENSHOT_RENDER=1`
 - [ ] The render used a synthetic `CFFIXED_USER_HOME`
-- [ ] `check_set.py` ran with plain `python3` and passed
+- [ ] `python3 app/scripts/check_set.py app/assets/screenshots` ran with plain `python3` and passed
 - [ ] No gate ran beside a render
 
 ---
