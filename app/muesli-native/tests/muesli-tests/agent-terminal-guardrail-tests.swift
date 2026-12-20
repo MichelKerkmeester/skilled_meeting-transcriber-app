@@ -9,6 +9,16 @@ import MuesliCore
 import Testing
 @testable import MuesliNativeApp
 
+/// Counts app termination notification deliveries, so a test can tell an environment
+/// kill from a product result. The count is read and written under a lock because the
+/// delivery block runs on the main queue while the test reads it between awaits.
+private final class TerminationDeliveryCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    func delivered() { lock.lock(); count += 1; lock.unlock() }
+    func read() -> Int { lock.lock(); defer { lock.unlock() }; return count }
+}
+
 @MainActor
 @Suite("Agent terminal guardrails")
 struct AgentTerminalGuardrailTests {
@@ -285,55 +295,82 @@ struct AgentTerminalGuardrailTests {
 
     @Test("Private mode kills a foreground job that ignores SIGHUP in its own process group")
     func privateModeKillsStubbornForegroundJob() async throws {
-        let policy = ContentPrivacy(enabled: false)
-        let session = AgentTerminalSession(privacyPolicy: policy)
-        let folder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("agent-terminal-foreground-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let jobFile = folder.appendingPathComponent("job.pid")
-        let script = folder.appendingPathComponent("job.sh")
-        try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 120\n"
-            .write(to: script, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
-        session.start(plan: AgentTerminalLaunchPlan(
-            executable: "/bin/sh",
-            arguments: ["-i"],
-            workingDirectory: folder.path,
-            environment: ["PATH": "/usr/bin:/bin"]
-        ))
-        let terminal = try #require(session.terminalView)
-        var shellPid: pid_t = 0
-        for _ in 0..<100 {
-            shellPid = terminal.process.shellPid
-            if shellPid > 0 { break }
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-        try #require(shellPid > 0 && parentPID(of: shellPid) == getpid(), "the test did not start its own shell")
-        try? await Task.sleep(for: .milliseconds(300))
-        terminal.send(txt: "\(script.path)\n")
-        var jobPid: pid_t = 0
-        for _ in 0..<100 {
-            if let text = try? String(contentsOf: jobFile, encoding: .utf8),
-               let parsed = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                jobPid = parsed
-                break
+        // A loaded gate runs unrelated tests that post the app termination notification,
+        // and every live Agent terminal session hangs its shell up on such a post. When
+        // that lands while this test's shell runs its foreground job, the shell dies and
+        // the job is reparented, so the parent check fails for a reason outside the
+        // product. Rebuild the fixture when that signature appears (a termination
+        // delivery during this attempt and the shell gone before private mode was
+        // enabled) and keep every assertion at full strength against a shell this test
+        // started itself. A shell that dies without such a delivery still fails.
+        let terminations = TerminationDeliveryCounter()
+        let terminationToken = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { _ in terminations.delivered() }
+        defer { NotificationCenter.default.removeObserver(terminationToken) }
+        for attempt in 1...3 {
+            let deliveriesAtStart = terminations.read()
+            let policy = ContentPrivacy(enabled: false)
+            let session = AgentTerminalSession(privacyPolicy: policy)
+            let folder = FileManager.default.temporaryDirectory
+                .appendingPathComponent("agent-terminal-foreground-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let jobFile = folder.appendingPathComponent("job.pid")
+            let script = folder.appendingPathComponent("job.sh")
+            try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 120\n"
+                .write(to: script, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+            var shellPid: pid_t = 0
+            var jobPid: pid_t = 0
+            defer {
+                if jobPid > 0, kill(jobPid, 0) == 0 { kill(-jobPid, SIGKILL); kill(jobPid, SIGKILL) }
+                if shellPid > 0, kill(shellPid, 0) == 0, parentPID(of: shellPid) == getpid() { kill(shellPid, SIGKILL) }
             }
-            try? await Task.sleep(for: .milliseconds(50))
+            session.start(plan: AgentTerminalLaunchPlan(
+                executable: "/bin/sh",
+                arguments: ["-i"],
+                workingDirectory: folder.path,
+                environment: ["PATH": "/usr/bin:/bin"]
+            ))
+            let terminal = try #require(session.terminalView)
+            let shellDeadline = Date().addingTimeInterval(5)
+            while shellPid <= 0 && Date() < shellDeadline {
+                shellPid = terminal.process.shellPid
+                if shellPid > 0 { break }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            try #require(shellPid > 0 && parentPID(of: shellPid) == getpid(), "the test did not start its own shell")
+            // The pseudo terminal buffers the sent line, so the wait that matters is for
+            // the job to appear. Poll the job file and the parent relation together on a
+            // wall clock deadline, because a loaded gate stretches fixed sleeps far past
+            // their nominal duration.
+            terminal.send(txt: "\(script.path)\n")
+            let jobDeadline = Date().addingTimeInterval(30)
+            while Date() < jobDeadline {
+                if let text = try? String(contentsOf: jobFile, encoding: .utf8),
+                   let parsed = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), parsed > 0 {
+                    jobPid = parsed
+                    if parentPID(of: jobPid) == shellPid { break }
+                }
+                if !isRunning(shellPid) { break }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            if terminations.read() > deliveriesAtStart && !isRunning(shellPid) && attempt < 3 {
+                continue
+            }
+            try #require(jobPid > 0 && parentPID(of: jobPid) == shellPid, "the shell did not start its foreground job")
+            #expect(getpgid(jobPid) != getpgid(shellPid), "job control must place the foreground job in its own group")
+            #expect(session.state == .running)
+            policy.setEnabled(true)
+            for _ in 0..<150 {
+                if kill(jobPid, 0) != 0 { break }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            #expect(kill(jobPid, 0) != 0)
+            return
         }
-        try #require(jobPid > 0 && parentPID(of: jobPid) == shellPid, "the shell did not start its foreground job")
-        defer {
-            if kill(jobPid, 0) == 0 { kill(-jobPid, SIGKILL); kill(jobPid, SIGKILL) }
-            if kill(shellPid, 0) == 0, parentPID(of: shellPid) == getpid() { kill(shellPid, SIGKILL) }
-        }
-        #expect(getpgid(jobPid) != getpgid(shellPid), "job control must place the foreground job in its own group")
-        #expect(session.state == .running)
-        policy.setEnabled(true)
-        for _ in 0..<150 {
-            if kill(jobPid, 0) != 0 { break }
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(kill(jobPid, 0) != 0)
+        Issue.record("the environment kept killing the test shell before private mode could run")
     }
 
     // MARK: - Wiring
@@ -380,6 +417,17 @@ struct AgentTerminalGuardrailTests {
         var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
         guard sysctl(&mib, u_int(mib.count), &info, &size, nil, 0) == 0, size > 0 else { return nil }
         return info.kp_eproc.e_ppid
+    }
+
+    /// kill(pid, 0) still answers for a zombie, so the stat field decides whether the
+    /// process is really alive.
+    private func isRunning(_ pid: pid_t) -> Bool {
+        guard pid > 0, kill(pid, 0) == 0 else { return false }
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+        guard sysctl(&mib, u_int(mib.count), &info, &size, nil, 0) == 0, size > 0 else { return false }
+        return info.kp_proc.p_stat != SZOMB
     }
 
     /// The package root of the running test bundle, so a source scan reads the same tree
