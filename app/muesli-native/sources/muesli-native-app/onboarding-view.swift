@@ -1043,6 +1043,10 @@ struct OnboardingView: View {
             modelDownloadProgress = nil
             modelDownloadStatus = snapshot.message ?? "Preparing \(backend.label)..."
         case .ready:
+            modelReadyBackend = backend
+            isModelStillDownloading = false
+            isModelPreparingAfterDownload = false
+            modelDownloadProgress = 1.0
             modelDownloadStatus = snapshot.message ?? "\(backend.label) ready"
         case .paused:
             isModelStillDownloading = false
@@ -2294,7 +2298,7 @@ enum OnboardingFinishModelRow: Equatable {
     case pending(title: String, detail: String?, showsFailure: Bool)
 
     static func row(isModelReady: Bool, presentation: OnboardingModelDownloadPresentation) -> OnboardingFinishModelRow {
-        guard !isModelReady else { return .ready }
+        guard !isModelReady && presentation.phase != .ready else { return .ready }
         return .pending(title: presentation.title, detail: presentation.detailLine,
                         showsFailure: presentation.phase == .failed)
     }

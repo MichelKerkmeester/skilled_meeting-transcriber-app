@@ -559,6 +559,12 @@ struct OnboardingRedesignTests {
                         showsFailure: false))
         let ready = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, isReady: true)
         #expect(OnboardingFinishModelRow.row(isModelReady: true, presentation: ready) == .ready)
+        let readySnapshot = OnboardingSetupState.downloadPresentation(
+            modelName: "Parakeet Unified",
+            snapshot: downloadSnapshot(phase: .ready)
+        )
+        #expect(readySnapshot.phase == .ready)
+        #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: readySnapshot) == .ready)
         let failed = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, error: "No connection.")
         #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: failed)
             == .pending(title: "Download failed", detail: "No connection.", showsFailure: true))
