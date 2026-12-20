@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror",
+  "description": "Inventory every URL and file the app fetches from assets.muesli.works, muesli-hq.github.io and Muesli-HQ GitHub releases with rg and path:line, record size, checksum source, licence and redistribution verdict, name every model that may not be redistributed, stage our own mirror as release files in github.com/MichelKerkmeester/skilled_meeting_transcriber-app with manifests carrying pinned SHA-256 checksums, point code and tests at the mirror, add a test that no upstream host remains and mark the release file upload as an operator step that waits for a fresh yes.",
+  "keywords": [
+    "own download mirror",
+    "upstream download inventory",
+    "model licence redistribution audit",
+    "mirror release files",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-20T07:30:00.000Z",
+  "specId": "009",
+  "folderSlug": "own-download-mirror",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -1,0 +1,246 @@
+---
+title: "Feature Specification: Phase 009: own download mirror"
+description: "Inventory every URL and file the app fetches from assets.muesli.works, muesli-hq.github.io and Muesli-HQ GitHub releases with rg and path:line, record each size, checksum source, licence and redistribution verdict, name every model that may not be redistributed, plan and stage our own mirror as release files in github.com/MichelKerkmeester/skilled_meeting_transcriber-app with manifests carrying pinned SHA-256 checksums, point code and tests at the mirror, add a test that no upstream host remains and mark the release file upload as an operator step that waits for a fresh yes."
+trigger_phrases:
+  - "own download mirror"
+  - "upstream download inventory"
+  - "model licence redistribution audit"
+  - "mirror release files"
+importance_tier: "important"
+contextType: "implementation"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
+# Feature Specification: Phase 009: own download mirror
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## 1. METADATA
+
+| Field | Value |
+|-------|-------|
+| **Level** | 2 |
+| **Priority** | P1, operator amendment A9 downloads and licence rules |
+| **Status** | Planned: child planned in the identity lane on 2026-12-20, build not started |
+| **Created** | 2026-12-20 |
+| **Branch** | `identity-009` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | `system/010-app-fork-improvements/116-identity-cleanup` |
+| **Phase** | 009 of 011, builds after 008-docs-and-catalogs |
+| **Predecessor** | 008-docs-and-catalogs |
+| **Successor** | 010-specs-and-docs-scrub |
+| **Handoff Criteria** | The upstream download inventory with path:line, size, checksum source, licence and redistribution verdict is recorded for every URL and file fetched from `assets.muesli.works`, `muesli-hq.github.io` and `Muesli-HQ` GitHub releases. The licence audit names every model that may not be redistributed or is unconfirmed. Our own mirror release file set is staged in scratch with new manifests carrying pinned SHA-256 checksums and a checksum manifest. Code, release scripts and tests point at `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` releases, the no-upstream-host test passes and no upstream host remains in app sources, scripts or tests. The release file upload is recorded as an operator step that waits for a fresh yes and nothing is uploaded in the lane. Strict validation prints `RESULT: PASSED` |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:problem -->
+## 2. PROBLEM & PURPOSE
+
+### Problem Statement
+
+The app still fetches models and catalogs from upstream hosts that carry the old name. `app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift` points at nine manifests on `assets.muesli.works` at lines 230, 246, 296, 435 and 451, and `muesli-model-mirror-manifest-resolver.swift:64,103` trusts only that host and the format `muesli-r2-model-manifest-v1`. `cleanup-model-catalog.swift:16,114` fetches `https://muesli-hq.github.io/muesli/models/cleanup-models.json` and its `.sig` sibling, and `build_native_app.sh:29,30`, `release-preprod.sh:63,396`, `release.sh:178,251,263,326`, `merge_appcast_item.py:33` and `verify_update_flow.sh:16,161` name `muesli-hq.github.io` or `github.com/Muesli-HQ/muesli/releases` downloads. The stable and preprod appcasts list 27 upstream DMG URLs. Amendment A9 requires every manifest and file fetched from these upstream hosts to move to our own mirror as release files in the operator's GitHub repo `github.com/MichelKerkmeester/skilled_meeting_transcriber-app`, with pinned checksums, after checking each model's licence allows redistribution, and with the upload waiting for the operator's fresh yes. The old name must also disappear from code, tests and scripts, so the mirror is the only way to keep downloads working without an upstream host literal.
+
+### Purpose
+
+Inventory every upstream URL and file with `rg` and path:line, record its size, checksum source, licence and redistribution verdict, name every model that may not be redistributed, design and stage our own mirror release files with manifests carrying pinned SHA-256 checksums, redirect the resolver, model plans, cleanup catalog, release scripts and tests at the operator repo, prove no upstream host remains, and stop before any upload until the operator says yes.
+<!-- /ANCHOR:problem -->
+
+---
+
+<!-- ANCHOR:measured-behavior -->
+### Measured Behavior
+
+```text
+# Verified at head d0eb685a on 2026-12-20 with rg and read-only manifest fetches
+$ git grep -n 'assets.muesli.works' -- app/muesli-native/sources app/muesli-native/tests
+app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift:230
+app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift:435
+app/muesli-native/sources/muesli-core/muesli-model-mirror-manifest-resolver.swift:64
+app/muesli-native/tests/muesli-tests/model-download-coordinator-tests.swift:489,610,613,...
+$ git grep -n 'muesli-hq.github.io' -- app scripts references
+app/muesli-native/sources/muesli-native-app/cleanup-model-catalog.swift:16
+app/scripts/build_native_app.sh:29
+app/scripts/release-preprod.sh:18,63
+app/scripts/verify_update_flow.sh:16
+references/app/cleanup-model-updates.md:52
+$ git grep -n 'github.com/Muesli-HQ/muesli/releases' -- app/scripts
+app/scripts/merge_appcast_item.py:33
+app/scripts/release-alpha.sh:140
+app/scripts/release-preprod.sh:396
+app/scripts/release.sh:178,251,263,326,658,659
+app/scripts/verify_update_flow.sh:161
+# Planning fetch of live upstream manifests and feeds on 2026-12-20
+$ 9 manifest URLs under https://assets.muesli.works/models/.../legacy-local-v1/manifest.json
+manifest bytes total 51958, model files 166, model bytes 4843962785, licences CC-BY-4.0 and MIT
+$ https://muesli-hq.github.io/muesli/appcast.xml 34307 bytes, 12 items
+$ https://muesli-hq.github.io/muesli/appcast-preprod.xml 32000 bytes, 15 items
+$ https://muesli-hq.github.io/muesli/models/cleanup-models.json 5103 bytes, 3 releases
+$ https://muesli-hq.github.io/muesli/models/cleanup-models.json.sig HTTP 404 at planning head
+```
+<!-- /ANCHOR:measured-behavior -->
+
+---
+
+<!-- ANCHOR:scope -->
+## 3. SCOPE
+
+### In Scope
+
+- Upstream inventory in `scratch/download-inventory.tsv`, every row verified with `rg` and path:line and with a read-only fetch on 2026-12-20 for live remote files:
+  - Nine `assets.muesli.works` model manifest URLs, their manifest size and SHA-256, model id, file count, total model bytes, source licence and source repository.
+  - The two `muesli-hq.github.io` appcast feeds and the cleanup catalog and signature URLs.
+  - The 27 `github.com/Muesli-HQ/muesli/releases` DMG URLs from the stable and preprod appcasts, their sizes and Sparkle signatures.
+  - The 23 `Muesli-HQ/...` literal strings in code and catalog, of which 21 are Hugging Face model repositories, recorded separately because they sit outside the three named hosts yet carry the old name and block the finish rule.
+- Licence and redistribution audit in `scratch/licence-audit.md` covering each mirror candidate and each named model repository, with the exact licence name, whether terms are bundled in the repo and the redistribution verdict.
+- Our own mirror design and staging in `scratch/mirror-release/`:
+  - Release files in `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` under one release tag, default `downloads-identity-v1`.
+  - Nine rewritten manifests in format `transcriber-model-manifest-v1`, each with `modelID`, `version`, source licence and revision, and files with `relativePath`, flat release asset `assetName`, `bytes` and pinned `sha256`. Flat asset names avoid the GitHub release asset restriction that asset names carry no slash.
+  - A release checksum manifest `transcriber-mirror-checksums.json` listing every release asset with its bytes and pinned SHA-256, including the nine manifests, the 166 model files and the cleanup catalog files.
+  - A rewritten cleanup catalog and its detached signature served from the mirror base with our own Ed25519 key, replacing the upstream production key constant at `cleanup-model-catalog.swift:22`, and containing only releases cleared in the licence audit.
+  - Release artifact names and download URLs renamed off the old name and pointed at the operator repo.
+- Code and test changes:
+  - One mirror base URL constant and trusted mirror host in the resolver and model plans at `managed-asr-model-downloads.swift:230,246,296,435,451` and `muesli-model-mirror-manifest-resolver.swift:64,103`, with manifest SHA-256 pin verification added before decode.
+  - Cleanup catalog default URL and signature handling at `cleanup-model-catalog.swift:16,22,114`.
+  - Build and release scripts at `build_native_app.sh:29,30,588`, `release.sh:178,251,263,326,658,659`, `release-preprod.sh:18,63,396`, `release-alpha.sh:140`, `merge_appcast_item.py:33` and `verify_update_flow.sh:16,161`, keeping the local build update feed empty.
+  - Tests at `model-download-coordinator-tests.swift`, `cleanup-model-update-tests.swift`, `fork-branding-tests.swift` (or its renamed successor), `test_merge_appcast_item.py` and `verify_update_flow.sh` updated to the mirror.
+  - A new test that no upstream host remains in app sources, scripts and tests. Host patterns are built from encoded bytes or fragments so the later specs and docs scrub does not rewrite its needles.
+- Licence audit of models fetched from Hugging Face `Muesli-HQ` repositories and other non-cleared models, naming every model that may not be redistributed or whose terms are unconfirmed. Those models are not mirrored and are recorded as an operator question.
+- Operator upload gate: staged release files, checksum manifest and the exact `gh release create` command recorded in `scratch/upload-command.txt`. The upload is an outward publish and waits for the operator's fresh yes. Nothing is uploaded, tagged or pushed in the lane.
+
+### Out of Scope
+
+- Uploading, tagging or pushing any release file. Only the operator may give the fresh yes and run the upload.
+- Mirroring upstream signed DMG binaries or the upstream Sparkle update feed. The local build sets `MUESLI_SPARKLE_FEED_URL` empty at `scripts/fork.sh:544` (renamed wrapper after child 001) so no update feed is fetched, and upstream signed app bundles are not our artifacts. Our own release pipeline builds and publishes our own artifacts to the operator repo.
+- Spec folders, changelog and general docs scrub of the old name, including this spec's old-value quotes. Child 010 rewrites every remaining mention across specs, docs, notices and tests.
+- Changing model behaviour, model choices or model downloads that already use a non-upstream host such as Hugging Face `FluidInference` or `argmaxinc` and carry no old name.
+- Executing the history rewrite. Child 011 plans it.
+
+### Files to Change
+
+| File Path | Change Type | Description |
+|-----------|-------------|-------------|
+| `app/native/sources/transcriber-core/muesli-model-mirror-manifest-resolver.swift` (renamed in 002 and 003) | Modify | Mirror base URL, trusted host, new manifest format and manifest SHA-256 pin verification |
+| `app/native/sources/transcriber-core/managed-asr-model-downloads.swift` | Modify | Nine manifest URLs point at the mirror with pinned manifest digests |
+| `app/native/sources/native-app/cleanup-model-catalog.swift` | Modify | Mirror catalog URL, our own Ed25519 key, signature fetch |
+| `app/docs/models/cleanup-models.json` | Modify | Cleared mirror catalog source synced with the release asset |
+| `app/scripts/build_native_app.sh`, `release.sh`, `release-preprod.sh`, `release-alpha.sh`, `merge_appcast_item.py`, `verify_update_flow.sh` | Modify | Operator repo, renamed artifacts, empty local feed, no upstream host |
+| `app/native/tests/transcriber-tests/model-download-coordinator-tests.swift`, `cleanup-model-update-tests.swift`, renamed `fork-branding-tests.swift`, `app/scripts/test_merge_appcast_item.py` | Modify | Mirror URLs, manifest format, checksum pins and encoded upstream host patterns |
+| `app/native/tests/transcriber-tests/mirror-host-tests.swift` | Create | Test that no upstream host remains in app sources, scripts and tests and that mirror checksums verify |
+| `scratch/download-inventory.tsv`, `scratch/licence-audit.md`, `scratch/mirror-release/`, `scratch/upload-command.txt` | Create | Inventory, audit, staged mirror release files and operator upload gate |
+<!-- /ANCHOR:scope -->
+
+---
+
+<!-- ANCHOR:requirements -->
+## 4. REQUIREMENTS
+
+| ID | Requirement | Verification | Priority |
+|----|-------------|--------------|----------|
+| R-001 | Record the complete upstream download inventory in `scratch/download-inventory.tsv` with `rg` and path:line for every URL and file fetched from `assets.muesli.works`, `muesli-hq.github.io` and `Muesli-HQ` GitHub releases. The inventory holds the nine manifest URLs and their code lines at `managed-asr-model-downloads.swift:230,246,296,435,451` and `muesli-model-mirror-manifest-resolver.swift:64,103`, each with manifest bytes, manifest SHA-256, model id, file count, total model bytes and licence. It holds the four `muesli-hq.github.io` URLs with code lines at `cleanup-model-catalog.swift:16,114`, `build_native_app.sh:29`, `release-preprod.sh:63` and `verify_update_flow.sh:16`, each with bytes, item count or release count and checksum source. It holds the 27 GitHub release DMG URLs with code lines at `release.sh:178,251,263,326`, `release-preprod.sh:396`, `merge_appcast_item.py:33` and `verify_update_flow.sh:161`, each with byte length and Sparkle signature presence. It also lists the 21 Hugging Face `Muesli-HQ` model repositories and their code lines as a separate host group outside the three named hosts. | Every row names a source path and line, a size, a checksum source, a licence and a redistribution verdict. `wc -l scratch/download-inventory.tsv` counts 9 manifest rows, 4 catalog and feed rows, 27 DMG rows and 21 model repo rows, and every path:line resolves at the child predecessor head | P0 |
+| R-002 | Record the licence and redistribution audit in `scratch/licence-audit.md`. Every mirror candidate licence allows redistribution: the three FluidAudio Parakeet manifests and models are CC-BY-4.0 with attribution, and the six WhisperKit manifests and models are MIT with notice retained. Name every model that may not be redistributed or whose terms are unconfirmed and exclude it from the mirror: Google MedASR under Google HAI-DEF Terms of Use with required acceptance, Cohere Transcribe conversion whose Core ML conversion card is absent, Gemma 4 models whose Gemma 4 terms are not bundled, LFM 2.5 models whose LFM 1.0 terms are not bundled, Bodhan models whose Indic Open Model License v1 terms are not bundled, SenseVoice Small whose model license is not bundled, and s1-mini whose license is not bundled. Each blocked model lists its repository, licence name, evidence source and code path:line. | The audit lists all 9 mirror manifests as allowed with their attribution obligation, names the 7 blocked model groups, each blocked entry cites a path:line and a repository or licence file, and no blocked model appears in the staged mirror file set | P0 |
+| R-003 | Design and stage our own mirror in `scratch/mirror-release/` for the operator repo `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` under one release tag, default `downloads-identity-v1`. Rewrite the 9 manifests to format `transcriber-model-manifest-v1` with model id, version, licence, source revision and files carrying relative path, flat release asset name, bytes and pinned SHA-256. Stage the 166 model files flattened to release-safe asset names with their bytes unchanged from the upstream objects and re-hash each file at staging. Write `transcriber-mirror-checksums.json` listing every release asset with bytes and pinned SHA-256, including the 9 manifests, 166 model files and the cleanup catalog files. Build the cleanup catalog release asset and its detached Ed25519 signature from the cleared set only, with our own key. Record the upstream manifest digests from planning in `scratch/mirror-pins.tsv` and compare staged files to the upstream byte counts and SHA-256 values. | `scratch/mirror-release/transcriber-mirror-checksums.json` parses and lists 9 manifests, 166 model files and the catalog assets. Every asset's computed SHA-256 equals its listed digest, the 166 file bytes equal the upstream manifest bytes total 4843962785, the 9 manifests match the new format and no old manifest format or upstream host string appears in any staged manifest or checksum file | P0 |
+| R-004 | Point code, manifests, catalog and scripts at the mirror and remove every upstream host. Introduce one mirror base URL constant for the operator repo releases. Update the 9 manifest URLs at `managed-asr-model-downloads.swift:230,246,296,435,451`, the trusted host and format at `muesli-model-mirror-manifest-resolver.swift:64,103`, with manifest SHA-256 pin verification before decode, the cleanup catalog URL, signature fetch and production public key at `cleanup-model-catalog.swift:16,22,114`, and the build and release scripts at `build_native_app.sh:29,30,588`, `release.sh:178,251,263,326,658,659`, `release-preprod.sh:18,63,396`, `release-alpha.sh:140`, `merge_appcast_item.py:33` and `verify_update_flow.sh:16,161`. Release artifact names become `SkilledTranscriber-<version>.dmg`, `SkilledTranscriberPreprod-<version>.dmg` and `SkilledTranscriberCanary-<version>.dmg` in the operator repo. The local build keeps its update feed empty. Upstream signed DMGs and appcasts are retired, not mirrored. | `rg` for `assets.muesli.works`, `muesli-hq.github.io`, `github.com/Muesli-HQ` and `Muesli-HQ/` over `app/native/sources app/native/tests app/scripts scripts` returns no line outside encoded legacy bytes and attribution docs. `scripts/app.sh build` prints its `ok` line with no update feed. `verify_update_flow.sh` and release script tests pass against the operator repo names. The cleanup catalog key is our own and differs from the upstream production key at `cleanup-model-catalog.swift:22` | P0 |
+| R-005 | Add the mirror host test in `app/native/tests/transcriber-tests/mirror-host-tests.swift`. It scans app sources, scripts and tests for the three upstream hosts and the old model repo owner string, builds its needle patterns from encoded bytes or fragments so the later 010 scrub does not rewrite them, and fails on any hit. It also verifies that the mirror base URL is the operator repo, that every manifest URL in the model plans starts with the mirror base, that the mirror manifest format is `transcriber-model-manifest-v1`, and that the checksum manifest verifies against staged files in fixture form. Register the suite in `TEST_FILTERS`. | `mirror-host-tests` passes in both gate logs, the needle patterns contain no readable old token in tracked source, a deliberately planted upstream host fixture fails the test, and every manifest URL test at `model-download-coordinator-tests.swift:1386-1415` asserts the mirror base | P0 |
+| R-006 | Make the release file upload an explicit operator step that waits for a fresh yes. The lane stages `scratch/mirror-release/` and writes the exact upload command for the operator repo release tag to `scratch/upload-command.txt`. The lane never runs `gh release create`, `gh release upload` or `git push`, never creates a tag and records no upload. The operator yes is recorded in `scratch/operator-yes.md` by the operator before running the upload. The task instructions state that the upload is an outward publish and cannot run without that fresh yes. | `scratch/upload-command.txt` is non-empty and names the operator repo and tag. `rg -n 'gh release (create\|upload)' app/scripts scripts app/native` finds no automatic upload path added by this child. The done-check confirms no upload marker exists in `scratch/operator-yes.md` until the operator writes it, and the lane log records no push or tag | P0 |
+| R-007 | Run build, previews, the 119 checker tests, `ModelDownloadCoordinatorTests`, the cleanup catalog tests, the mirror host and checksum tests, two full gates with equal counts at or above baseline and `Suite "Identity migration" passed`, and strict validation. Record the inventory, audit, staged file count and bytes, checksum verification, host scan and gate outputs in `scratch/mirror-evidence.md`. | Both gate logs end `gate exit=0 seconds=<n>` with zero failures and equal counts, the new suite lines appear in both logs, `validate.sh PKT --strict --no-recursive` prints `RESULT: PASSED`, and `scratch/mirror-evidence.md` records every command, exit status and excerpt | P0 |
+<!-- /ANCHOR:requirements -->
+
+---
+
+<!-- ANCHOR:success-criteria -->
+## 5. SUCCESS CRITERIA
+
+- **SC-001**: The upstream download inventory records every URL and file fetched from the three named upstream hosts with path:line, size, checksum source, licence and redistribution verdict, and lists the 21 Hugging Face `Muesli-HQ` model repositories separately.
+- **SC-002**: The licence audit clears the 9 mirror manifests (3 CC-BY-4.0 and 6 MIT) and names the 7 blocked or unconfirmed model groups, none of which is staged or mirrored.
+- **SC-003**: The staged mirror release file set has 9 rewritten manifests in format `transcriber-model-manifest-v1`, 166 files with total bytes 4843962785, a checksum manifest with pinned SHA-256 digests and a cleanup catalog signed with our own key, and every digest verifies.
+- **SC-004**: Code, scripts and tests point at `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` releases, no upstream host remains, the local build keeps no update feed and the mirror host test is registered and passes.
+- **SC-005**: The upload command is staged and the upload is recorded as an operator step waiting for a fresh yes, with nothing uploaded, tagged or pushed in the lane.
+- **SC-006**: Build, previews, checker tests, model and catalog tests, both gates with `Suite "Identity migration" passed`, and strict validation pass.
+<!-- /ANCHOR:success-criteria -->
+
+---
+
+<!-- ANCHOR:risks -->
+## 6. RISKS & DEPENDENCIES
+
+| Type | Item | Impact | Mitigation |
+|------|------|--------|------------|
+| Risk | A model licence does not allow mirroring or its terms are absent from the repo | High | Audit every model before staging, exclude blocked models, name them in the audit and keep them as an operator question |
+| Risk | GitHub release asset names cannot carry slashes and a flattened name collides | Medium | Deterministic flat asset names with model slug, index and basename, checked for collisions before staging, mapped in the manifest |
+| Risk | GitHub release asset limits reject a large file or asset count | Medium | Largest file is 913426224 bytes under the 2 GiB asset limit, 166 files plus 9 manifests plus catalog files stay under the release asset count limit, and staging checks every size |
+| Risk | A stale upstream host or redirect stays in code, scripts or tests | High | One mirror base constant, an encoded-pattern host scan test over app sources, scripts and tests, and done-check scans |
+| Risk | The scrub in child 010 rewrites the old host strings inside the host test needle | Medium | The test builds its needle patterns from encoded bytes or fragments, never as readable old literals |
+| Risk | The upload leaks into the lane or runs without a yes | High | Stage only in scratch, write the command for the operator, make no push or tag call, require `scratch/operator-yes.md` before upload and prove the lane did not publish |
+| Risk | Live upstream manifests or catalog change between planning and build | Medium | Re-fetch at staging, compare to the recorded planning pins in `scratch/mirror-pins.tsv`, record any difference and stop if a digest no longer matches |
+| Dependency | Child 008 closed and children 001 to 007 renamed paths, symbols, identity and legacy values | Green before 009 | Work on the renamed tree and update the new paths |
+| Dependency | Operator GitHub repo and release upload permission | Operator controlled | Stage everything locally and leave the upload to the operator's fresh yes |
+<!-- /ANCHOR:risks -->
+
+---
+
+<!-- ANCHOR:design -->
+## 7. DESIGN
+
+### Upstream inventory at planning head d0eb685a
+
+Nine manifests fetched read-only on 2026-12-20 from `https://assets.muesli.works/`:
+
+| Manifest path | Code reference | Bytes | Files | Model bytes | Licence | Source repository |
+|---------------|----------------|-------|-------|-------------|---------|-------------------|
+| `models/fluidaudio/parakeet-tdt-0.6b-v2/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:230` | 5606 | 21 | 464413247 | CC-BY-4.0 | `FluidInference/parakeet-tdt-0.6b-v2-coreml` |
+| `models/fluidaudio/parakeet-tdt-0.6b-v3/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:246,435` | 6557 | 21 | 483105645 | CC-BY-4.0 | `FluidInference/parakeet-tdt-0.6b-v3-coreml` |
+| `models/fluidaudio/parakeet-unified-en-0.6b/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:296,435` | 5001 | 14 | 614080920 | CC-BY-4.0 | `FluidInference/parakeet-unified-en-0.6b-coreml` |
+| `models/whisperkit/openai_whisper-tiny/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:451,435` | 5893 | 19 | 76635397 | MIT | `argmaxinc/whisperkit-coreml` |
+| `models/whisperkit/openai_whisper-tiny.en/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:451,435` | 5953 | 19 | 76623141 | MIT | `argmaxinc/whisperkit-coreml` |
+| `models/whisperkit/openai_whisper-small/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:451,435` | 5917 | 19 | 486487465 | MIT | `argmaxinc/whisperkit-coreml` |
+| `models/whisperkit/openai_whisper-small.en/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:451,435` | 5977 | 19 | 486510962 | MIT | `argmaxinc/whisperkit-coreml` |
+| `models/whisperkit/openai_whisper-medium.en/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:451,435` | 5392 | 17 | 1529387770 | MIT | `argmaxinc/whisperkit-coreml` |
+| `models/whisperkit/openai_whisper-large-v3-v20240930_626MB/legacy-local-v1/manifest.json` | `managed-asr-model-downloads.swift:451,435` | 5662 | 17 | 626718238 | MIT | `argmaxinc/whisperkit-coreml` |
+
+Totals: 9 manifests, 51958 manifest bytes, 166 model files, 4843962785 model bytes. The full manifest SHA-256 values and every file row are recorded at build time in `scratch/download-inventory.tsv` and `scratch/mirror-pins.tsv`. The planning fetch gave manifest SHA-256 `bc2aa2cd9ea3901d7d27aad02d0451eb3539ee5413120ad0935712bb348c295c` for parakeet v2, `f8b5ef22b0e992d8ea3d845e30f8afd0fff23e635ea7ed1959bd806869a6cf1c` for parakeet v3, `f030d5ae731ccfa46543b18b853d93392d634e3060f9aa5e79f7a68536c74c34` for parakeet unified, `b8f3045dd84126eccbe2d53bb11c5a8a7cf5e15040f4c018b977afdf48752785` for tiny, `82e55a74b35c7ea7f266a0af610d1ff653b9679c9b470a559b594c22a55b025b` for tiny.en, `cf274593c02b098f5214ec8f7caac993a754e1b3775e95195695b850584a24cb` for small, `b6681baaf7111bbe15c73abae175c360e3affbea00a99c277d40a4d10cfe3d1b` for small.en, `4a0f07b516e0f16441430ff22a10aec11e4222cf3f396922f0766b1d5b486d3f` for medium.en and `de74b5e3ab377e25bd530575d2b6a017373806ba70c15ca14c37bea14a127814` for large-v3. Checksum source for model files: the manifest `files[].sha256` and `bytes` pair, verified by `MuesliModelMirrorManifestResolver` at `muesli-model-mirror-manifest-resolver.swift:103-150`. Checksum source for manifests and the checksum manifest after staging: our own SHA-256 pins, verified in code before decode.
+
+Host group `muesli-hq.github.io`:
+
+| URL | Code reference | Size and content | Checksum source | Licence and verdict |
+|-----|----------------|------------------|-----------------|---------------------|
+| `https://muesli-hq.github.io/muesli/appcast.xml` | `build_native_app.sh:29`, `verify_update_flow.sh:16` | 34307 bytes, 12 items, enclosure lengths 70087020 to 166752498 | Sparkle Ed25519 `edSignature` per enclosure, no digest of the feed itself | Project update metadata, own app DMG under MIT code with third-party notices. Not mirrored: local build sets empty feed, upstream signed app is not ours. Retired |
+| `https://muesli-hq.github.io/muesli/appcast-preprod.xml` | `release-preprod.sh:18,63` | 32000 bytes, 15 items, enclosure lengths 73407490 to 166809678 | Same Sparkle signature per enclosure | Same as stable. Retired |
+| `https://muesli-hq.github.io/muesli/models/cleanup-models.json` | `cleanup-model-catalog.swift:16`, `cleanup_model_catalog.py:8` | Live 5103 bytes, 3 releases with model bytes 820012275, 2020082119 and 1855257369. Checked-in v14 copy differs with 2 releases | Detached Ed25519 `cleanup-models.json.sig` fetched at `cleanup-model-catalog.swift:114` with key at `:22`, plus per-file size and SHA-256 inside each release | Catalog metadata, own project MIT. Model entries cleared for redistribution only (Qwen 3.5 Apache-2.0). Mirrored with our own signature and cleared entries. The live signature URL returned HTTP 404 at planning head, recorded as an unresolved upstream gap |
+| `https://muesli-hq.github.io/muesli/models/cleanup-models.json.sig` | `cleanup-model-catalog.swift:114` | HTTP 404 at planning head, expected base64 Ed25519 signature | Generated with our own key at staging | Same as catalog. Mirrored with our own signature |
+
+Host group `github.com/Muesli-HQ/muesli/releases`: 27 DMG URLs, 12 stable `Muesli-<version>.dmg` from 0.6.8 to 0.8.8 with lengths 70087020 to 166752498 bytes and 15 preprod `MuesliPreprod-<version>.dmg` from 0.6.8-preprod.3 to 0.8.8-preprod.2 with lengths 73407490 to 166809678 bytes. Code references `release.sh:178,251,263,326`, `release-preprod.sh:396`, `release-alpha.sh:140`, `merge_appcast_item.py:33`, `verify_update_flow.sh:161`. Checksum source: Sparkle Ed25519 signature in the appcast per enclosure, none for other releases. Licence: MIT code with bundled third-party notices. Verdict: not mirrored, these are upstream signed app bundles and our own release pipeline publishes our own artifacts under renamed filenames to the operator repo.
+
+### Licence audit summary
+
+- Allowed to mirror: three FluidAudio Parakeet models under CC-BY-4.0 (attribution and no-endorsement notice retained in THIRD-PARTY-NOTICES and About) and six WhisperKit conversions under MIT (OpenAI Whisper and Argmax Core ML notice retained). The 9 manifests and 166 files are the mirror set.
+- Cleared for the cleanup catalog: Qwen 3.5 based cleanup models under Apache-2.0 with attribution.
+- Blocked or unconfirmed, not mirrored: Google MedASR (`Muesli-HQ/medasr-coreml` at `med-asr-model.swift:9`, Google HAI-DEF Terms of Use, acceptance required, not an open-source licence), Cohere Transcribe conversion (`Muesli-HQ/cohere-transcribe-coreml-mixed-precision` at `cohere-transcribe-backend.swift:212` and `models.swift:143`, conversion card absent, terms unconfirmed), Gemma 4 models (`Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-litert` at `managed-cleanup-model.swift:62`, `Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-mlx-4bit` at `gemma-native-audio-models.swift:75` and `cleanup-mlx-evaluation.swift:158`, plus `litert-community/gemma-4-E2B-it-litert-lm` and `E4B` at `gemma4-litert-backend.swift:53-54`, Gemma 4 terms not bundled), LFM 2.5 models (`Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-gguf` at `managed-cleanup-model.swift:65` and `Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-mlx-8bit` at `cleanup-mlx-evaluation.swift:148`, LFM 1.0 terms not bundled), Bodhan models (`Muesli-HQ/indic-transcribe-*` at `bodhan-model-store.swift:10-14`, Indic Open Model License v1 terms not bundled), SenseVoice Small (`FluidInference/sensevoice-small-coreml` at `managed-asr-model-downloads.swift:305`, SenseVoice model license not bundled), s1-mini (`superwhisper/s1-mini-GGUF` at `models.swift:1557`, s1-mini license not bundled). The Hugging Face `Muesli-HQ` model repositories allowed with attribution but still carrying the old owner string: Phonon 2.5 CC-BY-4.0 at `parakeet-runtime-policy.swift:9`, Qwen 3.5 cleanup and Cotypist models Apache-2.0 at `cleanup-model-release.swift:276,287`, `managed-cleanup-model.swift:69,72`, `qwen-cleanup-mlx-artifacts.swift:9,17`, `cotypist-engine.swift:58-59`, `cleanup-mlx-evaluation.swift:148-158` and `models.swift:1517,1538`.
+
+### Mirror layout
+
+The operator repo release tag default `downloads-identity-v1` carries flat release assets. A model file asset name is `<model-slug>__<file-index>__<basename>` with path separators never present. Each manifest is `manifest-<model-slug>.json` in format `transcriber-model-manifest-v1` and lists `relativePath`, `assetName`, `bytes` and `sha256`. `transcriber-mirror-checksums.json` carries schema 1, tag, and every asset name with bytes and SHA-256. The app resolves the manifest URL from the mirror base constant, verifies the downloaded manifest bytes against a compiled SHA-256 pin, decodes the new format, and downloads every file from its asset name under the same tag while verifying each `bytes` and `sha256`. The cleanup catalog release assets `cleanup-models.json` and `cleanup-models.json.sig` are fetched from the same base and verified with our own Ed25519 public key compiled in place of the upstream production key.
+
+### Operator upload gate
+
+`scratch/upload-command.txt` records the exact command, for example `gh release create downloads-identity-v1 --repo MichelKerkmeester/skilled_meeting_transcriber-app --title "Skilled Transcriber model mirror v1" scratch/mirror-release/*`. The lane never runs it. The operator reviews `scratch/download-inventory.tsv`, `scratch/licence-audit.md` and the staged checksums, writes the fresh yes in `scratch/operator-yes.md`, and runs the command or tells the lane to run it. Nothing is uploaded, tagged or pushed before that. After the upload the operator records the release URL in `scratch/operator-yes.md`.
+<!-- /ANCHOR:design -->
+
+---
+
+<!-- ANCHOR:questions -->
+## 8. OPEN QUESTIONS AND DEFAULTS
+
+Defaults taken pending the operator in this non-interactive planning run:
+
+1. Mirror repo is `github.com/MichelKerkmeester/skilled_meeting_transcriber-app`, the public counterpart named in the root README. Release tag default is `downloads-identity-v1`, the `--repo` owner and the tag can be changed by the operator before upload.
+2. Flat asset naming is `<model-slug>__<file-index>__<basename>` for model files, `manifest-<model-slug>.json` for manifests and `transcriber-mirror-checksums.json` for the release checksum manifest.
+3. Manifest format is `transcriber-model-manifest-v1`. New manifest SHA-256 pins replace the upstream manifest digests at staging and are compiled into the resolver and model plans.
+4. Upstream signed DMG files and appcasts are retired, not mirrored. The local build keeps its update feed empty and our own release pipeline publishes our own renamed artifacts to the operator repo.
+5. Blocked or unconfirmed models are excluded from the mirror and from the mirrored cleanup catalog, and recorded in `scratch/licence-audit.md`.
+6. The upload is an operator step that waits for a fresh yes. The operator may run the staged command or tell the lane to run it after writing the yes.
+
+Open question for the operator: should the 7 blocked or unconfirmed model groups (MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini) be dropped from the app, kept on their current hosts under an owner rename that requires upstream cooperation, or cleared for mirroring after the licence terms are supplied. Until the operator answers, those models are not mirrored and their old-name repository strings remain in code, which the 010 scrub cannot resolve without one of those choices. This is recorded in the planning summary as unresolved.
+<!-- /ANCHOR:questions -->

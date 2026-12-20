@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror",
+  "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "own download mirror",
+      "upstream download inventory",
+      "model licence redistribution audit",
+      "mirror release files",
+      "own download mirror plan",
+      "upstream download inventory plan",
+      "model licence redistribution audit plan",
+      "own download mirror tasks",
+      "upstream download inventory tasks",
+      "own download mirror acceptance criteria"
+    ],
+    "key_topics": [
+      "own",
+      "download",
+      "mirror",
+      "upstream",
+      "inventory",
+      "model",
+      "licence",
+      "redistribution",
+      "audit",
+      "release",
+      "files",
+      "plan"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift",
+      "app/docs/models/cleanup-models.json",
+      "app/scripts/build_native_app.sh",
+      "app/scripts/test_merge_appcast_item.py",
+      "scripts/done-check.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "managed-asr-model-downloads.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift",
+        "source": "derived"
+      },
+      {
+        "name": "cleanup-models.json",
+        "kind": "config",
+        "path": "app/docs/models/cleanup-models.json",
+        "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "test_merge_appcast_item.py",
+        "kind": "file",
+        "path": "app/scripts/test_merge_appcast_item.py",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Inventory",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Record",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Build",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Hugging Face",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app still fetches models and catalogs from upstream hosts that carry the old name",
+    "created_at": "2026-12-20T07:30:00.000Z",
+    "last_save_at": "2026-12-20T07:18:24.750Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:6d78eb78f47570e2570aec68084a5909daa6d9b2e3fb213ca6eff6b5a7564d8f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "22e78d3997165c82957bef13863236ea5e2960fa79bfeda30b06ac5f9a35785d",
+      "plan.md": "b26874c98eb753eaa684df9302d045079bd42f715d0dd9dca2ea1cc4080351be",
+      "tasks.md": "405cc92cca104357d8ff60c3070f5396eb52502fea480d906a6ae842df4bef99"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
