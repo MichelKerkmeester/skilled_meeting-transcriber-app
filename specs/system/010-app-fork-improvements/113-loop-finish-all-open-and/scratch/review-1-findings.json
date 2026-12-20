@@ -1,0 +1,76 @@
+{
+  "findings": [
+    {
+      "id": "R3-P1-001",
+      "status": "rejected",
+      "commit": null,
+      "evidence": "app/muesli-native/sources/muesli-native-app/models-view.swift:160 calls SettingsPageLayout with only search and content, and settings-section-list.swift:437 declares only those two fields, so the build break was already fixed in 353dd61e before this task."
+    },
+    {
+      "id": "R5-P1-001",
+      "status": "fixed",
+      "commit": "5fdee60a7bb69b9a90ddce9c896af66eac550cce",
+      "evidence": "meeting-session.swift:1016-1017 passes lastRawMicURL and lastSystemChunkURL into abandonStopIfRequested at the first gate, and MeetingStopAbandonGateTests.abandonBeforeRecordingReady asserts the captured chunk files no longer exist after the throw."
+    },
+    {
+      "id": "R5-P1-002",
+      "status": "fixed",
+      "commit": "9077c269bc69954f117d7337a2bcf50911252b49",
+      "evidence": "muesli-controller.swift:10021 liveDiscardAction routes a confirmed discard to requestProcessingDiscard when the capture already left recording, and MeetingDiscardSheetTests.confirmedDiscardAfterStopStarted covers the answer table."
+    },
+    {
+      "id": "R8-P1-001",
+      "status": "fixed",
+      "commit": "3e1dc96be13d201952e09087a1c8c55770b7dfd6",
+      "evidence": "agent-terminal-view.swift:102 escalates private mode to SIGKILL for the shell process group after a 500 ms wait and records shellWasStillRunning, agent-terminal-screen.swift:68 shows the still-running message, and AgentTerminalGuardrailTests.privateModeKillsAShellThatIgnoresHangup covers the stubborn shell."
+    },
+    {
+      "id": "R13-P1-001",
+      "status": "fixed",
+      "commit": "45efb5c94fd9280da836040f64861b9e170d00f9",
+      "evidence": "muesli-controller.swift:11356 lists the microphone chunk, system chunk and microphone repair temp folders in the launch cleanup, and MeetingTemporaryAudioCleanupTests.launchCleanupSweepsMeetingAudioFolders covers stale files in each."
+    },
+    {
+      "id": "R21-P1-001",
+      "status": "fixed",
+      "commit": "9ef6e35d8ef7b35f521893b86ae1254224bb5d07",
+      "evidence": "specs/system/010-app-fork-improvements/094-stop-and-discard-recording/acceptance-criteria.md:53 now keeps the Step A rows AC-018 to AC-031 and spec.md:141 carries REQ-101 to REQ-113 with evidence for the fixed chunk cleanup, in-flight-stop discard and launch sweep."
+    },
+    {
+      "id": "R23-P1-001",
+      "status": "rejected",
+      "commit": null,
+      "evidence": "specs/system/010-app-fork-improvements/goal.md:55 now says company text and private mirror, specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/goal.md:46 says private mirror, and specs/system/010-app-fork-improvements/087-finder-folder-browser/scripts/generate-mockups.py:254 uses ALDER_MEETINGS, with git grep for the company name over HEAD returning 0 files."
+    },
+    {
+      "id": "R23-P1-002",
+      "status": "fixed",
+      "commit": "79c22183e5591fb643fc11ab485c6b99866646e9",
+      "evidence": "scripts/check_licenses.sh:37 and :162 now require the Phosphor licence and acknowledgement, and bash scripts/check_licenses.sh exits 0 with missing=0 and notices=complete."
+    },
+    {
+      "id": "R23-P1-003",
+      "status": "fixed",
+      "commit": "55c2f707b56c96dba14321ad441bf6307b36d899",
+      "evidence": "app/scripts/check_set.py is now a tracked stable checker and local-skills/local-skilled-transcriber/references/build-and-land.md:104 points at scripts/fork.sh:589 with current fork.sh line ranges throughout the skill references."
+    },
+    {
+      "id": "R24-P1-001",
+      "status": "rejected",
+      "commit": null,
+      "evidence": "app/assets/screenshots/screens/index.md:15 names the current UI head ea6339fc, :67 lists 01u-browser-all and lines 67-71 name all five 01u to 01y pictures, line 59 is 01n with no deleted 01k link, and check_set.py reports pngs=329 linked=329 missing_links=0 RESULT: PASS."
+    },
+    {
+      "id": "R35-P1-001",
+      "status": "fixed",
+      "commit": "53232ccea25ad086a9e481b8fe7664462ac37df5",
+      "evidence": "meeting-chat-coordinator.swift:883 adoptDraftSettings moves draftSettings into writtenSettings and worker.setSettings for setScope, updateMeetingAttachment and send, covered by ChatModelSettingsTests.draftSettingsMoveOnRegistration."
+    },
+    {
+      "id": "R36-P1-001",
+      "status": "fixed",
+      "commit": "ea6339fc6eb45a82d01716c68a28519181df8039",
+      "evidence": "design-system/organisms/muesli-menu-panel.swift:622 handles Command-Return in MuesliMenuPanelModel.handle by closing the panel and running the selected row alternate, covered by the model-driven ChatModelPickerTests.panelKeys."
+    }
+  ]
+}
