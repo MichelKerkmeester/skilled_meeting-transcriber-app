@@ -64,7 +64,7 @@ The 38 point `MuesliActionBar` foot names the open tab or mode and keeps Copy no
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-transcript-turn.swift` | Shared | line 14: MuesliTranscriptTurn draws a saved gutter turn or live turn |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-recording-bar.swift` | Shared | line 35: MuesliRecordingBar draws the recording state row and controls |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 213: MuesliContextRail draws People, Chapters and In folder sections |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift` | Shared | line 117: MuesliNotice draws the progress banner and status rows |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift` | Shared | line 121: MuesliNotice draws the progress banner and status rows |
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-meeting-page-metrics.swift` | Shared | line 9: MeetingPageMetrics holds the shared meeting page sizes |
 
 ### Validation And Tests
