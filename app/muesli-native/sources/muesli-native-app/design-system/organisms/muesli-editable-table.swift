@@ -129,6 +129,11 @@ struct MuesliEditableTable<Key: Hashable, Row: Identifiable, RowContent: View>: 
     }
 }
 
+extension MuesliTableColumn {
+    /// The alignment of the column's header label and values.
+    var alignment: Alignment { alignsTrailing ? .trailing : .leading }
+}
+
 // MARK: - 4. HEADER
 /// The column names over a table, 28 points tall on the page surface with the list hairline under
 /// it. A sortable name is a button: a click sorts by it, a second click reverses, and the active
@@ -148,7 +153,7 @@ struct MuesliTableHeader<Key: Hashable>: View {
             }
             ForEach(layout.columns) { column in
                 label(column)
-                    .frame(width: layout.width(column.key), alignment: .leading)
+                    .frame(width: layout.width(column.key), alignment: column.alignment)
             }
         }
         .padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset))
@@ -174,7 +179,7 @@ struct MuesliTableHeader<Key: Hashable>: View {
         .font(MuesliTheme.font(size: MuesliInlineTableMetrics.headerLabelSize, weight: .medium))
         .foregroundStyle(isActive ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
         .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
-        .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.headerHeight), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.headerHeight), alignment: column.alignment)
         .contentShape(Rectangle())
 
         if column.isSortable {
@@ -340,7 +345,27 @@ struct MuesliTableDisclosure: View {
 // MARK: - 9. CHILD ROW
 /// One line folded out under a row: indented past the parent's disclosure, the secondary ink and
 /// the same 36 point height, with a trailing value and a hint of what a click does.
+///
+/// A parent with columns passes `detailLeading` and `detailWidth`, so the value starts at the same
+/// x as the parent's column and reads in the parent's value style, and `guideOffset`, so a quiet
+/// vertical rule ties every child line to its parent. The `showMore` style turns the line into a
+/// visible action that folds out more lines instead of reading like one more item.
 struct MuesliTableChildRow: View {
+    enum Style: Equatable {
+        /// An item under the parent, opened by a click.
+        case item
+        /// The action that folds out more items: a caret, the label in the primary ink and the
+        /// remaining count in the value column.
+        case showMore
+    }
+
+    enum DetailStyle: Equatable {
+        /// The small tertiary trailing note.
+        case metadata
+        /// The parent row's own value style, so a child value matches the column above it.
+        case value
+    }
+
     let title: String
     var detail: String? = nil
     var hint: String? = nil
@@ -350,40 +375,42 @@ struct MuesliTableChildRow: View {
     /// a table column instead of hugging the row's trailing edge.
     var detailWidth: CGFloat? = nil
     var detailTrailingInset: CGFloat = 0
+    /// Where the detail column starts, measured from the row's first column like the parent's
+    /// cells. Nil keeps the detail at the trailing edge.
+    var detailLeading: CGFloat? = nil
+    var detailStyle: DetailStyle = .metadata
+    /// The x of the indent guide from the row's first column, usually under the parent's
+    /// disclosure. Nil draws no guide.
+    var guideOffset: CGFloat? = nil
+    var style: Style = .item
     let onOpen: () -> Void
 
     @State private var isHovered = false
 
+    private var rowInset: CGFloat { rem(MuesliInlineTableMetrics.horizontalInset) }
+    private var cellInset: CGFloat { rem(MuesliInlineTableMetrics.cellInset) }
+    private var gap: CGFloat { rem(MuesliInlineTableMetrics.columnGap) }
+
     var body: some View {
         Button(action: onOpen) {
-            HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
-                Text(title)
-                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Spacer(minLength: rem(8))
-                if let detail {
-                    Text(detail)
-                        .font(MuesliTheme.metadata())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .frame(width: detailWidth, alignment: detailWidth == nil ? .trailing : .leading)
-                    if detailTrailingInset > 0 {
-                        Color.clear.frame(width: detailTrailingInset, height: 1)
-                    }
-                }
-                if let hint, isHovered {
-                    Text(hint)
-                        .font(MuesliTheme.metadata())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .lineLimit(1)
+            Group {
+                if let detailLeading {
+                    columnLine(detailLeading: detailLeading)
+                } else {
+                    trailingLine
                 }
             }
-            .padding(.leading, indent + rem(MuesliInlineTableMetrics.horizontalInset + MuesliInlineTableMetrics.cellInset))
-            .padding(.trailing, rem(MuesliInlineTableMetrics.horizontalInset + MuesliInlineTableMetrics.cellInset))
             .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)
+            .overlay(alignment: .leading) {
+                if let guideOffset {
+                    Rectangle()
+                        .fill(MuesliTheme.listBorder)
+                        .frame(width: MuesliTheme.hairline)
+                        .padding(.leading, rowInset + guideOffset)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+            }
             .background(MuesliSelectionPlate(isSelected: false, isHovering: isHovered,
                                              radius: rem(MuesliInlineTableMetrics.rowRadius)))
             .contentShape(Rectangle())
@@ -392,5 +419,98 @@ struct MuesliTableChildRow: View {
         .onHover { isHovered = $0 }
         .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
         .accessibilityHint(hint ?? "")
+        .accessibilityAddTraits(style == .showMore ? .isButton : [])
+    }
+
+    /// The title with the detail held at the parent's column x.
+    private func columnLine(detailLeading: CGFloat) -> some View {
+        HStack(spacing: gap) {
+            titleLabel
+                .padding(.leading, indent + cellInset)
+                .frame(width: max(detailLeading - gap, 0), alignment: .leading)
+            if let detail {
+                detailLabel(detail)
+                    .frame(width: detailWidth, alignment: .leading)
+            }
+            if let hint, isHovered {
+                hintLabel(hint)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, rowInset)
+    }
+
+    private var trailingLine: some View {
+        HStack(spacing: gap) {
+            titleLabel
+            Spacer(minLength: rem(8))
+            if let detail {
+                detailLabel(detail)
+                    .frame(width: detailWidth, alignment: detailWidth == nil ? .trailing : .leading)
+                if detailTrailingInset > 0 {
+                    Color.clear.frame(width: detailTrailingInset, height: 1)
+                }
+            }
+            if let hint, isHovered {
+                hintLabel(hint)
+            }
+        }
+        .padding(.leading, indent + rowInset + cellInset)
+        .padding(.trailing, rowInset + cellInset)
+    }
+
+    @ViewBuilder
+    private var titleLabel: some View {
+        switch style {
+        case .item:
+            Text(title)
+                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        case .showMore:
+            HStack(spacing: MuesliTheme.spacing6) {
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(MuesliTheme.calloutMedium())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight))
+            .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .strokeBorder(MuesliTheme.listBorder, lineWidth: MuesliTheme.hairline)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func detailLabel(_ detail: String) -> some View {
+        switch detailStyle {
+        case .metadata:
+            Text(detail)
+                .font(MuesliTheme.metadata())
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .monospacedDigit()
+                .lineLimit(1)
+        case .value:
+            Text(detail)
+                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
+                .foregroundStyle(style == .showMore ? MuesliTheme.textTertiary : MuesliTheme.textSecondary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .padding(.horizontal, cellInset)
+        }
+    }
+
+    private func hintLabel(_ hint: String) -> some View {
+        Text(hint)
+            .font(MuesliTheme.metadata())
+            .foregroundStyle(MuesliTheme.textTertiary)
+            .lineLimit(1)
     }
 }

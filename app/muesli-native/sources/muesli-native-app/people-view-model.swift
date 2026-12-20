@@ -18,11 +18,20 @@ struct PersonWithVoice: Sendable, Equatable, Identifiable {
     var meetingCount = 0
     /// Contacts owns this name, so it is changed there rather than renamed here.
     var namedByContacts = false
-    /// The first stored email address, shown and never edited here, because a merge relies on it.
+    /// The email address the row shows: the one typed on the People page, otherwise the first
+    /// address a calendar invitation or contact stored.
     var email: String? = nil
     var source: MeetingPersonSource = .local
+    /// True when `email` was typed on the People page, which no calendar sync replaces.
+    var emailIsManual = false
+    /// The start of the newest meeting this person took part in, by any route.
+    var lastMeetingAt: Date? = nil
 
     var id: String { personID }
+
+    /// Last met: the newest of the last confirmed voice and the newest meeting, so the column
+    /// never shows an older day than the first meeting folded out under the row.
+    var lastMetAt: Date { max(lastHeardAt, lastMeetingAt ?? .distantPast) }
 }
 
 /// One meeting of the open person, as the detail pane lists it.
@@ -235,6 +244,7 @@ final class PeopleViewModel {
                 let counts = try store.meetingCountsByPerson()
                 let contactNamed = try store.contactNamedPeople()
                 let facts = try store.meetingPersonFacts()
+                let lastMeetings = try store.lastMeetingStartByPerson()
                 let speakerNames = try store.speakerDisplayNamesByMeeting()
                 var people = try store.peopleWithVoices().map { person in
                     PersonWithVoice(
@@ -245,7 +255,9 @@ final class PeopleViewModel {
                         meetingCount: counts[person.personID] ?? 0,
                         namedByContacts: contactNamed.contains(person.personID),
                         email: facts[person.personID]?.email,
-                        source: facts[person.personID]?.source ?? .local
+                        source: facts[person.personID]?.source ?? .local,
+                        emailIsManual: facts[person.personID]?.emailIsManual ?? false,
+                        lastMeetingAt: lastMeetings[person.personID]
                     )
                 }
                 // A participant can be linked before they have a confirmed voice.
@@ -254,7 +266,9 @@ final class PeopleViewModel {
                     people.append(PersonWithVoice(personID: id, displayName: linked.displayName,
                                                   sampleCount: 0, lastHeardAt: MeetingBrowserLogic.parseDate(latest.startTime) ?? .distantPast,
                                                   meetingCount: counts[id] ?? 0, namedByContacts: contactNamed.contains(id),
-                                                  email: facts[id]?.email, source: facts[id]?.source ?? .local))
+                                                  email: facts[id]?.email, source: facts[id]?.source ?? .local,
+                                                  emailIsManual: facts[id]?.emailIsManual ?? false,
+                                                  lastMeetingAt: lastMeetings[id]))
                 }
                 var meetings: [Int64: (title: String, recordingPath: String?)] = [:]
                 func meetingEntry(_ meetingID: Int64) -> (title: String, recordingPath: String?) {
@@ -482,9 +496,8 @@ final class PeopleViewModel {
 
     /// Reads the meetings a person folds out under their row, newest first, as the pane once listed
     /// them. A failed read folds out nothing and leaves the page note to say so.
-    func loadFoldedMeetings(personID: String) async {
+    func loadFoldedMeetings(personID: String, limit: Int = PeopleTable.foldedMeetingLimit) async {
         let url = databaseURL
-        let limit = PeopleTable.foldedMeetingLimit
         do {
             let rows = try await Task.detached(priority: .userInitiated) { () -> [PersonMeetingRow] in
                 try DictationStore(databaseURL: url).personMeetings(personID: personID, limit: limit).map { meeting in
@@ -543,6 +556,21 @@ final class PeopleViewModel {
         if let linked = linkedParticipant, linked.personID == personID {
             linkedParticipant = MeetingParticipantDraft(participantIdentifier: linked.participantIdentifier,
                                                        displayName: name, personID: personID)
+        }
+        await reload()
+        return nil
+    }
+
+    /// Sets or clears the email address typed for a person. Returns the reason when the store
+    /// refuses, and nil once the address is stored and the people are read again.
+    func setEmail(personID: String, to email: String) async -> String? {
+        let url = databaseURL
+        do {
+            try await Task.detached(priority: .userInitiated) {
+                try DictationStore(databaseURL: url).setManualEmail(personID: personID, to: email)
+            }.value
+        } catch {
+            return (error as? LocalizedError)?.errorDescription ?? "That email could not be saved."
         }
         await reload()
         return nil

@@ -54,6 +54,9 @@ struct MuesliTableColumn<Key: Hashable>: Identifiable, Equatable {
     var dropOrder: Int? = nil
     /// Nil for a column that does not sort.
     var sortStyle: MuesliSortDirectionStyle? = .text
+    /// True for a count column, whose values and header label right-align so digits of the same
+    /// place share one x down the column.
+    var alignsTrailing = false
 
     var id: Key { key }
     var isSortable: Bool { sortStyle != nil }

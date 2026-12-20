@@ -314,15 +314,51 @@ public enum MeetingPersonSource: String, Sendable, Equatable, CaseIterable {
     case contacts, calendar, local
 }
 
-/// What the People table shows of a person beside the voice: the first stored email address, read
-/// only, and where the person came from.
+/// What the People table shows of a person beside the voice: the email address it shows, where
+/// the person came from, and whether that address was set by hand on this Mac.
 public struct MeetingPersonFacts: Sendable, Equatable {
     public var email: String?
     public var source: MeetingPersonSource
+    /// True when the shown address was typed on the People page. A hand-set address wins over
+    /// every calendar or contact address and no sync replaces it.
+    public var emailIsManual: Bool
 
-    public init(email: String?, source: MeetingPersonSource) {
+    public init(email: String?, source: MeetingPersonSource, emailIsManual: Bool = false) {
         self.email = email
         self.source = source
+        self.emailIsManual = emailIsManual
+    }
+}
+
+/// The rules for an email address typed on the People page.
+public enum MeetingPersonEmail {
+    /// The identifier prefix of a hand-set address. One per person, keyed by the person, so it
+    /// moves with the person through a merge and an undo like every other identifier, and calendar
+    /// and contact imports, which only write their own prefixes, never touch it.
+    public static let identifierPrefix = "manual-email:"
+
+    public static func identifier(personID: String) -> String { identifierPrefix + personID }
+
+    /// The inline correction shown under a field holding an address that is not shaped like one.
+    public static let formatMessage = "Enter an email like name@example.com."
+
+    /// The trimmed, lowercased address, nil for an empty field, which clears the hand-set address.
+    /// Throws when the text is not one address: a local part, one at sign, and a domain with a dot
+    /// and no spaces.
+    public static func normalized(_ text: String) throws -> String? {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if value.isEmpty { return nil }
+        guard isValid(value) else { throw DictationStoreError.invalidPersonEmail }
+        return value
+    }
+
+    public static func isValid(_ text: String) -> Bool {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.contains(where: { $0.isWhitespace }) else { return false }
+        let parts = value.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty else { return false }
+        let labels = parts[1].split(separator: ".", omittingEmptySubsequences: false)
+        return labels.count >= 2 && labels.allSatisfy { !$0.isEmpty }
     }
 }
 
@@ -1202,6 +1238,27 @@ extension DictationStore {
         }
     }
 
+    /// The start of each person's newest meeting, read from the same meetings the counts and the
+    /// folded list use, so the People page's Last met never predates the first meeting it lists.
+    /// A voice is only one way to take part: a person invited to a later meeting met there too.
+    public func lastMeetingStartByPerson() throws -> [String: Date] {
+        try withChatDatabase { db in
+            let rows = try MeetingChatSQL.rows(
+                """
+                SELECT x.person_id, MAX(CAST(strftime('%s', m.start_time) AS REAL))
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                WHERE strftime('%s', m.start_time) IS NOT NULL
+                GROUP BY x.person_id
+                """,
+                db: db
+            ) { statement in
+                (MeetingChatSQL.text(statement, 0), Date(timeIntervalSince1970: sqlite3_column_double(statement, 1)))
+            }
+            return Dictionary(rows, uniquingKeysWith: { first, _ in first })
+        }
+    }
+
     /// The meetings of one person, newest first, leaving out deleted meetings.
     public func personMeetings(personID: String, limit: Int = 50) throws -> [(
         meetingID: Int64,
@@ -1250,12 +1307,15 @@ extension DictationStore {
                 """
                 SELECT p.id,
                        (SELECT e.email FROM meeting_person_emails e WHERE e.person_id = p.id
-                            ORDER BY e.email COLLATE NOCASE LIMIT 1),
+                            ORDER BY (e.source_identifier LIKE '\(MeetingPersonEmail.identifierPrefix)%') DESC,
+                                     e.email COLLATE NOCASE LIMIT 1),
                        (SELECT CASE
                             WHEN SUM(i.identifier LIKE 'contact:%') > 0 THEN 'contacts'
                             WHEN SUM(i.identifier LIKE 'calendar:%' OR i.identifier LIKE 'email:%') > 0 THEN 'calendar'
                             ELSE 'local' END
-                        FROM meeting_person_identifiers i WHERE i.person_id = p.id)
+                        FROM meeting_person_identifiers i WHERE i.person_id = p.id),
+                       EXISTS (SELECT 1 FROM meeting_person_emails e WHERE e.person_id = p.id
+                            AND e.source_identifier LIKE '\(MeetingPersonEmail.identifierPrefix)%')
                 FROM meeting_people p
                 """,
                 db: db
@@ -1264,10 +1324,43 @@ extension DictationStore {
                 let source = sqlite3_column_type(statement, 2) == SQLITE_NULL
                     ? MeetingPersonSource.local
                     : MeetingPersonSource(rawValue: MeetingChatSQL.text(statement, 2)) ?? .local
-                return (MeetingChatSQL.text(statement, 0), MeetingPersonFacts(email: email, source: source))
+                let manual = sqlite3_column_int64(statement, 3) != 0
+                return (MeetingChatSQL.text(statement, 0),
+                        MeetingPersonFacts(email: email, source: source, emailIsManual: manual))
             }
             return Dictionary(rows, uniquingKeysWith: { first, _ in first })
         }
+    }
+
+    /// Sets or clears the email address typed for a person on the People page. The address is
+    /// stored as the person's own identifier with its email row, so it shows on the row, is found
+    /// by search, survives every calendar re-sync and wins over calendar and contact addresses,
+    /// which are kept as provenance. An empty or nil address removes only the hand-set one.
+    public func setManualEmail(personID: String, to text: String?) throws {
+        let email = try MeetingPersonEmail.normalized(text ?? "")
+        try withChatDatabase { db in
+            try MeetingChatSQL.transaction(db: db) {
+                let exists = try MeetingChatSQL.rows("SELECT 1 FROM meeting_people WHERE id = ?", [.text(personID)], db: db) { _ in true }
+                guard !exists.isEmpty else { throw DictationStoreError.invalidPersonEmail }
+                let identifier = MeetingPersonEmail.identifier(personID: personID)
+                // A merge may have brought the other person's hand-set address along, so every
+                // hand-set row of this person goes, not only the one keyed by its own id.
+                try MeetingChatSQL.execute(
+                    "DELETE FROM meeting_person_emails WHERE person_id = ? AND source_identifier LIKE ?",
+                    [.text(personID), .text(MeetingPersonEmail.identifierPrefix + "%")], db: db)
+                try MeetingChatSQL.execute(
+                    "DELETE FROM meeting_person_identifiers WHERE person_id = ? AND identifier LIKE ?",
+                    [.text(personID), .text(MeetingPersonEmail.identifierPrefix + "%")], db: db)
+                guard let email else { return }
+                try MeetingChatSQL.execute(
+                    "INSERT OR REPLACE INTO meeting_person_identifiers(identifier, person_id) VALUES(?, ?)",
+                    [.text(identifier), .text(personID)], db: db)
+                try MeetingChatSQL.execute(
+                    "INSERT OR IGNORE INTO meeting_person_emails(person_id, email, source_identifier) VALUES(?, ?, ?)",
+                    [.text(personID), .text(email), .text(identifier)], db: db)
+            }
+        }
+        SpeakerNameChanges.post()
     }
 
     /// Gives a person a new name. The name is trimmed, must not be empty and must not belong to anyone

@@ -70,8 +70,12 @@ struct PeopleView: View {
     @State private var sort = PeopleSort.load()
     @FocusState private var searchFocused: Bool
     @FocusState private var cellFocus: PeopleCell?
-    /// The name being edited, from its first key to Return, Escape or leaving the cell.
+    /// The name or email being edited, from its first key to Return, Escape or leaving the cell.
     @State private var edit: MuesliInlineEdit<PeopleCell>?
+    /// The correction shown under an email that is not shaped like one, keyed by the person.
+    @State private var emailError: (personID: String, message: String)?
+    /// How many meetings each folded person shows, raised by the show-more action.
+    @State private var foldedLimits: [String: Int] = [:]
     @State private var hoveredRow: String?
     /// The people whose meetings are folded out under their row.
     @State private var expanded: Set<String> = []
@@ -140,7 +144,10 @@ struct PeopleView: View {
                 // A rename or a merge can change a folded person's meetings, so open rows read again.
                 let live = Set(people.map(\.personID))
                 expanded = expanded.intersection(live)
-                for personID in expanded { Task { await model.loadFoldedMeetings(personID: personID) } }
+                for personID in expanded {
+                    let limit = foldedLimits[personID] ?? PeopleTable.foldedMeetingLimit
+                    Task { await model.loadFoldedMeetings(personID: personID, limit: limit) }
+                }
             }
             .onChange(of: sort) { _, sort in
                 sort.save()
@@ -274,8 +281,9 @@ struct PeopleView: View {
             Task { await model.loadFoldedMeetings(personID: initialExpanded) }
         }
         if let initialEdit {
-            edit = MuesliInlineEdit(cell: PeopleCell(row: initialEdit.personID, column: .name),
+            edit = MuesliInlineEdit(cell: PeopleCell(row: initialEdit.personID, column: initialEdit.column),
                                     original: initialEdit.original, text: initialEdit.text)
+            if let error = initialEdit.error { emailError = (initialEdit.personID, error) }
         }
     }
 
@@ -375,7 +383,7 @@ struct PeopleView: View {
             let rows = state.sections.flatMap(\.items)
             let layout = MuesliInlineTableLayout.layout(
                 PeopleTable.columns,
-                tableWidth: max(proxy.size.width - rem(12), 0),
+                tableWidth: PeopleTable.tableWidth(scrollWidth: proxy.size.width, margins: rem(12)),
                 scale: rem(1),
                 measuredWidths: PeopleTable.measuredWidths(for: rows))
             ScrollViewReader { scroller in
@@ -396,6 +404,9 @@ struct PeopleView: View {
                             ForEach(section.items) { item in
                                 tableRow(item, selected: state.selection == item.id, layout: layout)
                                     .id(item.id)
+                                if case .person(let person) = item, let error = emailError, error.personID == person.personID {
+                                    emailErrorLine(error.message, layout: layout)
+                                }
                                 if case .person(let person) = item, expanded.contains(person.personID) {
                                     foldedMeetings(person, layout: layout)
                                 }
@@ -440,8 +451,10 @@ struct PeopleView: View {
                     isExpanded: expanded.contains(person.personID),
                     isPlaying: isPlaying(item),
                     focus: $cellFocus,
-                    isEditing: edit?.cell.row == person.personID,
-                    name: nameText(of: person),
+                    isEditing: edit?.cell == PeopleCell(row: person.personID, column: .name),
+                    name: cellText(of: person, column: .name),
+                    isEditingEmail: edit?.cell == PeopleCell(row: person.personID, column: .email),
+                    email: cellText(of: person, column: .email),
                     searchTerms: MuesliSearchHighlightLogic.terms(in: search),
                     onHover: { hovering in hover(item.id, hovering) },
                     onClick: { click(item.id) },
@@ -475,32 +488,45 @@ struct PeopleView: View {
         )
     }
 
+    /// The meetings folded out under a person: each date at the person's Last met x in the same
+    /// type, a quiet guide under the disclosure tying the lines to their person, and a show-more
+    /// action that folds out the next meetings in place.
     @ViewBuilder
     private func foldedMeetings(_ person: PersonWithVoice, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
-        let dateWidth = PeopleTable.foldedMeetingDateColumn(layout: layout) == .lastMet ? layout.width(.lastMet) : nil
-        let trailing = PeopleTable.foldedMeetingDateTrailing(layout: layout)
+        let dateWidth = layout.width(.lastMet)
+        let dateLeading = PeopleTable.foldedMeetingDateLeading(layout: layout)
+        let guide = MuesliTableDisclosure.width / 2
         if let meetings = model.foldedMeetings[person.personID] {
-            let folded = PeopleTable.foldedMeetings(meetings, total: person.meetingCount)
+            let limit = foldedLimits[person.personID] ?? PeopleTable.foldedMeetingLimit
+            let folded = PeopleTable.foldedMeetings(meetings, total: person.meetingCount, limit: limit)
             if folded.shown.isEmpty {
-                MuesliTableChildRow(title: "No meetings yet", indent: PeopleTableRow.childIndent) {}
+                MuesliTableChildRow(title: "No meetings yet", indent: PeopleTableRow.childIndent, guideOffset: guide) {}
                     .disabled(true)
             }
             ForEach(folded.shown) { meeting in
                 MuesliTableChildRow(title: meeting.title,
-                                    detail: meeting.date.map { PeopleListLogic.dayMonth($0) },
+                                    detail: meeting.date.map { PeopleTable.lastMetLabel($0) },
                                     hint: "Open",
                                     indent: PeopleTableRow.childIndent,
                                     detailWidth: dateWidth,
-                                    detailTrailingInset: dateWidth == nil ? 0 : trailing) {
+                                    detailLeading: dateLeading,
+                                    detailStyle: .value,
+                                    guideOffset: guide) {
                     controller.showMeetingDocument(id: meeting.id)
                 }
             }
             if folded.more > 0 {
-                MuesliTableChildRow(title: PeopleTable.moreMeetingsLabel(folded.more), hint: "Actions",
-                                    indent: PeopleTableRow.childIndent) {
-                    list.selection = PeopleListLogic.personItemID(person.personID)
-                    if !list.panel.isOpen { list.togglePanel(chrome: chrome) }
+                MuesliTableChildRow(title: PeopleTable.showMoreLabel(remaining: folded.more),
+                                    detail: PeopleTable.moreMeetingsLabel(folded.more),
+                                    indent: PeopleTableRow.childIndent,
+                                    detailWidth: dateWidth,
+                                    detailLeading: dateLeading,
+                                    detailStyle: .value,
+                                    guideOffset: guide,
+                                    style: .showMore) {
+                    showMoreMeetings(person, current: limit)
                 }
+                .help("Show more meetings of \(person.displayName)")
             }
         } else {
             ProgressView()
@@ -509,6 +535,33 @@ struct PeopleView: View {
                 .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)
                 .accessibilityLabel("Loading meetings")
         }
+    }
+
+    /// Folds out the next meetings of a person in place, reading them from the store.
+    private func showMoreMeetings(_ person: PersonWithVoice, current: Int) {
+        let next = PeopleTable.nextFoldedLimit(current: current)
+        foldedLimits[person.personID] = next
+        Task { await model.loadFoldedMeetings(personID: person.personID, limit: next) }
+    }
+
+    /// The correction under an email that is not shaped like one, under the Email column with a
+    /// warning glyph, so the state never rests on colour alone.
+    private func emailErrorLine(_ message: String, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
+        let leading = layout.columns.prefix { $0.key != .email }
+            .reduce(CGFloat(0)) { $0 + (layout.width($1.key) ?? 0) + rem(MuesliInlineTableMetrics.columnGap) }
+        return HStack(spacing: MuesliTheme.spacing4) {
+            MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                .accessibilityHidden(true)
+            Text(message)
+                .font(MuesliTheme.caption())
+                .lineLimit(1)
+        }
+        .foregroundStyle(MuesliTheme.destructiveText)
+        .padding(.leading, rem(MuesliInlineTableMetrics.horizontalInset + MuesliInlineTableMetrics.cellInset) + leading)
+        .padding(.bottom, MuesliTheme.spacing6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Email error: \(message)")
     }
 
     private func hover(_ id: String, _ hovering: Bool) {
@@ -529,23 +582,39 @@ struct PeopleView: View {
 
     // MARK: - 4. EDITING
 
-    /// The name binding of one person: the edit's text while it is the name being edited, the
-    /// stored name otherwise. The first change opens an edit from the stored name.
-    private func nameText(of person: PersonWithVoice) -> Binding<String> {
-        let cell = PeopleCell(row: person.personID, column: .name)
+    /// The stored value of one editable cell: the name, or the email the row shows.
+    private func storedText(of person: PersonWithVoice, column: PeopleSortKey) -> String {
+        column == .email ? (person.email ?? "") : person.displayName
+    }
+
+    /// The binding of one editable cell: the edit's text while it is the cell being edited, the
+    /// stored value otherwise. The first change opens an edit from the stored value.
+    private func cellText(of person: PersonWithVoice, column: PeopleSortKey) -> Binding<String> {
+        let cell = PeopleCell(row: person.personID, column: column)
         return Binding(
             get: {
                 if let edit, edit.cell == cell { return edit.text }
-                return person.displayName
+                return storedText(of: person, column: column)
             },
             set: { value in
                 if edit?.cell != cell {
                     if let open = edit { commit(open) }
-                    edit = MuesliInlineEdit(cell: cell, original: person.displayName)
+                    edit = MuesliInlineEdit(cell: cell, original: storedText(of: person, column: column))
                 }
+                if emailError?.personID == person.personID, column == .email { emailError = nil }
                 edit?.text = value
             }
         )
+    }
+
+    /// Edit email, from the Actions panel or a right click: the email takes the caret, the same
+    /// way Return puts it in the name.
+    private func beginEditEmail(_ person: PersonWithVoice) {
+        let cell = PeopleCell(row: person.personID, column: .email)
+        list.panel.close()
+        list.selection = PeopleListLogic.personItemID(person.personID)
+        list.scrollTarget = list.selection
+        DispatchQueue.main.async { cellFocus = cell }
     }
 
     /// Return or Command-R: the name takes the caret, as Finder renames on Return. A name
@@ -565,20 +634,26 @@ struct PeopleView: View {
     /// Runs whenever the keyboard moves between names, or out of the table: the name it left
     /// saves and the name it entered opens an edit from its stored value.
     private func focusMoved(from previous: PeopleCell?, to current: PeopleCell?) {
-        if let open = edit, open.cell != current {
-            commit(open)
+        if let open = edit, open.cell != current, !commit(open) {
+            // Leaving a malformed email keeps the stored address and says why it was not saved.
+            edit = nil
+            emailError = nil
+            list.showToast("Email not saved. \(MeetingPersonEmail.formatMessage)")
         }
         if let current {
             list.selection = PeopleListLogic.personItemID(current.row)
             if edit?.cell != current, let person = model.people.first(where: { $0.personID == current.row }) {
-                edit = MuesliInlineEdit(cell: current, original: person.displayName)
+                edit = MuesliInlineEdit(cell: current, original: storedText(of: person, column: current.column))
             }
         }
     }
 
-    /// Saves one name through the store, which refuses an empty name, a name someone else has and
-    /// a name Contacts owns, and says why.
-    private func commit(_ open: MuesliInlineEdit<PeopleCell>) {
+    /// Saves one cell through the store. A name refuses empty text, a name someone else has and a
+    /// name Contacts owns. An email clears when emptied and refuses text not shaped like an
+    /// address, leaving the correction under the cell. Each says why.
+    @discardableResult
+    private func commit(_ open: MuesliInlineEdit<PeopleCell>) -> Bool {
+        if open.cell.column == .email { return commitEmail(open) }
         edit = nil
         switch open.commit(allowsEmpty: false) {
         case .unchanged:
@@ -591,6 +666,31 @@ struct PeopleView: View {
                 list.showToast(failure ?? "Renamed to \(value)")
             }
         }
+        return true
+    }
+
+    /// Saves a typed email. A malformed address keeps its text and the keyboard, and the
+    /// correction shows under the cell until the text changes. Returns false while it stays open.
+    private func commitEmail(_ open: MuesliInlineEdit<PeopleCell>) -> Bool {
+        switch PeopleTable.emailCommit(text: open.text, original: open.original) {
+        case .unchanged:
+            edit = nil
+            emailError = nil
+            return true
+        case .invalid(let message):
+            emailError = (open.cell.row, message)
+            AccessibilityNotification.Announcement(message).post()
+            return false
+        case .clear, .save:
+            edit = nil
+            emailError = nil
+            let value = open.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            Task {
+                let failure = await model.setEmail(personID: open.cell.row, to: value)
+                list.showToast(failure ?? (value.isEmpty ? "Email cleared" : "Email set to \(value.lowercased())"))
+            }
+            return true
+        }
     }
 
     /// Return in a name: it saves and the keyboard stays on the same person's row instead of
@@ -600,7 +700,7 @@ struct PeopleView: View {
             cellFocus = nil
             return
         }
-        if let open = edit { commit(open) }
+        if let open = edit, !commit(open) { return }
         list.selection = PeopleListLogic.personItemID(cell.row)
         cellFocus = nil
         searchFocused = false
@@ -615,22 +715,31 @@ struct PeopleView: View {
             return
         }
         edit = nil
+        if emailError?.personID == cell.row { emailError = nil }
         cellFocus = nil
         list.selection = PeopleListLogic.personItemID(cell.row)
         searchFocused = false
     }
 
-    /// Tab and Shift-Tab: the next name the table can edit, skipping names Contacts owns.
+    /// Tab and Shift-Tab: the next name or email the table can edit, skipping names Contacts owns.
     private func moveFocus(from cell: PeopleCell, backwards: Bool) -> Bool {
-        let rows = listState.sections.flatMap(\.items).compactMap { item -> String? in
-            if case .person(let person) = item, !person.namedByContacts { return person.personID }
+        let people = listState.sections.flatMap(\.items).compactMap { item -> PersonWithVoice? in
+            if case .person(let person) = item { return person }
             return nil
         }
-        guard let next = MuesliInlineTableFocus.next(from: cell, rows: rows, columns: PeopleTable.editableColumns,
-                                                     backwards: backwards) else { return false }
-        cellFocus = next
-        list.scrollTarget = PeopleListLogic.personItemID(next.row)
-        return true
+        let locked = Set(people.filter(\.namedByContacts).map(\.personID))
+        var from = cell
+        while let next = MuesliInlineTableFocus.next(from: from, rows: people.map(\.personID),
+                                                     columns: PeopleTable.editableColumns, backwards: backwards) {
+            if next.column == .name, locked.contains(next.row) {
+                from = next
+                continue
+            }
+            cellFocus = next
+            list.scrollTarget = PeopleListLogic.personItemID(next.row)
+            return true
+        }
+        return false
     }
 
     // MARK: - 5. PLAYBACK AND FOLDING
@@ -694,6 +803,7 @@ struct PeopleView: View {
     private func toggleFold(_ person: PersonWithVoice) {
         if expanded.contains(person.personID) {
             expanded.remove(person.personID)
+            foldedLimits[person.personID] = nil
             model.dropFoldedMeetings(personID: person.personID)
         } else {
             expanded.insert(person.personID)
@@ -768,6 +878,10 @@ struct PeopleView: View {
                              symbol: "pencil", shortcut: PeopleShortcuts.rename,
                              subtitle: PeopleTable.renameSubtitle) {
                     beginRename(person)
+                },
+                MuesliAction(id: "edit-email", title: PeopleTable.editEmailTitle,
+                             symbol: "envelope", subtitle: PeopleTable.editEmailSubtitle) {
+                    beginEditEmail(person)
                 },
                 MuesliAction(id: "play", title: isPlaying ? "Stop sample" : "Play sample",
                              symbol: "play.fill", shortcut: PeopleShortcuts.play, isEnabled: person.sampleCount > 0) {
@@ -872,7 +986,9 @@ struct PeopleView: View {
             return ""
         }()
         let detail: String
-        if editing {
+        if editing, (activeCell ?? edit?.cell)?.column == .email {
+            detail = PeopleListLogic.editingEmailContext(name: editingName.isEmpty ? nil : editingName)
+        } else if editing {
             detail = PeopleListLogic.editingContext(name: editingName.isEmpty ? nil : editingName)
         } else {
             detail = PeopleListLogic.compactBarDetail(people: model.people.count, unnamed: model.unnamedVoices.count)

@@ -2,6 +2,7 @@
 // MODULE: People Table Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import MuesliCore
 import Testing
@@ -149,15 +150,18 @@ struct PeopleTableTests {
         #expect(PeopleShortcuts.play.label == "Space")
     }
 
-    @Test("Tab walks the names one row at a time and leaves the table past either end")
+    @Test("Tab walks a person's name then email, row by row, and leaves the table past either end")
     func tabWalksNames() {
         let rows = ["a", "b", "c"]
+        #expect(PeopleTable.editableColumns == [.name, .email])
         let next = MuesliInlineTableFocus.next(from: PeopleCell(row: "a", column: .name), rows: rows,
                                                columns: PeopleTable.editableColumns)
-        #expect(next == PeopleCell(row: "b", column: .name))
+        #expect(next == PeopleCell(row: "a", column: .email))
+        #expect(MuesliInlineTableFocus.next(from: PeopleCell(row: "a", column: .email), rows: rows,
+                                            columns: PeopleTable.editableColumns) == PeopleCell(row: "b", column: .name))
         #expect(MuesliInlineTableFocus.next(from: PeopleCell(row: "a", column: .name), rows: rows,
                                             columns: PeopleTable.editableColumns, backwards: true) == nil)
-        #expect(MuesliInlineTableFocus.next(from: PeopleCell(row: "c", column: .name), rows: rows,
+        #expect(MuesliInlineTableFocus.next(from: PeopleCell(row: "c", column: .email), rows: rows,
                                             columns: PeopleTable.editableColumns) == nil)
     }
 
@@ -216,8 +220,11 @@ struct PeopleFactsReadTests {
     private let start = Date(timeIntervalSince1970: 1_775_000_000)
 
     private func makeStore() throws -> DictationStore {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("muesli-people-facts-\(UUID().uuidString).db")
+        try makeStore(at: FileManager.default.temporaryDirectory
+            .appendingPathComponent("muesli-people-facts-\(UUID().uuidString).db"))
+    }
+
+    private func makeStore(at url: URL) throws -> DictationStore {
         let store = DictationStore(databaseURL: url)
         try store.migrateIfNeeded()
         return store
@@ -250,6 +257,76 @@ struct PeopleFactsReadTests {
         #expect(facts[local]?.email == nil)
         // Reading twice gives the same answer, so the read changed nothing it reads.
         #expect(try store.meetingPersonFacts() == facts)
+    }
+
+    private func meeting(_ store: DictationStore, offset: TimeInterval) throws -> Int64 {
+        try store.insertMeeting(title: "Fixture sync", calendarEventID: nil, startTime: start.addingTimeInterval(offset),
+                                endTime: start.addingTimeInterval(offset + 60), rawTranscript: "",
+                                formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil)
+    }
+
+    @Test("A hand-set email persists, shows as Manual and survives a calendar re-sync that brings another address")
+    func manualEmailSurvivesCalendarSync() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("muesli-people-email-\(UUID().uuidString).db")
+        let store = try makeStore(at: url)
+        let first = try meeting(store, offset: 0)
+        let person = try attach(store, meeting: first, identifier: "manual:fixture-9", name: "Sam Ortega", email: nil)
+        #expect(try store.meetingPersonFacts()[person]?.email == nil)
+
+        try store.setManualEmail(personID: person, to: " Sam.Ortega@Example.com ")
+        // A fresh store on the same file reads it back, so it is stored, not held in memory.
+        let reopened = DictationStore(databaseURL: url)
+        #expect(try reopened.meetingPersonFacts()[person]
+            == MeetingPersonFacts(email: "sam.ortega@example.com", source: .local, emailIsManual: true))
+
+        // The calendar later invites the same person under its own address, twice over.
+        let second = try meeting(store, offset: 3_600)
+        let calendarID = "email:sam@calendar.example.com"
+        try store.attachCalendarMeetingParticipants(meetingID: second, participants: [
+            MeetingParticipantDraft(participantIdentifier: calendarID, displayName: "Sam Ortega",
+                                    emailAddress: "sam@calendar.example.com", personID: person),
+        ])
+        try store.reconcileCalendarMeetingParticipants(meetingID: second, participants: [
+            MeetingParticipantDraft(participantIdentifier: calendarID, displayName: "Sam Ortega",
+                                    emailAddress: "sam@calendar.example.com", personID: person),
+        ])
+        let synced = try #require(try store.meetingPersonFacts()[person])
+        #expect(synced.email == "sam.ortega@example.com")
+        #expect(synced.emailIsManual)
+
+        // Clearing removes only the hand-set address, so the calendar's shows again.
+        try store.setManualEmail(personID: person, to: "")
+        let cleared = try #require(try store.meetingPersonFacts()[person])
+        #expect(cleared.email == "sam@calendar.example.com")
+        #expect(!cleared.emailIsManual)
+    }
+
+    @Test("A malformed hand-set email is refused and the stored address stays")
+    func malformedManualEmailIsRefused() throws {
+        let store = try makeStore()
+        let first = try meeting(store, offset: 0)
+        let person = try attach(store, meeting: first, identifier: "manual:fixture-10", name: "Rae Lind", email: nil)
+        try store.setManualEmail(personID: person, to: "rae@example.com")
+        #expect(throws: DictationStoreError.invalidPersonEmail) {
+            try store.setManualEmail(personID: person, to: "rae at example")
+        }
+        #expect(throws: DictationStoreError.invalidPersonEmail) {
+            try store.setManualEmail(personID: "person:missing", to: "rae@example.com")
+        }
+        #expect(try store.meetingPersonFacts()[person]?.email == "rae@example.com")
+    }
+
+    @Test("A person's newest meeting comes from every route they took part by, not only a voice")
+    func lastMeetingStartReadsEveryRoute() throws {
+        let store = try makeStore()
+        let older = try meeting(store, offset: 0)
+        let person = try attach(store, meeting: older, identifier: "manual:fixture-11", name: "Kit Moreno", email: nil)
+        let newer = try meeting(store, offset: 86_400 * 3)
+        try store.attachMeetingParticipant(meetingID: newer, participant: MeetingParticipantDraft(
+            participantIdentifier: "manual:fixture-11", displayName: "Kit Moreno", personID: person))
+        let last = try #require(try store.lastMeetingStartByPerson()[person])
+        #expect(abs(last.timeIntervalSince(start.addingTimeInterval(86_400 * 3))) < 1)
     }
 }
 
@@ -288,14 +365,92 @@ extension PeopleTableTests {
         #expect(PeopleShortcuts.play.label == "Space")
     }
 
-    @Test("A folded-out meeting date aligns under Last met instead of the far trailing edge")
+    @Test("A folded-out meeting date starts at the person's Last met x, measured from the leading edge")
     func foldedMeetingDateAlignsWithLastMet() {
         let wide = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
         #expect(PeopleTable.foldedMeetingDateColumn(layout: wide) == .lastMet)
-        #expect(PeopleTable.foldedMeetingDateTrailing(layout: wide) > 0)
+        let gap = MuesliInlineTableMetrics.columnGap
+        let expected = [PeopleSortKey.name, .email, .source, .meetings]
+            .reduce(CGFloat(0)) { $0 + (wide.width($1) ?? 0) + gap }
+        #expect(PeopleTable.foldedMeetingDateLeading(layout: wide) == expected)
+        // A wider table leaves spare room after the last column. The date must not move with it,
+        // because the person row lays its columns out from the leading edge.
+        let wider = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1600)
+        let widerExpected = [PeopleSortKey.name, .email, .source, .meetings]
+            .reduce(CGFloat(0)) { $0 + (wider.width($1) ?? 0) + gap }
+        #expect(PeopleTable.foldedMeetingDateLeading(layout: wider) == widerExpected)
         let narrow = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
         #expect(PeopleTable.foldedMeetingDateColumn(layout: narrow) == nil)
-        #expect(PeopleTable.foldedMeetingDateTrailing(layout: narrow) == 0)
+        #expect(PeopleTable.foldedMeetingDateLeading(layout: narrow) == nil)
+    }
+
+    @Test("Meetings right-aligns, and Meetings and Voice keep one width whatever the rows hold")
+    func countColumnsKeepFixedWidths() {
+        #expect(PeopleTable.columns.first { $0.key == .meetings }?.alignsTrailing == true)
+        #expect(PeopleTable.columns.filter(\.alignsTrailing).map(\.key) == [.meetings])
+        let few = PeopleTable.measuredWidths(for: [.person(person("a", "Avery Quinn", meetings: 3, samples: 1))])
+        let many = PeopleTable.measuredWidths(for: [.person(person("a", "Avery Quinn", meetings: 105, samples: 3)),
+                                                    .person(person("b", "Jordan Vale", meetings: 31, samples: 12))])
+        #expect(few[.meetings] == many[.meetings])
+        #expect(few[.voice] == many[.voice])
+    }
+
+    @Test("The row layout leaves the always-visible scroller out of the table width")
+    func tableWidthLeavesTheScroller() {
+        let overlay = PeopleTable.tableWidth(scrollWidth: 800, margins: 12, scrollerStyle: .overlay)
+        let legacy = PeopleTable.tableWidth(scrollWidth: 800, margins: 12, scrollerStyle: .legacy)
+        #expect(overlay == 788)
+        #expect(legacy == 788 - NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy))
+        #expect(PeopleTable.tableWidth(scrollWidth: 4, margins: 12, scrollerStyle: .overlay) == 0)
+    }
+
+    @Test("Last met is the newest of the last voice and the newest meeting the person folds out")
+    func lastMetFollowsTheNewestMeeting() {
+        var invited = person("a", "Avery Quinn", daysAgo: 60)
+        #expect(invited.lastMetAt == invited.lastHeardAt)
+        invited.lastMeetingAt = now.addingTimeInterval(-2 * 86_400)
+        #expect(invited.lastMetAt == now.addingTimeInterval(-2 * 86_400))
+        var heardLater = person("b", "Jordan Vale", daysAgo: 1)
+        heardLater.lastMeetingAt = now.addingTimeInterval(-9 * 86_400)
+        #expect(heardLater.lastMetAt == heardLater.lastHeardAt)
+        #expect(PeopleTable.sorted([heardLater, invited], by: PeopleSort(key: .lastMet, ascending: false))
+            .map(\.personID) == ["b", "a"])
+    }
+
+    @Test("The show-more action names the next step and folds out twenty more each press")
+    func showMoreFoldsOutMore() {
+        let rows = (1...30).map { PersonMeetingRow(id: Int64($0), title: "Fixture \($0)", date: nil) }
+        let first = PeopleTable.foldedMeetings(rows, total: 105)
+        #expect(first.shown.count == 5 && first.more == 100)
+        #expect(PeopleTable.showMoreLabel(remaining: first.more) == "Show 20 more")
+        let next = PeopleTable.nextFoldedLimit(current: PeopleTable.foldedMeetingLimit)
+        #expect(next == 25)
+        let second = PeopleTable.foldedMeetings(rows, total: 105, limit: next)
+        #expect(second.shown.count == 25 && second.more == 80)
+        #expect(PeopleTable.showMoreLabel(remaining: 3) == "Show 3 more")
+    }
+
+    @Test("A typed email saves lowercased, clears when emptied and refuses a malformed address inline")
+    func emailCommitRules() {
+        #expect(PeopleTable.emailCommit(text: " Avery@Example.com ", original: "") == .save("avery@example.com"))
+        #expect(PeopleTable.emailCommit(text: "AVERY@example.com", original: "avery@example.com") == .unchanged)
+        #expect(PeopleTable.emailCommit(text: "  ", original: "avery@example.com") == .clear)
+        #expect(PeopleTable.emailCommit(text: "avery", original: "") == .invalid(MeetingPersonEmail.formatMessage))
+        #expect(PeopleTable.emailCommit(text: "avery@example", original: "") == .invalid(MeetingPersonEmail.formatMessage))
+        #expect(PeopleTable.emailCommit(text: "a b@example.com", original: "") == .invalid(MeetingPersonEmail.formatMessage))
+        #expect(PeopleTable.emailCommit(text: "a@@example.com", original: "") == .invalid(MeetingPersonEmail.formatMessage))
+    }
+
+    @Test("A hand-set email reads Manual in the Source chip and sorts after Calendar")
+    func manualEmailSource() {
+        var manual = person("a", "Avery Quinn", email: "avery@example.com", source: .local)
+        manual.emailIsManual = true
+        #expect(PeopleTable.sourceLabel(for: manual) == "Manual")
+        #expect(PeopleTable.sourceLabel(for: person("b", "Jordan Vale", source: .calendar)) == "Calendar")
+        #expect(PeopleTable.accessibilityLabel(manual, now: now).contains("source Manual"))
+        let order = PeopleTable.sorted([person("c", "Local One"), manual, person("d", "Cal One", source: .calendar)],
+                                       by: PeopleSort(key: .source, ascending: true)).map(\.personID)
+        #expect(order == ["d", "a", "c"])
     }
 
     @Test("Focus stays on the same person after Save or Cancel")

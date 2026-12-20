@@ -21,6 +21,8 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
     case personNamedByContacts
     /// A rename to a name another person already has.
     case personRenameTaken
+    /// A hand-set email address that is not shaped like one, or for a person who no longer exists.
+    case invalidPersonEmail
     /// The stored transcript no longer matches the text a repair read.
     case staleTranscript(id: Int64)
     /// The repair would write the same transcript it read.
@@ -46,6 +48,8 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
             return "This name comes from Contacts. Change it there and Muesli follows."
         case .personRenameTaken:
             return "Someone else already has that name. Choose another name."
+        case .invalidPersonEmail:
+            return MeetingPersonEmail.formatMessage
         case .staleTranscript(let id):
             return "Meeting \(id) changed after its transcript was read."
         case .unchangedTranscript(let id):
@@ -2849,11 +2853,13 @@ public final class DictationStore {
               """, [.text(participant.displayName), .text(identifier)], db: db)
         } else if source == .calendar {
             // Calendar-only identities can follow attendee edits. A contact or
-            // a confirmed merge owns the canonical name and must not be overwritten.
+            // a confirmed merge owns the canonical name and must not be overwritten. A hand-set
+            // email only owns the address, so it leaves the name free to follow the calendar.
             try MeetingChatSQL.execute("""
               UPDATE meeting_people SET display_name=? WHERE id=?
                 AND NOT EXISTS (SELECT 1 FROM meeting_person_identifiers i
-                                WHERE i.person_id=? AND i.identifier NOT LIKE 'calendar:%' AND i.identifier NOT LIKE 'email:%')
+                                WHERE i.person_id=? AND i.identifier NOT LIKE 'calendar:%' AND i.identifier NOT LIKE 'email:%'
+                                  AND i.identifier NOT LIKE '\(MeetingPersonEmail.identifierPrefix)%')
                 AND NOT EXISTS (SELECT 1 FROM meeting_participants p
                                 WHERE p.person_id=? AND p.source='manual')
                 AND NOT EXISTS (SELECT 1 FROM meeting_people_merges m

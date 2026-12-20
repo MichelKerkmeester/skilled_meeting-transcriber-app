@@ -54,7 +54,7 @@ struct PeopleSort: Equatable {
 }
 
 // MARK: - 3. TABLE
-/// One cell of the People table: a person's id and the column. Only the name edits.
+/// One cell of the People table: a person's id and the column. The name and the email edit.
 typealias PeopleCell = MuesliTableCell<String, PeopleSortKey>
 
 enum PeopleTable {
@@ -66,15 +66,31 @@ enum PeopleTable {
         MuesliTableColumn(key: .email, title: PeopleSortKey.email.title, minWidth: 120, dropOrder: 2),
         MuesliTableColumn(key: .source, title: PeopleSortKey.source.title, minWidth: 76, dropOrder: 1),
         MuesliTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, minWidth: 72,
-                          dropOrder: 4, sortStyle: .number),
+                          dropOrder: 4, sortStyle: .number, alignsTrailing: true),
         MuesliTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, minWidth: 88,
                           dropOrder: 3, sortStyle: .date),
         MuesliTableColumn(key: .voice, title: PeopleSortKey.voice.title, minWidth: 104,
                           sortStyle: .number),
     ]
 
-    /// The cells Tab walks: a person has one, the name.
-    static let editableColumns: [PeopleSortKey] = [.name]
+    /// The cells Tab walks: a person's name, then their email.
+    static let editableColumns: [PeopleSortKey] = [.name, .email]
+
+    /// The widest values the Meetings and Voice columns are sized for, whatever the current rows
+    /// hold, so a count and the play button sit at one x in every row and on every visit instead
+    /// of shifting between "1 sample" and "3 samples" or between a short and a long list.
+    static let meetingsWidthSample = "9999"
+    static let voiceWidthSamples = ["99 samples", "No voice yet"]
+
+    /// The width the rows lay their columns out in: the scroll view less the list's margins and
+    /// the scroller when the system draws an always-visible one, which takes room inside the
+    /// scroll view, so a selected row never runs under the scroller past the list's edge.
+    static func tableWidth(scrollWidth: CGFloat, margins: CGFloat,
+                           scrollerStyle: NSScroller.Style = NSScroller.preferredScrollerStyle) -> CGFloat {
+        let scroller = scrollerStyle == .legacy
+            ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+        return max(scrollWidth - margins - scroller, 0)
+    }
 
     /// The preferred width of each column in points at the current zoom, measured from the
     /// header and every row in the current sections, not only the rows a lazy stack has drawn.
@@ -85,17 +101,17 @@ enum PeopleTable {
         var names: [String] = []
         var emails: [String] = []
         var sources: [String] = []
-        var meetings: [String] = []
+        var meetings: [String] = [meetingsWidthSample]
         var lastMets: [String] = []
-        var voices: [String] = []
+        var voices: [String] = voiceWidthSamples
         for item in items {
             switch item {
             case .person(let person):
                 names.append(person.displayName)
                 emails.append(person.email?.isEmpty == false ? (person.email ?? "") : "No email")
-                sources.append(sourceLabel(person.source))
+                sources.append(sourceLabel(for: person))
                 meetings.append("\(person.meetingCount)")
-                lastMets.append(lastMetLabel(person.lastHeardAt))
+                lastMets.append(lastMetLabel(person.lastMetAt))
                 voices.append(voiceLabel(person.sampleCount))
             case .voice(let voice):
                 names.append(voice.speakerLabel)
@@ -151,11 +167,11 @@ enum PeopleTable {
                 case (let left?, let right?): order = left.compare(right, options: [.caseInsensitive])
                 }
             case .source:
-                order = compare(rank(lhs.source), rank(rhs.source))
+                order = compare(rank(lhs), rank(rhs))
             case .meetings:
                 order = compare(lhs.meetingCount, rhs.meetingCount)
             case .lastMet:
-                order = compare(lhs.lastHeardAt, rhs.lastHeardAt)
+                order = compare(lhs.lastMetAt, rhs.lastMetAt)
             case .voice:
                 order = compare(lhs.sampleCount, rhs.sampleCount)
             }
@@ -168,12 +184,14 @@ enum PeopleTable {
         lhs < rhs ? .orderedAscending : (lhs > rhs ? .orderedDescending : .orderedSame)
     }
 
-    /// Contacts first from A, as the strongest source of a name.
-    private static func rank(_ source: MeetingPersonSource) -> Int {
-        switch source {
+    /// Contacts first from A, as the strongest source of a name, then Calendar, Manual and Local,
+    /// in the order the Source column reads them.
+    private static func rank(_ person: PersonWithVoice) -> Int {
+        if person.emailIsManual { return 2 }
+        switch person.source {
         case .contacts: return 0
         case .calendar: return 1
-        case .local: return 2
+        case .local: return 3
         }
     }
 
@@ -207,6 +225,38 @@ enum PeopleTable {
         }
     }
 
+    /// The Source chip of a person's row. The chip sits beside the email and says where that
+    /// address came from, so a hand-set address reads Manual: it tells the reader no calendar
+    /// sync will replace it, which Calendar or Local would not.
+    static let manualSourceLabel = "Manual"
+
+    static func sourceLabel(for person: PersonWithVoice) -> String {
+        person.emailIsManual ? manualSourceLabel : sourceLabel(person.source)
+    }
+
+    /// The resting email cell and its placeholder while it edits.
+    static let noEmailLabel = "No email"
+    static let emailPlaceholder = "name@example.com"
+    static let editEmailTitle = "Edit email"
+    static let editEmailSubtitle = "Typed here, kept on this Mac and never replaced by calendar sync."
+
+    /// What saving a typed email does: nothing for the stored value, a clear for an empty field,
+    /// a save for a well formed address, or the inline correction to show under the cell.
+    enum EmailCommit: Equatable {
+        case unchanged
+        case save(String)
+        case clear
+        case invalid(String)
+    }
+
+    static func emailCommit(text: String, original: String) -> EmailCommit {
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.lowercased() == original.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() { return .unchanged }
+        if value.isEmpty { return .clear }
+        guard MeetingPersonEmail.isValid(value) else { return .invalid(MeetingPersonEmail.formatMessage) }
+        return .save(value.lowercased())
+    }
+
     /// The Voice cell after the play button: "3 samples", or "No voice yet" for a person whose
     /// samples were all deleted.
     static func voiceLabel(_ samples: Int) -> String {
@@ -231,9 +281,9 @@ enum PeopleTable {
         var parts = [person.displayName]
         if person.namedByContacts { parts.append("name from Contacts") }
         parts.append(person.email.map { "email \($0)" } ?? "no email")
-        parts.append("source \(sourceLabel(person.source))")
+        parts.append("source \(sourceLabel(for: person))")
         parts.append(PeopleListLogic.count(person.meetingCount, "meeting"))
-        parts.append("last met \(lastMetLabel(person.lastHeardAt, now: now))")
+        parts.append("last met \(lastMetLabel(person.lastMetAt, now: now))")
         parts.append(voiceLabel(person.sampleCount))
         return parts.joined(separator: ", ")
     }
@@ -280,14 +330,15 @@ enum PeopleTable {
         layout.shows(.lastMet) ? .lastMet : nil
     }
 
-    /// The width the folded row leaves after the Last met column so the date starts where the
-    /// column's values start, not under Voice at the far edge.
-    static func foldedMeetingDateTrailing(layout: MuesliTableColumnLayout<PeopleSortKey>) -> CGFloat {
-        guard let column = foldedMeetingDateColumn(layout: layout) else { return 0 }
+    /// Where the Last met column starts inside a row, measured from the row's first column, so a
+    /// folded meeting's date starts at the same x as the person's Last met value. Measured from the
+    /// leading edge, as the person row lays its columns out, so spare room after the last column
+    /// never moves the date.
+    static func foldedMeetingDateLeading(layout: MuesliTableColumnLayout<PeopleSortKey>) -> CGFloat? {
+        guard let column = foldedMeetingDateColumn(layout: layout) else { return nil }
         let order = layout.columns.map(\.key)
-        guard let index = order.firstIndex(of: column) else { return 0 }
-        let after = order[(index + 1)...]
-        return after.reduce(0) { $0 + (layout.width($1) ?? 0) + rem(MuesliInlineTableMetrics.columnGap) }
+        guard let index = order.firstIndex(of: column) else { return nil }
+        return order[..<index].reduce(0) { $0 + (layout.width($1) ?? 0) + rem(MuesliInlineTableMetrics.columnGap) }
     }
 
     /// The name cell of a voice nobody named: "Who is Speaker 3?".
@@ -311,19 +362,31 @@ enum PeopleTable {
 
     // MARK: - 5. FOLD OUT
 
-    /// How many meetings fold out under a person before the "more" line.
+    /// How many meetings fold out under a person before the show-more action.
     static let foldedMeetingLimit = 5
+    /// How many more meetings each press of the show-more action folds out.
+    static let foldedMeetingStep = 20
 
     /// The meetings shown under an open person and how many more there are.
-    static func foldedMeetings(_ meetings: [PersonMeetingRow], total: Int) -> (shown: [PersonMeetingRow], more: Int) {
-        let shown = Array(meetings.prefix(foldedMeetingLimit))
+    static func foldedMeetings(_ meetings: [PersonMeetingRow], total: Int,
+                               limit: Int = foldedMeetingLimit) -> (shown: [PersonMeetingRow], more: Int) {
+        let shown = Array(meetings.prefix(limit))
         return (shown, max(total - shown.count, 0))
     }
 
-    /// "11 more meetings", the line under the folded-out meetings that opens the Actions list.
+    /// "11 more meetings", the count the show-more action names in the date column.
     static func moreMeetingsLabel(_ count: Int) -> String {
         count == 1 ? "1 more meeting" : "\(count) more meetings"
     }
+
+    /// The show-more action under the folded-out meetings: "Show 20 more", or the exact rest
+    /// when fewer remain.
+    static func showMoreLabel(remaining: Int) -> String {
+        "Show \(min(foldedMeetingStep, max(remaining, 0))) more"
+    }
+
+    /// How many meetings fold out after one more press of the show-more action.
+    static func nextFoldedLimit(current: Int) -> Int { current + foldedMeetingStep }
 
     // MARK: - 6. KEYS
 

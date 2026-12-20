@@ -3,8 +3,8 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // The rows of the People table, built from the shared editable table parts: a person with the
-// fold triangle, initials and a name that edits in place, then email, source, meetings, last met
-// and a voice cell that plays, and the row of a voice nobody named yet.
+// fold triangle, initials and a name that edits in place, an email that edits in place, then
+// source, meetings, last met and a voice cell that plays, and the row of a voice nobody named yet.
 // MARK: - 1. IMPORTS
 import SwiftUI
 import MuesliCore
@@ -31,6 +31,8 @@ private struct PeopleValueCell: View {
     let text: String
     var ink: Color = MuesliTheme.textSecondary
     var font: Font = MuesliTheme.font(size: MuesliListMetrics.titleSize)
+    /// Trailing for a count, so its digits right-align under the column's right-aligned header.
+    var alignment: Alignment = .leading
 
     var body: some View {
         Text(text)
@@ -40,13 +42,15 @@ private struct PeopleValueCell: View {
             .lineLimit(1)
             .truncationMode(.middle)
             .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+            .frame(maxWidth: .infinity, alignment: alignment)
     }
 }
 
 // MARK: - 3. PERSON ROW
 /// One person as one table row. The name is a field at every moment, so a click puts the caret
 /// in it, unless Contacts owns it: then it is plain text with a lock, and a click says where to
-/// change it. The email shows and never edits, because a merge relies on the stored address.
+/// change it. The email is a field the same way: a typed address is kept as the person's own and
+/// wins over the calendar's, while the calendar and contact addresses stay stored beneath it.
 struct PeopleTableRow: View {
     let person: PersonWithVoice
     let layout: MuesliTableColumnLayout<PeopleSortKey>
@@ -58,6 +62,9 @@ struct PeopleTableRow: View {
     /// True while this name is the one being edited, drawn with its well before the field focuses.
     let isEditing: Bool
     let name: Binding<String>
+    /// True while this email is the one being edited.
+    var isEditingEmail = false
+    let email: Binding<String>
     var searchTerms: [String] = []
     let onHover: (Bool) -> Void
     let onClick: () -> Void
@@ -73,12 +80,13 @@ struct PeopleTableRow: View {
     static var monogramSize: CGFloat { rem(22) }
 
     private var cell: PeopleCell { PeopleCell(row: person.personID, column: .name) }
+    private var emailCell: PeopleCell { PeopleCell(row: person.personID, column: .email) }
 
     var body: some View {
         HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
             ForEach(layout.columns) { column in
                 cellView(column.key)
-                    .frame(width: layout.width(column.key), alignment: .leading)
+                    .frame(width: layout.width(column.key), alignment: column.alignment)
             }
             Spacer(minLength: 0)
         }
@@ -119,27 +127,46 @@ struct PeopleTableRow: View {
                 }
             }
         case .email:
-            if let email = person.email, !email.isEmpty {
-                PeopleValueCell(text: email)
-                    .help(email)
-                    .accessibilityLabel("Email \(email)")
-            } else {
-                PeopleValueCell(text: "No email", ink: MuesliTheme.textTertiary)
-            }
+            let editing = isEditingEmail || focus.wrappedValue == emailCell
+            MuesliInlineTextCell(
+                placeholder: editing ? PeopleTable.emailPlaceholder : PeopleTable.noEmailLabel,
+                text: email,
+                focus: focus,
+                focusValue: emailCell,
+                isEditing: isEditingEmail,
+                isRowHovered: isHovered,
+                font: MuesliTheme.font(size: MuesliListMetrics.titleSize),
+                restingText: (person.email?.isEmpty == false)
+                    ? emailResting(person.email ?? "") : nil,
+                accessibilityLabel: "Email",
+                onSubmit: onSubmit,
+                onTab: { onTab(emailCell, $0) }
+            )
+            .help(person.email ?? PeopleTable.editEmailSubtitle)
+            .accessibilityHint(PeopleTable.editEmailSubtitle)
         case .source:
-            MuesliBadge(text: PeopleTable.sourceLabel(person.source), neutralInk: MuesliTheme.textSecondary)
+            let source = PeopleTable.sourceLabel(for: person)
+            MuesliBadge(text: source, neutralInk: MuesliTheme.textSecondary)
                 .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
-                .accessibilityLabel("Source \(PeopleTable.sourceLabel(person.source))")
+                .accessibilityLabel("Source \(source)")
         case .meetings:
-            PeopleValueCell(text: "\(person.meetingCount)", ink: MuesliTheme.textPrimary)
+            PeopleValueCell(text: "\(person.meetingCount)", ink: MuesliTheme.textPrimary, alignment: .trailing)
                 .accessibilityLabel(PeopleListLogic.count(person.meetingCount, "meeting"))
         case .lastMet:
-            let date = PeopleTable.lastMetLabel(person.lastHeardAt)
+            let date = PeopleTable.lastMetLabel(person.lastMetAt)
             PeopleValueCell(text: date)
                 .accessibilityLabel("Last met \(date)")
         case .voice:
             PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName, onPlay: onPlay)
         }
+    }
+
+    /// The resting address in the secondary ink, with the shared search highlight on a match.
+    private func emailResting(_ email: String) -> AttributedString {
+        if !searchTerms.isEmpty { return MuesliSearchHighlightLogic.attributed(email, terms: searchTerms) }
+        var text = AttributedString(email)
+        text.foregroundColor = MuesliTheme.textSecondary
+        return text
     }
 
     /// A name Contacts owns: plain text and a lock, and a click that says where to change it.
@@ -234,7 +261,7 @@ struct PeopleVoiceTableRow: View {
         HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
             ForEach(layout.columns) { column in
                 cellView(column.key, layout: layout)
-                    .frame(width: layout.width(column.key), alignment: .leading)
+                    .frame(width: layout.width(column.key), alignment: column.alignment)
             }
             Spacer(minLength: 0)
         }
@@ -285,7 +312,7 @@ struct PeopleVoiceTableRow: View {
             // columns after it line up with the people below.
             Color.clear.frame(height: 1)
         case .meetings:
-            PeopleValueCell(text: "1", ink: MuesliTheme.textPrimary)
+            PeopleValueCell(text: "1", ink: MuesliTheme.textPrimary, alignment: .trailing)
                 .accessibilityLabel("1 meeting")
         case .lastMet:
             PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt))

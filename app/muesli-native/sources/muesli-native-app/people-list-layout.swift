@@ -154,6 +154,12 @@ enum PeopleListLogic {
         return "Editing name of \(name)"
     }
 
+    /// The editing bar's context line while an email holds the keyboard.
+    static func editingEmailContext(name: String?) -> String {
+        guard let name, !name.isEmpty else { return "Editing email" }
+        return "Editing email of \(name)"
+    }
+
     /// What the empty state says and where its action goes: Meetings, so the reader can start
     /// or open a meeting, with the agent CLI guidance kept in help rather than the body.
     static let emptyStateActionTitle = "Open Meetings"
@@ -183,6 +189,10 @@ struct PeopleInitialEdit: Equatable {
     let personID: String
     let original: String
     let text: String
+    /// The cell the edit is in: the name unless a reference opens an email mid-edit.
+    var column: PeopleSortKey = .name
+    /// The inline correction a reference shows under an email that is not shaped like one.
+    var error: String? = nil
 }
 
 private struct PeopleInitialEditKey: EnvironmentKey {
