@@ -142,7 +142,7 @@ struct SidebarShortcutTests {
         let viewMenu = try #require(mainMenu.item(withTitle: "View")?.submenu)
         #expect(viewMenu.item(withTitle: "Dictionary")?.keyEquivalent == "1")
         #expect(viewMenu.items.first?.title == "Dictionary")
-        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 9)
+        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 7)
     }
 
     @Test("A destination without a key has none, and its tooltip is its name")

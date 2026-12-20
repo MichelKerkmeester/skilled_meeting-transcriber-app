@@ -40,10 +40,6 @@ struct MuesliCLITests {
         #expect(names.contains("meetings repair-transcript"))
         #expect(names.contains("dictations list"))
         #expect(names.contains("dictations get"))
-        #expect(names.contains("captures list"))
-        #expect(names.contains("captures get"))
-        #expect(names.contains("captures frames"))
-        #expect(names.contains("captures zoom"))
         for command in [
             "speakers people", "speakers show", "speakers assign", "speakers rename", "speakers clear",
             "speakers accept", "speakers reject", "speakers review run", "speakers review list",

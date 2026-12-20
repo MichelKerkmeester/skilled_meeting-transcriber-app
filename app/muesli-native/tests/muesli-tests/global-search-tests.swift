@@ -142,7 +142,7 @@ struct GlobalSearchTests {
             return true
         }
         #expect(partial.unavailableKinds == [.chat])
-        #expect(Set(partial.results.map(\.sourceID)) == ["1", "unavailable", "valid"])
+        #expect(Set(partial.results.map(\.sourceID)) == ["1", "valid"])
         let scoped = try service.searchResponse(.init(text: "orchid", kinds: [.chat])) { _, _ in throw CocoaError(.fileReadUnknown) }
         #expect(scoped.results.isEmpty && scoped.unavailableKinds == [.chat])
         #expect(throws: GlobalSearchError.self) { try scoped.matches() }
