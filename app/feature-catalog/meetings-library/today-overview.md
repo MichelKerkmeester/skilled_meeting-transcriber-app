@@ -50,7 +50,7 @@ The band is the first section of the keyboard selection: active cards in time or
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 74: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line and the day line |
+| `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 38: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line and the day line |
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 276: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
 | `muesli-native/sources/muesli-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the footer row action and hit routing of a Today card |
 | `muesli-native/sources/muesli-native-app/today-card-action.swift` | Handler | line 152: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |

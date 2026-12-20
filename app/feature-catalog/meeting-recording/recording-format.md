@@ -44,9 +44,9 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 56: MeetingRecordingFileFormat declares the saved audio formats |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 78: resolved falls back to WAV for an unknown value |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 243: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 301: writeMixedSamples interleaves the microphone and the system side for two channels |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 191: writeMixedSamples interleaves the microphone and the system side for two channels |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 370: targetAACBitRatePerChannel asks for 64 kbps per channel |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 448: transcodeWAVToM4AAsync falls back to the preset export |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 277: transcodeWAVToM4AAsync falls back to the preset export |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 274: MeetingRecordingWriter opens the retained writer with two channels |

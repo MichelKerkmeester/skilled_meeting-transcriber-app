@@ -40,7 +40,7 @@ Hiding a skill removes it from the menu, the "/" list and the plus menu only. Ch
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chat-skills-menu.swift` | Shared | line 23: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
+| `muesli-native/sources/muesli-native-app/chat-skills-menu.swift` | Shared | line 18: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
 | `muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
 | `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 592: MuesliActionRow draws a Menu panel row with its description line |

@@ -69,6 +69,7 @@ At compact detail widths below 760 points the browser resolves to one List level
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2380: personLinks builds each person's card, People route, filter and rename |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6914: openFolderBrowser moves the browser and keeps the selected folder in step |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 422: meetingsSection draws one Meetings row with no folder rows under it |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 114: MuesliAvatarStack draws up to three faces, collapsing to the count under width pressure |
 
 ### Validation And Tests
 
@@ -76,6 +77,10 @@ At compact detail widths below 760 points the browser resolves to one List level
 |---|---|---|
 | `muesli-native/tests/muesli-tests/meetings-folder-browser-tests.swift` | Automated test | Checks the summaries, the newest bar and month marks, sorting, entries, path menus and nested paths, the visible items per view, Miller columns and their width, history, per-place memory, the default view at two widths and zooms, the migration, the merged columns, date and week groups, the grid keyboard across sections, the avatar overflow, the person filter and the person key |
 | `muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the browser in all three views, at All meetings, in a nested folder, in a narrow window with the rail and with the person card open |
+
+## 3b. DESIGN REVIEW UPDATE
+
+The browser columns follow role-aware widths: a sole places column takes 268 points, every ancestor column caps at 220 points and the active level takes the remainder beside the 344 point preview or 284 point compact preview. Meeting rows are title-first: the title takes the first line and the folder and match count move to the secondary line, status tags and faces stay visible and faces collapse to a count before the title shortens. At the compact rail the preview drops out, List stays selected and Columns never restores by itself. An empty folder tile shows `0 meetings`, the path menu root reads `Open library root` with counts and the active destination marked, the icon-size control inside a folder view reads `Folder icon size` and the sort chip announces its field and order together. The Up next card shows the full time range, the event title, a labeled Capture mode trigger with checked choices and the Join only explanation naming the active recording. The source lives in `meetings-list-layout.swift`, `meetings-view.swift`, `design-system/organisms/meetings-folder-browser.swift` and `design-system/organisms/muesli-person-card.swift`, proven by `MeetingsAreaDesignTests` and the re-taken board renders `01z-meetings-browser-all`, `01z1-meetings-browser-nested` and `01z2-meetings-browser-rail`.
 
 ---
 

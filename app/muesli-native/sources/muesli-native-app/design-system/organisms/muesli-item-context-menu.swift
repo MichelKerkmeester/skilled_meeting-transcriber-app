@@ -385,7 +385,8 @@ final class MuesliContextMenuCoordinator {
         }
         request = newRequest
         panel.open()
-        panel.selection = MuesliActionPanelLogic.firstEnabledID(in: newRequest.sections)
+        panel.selection = MuesliActionPanelLogic.checkedID(in: newRequest.sections)
+            ?? MuesliActionPanelLogic.firstEnabledID(in: newRequest.sections)
     }
 
     func close() {

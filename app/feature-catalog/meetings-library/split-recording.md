@@ -35,7 +35,7 @@ A dry run runs the same plan and writes nothing. `--apply` makes one backup copy
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-split-service.swift` | Shared | line 52: MeetingSplitPlan holds the cuts, segments, line counts and estimates |
 | `muesli-native/sources/muesli-native-app/meeting-split-service.swift` | Shared | line 69: MeetingSplitError carries each refusal with its fix sentence |
-| `muesli-native/sources/muesli-native-app/meeting-split-service.swift` | Shared | line 215: MeetingSplitService plans, dry runs, applies and records the undo |
+| `muesli-native/sources/muesli-native-app/meeting-split-service.swift` | Shared | line 92: MeetingSplitService plans, dry runs, applies and records the undo |
 | `muesli-native/sources/muesli-native-app/meeting-silence-scanner.swift` | Shared | line 28: MeetingSilenceScanner proposes cuts at long quiet stretches |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Handler | line 143: MeetingDetailActionLogic adds the Split recording action item |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 16696: applyMeetingSplit runs the service for the app action, after previewMeetingSplit and before undoMeetingSplit |

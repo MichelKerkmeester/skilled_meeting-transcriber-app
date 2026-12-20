@@ -71,6 +71,10 @@ The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focu
 | `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Checks `timelineEntries` search text and offsets |
 | `muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift` | Automated test | Checks the counts `timelineSearch` returns and the count at the end of an activity row |
 
+## 3b. DESIGN REVIEW UPDATE
+
+The activity feed and the Meetings page share the Stats line family `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote`. The 12 point Privacy explanation anchors to the leading edge of the Privacy label, appears on hover and focus before toggling even while Privacy is off, names Time Turner and Cotypist as paused and announces each change to VoiceOver while the note persists on. The action panel names its scope submenu `Activity type` with the current activity shown beside it and separates setup commands from the feed filters. Activity search rows mark matching text through the shared `MuesliSearchHighlight`, with `MuesliMatchCount` as the one count style. Proven by `MeetingsAreaDesignTests` and the re-taken render `14-meetings-activity`.
+
 ---
 
 ## 4. SOURCE METADATA

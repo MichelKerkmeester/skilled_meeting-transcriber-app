@@ -174,6 +174,12 @@ enum MuesliActionPanelLogic {
         flattened(sections).first(where: \.isEnabled)?.id
     }
 
+    /// The row a choice menu marks as current, so a menu opened on a checked value starts its
+    /// keyboard focus there and accepting with Return keeps the current choice.
+    static func checkedID(in sections: [MuesliActionSection]) -> String? {
+        flattened(sections).first { mark(of: $0) == .on }?.id
+    }
+
     /// The effective mark of a row: the explicit mark, or a chosen flag on panels written
     /// before the mark column existed.
     static func mark(of action: MuesliAction) -> MuesliActionMark {

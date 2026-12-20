@@ -43,23 +43,23 @@ The work runs in one ordered pass from the landed 011 contract. First read the s
 
 ### Definition of Ready
 
-- [ ] Planning head `bb70798c` read and the parent ledger and source audit table mapped to requirements.
-- [ ] Child 011 landed: shared search highlight component, theme token, match count style, tests and `app/design-system/DESIGN.md` read.
-- [ ] Child 005, 007 and 009 contracts read through the integrator where the build touches shared files.
-- [ ] Build-start test count, same commit baseline, checker counts and render set recorded in `scratch/baseline.md` and `scratch/checker-baseline.txt`.
+- [x] Planning head `bb70798c` read and the parent ledger and source audit table mapped to requirements.
+- [x] Child 011 landed: shared search highlight component, theme token, match count style, tests and `app/design-system/DESIGN.md` read.
+- [x] Child 005, 007 and 009 contracts read through the integrator where the build touches shared files.
+- [x] Build-start test count, same commit baseline, checker counts and render set recorded in `scratch/baseline.md` and `scratch/checker-baseline.txt`.
 
 ### Definition of Done
 
-- [ ] All 65 requirements met, all acceptance rows Met or deferred to the operator.
-- [ ] Common actions stay visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
-- [ ] The six 008 board rows in `../board-ledger.json` are complete and set equal to the six approved boards in `builds/audit-browse`.
-- [ ] Six board renders and the re-taken full screenshot set pass `scripts/check_set.py`, and `scratch/side-by-side.md` records the check against each approved board.
-- [ ] Build prints the fork `ok` line with `build exit=0`.
-- [ ] Two bound gate runs pass with zero failures, equal counts and counts at or above the build-start baseline.
-- [ ] The four documentation checkers hold or lower their baselines and no convention ratchet count rises.
-- [ ] Mistral review of component architecture, code style and comments is recorded with findings applied.
-- [ ] `scripts/done-check.sh` passes every automated leg and its only FAILs are the Manual and VoiceOver rows in `scratch/manual.md`.
-- [ ] `validate.sh <folder> --strict --no-recursive` prints `RESULT: PASSED`.
+- [x] All 65 requirements met, all acceptance rows Met or deferred to the operator.
+- [x] Common actions stay visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+- [x] The six 008 board rows in `../board-ledger.json` are complete and set equal to the six approved boards in `builds/audit-browse`.
+- [x] Six board renders and the re-taken full screenshot set pass `scripts/check_set.py`, and `scratch/side-by-side.md` records the check against each approved board.
+- [x] Build prints the fork `ok` line with `build exit=0`.
+- [x] Two bound gate runs pass with zero failures, equal counts and counts at or above the build-start baseline.
+- [x] The four documentation checkers hold or lower their baselines and no convention ratchet count rises.
+- [x] Mistral review of component architecture, code style and comments is recorded with findings applied.
+- [x] `scripts/done-check.sh` passes every automated leg and its only FAILs are the Manual and VoiceOver rows in `scratch/manual.md`.
+- [x] `validate.sh <folder> --strict --no-recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -150,6 +150,10 @@ struct MuesliListRow: View {
     var stacksSubtitle = false
     /// Optional third line for a search result excerpt, hidden when nil.
     var excerpt: String? = nil
+    /// A secondary line under the title, for a title-first meeting row: the folder and match count.
+    var subtitleLine: String? = nil
+    /// Words of a search to highlight on the secondary line.
+    var subtitleLineHighlights: [String] = []
     /// A fixed title column width, as a ranking breakdown row aligns its names above the meters.
     var titleColumnWidth: CGFloat? = nil
     /// Words of a search to highlight in the title, so a reader sees why a row came back.
@@ -237,7 +241,12 @@ struct MuesliListRow: View {
             if let icon {
                 iconView(icon)
             }
-            if (subtitleBelowTitle || stacksSubtitle), let subtitle, !subtitle.isEmpty {
+            if let subtitleLine {
+                // The title claims its width first in the title-first form, so the faces collapse
+                // and the secondary accessories give way before the title truncates.
+                stackedTitle(String(title), subtitle: subtitleLine)
+                    .layoutPriority(2)
+            } else if (subtitleBelowTitle || stacksSubtitle), let subtitle, !subtitle.isEmpty {
                 VStack(alignment: .leading, spacing: stacksSubtitle ? MuesliTheme.spacing2 : 0) {
                     let size = stacksSubtitle
                         ? MuesliListMetrics.stackedTitleSize
@@ -292,12 +301,15 @@ struct MuesliListRow: View {
                     accessoryView(accessory)
                 }
             }
-            .fixedSize(horizontal: true, vertical: false)
+            // The single-line row keeps its accessories at their full width. The title-first
+            // row leaves the trailing stack flexible so the avatar stack can collapse to its
+            // count and the remaining accessories can yield to the higher-priority title.
+            .fixedSize(horizontal: subtitleLine == nil, vertical: false)
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
         .frame(maxWidth: .infinity,
-               minHeight: rem(rowHeight ?? (avatars == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight)),
+               minHeight: rem(rowHeight ?? ((avatars == nil && subtitleLine == nil) ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight)),
                alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
     }
@@ -439,6 +451,28 @@ struct MuesliListRow: View {
         return Text(MuesliSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
             font: MuesliTheme.font(size: size, weight: .medium)))
+    }
+
+    /// The title-first stacked cell: the title keeps the whole first line and the secondary line
+    /// carries the folder and the match count, so a long title never shrinks for metadata.
+    private func stackedTitle(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            titleText(title)
+                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
+                .foregroundStyle(titleInk)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            stackedSubtitleText(subtitle)
+                .font(MuesliTheme.metadata())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+
+    private func stackedSubtitleText(_ subtitle: String) -> Text {
+        guard !subtitleLineHighlights.isEmpty else { return Text(subtitle) }
+        return Text(MuesliSearchHighlightLogic.attributed(subtitle, terms: subtitleLineHighlights, font: MuesliTheme.metadata()))
     }
 
     private func subtitleText(_ subtitle: String, font: Font = MuesliTheme.callout()) -> Text {

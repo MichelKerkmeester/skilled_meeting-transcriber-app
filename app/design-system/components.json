@@ -329,7 +329,8 @@
     "title column",
     "meter",
     "trailing",
-    "row height"
+    "row height",
+    "subtitleLine"
    ],
    "parts": [],
    "model": [],
@@ -2512,6 +2513,38 @@
    "html": "muesli-design-system.html#creation-actions",
    "page": "components/creation-actions/README.md",
    "gallery": "creation-actions"
+  },
+  {
+   "name": "Stats line",
+   "tier": 1,
+   "swiftType": "MuesliStatsLine",
+   "file": "design-system/molecules/muesli-stats-line.swift",
+   "axes": [],
+   "slots": [
+    "figures",
+    "privacy label",
+    "privacy switch",
+    "privacy explanation",
+    "privacy note"
+   ],
+   "parts": [
+    {
+     "slot": "privacy switch",
+     "swiftType": "MuesliPrivacyControl"
+    },
+    {
+     "slot": "privacy note",
+     "swiftType": "MuesliPrivacyNote"
+    }
+   ],
+   "model": [
+    "ActivityStatsLogic",
+    "MuesliPrivacyLogic"
+   ],
+   "readme": "README.md#stats-line",
+   "html": "muesli-design-system.html#stats-line",
+   "page": "components/stats-line/README.md",
+   "gallery": "stats-line"
   }
  ],
  "internals": [

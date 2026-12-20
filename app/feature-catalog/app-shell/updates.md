@@ -40,7 +40,7 @@ The sidebar Settings row now carries `MuesliUpdateBadge` at its label size while
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 552: SparkleUpdateDelegate reports update states and recovery guidance |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7144: checkForUpdates starts the standard Sparkle check after menu tracking |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 252: checkForUpdates adds the status panel update command when an updater exists |
-| `muesli-native/sources/muesli-native-app/about-view.swift` | Handler | line 242: updateBanner renders the update status banner |
+| `muesli-native/sources/muesli-native-app/about-view.swift` | Handler | line 36: updateBanner renders the update status banner |
 | `muesli-native/sources/muesli-native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 141: SparkleUpdateStatus declares the update states |
 

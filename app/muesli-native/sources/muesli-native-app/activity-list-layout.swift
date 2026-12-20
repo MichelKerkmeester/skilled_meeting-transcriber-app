@@ -101,6 +101,7 @@ enum ActivityListLogic {
         matchCount: Int? = nil,
         folders: [MeetingFolder] = [],
         searchTerms: [String] = [],
+        recordingIsLive: Bool = true,
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> ActivityRow {
@@ -124,6 +125,7 @@ enum ActivityListLogic {
             return ActivityRow(id: entry.id, kind: .meeting, time: time, title: record.title,
                                icon: MeetingsListLogic.icon(for: record),
                                accessories: MeetingsListLogic.accessories(for: record, folderName: folder, matchCount: matchCount,
+                                                                          recordingIsLive: recordingIsLive,
                                                                           locale: locale, timeZone: timeZone),
                                primary: .open("Open meeting"), text: nil, hasDetails: false)
         case .cotypist(let record):
@@ -465,41 +467,6 @@ enum ActivityStatsLogic {
 
     static func wordCount(_ count: Int) -> String {
         count >= 1000 ? String(format: "%.1fk", Double(count) / 1000.0) : "\(count)"
-    }
-}
-
-/// The figures as one line of gray accessories, each a quiet link into Insights, optionally
-/// led by the period the figures describe ("Last 7 days") so the strip is never undated.
-struct ActivityStatsLine: View {
-    let stats: [ActivityStat]
-    var leadingPeriod: String? = nil
-    let onSelect: (InsightsSection) -> Void
-
-    var body: some View {
-        HStack(spacing: MuesliTheme.spacing16) {
-            if let leadingPeriod {
-                Text(leadingPeriod)
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .lineLimit(1)
-                    .accessibilityLabel("Period \(leadingPeriod)")
-            }
-            ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
-                Button { onSelect(stat.section) } label: {
-                    (Text(stat.value).foregroundStyle(MuesliTheme.textPrimary).fontWeight(.medium)
-                        + Text(" \(stat.label)").foregroundStyle(MuesliTheme.textTertiary))
-                        .font(MuesliTheme.caption())
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(stat.text)
-                }
-                .buttonStyle(.plain)
-                .help(stat.help)
-                .accessibilityHint(stat.help)
-            }
-        }
-        .fixedSize()
     }
 }
 

@@ -148,6 +148,15 @@ enum MeetingsListLogic {
         width >= rem(detailPaneMinimumWidth)
     }
 
+    /// Whether the browser keeps its preview pane at this detail width and zoom: the preview needs
+    /// zoom-adjusted room beside a readable meeting column and never shows beside the compact rail,
+    /// so a zoomed window drops it before titles or time lose their words.
+    static func browserPreviewEligible(detailWidth: CGFloat, zoom: CGFloat, compactRail: Bool) -> Bool {
+        guard !compactRail, zoom > 0 else { return false }
+        let threshold = (MuesliBrowserMetrics.compactPreview + MuesliBrowserMetrics.column + MuesliBrowserMetrics.header) * zoom
+        return detailWidth >= threshold
+    }
+
     /// The accessories of one row, left to right: a live or working state, the device a synced
     /// meeting came from, the folder when it is not the one being browsed, how often a search
     /// matches in it, the start and the length. Under Date grouping the day header carries the
@@ -158,13 +167,16 @@ enum MeetingsListLogic {
         folderName: String?,
         matchCount: Int? = nil,
         includesDay: Bool = false,
+        showsFolder: Bool = true,
+        showsMatchCount: Bool = true,
+        recordingIsLive: Bool = true,
         now: Date = Date(),
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> [MuesliListAccessory] {
         var accessories: [MuesliListAccessory] = []
         switch meeting.status {
-        case .recording: accessories.append(.tag("Recording", .destructive))
+        case .recording: if recordingIsLive { accessories.append(.tag("Recording", .destructive)) }
         case .processing: accessories.append(.tag("Processing", .warning))
         case .failed: accessories.append(.tag("Failed", .destructive))
         case .completed, .noteOnly: break
@@ -172,11 +184,11 @@ enum MeetingsListLogic {
         if let origin = SyncOriginDisplay.badgeLabel(forMeetingSource: meeting.source) {
             accessories.append(.tag(origin, .accent))
         }
-        if let folderName { accessories.append(.folder(folderName)) }
+        if showsFolder, let folderName { accessories.append(.folder(folderName)) }
         if hasSavedRecording(meeting) {
             accessories.append(.symbol("speaker.wave.2", label: "Saved recording"))
         }
-        if let count = MuesliMatchCount.accessory(matchCount) { accessories.append(count) }
+        if showsMatchCount, let count = MuesliMatchCount.accessory(matchCount) { accessories.append(count) }
         if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
             if !includesDay {
                 var style = Date.FormatStyle(date: .omitted, time: .shortened)
@@ -282,6 +294,23 @@ enum MeetingsListLogic {
             current = parent.parentID
         }
         return parts.joined(separator: " / ")
+    }
+
+    /// The folder fact a meeting's preview shows: its path, or Unfiled for a meeting no folder
+    /// holds, so the pane never says None where the rest of the browser says Unfiled.
+    static func folderFact(_ folderID: Int64?, folders: [MeetingFolder]) -> String {
+        guard let folderID, let path = folderPath(folderID, folders: folders) else { return "Unfiled" }
+        return path
+    }
+
+    /// The secondary line of a title-first meeting row: the folder, or Unfiled, and the match
+    /// count when the meeting matched a search.
+    static func rowSubtitle(folder: String?, matchCount: Int?) -> String {
+        var parts = [folder ?? "Unfiled"]
+        if let matchCount, matchCount > 0 {
+            parts.append(MuesliMatchCount.label(matchCount))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -597,6 +626,8 @@ struct MeetingsDetailPane: View {
     /// People to show without asking the store, for a picture of the pane.
     var presetPeople: [String]? = nil
     var links: [MuesliPersonLink] = []
+    /// Words of a search to highlight in the title, so a matching meeting preview shows its hits.
+    var searchTerms: [String] = []
     /// Copies the meeting's summary and answers whether the pasteboard took it; nil hides the button.
     var onCopySummary: ((MeetingRecord) -> Bool)? = nil
     @State private var people: [String] = []
@@ -653,7 +684,7 @@ struct MeetingsDetailPane: View {
             keyGrid {
                 field("Date", Self.dateLine(meeting))
                 peopleField
-                field("Folder", meeting.folderID.flatMap { MeetingsListLogic.folderPath($0, folders: folders) } ?? "None")
+                field("Folder", MeetingsListLogic.folderFact(meeting.folderID, folders: folders))
                 if let template = meeting.selectedTemplateName, !template.isEmpty {
                     field("Template", template)
                 }
@@ -667,11 +698,25 @@ struct MeetingsDetailPane: View {
         .padding(.top, MuesliTheme.spacing16)
         let notes = Self.notesMarkdown(meeting)
         if notes.isEmpty {
-            Text("No notes yet.")
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textTertiary)
-                .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
-                .padding(.top, MuesliTheme.spacing6)
+            if meeting.status == .noteOnly {
+                Button {
+                    controller.showMeetingDocument(id: meeting.id)
+                } label: {
+                    Text("Add notes")
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.accentText)
+                        .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+                        .padding(.top, MuesliTheme.spacing6)
+                }
+                .buttonStyle(.muesli(.quiet))
+                .accessibilityHint("Opens the meeting to write notes")
+            } else {
+                Text("No notes yet.")
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+                    .padding(.top, MuesliTheme.spacing6)
+            }
         } else {
             // The meeting page's own renderer, so headings, bold, lists, checkboxes and quotes read
             // the same in the pane; it scrolls on its own under the pinned facts.
@@ -755,8 +800,8 @@ struct MeetingsDetailPane: View {
                     }
                     // The quiet style's fill on hover and press, as muesli's links keep.
                     .buttonStyle(.muesli(.quiet))
-                    .help("Show everyone")
-                    .accessibilityLabel("Show \(summary.hidden) more people")
+                    .help("Show everyone: \(Self.peopleNames(people).dropFirst(2).joined(separator: ", "))")
+                    .accessibilityLabel("Show \(summary.hidden) more people: \(Self.peopleNames(people).dropFirst(2).joined(separator: ", "))")
                 }
             }
         }
@@ -784,10 +829,18 @@ struct MeetingsDetailPane: View {
 
     private func heading(_ title: String, status: String) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-            Text(title)
-                .font(MuesliTheme.paneTitle())
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if searchTerms.isEmpty {
+                    Text(title)
+                } else {
+                    Text(MuesliSearchHighlightLogic.attributed(
+                        title, terms: searchTerms,
+                        font: MuesliTheme.paneTitle()))
+                }
+            }
+            .font(MuesliTheme.paneTitle())
+            .foregroundStyle(MuesliTheme.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
             Text(status)
                 .font(MuesliTheme.callout())
                 .foregroundStyle(MuesliTheme.textSecondary)
@@ -824,6 +877,7 @@ struct MeetingsDetailPane: View {
     static func summaryTitle(_ meeting: MeetingRecord) -> String {
         if !meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Notes" }
         if !meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Agenda" }
+        if meeting.status == .noteOnly { return "Notes" }
         return "Transcript"
     }
 
@@ -919,17 +973,19 @@ enum MeetingsActivityActions {
                      perform: perform)
     }
 
-    /// A second page with Meetings first, then each activity, the current one checked.
+    /// A second page with Meetings first, then each activity, the current one checked and named
+    /// beside the Activity type label so the panel says what the feed shows now.
     static func showActivity(current: MeetingsActivityScope,
                              onPick: @escaping (MeetingsActivityScope) -> Void) -> MuesliAction {
         let scopes = [MeetingsActivityScope.meetings] + MeetingsActivityScope.activities
-        return MuesliAction(id: "activity", title: "Show activity", symbol: "line.3.horizontal.decrease.circle", children: [
+        return MuesliAction(id: "activity", title: "Activity type", symbol: "line.3.horizontal.decrease.circle",
+                            children: [
             MuesliActionSection(id: "activity-options", actions: scopes.map { scope in
                 MuesliAction(id: "activity-\(scope.rawValue)", title: scope.label,
                              symbol: scope.symbol,
                              isChosen: scope == current) { onPick(scope) }
             }),
-        ])
+        ], valueText: current.label)
     }
 
     static func dateRange<Filter: Hashable>(_ filters: [Filter], current: Filter, label: @escaping (Filter) -> String,
@@ -945,6 +1001,27 @@ enum MeetingsActivityActions {
 
     static func openInsights(perform: @escaping () -> Void) -> MuesliAction {
         MuesliAction(id: "insights", title: "Open insights", symbol: "chart.bar", perform: perform)
+    }
+}
+
+// MARK: - 8b. RECORDING OWNERSHIP
+/// The one session state behind live controls: a meeting shows Pause and Stop only while its
+/// status is recording and the active session is actually recording. A row that claims recording
+/// while another meeting holds the session is explained rather than given dead controls.
+enum MeetingsRecordingOwnership {
+    static func ownsRecording(meeting: MeetingRecord, isMeetingRecording: Bool) -> Bool {
+        isMeetingRecording && meeting.status == .recording
+    }
+
+    /// The explanation naming the active recording, or saying nothing is recording.
+    static func explanation(activeTitle: String?) -> String {
+        guard let activeTitle, !activeTitle.isEmpty else { return "No meeting is recording on this Mac." }
+        return "\(activeTitle) is recording. Open it to pause or stop, or join this call without transcription."
+    }
+
+    /// Whether a selected meeting should carry the recording-elsewhere explanation.
+    static func explainsUnavailableRecordControls(meeting: MeetingRecord, isMeetingRecording: Bool) -> Bool {
+        meeting.status == .recording && !ownsRecording(meeting: meeting, isMeetingRecording: isMeetingRecording)
     }
 }
 
@@ -1889,6 +1966,23 @@ enum FolderBrowserLogic {
         return min(maximum, max(minimum, share))
     }
 
+    /// Role-aware widths for the merged browser's columns: a sole places column takes 268 points
+    /// and every ancestor column caps at 220 points, so the active level takes whatever remains
+    /// instead of every column splitting the page evenly. Two columns are the root places column
+    /// and the active meeting list, three or more are ancestor columns beside the active level.
+    static func columnWidths(available: CGFloat, count: Int, places: CGFloat, ancestor: CGFloat) -> [CGFloat] {
+        guard count > 0 else { return [] }
+        guard count > 1 else { return [max(available, 0)] }
+        if count == 2 {
+            let first = min(places, max(available, 0))
+            return [first, max(available - first, 0)]
+        }
+        var widths = Array(repeating: ancestor, count: count - 1)
+        let used = ancestor * CGFloat(count - 1)
+        widths.append(max(available - used, 0))
+        return widths
+    }
+
     // MARK: GRID KEYBOARD
 
     /// How many tiles fit across a width at an unzoomed icon size.
@@ -2104,7 +2198,7 @@ enum FolderBrowserLogic {
 
     /// The line under a tile's name: "38 meetings", or "Empty".
     static func tileInfoLabel(_ summary: FolderSummary) -> String {
-        summary.isEmpty ? "Empty" : countLabel(summary.count)
+        summary.isEmpty ? "0 meetings" : countLabel(summary.count)
     }
 
     /// What VoiceOver reads for a tile: its name, how many meetings it rolls up and when the
@@ -2148,7 +2242,9 @@ enum FolderBrowserLogic {
             guard let summary = FolderSummaryLogic.summary(for: id, in: summaries) else { return "" }
             var parts: [String] = []
             if summary.subfolderCount > 0 { parts.append("\(summary.subfolderCount) folder\(summary.subfolderCount == 1 ? "" : "s")") }
-            parts.append(countLabel(summary.directCount))
+            parts.append(summary.subfolderCount > 0
+                         ? folderDirectLabel(summary, name: summary.name)
+                         : countLabel(summary.directCount))
             if summary.count != summary.directCount { parts.append("\(summary.count) in all") }
             return parts.joined(separator: ", ")
         case .unfiled:
@@ -2243,10 +2339,55 @@ extension FolderBrowserLogic {
         return result
     }
 
-    /// Columns while the content can hold two columns at their minimum width at this zoom, so
-    /// at least one level and its contents show side by side, and List when it cannot.
+    /// Columns while the room holds the places column and an ancestor column beside the active
+    /// level at this zoom, so the browser opens on Columns only where the role widths fit and on
+    /// List everywhere narrower.
     static func defaultView(width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {
-        width >= 2 * MuesliBrowserMetrics.column * zoom ? .columns : .list
+        width >= (MuesliBrowserMetrics.places + MuesliBrowserMetrics.ancestor) * zoom ? .columns : .list
+    }
+
+    /// The view a place draws when the person has not picked one: the room decides between
+    /// Columns and List, and a window whose preview dropped out always resolves to one List.
+    static func resolvedView(picked: FolderBrowserViewMode?, width: CGFloat, zoom: CGFloat,
+                             showsPane: Bool) -> FolderBrowserViewMode {
+        if let picked { return picked }
+        guard showsPane else { return .list }
+        return defaultView(width: width, zoom: zoom)
+    }
+
+    /// The open action of a path menu part: the root names the library root so it never reads
+    /// like the All meetings place beside it.
+    static func crumbOpenTitle(isRoot: Bool, title: String) -> String {
+        isRoot ? "Open library root" : "Open \(title)"
+    }
+
+    /// The Return action of the selected browser row: Open All meetings until the next column
+    /// holds rows, so a root focus is not mistaken for an opened place.
+    static func primaryActionTitle(selection: FolderBrowserItem?, hasNextRows: Bool) -> String? {
+        switch selection {
+        case .none: return nil
+        case .meeting: return "Open meeting"
+        case .all: return hasNextRows ? "Open" : "Open All meetings"
+        case .folder, .unfiled: return "Open"
+        }
+    }
+
+    /// The direct meeting count of a folder header, labelled apart from the rolled-up child total.
+    static func folderDirectLabel(_ summary: FolderSummary, name: String) -> String {
+        "\(summary.directCount) directly in \(name)"
+    }
+
+    /// The icon-size control's name: inside a folder view that only resizes folder tiles it names
+    /// that scope, elsewhere it stays the general Icon size.
+    static func iconSizeControlTitle(view: FolderBrowserViewMode, location: MeetingsFolderLocation) -> String {
+        location.folderID != nil && view == .icons ? "Folder icon size" : "Icon size"
+    }
+
+    /// The list columns at a width: the non-sortable Latest column collapses first when the table
+    /// is too tight for every column, while the full values stay in the preview.
+    static func visibleListColumns(width: CGFloat, scale: CGFloat = 1) -> [MuesliTableColumn<FolderListColumn>] {
+        let tight = width < MuesliBrowserMetrics.listTightWidth * max(scale, 0.01)
+        return tight ? listColumns.filter { $0.key != .latest } : listColumns
     }
 
     /// The meetings a person took part in, matched by person id rather than display name, so two

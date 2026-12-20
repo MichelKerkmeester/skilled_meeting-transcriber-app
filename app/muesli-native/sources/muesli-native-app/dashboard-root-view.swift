@@ -696,8 +696,6 @@ struct DashboardRootView: View {
                 chrome: meetingsChrome
             )
             .id(id)
-        } else if appState.isSearchActive {
-            SearchResultsView(appState: appState, controller: controller)
         } else {
             switch appState.selectedTab {
             case .timeTurner:

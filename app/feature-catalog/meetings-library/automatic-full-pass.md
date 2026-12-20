@@ -49,8 +49,8 @@ Manual notes are kept as in a manual re-transcription. A pass with a guard sends
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11979: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7385: startAutomaticFullPassIfEnabled starts the automatic pass on the stop path |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2195: autoRetranscribeAfterMeeting stores the setting and defaults to on |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 167: toggle exposes the auto_full_pass setting |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3298: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
+| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 37: toggle exposes the auto_full_pass setting |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 200: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
 
 ### Validation And Tests
 

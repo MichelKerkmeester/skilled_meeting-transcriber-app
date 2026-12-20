@@ -64,6 +64,7 @@ A pristine library with no meetings, query or filter merges the results and prev
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1803: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2263: sections groups the rows by day, or by week and month inside a folder |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | Shared | line 106: MuesliListRow draws the one-line row with its accessories and selection plate |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Shared | line 68: MuesliPrivacyControl binds the Privacy switch to `private_mode` |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests
@@ -73,6 +74,10 @@ A pristine library with no meetings, query or filter merges the results and prev
 | `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Checks browser defaults, the route into a meeting document, the day groups, the title filter, the empty state actions and selection reconcile when the browser moves from All meetings into a folder |
 | `muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift` | Automated test | Checks the selection order, the row accessories, that the Meetings list trades the docked composer for the action bar, the text Copy summary takes, its fallback to the whole notes and its Shift-Command-C key |
 | `muesli-native/tests/muesli-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks the saved recording symbol on a row |
+
+## 3b. DESIGN REVIEW UPDATE
+
+The meetings area adopts the shared `MuesliSearchHighlight` and `MuesliMatchCount` styles. Meeting search highlights every occurrence in titles, subtitles and the preview title, keeps the meeting total separate from the occurrence total, puts per-item counts on the secondary line and leaves the query focus in place while arrows move selection. The legacy tabbed `SearchResultsView` route is no longer reached from Meetings: the search entry and Command-F open the shared global search panel over the preserved draft. The empty library spans the unused panes with one empty state, New meeting first with the Command-N key cap and Import audio beside it. The meetings screen now opens at the All meetings browser, proven by `MeetingsAreaDesignTests` and the re-taken renders `01z-meetings-browser-all`, `01z4-meetings-search-matches` and `01z5-meetings-global-search`.
 
 ---
 

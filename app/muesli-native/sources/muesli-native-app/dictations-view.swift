@@ -358,7 +358,7 @@ struct DictationsView: View {
     /// and the figures below show the same period.
     private var headerLine: some View {
         HStack(spacing: MuesliTheme.spacing12) {
-            ActivityStatsLine(
+            MuesliStatsLine(
                 stats: dictationHeaderStats,
                 leadingPeriod: selectedFilter.label,
                 onSelect: { controller.openInsights(section: $0) }

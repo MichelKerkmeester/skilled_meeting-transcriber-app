@@ -37,7 +37,7 @@ An entry with an empty name, an empty prompt and skeleton or a name repeated ins
 |---|---|---|
 | `muesli-native/sources/muesli-core/custom-meeting-template-codec.swift` | Shared | line 90: encode writes the version 2 envelope without ids |
 | `muesli-native/sources/muesli-core/custom-meeting-template-codec.swift` | Shared | line 56: decode reads v2, the legacy array and the config shape and refuses newer versions |
-| `muesli-native/sources/muesli-core/custom-meeting-template-codec.swift` | Shared | line 105: merge compares prompt, skeleton and icon by trimmed lowercased name |
+| `muesli-native/sources/muesli-core/custom-meeting-template-codec.swift` | Shared | line 19: merge compares prompt, skeleton and icon by trimmed lowercased name |
 | `muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift` | Handler | line 17: importTemplates runs the detached read, merge, config save and completion message |
 | `muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift` | Handler | line 69: exportTemplates writes the current template list to the chosen JSON file |
 | `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 2262: importTemplates opens the page's import panel and exportTemplates opens its save panel |

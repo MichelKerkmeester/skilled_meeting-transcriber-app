@@ -497,7 +497,7 @@ struct FolderBrowserTests {
         let archive = FolderSummaryLogic.summary(for: 6, in: summaries)!
         let unfiled = FolderSummaryLogic.summary(for: nil, in: summaries)!
         #expect(FolderBrowserLogic.tileInfoLabel(dailies) == "5 meetings")
-        #expect(FolderBrowserLogic.tileInfoLabel(archive) == "Empty")
+        #expect(FolderBrowserLogic.tileInfoLabel(archive) == "0 meetings")
         #expect(FolderBrowserLogic.tileAccessibilityLabel(archive, now: FolderFixture.now, calendar: FolderFixture.calendar) == "Archive, Empty folder")
         #expect(FolderBrowserLogic.tileAccessibilityLabel(dailies, now: FolderFixture.now, calendar: FolderFixture.calendar).hasPrefix("Dailies folder, 5 meetings, last meeting Today"))
         #expect(FolderBrowserLogic.shortDate(FolderFixture.date(day: 17), now: FolderFixture.now, calendar: FolderFixture.calendar,
@@ -508,7 +508,7 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.latestLabel(archive, now: FolderFixture.now, calendar: FolderFixture.calendar) == "No meetings")
         #expect(FolderBrowserLogic.latestLabel(unfiled, now: FolderFixture.now, calendar: FolderFixture.calendar).hasPrefix("Loose note, "))
         #expect(FolderBrowserLogic.locationMeta(location: .library, summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "3 folders, 7 meetings")
-        #expect(FolderBrowserLogic.locationMeta(location: .folder(1), summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "2 folders, 2 meetings, 5 in all")
+        #expect(FolderBrowserLogic.locationMeta(location: .folder(1), summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "2 folders, 2 directly in Dailies, 5 in all")
         #expect(FolderBrowserLogic.locationMeta(location: .unfiled, summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "1 meeting")
         #expect(FolderBrowserLogic.locationDetail(location: .folder(4), summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "1 meeting, 50m")
         #expect(FolderBrowserLogic.locationDetail(location: .folder(6), summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "Empty")
@@ -667,8 +667,9 @@ struct FolderMeetingRowsStoreTests {
 struct MergedMeetingsBrowserTests {
     @Test(arguments: [1.0, 1.5])
     func responsiveView(zoom: Double) {
-        #expect(FolderBrowserLogic.defaultView(width: 440 * zoom, zoom: zoom) == .columns)
-        #expect(FolderBrowserLogic.defaultView(width: 440 * zoom - 1, zoom: zoom) == .list)
+        let room = (MuesliBrowserMetrics.places + MuesliBrowserMetrics.ancestor) * zoom
+        #expect(FolderBrowserLogic.defaultView(width: room, zoom: zoom) == .columns)
+        #expect(FolderBrowserLogic.defaultView(width: room - 1, zoom: zoom) == .list)
         #expect(FolderBrowserSettings().view == .columns)
     }
 

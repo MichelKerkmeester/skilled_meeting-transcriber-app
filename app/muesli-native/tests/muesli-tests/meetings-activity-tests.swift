@@ -78,7 +78,8 @@ struct MeetingsActivityActionTests {
         var picked: MeetingsActivityScope?
         let action = MeetingsActivityActions.showActivity(current: .quill) { picked = $0 }
         let options = try #require(action.children?.first?.actions)
-        #expect(action.title == "Show activity")
+        #expect(action.title == "Activity type")
+        #expect(action.valueText == "Quill")
         #expect(options.map(\.title) == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill", "Vidshots"])
         #expect(options.filter(\.isChosen).map(\.title) == ["Quill"])
         #expect(options.allSatisfy { $0.symbol != "checkmark" })

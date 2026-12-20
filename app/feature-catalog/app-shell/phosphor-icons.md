@@ -42,10 +42,10 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 211: AIIconWeight names the Bold, Fill and Regular weights |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 219: AIIconBadge names the twelve composed corner badges |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 255: AIIcon draws a Phosphor glyph with a weight and an optional badge |
-| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 377: AIIconShape fills the generated 256 unit path for each name and weight |
+| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 278: AIIconShape fills the generated 256 unit path for each name and weight |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift` | Shared | line 11: AIIconImage caches a template NSImage of a Phosphor glyph for AppKit |
 | `ai-elements-swift/scripts/generate_icons.py` | Script | line 8: artwork converts one Phosphor SVG path to SwiftUI path calls |
-| `ai-elements-swift/scripts/generate_icons.py` | Script | line 333: main writes ai-icon.swift from the pinned upstream subset |
+| `ai-elements-swift/scripts/generate_icons.py` | Script | line 198: main writes ai-icon.swift from the pinned upstream subset |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 11: MuesliGlyphWeight names the line, state and display weights |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 26: MuesliIconBadge names none plus the twelve composed badges |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 65: MuesliIcon draws a literal Phosphor glyph at a glyph token size |

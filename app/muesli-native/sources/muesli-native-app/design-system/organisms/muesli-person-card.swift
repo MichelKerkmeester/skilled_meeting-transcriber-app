@@ -77,15 +77,24 @@ struct MuesliPersonLink {
 // MARK: - 3. AVATAR STACK
 /// Up to three overlapping initials avatars and a +N count. Each avatar is its own person
 /// trigger, so the card belongs to the face under the pointer. The decorative reading variant
-/// is the shared `MuesliDecorativeAvatarStack` part on the same metrics.
+/// is the shared `MuesliDecorativeAvatarStack` part on the same metrics. Under width pressure
+/// the stack collapses through `ViewThatFits` to the count alone, so the faces yield before a
+/// row title truncates.
 struct MuesliAvatarStack: View {
     let links: [MuesliPersonLink]
     let meetingID: Int64
 
-    /// How many people the +N count stands for.
+    /// How many people the +N count stands for beyond the visible faces.
     static func overflow(_ count: Int) -> Int { max(0, count - MuesliBrowserMetrics.avatarLimit) }
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            expanded
+            countOnly
+        }
+    }
+
+    private var expanded: some View {
         HStack(spacing: -rem(MuesliBrowserMetrics.overlap)) {
             ForEach(Array(links.prefix(MuesliBrowserMetrics.avatarLimit).enumerated()),
                     id: \.element.person.participantIdentifier) { index, link in
@@ -93,14 +102,27 @@ struct MuesliAvatarStack: View {
             }
             let extra = Self.overflow(links.count)
             if extra > 0 {
-                Text("+\(extra)").font(MuesliTheme.metadata())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .frame(width: rem(MuesliBrowserMetrics.avatar), height: rem(MuesliBrowserMetrics.avatar))
-                    .background(MuesliTheme.backgroundRaised, in: Circle())
-                    .accessibilityLabel("\(extra) more people")
-                    .help(links.dropFirst(MuesliBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
+                countBadge(text: "+\(extra)", label: "\(extra) more people",
+                           help: links.dropFirst(MuesliBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
             }
         }
+    }
+
+    /// The count-only stack: one 24 point count naming every person, since no face is left to
+    /// carry a hover card.
+    private var countOnly: some View {
+        countBadge(text: "+\(links.count)",
+                   label: links.count == 1 ? "1 person" : "\(links.count) people",
+                   help: links.map { $0.person.displayName }.joined(separator: ", "))
+    }
+
+    private func countBadge(text: String, label: String, help: String) -> some View {
+        Text(text).font(MuesliTheme.metadata())
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .frame(width: rem(MuesliBrowserMetrics.avatar), height: rem(MuesliBrowserMetrics.avatar))
+            .background(MuesliTheme.backgroundRaised, in: Circle())
+            .accessibilityLabel(label)
+            .help(help)
     }
 
     /// The menu trigger id of one avatar; the row's person key opens the first one.
@@ -125,6 +147,11 @@ struct MuesliPersonTrigger: View {
     @State private var hovering = false
     @State private var presented = false
 
+    private var ringInk: Color {
+        if presented { return MuesliTheme.accentText }
+        return hovering ? MuesliTheme.borderStrong : MuesliTheme.backgroundBase
+    }
+
     var body: some View {
         let name = link.person.displayName
         let chip = style == .chip
@@ -134,8 +161,7 @@ struct MuesliPersonTrigger: View {
         } label: {
             HStack(spacing: rem(MuesliBrowserMetrics.overlap)) {
                 MuesliAvatar(name: name, size: chip ? MuesliBrowserMetrics.chip : MuesliBrowserMetrics.avatar)
-                    .overlay(Circle().strokeBorder(hovering || presented ? MuesliTheme.borderStrong : MuesliTheme.backgroundBase,
-                                                   lineWidth: MuesliListMetrics.actionPanelHairline))
+                    .overlay(Circle().strokeBorder(ringInk, lineWidth: presented ? rem(MuesliTheme.focusRingWidth) : MuesliListMetrics.actionPanelHairline))
                 if chip {
                     Text(name).font(MuesliTheme.metadata()).lineLimit(1)
                         .foregroundStyle(MuesliTheme.textPrimary).padding(.trailing, MuesliTheme.spacing8)

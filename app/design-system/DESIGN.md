@@ -138,6 +138,26 @@ Sheets end in one fixed footer bar, `MuesliSheetFooter`, with a raised `backgrou
 
 Every manifest component has one folder `app/design-system/components/<name>/` with its `README.md` and the five headings: Anatomy, Variants and sizes, States, Keyboard and accessibility, Usage. The folder holds relative symlinks with Git mode 120000 to its real Swift source files in `app/muesli-native/sources/muesli-native-app/design-system/<tier>/` and to its dedicated gallery PNG in `app/assets/screenshots/components/dark/`. The real Swift files stay in the SwiftPM target, the links point from docs to code only, and the README embeds the gallery by its real relative path and links each Swift file by its real relative path.
 
+### Columns browser and the stats line
+
+The Columns browser in `design-system/organisms/meetings-folder-browser.swift` lays out its columns by role: a sole places column takes 268 points, every ancestor column caps at 220 points and the active level takes the remainder beside the 344 point preview or the 284 point compact preview. The same rule feeds the folder browser columns and keeps each level's selection and path.
+
+The stats line family in `design-system/molecules/muesli-stats-line.swift` owns the quiet figures line and the Privacy switch. `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote` are the one copy on Meetings and the activity feed. The 12 point explanation anchors to the Privacy label, shows on hover and focus before toggling even while Privacy is off, names Time Turner and Cotypist, announces each change to VoiceOver and stays persistent as the note while Privacy is on.
+
+### Meetings area shared component changes
+
+The List row in `design-system/molecules/muesli-list-row.swift` adds the optional `subtitleLine` slot, a title-first stacked cell that puts the folder and match count under the title in `metadata` `textSecondary` at the 44 point `avatarRowHeight`, with `subtitleLineHighlights` fed by the shared search highlight. The title takes higher layout priority than the trailing accessory stack, so the avatar stack collapses to its count and the remaining accessories yield before the title truncates.
+
+The Sort chip in `design-system/organisms/muesli-sort-chip.swift` composes `MuesliSortChip.announcement(title:ascending:)` as `Sort: <field>, ascending` or `Sort: <field>, descending` for its label and `MuesliSortChip.help(title:ascending:)` as `Sort by <field>, ascending` or `Sort by <field>, descending` for its tooltip from the same field and order parts, so the compact chip that hides the key words still announces the field and order together.
+
+The Person card and Avatar stack triggers in `design-system/organisms/muesli-person-card.swift` draw a 1 point `borderStrong` ring under the pointer and a 2 point `accentText` focus ring while the card is open, focus returns to the source face when the card closes, and `MuesliAvatarStack` collapses through `ViewThatFits` to one count carrying the meeting's total people under width pressure.
+
+The Action panel in `design-system/organisms/muesli-action-panel.swift` exposes `MuesliActionPanelLogic.checkedID(in:)` so an anchored choice menu starts keyboard focus on the row marked on before the first enabled row and Return keeps the current choice.
+
+The Folder tile in `design-system/organisms/meetings-folder-browser.swift` leaves the empty plate unlabelled at every tier and the page's info line reads `0 meetings` through `FolderBrowserLogic.tileInfoLabel(_:)`, while VoiceOver still says Empty folder.
+
+The Up next card, `FolderBrowserTodayLine` in the same file, shows the full time range above the event title, the labeled Capture mode trigger with checked choices, the Join action and the explanation naming an active recording when joining will not transcribe.
+
 ---
 
 ### Update badge, prompt key cap and blocker notice

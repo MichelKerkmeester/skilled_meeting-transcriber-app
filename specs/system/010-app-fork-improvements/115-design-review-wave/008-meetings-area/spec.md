@@ -27,7 +27,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, all six audit-browse boards and their 42 findings approved to build on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane with review round 2 fixed at commit 3a936d7444029f8881241ccfe4f87bada1792a6a, build passed, two gates passed with 3284 tests in 300 suites, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-008` planning clone from `bb70798c`. Build lane forks from the 011 foundation commit and reads the 005, 007 and 009 contracts through the integrator |
 | **Parent Spec** | `../spec.md` |
@@ -322,7 +322,7 @@ Command recorded in the parent at base head `929d6237`: `rg -n -i 'highlight|sea
 | Sort chip | 1 | Compact arrows announce field and order together on focus and hover | Component page, README, HTML, `DESIGN.md`, tests |
 | Folder tile | 1 | Empty folder shows `0 meetings` below the dashed tile | Component page, README, HTML, `DESIGN.md`, tests |
 | Empty state | 1 | Spans unused panes, primary New meeting with Command-N key cap and secondary entry point | Component page, README, HTML, `DESIGN.md`, render `01z-meetings-browser-all` empty state |
-| Stats line | 1 | New shared component family with the figures, `MuesliPrivacyControl` and `MuesliPrivacyNote`, its 12 point explanation shown on focus and hover before toggling and announced on change | New `components/stats-line.md`, `components.json`, README, HTML, `DESIGN.md`, tests |
+| Stats line | 1 | New shared component family with the figures, `MuesliPrivacyControl` and `MuesliPrivacyNote`, its 12 point explanation shown on focus and hover before toggling and announced on change | New `components/stats-line/` folder, `components.json`, README, HTML, `DESIGN.md`, tests |
 <!-- /ANCHOR:requirements -->
 
 ---
