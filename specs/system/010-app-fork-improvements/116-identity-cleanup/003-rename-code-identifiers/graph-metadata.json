@@ -13,15 +13,27 @@
     "trigger_phrases": [
       "rename code identifiers",
       "swift module rename",
-      "muesli identifier rename"
+      "muesli identifier rename",
+      "rename code identifiers plan",
+      "identity cleanup rename code identifiers plan",
+      "rename code identifiers tasks",
+      "identity cleanup rename code identifiers tasks",
+      "rename code identifiers acceptance criteria",
+      "identity cleanup rename code identifiers acceptance criteria"
     ],
     "key_topics": [
-      "swift types",
-      "modules",
-      "test suites",
-      "environment",
-      "symbols",
-      "anchors"
+      "rename",
+      "code",
+      "identifiers",
+      "swift",
+      "module",
+      "muesli",
+      "identifier",
+      "plan",
+      "identity",
+      "cleanup",
+      "tasks",
+      "acceptance"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -30,22 +42,9 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/native/Package.swift",
-      "app/native/sources/**/*.swift",
-      "app/native/sources/native-app-shell/**/*.swift",
-      "app/native/sources/../local-vqe-bridge",
-      "scripts/app.sh",
-      "app/feature-catalog/**/*.md",
-      "app/native/tests/transcriber-tests/design-system-*",
-      "MuesliNative",
-      "MuesliCore",
-      "MuesliNativeAppCore",
-      "MuesliNativeApp",
-      "MuesliNativeAppShell",
-      "MuesliCLI",
-      "muesli-cli",
-      "MuesliLLM",
-      "MuesliTests"
+      "app/ARCHITECTURE.md",
+      "app/README.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -71,11 +70,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Swift",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Rename",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Reviewed",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Rename 351 distinct Muesli Swift identifiers across 114 files, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase muesli_ identifiers and 227 MUESLI_* environment names with reviewed collision-checked maps, and update every code, test, script, manifest and catalog anchor reference.",
+    "causal_summary": "The app code still speaks the inherited name inside every layer",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T07:18:18.941Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -84,10 +203,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:9b660e7a6dc59e274b13f35536bca44c66911b6026aa1a6da35677fa0f06d165",
+    "source_fingerprint": "sha256:5e813f85a49f316b0da5a128e9564d0aeba7546dd16f2a58e5fba6a3acb6ce66",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7e136a2f0d1c3fa25e46cd44943736bdfe4c586b433e9b6f52e772f35f8d964b",
+      "spec.md": "aea5cc86971b10e57b45d68c822a8229b7cb8084e1ced73a6180a72ffe831b64",
       "plan.md": "d058c09e272970dd44e898121fb0810891ad7665537a5b4f6a1c81a0ad41cba0",
       "tasks.md": "3ff5efda27a832b16774a657470db77be41844d6486f41b94b00f82069ccd583"
     },
