@@ -81,6 +81,8 @@ $ rg -l '^import AIElementsSwift' app --glob '*.swift' -g '!ai-elements-swift/**
 - Update the helper path constants in `app/native/sources/native-app/cotypist-service.swift` (`Contents/Library/Input Methods/...` and executable name), `cotypist-setup.swift` and `test_packaged_cli.sh` for the moved source folder and helper location using the intermediate helper names that exist before child 007. The final helper identity names (`TranscriberCotypist.app`, executable `TranscriberCotypist`, `com.skilled.transcriber.inputmethod.Cotypist`) are applied by child 007 as an explicit helper alignment task.
 - Verify the helper compiles and signs inside the staged app and that the packaged CLI test expects the new helper path.
 
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/` and the library scripts) and the code skill at `local-skills/local-skilled-transcriber/`. The paths `local-skills/local-skilled-transcriber/graph-metadata.json`, `local-skills/local-skilled-transcriber/SKILL.md`, root `SKILL.md` and `references/history-and-open-items.md` in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and carries these references to the new paths.
+
 ### Out of Scope
 
 - Renaming the helper bundle identifier `com.skilled.transcriber.inputmethod.Cotypist`, executable and Info.plist identity keys. Child 007 owns all on-disk and bundle identity strings.

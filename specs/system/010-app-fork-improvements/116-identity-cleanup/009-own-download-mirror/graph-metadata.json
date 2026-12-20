@@ -44,6 +44,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift",
+      "scripts/fork.sh",
       "app/docs/models/cleanup-models.json",
       "app/scripts/build_native_app.sh",
       "app/scripts/test_merge_appcast_item.py",
@@ -78,6 +79,12 @@
         "name": "managed-asr-model-downloads.swift",
         "kind": "file",
         "path": "app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -187,17 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The app still fetches models and catalogs from upstream hosts that carry the old name",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:32.719Z",
+    "last_save_at": "2026-12-20T11:39:55.078Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,10 +207,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:d0dacc85522c29ce138a510e1221ee0f8429000012c2f581cfb61813793176c7",
+    "source_fingerprint": "sha256:7e2e88a3b5336d0c49fa3c7ba1d6dcae0d3b9897e94f6be6c24395726abd819f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a12822565580f7544795351f4fde014518ce8b905f29b5e435093dfeb9b20aa4",
+      "spec.md": "5c8a9becd57da889ed1e1e77c779b564c9a487d8e79014f3225dcfce801d5bf7",
       "plan.md": "fdecd1d1c44671b8e03fae287c506a2aa6f6e85060592c2a3317cb5986f3cfb7",
       "tasks.md": "bd2241050145548c8f29c8c32a7ba9757db662aa894c867ef1a7b7e6314970a3"
     },

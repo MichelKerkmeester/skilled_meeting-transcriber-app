@@ -48,9 +48,9 @@
       "references/history-and-open-items.md",
       "app/scripts/build_native_app.sh",
       "app/feature-catalog/typing-suggestions/cotypist-shaping.md",
+      "local-skills/local-skilled-transcriber/SKILL.md",
       "app/scripts/test_packaged_cli.sh",
       "app/feature-catalog/typing-suggestions/cotypist-suggestions.md",
-      "local-skills/local-skilled-transcriber/SKILL.md",
       "scripts/done-check.sh"
     ],
     "entities": [
@@ -115,6 +115,12 @@
         "source": "derived"
       },
       {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": "local-skills/local-skilled-transcriber/SKILL.md",
+        "source": "derived"
+      },
+      {
         "name": "test_packaged_cli.sh",
         "kind": "script",
         "path": "app/scripts/test_packaged_cli.sh",
@@ -124,12 +130,6 @@
         "name": "cotypist-suggestions.md",
         "kind": "doc",
         "path": "app/feature-catalog/typing-suggestions/cotypist-suggestions.md",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": "local-skills/local-skilled-transcriber/SKILL.md",
         "source": "derived"
       },
       {
@@ -201,7 +201,7 @@
     ],
     "causal_summary": "The Cotypist input method source sits at `app/cotypist-input-method/` outside the native source tree even though it is app code compiled by clang for the app bundle",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:26.499Z",
+    "last_save_at": "2026-12-20T11:43:04.408Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,11 +210,11 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:5722f73bfa5c04352c0ea69c59a0608ef6fa1fccd889c1de92691810d4348290",
+    "source_fingerprint": "sha256:dca1b512bf0bfacb7d86ac180b41b553e152a15d1db0e23c55534bc83afdd6ba",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6e9fba7de2f5e9aad5ff640a92ad0affe40300699fd750c0e46d41adc9380174",
-      "plan.md": "e2dfc6839d9130304c787e5945772c76041abdea3e52c3d21d23152a08c65602",
+      "spec.md": "adf679fd4689be33562fc6462bdc09c711fa8863d5db21a851f6c9866bbde522",
+      "plan.md": "1c733326b18f2522ed8e8d9b18e87a2464fb0a5887c3e2916f4ab875d87a5e0c",
       "tasks.md": "8d64bf6203ef3d2f3329652805bf160bb0b2563154bbc2c17c7bb39fd89cb2da"
     },
     "last_active_child_id": null,

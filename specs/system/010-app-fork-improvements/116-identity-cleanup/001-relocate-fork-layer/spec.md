@@ -95,6 +95,8 @@ $ rg -l 'app/fork|fork/conversion|scripts/fork\.sh' . --hidden -g '!.git' -g '!s
 - Update external active runners `~/muesli-recovery/land/integ-check.sh` and `~/muesli-recovery/q061-work/bin/gate.sh` in lockstep to call `scripts/app.sh` and read the shared package and filter definition, replacing stale PID, WAV, bundle, cache and recorded SHA assumptions. Never touch historical receipts or the recovery root itself beyond those runner scripts.
 - Drop any repin-only tooling if found. At head `fb963158`, `UPSTREAM.json`, `upstream_merge.py`, `fork-delta.txt`, `renames.json` and `patches/` are already absent from packet 076. Record the verification in scratch and delete only what is present.
 
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/`, `scripts/README.md` and the other library scripts) and the code skill at `local-skills/local-skilled-transcriber/`. The root skill paths in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and carries these references to the new paths.
+
 ### Out of Scope
 
 - Renaming `app/muesli-native/`, Swift types, modules or files beyond the paths this child moves. Child 002 and 003 own those.

@@ -64,7 +64,7 @@ for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do [ -s "$g" ] && grep -q 'S
 if [ -s "$SCRATCH/originator-check.md" ]; then
   grep -qi 'provider' "$SCRATCH/originator-check.md" || leg=0
 fi
-scan_out="$(rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' 2>/dev/null || true)"
+scan_out="$(rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts sk-skilled-transcriber/scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' 2>/dev/null || true)"
 if [ -n "$scan_out" ]; then
   left="$(printf '%s\n' "$scan_out" | python3 -c '
 import json, sys
@@ -87,7 +87,7 @@ for line in sys.stdin:
 fi
 if rg -n 'originator' app/native/sources/native-app/chatgpt-auth-manager.swift app/native/sources/native-app/chatgpt-responses-client.swift 2>/dev/null | grep -qi "$old"; then leg=0; fi
 cloud_re="iCloud\.com|${old_cap}SyncZone|${old_cap}TextRecord|${old_cap}BridgeDevice|${old}-text-records|${old}-cksyncengine"
-if rg -n -i "$cloud_re" app/native/sources app/scripts scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' >/dev/null 2>&1; then leg=0; fi
+if rg -n -i "$cloud_re" app/native/sources app/scripts scripts sk-skilled-transcriber/scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' >/dev/null 2>&1; then leg=0; fi
 report "$leg" "identity values moved, legacy table and model source table present, no readable old literal outside the named A10 exception MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini in the model source table, originator evidence and cloud drop recorded and both gate logs carry Suite Identity migration passed"
 
 leg=1

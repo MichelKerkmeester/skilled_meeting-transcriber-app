@@ -69,7 +69,7 @@ leg=1
 [ -s app/native/sources/transcriber-core/model-source-table.swift ] || leg=0
 for k in MedASR Cohere Gemma LFM Bodhan SenseVoice s1-mini; do grep -q "$k" "$SCRATCH/licence-audit.md" 2>/dev/null || leg=0; done
 grep -q 'skilled_meeting-transcriber-app' "$SCRATCH/upload-command.txt" 2>/dev/null || leg=0
-scan_out="$(rg -n "$host_a|$host_b|$host_c|${old_cap}-HQ/|$host_d|$host_e" app/native/sources app/native/tests app/scripts scripts -g '*.swift' -g '*.sh' -g '*.py' 2>/dev/null || true)"
+scan_out="$(rg -n "$host_a|$host_b|$host_c|${old_cap}-HQ/|$host_d|$host_e" app/native/sources app/native/tests app/scripts scripts sk-skilled-transcriber/scripts -g '*.swift' -g '*.sh' -g '*.py' 2>/dev/null || true)"
 if [ -n "$scan_out" ]; then
   left="$(printf '%s\n' "$scan_out" | grep -v '^app/native/sources/transcriber-core/model-source-table\.swift:' || true)"
   [ -z "$left" ] || leg=0

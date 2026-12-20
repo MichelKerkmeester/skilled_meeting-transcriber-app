@@ -43,21 +43,16 @@
       "tasks.md",
       "acceptance-criteria.md",
       "scripts/fork.sh",
-      "feature-catalog/feature-catalog.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
       "scripts/check_licenses.sh",
-      "references/history-and-open-items.md",
       "app/AGENTS.md",
       "app/CONTRIBUTING.md",
       "app/feature-catalog/feature-catalog.md",
       "app/manual-testing-playbook/manual-testing-playbook.md",
-      "references/system-map.md",
-      "references/code-conventions.md",
-      "references/user-guide.md",
-      "references/data-model.md",
-      "references/cli-capabilities.md",
-      "references/templates-and-vocabulary.md",
-      "references/improving-meetings.md"
+      "app/README.md",
+      "app/ARCHITECTURE.md",
+      "app/database-schema.md",
+      "app/design-system/README.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -91,27 +86,9 @@
         "source": "derived"
       },
       {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
         "name": "check_licenses.sh",
         "kind": "script",
         "path": "scripts/check_licenses.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
@@ -127,45 +104,39 @@
         "source": "derived"
       },
       {
-        "name": "system-map.md",
+        "name": "feature-catalog.md",
         "kind": "doc",
-        "path": "references/system-map.md",
+        "path": "app/feature-catalog/feature-catalog.md",
         "source": "derived"
       },
       {
-        "name": "code-conventions.md",
+        "name": "manual-testing-playbook.md",
         "kind": "doc",
-        "path": "references/code-conventions.md",
+        "path": "app/manual-testing-playbook/manual-testing-playbook.md",
         "source": "derived"
       },
       {
-        "name": "user-guide.md",
+        "name": "README.md",
         "kind": "doc",
-        "path": "references/user-guide.md",
+        "path": "app/README.md",
         "source": "derived"
       },
       {
-        "name": "data-model.md",
+        "name": "ARCHITECTURE.md",
         "kind": "doc",
-        "path": "references/data-model.md",
+        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
-        "name": "cli-capabilities.md",
+        "name": "database-schema.md",
         "kind": "doc",
-        "path": "references/cli-capabilities.md",
+        "path": "app/database-schema.md",
         "source": "derived"
       },
       {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -203,11 +174,35 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Add",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Root",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "After children 001 to 007 the code, on-disk identity and legacy value migration use new names but thousands of documents still describe the old tree",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:31.176Z",
+    "last_save_at": "2026-12-20T11:39:29.291Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,12 +211,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:88a7c709e997db7a31ad920343effc534cff55f0cc707664670ea89bf1d40485",
+    "source_fingerprint": "sha256:b1ce2de312872489734ce101781507d274d8f2ff4520afe5eed980878c682fb7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5eb55c992032d1751e17afd5734a3aee2204f308f84caf48429ff4d183a0234e",
-      "plan.md": "2309acc0da072cf1e27be5b08301357287ea1b493ae088635360ca6116293684",
-      "tasks.md": "8e29cfb7658beb33aae80b9ddda0aa0beea4d9dc432f9ac94d398391ab518528"
+      "spec.md": "02d63d78fc9faec953a2ca91104fec419dc43fc36acc8c181cc90e54c2255e14",
+      "plan.md": "421fd40f93662960e4bdc7406623e38243149aabb8dfbfc77446c50725252480",
+      "tasks.md": "24948216a3f59910c273024db10f1f0ce00e7340432a90c8c4fa6eca67768eff"
     },
     "last_active_child_id": null,
     "last_active_at": null

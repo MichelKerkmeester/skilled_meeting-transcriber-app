@@ -30,6 +30,8 @@ contextType: "implementation"
 ### Overview
 
 Move main.m, CotypistController.m and README.md to app/native/sources/cotypist-input-method, update the clang build step, helper path and bundle wiring, convention checker roots and exclusions, app docs, two catalog entries, local skill metadata and history, and prove the bundled helper builds.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+
 <!-- /ANCHOR:summary -->
 
 ---

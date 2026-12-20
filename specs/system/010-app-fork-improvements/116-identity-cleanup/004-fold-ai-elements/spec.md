@@ -94,6 +94,8 @@ $ rg -n 'ai-elements-swift' app/muesli-native/Package.swift
 - Port the kept tests from `app/ai-elements-swift/tests/ai-elements-swift-tests/` to `app/native/tests/transcriber-tests/`: markdown block (13 tests), icon geometry (5 tests), reasoning duration (4 tests) for kept code, and skip the 4 thinking slider tests that cover deleted code. Register the ported suites in `scripts/gate-config.sh`.
 - Move and retain licence notices: the Vercel AI Elements Apache-2.0 notice (`AI-Elements-LICENSE`, `NOTICE`, `Apache-2.0.txt`) and Phosphor MIT (`Phosphor-Icons-MIT.txt`) into `THIRD-PARTY-NOTICES` and the renamed licence folder `app/native/sources/native-app/resources/licenses/`. Update `app/NOTICE`, `scripts/check_licenses.sh` and `about-acknowledgements.swift`. Add component folders, relative Swift and gallery symlinks, dedicated gallery renders, `components.json` entries, README index and HTML catalogue entries and DESIGN.md sections for every rebuilt component following the 115 A1 layout.
 
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/`) and the code skill at `local-skills/local-skilled-transcriber/`. The root skill paths in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and carries these references to the new paths.
+
 ### Out of Scope
 
 - Changing chat behavior or visual design beyond replacing the package components with equivalent or 115-planned design-system components.

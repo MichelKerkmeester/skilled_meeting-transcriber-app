@@ -22,7 +22,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Markdown, JSON, HTML, Python checkers and Swift docs source |
-| **Paths** | root and app catalogs and playbooks, references, app docs, notices, scripts/check_licenses.sh, app/maintenance |
+| **Paths** | `sk-skilled-transcriber/` skill catalogs, playbook and references, app catalogs and playbooks, app docs, notices, `scripts/check_licenses.sh`, `app/maintenance/` |
 | **Branch** | `identity-008`, builds sequentially in packet 116 |
 | **Gate** | `scripts/app.sh` build, shared `scripts/gate-config.sh`, two full gate runs and child `scripts/done-check.sh` |
 | **Freeze** | Pre-116 reference and inventory verified at head `fb96315`, A9 recount at `d0eb685a` |
@@ -65,7 +65,7 @@ Root skill catalogs and native app catalogs stay separate with reciprocal cross-
 
 - Four catalog and playbook files carry exact scope sentences and resolving reciprocal links.
 - App catalog entries and playbook scenarios reflect new paths, symbols, commands and anchors.
-- Root docs, references, architecture, design-system docs, changelog and history entries updated with dated 2026-12-19 and 2026-12-20 facts.
+- Root docs, `sk-skilled-transcriber/` references, architecture, design-system docs, changelog and history entries updated with dated 2026-12-19 and 2026-12-20 facts.
 - Notices, `check_licenses.sh` and `about-acknowledgements` keep every third-party notice, fix Lucide and carry new paths. The inherited attribution reduction and old-name scrub happen in 010.
 - No `app/maintenance/identity-compatibility.tsv` is published. The legacy rename map stays in the planning folder.
 - `app/maintenance/markers.json` and its five matching source literals are rewritten together so the build marker check stays green and `app/maintenance` carries no old name.

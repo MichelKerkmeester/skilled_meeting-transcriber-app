@@ -50,7 +50,7 @@ fi
 report "$leg" "all 119 checker tests pass from scripts/checks"
 
 leg=1
-for pair in 'feature-catalog/feature-catalog.md|This catalog covers the agent skill.' 'app/feature-catalog/feature-catalog.md|This catalog covers the native app.' 'manual-testing-playbook/manual-testing-playbook.md|This playbook covers the agent skill.' 'app/manual-testing-playbook/manual-testing-playbook.md|This playbook covers the native app.'; do f=${pair%%|*}; s=${pair#*|}; grep -qF "$s" "$f" || leg=0; done
+for pair in 'sk-skilled-transcriber/feature-catalog/feature-catalog.md|This catalog covers the agent skill.' 'app/feature-catalog/feature-catalog.md|This catalog covers the native app.' 'sk-skilled-transcriber/manual-testing-playbook/manual-testing-playbook.md|This playbook covers the agent skill.' 'app/manual-testing-playbook/manual-testing-playbook.md|This playbook covers the native app.'; do f=${pair%%|*}; s=${pair#*|}; grep -qF "$s" "$f" || leg=0; done
 old_a="mu"
 old_b="esli"
 count="$(git ls-files | grep -v '^specs/' | grep -ciE "${old_a}${old_b}|fork")"

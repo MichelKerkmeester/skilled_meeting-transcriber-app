@@ -13,15 +13,27 @@
     "trigger_phrases": [
       "fold ai-elements-swift",
       "design system icons markdown shimmer",
-      "remove ai elements package"
+      "remove ai elements package",
+      "fold ai-elements-swift into the design system plan",
+      "fold ai-elements-swift plan",
+      "fold ai-elements-swift into the design system tasks",
+      "fold ai-elements-swift tasks",
+      "fold ai-elements-swift into the design system acceptance criteria",
+      "fold ai-elements-swift acceptance"
     ],
     "key_topics": [
-      "ai-elements",
-      "design system",
-      "markdown",
+      "fold",
+      "ai-elements-swift",
+      "design",
+      "system",
       "icons",
+      "markdown",
       "shimmer",
-      "licences"
+      "remove",
+      "elements",
+      "package",
+      "plan",
+      "tasks"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -30,17 +42,10 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/native/Package.swift",
-      "app/ai-elements-swift/**",
-      "app/native/sources/native-app/",
-      "app/native/sources/native-app/design-system/atoms/",
-      "app/native/sources/native-app/design-system/molecules/",
-      "app/native/sources/native-app/design-system/organisms/",
-      "app/native/tests/transcriber-tests/",
-      "app/design-system/components/<name>/README.md",
-      "app/design-system/scripts/generate_icons.py",
-      "THIRD-PARTY-NOTICES",
-      "app/feature-catalog/**/*.md"
+      "scripts/check_licenses.sh",
+      "app/ARCHITECTURE.md",
+      "app/README.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -66,11 +71,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
+        "kind": "script",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Vercel Apache",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Replace",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Design",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Reduce Motion",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Replace every ai-elements-swift call site with our own design-system components and tokens, rebuild only the markdown renderer, icon set, shimmer, disclosure, activity row and response as design-system atoms, molecules and organisms with component folders, gallery renders and manifest entries, delete unused components and the package, port the kept tests and keep the Vercel Apache-2.0 and Phosphor MIT notices.",
+    "causal_summary": "`app/ai-elements-swift/` is a live local SwiftPM package of 24 Swift files and 23570 lines with 19 component files, 44 declared types and Phosphor icon artwork",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T11:43:02.223Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -79,11 +204,11 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:adb9d43e79121ce4e589b9fa9825b3989352d01fb1aa2719b900e51cb868246c",
+    "source_fingerprint": "sha256:28362aae9d261fa0f2407762e4de06d7a91d8511f9210794b59e18f3f8064099",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "deb73aba7b9d920793990ce404e9f9a0b0100148a0fa096d44742294387a77e8",
-      "plan.md": "0f52da54dd5a38a87f4986cf52150274fa2fa1630606bf11f24990fc290d4896",
+      "spec.md": "d1e14ae2f71e1c5b5c77958eb8411230d697a2cd690f0e3064adc5fc3fc5b9c9",
+      "plan.md": "d90e067418eba515e325ab76dd5ffc76e4d6529231f30d5c404456386577a252",
       "tasks.md": "626421d3523afc758579b2b9217a39211c1d1683832a09b408e276215be4694f"
     },
     "last_active_child_id": null,

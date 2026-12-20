@@ -30,6 +30,8 @@ contextType: "implementation"
 ### Overview
 
 Rename 351 distinct Muesli identifiers, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase muesli_ identifiers and 227 MUESLI_* environment names with reviewed collision maps and update imports, scripts, tests, docs and catalog anchors.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+
 <!-- /ANCHOR:summary -->
 
 ---

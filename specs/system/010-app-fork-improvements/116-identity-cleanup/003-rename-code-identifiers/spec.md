@@ -87,6 +87,8 @@ $ rg -l '^(@testable )?import (MuesliCore|MuesliNativeApp|MuesliLLM|MuesliCLI|Mu
 - Update `Package.swift`, `project.yml`, `LocalVQE` and audio bridge symbol names that start lowercase `muesli_`, app intents types such as `MuesliAppShortcuts`, `MuesliShortcutsRuntime`, `MuesliShortcutsStore`, `MuesliShortcutsError` and `MuesliMain`, app entry `MuesliAppEntry`, controllers and design-system types, CLI help and error text naming `muesli-cli`, and generated test fixture references.
 - Update all active docs and catalog anchors that name a renamed type or command, including `app/feature-catalog/**/*.md`, `app/manual-testing-playbook/**/*.md`, `references/**/*.md`, `app/ARCHITECTURE.md`, `app/README.md`, `README.md` and the local skill references, while leaving historical changelog and timeline entries as evidence.
 
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/` and the library scripts) and the code skill at `local-skills/local-skilled-transcriber/`. The scans and paths in this child (`app scripts local-skills references .github`) name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and updates the same paths.
+
 ### Out of Scope
 
 - Renaming files and directories. Child 002 already did that.

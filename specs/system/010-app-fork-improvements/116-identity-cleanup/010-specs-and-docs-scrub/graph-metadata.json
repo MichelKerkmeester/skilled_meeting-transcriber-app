@@ -44,13 +44,8 @@
       "tasks.md",
       "acceptance-criteria.md",
       "scripts/done-check.sh",
-      "assets/README.md",
-      "assets/config-snapshot/README.md",
-      "assets/config-snapshot/custom-words.json",
       "app/.gitignore",
       "scripts/check_licenses.sh",
-      "scripts/collect_meetings.py",
-      "scripts/status.sh",
       "app/scripts/README.md"
     ],
     "entities": [
@@ -85,18 +80,6 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "assets/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "custom-words.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/custom-words.json",
-        "source": "derived"
-      },
-      {
         "name": ".gitignore",
         "kind": "file",
         "path": "app/.gitignore",
@@ -109,15 +92,9 @@
         "source": "derived"
       },
       {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/scripts/README.md",
         "source": "derived"
       },
       {
@@ -197,11 +174,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Children 001 to 009 remove the inherited name from code, paths, identity values, downloads and active docs, but the whole-tree count at head `d0eb685a` is still 1130 tracked paths and 50578 case-insensitive content occurrences on 34070 lines in 2911 files",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:34.233Z",
+    "last_save_at": "2026-12-20T11:40:53.134Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,12 +205,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:dc4bec18aeaff45fb1ead3f1a41c93c19e0a8a880e2392495e34d5a6de80418f",
+    "source_fingerprint": "sha256:31e86204a201a95a940e0fe21e4e428d17f301f7371407af623fa2f032c0ada8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f0110286618088d5bf286586e52e8944c7bed966d1b82d54ee4a1e65c5ff788c",
-      "plan.md": "81fe1347cc55962e687a4bce627eca434f08406f79cc220ebe420765fab892e6",
-      "tasks.md": "2c67a1b56a31f04d6441da945f5d3e54d8363f64607404bdf6f33c0d57cb3761"
+      "spec.md": "ef0f1b4f10e0681f15b685fe6035323ec6107e57b79800e5f87126ff096e5dda",
+      "plan.md": "dc7b971973efd68ff4e7504388a855609a8ce24c1837af481f6d7a25606fc8a4",
+      "tasks.md": "6b3c831e28a559d04e1d46decd932638dac87351ca942f6cf467e83a761558fc"
     },
     "last_active_child_id": null,
     "last_active_at": null

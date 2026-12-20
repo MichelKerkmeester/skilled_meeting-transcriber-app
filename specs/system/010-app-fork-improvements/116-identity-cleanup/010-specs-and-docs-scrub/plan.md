@@ -31,7 +31,7 @@ contextType: "implementation"
 
 ### Overview
 
-Rename the three spec folders and their 26 paths, rewrite every mention in specs, changelogs, notices, licence files, READMEs, catalogs, playbooks, assets, root scripts, `.gitignore` files, benchmark docs, `app/maintenance` and tests, reduce the inherited attribution without touching other third-party notices, scrub the local working folder names cited in spec docs, rerun the full build and check suite and prove both whole-tree zero-hit commands in the done-check with only the named A10 model source table exception allowed and listed by name.
+Rename the three spec folders and their 26 paths, rewrite every mention in specs, changelogs, notices, licence files, READMEs, catalogs, playbooks, skill assets and benchmark docs, repository and skill scripts, `.gitignore` files, `app/maintenance` and tests, reduce the inherited attribution without touching other third-party notices, scrub the local working folder names cited in spec docs, rerun the full build and check suite and prove both whole-tree zero-hit commands in the done-check with only the named A10 model source table exception allowed and listed by name.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -68,7 +68,7 @@ One shared deterministic name map applies to every remaining file class in order
 
 - `scratch/scrub-map.tsv` holds every old token to new token row, shared with 002, 003, 007 and 009.
 - Three renamed spec folders with repaired `description.json` and `graph-metadata.json` and strict validation.
-- Rewritten specs, changelogs, READMEs, catalogs, playbooks, references, scripts docs and tests with anchors, links and facts preserved.
+- Rewritten specs, changelogs, READMEs, catalogs, playbooks, `sk-skilled-transcriber/` references, script docs and tests with anchors, links and facts preserved.
 - `NOTICE`, `THIRD-PARTY-NOTICES`, `app/LICENSE`, root `LICENSE`, `app/NOTICE`, retained licence texts, `about-acknowledgements.swift` and `scripts/check_licenses.sh` reduced or updated per the credit rule.
 - `scratch/local-folder-map.tsv` and `scratch/orchestrator-folder-renames.md` for local working folder names.
 - `scripts/done-check.sh` with fragment-built old token, the named A10 blocked model source table exception filter and both whole-tree zero-hit commands.
@@ -87,7 +87,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. Record the baseline counts, the shared scrub map and the local folder map.
 2. Rename the three spec folders and their 26 paths with `git mv`, repair derived metadata and validate.
-3. Rewrite tests and fixtures, scripts and GitHub files, docs, catalogs, playbooks, changelogs, notices, licence texts and specs, then this child folder and the legacy rename map last.
+3. Rewrite tests and fixtures, repository and skill scripts and GitHub files, docs, catalogs, playbooks, changelogs, notices, licence texts and specs under `sk-skilled-transcriber/`, `sk-code-skilled-transcriber/` and the repository root, then this child folder and the legacy rename map last.
 4. Reduce the inherited attribution with a block diff proof, update `check_licenses.sh` and acknowledgements, rerun build, checkers, gates and strict validation, record the final sweep and close on both zero-hit commands.
 <!-- /ANCHOR:phases -->
 

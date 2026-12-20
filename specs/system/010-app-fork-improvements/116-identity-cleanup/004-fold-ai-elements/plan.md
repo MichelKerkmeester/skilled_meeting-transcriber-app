@@ -30,6 +30,8 @@ contextType: "implementation"
 ### Overview
 
 Replace all 22 AIElementsSwift importers with our own design-system components, rebuild only the markdown renderer, icons, shimmer, disclosure, activity row and response as atoms, molecules and organisms on our tokens, delete unused components and the package, port 22 kept tests and retain the Vercel and Phosphor notices.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+
 <!-- /ANCHOR:summary -->
 
 ---

@@ -46,15 +46,6 @@
       "tasks.md",
       "acceptance-criteria.md",
       "app/scripts/build_native_app.sh",
-      "scripts/collect_meetings.py",
-      "scripts/export_notes.py",
-      "scripts/file_new_meeting.py",
-      "scripts/move_meetings.py",
-      "scripts/render_summary.py",
-      "scripts/resummarize_meetings.py",
-      "scripts/status.sh",
-      "scripts/vocabulary.py",
-      "scripts/README.md",
       "scripts/done-check.sh"
     ],
     "entities": [
@@ -86,60 +77,6 @@
         "name": "build_native_app.sh",
         "kind": "script",
         "path": "app/scripts/build_native_app.sh",
-        "source": "derived"
-      },
-      {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "export_notes.py",
-        "kind": "file",
-        "path": "scripts/export_notes.py",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "move_meetings.py",
-        "kind": "file",
-        "path": "scripts/move_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "render_summary.py",
-        "kind": "file",
-        "path": "scripts/render_summary.py",
-        "source": "derived"
-      },
-      {
-        "name": "resummarize_meetings.py",
-        "kind": "file",
-        "path": "scripts/resummarize_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "vocabulary.py",
-        "kind": "file",
-        "path": "scripts/vocabulary.py",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "scripts/README.md",
         "source": "derived"
       },
       {
@@ -201,11 +138,59 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implement Keychain",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pranav Hari Guruvayurappan",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Every on-disk identity uses the inherited production identity",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:29.667Z",
+    "last_save_at": "2026-12-20T11:38:48.113Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,12 +199,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:790659313c08a3a5bb7f202e8b3d6f97d6f227cb92fed3f63d41051f01f87be9",
+    "source_fingerprint": "sha256:63cfd81e8b455815da6796ae4a53f585f9c285ab2653dce4aebafb779da6b9d9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cdf4fbff0a10bdfbfebd128870c0cb59c6a79eaf7dd96ca82301a0510c5cd3b4",
-      "plan.md": "bfd0c5a190d6c87304002a03a2cb018d8b61ed4642fc4299c683e7103acc1eef",
-      "tasks.md": "d113df0a15c95f42f80cfd7788a3e1ee450f81bc2126fdf4801282e996bdf633"
+      "spec.md": "7db2d103f53ccc73acdd820025f588d08195bae07eb813ea374a50daa1c8ad6b",
+      "plan.md": "4e4ad899e51c2cbe3815092971099f2fb4538371792db39876451f37fd4b751b",
+      "tasks.md": "cc331f76a251f10ee28739d9161fae48d9dcc3a6333442c2990f0a2a544bc365"
     },
     "last_active_child_id": null,
     "last_active_at": null

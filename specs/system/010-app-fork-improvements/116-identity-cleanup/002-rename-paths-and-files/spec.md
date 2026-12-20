@@ -90,6 +90,8 @@ $ git ls-files 'app/**/*.swift' | awk -F/ '{if (tolower($NF) ~ /muesli/) print}'
 - Update all path references in `app/native/Package.swift`, `app/xcode/project.yml`, `app/scripts/*.sh`, `scripts/app.sh`, `scripts/gate-config.sh`, `scripts/check_licenses.sh`, `scripts/checks/exclusions.txt`, `scripts/checks/test_*.py`, `.gitignore`, `.github/workflows/`, docs, references, feature catalog entries and playbook scenarios.
 - Move the files tracked under `app/fork/conversion` to `scripts/checks` only where child 001's paths land, and ensure no other `app/fork` path remains.
 
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/`) and the code skill at `local-skills/local-skilled-transcriber/`. The root skill paths in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and carries these references to the new paths.
+
 ### Out of Scope
 
 - Changing Swift symbol, module, product or type names. Child 003 owns those, including imports and target names. This child changes `path:` entries and file paths only.

@@ -34,7 +34,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup and mapping
 
-- [ ] T001 Add four scope sentences and links to root and app feature catalog and manual testing playbook files. Verify: four links resolve and sentences appear exactly once each.
+- [ ] T001 Add four scope sentences and links to `sk-skilled-transcriber/feature-catalog/feature-catalog.md`, `sk-skilled-transcriber/manual-testing-playbook/manual-testing-playbook.md`, `app/feature-catalog/feature-catalog.md` and `app/manual-testing-playbook/manual-testing-playbook.md`. Verify: four links resolve and sentences appear exactly once each.
 - [ ] T002 Update 280 app feature catalog entries to new paths, symbols and commands and run check_catalog_anchors. Verify: entries=280 anchors at or above 1114 violations at or below 40.
 <!-- /ANCHOR:phase-1 -->
 

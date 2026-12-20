@@ -30,6 +30,8 @@ contextType: "implementation"
 ### Overview
 
 Apply a deterministic collision-checked rename to 9 directory names and 118 file basenames including 96 Swift files, assets, entitlements, design-system HTML and SPM cache script, use intermediate git moves and update every path reference.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+
 <!-- /ANCHOR:summary -->
 
 ---

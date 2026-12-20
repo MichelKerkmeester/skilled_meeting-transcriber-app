@@ -30,6 +30,8 @@ contextType: "implementation"
 ### Overview
 
 Move app/fork/conversion to scripts/checks, move features.tsv, settings.json and markers.json to app/maintenance, rename scripts/fork.sh to scripts/app.sh, update 65 callers and both external runners, and share one package and filter definition with empty-filter and missing-suite guards.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+
 <!-- /ANCHOR:summary -->
 
 ---
