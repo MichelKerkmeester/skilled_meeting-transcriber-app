@@ -478,12 +478,13 @@ struct MuesliTextAreaChrome: ViewModifier {
     var isInvalid = false
 
     func body(content: Content) -> some View {
-        let edge = MuesliFieldStyle.edge(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)
         content
             .background(MuesliTheme.backgroundBase)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             .overlay {
-                if let edge {
+                // Every edge the field style draws at once, so a focused invalid well keeps its
+                // destructive edge together with the focus ring, as the single-line editor does.
+                ForEach(Array(MuesliFieldStyle.edges(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
                     RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                         .strokeBorder(edge.color, lineWidth: edge.width)
                         .allowsHitTesting(false)
