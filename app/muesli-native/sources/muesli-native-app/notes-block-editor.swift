@@ -97,6 +97,21 @@ final class NotesEditorTextView: NSTextView {
         super.layout()
         onLayout?()
     }
+
+    /// Pastes as plain text so inserted characters inherit the block typing attributes and keep
+    /// the block identity instead of arriving with foreign attributes and no block id.
+    override func paste(_ sender: Any?) {
+        insertPastedText()
+    }
+
+    override func pasteAsPlainText(_ sender: Any?) {
+        insertPastedText()
+    }
+
+    private func insertPastedText() {
+        guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else { return }
+        insertText(text, replacementRange: selectedRange())
+    }
 }
 
 // MARK: - 3. SINGLE TEXTKIT 2 CONTROLLER
@@ -656,6 +671,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         var newRanges: [UUID: NSRange] = [:]
         var updatedBlocks: [NotesBlock] = []
         let nsString = storage.string as NSString
+        let runIDs = Set(runs.map(\.id))
+        var pendingVisibleIDs = updated.blocks.compactMap { blockDisplayRanges[$0.id] != nil ? $0.id : nil }
         var cursor = 0
 
         for block in updated.blocks {
@@ -663,6 +680,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 updatedBlocks.append(block)
                 continue
             }
+            pendingVisibleIDs.removeFirst()
+            let remainingIDs = Set(pendingVisibleIDs)
             let matchingRuns = runs.filter { $0.id == block.id && NSMaxRange($0.range) <= storage.length }
             if let first = matchingRuns.first, let last = matchingRuns.last {
                 let newDisplay = matchingRuns.map { nsString.substring(with: $0.range) }.joined()
@@ -675,15 +694,38 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 }
                 updatedBlocks.append(applyingDisplayText(newDisplay, to: block))
             } else {
-                // A block whose characters all left the text storage was cleared. It collapses to
-                // an empty range at the cursor so later edits and overlays use current coordinates.
-                let emptyRange = NSRange(location: min(cursor, nsString.length), length: 0)
-                newRanges[block.id] = emptyRange
-                cursor = emptyRange.location + 1
-                if displayText(for: block).isEmpty {
-                    updatedBlocks.append(block)
+                let nextRunStart = runs.filter { remainingIDs.contains($0.id) }.map(\.range.location).min()
+                let missingCount = 1 + pendingVisibleIDs.prefix { !runIDs.contains($0) }.count
+                let start = min(max(0, cursor), nsString.length)
+                let boundary = max(start, min(nextRunStart ?? nsString.length, nsString.length))
+                let separatorsToStrip = nextRunStart == nil ? max(missingCount - 1, 0) : missingCount
+                var contentEnd = boundary
+                var stripped = 0
+                while stripped < separatorsToStrip, contentEnd > start,
+                      nsString.character(at: contentEnd - 1) == 10 {
+                    contentEnd -= 1
+                    stripped += 1
+                }
+                if contentEnd > start {
+                    let newDisplay = nsString.substring(with: NSRange(location: start, length: contentEnd - start))
+                    newRanges[block.id] = NSRange(location: start, length: contentEnd - start)
+                    cursor = contentEnd + 1
+                    if newDisplay == displayText(for: block) {
+                        updatedBlocks.append(block)
+                    } else {
+                        updatedBlocks.append(applyingDisplayText(newDisplay, to: block))
+                    }
                 } else {
-                    updatedBlocks.append(applyingDisplayText("", to: block))
+                    // A block whose characters all left the text storage was cleared. It collapses
+                    // to an empty range at the cursor so later edits and overlays use current coordinates.
+                    let emptyRange = NSRange(location: start, length: 0)
+                    newRanges[block.id] = emptyRange
+                    cursor = emptyRange.location + 1
+                    if displayText(for: block).isEmpty {
+                        updatedBlocks.append(block)
+                    } else {
+                        updatedBlocks.append(applyingDisplayText("", to: block))
+                    }
                 }
             }
         }

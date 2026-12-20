@@ -1072,6 +1072,54 @@ struct NotesBlockEditorTests {
         #expect(controller.document.serialized() == "Alpha two.\n")
     }
 
+    @Test("Replacing a block's characters with unattributed rich text keeps the block text")
+    func unattributedReplacementKeepsBlock() throws {
+        let harness = makeHarness(source: "Alpha.\n\nBeta.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let betaID = controller.document.blocks[1].id
+        let range = try #require(controller.displayRange(forBlockAt: 1))
+        let pasted = NSAttributedString(string: "Pasted", attributes: [
+            .font: NSFont.systemFont(ofSize: 20),
+            .foregroundColor: NSColor.systemRed,
+        ])
+        textView.textStorage?.replaceCharacters(in: range, with: pasted)
+        controller.handleTextChange()
+        #expect(controller.document.blocks[1].id == betaID)
+        #expect(controller.document.blocks[1].plainText == "Pasted")
+        #expect(controller.document.serialized().contains("Pasted"))
+        #expect(!controller.document.serialized().contains("Beta."))
+        #expect(controller.displayRange(for: betaID)?.length == 6)
+    }
+
+    @Test("Pasting rich text into a block keeps the inserted text in that block")
+    func richPasteStaysInItsBlock() throws {
+        let harness = makeHarness(source: "Alpha beta.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let blockID = controller.document.blocks[0].id
+        controller.placeCaret(inBlock: blockID, offset: 6)
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        defer { pasteboard.clearContents() }
+        let rich = NSAttributedString(string: "big ", attributes: [
+            .font: NSFont.systemFont(ofSize: 28),
+            .foregroundColor: NSColor.systemRed,
+        ])
+        let item = NSPasteboardItem()
+        item.setData(try rich.rtf(from: NSRange(location: 0, length: rich.length)), forType: .rtf)
+        item.setString("big ", forType: .string)
+        #expect(pasteboard.writeObjects([item]))
+        textView.paste(nil)
+        controller.handleTextChange()
+        #expect(controller.document.blocks[0].plainText == "Alpha big beta.")
+        #expect(controller.document.serialized() == "Alpha big beta.\n")
+    }
+
     @Test("Rendered edits shift inline marks with the edit delta")
     func renderedEditShiftsInlineMarks() throws {
         let harness = makeHarness(source: "hello **world**\n")
