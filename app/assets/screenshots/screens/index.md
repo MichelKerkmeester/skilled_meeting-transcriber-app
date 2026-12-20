@@ -16,7 +16,7 @@ Head: 9e2ecd93ebcc3067f4506ecf3d9f70b966b3d952
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-20, one full run at head 369c65325c93e24ceee15f093432536ce4dc2cd1 after the Time Turner and Vidshots removal, all 325 pictures redrawn from the fixture home
+taken: 2026-12-20, one full run at head 369c65325c93e24ceee15f093432536ce4dc2cd1 after the removal landing, all 325 pictures redrawn from the fixture home
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
