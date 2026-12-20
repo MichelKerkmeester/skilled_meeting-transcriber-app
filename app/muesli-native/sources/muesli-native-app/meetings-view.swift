@@ -2942,8 +2942,9 @@ private extension MeetingsView {
         }
         .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
         .onChange(of: chrome.secondaryRequest) { _, _ in
+            guard let selectedMeeting else { return }
             if let action = MuesliActionPanelLogic.action(for: MeetingsBottomEdge.moveShortcut,
-                                                          in: folderActionSections(context: context)) { run(action) }
+                                                          in: meetingSections(selectedMeeting)) { run(action) }
         }
         .onAppear {
             chrome.bar = compactBarContent(context: context, meetings: meetings,

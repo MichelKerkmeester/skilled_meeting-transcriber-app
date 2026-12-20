@@ -470,6 +470,9 @@ struct DesignReviewExperimentalTests {
         let appear = try #require(rail.range(of: ".onAppear", range: secondary.upperBound..<rail.endIndex))
         let handler = String(rail[secondary.lowerBound..<appear.lowerBound])
         #expect(handler.contains("MuesliActionPanelLogic.action(for: MeetingsBottomEdge.moveShortcut"))
+        #expect(handler.contains("guard let selectedMeeting"))
+        #expect(handler.contains("in: meetingSections(selectedMeeting)"))
+        #expect(!handler.contains("folderActionSections(context: context)"))
     }
 
     // MARK: - Empty People, Dictations and Dictionary
