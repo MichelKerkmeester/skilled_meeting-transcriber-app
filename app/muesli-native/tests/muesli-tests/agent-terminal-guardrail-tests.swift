@@ -251,7 +251,7 @@ struct AgentTerminalGuardrailTests {
         // The shell ignores the hangup and execs sleep so the direct child inherits the ignore.
         session.start(plan: AgentTerminalLaunchPlan(
             executable: "/bin/sh",
-            arguments: ["-c", "trap '' HUP; touch '\(marker.path)'; exec /bin/sleep 30"],
+            arguments: ["-c", "trap '' HUP; touch '\(marker.path)'; exec /bin/sleep 120"],
             workingDirectory: folder.path,
             environment: ["PATH": "/usr/bin:/bin"]
         ))
@@ -293,7 +293,7 @@ struct AgentTerminalGuardrailTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let jobFile = folder.appendingPathComponent("job.pid")
         let script = folder.appendingPathComponent("job.sh")
-        try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 30\n"
+        try "#!/bin/sh\ntrap '' HUP\necho $$ > '\(jobFile.path)'\nexec /bin/sleep 120\n"
             .write(to: script, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
         session.start(plan: AgentTerminalLaunchPlan(
