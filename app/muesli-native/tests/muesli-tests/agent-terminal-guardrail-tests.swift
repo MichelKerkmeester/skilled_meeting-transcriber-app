@@ -271,8 +271,8 @@ struct AgentTerminalGuardrailTests {
         #expect(!session.shellWasStillRunning)
 
         policy.setEnabled(true)
-        let deadline = Date().addingTimeInterval(5)
-        while session.state == .running, Date() < deadline {
+        for _ in 0..<150 {
+            if session.state != .running { break }
             try? await Task.sleep(for: .milliseconds(20))
         }
         #expect(session.state != .running)
