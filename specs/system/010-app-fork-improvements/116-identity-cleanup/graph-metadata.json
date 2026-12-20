@@ -26,22 +26,25 @@
       "drop muesli prefix",
       "identity migration",
       "first launch migration",
-      "sk-code-skilled-transcriber",
-      "fold ai-elements-swift"
+      "identity cleanup plan",
+      "identity cleanup build order",
+      "first launch migration plan",
+      "identity cleanup tasks",
+      "identity cleanup build order tasks"
     ],
     "key_topics": [
       "identity",
       "cleanup",
+      "phase",
+      "parent",
+      "drop",
+      "fork",
+      "naming",
+      "muesli",
+      "prefix",
       "migration",
-      "rename",
-      "swift",
-      "module",
-      "design-system",
-      "input-method",
-      "keychain",
-      "defaults",
-      "catalogs",
-      "rollback"
+      "first",
+      "launch"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -51,39 +54,41 @@
       "tasks.md",
       "identifier-inventory.json",
       "compatibility-map.tsv",
+      "scripts/fork.sh",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/spec.md",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/plan.md",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/tasks.md",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/description.json",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/graph-metadata.json",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/identifier-inventory.json",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/compatibility-map.tsv",
       "specs/system/010-app-fork-improvements/spec.md",
       "specs/system/010-app-fork-improvements/graph-metadata.json",
-      "scripts/app.sh",
-      "scripts/checks/convention_check.py",
-      "app/maintenance/features.tsv",
-      "app/maintenance/markers.json",
-      "app/native/Package.swift",
-      "app/design-system/components.json",
-      "THIRD-PARTY-NOTICES",
+      "app/ARCHITECTURE.md",
       "scripts/check_licenses.sh"
     ],
     "entities": [
       {
         "name": "spec.md",
-        "kind": "file",
-        "path": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/spec.md",
         "source": "derived"
       },
       {
         "name": "plan.md",
-        "kind": "file",
-        "path": "plan.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/plan.md",
         "source": "derived"
       },
       {
         "name": "tasks.md",
-        "kind": "file",
-        "path": "tasks.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/tasks.md",
         "source": "derived"
       },
       {
         "name": "identifier-inventory.json",
-        "kind": "file",
+        "kind": "config",
         "path": "identifier-inventory.json",
         "source": "derived"
       },
@@ -92,11 +97,125 @@
         "kind": "file",
         "path": "compatibility-map.tsv",
         "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "description.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/description.json",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/graph-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
+        "kind": "script",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Eight Level",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "One Swift",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Retire",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The identity cleanup of Skilled Transcriber: eight sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, rename the local code skill, migrate on-disk identifiers with a tested first-launch migration and rollback, and update every catalog and doc.",
+    "causal_summary": "Skilled Transcriber still carries the inherited fork's naming everywhere",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T06:28:34.640Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -104,10 +223,10 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:7620ef255b194245fb028a1a8e03697cf98e194915f00cf97732cd2f57d7c785",
+    "source_fingerprint": "sha256:e57d8a712a1a7b6caa66b38537959ee5ff4dda7cbe4b4e133ffacbdb8ad3e2a3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "72e8d17a3452a3941678d797187e2d5db4697acc6c1d5d67a50cff38932fa6e3",
+      "spec.md": "4facd6d8ef722921124b2049598b3a558ca6db9420faa4daf6eefcadd0bfd766",
       "plan.md": "56c773de6203fd929628393c83c31cb258c016c8cf1cf22abe8252e87d4daca0",
       "tasks.md": "8896172f5a8b33f81da2e1ddd6065e4def8aedf51efc5208249d65efb0a97b37"
     },

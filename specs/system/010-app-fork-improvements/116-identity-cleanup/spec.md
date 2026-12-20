@@ -177,7 +177,9 @@ Defaults taken pending the operator in this non-interactive planning run:
 8. Each folder commit on branch `identity` carries a body and its `Spec: system/010-app-fork-improvements/116-identity-cleanup...` trailer. No push, no install and no `--no-verify` in the planning run.
 9. All child tasks, checklist rows and acceptance criteria start open. Operator manual, VoiceOver and installed-app checks stay the operator's. Build children run in their lane with the shared build slot and never install until the operator accepts.
 
-Open questions for the operator: none blocking. The defaults above are recorded as default, pending operator.
+10. Operator decision, 2026-12-20: rename the root agent skill `sk-muesli-meetings` to `sk-skilled-transcriber` in child 006, together with its router, catalog, playbook, runtime skill links and the parent `AI Systems/AGENTS.md` entry. It is no longer a compatibility value.
+
+Open questions for the operator: none blocking. Items 1 to 9 are recorded as default, pending operator. Item 10 is the operator's own answer.
 <!-- /ANCHOR:questions -->
 
 ---
@@ -214,7 +216,7 @@ These requirements bind the parent and every child they touch. Each child copies
 - Executable and products: `Transcriber` installed executable, `transcriber-cli` CLI product, modules `TranscriberCore`, `TranscriberApp`, `TranscriberAppShell`, `TranscriberCLI`, `TranscriberLLM`, test target `TranscriberTests`, Xcode project `TranscriberXcode`.
 - Signing default: team `PYJLSWYJ2N`, replacing the upstream identity strings `58W55QJ567` and `59WTZW55XG` and the upstream author name in active build defaults. Attribution text keeps the upstream author name.
 - Remote contracts: kept exact under `compatibility-map.tsv`, including `assets.muesli.works`, `muesli-hq.github.io/muesli`, `Muesli-HQ` repo IDs, remote artifact filenames, `muesli-r2-model-manifest-v1`, OAuth originator `muesli`, companion links `muesli://` and `mueslidev://`, and the iCloud and sync zone contracts.
-- Compatibility values kept locally: `muesli` menu icon value, `muesli-templates` template format, `muesli-templates.json` and `muesli-dictionary.json` export defaults, `muesli-history` skill id, `sk-muesli-meetings` root skill name, `muesli-cua-tools-v1` catalog version, the three `*_muesli_setting` tools, `muesli_settings` traces, `muesli-citation` links, `muesli-cleanup-v2-gemma-v10` and `muesli-cleanup-v2-gemma-v12` model IDs, and old stored enum values.
+- Compatibility values kept locally: `muesli` menu icon value, `muesli-templates` template format, `muesli-templates.json` and `muesli-dictionary.json` export defaults, `muesli-history` skill id, `muesli-cua-tools-v1` catalog version, the three `*_muesli_setting` tools, `muesli_settings` traces, `muesli-citation` links, `muesli-cleanup-v2-gemma-v10` and `muesli-cleanup-v2-gemma-v12` model IDs, and old stored enum values.
 
 ### 5.2 Verified identifier inventory totals
 

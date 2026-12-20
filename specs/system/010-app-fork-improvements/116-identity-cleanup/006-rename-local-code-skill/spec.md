@@ -81,11 +81,11 @@ $ rg -n 'local-skilled-transcriber' local-skills/local-skilled-transcriber/manua
 - Update all 17 tracked files that mention `local-skilled-transcriber`: `app/AGENTS.md`, `app/CONTRIBUTING.md`, the relocated fork or checker docs (`scripts/checks/README.md` and `app/maintenance/README.md` after child 001), `local-skills/sk-code-skilled-transcriber/benchmark/README.md`, `benchmark/reports/README.md`, `changelog/README.md`, `changelog/v0.1.0.0.md`, `manual-testing-playbook/manual-testing-playbook.md`, `manual-testing-playbook/routing/MU-001-workspace-surface-routing.md`, `manual-testing-playbook/routing/MU-002-advisor-route.md`, `manual-testing-playbook/verification/MU-003-mode-checks.md`, `README.md`, `SKILL.md`, `references/code-conventions.md`, `references/history-and-open-items.md` and `references/system-map.md`.
 - Update references inside the renamed skill to the new app names from children 002 to 005: package path `app/native`, Xcode `app/xcode`, checkers `scripts/checks`, wrapper `scripts/app.sh`, CLI `transcriber-cli`, module names `TranscriberCore`, `TranscriberApp`, `TranscriberCLI`, `TranscriberTests`, new `TEST_FILTERS` location and design-system names. Keep historical benchmark and changelog facts accurate and dated.
 - Add a changelog entry `local-skills/sk-code-skilled-transcriber/changelog/v0.1.1.0.md` recording the rename, the version bump in `SKILL.md` from `0.1.0.0` to `0.1.1.0`, and update `changelog/README.md`.
+- Rename the root agent skill `sk-muesli-meetings` to `sk-skilled-transcriber` (operator decision, 2026-12-20): the `name:` in root `SKILL.md`, `ROUTER.md`, root `feature-catalog/` and `manual-testing-playbook/` entries, README and reference mentions, and the skill name in `graph-metadata.json` and `description.json` where present. The parent repo's `AI Systems/AGENTS.md` line and the `.claude/skills/`, `.opencode/skills/` and `.pi/skills/` links are outside this repo, so list them in `scratch/parent-repo-renames.md` for the orchestrator to apply at landing. Keep the `muesli-history` skill id as a compatibility value.
 - Re-run the skill's own advisor-route playbook scenario `MU-002-advisor-route.md` (and record the exact scenario id and verdict plus command output path in `scratch/advisor-route-rerun.md`). Update `references/history-and-open-items.md` with a dated 2026-12-19 timeline entry for the rename and its proof.
 
 ### Out of Scope
 
-- Renaming the root `sk-muesli-meetings` skill or its catalog. That name is a preserved compatibility identifier in `compatibility-map.tsv`.
 - Renaming `app/muesli-native` or any app source, owned by children 002 to 005.
 - Creating a new skill or adding new reference documents beyond updating existing names and paths.
 - Changing the old changelog history entries in other packets.
@@ -160,7 +160,7 @@ Defaults taken pending the operator in this non-interactive planning run:
 2. The skill folder keeps its internal reference layout and playbook scenario ids, only the names, paths and commands change.
 3. Old name entries in existing changelogs stay as history and the new changelog entry records the rename.
 4. `MU-002-advisor-route.md` is the advisor-route scenario. If `MU-001-workspace-surface-routing.md` is the active route in the landed playbook, run both and record both results.
-5. Root `sk-muesli-meetings` is preserved and not renamed by this child.
+5. Root `sk-muesli-meetings` is renamed to `sk-skilled-transcriber` by this child, per the operator's 2026-12-20 decision. Old-name mentions in existing changelogs stay as dated history.
 
 Open questions for the operator: none blocking.
 <!-- /ANCHOR:questions -->

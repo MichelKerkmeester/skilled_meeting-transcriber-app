@@ -13,14 +13,27 @@
     "trigger_phrases": [
       "rename local code skill",
       "sk-code-skilled-transcriber",
-      "local skill rename"
+      "local skill rename",
+      "rename local code skill plan",
+      "identity cleanup rename local code skill plan",
+      "rename local code skill tasks",
+      "identity cleanup rename local code skill tasks",
+      "rename local code skill acceptance criteria",
+      "identity cleanup rename local code skill acceptance criteria"
     ],
     "key_topics": [
-      "local skill",
+      "rename",
+      "local",
+      "code",
+      "skill",
       "sk-code-skilled-transcriber",
-      "changelog",
-      "playbook",
-      "advisor route"
+      "plan",
+      "identity",
+      "cleanup",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "private"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -29,12 +42,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "local-skills/local-skilled-transcriber/",
-      "local-skills/sk-code-skilled-transcriber/SKILL.md",
-      "local-skills/sk-code-skilled-transcriber/graph-metadata.json",
-      "local-skills/sk-code-skilled-transcriber/README.md",
-      "local-skills/sk-code-skilled-transcriber/changelog/v0.1.1.0.md",
-      "app/AGENTS.md"
+      "app/AGENTS.md",
+      "app/CONTRIBUTING.md",
+      "benchmark/reports/README.md",
+      "changelog/README.md",
+      "changelog/v0.1.0.0.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
+      "references/code-conventions.md",
+      "references/history-and-open-items.md",
+      "references/system-map.md",
+      "scripts/fork.sh",
+      "changelog/v0.1.1.0.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -60,11 +79,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "benchmark/reports/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.0.0.md",
+        "kind": "doc",
+        "path": "changelog/v0.1.0.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "references/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Rename",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Rename",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber, set name sk-code-skilled-transcriber in SKILL.md and graph-metadata.json, update the 17 referencing files, add the changelog entry and re-run the skill's own advisor-route playbook scenario.",
+    "causal_summary": "The private local sk-code surface lives at `local-skills/local-skilled-transcriber/` with `name: local-skilled-transcriber` in `SKILL.md`, skill id `local-skilled-transcriber` in `graph-metadata.json`, and 17 tracked files across its own docs and the app docs that name the old path or name",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T06:28:37.471Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,12 +212,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:c85ae0da7646c6fdecce61075454ed20d884a7e652aa3bf01733c082f60b8a90",
+    "source_fingerprint": "sha256:0bd48e4821531c375a5a1381407ae29234e789deb753cd41435e0e4156977a70",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2b1b556c448a1147832357c60ecac3cb43f5cbf5dbdeee52e3bbff4b6176adc8",
+      "spec.md": "07a32ade73ad2afa6412ab4c1c15664664b655d318c4aa66450bee44d50e797b",
       "plan.md": "5695642b286f4cffb1487622e3c561cd1485334f360ff02e5082077797b608fc",
-      "tasks.md": "289a90540965ba32f82f9b64a2f3dcc9d42c50cba497ee8879db3c9c5a86c7fa"
+      "tasks.md": "7afeb797a804c61708ca101de07ed8762d905c2253b0df8926b1f9d691b07d29"
     },
     "last_active_child_id": null,
     "last_active_at": null

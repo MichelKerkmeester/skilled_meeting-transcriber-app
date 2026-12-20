@@ -173,7 +173,7 @@ $ rg -n 'feature-catalog/feature-catalog.md|manual-testing-playbook/manual-testi
 
 ### Catalog scopes
 
-- Root `feature-catalog/feature-catalog.md` and `manual-testing-playbook/manual-testing-playbook.md` describe the agent skill (`sk-muesli-meetings`), its operations, filing, notes and templates, safety and improvement workflows.
+- Root `feature-catalog/feature-catalog.md` and `manual-testing-playbook/manual-testing-playbook.md` describe the agent skill (`sk-skilled-transcriber`), its operations, filing, notes and templates, safety and improvement workflows.
 - App `app/feature-catalog/feature-catalog.md` and `app/manual-testing-playbook/manual-testing-playbook.md` describe native app features with source anchors and app scenarios.
 - Each root file links to the other scope with the relative construction in R-001. The four links are checked by a resolver script and recorded in `scratch/catalog-links.md`.
 

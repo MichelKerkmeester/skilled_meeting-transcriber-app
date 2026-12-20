@@ -13,15 +13,27 @@
     "trigger_phrases": [
       "identity docs and catalogs",
       "catalog cross links",
-      "identity cleanup verification sweep"
+      "identity cleanup verification sweep",
+      "docs and catalogs plan",
+      "identity cleanup docs and catalogs plan",
+      "docs and catalogs tasks",
+      "identity cleanup docs and catalogs tasks",
+      "docs and catalogs acceptance criteria",
+      "identity cleanup docs and catalogs acceptance criteria"
     ],
     "key_topics": [
+      "identity",
       "docs",
       "catalogs",
-      "playbook",
-      "notices",
-      "compatibility map",
-      "verification sweep"
+      "catalog",
+      "cross",
+      "links",
+      "cleanup",
+      "verification",
+      "sweep",
+      "plan",
+      "tasks",
+      "acceptance"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -30,14 +42,22 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "scripts/fork.sh",
       "feature-catalog/feature-catalog.md",
-      "app/feature-catalog/**/*.md",
-      "README.md",
-      "app/design-system/README.md",
-      "app/changelog/v0.1.2.0.md",
-      "THIRD-PARTY-NOTICES",
-      "app/maintenance/identity-compatibility.tsv",
-      "specs/system/010-app-fork-improvements/115-*/scripts/done-check.sh"
+      "manual-testing-playbook/manual-testing-playbook.md",
+      "scripts/check_licenses.sh",
+      "references/history-and-open-items.md",
+      "app/AGENTS.md",
+      "app/CONTRIBUTING.md",
+      "app/feature-catalog/feature-catalog.md",
+      "app/manual-testing-playbook/manual-testing-playbook.md",
+      "references/system-map.md",
+      "references/code-conventions.md",
+      "references/user-guide.md",
+      "references/data-model.md",
+      "references/cli-capabilities.md",
+      "references/templates-and-vocabulary.md",
+      "references/improving-meetings.md"
     ],
     "entities": [
       {
@@ -63,11 +83,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
+        "kind": "script",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "references/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "user-guide.md",
+        "kind": "doc",
+        "path": "references/user-guide.md",
+        "source": "derived"
+      },
+      {
+        "name": "data-model.md",
+        "kind": "doc",
+        "path": "references/data-model.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "improving-meetings.md",
+        "kind": "doc",
+        "path": "references/improving-meetings.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement After",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Finish",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Add the four root and app catalog cross-links, update 358 docs, 280 app catalog entries, 280 playbook scenarios, root references, architecture, changelog, licences and notices, publish the reviewed compatibility map, port stale active checks, and run the final path, content, compiled plist, migration and rollback verification sweep.",
+    "causal_summary": "After children 001 to 007 the code and on-disk identity use new names but thousands of documents still describe the old tree",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T06:28:40.403Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -76,10 +216,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:270844a18ba0f8b0899c26c40d55ca983e74c82435620d35bc7edc9ebfd5739e",
+    "source_fingerprint": "sha256:0f011830d0f334c59646b8f52dcb55880a27702097c072782e847ecb6ea05fde",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "542f0d57c71a2a97467039581e4179a79a9647464fde76145f2f1cdf0d662322",
+      "spec.md": "e22143565cbccafd5eded76714c6eaf4243a0866b5f0846bf6bf4da492dd3f0c",
       "plan.md": "6e7586481168c5848879ab9574ec9e9f902cc21fb10cd76ae52f28bf9bf932b4",
       "tasks.md": "8a7e6deac3dddcb73e347935567884219c9b446e03357256d0d7d4e5fc305be0"
     },

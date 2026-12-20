@@ -45,6 +45,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/006-re
 - [ ] T002 Set name sk-code-skilled-transcriber and version 0.1.1.0 in SKILL.md and skill_id in graph-metadata.json. Verify: grep name line and python json skill_id check pass.
 - [ ] T003 Update path and content markers in graph-metadata.json to app/native, scripts/checks, scripts/app.sh, transcriber-cli and renamed types. Verify: no old marker remains except reviewed compatibility and JSON parses.
 - [ ] T004 Update 17 referencing files and internal skill references to new paths, names and commands. Verify: git grep exclusion scan returns 0 hits.
+- [ ] T010 Rename the root agent skill sk-muesli-meetings to sk-skilled-transcriber in SKILL.md, ROUTER.md, root catalog, playbook, README and references, and list the parent repo AGENTS.md line and runtime skill links in scratch/parent-repo-renames.md. Verify: git grep -n sk-muesli-meetings outside changelog history and specs returns 0 hits and the scratch list exists.
 - [ ] T005 Add changelog/v0.1.1.0.md, update changelog README and add dated history line. Verify: new file exists with valid front matter and history line found.
 <!-- /ANCHOR:phase-2 -->
 
