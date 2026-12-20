@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/012-retire-legacy-migration",
+  "description": "After the operator confirms the migrated library on the operator's Mac, delete the one-time identity migration code, encoded legacy identity table, decoders, tests and fixtures, remove IdentityMigrationTests from TEST_FILTERS and the final gate requirement, keep the new-identity runtime and the named A10 model source table, and prove the final tree carries no encoded old names with both whole-tree zero-hit commands returning only the named exception.",
+  "keywords": [
+    "migration retirement",
+    "retire legacy migration",
+    "delete encoded legacy table",
+    "operator confirmation",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-20T12:00:00.000Z",
+  "specId": "012",
+  "folderSlug": "retire-legacy-migration",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
