@@ -12,6 +12,13 @@ import MuesliCore
 @MainActor
 @Suite("Meeting page")
 struct MeetingPageTests {
+    private static func source(_ relative: String) throws -> String {
+        let app = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        return try String(contentsOf: app.appendingPathComponent("muesli-native/sources/muesli-native-app/\(relative)"), encoding: .utf8)
+    }
+
     private static let approvedNotes = """
     00:00 Partner feedback
     03:45 Friday rollout
@@ -563,12 +570,13 @@ struct MeetingPageTests {
                 == "Keep editing your notes or return to Meetings. Processing continues in the background.")
         let rows = MeetingProcessingBannerModel.rows(
             audioSeconds: 1_920,
-            progress: MeetingProcessingProgress(processedAudioSeconds: 252, totalAudioSeconds: 1_920),
             transcriptExists: false,
             summaryState: .queued
         )
         #expect(rows.map(\.id) == ["recording", "transcription", "summary"])
-        #expect(rows[1].kind == .progress)
+        #expect(rows[1].kind == .indeterminate)
+        #expect(rows[1].fraction == nil)
+        #expect(rows[1].detail == ProgressStatusRow.indeterminateTranscription)
         #expect(rows[2].detail == "Waiting for transcript")
         #expect(MeetingPageMetrics.processingBannerMaxWidth == 960)
         #expect(MeetingPageMetrics.processingStatusRowHeight == 32)
@@ -593,10 +601,41 @@ struct MeetingPageTests {
         let failed = ProgressStatusRow.summary(transcriptExists: true, state: .failed)
         #expect(failed.detail == "Summary failed")
 
-        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: false, isSummarizing: false, notesExist: false) == .queued)
-        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, isSummarizing: false, notesExist: false) == .queued)
-        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, isSummarizing: true, notesExist: false) == .summarizing)
-        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, isSummarizing: false, notesExist: true) == .done)
+        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: false, pipelineState: .queued) == .queued)
+        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, pipelineState: .queued) == .queued)
+        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, pipelineState: .summarizing) == .summarizing)
+        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, pipelineState: .done) == .done)
+        #expect(MeetingProcessingBannerModel.summaryState(transcriptExists: true, pipelineState: .failed) == .failed)
+        #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: .transcribing, stage: nil) == .queued)
+        #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: .summarizing, stage: nil) == .summarizing)
+        #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: .completed, stage: nil) == .done)
+        #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: .failed, stage: nil) == .failed)
+        #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: nil, stage: .transcribingAudio) == .queued)
+        #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: nil, stage: .summarizingNotes) == .summarizing)
+    }
+
+    @Test("A processing meeting ignores saved notes when it reads the summary state")
+    func processingSummaryIgnoresSavedNotes() {
+        let view = (try? Self.source("meeting-detail-view.swift")) ?? ""
+        let start = view.range(of: "private func processingRows")
+        let end = view.range(of: "private func processingPage")
+        let rows = start.flatMap { lower in end.map { String(view[lower.lowerBound..<$0.lowerBound]) } } ?? ""
+        #expect(!rows.isEmpty)
+        #expect(!rows.contains("notesExist"))
+        #expect(!rows.contains("isSummarizing"))
+        #expect(rows.contains("meetingProcessingStageByMeeting"))
+        #expect(rows.contains("meetingRetranscriptions"))
+    }
+
+    @Test("A notes time link switches to Transcript before it asks the transcript to seek")
+    func notesTimeLinkSwitchesToTranscript() throws {
+        let view = try Self.source("meeting-detail-view.swift")
+        let start = try #require(view.range(of: "private func seekToNotesSource"))
+        let end = try #require(view.range(of: "private func seekToSourceTime"))
+        let body = String(view[start.lowerBound..<end.lowerBound])
+        let mode = try #require(body.range(of: "documentMode = .transcript"))
+        let seek = try #require(body.range(of: "transcriptSeekRequest = TranscriptSeekRequest"))
+        #expect(mode.lowerBound < seek.lowerBound)
     }
 
     @Test("Processing keeps My notes editable and names the action bar My notes")
@@ -613,8 +652,6 @@ struct MeetingPageTests {
         #expect(MeetingPageMetrics.processingNotesTopMargin == 28)
         // The processing page offers Back to meetings and keeps the shared processing copy.
         #expect(ProgressStatusRow.backToMeetingsTitle == "Back to meetings")
-        let progress = MeetingProcessingProgress(processedAudioSeconds: nil, totalAudioSeconds: nil)
-        #expect(progress.processedAudioSeconds == nil)
     }
 
     // MARK: - Narrow

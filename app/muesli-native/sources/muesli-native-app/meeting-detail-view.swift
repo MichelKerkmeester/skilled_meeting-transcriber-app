@@ -2203,6 +2203,7 @@ extension MeetingDetailView {
 
     private func seekToNotesSource(_ seconds: Int, meeting: MeetingRecord) {
         if let playback = transcriptPlayback(for: meeting) {
+            if documentMode != .transcript { documentMode = .transcript }
             playback.seek(toTime: TimeInterval(seconds))
             transcriptSeekSerial += 1
             transcriptSeekRequest = TranscriptSeekRequest(serial: transcriptSeekSerial, seconds: TimeInterval(seconds))
@@ -2362,13 +2363,16 @@ extension MeetingDetailView {
 
     private func processingRows(for meeting: MeetingRecord) -> [ProgressStatusRow] {
         let transcriptExists = !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let notesExist = !meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let pipelineState = MeetingProcessingBannerModel.summaryPipelineState(
+            retranscriptionPhase: appState.meetingRetranscriptions[meeting.id]?.phase,
+            stage: appState.meetingProcessingStageByMeeting[meeting.id]
+        )
         let state = MeetingProcessingBannerModel.summaryState(
-            transcriptExists: transcriptExists, isSummarizing: isSummarizing, notesExist: notesExist
+            transcriptExists: transcriptExists,
+            pipelineState: pipelineState
         )
         return MeetingProcessingBannerModel.rows(
             audioSeconds: meeting.durationSeconds,
-            progress: appState.meetingProcessingProgress[meeting.id],
             transcriptExists: transcriptExists,
             summaryState: state
         )

@@ -352,43 +352,62 @@ struct TranscriptFollowingState: Equatable {
 
 // MARK: - 5. PROCESSING PROGRESS
 
-/// What the local transcription engine reports for a meeting being processed. Both values are
-/// optional because an engine that reports no processed-audio seconds leaves the transcription
-/// row indeterminate with no made-up fraction or count.
-struct MeetingProcessingProgress: Equatable {
-    var processedAudioSeconds: TimeInterval? = nil
-    var totalAudioSeconds: TimeInterval? = nil
-}
-
 enum MeetingProcessingBannerModel {
     static let title = ProgressStatusRow.processingTitle
     static let detail = ProgressStatusRow.processingDetail
 
     static func rows(
         audioSeconds: TimeInterval,
-        progress: MeetingProcessingProgress?,
         transcriptExists: Bool,
         summaryState: ProgressStatusRow.SummaryState
     ) -> [ProgressStatusRow] {
-        let processed = progress?.processedAudioSeconds
-        let total = progress?.totalAudioSeconds ?? audioSeconds
-        return [
+        [
             ProgressStatusRow.recordingSaved(audioSeconds: audioSeconds),
-            ProgressStatusRow.transcription(processedSeconds: processed, totalSeconds: total),
+            ProgressStatusRow.transcription(processedSeconds: nil, totalSeconds: audioSeconds),
             ProgressStatusRow.summary(transcriptExists: transcriptExists, state: summaryState),
         ]
     }
 
+    /// Where the summary stands in the processing run this page is showing.
+    enum SummaryPipelineState: Equatable {
+        case queued
+        case summarizing
+        case done
+        case failed
+    }
+
+    /// Reads the summary step from the pipeline's own job state: a re-transcription reports
+    /// its phase, and a confirmed stop reports its stage while the stop is in flight.
+    static func summaryPipelineState(
+        retranscriptionPhase: MeetingRetranscriptionProgress.Phase?,
+        stage: MeetingProcessingStage?
+    ) -> SummaryPipelineState {
+        if let retranscriptionPhase {
+            switch retranscriptionPhase {
+            case .summarizing: return .summarizing
+            case .completed: return .done
+            case .failed: return .failed
+            case .preparing, .transcribing, .diarizing, .cancelled: return .queued
+            }
+        }
+        if stage == .summarizingNotes { return .summarizing }
+        return .queued
+    }
+
     /// The summary state a processing meeting shows: waiting until a transcript exists, then the
-    /// queued state while the summary is queued and the summarizing state while it runs.
+    /// queued state while the summary is queued and the summarizing state while it runs. Done is
+    /// shown only when the pipeline reports that this run's summary finished.
     static func summaryState(
         transcriptExists: Bool,
-        isSummarizing: Bool,
-        notesExist: Bool
+        pipelineState: SummaryPipelineState
     ) -> ProgressStatusRow.SummaryState {
         guard transcriptExists else { return .queued }
-        if notesExist && !isSummarizing { return .done }
-        return isSummarizing ? .summarizing : .queued
+        switch pipelineState {
+        case .queued: return .queued
+        case .summarizing: return .summarizing
+        case .done: return .done
+        case .failed: return .failed
+        }
     }
 }
 

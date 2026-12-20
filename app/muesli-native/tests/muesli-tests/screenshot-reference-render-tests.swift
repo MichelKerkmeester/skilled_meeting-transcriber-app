@@ -493,7 +493,7 @@ final class Fixture {
         meetingTranscriptRenderFind = nil
         meetingPersonCardRender = nil
         meetingNotesEditorRender = nil
-        state.meetingProcessingProgress = [:]
+        state.meetingProcessingStageByMeeting = [:]
         state.meetingRetranscriptions = [:]
         for id in boardMeetingIDs { try? store.deleteMeeting(id: id) }
         boardMeetingIDs = []
@@ -1430,7 +1430,7 @@ final class Fixture {
         meetingRecordingElapsedText = "21:09"
     }
 
-    /// Seeds and opens the approved processing board meeting with reported transcription progress.
+    /// Seeds and opens the approved processing board meeting.
     func prepareBoardProcessingMeeting() throws {
         let product = try seedBoardLibrary()
         let start = boardDate(hour: 10, minute: 23, day: 9)
@@ -1445,9 +1445,6 @@ final class Fixture {
         try attachBoardPeople(to: meetingID)
         controller.syncAppState()
         open(meeting: meetingID)
-        appState.meetingProcessingProgress[meetingID] = MeetingProcessingProgress(
-            processedAudioSeconds: 252, totalAudioSeconds: 1_920
-        )
     }
 
     func meeting(_ id: Int64) -> MeetingRecord? {
@@ -2013,7 +2010,7 @@ enum ScreenCatalog {
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 try? fixture.prepareBoardRecordingMeeting()
             },
-            page("10m-meeting-processing-1440", "Approved Processing board at 1440 by 900: 960 point Processing on this Mac progress banner with Recording saved, Transcription 04:12 of 32:00 transcribed and Summary Waiting for transcript rows, 760 point editable My notes and My notes action bar",
+            page("10m-meeting-processing-1440", "Processing board at 1440 by 900: 960 point Processing on this Mac progress banner with Recording saved, indeterminate Transcribing and Summary Waiting for transcript rows, 760 point editable My notes and My notes action bar",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 try? fixture.prepareBoardProcessingMeeting()
             },

@@ -10547,6 +10547,7 @@ public final class MuesliController: NSObject {
         let processingID = UUID()
         setMeetingProcessingStage(.stoppingCapture, processingID: processingID)
         if let liveMeetingID {
+            appState.meetingProcessingStageByMeeting[liveMeetingID] = .stoppingCapture
             meetingStopSequence += 1
             meetingStopsInFlight[liveMeetingID] = MeetingStopInFlight(processingID: processingID,
                                                                       phase: .processing(.stoppingCapture),
@@ -10561,6 +10562,7 @@ public final class MuesliController: NSObject {
                 guard let self, self.meetingProcessingStages[processingID] != nil else { return }
                 if let liveMeetingID, self.meetingStopsInFlight[liveMeetingID]?.processingID == processingID {
                     self.meetingStopsInFlight[liveMeetingID]?.phase.advance(to: stage)
+                    self.appState.meetingProcessingStageByMeeting[liveMeetingID] = stage
                 }
                 self.setMeetingProcessingStage(
                     stage,
@@ -10723,6 +10725,7 @@ public final class MuesliController: NSObject {
                 self.backgroundMeetingProcessingCount -= 1
                 if let liveMeetingID, self.meetingStopsInFlight[liveMeetingID]?.processingID == processingID {
                     self.meetingStopsInFlight[liveMeetingID] = nil
+                    self.appState.meetingProcessingStageByMeeting[liveMeetingID] = nil
                     self.publishDiscardableStops()
                 }
                 if discardedDuringProcessing, let liveMeetingID {
