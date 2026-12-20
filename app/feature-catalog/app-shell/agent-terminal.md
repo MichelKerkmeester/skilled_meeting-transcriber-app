@@ -38,7 +38,7 @@ The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) i
 
 ### Private mode
 
-`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds. The face leads with **Private mode is on** and a second line that says Terminal is unavailable and where to review the setting, without turning private mode off. The sidebar hides the Terminal row in the full sidebar and in the collapsed rail, the start policy refuses a start and setup controls leave the keyboard order. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end does not depend on the terminal screen being visible, and the change is announced to VoiceOver.
+`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds. The face leads with **Private mode is on** and a second line that says Terminal is unavailable and where to review the setting, without turning private mode off. The sidebar hides the Terminal row in the full sidebar and in the collapsed rail, the start policy refuses a start and setup controls leave the keyboard order. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end hangs up the shell, then force-ends both the shell group and the terminal foreground job group after the grace wait, so an interactive shell's foreground job cannot survive. The still-running note appears only after a kill succeeds and clears when private mode turns off or the shell ends normally. The end does not depend on the terminal screen being visible, and the change is announced to VoiceOver.
 
 ### The session
 
@@ -60,7 +60,7 @@ The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) i
 | `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 82: decide routes the Start button through the policy before any shell starts |
 | `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 47: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
 | `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 68: AgentTerminalDisabledView shows the disabled message while private mode is on |
-| `muesli-native/sources/muesli-native-app/agent-terminal-view.swift` | Handler | line 55: endForPrivateMode ends a running shell when private mode turns on |
+| `muesli-native/sources/muesli-native-app/agent-terminal-view.swift` | Handler | line 58: endForPrivateMode ends a running shell when private mode turns on |
 | `muesli-native/sources/muesli-native-app/agent-terminal-launch-plan.swift` | Shared | line 52: make builds the login shell plan and refuses a missing folder |
 | `muesli-native/sources/muesli-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
 | `muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` | Shared | line 121: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |

@@ -45,7 +45,7 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 | `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 157: MeetingCaptureModeSwitch draws the control |
 | `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 75: captureModeMenuEntries builds the Record as section |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 566: setCaptureMode switches the tap and writes the boundary |
+| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 574: setCaptureMode switches the tap and writes the boundary |
 | `muesli-native/sources/muesli-core/meeting-capture-mode.swift` | Shared | line 12: MeetingCaptureMode, its default and its ledger |
 
 ### Validation And Tests

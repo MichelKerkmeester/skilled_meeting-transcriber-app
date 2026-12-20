@@ -40,8 +40,8 @@ An In person capture resolves `MeetingMicDiarizationResolution` with microphone 
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2197: diarizeMicrophoneAudio holds the setting and is decoded from `diarize_microphone_audio` |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 150: settingsDefinitions declares the "Identify in-room speakers" toggle |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 189: MeetingMicDiarizationResolution turns microphone diarization on for an In person capture without changing the stored toggle |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1584: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1121: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
+| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1592: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
+| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1129: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
 | `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 1694: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 166: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
 | `muesli-native/sources/muesli-native-app/pcm-chunk-recorder.swift` | Shared | line 8: PCMChunkRecorder writes the whole-meeting microphone track to disk |

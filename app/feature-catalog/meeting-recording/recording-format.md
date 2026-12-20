@@ -49,7 +49,7 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 277: transcodeWAVToM4AAsync falls back to the preset export |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 278: MeetingRecordingWriter opens the retained writer with two channels |
+| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 286: MeetingRecordingWriter opens the retained writer with two channels |
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 152: DiarizationPCMWindowReader averages or picks a channel before resampling |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2192: meetingRecordingFileFormat stores the choice and defaults to wav |

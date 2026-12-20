@@ -11,7 +11,7 @@ version: 1.1.0.0
 
 # Component reference
 
-Head: 15d2d5a1f243a07ba16cb368c2ee8b8fd11c8c59
+Head: 64a0e193c5e088f520a2037e295f31376e6861fd
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
 pictures: 113 component galleries, grouped by tier and stored under `dark/`
@@ -25,7 +25,7 @@ The component manifest in `app/design-system/components.json` names each compone
 
 | # | Gallery | Component | File | Axes | States | Picture |
 |---|---|---|---|---|---|---|
-| 1 | action-bar | Action bar | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | style (MuesliActionBar.Style): list, setup; placement (MuesliActionBarPlacement): header, headerWithRule, footer; barHeight (CGFloat): 38, 36 | The action bar as a page header, with its rule and as a raised footer, with and without a toast, with a notice, the detail glyph, the editing Escape hint and dropped secondary action, the key caps, the 71 point setup footer and rest, hover, pressed, focused, disabled and selected states | [dark](./dark/action-bar.png) |
+| 1 | action-bar | Action bar | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | style (MuesliActionBar.Style): list, setup; barHeight (CGFloat): 38, 36 | The bottom action bar of a list, with and without a toast, with a notice, the detail glyph, the editing Escape hint and dropped secondary action, the key caps, the 71 point setup footer and rest, hover, pressed, focused, disabled and selected states | [dark](./dark/action-bar.png) |
 | 2 | action-item-row | Action item row | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-action-item-row.swift` | - | Action item rows: open, completed and highlighted rows with fixed owner chips and due columns, and a row with no metadata | [dark](./dark/action-item-row.png) |
 | 3 | avatar | Avatar | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-avatar.swift` | - | Avatars at row and header sizes | [dark](./dark/avatar.png) |
 | 4 | avatar-stack | Avatar stack | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | - | Overlapping person avatars with the overflow count | [dark](./dark/avatar-stack.png) |
@@ -103,7 +103,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 7 | context-menu | Context menu | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | - | The context menu served by the shared panel: grouped actions with a destructive delete | [dark](./dark/context-menu.png) |
 | 8 | context-rail | Context rail | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | - | Context rail: People talk time, Chapters with the active Export fallback row and In Product launch related meetings | [dark](./dark/context-rail.png) |
 | 9 | date-field | Date field | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | - | Date field with its calendar button | [dark](./dark/date-field.png) |
-| 10 | inline-table-parts | Editable table | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | cellState (MuesliInlineCellState): rest, hover, focus; childRowStyle (MuesliTableChildRow.Style): item, showMore | Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle, a folded-out child row with its indent guide and the show-more child row | [dark](./dark/inline-table-parts.png) |
+| 10 | inline-table-parts | Editable table | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | cellState (MuesliInlineCellState): rest, hover, focus | Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle and a folded-out child row | [dark](./dark/inline-table-parts.png) |
 | 11 | meeting-now-overlay | Meeting now overlay | `app/muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | - | Meeting now overlay at the 472 point card inside the 520 by 600 narrow surface: the single status line, the 24 point title, Google Meet, the attendee stack and names, the Capture block with the named switch and its source explanation above Join & transcribe, Snooze 1 min and Dismiss | [dark](./dark/meeting-now-overlay.png) |
 | 12 | menu-trigger | Menu trigger | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | - | Menu triggers with chip and inline labels | [dark](./dark/menu-trigger.png) |
 | 13 | notch-instruction | Notch instruction | `app/muesli-native/sources/muesli-native-app/design-system/organisms/notch-instruction.swift` | - | Notch instruction panels: the working state with the textSecondary spinner, latest operation summary and pinned Cancel, and the review state at 388 by 152 leading with Review needed and Review in app as the sole primary action | [dark](./dark/notch-instruction.png) |

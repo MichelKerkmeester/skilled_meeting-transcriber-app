@@ -50,7 +50,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 14: MuesliShortcut models a shortcut and checks the menu bar for it |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | Shared | line 44: MuesliActionBar draws the page header row |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 123: MuesliActionPanelLogic filters the actions and matches their shortcuts |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 412: MuesliActionPanel draws the action list and its filter field |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 419: MuesliActionPanel draws the action list and its filter field |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 272: MuesliActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 345: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
 | `muesli-native/sources/muesli-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
