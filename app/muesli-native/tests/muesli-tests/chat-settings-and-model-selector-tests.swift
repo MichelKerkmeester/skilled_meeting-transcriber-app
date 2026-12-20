@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import MuesliCore
 @testable import MuesliNativeApp
@@ -449,6 +450,7 @@ struct ChatComposerRowTests {
         #expect(controller.contains("hostWidth: proxy.size.width"))
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("MuesliTheme.chatScrim"))
+        #expect(MuesliTheme.chatScrim == MuesliTheme.backgroundDeep.opacity(0.28))
         #expect(view.contains(".onTapGesture { setInspector(false) }"))
         #expect(view.contains("focusSettingsTrigger = true"))
         #expect(view.contains(".focusSection()"))
