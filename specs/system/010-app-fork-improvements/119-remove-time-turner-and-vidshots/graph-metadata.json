@@ -195,7 +195,7 @@
     ],
     "causal_summary": "The operator decided on 2026-12-20 that the app should focus on meetings, people, the dictionary, templates and chat and chose to remove Time Turner (screen memory, its capture, storage, search, timeline, daily recaps, to-dos and its Insights entry strip) and Vidshots completely",
     "created_at": "2026-12-20T11:49:06Z",
-    "last_save_at": "2026-12-20T12:11:17.648Z",
+    "last_save_at": "2026-12-20T12:13:03.081Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,11 +205,11 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5bac1a473c9e633f0ff68646d0e0c61b5c65531ee63ccaec378292a3b1039912",
+    "source_fingerprint": "sha256:78ea41d634abf375b01c722fc831de7a4148434075b2bf86b71629d86e127b1e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "90e1d4995329e9fa2eb205de180e890b9ec4c3e0a7039041e05d0976822f4e67",
-      "plan.md": "99bb90778b25f1e49ca60548c3ea7b10c178d2a102844bc5bad4806cf9844819",
+      "plan.md": "d69fba0aff9b224881c1e64184a7fced6fbed042ba07164c83712ff20500221a",
       "tasks.md": "cd0c8e96d161da7e44b81224834b73c29fa5b4e00b73ed871381cb327e91ee2d",
       "implementation-summary.md": "62ec34124ed7b178adbcd2edb9efccb2c87467a555060716afee3235591f8195"
     },
