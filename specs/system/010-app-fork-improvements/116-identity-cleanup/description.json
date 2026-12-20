@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup",
-  "description": "The identity cleanup of Skilled Transcriber, widened by amendment A9: eleven sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, rename the local code skill and root agent skill, migrate every on-disk identifier and former compatibility value with a tested first-launch migration and rollback, mirror every upstream download in the operator's GitHub releases with pinned SHA-256 checksums, scrub every mention from specs, docs, notices, licences and tests, and plan the public history rewrite so both zero-hit commands return nothing over the whole tree.",
+  "description": "The identity cleanup of Skilled Transcriber, widened by amendments A9 and A10: twelve sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, rename the local code skill and root agent skill, migrate every on-disk identifier and former compatibility value with a tested first-launch migration and rollback, mirror every cleared upstream download and cleared Hugging Face repo in the operator's GitHub releases with pinned SHA-256 checksums while the 7 blocked model groups keep their upstream Hugging Face repository IDs in one model source table as the named zero-hit exception, scrub every mention from specs, docs, notices, licences and tests, plan the public history rewrite, and delete the one-time migration code, encoded legacy table and tests in final child 012 after the operator confirms the migrated library.",
   "keywords": [
     "identity cleanup",
     "identity migration",
@@ -13,11 +13,13 @@
     "on-disk identifier migration",
     "first launch migration",
     "own download mirror",
+    "blocked model source table",
+    "migration retirement",
     "specs and docs scrub",
     "history rewrite plan",
     "docs and catalogs"
   ],
-  "lastUpdated": "2026-12-20T07:30:00.000Z",
+  "lastUpdated": "2026-12-20T12:00:00.000Z",
   "specId": "116",
   "folderSlug": "identity-cleanup",
   "parentChain": [

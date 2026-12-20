@@ -14,7 +14,8 @@
     "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs",
     "system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror",
     "system/010-app-fork-improvements/116-identity-cleanup/010-specs-and-docs-scrub",
-    "system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan"
+    "system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan",
+    "system/010-app-fork-improvements/116-identity-cleanup/012-retire-legacy-migration"
   ],
   "manual": {
     "depends_on": [],
@@ -68,6 +69,7 @@
       "specs/system/010-app-fork-improvements/116-identity-cleanup/compatibility-map.tsv",
       "specs/system/010-app-fork-improvements/spec.md",
       "specs/system/010-app-fork-improvements/graph-metadata.json",
+      "app/.gitignore",
       "app/ARCHITECTURE.md",
       "scripts/check_licenses.sh"
     ],
@@ -121,6 +123,12 @@
         "source": "derived"
       },
       {
+        "name": ".gitignore",
+        "kind": "file",
+        "path": "app/.gitignore",
+        "source": "derived"
+      },
+      {
         "name": "ARCHITECTURE.md",
         "kind": "doc",
         "path": "app/ARCHITECTURE.md",
@@ -145,6 +153,12 @@
         "source": "derived"
       },
       {
+        "name": "Hugging Face",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -158,12 +172,6 @@
       },
       {
         "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Eleven Level",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -193,12 +201,6 @@
         "source": "derived"
       },
       {
-        "name": "Overview Retire",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Notation",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -219,7 +221,7 @@
     ],
     "causal_summary": "Skilled Transcriber still carries the inherited fork's naming everywhere",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T07:23:18.173Z",
+    "last_save_at": "2026-12-20T08:09:47.339Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -227,12 +229,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:82c1c8966dc9fad6781dafca558e56e15daf19f714a2a812696a441692269b93",
+    "source_fingerprint": "sha256:6c69ba0a159768690ebf98ae1158e9a5129ea7bc37bdbad7f253ac0be165257e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "957ee615693040421ac277c41f37f53b13c662d6ea8e676a095a1f0113aa50d2",
-      "plan.md": "d1d5b17727082b3d21c8e2639f1d8df41ce702d733b032186a20ab3ffaa7832f",
-      "tasks.md": "2a7b1efb4270107d450342162e44b8dc0eb824d59eeace254966ba0139cec256"
+      "spec.md": "b1f5d3348b62a743f3893d0a10818a5dab4408b0af3c70255e02e98f02b0bd4b",
+      "plan.md": "86c1d9a2bceda92f75facc641584c471f76d2f4f4431ed0b0fe7d25004989af6",
+      "tasks.md": "868a67fc20bb9585a65f8651117498411977990cf7225a76e9149b10b24a0291"
     },
     "last_active_child_id": null,
     "last_active_at": null
