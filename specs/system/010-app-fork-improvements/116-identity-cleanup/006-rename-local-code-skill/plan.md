@@ -65,6 +65,7 @@ One local skill folder with new name and id, graph markers on the final app tree
 - SKILL.md carries the new name, version 0.1.1.0 and updated app references.
 - graph-metadata.json carries skill_id sk-code-skilled-transcriber, new markers and trigger phrases.
 - 17 referencing files point to the new folder and name.
+- Root agent skill sk-skilled-transcriber replaces sk-muesli-meetings across root docs, catalogs and playbook, including root benchmark/README.md and benchmark/reports/README.md titles, front matter and prose.
 - changelog/v0.1.1.0.md records rename and scratch/advisor-route-rerun.md records the scenario result.
 
 ### Data Flow
@@ -81,7 +82,8 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. git mv local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber preserving 34 files.
 2. Update path and content markers in graph-metadata.json to app/native, scripts/checks, scripts/app.sh, transcriber-cli and renamed types.
-3. Re-run MU-002 advisor-route scenario and record verdict and output path in scratch/advisor-route-rerun.md.
+3. Rename the root agent skill across root docs, catalogs, playbook, references and root benchmark/README.md and benchmark/reports/README.md, and list external parent-repo renames in scratch/parent-repo-renames.md.
+4. Re-run MU-002 advisor-route scenario and record verdict and output path in scratch/advisor-route-rerun.md.
 4. Run link check, JSON parse, strict validation and done-check.
 <!-- /ANCHOR:phases -->
 
