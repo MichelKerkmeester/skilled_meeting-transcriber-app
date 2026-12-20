@@ -162,7 +162,7 @@
       "test": "ChatPopoverLayoutTests, ChatWindowControllerTests",
       "render_path": "app/assets/screenshots/screens/dark/19c-chat-window-sidebar.png",
       "render_hash": "8e73d1e6f71ebacc62aebc8f789ab3995e84990db8528d3cb27f0ea6bdaed92b",
-      "code_sha": "15ad64698f4688af2f22cba5c929dea206203081",
+      "code_sha": "518a015201c2bf9b4e24edb6184687e100b3bf58",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "REQ-001",
@@ -186,8 +186,8 @@
       "owner": "009-chat-window",
       "test": "ChatModelSettingsTests, ChatModelPickerTests, ChatComposerRowTests, ChatAnswerMarkdownTests",
       "render_path": "app/assets/screenshots/screens/dark/19f-chat-settings-docked.png",
-      "render_hash": "902c9c37d389ca820eb60d99e3401789a8ba129d6da9f8cac8bf570db13ba9d6",
-      "code_sha": "15ad64698f4688af2f22cba5c929dea206203081",
+      "render_hash": "a567bfb9bbb8292785f2ce892a513f75fac1707e34acd61cee53a132e4c10cdd",
+      "code_sha": "518a015201c2bf9b4e24edb6184687e100b3bf58",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "REQ-002",
@@ -218,7 +218,7 @@
       "test": "ChatModelSettingsTests",
       "render_path": "app/assets/screenshots/screens/dark/19g-chat-settings-overlay.png",
       "render_hash": "66d86cc0ad2fe416d06a06e825edb4366a189cf35c711b9bab5049af2e7d1787",
-      "code_sha": "15ad64698f4688af2f22cba5c929dea206203081",
+      "code_sha": "518a015201c2bf9b4e24edb6184687e100b3bf58",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "REQ-003",
@@ -239,8 +239,8 @@
       "owner": "009-chat-window",
       "test": "ChatSkillsSlashTests, ChatSkillsPanelTests",
       "render_path": "app/assets/screenshots/screens/dark/19j-chat-skills-slash.png",
-      "render_hash": "c88349e9a35722683a5bc5e7d231bb4731fd6f362bcc88dcbeeea4506f39288c",
-      "code_sha": "15ad64698f4688af2f22cba5c929dea206203081",
+      "render_hash": "ed9bdb73978dcaf63bb42156ef9de0f71ab453d5d8ca5c49bb8fb7e47c107c62",
+      "code_sha": "518a015201c2bf9b4e24edb6184687e100b3bf58",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "REQ-004",
@@ -264,7 +264,7 @@
       "test": "ChatSkillsPanelTests, DesignSystemCatalogTests",
       "render_path": "app/assets/screenshots/screens/dark/19k-chat-skills-manager.png",
       "render_hash": "4a2b198fa9cef1813720cbdf24d786ef69e893463160b7e8eb64336143041a19",
-      "code_sha": "15ad64698f4688af2f22cba5c929dea206203081",
+      "code_sha": "518a015201c2bf9b4e24edb6184687e100b3bf58",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "REQ-005",
@@ -286,8 +286,8 @@
       "owner": "009-chat-window",
       "test": "AgentTerminalGuardrailTests",
       "render_path": "app/assets/screenshots/screens/dark/19l-chat-window-terminal.png",
-      "render_hash": "3225a88d2a0523ce536b5f49bda29c072aa5c2746ebec66e8417eff31c176b3c",
-      "code_sha": "15ad64698f4688af2f22cba5c929dea206203081",
+      "render_hash": "4432252a74be1d8346000d7471ee3e52984a774ed7f836003d952dc19756010f",
+      "code_sha": "518a015201c2bf9b4e24edb6184687e100b3bf58",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "REQ-006",
