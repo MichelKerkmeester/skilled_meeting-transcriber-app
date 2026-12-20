@@ -2,35 +2,186 @@
 // MODULE: Time Turner Page
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import SwiftUI
 import MuesliCore
+
+/// The pure decisions of the Time Turner page: when the pristine setup card replaces browsing,
+/// the width the populated header needs on one row and which controls have anything to inspect.
+enum TimeTurnerPageLogic {
+    struct SetupRow: Equatable {
+        let icon: AIIconName
+        let title: String
+        let detail: String
+    }
+
+    static let setupTitle = "Find something you saw earlier"
+    static let setupDetail = "Search your screen history by the words you remember."
+    static let setupFooter = "Capture starts only when you confirm."
+    static let setupAction = "Set up Time Turner"
+    static let offChip = "Screen history off"
+    static let privacyNote = "Screen history stays on this Mac"
+    static let setupCardWidth: CGFloat = 564
+    static let setupRows: [SetupRow] = [
+        SetupRow(icon: .appWindow,
+                 title: "Focused window only",
+                 detail: "Time Turner takes regular screenshots and makes the text searchable."),
+        SetupRow(icon: .clockCounterClockwise,
+                 title: "Storage on this Mac",
+                 detail: "Choose how often to capture and how long to keep your history."),
+        SetupRow(icon: .pause,
+                 title: "Pause or exclude apps",
+                 detail: "Pause at any time or leave specific apps out of your history."),
+    ]
+
+    /// Capture off with an empty history store is the only pristine case. Any saved history keeps
+    /// the saved days browsable even while capture is off.
+    static func isPristine(enabled: Bool, hasSavedHistory: Bool) -> Bool {
+        !enabled && !hasSavedHistory
+    }
+
+    /// The minimum width the populated header needs to keep title, date and capture controls on
+    /// one row. Narrower windows stack the date under the title row.
+    static let singleRowMinimumWidth: CGFloat = 1050
+
+    /// Search and expand have nothing to inspect in an empty day.
+    static func showsInspectionControls(hasContent: Bool) -> Bool {
+        hasContent
+    }
+}
 
 /// A shared day and retained navigation selection across History and Recap.
 struct TimeTurnerPage: View {
     @Bindable var appState: AppState
     let controller: MuesliController
+    /// Shared with the dashboard, which draws the bottom action bar.
+    var chrome = MeetingsListChrome()
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
+    @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @State private var dayMoments: [VisualMemoryItem] = []
     @State private var cachedDay: Date?
     @State private var dateAnchorModel = MuesliMenuAnchorModel()
+    @State private var hasSavedHistory = false
+    @State private var showsSetup = false
+    @State private var setupInitialStep = TimeTurnerSetupStep.introduction
+    @State private var panel = MuesliActionPanelState()
+    @FocusState private var setupButtonFocused: Bool
+
+    private var memory: VisualMemoryController { controller.visualMemory }
+
+    private var isPristine: Bool {
+        TimeTurnerPageLogic.isPristine(enabled: appState.config.timeTurnerEnabled,
+                                       hasSavedHistory: hasSavedHistory)
+    }
 
     var body: some View {
+        Group {
+            if isPristine {
+                pristinePage
+            } else {
+                browsingPage
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(MuesliTheme.backgroundBase)
+        .task(id: "\(memory.catalogRevision)|\(appState.config.timeTurnerEnabled)") {
+            refreshHistoryAvailability()
+        }
+        .onAppear {
+            configureAmbient()
+            switch openPanelOnAppear {
+            case .actions: panel.open()
+            case .chat, .none: break
+            }
+        }
+        .onDisappear {
+            panel.close()
+        }
+        .onChange(of: chrome.actionsRequest) { _, _ in
+            panel.toggle()
+        }
+        .onChange(of: chrome.chatPanelOpen) { _, open in
+            if !open { panel.close() }
+        }
+        .onChange(of: appState.requestsTimeTurnerPermissionSetup) { _, requested in
+            // The populated page's controls consume the request themselves. Only the pristine
+            // page, which mounts no controls, handles it here.
+            guard requested, isPristine else { return }
+            appState.requestsTimeTurnerPermissionSetup = false
+            openSetup(.permissions)
+        }
+        .sheet(isPresented: $showsSetup, onDismiss: setupDismissed) {
+            TimeTurnerSetupView(controller: controller, appState: appState, initialStep: setupInitialStep)
+        }
+    }
+
+    // MARK: - 1. PRISTINE PAGE
+
+    private var pristinePage: some View {
+        VStack(spacing: 0) {
+            pristineHeader
+            ZStack {
+                TimeTurnerSetupCard(onSetUp: { openSetup(.introduction) },
+                                    setupFocus: $setupButtonFocused)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if panel.isOpen {
+                MuesliActionPanelState.overlay(root: actionSections, panel: $panel)
+            }
+        }
+        .onChange(of: barContent, initial: true) { _, content in
+            chrome.bar = content
+        }
+    }
+
+    private var pristineHeader: some View {
+        MuesliPaneHeader(title: "Time Turner",
+                         fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                         horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         trailing: AnyView(
+                             MuesliBadge(text: TimeTurnerPageLogic.offChip, tone: .neutral,
+                                         neutralInk: MuesliTheme.textSecondary)
+                         ),
+                         leading: {
+                             Image(nsImage: TimeTurnerIcon.image(scale: MuesliTheme.zoom.factor))
+                                 .frame(width: MuesliTheme.glyphLarge, height: MuesliTheme.glyphLarge)
+                         },
+                         accessory: { EmptyView() })
+    }
+
+    private func openSetup(_ step: TimeTurnerSetupStep) {
+        setupInitialStep = step
+        showsSetup = true
+    }
+
+    /// Setup and permission sheets return here. Rechecking ambient access never turns capture on,
+    /// and the card's button gets the keyboard back while the page stays pristine.
+    private func setupDismissed() {
+        configureAmbient()
+        refreshHistoryAvailability()
+        guard isPristine else { return }
+        DispatchQueue.main.async { setupButtonFocused = true }
+    }
+
+    private func configureAmbient() {
+        memory.configureAmbient(appState.config,
+                                audioFallbackActive: appState.isMeetingRecording && !appState.config.useCoreAudioTap)
+    }
+
+    private func refreshHistoryAvailability() {
+        let hasHistory = (try? memory.store?.hasMoments(from: .distantPast, until: .distantFuture)) ?? false
+        if hasHistory != hasSavedHistory { hasSavedHistory = hasHistory }
+    }
+
+    // MARK: - 2. BROWSING PAGE
+
+    private var browsingPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: rem(18)) {
-                ViewThatFits(in: .horizontal) {
-                    ZStack {
-                        HStack {
-                            pageTitle
-                            Spacer(minLength: rem(20))
-                            captureControls.fixedSize()
-                        }
-                        if appState.timeTurnerSection != .todos { dayControls.fixedSize() }
-                    }.frame(minWidth: rem(1050))
-                    VStack(alignment: .leading, spacing: rem(12)) {
-                        pageTitle
-                        captureControls
-                        if appState.timeTurnerSection != .todos { dayControls.frame(maxWidth: .infinity) }
-                    }
-                }
+                populatedHeader
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: rem(24)) {
                         tab("History", section: .history)
@@ -66,12 +217,54 @@ struct TimeTurnerPage: View {
             .padding(.horizontal, MuesliTheme.pageInset)
             .padding(.top, MuesliTheme.pageTop)
             .padding(.bottom, MuesliTheme.pageInset)
-        }.task(id: "\(appState.timeTurnerDay)|\(controller.visualMemory.catalogRevision)") {
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if panel.isOpen {
+                MuesliActionPanelState.overlay(root: actionSections, panel: $panel)
+            }
+        }
+        .onChange(of: barContent, initial: true) { _, content in
+            chrome.bar = content
+        }
+        .task(id: "\(appState.timeTurnerDay)|\(controller.visualMemory.catalogRevision)") {
             let day = appState.timeTurnerDay
             let moments = (try? await controller.visualMemory.moments(on: day)) ?? []
             guard !Task.isCancelled else { return }
             dayMoments = moments
             cachedDay = day
+        }
+    }
+
+    /// Title, date and capture controls share one row while the window fits them, so a populated
+    /// page no longer stacks four levels above its content. A narrow window stacks the date under
+    /// the title row.
+    @ViewBuilder
+    private var populatedHeader: some View {
+        let showsDay = appState.timeTurnerSection != .todos
+        if showsDay {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: MuesliTheme.spacing12) {
+                    pageTitle
+                    dayControls.fixedSize()
+                    Spacer(minLength: rem(20))
+                    captureControls.fixedSize()
+                }
+                .frame(minWidth: rem(TimeTurnerPageLogic.singleRowMinimumWidth))
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+                    HStack(spacing: MuesliTheme.spacing12) {
+                        pageTitle
+                        Spacer(minLength: rem(20))
+                        captureControls.fixedSize()
+                    }
+                    dayControls
+                }
+            }
+        } else {
+            HStack(spacing: MuesliTheme.spacing12) {
+                pageTitle
+                Spacer(minLength: rem(20))
+                captureControls.fixedSize()
+            }
         }
     }
 
@@ -146,5 +339,37 @@ struct TimeTurnerPage: View {
             appState.timeTurnerSelectedRecap = nil
             appState.timeTurnerDay = max(earliestDay, min(Date(), day))
         }
+    }
+
+    // MARK: - 3. ACTION BAR AND PANEL
+
+    private var barContent: MeetingsActionBarContent {
+        MeetingsActionBarContent(title: "Time Turner",
+                                 detail: TimeTurnerPageLogic.privacyNote,
+                                 toast: nil)
+    }
+
+    private var actionSections: [MuesliActionSection] {
+        var actions: [MuesliAction] = []
+        if !appState.config.timeTurnerEnabled {
+            actions.append(MuesliAction(id: "time-turner-setup", title: TimeTurnerPageLogic.setupAction,
+                                        symbol: "clock.arrow.circlepath") {
+                panel.close()
+                openSetup(.introduction)
+            })
+        }
+        actions.append(MuesliAction(id: "time-turner-settings", title: "Time Turner settings…",
+                                    symbol: "gearSix") {
+            panel.close()
+            controller.openSettings(.pane(.experimental),
+                                    anchor: SettingsSearchIndex.anchor("Time Turner"), source: "Time Turner")
+        })
+        actions.append(MuesliAction(id: "time-turner-insights", title: "Open insights", symbol: "chart.bar") {
+            panel.close()
+            controller.openInsights(section: .words)
+        })
+        var sections = [MuesliActionSection(id: "time-turner", title: "Time Turner", actions: actions)]
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        return sections
     }
 }

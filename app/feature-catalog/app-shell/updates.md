@@ -29,6 +29,8 @@ The application menu and the menu bar icon menu offer "Check for Updates…". Th
 
 ---
 
+The sidebar Settings row now carries `MuesliUpdateBadge` at its label size while the whole label fits and drops to the indicator size before the label could wrap. The row announces update availability through its accessibility value and tooltip while keeping the Settings destination.
+
 ## 3. SOURCE FILES
 
 ### Implementation

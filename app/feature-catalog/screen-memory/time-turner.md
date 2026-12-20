@@ -29,6 +29,8 @@ The day strip holds a "Previous day" button, a "Choose history date" button that
 
 ---
 
+With capture off and an empty history store, the page shows the pristine state instead of date controls: the 55 point header with the "Screen history off" chip, the centered 564 point `TimeTurnerSetupCard` explaining focused-window capture, local storage and app exclusions before confirmation, and the setup primary action. Cancelling setup returns focus to "Set up Time Turner" and returning from permissions rechecks access without enabling capture. Any saved history keeps the saved days browsable. Populated wide windows align title, date and capture controls on one row, stacking the date only when narrow, and omit search and expand controls when a day has nothing to inspect. The bottom action bar carries the privacy note "Screen history stays on this Mac", Ask Command-J and Actions Command-K.
+
 ## 3. SOURCE FILES
 
 ### Implementation
@@ -37,6 +39,8 @@ The day strip holds a "Previous day" button, a "Choose history date" button that
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/time-turner-page.swift` | Handler | line 9: TimeTurnerPage builds the page, the three tabs and the shared day strip |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 380: TimeTurnerSection lists the sections the page switches between |
+| `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine setup card, saved history browsing, header alignment and action bar wiring |
+| `muesli-native/sources/muesli-native-app/time-turner-setup-card.swift` | Handler | line 13: TimeTurnerSetupCard draws the pristine 564 point setup card from the shared card and button roles |
 | `muesli-native/sources/muesli-native-app/time-turner-view.swift` | Handler | line 121: TimeTurnerControls shows the capture status and opens the settings sheet |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Shows `TimeTurnerPage` when the `timeTurner` dashboard tab is selected |
 

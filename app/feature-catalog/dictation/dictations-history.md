@@ -34,6 +34,8 @@ The Matches board governs the page. The date filter is a labelled chip beside Al
 
 ---
 
+When no dictation exists yet, the page defers counts, filters and formatting tips until a first session and centers the shared empty state: "Dictate into any text field", "Place your cursor where you want the text.", the gesture row with the configured binding in a ready-to-read prompt key cap ("Hold <binding> and speak. Release to insert."), and the secondary "Change shortcut" button that opens the dictation shortcut in Shortcuts. The footer reads "No dictations yet" beside Ask Command-J and Actions Command-K. A missing dictation shortcut or a missing microphone permission shows its own actionable state.
+
 ## 3. SOURCE FILES
 
 ### Implementation
@@ -43,6 +45,7 @@ The Matches board governs the page. The date filter is a labelled chip beside Al
 | `muesli-native/sources/muesli-native-app/dictations-view.swift` | Handler | line 12: DictationsView declares the search row, the figure line, the rows, the empty state and the bar content |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds the one-line row of a dictation and groups rows by day |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 330: ActivityActionLogic lists copy, paste, details, trace copy and delete |
+| `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the empty Dictations gesture copy, configured binding, shortcut route and missing states |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel runs the keys, the actions and the delete confirmation |
 | `muesli-native/sources/muesli-native-app/dictation-row-view.swift` | Handler | line 37: DictationDetailView shows the whole text and the computer use trace under a row |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `loadMoreDictations`, `searchDictations`, `filterDictations`, `deleteDictation` and `pasteToFrontApp` page, search, filter, remove and paste rows |

@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the Vidshots list and the detail view of a finished capture: the title, the date, the duration, the narration text and the copy buttons. The detail view is where a capture is read before it is shared.
 
+Design wave check: with Enable Vidshot off, the page centers Record a Vidshot above the blocker card "Vidshot is off" with Turn it on in Settings under Experimental. and Open settings, which opens Experimental at the Vidshot row. Enabled with no recording yet, Start Vidshot takes the same central position.
+
 ---
 
 ## 2. SCENARIO CONTRACT

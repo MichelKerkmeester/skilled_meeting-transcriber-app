@@ -730,6 +730,50 @@ Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control
 
 Component page: [Badge](./components/badge/README.md)
 
+#### Update badge
+
+The one update capsule of the app: a Mist fill with a down-arrow glyph and a short word in Iron ink, drawn in the sidebar Settings row while an app or model update waits. Tier 1, a single atom following Untitled UI's Badge and Raycast's status pill. The capsule reads as a quiet status mark rather than a second button, because the row that carries it already opens the update destination.
+
+**Anatomy.** A `MuesliStoredIcon` arrow glyph and the short label in `metadata()` bold, 4 point apart, with `onAccent` ink on an `accent` Mist capsule (`Capsule`), 8 by 4 padding at the label size. Both sizes ignore decorative glyphs to VoiceOver and read the accessibility label and value handed to them.
+
+**Variants and sizes.** One axis, `size`, with `label` and `indicator`. The label size draws the arrow and the word with `spacing8` horizontal padding. The indicator size keeps the arrow alone at `spacing6` horizontal padding, so the Settings row can drop the word before its label truncates. Both sizes carry the same accessibility label and value.
+
+**States.** Rest only. The badge is content inside a row, never a control. The Settings row owns hover, press and keyboard focus, and the shared sidebar focus ring draws around the row.
+
+**Keyboard and accessibility.** No widget pattern. `MuesliUpdateBadge` combines its children into one element with the accessibility label and value the row passes: availability is announced on the Settings row in either size. The tooltip travels on the same row.
+
+**Usage.**
+
+- Use `MuesliUpdateBadge` in a row whose action opens the update destination, as the Settings row does.
+- Let the row drop the badge to `indicator` before its own label would wrap or truncate.
+- Never draw a private capsule or a coloured dot for an update.
+
+Swift: `MuesliUpdateBadge(label:symbol:size:accessibilityLabel:accessibilityValue:)` in `design-system/atoms/muesli-update-badge.swift`.
+
+Component page: [Update badge](./components/update-badge/README.md)
+
+#### Notice
+
+One notice model for the in-window notices and the action-bar toast, now including the raised blocker card a blocked page shows with its one recovery action. Tier 1, a single component. Follows Untitled UI's Alert and Toast primitives, translated into the Raycast surface roles.
+
+**Anatomy.** A style, an optional title, a message and optional actions. The panel style draws a tinted tag with an optional leading glyph. The failure panel adds the warning glyph and the stronger red-tint edge. The warning panel adds the warning glyph, the warning tint and border and an optional trailing Retry action. The progress banner draws a small `ProgressView`, a semibold title, a caption status line, a cancel action and the raised card chrome. The bar style draws one line with an optional leading glyph, an inline title in primary ink, an optional secondary action and an optional close button. The blocker style draws a raised 472 point card with a leading status glyph, a semibold title, a secondary message and an optional primary action.
+
+**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning` and `progress`. `presentation` picks `panel`, `bar`, `banner`, `toast` or `blocker`. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels, `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. There is one text size per presentation from the type ramp.
+
+**States.** Rest only. An enabled or disabled action follows the shared secondary button style. A progress notice is moving by nature and is announced as a status.
+
+**Keyboard and accessibility.** No widget pattern. The message is read as text, the action is a native button, and the close button carries the dismiss label. A progress notice labels its spinner Preparing transcription. A notice never carries meaning in its hue alone, the message says the state in words.
+
+**Usage.**
+
+- Use `MuesliNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation and for a blocker card that names why a page cannot act and the one remedy.
+- Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
+- Do not build a new notice view per screen.
+
+Swift: `MuesliNotice(style:presentation:title:message:...)` in `design-system/molecules/muesli-notice.swift`.
+
+Component page: [Notice](./components/notice/README.md)
+
 #### Icon
 
 A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) for how a glyph sits in a control: it fills the `iconLeading` or `iconTrailing` slot of the control rather than being a control itself, and an icon-only control carries its own label because the icon does not speak. Follows Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon), since Untitled UI has no icon primitive of its own, for the accessibility split: the glyph is hidden by default and one optional `label` turns it into an announced image with no visual change. The artwork and the three weights come from [Phosphor Icons](https://phosphoricons.com) 2.1.1 ([`@phosphor-icons/core`](https://github.com/phosphor-icons/core)).
@@ -1272,7 +1316,7 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 
 **Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph and an optional preview `width`. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a `listBorder` edge and a 4 point radius. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes a per-key width in unzoomed points that the view scales through `rem` alongside its height.
 
-**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. `MuesliShortcutHint` wraps the same cap for a `MuesliShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
+**Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip and a `cornerSmall` radius that sets a configured binding inside a hold-and-speak sentence, such as the Dictations empty state's Right Option cap. `MuesliShortcutHint` wraps the same cap for a `MuesliShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
 
 **States.** Rest and pressed for the preview style. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
@@ -1822,7 +1866,7 @@ The main window's empty and no-match state, centered in the content area with a 
 
 **Anatomy.** Slots in drawing order: the `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
 
-**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons.
+**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons, such as `MuesliCreationActions` for the New meeting with Command-N and Import audio pair.
 
 **States.** Rest only. An empty state is static content beside its actions, so it has no hover, selected or disabled state. The buttons in the action slot keep their own states.
 
@@ -1837,6 +1881,28 @@ The main window's empty and no-match state, centered in the content area with a 
 Swift: `MuesliEmptyState(symbol:title:detail:action:)` in `muesli-empty-state.swift`.
 
 Component page: [Empty state](./components/empty-state/README.md)
+
+#### Creation actions
+
+The two starting points an empty library offers to produce a transcript: a primary New meeting with its Command-N key cap beside a secondary Import audio. Tier 1, a single component, shared by the pristine Meetings library and the empty People page. Follows Untitled UI's Button leading-icon slot and Badge shortcut convention for a paired creation action in the app's own Inter hierarchy.
+
+**Anatomy.** A primary New meeting button and a secondary Import audio button in one horizontal pair at `spacing8`. New meeting holds a `plus` glyph at `glyphSmall`, the shared title and a `MuesliKeyCap` reading `newMeetingShortcut`. Import audio holds a `trayArrowDown` glyph at `glyphSmall` and its title. Both labels sit in `caption` semibold at the `controlHeight` minimum with `spacing12` horizontal padding. The titles and shortcut are static members of the component, so no page repeats the copy.
+
+**Variants and sizes.** No variant axis. One size at the regular control height. The New meeting button can be disabled while a meeting records or starts. Each page passes its action closures and folder scope, and the optional accessibility hints default to the quick note and audio import sentences.
+
+**States.** Each button keeps the shared button style's rest, hover, pressed, focused, disabled and selected drawing. New meeting takes the disabled state with `textTertiary` once while recording or starting. Import audio stays enabled in its secondary kind. The pair itself has no state.
+
+**Keyboard and accessibility.** Both controls are native buttons in tab order. Tab reaches each, Space or Return activates the focused button and the key cap names Command-N without taking the key. VoiceOver reads each button's title and hint, and the leading glyphs are hidden as decorative. The pair never traps focus or owns a shortcut beyond the button's key cap.
+
+**Usage.**
+
+- Use `MuesliCreationActions` in the action slot of `MuesliEmptyState` on the pristine Meetings library and the empty People page.
+- Use it when both the New meeting quick note and the Import audio route are available, never for a single button alone.
+- Never rebuild the pair page-locally or repeat its copy in page logic.
+
+Swift: `MuesliCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `muesli-creation-actions.swift`.
+
+Component page: [Creation actions](./components/creation-actions/README.md)
 
 #### Switch
 
@@ -2114,9 +2180,11 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Avatar](./components/avatar/README.md)
 - [Avatar stack](./components/avatar-stack/README.md)
 - [Badge](./components/badge/README.md)
+- [Update badge](./components/update-badge/README.md)
 - [Button](./components/button/README.md)
 - [Callout](./components/callout/README.md)
 - [Card](./components/card/README.md)
+- [Creation actions](./components/creation-actions/README.md)
 - [Divider](./components/divider/README.md)
 - [Empty state](./components/empty-state/README.md)
 - [Field](./components/field/README.md)

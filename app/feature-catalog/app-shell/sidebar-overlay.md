@@ -37,6 +37,8 @@ Focus moves into the overlay when it opens. The layout's focus state targets the
 
 ---
 
+The compact overlay keeps its raised 196 point surface, shadow, scrim and unchanged detail geometry. The collapse toggle keeps a 26 point target and reveals Hide sidebar with Control-Command-S on keyboard focus. Escape and an outside click dismiss without activating the dimmed meeting, Tab stays inside the overlay, focus returns to the rail toggle and the remembered wide preference restores at 760 points.
+
 ## 3. SOURCE FILES
 
 ### Implementation

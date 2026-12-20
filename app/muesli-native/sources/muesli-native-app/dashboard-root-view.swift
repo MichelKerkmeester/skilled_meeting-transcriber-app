@@ -639,7 +639,13 @@ struct DashboardRootView: View {
                     onPrimary: { meetingsChrome.primaryRequest &+= 1 },
                     primaryEscapeHint: bar.primaryEscapeHint,
                     dropsSecondaryWhenTight: bar.dropsSecondaryWhenTight,
-                    onAsk: { meetingsChrome.toggleChatPanel() },
+                    onAsk: {
+                        if appState.selectedTab == .timeTurner || appState.selectedTab == .vidshots {
+                            controller.showMeetingChatWindow()
+                        } else {
+                            meetingsChrome.toggleChatPanel()
+                        }
+                    },
                     onActions: { meetingsChrome.actionsRequest &+= 1 },
                     allowsCompactActions: appState.selectedTab == .people
                 )
@@ -647,9 +653,11 @@ struct DashboardRootView: View {
         }
     }
 
-    /// The notice a list screen's bar carries; none over a meeting page.
+    /// The notice a list screen's bar carries; none over a meeting page, Time Turner or Vidshots
+    /// and none on an empty Dictations page before a first session exists.
     private var barNotice: ActivityNotice? {
         guard !showsMeetingDocument, !appState.isSearchActive else { return nil }
+        if appState.selectedTab == .dictations, appState.dictationRows.isEmpty { return nil }
         return ActivityNotice.current(tab: appState.selectedTab,
                                       formattingInvited: ActivityNotice.formattingInvited(appState.config),
                                       syncInvited: ActivityNotice.syncInvited(appState.config),
@@ -693,11 +701,11 @@ struct DashboardRootView: View {
         } else {
             switch appState.selectedTab {
             case .timeTurner:
-                TimeTurnerPage(appState: appState, controller: controller)
+                TimeTurnerPage(appState: appState, controller: controller, chrome: meetingsChrome)
             case .dictations:
                 DictationsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .vidshots:
-                VidshotsPage(appState: appState, controller: controller)
+                VidshotsPage(appState: appState, controller: controller, chrome: meetingsChrome)
             case .insights:
                 InsightsView(
                     initialSection: appState.insightsInitialSection,

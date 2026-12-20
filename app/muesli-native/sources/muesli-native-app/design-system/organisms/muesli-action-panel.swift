@@ -287,6 +287,11 @@ struct MuesliActionPanelState {
         selection = nil
     }
 
+    /// Flips the panel open or closed, as the action bar button and shortcut do.
+    mutating func toggle() {
+        if isOpen { close() } else { open() }
+    }
+
     func currentSections(root: [MuesliActionSection]) -> [MuesliActionSection] {
         pages.last?.sections ?? root
     }
@@ -364,6 +369,30 @@ struct MuesliActionPanelState {
             selection = pages.removeLast().parentSelection
             query = ""
         }
+    }
+}
+
+extension MuesliActionPanelState {
+    /// The Command-K overlay of a screen whose panel owns one root list. The state resolves the
+    /// open page, filter and selection from the root sections, and a chosen row runs through
+    /// `run` so a chooser page stays open and a leaf closes the panel before performing.
+    @MainActor
+    static func overlay(root: [MuesliActionSection],
+                        panel: Binding<MuesliActionPanelState>) -> MuesliActionPanelOverlay {
+        MuesliActionPanelOverlay(
+            pageTitle: panel.wrappedValue.pageTitle,
+            sections: panel.wrappedValue.visibleSections(root: root),
+            selectedID: panel.wrappedValue.selectedID(root: root),
+            query: panel.query,
+            onQueryChanged: { panel.wrappedValue.selection = nil },
+            onRun: { action in
+                var current = panel.wrappedValue
+                let resolved = current.run(action)
+                panel.wrappedValue = current
+                resolved?.perform()
+            },
+            onDismiss: { panel.wrappedValue.close() }
+        )
     }
 }
 

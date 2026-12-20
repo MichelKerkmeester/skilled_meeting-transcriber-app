@@ -39,14 +39,17 @@ The window title is "Vidshot captures" when `FeedbackCaptureWindowController` op
 
 ---
 
+With recording off, the page centers "Record a Vidshot" and its narration subtitle above the 472 point blocker card titled "Vidshot is off" with "Turn it on in Settings under Experimental." and the primary "Open settings" action that opens Experimental at the Vidshot setting. No dim corner Start shows. Once enabled with no recording yet, Start Vidshot fills the same central position. Missing permissions and another activity using the audio each get their own blocker message and action, the action panel names the currently valid command, and Escape in the region picker returns to Start. The bottom action bar carries the privacy note "Recordings and transcripts stay on this Mac", Ask Command-J and Actions Command-K.
+
 ## 3. SOURCE FILES
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
+| `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the Vidshots blocker states, central ready Start, action panel commands and picker Escape |
 | `muesli-native/sources/muesli-native-app/feedback-capture-view.swift` | Handler | line 11: FeedbackCaptureView renders one capture and its copy and delete actions |
-| `muesli-native/sources/muesli-native-app/activity-feed-view.swift` | Handler | line 437: VidshotsPage lists captures by day and opens the selected detail |
+| `muesli-native/sources/muesli-native-app/activity-feed-view.swift` | Handler | line 524: VidshotsPage lists captures by day and opens the selected detail |
 | `muesli-native/sources/muesli-native-app/feedback-capture-window-controller.swift` | Handler | line 9: FeedbackCaptureWindowController opens the view in the "Vidshot captures" window |
 | `muesli-native/sources/muesli-native-app/feedback-capture-controller.swift` | Handler | line 356: reload loads the records that the list and picker show |
 

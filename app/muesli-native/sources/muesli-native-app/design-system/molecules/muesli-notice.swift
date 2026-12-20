@@ -2,6 +2,7 @@
 // MODULE: Muesli Notice
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import Foundation
 import SwiftUI
 
@@ -129,6 +130,8 @@ struct MuesliNotice: View {
         case toast
         /// The raised processing banner with a detail line, an action and honest status rows.
         case progressBanner
+        /// The raised reason card a blocked page shows with its one recovery action.
+        case blocker
     }
 
     var style: Style = .info
@@ -157,6 +160,8 @@ struct MuesliNotice: View {
             toast
         case .panel:
             panel
+        case .blocker:
+            blocker
         }
     }
 
@@ -386,6 +391,78 @@ struct MuesliNotice: View {
         }
     }
 
+    // MARK: - Blocker style
+
+    /// A blocked surface states the cause beside the one remedy that clears it, as a raised card
+    /// the page centers under its title. The glyph and ink follow the notice style so meaning is
+    /// never carried by hue alone.
+    private var blocker: some View {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+            MuesliIcon(blockerSymbol, size: MuesliTheme.glyphMedium)
+                .foregroundStyle(blockerInk)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                if let title {
+                    Text(title)
+                        .font(MuesliTheme.callout().weight(.semibold))
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(message)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: MuesliTheme.spacing8)
+            blockerAction
+        }
+        .padding(.vertical, rem(NoticeBlockerMetrics.verticalPadding))
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .frame(width: rem(NoticeBlockerMetrics.width), alignment: .leading)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var blockerSymbol: AIIconName {
+        switch style {
+        case .warning, .failure: return .warning
+        case .success: return .checkCircle
+        case .info, .progress: return .info
+        }
+    }
+
+    private var blockerInk: Color {
+        switch style {
+        case .warning: return MuesliTheme.warningText
+        case .failure: return MuesliTheme.destructiveText
+        case .success: return MuesliTheme.successText
+        case .info, .progress: return MuesliTheme.textSecondary
+        }
+    }
+
+    @ViewBuilder
+    private var blockerAction: some View {
+        if let actionTitle, let action {
+            Button(action: action) {
+                HStack(spacing: MuesliTheme.spacing6) {
+                    Text(actionTitle)
+                        .font(MuesliTheme.caption().weight(.semibold))
+                    MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
+                }
+                .padding(.horizontal, MuesliTheme.spacing12)
+                .frame(minHeight: MuesliTheme.controlHeight)
+            }
+            .buttonStyle(.muesli(.primary))
+            .fixedSize()
+            .disabled(!actionIsEnabled)
+        }
+    }
+
     // MARK: - Banner style
 
     private var banner: some View {
@@ -578,6 +655,11 @@ struct MuesliNotice: View {
         .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
     }
+}
+
+private enum NoticeBlockerMetrics {
+    static let width: CGFloat = 472
+    static let verticalPadding: CGFloat = 14
 }
 
 private struct NoticeCombineAccessibility: ViewModifier {

@@ -1683,7 +1683,7 @@ enum ScreenCatalog {
                 fixture.showToday()
                 fixture.openPanel = .chat
             },
-            page("01c-meetings-chat-panel-200", "Meetings list with the floating Ask panel at 200 percent zoom", zoom: .percent200) { fixture in
+            page("01c-meetings-chat-panel-200", "Meetings at 200 percent zoom: the compact rail resolves to one title-first list level while the preview hides, with the floating Ask panel open over the action bar", zoom: .percent200) { fixture in
                 fixture.showToday()
                 fixture.openPanel = .chat
             },
@@ -1703,7 +1703,7 @@ enum ScreenCatalog {
                 fixture.listSearch = "launch"
             },
             page("01d-meetings-narrow", "Meetings in a narrow window: the content cannot hold two 220 point columns, so the browser resolves to List at All meetings and the preview pane is hidden", size: narrow) { $0.showToday() },
-            page("01s-sidebar-compact-rail-600", "Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it",
+            page("01s-sidebar-compact-rail-600", "Meetings list at a 600 point compact width: the sidebar is the 68 point icon rail and the compact rail keeps one title-first list level while the preview hides before titles squeeze",
                  size: NSSize(width: 600, height: 760)) { fixture in
                 fixture.showToday()
                 fixture.sidebarPresentation.update(isCompact: true)
@@ -1714,6 +1714,8 @@ enum ScreenCatalog {
                 fixture.sidebarPresentation.update(isCompact: true)
                 fixture.sidebarPresentation.openOverlay()
             },
+            page("01z-meetings-compact-rail-740", "Meetings at 740 by 900 matching the Rail board: the 68 point rail, the Meetings then All meetings path header with the view switch, the search row with Last meeting sort and All meetings scope chips, one title-first list level beside the 243 point preview and the footer with the total, Open meeting, Ask and Actions",
+                 size: NSSize(width: 740, height: 900)) { $0.showToday() },
             page("01h-meetings-grouped-by-folder", "Meetings root in Icons view: All meetings and Unfiled pinned above the Folders section of timeline tiles, the icon-size slider in the one-row header beside the view switch, and the library summary in the preview pane") { fixture in
                 fixture.showFolderBrowser(.icons)
                 fixture.seedTodayEvents()
@@ -1771,7 +1773,7 @@ enum ScreenCatalog {
             page("01v-browser-nested", "Merged browser at 1440 by 900 inside Client projects, Workshops: three columns, the parent column in compact rows, the Workshops meetings grouped This week, Last week and by month, and person chips in the preview pane", size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.showFolderBrowser(folder: "Workshops")
             },
-            page("01w-browser-rail", "Merged browser at 740 by 900 matching the Narrow artboard: the 68 point sidebar rail, List resolved because two 220 point columns do not fit, week groups and the preview pane", size: NSSize(width: 740, height: 900)) { fixture in
+            page("01w-browser-rail", "Compact rail inside Client projects, Workshops at 740 by 900: the 68 point sidebar rail, the workshops path header and view switch, one title-first list level and the 243 point preview pane", size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.showFolderBrowser(folder: "Workshops")
             },
             page("01x-browser-person", "Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel", size: NSSize(width: 1440, height: 900)) { fixture in
@@ -1878,7 +1880,7 @@ enum ScreenCatalog {
                 fixture.finishedExpanded = true
             },
             // The fixture day, so the empty Today band names the same date on every run.
-            page("03-meetings-empty", "Meetings list with no meetings") { $0.showToday() },
+            page("03-meetings-empty", "Meetings with an empty library: the folder column with All meetings, Unfiled and Folders beside one merged empty pane reading No meetings yet with New meeting Command-N and Import audio, and the footer with 0 meetings, Ask and Actions") { $0.showToday() },
             page("04-meeting-notes", "A finished meeting open on its notes: the meetings column, the slim header, the Notes and Transcript tabs over the document and the action bar") { $0.open(meeting: $0.openMeetingID) },
             page("04b-meeting-action-panel", "A finished meeting with the action panel open on every former header action") { fixture in
                 fixture.open(meeting: fixture.openMeetingID)
@@ -2097,7 +2099,7 @@ enum ScreenCatalog {
                     .flatMap { $0 }.map(PeopleListLogic.personItemID)
                 fixture.openPanel = .actions
             },
-            page("13-people-empty", "People page with nobody yet") { $0.show(.people) },
+            page("13-people-empty", "People page with nobody yet: the People header, the shared borderless empty state with New meeting Command-N and Import audio, and the footer with the local voice sample note, Ask and Actions") { $0.show(.people) },
             page("14-meetings-activity", "Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar") { fixture in
                 fixture.show(.meetings)
                 fixture.appState.meetingsActivity = .all
@@ -2133,7 +2135,7 @@ enum ScreenCatalog {
                 fixture.appState.dictationsSetupTipsDismissed = true
                 fixture.show(.dictations)
             },
-            page("16-dictations-empty", "Dictations page with none yet") { $0.show(.dictations) },
+            page("16-dictations-empty", "Dictations at 740 by 900 with none yet: the 68 point rail, the Dictations header, the Dictate into any text field state with the hold and release gesture row reading the configured prompt key cap, Change shortcut, and the footer with No dictations yet, Ask and Actions", size: NSSize(width: 740, height: 900)) { $0.show(.dictations) },
             page("17-dictionary", "Dictionary as an editable table: the search bar with its filter and sort chips, the suggestions switch, the sortable column header, the new word row and one row per word with every field shown, and the action bar") { fixture in
                 DictionaryBrowserState.shared.openState = .none
                 fixture.show(.dictionary)
@@ -2175,7 +2177,7 @@ enum ScreenCatalog {
                 DictionaryBrowserState.shared.openState = .tagsPanel(SampleLibrary.fixedID(5))
                 fixture.show(.dictionary)
             },
-            page("18-dictionary-empty", "Dictionary with no words") { fixture in
+            page("18-dictionary-empty", "Dictionary with no words: the suggestions row with its short description and switch, and the empty state centered below it with Add word Command-N and Import dictionary Shift-Command-I") { fixture in
                 DictionaryBrowserState.shared.query = DictionaryQuery()
                 DictionaryBrowserState.shared.openState = .none
                 fixture.show(.dictionary)
@@ -2275,7 +2277,7 @@ enum ScreenCatalog {
                 fixture.show(.shortcuts)
             },
             settings("23-about", "Settings window, About tab") { $0.show(.about) },
-            page("23e-sidebar-settings-update", "Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge") { fixture in
+            page("23e-sidebar-settings-update", "Sidebar with an app update waiting: the Settings row keeps its icon and whole label on one line with the compact Update capsule beside it, which drops to its indicator before the label could truncate") { fixture in
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.showToday()
             },
@@ -2296,8 +2298,8 @@ enum ScreenCatalog {
                   size: NSSize(width: 620, height: 520)) { _ in
                 AnyView(AboutNoticesView(focus: .modelTerms))
             },
-            page("24-time-turner", "Time Turner page, experimental and off") { $0.show(.timeTurner) },
-            page("25-vidshots", "Vidshots page, experimental, none yet") { $0.show(.vidshots) },
+            page("24-time-turner", "Time Turner with capture off and no history: the 55 point header with the Screen history off chip, the centered 564 point setup card explaining focused-window capture, local storage and exclusions before confirmation, and the footer with the privacy note, Ask and Actions") { $0.show(.timeTurner) },
+            page("25-vidshots", "Vidshots with recording off: the centered Record a Vidshot title and subtitle above the 472 point blocker card with Open settings, and the footer with the privacy note, Ask and Actions") { $0.show(.vidshots) },
         ]
         let panes: [(SettingsPane, String)] = [
             (.general, "General"), (.dictation, "Dictations"), (.meetings, "Meetings"),
@@ -3252,6 +3254,12 @@ enum ComponentCatalog {
                     row("monospaced") { MuesliBadge(text: "MBP-14", monospaced: true) }
                 })
             },
+            gallery("update-badge", "Update badges at both sizes: the label capsule with its arrow and word, and the indicator capsule with the arrow alone") { _ in
+                AnyView(HStack(spacing: 16) {
+                    row("label") { MuesliUpdateBadge(label: "Update", accessibilityLabel: "Update available") }
+                    row("indicator") { MuesliUpdateBadge(label: "Update", size: .indicator, accessibilityLabel: "Update available") }
+                })
+            },
             gallery("phosphor-icons", "Phosphor glyphs at the four glyph sizes and three weights, with composed badges") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("sizes") {
@@ -3336,6 +3344,16 @@ enum ComponentCatalog {
                         Button {} label: { Text("Start recording").padding(.horizontal, 12).frame(minHeight: 28) }.buttonStyle(.muesli(.primary))
                     }
                     MuesliEmptyState(symbol: "book.closed", title: "No words in the dictionary", detail: "Add names and terms the transcriber should spell your way.") { EmptyView() }
+                })
+            },
+            gallery("creation-actions", "Creation actions: a primary New meeting carrying its Command-N key cap beside the secondary Import audio, and the pair with New meeting disabled", width: 560) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 16) {
+                    row("rest") {
+                        MuesliCreationActions(onNewMeeting: {}, onImportAudio: {})
+                    }
+                    row("new meeting disabled") {
+                        MuesliCreationActions(isNewMeetingDisabled: true, onNewMeeting: {}, onImportAudio: {})
+                    }
                 })
             },
             gallery("page-header", "Page title and page header with a subtitle and actions", width: 760) { _ in
@@ -3838,12 +3856,13 @@ enum ComponentCatalog {
                     row("vertical") { HStack(spacing: 12) { Text("One"); MuesliDivider(orientation: .vertical).frame(height: 18); Text("Two") } }
                 })
             },
-            gallery("key-cap", "Key caps: inline, chip, preview resting and preview pressed with the board widths and the glyph and name slots, plus shortcut hints") { _ in
+            gallery("key-cap", "Key caps: inline, chip, preview resting and preview pressed with the board widths and the glyph and name slots, the raised prompt size around a configured binding, plus shortcut hints") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("key cap") { MuesliKeyCap(glyph: "\u{2318}\u{21E7}M") }
                     row("chip") { HStack(spacing: 8) { MuesliKeyCap(glyph: "fn", style: .chip); MuesliKeyCap(glyph: "\u{2303} Control", style: .chip); MuesliKeyCap(glyph: "\u{2325} Right Option", style: .chip) } }
                     row("preview") { HStack(spacing: 6) { MuesliKeyCap(glyph: "\u{2318}", name: "command", width: 76, style: .preview); MuesliKeyCap(glyph: "", name: nil, width: 188, style: .preview); MuesliKeyCap(glyph: "\u{2318}", name: "command", width: 76, style: .preview); MuesliKeyCap(glyph: "\u{2325}", name: "option", width: 64, style: .preview, isPressed: true); MuesliKeyCap(glyph: "\u{2303}", name: "control", width: 60, style: .preview) } }
                     row("shortcut hint") { MuesliShortcutHint(shortcut: MuesliShortcut("k", .command)) }
+                    row("prompt") { MuesliKeyCap(glyph: "\u{2325} Right Option", size: .prompt) }
                 })
             },
             gallery("shortcut-hint", "Shortcut hints for the Return, Escape and Command-K keys, the chip style and the spaced onboarding glyphs") { _ in
@@ -3867,7 +3886,7 @@ enum ComponentCatalog {
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).muesliEditor(isFocused: false, isInvalid: true) }
                 })
             },
-            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge, the breadcrumb header form with back and forward history, the Meetings to Insights crumbs and a trailing accessory, and the 24 over 14 setup heading", width: 760) { _ in
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge, the breadcrumb header form with back and forward history, the Meetings to Insights crumbs and a trailing accessory, the 24 over 14 setup heading, and the full-width page header with its hairline, leading icon and trailing chip", width: 760) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     MuesliPaneHeader(
                         title: "Parakeet",
@@ -3887,9 +3906,24 @@ enum ComponentCatalog {
                         })
                     MuesliPaneHeader(title: "Set up access on your Mac", subtitle: "You can change these permissions later in System Settings.",
                                      subtitleInk: MuesliTheme.textSecondary, style: .setup)
+                    MuesliPaneHeader(
+                        title: "Dictations",
+                        fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                        horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                        showsBottomHairline: true,
+                        trailing: AnyView(
+                            MuesliBadge(text: "Screen history off", tone: .neutral,
+                                        neutralInk: MuesliTheme.textSecondary)
+                        ),
+                        leading: {
+                            MuesliStoredIcon(symbol: "waveform", size: MuesliTheme.glyphLarge)
+                                .foregroundStyle(MuesliTheme.textPrimary)
+                        },
+                        accessory: { EmptyView() }
+                    )
                 })
             },
-            gallery("notice", "Notice panel, progress banner, bar and toast styles with honest processing status rows", width: 640) { _ in
+            gallery("notice", "Notice panel, progress banner, blocker, banner and bar styles with honest processing status rows", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 12) {
                     MuesliNotice(style: .info, message: "Update available: an improved version of this model.")
                     MuesliNotice(style: .success, message: "The dictionary was saved.")
@@ -3909,6 +3943,8 @@ enum ComponentCatalog {
                         actionTitle: ProgressStatusRow.backToMeetingsTitle,
                         action: {}
                     )
+                    MuesliNotice(style: .info, presentation: .blocker, title: "Vidshot is off", message: "Turn it on in Settings under Experimental.", actionTitle: "Open settings", action: {})
+                    MuesliNotice(style: .warning, presentation: .blocker, title: "Microphone is busy", message: "Finish the other recording first.", actionTitle: "Try again", action: {})
                     MuesliNotice(style: .info, presentation: .bar, title: "Tip:", message: "format words per app", actionTitle: "Set up", action: {}, dismissHelp: "Skip app formatting", onDismiss: {})
                     MuesliNotice(style: .info, presentation: .toast, message: "Moved to Client projects", actionTitle: "Undo", action: {})
                 })

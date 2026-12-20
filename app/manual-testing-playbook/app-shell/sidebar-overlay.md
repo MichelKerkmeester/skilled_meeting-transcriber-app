@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the compact sidebar in a narrow dashboard window. The sidebar must start as the icon rail, open the full sidebar as an overlay above the detail without moving the detail, and close it on an outside click, the collapse button, Escape, Control-Command-S, a destination choice and the window growing past the breakpoint. The wide collapse choice must survive the round trip.
 
+Design wave check: the overlay keeps its raised 196 point surface, shadow, scrim and unchanged detail geometry, its 26 point toggle target, Escape and outside click dismiss without activating the dimmed meeting, Tab stays inside, focus returns to the rail toggle and the remembered wide preference restores at 760 points.
+
 ---
 
 ## 2. SCENARIO CONTRACT

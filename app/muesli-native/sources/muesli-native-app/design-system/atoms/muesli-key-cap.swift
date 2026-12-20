@@ -8,9 +8,15 @@ import SwiftUI
 /// The Raycast key cap: one cap per shortcut, its glyphs set together ("⌘⇧M"), a Graphite fill,
 /// a hairline edge, a 4 point radius and the inset top highlight the secondary buttons carry.
 /// The preview style enlarges the cap for keyboard teaching and fills it while a key is held.
+/// The prompt size is the taller raised cap a hold-and-speak instruction sets around a binding
+/// such as "⌥ Right Option": the same Graphite fill with a two point lip and a 6 point radius.
 struct MuesliKeyCap: View {
     enum Style: Equatable {
         case inline, preview, chip
+    }
+
+    enum Size: Equatable {
+        case inline, prompt
     }
 
     enum Metrics {
@@ -36,25 +42,53 @@ struct MuesliKeyCap: View {
     /// The preview cap's width in unzoomed points, scaled with `rem()` alongside the height.
     var width: CGFloat? = nil
     var style: Style = .inline
+    var size: Size = .inline
     var isPressed = false
 
-    init(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false) {
+    init(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false,
+         size: Size = .inline) {
         self.glyph = glyph
         self.name = name
         self.width = width
         self.style = style
         self.isPressed = isPressed
+        self.size = size
     }
 
     var body: some View {
-        switch style {
-        case .inline:
-            inlineBody
-        case .preview:
-            previewBody
-        case .chip:
-            chipBody
+        if size == .prompt {
+            promptBody
+        } else {
+            switch style {
+            case .inline:
+                inlineBody
+            case .preview:
+                previewBody
+            case .chip:
+                chipBody
+            }
         }
+    }
+
+    private var promptBody: some View {
+        Text(glyph)
+            .font(MuesliTheme.callout())
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .lineLimit(1)
+            .padding(.horizontal, rem(10))
+            .frame(minHeight: rem(28))
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                        .fill(MuesliTheme.surfacePrimary)
+                        .padding(.top, rem(2))
+                }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+            }
+            .fixedSize()
     }
 
     private var inlineBody: some View {

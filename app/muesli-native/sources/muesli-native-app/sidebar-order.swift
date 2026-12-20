@@ -146,15 +146,38 @@ enum SidebarRowAccessory: Equatable {
     case count(Int)
     case shortcut(MuesliShortcut)
 
-    /// The View menu key while the pointer is over the row, else the count of a row that has
-    /// one: Dictations counts its dictations and Dictionary its words. Meetings and its folders
-    /// keep their own counts.
-    static func accessory(for tab: DashboardTab, isHovered: Bool, dictationCount: Int, dictionaryCount: Int = 0,
+    /// The fixed trailing column that the count and the shortcut hint share, so revealing a key
+    /// on pointer hover or keyboard focus never shifts the row.
+    static let trailingColumnWidth: CGFloat = 28
+
+    /// The View menu key while the pointer is over the row or the keyboard rests on it, else
+    /// the count of a row that has one: Dictations counts its dictations and Dictionary its
+    /// words. Meetings and its folders keep their own counts.
+    static func accessory(for tab: DashboardTab, isHovered: Bool, isFocused: Bool = false,
+                          dictationCount: Int, dictionaryCount: Int = 0,
                           savedOrder: String = "") -> SidebarRowAccessory {
-        if isHovered, let shortcut = SidebarShortcuts.shortcut(for: tab, in: savedOrder) { return .shortcut(shortcut) }
+        if (isHovered || isFocused), let shortcut = SidebarShortcuts.shortcut(for: tab, in: savedOrder) {
+            return .shortcut(shortcut)
+        }
         if tab == .dictations, dictationCount > 0 { return .count(dictationCount) }
         if tab == .dictionary, dictionaryCount > 0 { return .count(dictionaryCount) }
         return .none
+    }
+}
+
+/// The Settings row's update capsule: the icon column and gap the row reserves before its label,
+/// and the accessibility value it carries while an update is waiting. The row tries the label
+/// size first in a horizontal fit and drops the capsule to its indicator before the label could
+/// wrap or truncate.
+enum SidebarUpdateRowLogic {
+    static let iconColumnWidth: CGFloat = 20
+    static let rowGap: CGFloat = 8
+
+    /// The Accessibility value the row carries while an update is waiting, so the availability is
+    /// announced on the Settings row itself.
+    static func accessibilityValue(updateLabel: String?, tooltip: String?) -> String {
+        guard let updateLabel else { return "" }
+        return [updateLabel, tooltip].compactMap { $0 }.joined(separator: ". ")
     }
 }
 

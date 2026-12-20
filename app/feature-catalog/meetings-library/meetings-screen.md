@@ -42,12 +42,16 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 
 ---
 
+A pristine library with no meetings, query or filter merges the results and preview into one pane: the 252 point folder column keeps All meetings selected, Unfiled and the Folders add action, beside one centered "No meetings yet" state with "Record a meeting or use an audio file.", a primary "New meeting" with its Command-N key cap and a secondary "Import audio" from the shared `MuesliCreationActions` pair. The footer states "0 meetings" once, no separate "Nothing selected" pane appears, unavailable history, sort and scope tools stay hidden and the saved view preference stays untouched until the first meeting exists. The compact rail and preview thresholds scale with the live zoom factor, so a zoomed window crosses them at the same unzoomed width. In the wide browser the sort chip stays compact below 940 points before the compact rail takes over under 760, and the empty state reads `MeetingBrowserLogic.emptyStateActions` directly.
+
 ## 3. SOURCE FILES
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
+| `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2417: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 556: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 380: PrivacyStatlineControl binds the Privacy switch to `private_mode` |

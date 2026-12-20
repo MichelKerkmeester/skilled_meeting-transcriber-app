@@ -20,6 +20,8 @@ enum SidebarRailLogic {
 // MARK: - 2. SIDEBAR TOGGLE BUTTON
 struct SidebarToggleButton: View {
     static let accessibilityIdentifier = "dashboard.sidebar.toggle"
+    /// The 26 point hit target of the overlay's collapse toggle.
+    static let targetSize: CGFloat = 26
 
     let isCollapsed: Bool
     let action: () -> Void
@@ -38,7 +40,7 @@ struct SidebarToggleButton: View {
         Button(action: action) {
             MuesliIcon(.sidebarSimple, size: MuesliTheme.glyphMedium)
                 .foregroundStyle(MuesliTheme.textTertiary)
-                .frame(width: rem(26), height: rem(26))
+                .frame(width: rem(Self.targetSize), height: rem(Self.targetSize))
                 .contentShape(Rectangle())
         }
         .buttonStyle(SidebarRowButtonStyle())
@@ -69,6 +71,8 @@ struct SidebarView: View {
     /// The row under the pointer, which shows its View menu key in place of its count.
     @State private var hoveredTab: DashboardTab?
     @State private var hoveredSettingsRow = false
+    /// The destination holding keyboard focus, which shows the same shortcut hint as hover.
+    @FocusState private var focusedTab: DashboardTab?
     /// Raycast list density: one row is 28 points, one point apart.
     private var sidebarRowHeight: CGFloat { rem(SidebarMetrics.rowHeight) }
     private var sidebarRowSpacing: CGFloat { rem(1) }
@@ -546,23 +550,13 @@ struct SidebarView: View {
     }
 
     @ViewBuilder
-    private func updateBadge(_ updateCTA: UpdateCTA) -> some View {
-        HStack(spacing: MuesliTheme.spacing4) {
-            MuesliStoredIcon(symbol: updateCTA.icon, size: MuesliTheme.glyphSmall)
-            Text(updateCTA.label)
-                .font(MuesliTheme.sectionHeading())
-                .lineLimit(1)
-        }
-        .foregroundStyle(MuesliTheme.onAccent)
-        .padding(.horizontal, MuesliTheme.spacing8)
-        .padding(.vertical, MuesliTheme.spacing4)
-        .background(MuesliTheme.accent)
-        .clipShape(Capsule())
-        // The badge keeps its whole word, so the row's label gives way first.
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(updateCTA.accessibilityLabel)
-        .help(updateCTA.tooltip)
+    private func updateBadge(_ updateCTA: UpdateCTA, size: MuesliUpdateBadge.Size = .label) -> some View {
+        MuesliUpdateBadge(label: updateCTA.label,
+                          symbol: updateCTA.icon,
+                          size: size,
+                          accessibilityLabel: updateCTA.accessibilityLabel,
+                          accessibilityValue: updateCTA.accessibilityLabel)
+            .help(updateCTA.tooltip)
     }
 
     @ViewBuilder
@@ -608,13 +602,15 @@ struct SidebarView: View {
                     updateBadge(updateCTA)
                 }
             }
-            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .padding(.leading, sidebarRowHorizontalPadding)
+            .padding(.trailing, sidebarRowHorizontalPadding)
             .frame(minHeight: sidebarRowHeight)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .modifier(SidebarDragSourceModifier(tab: tab, label: label))
         }
         .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
+        .focused($focusedTab, equals: tab)
         .onHover { hovering in trackHover(tab, hovering) }
         .help(SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -631,20 +627,9 @@ struct SidebarView: View {
             onDestinationChosen()
             openSettingsFromSidebar()
         } label: {
-            HStack(spacing: MuesliTheme.spacing8) {
-                MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphMedium)
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
-                Text(DashboardTab.settings.sidebarLabel)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                Spacer(minLength: 0)
-                if let settingsUpdateCTA {
-                    updateBadge(settingsUpdateCTA)
-                } else if hoveredSettingsRow {
-                    MuesliShortcutHint(shortcut: SidebarShortcuts.settings)
-                        .accessibilityHidden(true)
-                }
+            ViewThatFits(in: .horizontal) {
+                settingsRowContent(badgeSize: .label)
+                settingsRowContent(badgeSize: .indicator)
             }
             .padding(.horizontal, sidebarRowHorizontalPadding)
             .frame(minHeight: sidebarRowHeight)
@@ -655,10 +640,37 @@ struct SidebarView: View {
         .onHover { hoveredSettingsRow = $0 }
         .help(settingsUpdateCTA?.tooltip ?? "Settings (\(SidebarShortcuts.settings.label))")
         .accessibilityLabel(DashboardTab.settings.sidebarLabel)
+        .accessibilityValue(SidebarUpdateRowLogic.accessibilityValue(updateLabel: settingsUpdateCTA?.accessibilityLabel,
+                                                                      tooltip: settingsUpdateCTA?.tooltip))
         .accessibilityHint("Opens the Settings window")
         .accessibilityIdentifier("sidebar.settings")
         .padding(.horizontal, sidebarRowOuterPadding)
         .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
+    }
+
+    /// The Settings row reserves the icon column and the whole label before the update badge,
+    /// so the badge drops to its indicator rather than letting the label truncate.
+    private func settingsRowContent(badgeSize: MuesliUpdateBadge.Size) -> some View {
+        HStack(spacing: 0) {
+            MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphMedium)
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: rem(SidebarUpdateRowLogic.iconColumnWidth), height: rem(SidebarUpdateRowLogic.iconColumnWidth), alignment: .center)
+            Text(DashboardTab.settings.sidebarLabel)
+                .font(MuesliTheme.font(size: 13))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.leading, rem(SidebarUpdateRowLogic.rowGap))
+                .layoutPriority(2)
+            Spacer(minLength: rem(SidebarUpdateRowLogic.rowGap))
+            if let settingsUpdateCTA {
+                updateBadge(settingsUpdateCTA, size: badgeSize)
+                    .layoutPriority(1)
+            } else if hoveredSettingsRow {
+                MuesliShortcutHint(shortcut: SidebarShortcuts.settings)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     private var collapsedSettingsItem: some View {
@@ -754,27 +766,31 @@ struct SidebarView: View {
         MuesliMotion.animation(MuesliMotion.navigation, reduceMotion: reduceMotion)
     }
 
-    /// The gray accessory on the right of a row: its View menu key while the pointer is over it,
-    /// else its count when it has one.
+    /// The gray accessory on the right of a row: its View menu key while the pointer is over it
+    /// or the keyboard rests on it, else its count when it has one. The column is a fixed width
+    /// for both, so the hint never shifts the row.
     @ViewBuilder
     private func rowAccessory(_ tab: DashboardTab) -> some View {
         let accessory = SidebarRowAccessory.accessory(
-            for: tab, isHovered: hoveredTab == tab,
+            for: tab, isHovered: hoveredTab == tab, isFocused: focusedTab == tab,
             dictationCount: appState.dictationStats.totalSessions,
             dictionaryCount: appState.config.customWords.count,
             savedOrder: savedSidebarOrder)
-        switch accessory {
-        case .shortcut(let shortcut):
-            MuesliShortcutHint(shortcut: shortcut)
-                .accessibilityHidden(true)
-        case .count(let count):
-            Text(formattedCount(count))
-                .font(MuesliTheme.metadata())
-                .monospacedDigit()
-                .foregroundStyle(MuesliTheme.textTertiary)
-        case .none:
-            EmptyView()
+        Group {
+            switch accessory {
+            case .shortcut(let shortcut):
+                MuesliShortcutHint(shortcut: shortcut)
+                    .accessibilityHidden(true)
+            case .count(let count):
+                Text(formattedCount(count))
+                    .font(MuesliTheme.metadata())
+                    .monospacedDigit()
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            case .none:
+                EmptyView()
+            }
         }
+        .frame(width: rem(SidebarRowAccessory.trailingColumnWidth), alignment: .trailing)
     }
 
     /// Shortens a large count so it keeps the trailing column's width: 1.2k, then 12k.

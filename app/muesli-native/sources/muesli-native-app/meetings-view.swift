@@ -1018,27 +1018,18 @@ struct MeetingsView: View {
     }
 
     private var emptyStateActions: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
+        Group {
             if MeetingBrowserLogic.emptyStateActions(hasFilters: emptyStateHasFilters).contains(.clearFilters) {
                 Button { clearMeetingFilters() } label: {
-                    emptyStateActionLabel("Clear filters")
+                    emptyStateActionLabel(MeetingsEmptyLibraryLogic.clearFiltersTitle)
                 }
                 .buttonStyle(.muesli(.secondary))
             } else {
-                Button {
-                    controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
-                } label: {
-                    emptyStateActionLabel("New meeting")
-                }
-                .buttonStyle(.muesli(.secondary))
-                .disabled(appState.isMeetingRecording || appState.isMeetingStarting)
-
-                Button {
-                    controller.importAudioFile(folderID: appState.selectedFolderID)
-                } label: {
-                    emptyStateActionLabel("Import audio")
-                }
-                .buttonStyle(.muesli(.secondary))
+                MuesliCreationActions(
+                    isNewMeetingDisabled: appState.isMeetingRecording || appState.isMeetingStarting,
+                    onNewMeeting: { controller.startQuickNoteMeeting(folderID: appState.selectedFolderID) },
+                    onImportAudio: { controller.importAudioFile(folderID: appState.selectedFolderID) }
+                )
             }
         }
     }
@@ -1064,7 +1055,7 @@ struct MeetingsView: View {
         case .fromIPhone:
             return "No meetings from iPhone"
         case .all:
-            return appState.selectedFolderID == nil ? "No meetings yet" : "No meetings in this folder"
+            return appState.selectedFolderID == nil ? MeetingsEmptyLibraryLogic.title : "No meetings in this folder"
         }
     }
 
@@ -1076,7 +1067,7 @@ struct MeetingsView: View {
             return "Try another source, time range, or folder."
         }
         return appState.selectedFolderID == nil
-            ? "Start a new meeting with Command-N or import a recording to create your first meeting note."
+            ? "Record a meeting or use an audio file."
             : "Choose another folder or move a meeting here with Move to folder in Actions."
     }
 
@@ -1254,9 +1245,25 @@ struct MeetingsView: View {
         )
     }
 
+    /// True while the library holds nothing at all and no search or filter is active, so one
+    /// merged pane replaces the results and the preview.
+    private var isPristineLibrary: Bool {
+        MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: appState.totalMeetingCount,
+                                             hasPreset: folderRenderState != nil,
+                                             query: titleQuery,
+                                             hasOriginFilter: appState.meetingOriginFilter != .all,
+                                             hasPersonFilter: personFilter != nil,
+                                             filterIsAll: selectedFilter == .all)
+    }
+
     private var folderBrowserPage: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
+            if isPristineLibrary {
+                pristineLibraryPage
+            } else if MeetingsCompactRailLogic.isCompactWidth(detailWidth: width) {
+                compactRailPage(width: width)
+            } else {
             let preview = width >= rem(MeetingsListLogic.detailPaneMinimumWidth)
                 ? rem(MuesliBrowserMetrics.preview) : rem(MuesliBrowserMetrics.compactPreview)
             let showsPane = width >= rem(MuesliBrowserMetrics.compactPreview + MuesliBrowserMetrics.column + MuesliBrowserMetrics.header)
@@ -1364,6 +1371,7 @@ struct MeetingsView: View {
             }
             .onChange(of: appState.folderBrowserLocation) { _, _ in
                 folderExpanded = []
+            }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
@@ -2584,6 +2592,397 @@ private extension MeetingsView {
               appState.folderBrowserMeetings.contains(where: { $0.id == id }) else { return false }
         controller.moveMeeting(id: id, toFolder: folder)
         return true
+    }
+}
+
+// MARK: - 12. PRISTINE LIBRARY AND COMPACT RAIL
+/// The compact rail and pristine library spacing, kept in one place so the board sizes do not
+/// scatter through the view code.
+private enum CompactRailMetrics {
+    static let rowGap: CGFloat = 10
+    static let rowInset: CGFloat = 10
+    static let listInset: CGFloat = 8
+    static let foldersHeaderTopPadding: CGFloat = 14
+}
+
+private extension MeetingsView {
+    // MARK: PRISTINE LIBRARY
+
+    /// The empty library draws the folder column and one merged empty pane. Folder creation and
+    /// All meetings stay available, the total appears once in the footer and no separate preview
+    /// pane says Nothing selected.
+    var pristineLibraryPage: some View {
+        VStack(spacing: 0) {
+            compactPathHeader(parts: MeetingsEmptyLibraryLogic.pathParts, showsViewSwitch: false, settings: nil)
+            HStack(spacing: 0) {
+                pristineFolderColumn
+                emptyState
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .background(MuesliTheme.backgroundBase)
+        .overlay(alignment: .bottomTrailing) {
+            if panel.isOpen {
+                MuesliActionPanelState.overlay(root: pristineActionSections, panel: $panel)
+            }
+        }
+        .onChange(of: pristineBarContent, initial: true) { _, content in
+            chrome.bar = content
+        }
+        .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
+        .onChange(of: chrome.primaryRequest) { _, _ in
+            controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
+        }
+        .onChange(of: chrome.secondaryRequest) { _, _ in
+            controller.importAudioFile(folderID: appState.selectedFolderID)
+        }
+        .onAppear {
+            chrome.bar = pristineBarContent
+            if openPanelOnAppear == .actions { panel.open() }
+        }
+    }
+
+    var pristineBarContent: MeetingsActionBarContent {
+        MeetingsActionBarContent(title: "Meetings",
+                                 detail: MeetingsEmptyLibraryLogic.footerDetail(count: 0),
+                                 toast: toast)
+    }
+
+    var pristineFolderColumn: some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+            pristineFolderRow(title: "All meetings", symbol: "calendar", selected: true) {
+                controller.openFolderBrowser(.all)
+            }
+            pristineFolderRow(title: "Unfiled", symbol: "tray", selected: false) {
+                controller.openFolderBrowser(.unfiled)
+            }
+            HStack(spacing: MuesliTheme.spacing6) {
+                Text("Folders")
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                Spacer(minLength: 0)
+                Button { createFolder(parent: nil) } label: {
+                    MuesliIcon(.plus, size: MuesliTheme.glyphMedium)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .frame(width: rem(24), height: rem(24))
+                }
+                .buttonStyle(.muesli(.quiet))
+                .accessibilityLabel("New folder")
+            }
+            .padding(.horizontal, rem(CompactRailMetrics.rowInset))
+            .padding(.top, rem(CompactRailMetrics.foldersHeaderTopPadding))
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(MuesliTheme.listHairline)
+                    .frame(height: MuesliTheme.hairline)
+                    .padding(.horizontal, rem(CompactRailMetrics.rowInset))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, MuesliTheme.spacing12)
+        .padding(.horizontal, MuesliTheme.spacing8)
+        .frame(width: rem(MeetingsCompactRailLogic.folderColumnWidth), alignment: .leading)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .overlay(alignment: .trailing) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(width: MuesliTheme.hairline)
+        }
+    }
+
+    func pristineFolderRow(title: String, symbol: String, selected: Bool,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: CompactRailMetrics.rowGap) {
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphMedium)
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                Text(title)
+                    .font(MuesliTheme.callout().weight(.semibold))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                MuesliStoredIcon(symbol: "chevron.right", size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            }
+            .padding(.horizontal, rem(CompactRailMetrics.rowInset))
+            .frame(height: rem(36))
+            .background(selected ? MuesliTheme.surfaceSelected : Color.clear,
+                        in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    var pristineActionSections: [MuesliActionSection] {
+        let actions: [MuesliAction] = [
+            MuesliAction(id: "new-meeting", title: MuesliCreationActions.newMeetingTitle,
+                         symbol: "plus", shortcut: MeetingsBottomEdge.newMeetingShortcut) {
+                controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
+            },
+            MuesliAction(id: "import-audio", title: MuesliCreationActions.importAudioTitle,
+                         symbol: "tray.and.arrow.down") {
+                controller.importAudioFile(folderID: appState.selectedFolderID)
+            },
+            MuesliAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus") {
+                createFolder(parent: nil)
+            },
+        ]
+        var sections = [MuesliActionSection(id: "create", title: "Create", actions: actions)]
+        sections.append(MuesliActionSection(id: "screen", title: "Meetings", actions: screenActions()))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        return sections
+    }
+
+    // MARK: COMPACT RAIL
+
+    func compactPathHeader(parts: [String], showsViewSwitch: Bool,
+                           settings: FolderBrowserSettings?) -> some View {
+        HStack(spacing: MuesliTheme.spacing8) {
+            MuesliIcon(.users, size: MuesliTheme.glyphMedium)
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .accessibilityHidden(true)
+            ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                if index > 0 {
+                    MuesliStoredIcon(symbol: "chevron.right", size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                if index == parts.count - 1, parts.count > 1 {
+                    MuesliStoredIcon(symbol: "calendar", size: MuesliTheme.glyphMedium)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                Text(part)
+                    .font(index == parts.count - 1 ? MuesliTheme.body().weight(.medium) : MuesliTheme.body())
+                    .foregroundStyle(index == parts.count - 1 ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
+            Spacer(minLength: MuesliTheme.spacing8)
+            if showsViewSwitch, let settings {
+                compactViewSwitch(settings)
+            }
+        }
+        .padding(.horizontal, MuesliTheme.spacing12)
+        .frame(height: rem(MeetingsCompactRailLogic.headerHeight))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
+                .allowsHitTesting(false)
+        }
+    }
+
+    func compactViewSwitch(_ settings: FolderBrowserSettings) -> some View {
+        MuesliSegmentedControl(
+            options: FolderBrowserViewMode.allCases,
+            selection: Binding(get: { MeetingsCompactRailLogic.resolvedView(picked: settings.pickedView) },
+                               set: { setFolderView($0) }),
+            accessibilityLabel: "View",
+            selectedKind: .tinted,
+            size: .compact,
+            title: { _ in "" },
+            symbol: { $0.symbol },
+            accessibilityTitle: { $0.label }
+        )
+        .help("View: icons, list or columns (⌃⌘1, ⌃⌘2, ⌃⌘3)")
+    }
+
+    func compactRailPage(width: CGFloat) -> some View {
+        let context = makeFolderContext(width: width)
+        // The context resolves an unpicked view for wide layouts. Read the raw settings first so
+        // the compact rail defaults to one List level and still honors an explicit view pick.
+        let settings = folderSettings(for: context.location)
+        let resolved = MeetingsCompactRailLogic.resolvedView(picked: settings.pickedView)
+        let meetings = context.rows.compactMap { row in
+            appState.meetingRows.first { $0.id == row.id } ?? controller.meeting(id: row.id)
+        }
+        let groups = MeetingBrowserLogic.dayGroups(meetings, now: context.now, calendar: .current)
+        let selectedID: Int64? = {
+            if let stored = folderSelection, case .meeting(let id) = stored,
+               meetings.contains(where: { $0.id == id }) { return id }
+            if let preset = folderRenderState?.selection, case .meeting(let id) = preset,
+               meetings.contains(where: { $0.id == id }) { return id }
+            if let preset = renderSelection?.meetingID, meetings.contains(where: { $0.id == preset }) { return preset }
+            return meetings.first?.id
+        }()
+        let selectedMeeting = selectedID.flatMap { id in meetings.first { $0.id == id } }
+        let showsPreview = MeetingsCompactRailLogic.showsPreview(detailWidth: width)
+        let preview = showsPreview ? rem(MeetingsCompactRailLogic.previewWidth) : 0
+        let listWidth = width - preview
+        let parts = MeetingsCompactRailLogic.pathParts(location: context.location, folders: appState.folders,
+                                                       locationTitle: context.locationTitle)
+        return VStack(spacing: 0) {
+            compactPathHeader(parts: parts, showsViewSwitch: true, settings: settings)
+            searchRow(compact: width < rem(600))
+            HStack(spacing: 0) {
+                compactListArea(view: resolved, groups: groups, selectedID: selectedID,
+                                context: context, listWidth: listWidth)
+                if showsPreview {
+                    compactPreview(selectedMeeting: selectedMeeting)
+                        .frame(width: preview)
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(MuesliTheme.listHairline).frame(width: MuesliTheme.hairline)
+                        }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(MuesliTheme.backgroundBase)
+        .overlay(alignment: .bottomTrailing) {
+            if panel.isOpen { folderActionPanelOverlay(context) }
+        }
+        .muesliKeyMonitor(isActive: true, editorShortcuts: [MeetingsBottomEdge.askShortcut]) { command, _ in
+            handleCompactRailKey(command, context: context, meetings: meetings, selectedID: selectedID)
+        }
+        .onChange(of: compactBarContent(context: context, meetings: meetings), initial: true) { _, content in
+            chrome.bar = content
+        }
+        .onChange(of: chrome.primaryRequest) { _, _ in
+            if let selectedID { controller.showMeetingDocument(id: selectedID) }
+        }
+        .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
+        .onChange(of: chrome.secondaryRequest) { _, _ in
+            if let selectedID { controller.showMeetingDocument(id: selectedID) }
+        }
+        .onAppear {
+            chrome.bar = compactBarContent(context: context, meetings: meetings)
+            if let preset = folderRenderState?.selection { folderSelection = preset }
+            if openPanelOnAppear == .actions { openActionPanel() }
+        }
+    }
+
+    @ViewBuilder
+    func compactListArea(view: FolderBrowserViewMode, groups: [MeetingDayGroup], selectedID: Int64?,
+                         context: FolderContext, listWidth: CGFloat) -> some View {
+        switch view {
+        case .list:
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(groups) { group in
+                        MuesliListSectionHeader(title: group.header)
+                        ForEach(group.meetings, id: \.id) { meeting in
+                            compactMeetingRow(meeting: meeting, selected: meeting.id == selectedID,
+                                              context: context)
+                        }
+                    }
+                }
+                .padding(.horizontal, rem(CompactRailMetrics.listInset))
+                .padding(.bottom, MuesliTheme.spacing12)
+            }
+        case .columns:
+            MuesliBrowserColumns(columns: context.columns, width: max(listWidth, rem(MuesliBrowserMetrics.column))) { column, last in
+                browserColumn(column, last: last, context: context)
+            }
+        case .icons:
+            ScrollView { folderIconGrid(context: context) }
+        }
+    }
+
+    func compactMeetingRow(meeting: MeetingRecord, selected: Bool, context: FolderContext) -> some View {
+        let model = MeetingsCompactRailLogic.row(for: meeting, folders: appState.folders, now: context.now)
+        let symbol = meeting.status == .recording ? "record.circle"
+            : (meeting.status == .processing ? "hourglass" : "waveform")
+        let tone: MuesliBadgeTone = meeting.status == .processing ? .warning : .destructive
+        return Button {
+            folderSelection = .meeting(meeting.id)
+        } label: {
+            HStack(alignment: .top, spacing: CompactRailMetrics.rowGap) {
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphMedium)
+                    .foregroundStyle(selected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                    .frame(width: rem(18), height: rem(18))
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    Text(model.title)
+                        .font(MuesliTheme.body().weight(.semibold))
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        if let status = model.status {
+                            MuesliBadge(text: status, tone: tone)
+                        }
+                        Text(model.folder)
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .lineLimit(1)
+                        Spacer(minLength: MuesliTheme.spacing6)
+                        if let time = model.time {
+                            Text(time)
+                                .font(MuesliTheme.caption())
+                                .monospacedDigit()
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                        }
+                        if let duration = model.duration {
+                            Text(duration)
+                                .font(MuesliTheme.caption())
+                                .monospacedDigit()
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, rem(CompactRailMetrics.rowInset))
+            .padding(.vertical, MuesliTheme.spacing8)
+            .background(MuesliSelectionPlate(isSelected: selected, radius: MuesliTheme.cornerSmall))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .muesliItemContextMenu(itemID: "compact-row-\(meeting.id)", title: meeting.title,
+                               sections: meetingSections(meeting),
+                               onSelect: { folderSelection = .meeting(meeting.id) })
+        .accessibilityLabel("\(model.title), \(model.metaLine)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    func compactPreview(selectedMeeting: MeetingRecord?) -> some View {
+        if let meeting = selectedMeeting {
+            MeetingsDetailPane(meeting: meeting, event: nil, folders: appState.folders,
+                               controller: controller, links: personLinks(meeting.id),
+                               onCopySummary: { copySummary($0) })
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            Text("No meeting selected")
+                .font(MuesliTheme.callout())
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    func compactBarContent(context: FolderContext, meetings: [MeetingRecord]) -> MeetingsActionBarContent {
+        let detail = MeetingsCompactRailLogic.footerDetail(
+            count: meetings.count,
+            totalDuration: MeetingsCompactRailLogic.totalDuration(of: meetings))
+        return MeetingsActionBarContent(title: context.locationTitle,
+                                        detail: detail,
+                                        toast: toast,
+                                        primaryLabel: meetings.isEmpty ? nil : MeetingsCompactRailLogic.footerCommands[0])
+    }
+
+    func handleCompactRailKey(_ command: MuesliListCommand, context: FolderContext,
+                              meetings: [MeetingRecord], selectedID: Int64?) -> Bool {
+        if MuesliContextMenuCoordinator.isAnyOpen { return false }
+        switch command {
+        case .activate:
+            guard let selectedID else { return false }
+            controller.showMeetingDocument(id: selectedID)
+            return true
+        case .escape:
+            if panel.isOpen {
+                panel.close()
+                return true
+            }
+            return false
+        case .shortcut(let shortcut):
+            if shortcut == MeetingsBottomEdge.actionsShortcut { toggleActionPanel(); return true }
+            if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
+            if shortcut == MeetingsBottomEdge.newMeetingShortcut {
+                controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
+                return true
+            }
+            return false
+        default:
+            return false
+        }
     }
 }
 

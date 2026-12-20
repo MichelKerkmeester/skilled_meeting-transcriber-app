@@ -3,8 +3,86 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
+import AVFoundation
 import SwiftUI
 import MuesliCore
+
+// MARK: - 1b. EMPTY DICTATIONS STATE
+/// The pure state decisions of an empty Dictations page: which cause shows, the exact copy and
+/// the gesture instruction built from the configured binding, so the key cap and the spoken
+/// sentence always name the same key.
+enum DictationsEmptyStateLogic {
+    enum State: Equatable {
+        case firstTime
+        case filteredMiss
+        case searching
+        case missingMicrophonePermission
+        case missingShortcut
+    }
+
+    struct Copy: Equatable {
+        let title: String
+        let detail: String
+        let actionTitle: String?
+    }
+
+    static let pageTitle = "Dictations"
+    static let footerDetail = "No dictations yet"
+    static let changeShortcutTitle = "Change shortcut"
+
+    static func bindingLabel(for hotkey: HotkeyConfig) -> String {
+        guard !hotkey.isCombination, let symbol = HotkeyConfig.symbolLabel(for: hotkey.keyCode) else {
+            return hotkey.displayLabel
+        }
+        let parts = symbol.split(separator: " ", maxSplits: 1)
+        guard parts.count == 2 else { return hotkey.displayLabel }
+        return "\(parts[1]) \(hotkey.label)"
+    }
+
+    static func gesturePrefix(isToggle: Bool) -> String { isToggle ? "Press" : "Hold" }
+    static func gestureSuffix(isToggle: Bool) -> String {
+        isToggle ? "and press again to stop." : "and speak. Release to insert."
+    }
+
+    static func gestureInstruction(bindingLabel: String, isToggle: Bool) -> String {
+        "\(gesturePrefix(isToggle: isToggle)) \(bindingLabel) \(gestureSuffix(isToggle: isToggle))"
+    }
+
+    static func state(hasDictations: Bool, isSearching: Bool, hasFilter: Bool,
+                      hasMicrophonePermission: Bool, hasShortcut: Bool) -> State? {
+        guard !hasDictations else { return nil }
+        if isSearching { return .searching }
+        if hasFilter { return .filteredMiss }
+        if !hasMicrophonePermission { return .missingMicrophonePermission }
+        if !hasShortcut { return .missingShortcut }
+        return .firstTime
+    }
+
+    static func copy(for state: State) -> Copy {
+        switch state {
+        case .firstTime:
+            return Copy(title: "Dictate into any text field",
+                        detail: "Place your cursor where you want the text.",
+                        actionTitle: changeShortcutTitle)
+        case .filteredMiss:
+            return Copy(title: "No matching dictations",
+                        detail: "Try another search, source, app, or time range.",
+                        actionTitle: nil)
+        case .searching:
+            return Copy(title: "No matching dictations",
+                        detail: "Try another search.",
+                        actionTitle: nil)
+        case .missingMicrophonePermission:
+            return Copy(title: "Microphone access is off",
+                        detail: "Allow Microphone access in System Settings to dictate into any text field.",
+                        actionTitle: "Open Microphone settings")
+        case .missingShortcut:
+            return Copy(title: "No dictation shortcut",
+                        detail: "Set a dictation shortcut in Shortcuts to start dictating from any app.",
+                        actionTitle: "Open Shortcuts")
+        }
+    }
+}
 
 // MARK: - 2. DICTATIONS VIEW
 /// Every dictation as a keyboard list: the search field on top, a gray line of figures and
@@ -87,8 +165,16 @@ struct DictationsView: View {
     }
 
     private func content(_ state: ListState) -> some View {
-        MuesliListScreen(search: { searchRow }) {
-            headerLine
+        MuesliListScreen(search: {
+            if !hasAnyDictations && !isSearching {
+                dictationsHeader
+            } else {
+                searchRow
+            }
+        }) {
+            if hasAnyDictations || isSearching {
+                headerLine
+            }
             if !appState.failedDictations.isEmpty {
                 FailedDictationsView(appState: appState, controller: controller)
                     .padding(.horizontal, MuesliTheme.spacing16)
@@ -100,6 +186,49 @@ struct DictationsView: View {
                 listScroll(groups: state.groups, rows: state.rows, selection: state.selection)
             }
         }
+    }
+
+    /// The page header an empty Dictations page carries in place of the search field and its
+    /// filters, as the board draws it above the centered hold-and-speak state.
+    private var dictationsHeader: some View {
+        MuesliPaneHeader(title: "Dictations",
+                         fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                         horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         leading: {
+                             MuesliStoredIcon(symbol: "waveform", size: MuesliTheme.glyphLarge)
+                                 .foregroundStyle(MuesliTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
+    }
+
+    /// Whether the library holds any dictation at all: metrics, filters and formatting tips stay
+    /// out of an empty page until a first session exists.
+    private var hasAnyDictations: Bool {
+        !appState.dictationRows.isEmpty || appState.dictationStats.totalSessions > 0
+    }
+
+    private var hasActiveFilter: Bool {
+        selectedFilter != .all || appState.dictationOriginFilter != .all || appState.dictationApplicationFilter != nil
+    }
+
+    /// The microphone permission the empty states read. An unloaded snapshot keeps the first-time
+    /// state, and a known denial shows the Microphone settings recovery.
+    private var microphoneAuthorized: Bool {
+        guard let snapshot = appState.interactionPermissionSnapshot else { return true }
+        return snapshot.microphone
+    }
+
+    private var hasDictationShortcut: Bool {
+        let config = appState.config
+        return config.dictationHotkey.isValidDictationShortcut
+            && (config.enablePushToTalk || config.isDictationCombinationToggle || config.dictationHotkey.isCombination)
+    }
+
+    private var emptyStateKind: DictationsEmptyStateLogic.State {
+        DictationsEmptyStateLogic.state(hasDictations: hasAnyDictations, isSearching: isSearching,
+                                        hasFilter: hasActiveFilter, hasMicrophonePermission: microphoneAuthorized,
+                                        hasShortcut: hasDictationShortcut) ?? .firstTime
     }
 
     private func listBehaviors(_ view: some View, state: ListState) -> some View {
@@ -353,46 +482,79 @@ struct DictationsView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: MuesliTheme.spacing12) {
+        let kind = emptyStateKind
+        let copy = DictationsEmptyStateLogic.copy(for: kind)
+        return VStack(spacing: MuesliTheme.spacing12) {
             Spacer()
-            MuesliIcon(isSearching ? .magnifyingGlass : .microphone, size: MuesliTheme.glyphDisplay, weight: .display, badge: isSearching ? .none : .plus)
-                .foregroundStyle(MuesliTheme.textTertiary)
-            Text(isSearching ? "No matching dictations" : emptyStateTitle)
-                .font(MuesliTheme.title3())
-                .foregroundStyle(MuesliTheme.textSecondary)
-            Text(isSearching ? (searchError ?? "Try another search") : emptyStateInstruction)
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textTertiary)
+            MuesliEmptyState(symbol: kind == .searching ? "magnifyingglass" : "mic",
+                             title: copy.title, detail: copy.detail) {
+                if kind == .firstTime {
+                    VStack(spacing: MuesliTheme.spacing12) {
+                        gestureRow
+                        changeShortcutButton
+                    }
+                    .padding(.top, MuesliTheme.spacing4)
+                } else {
+                    recoveryAction(kind: kind, title: copy.actionTitle)
+                }
+            }
             Spacer()
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var emptyStateInstruction: String {
-        if appState.dictationOriginFilter != .all
-            || selectedFilter != .all
-            || appState.dictationApplicationFilter != nil {
-            return "Try another source, app, or time range"
-        }
-        let useCase = appState.config.resolvedOnboardingUseCase
-        if appState.config.enablePushToTalk
-            && (useCase.includesDictation || !useCase.includesVoiceNotes) {
-            return appState.config.dictationStartPrompt
-        }
-        if useCase.includesVoiceNotes {
-            return "Click Record Voice Note to capture your first note"
-        }
-        return "No dictations yet"
+    /// The binding the key cap draws, read from the current dictation shortcut settings.
+    private var bindingLabel: String {
+        DictationsEmptyStateLogic.bindingLabel(for: appState.config.dictationHotkey)
     }
 
-    private var emptyStateTitle: String {
-        if let application = appState.dictationApplicationFilter {
-            return "No dictations for \(application.name)"
+    private var gestureRow: some View {
+        let isToggle = appState.config.isDictationCombinationToggle
+        return HStack(spacing: MuesliTheme.spacing8) {
+            Text(DictationsEmptyStateLogic.gesturePrefix(isToggle: isToggle))
+            MuesliKeyCap(glyph: bindingLabel, size: .prompt)
+            Text(DictationsEmptyStateLogic.gestureSuffix(isToggle: isToggle))
         }
-        switch appState.dictationOriginFilter {
-        case .all: return "No dictations yet"
-        case .thisMac: return "No dictations from this Mac"
-        case .fromIPhone: return "No dictations from iPhone"
+        .font(MuesliTheme.body())
+        .foregroundStyle(MuesliTheme.textSecondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DictationsEmptyStateLogic.gestureInstruction(bindingLabel: bindingLabel, isToggle: isToggle))
+        .accessibilityIdentifier("dictations.gesture")
+    }
+
+    private var changeShortcutButton: some View {
+        Button {
+            controller.openSettings(.shortcuts, source: "Dictations")
+        } label: {
+            HStack(spacing: MuesliTheme.spacing6) {
+                MuesliIcon(.keyboard, size: MuesliTheme.glyphMedium)
+                Text(DictationsEmptyStateLogic.changeShortcutTitle)
+                    .font(MuesliTheme.caption().weight(.semibold))
+            }
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .frame(minHeight: MuesliTheme.controlHeight)
+        }
+        .buttonStyle(.muesli(.secondary))
+        .accessibilityIdentifier("dictations.changeShortcut")
+        .accessibilityHint("Opens the dictation shortcut in Shortcuts")
+    }
+
+    @ViewBuilder
+    private func recoveryAction(kind: DictationsEmptyStateLogic.State, title: String?) -> some View {
+        if let title {
+            Button {
+                switch kind {
+                case .missingMicrophonePermission: FeaturePermission.microphone.openSettings()
+                case .missingShortcut: controller.openSettings(.shortcuts, source: "Dictations")
+                default: break
+                }
+            } label: {
+                Text(title)
+                    .font(MuesliTheme.caption().weight(.semibold))
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(minHeight: MuesliTheme.controlHeight)
+            }
+            .buttonStyle(.muesli(.secondary))
         }
     }
 
@@ -454,6 +616,11 @@ struct DictationsView: View {
     }
 
     private func barContent(count: Int, total: Int, row: ActivityRow?) -> MeetingsActionBarContent {
+        if !hasAnyDictations && !isSearching {
+            return MeetingsActionBarContent(title: DictationsEmptyStateLogic.pageTitle,
+                                            detail: DictationsEmptyStateLogic.footerDetail,
+                                            toast: list.toast)
+        }
         var parts = [ActivityListLogic.barCountLabel(shown: count, total: total, searching: isSearching)]
         if selectedFilter != .all { parts.append(selectedFilter.label) }
         if appState.dictationOriginFilter != .all { parts.append(appState.dictationOriginFilter.label) }

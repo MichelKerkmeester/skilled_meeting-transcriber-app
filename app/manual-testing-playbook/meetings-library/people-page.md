@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the **People** screen of the sidebar. It reads the table of voices, sorts it by a header, edits the fixture person's name in place and puts it back, plays the voice with Space, folds the person's meetings out and in, opens the Command-K panel, follows the voice settings sheet to the speaker name switches in **Settings**, opens the review from that sheet, and cancels the dialog that would forget every voice. It matters because this screen is where a person sees which voices the Mac keeps and where the switches that decide that are.
 
+Design wave check: an empty People page shows the shared borderless empty state No people yet with Name speakers in a meeting to add them here., New meeting with Command-N and Import audio, no scope or sort chips and the footer Voice samples stay on this Mac with Ask and Actions.
+
 ---
 
 ## 2. SCENARIO CONTRACT

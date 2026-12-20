@@ -212,6 +212,14 @@
       "preview",
       "chip"
      ]
+    },
+    {
+     "property": "size",
+     "swiftEnum": "MuesliKeyCap.Size",
+     "values": [
+      "inline",
+      "prompt"
+     ]
     }
    ],
    "slots": [
@@ -1714,7 +1722,8 @@
     "accessory",
     "crumbs",
     "history buttons",
-    "header accessory"
+    "header accessory",
+    "trailing chip or control"
    ],
    "parts": [],
    "model": [],
@@ -1748,7 +1757,8 @@
       "bar",
       "banner",
       "toast",
-      "progressBanner"
+      "progressBanner",
+      "blocker"
      ]
     }
    ],
@@ -2459,6 +2469,49 @@
    "html": "muesli-design-system.html#vidshot-pill",
    "page": "components/vidshot-pill/README.md",
    "gallery": "vidshot-pill"
+  },
+  {
+   "name": "Update badge",
+   "tier": 1,
+   "swiftType": "MuesliUpdateBadge",
+   "file": "design-system/atoms/muesli-update-badge.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "MuesliUpdateBadge.Size",
+     "values": [
+      "label",
+      "indicator"
+     ]
+    }
+   ],
+   "slots": [
+    "glyph",
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#update-badge",
+   "html": "muesli-design-system.html#update-badge",
+   "page": "components/update-badge/README.md",
+   "gallery": "update-badge"
+  },
+  {
+   "name": "Creation actions",
+   "tier": 1,
+   "swiftType": "MuesliCreationActions",
+   "file": "design-system/molecules/muesli-creation-actions.swift",
+   "axes": [],
+   "slots": [
+    "new meeting",
+    "import audio"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#creation-actions",
+   "html": "muesli-design-system.html#creation-actions",
+   "page": "components/creation-actions/README.md",
+   "gallery": "creation-actions"
   }
  ],
  "internals": [

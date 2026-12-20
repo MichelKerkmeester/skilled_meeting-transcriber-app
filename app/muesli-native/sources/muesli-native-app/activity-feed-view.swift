@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
+import AppKit
 import SwiftUI
 import MuesliCore
 import AIElementsSwift
@@ -222,7 +223,7 @@ struct ActivityFeedView: View {
     /// The figures on the left as gray accessories; the source, app, privacy and date controls on
     /// the right; the privacy note under them while privacy is on.
     private var headerLine: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+        VStack(alignment: .leading, spacing: rem(4)) {
             HStack(spacing: MuesliTheme.spacing12) {
                 ActivityStatsLine(
                     stats: ActivityStatsLogic.stats(dictation: appState.dictationStats,
@@ -243,8 +244,8 @@ struct ActivityFeedView: View {
                 PrivacyStatlineNote()
             }
         }
-        .padding(.horizontal, MuesliTheme.spacing16)
-        .padding(.vertical, MuesliTheme.spacing8)
+        .padding(.horizontal, rem(16))
+        .padding(.vertical, rem(8))
         .overlay(alignment: .bottom) {
             Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
         }
@@ -324,7 +325,7 @@ struct ActivityFeedView: View {
                     if isSearching && keepsSearchRows && searchHasMore {
                         Button(searchPending ? "Loading more…" : "Load more results") { searchLimit += 50 }
                             .disabled(searchPending)
-                            .padding(ActivityFeedMetrics.loadMoreInset)
+                            .padding(rem(10))
                     } else if !isSearching && appState.hasMoreTimelineEntries {
                         Color.clear
                             .frame(height: 1)
@@ -332,8 +333,8 @@ struct ActivityFeedView: View {
                     }
                 }
                 .scrollTargetLayout()
-                .padding(.horizontal, MuesliTheme.spacing8)
-                .padding(.bottom, MuesliTheme.spacing12)
+                .padding(.horizontal, rem(8))
+                .padding(.bottom, rem(12))
             }
             .scrollPosition(id: Binding(
                 get: { appState.timelineScrollAnchor },
@@ -433,11 +434,111 @@ struct ActivityFeedView: View {
     }
 }
 
-// MARK: - 6. VIDSHOTS PAGE
+// MARK: - 6. VIDSHOTS PAGE STATE
+/// The pure state resolution of the Vidshots page: which centered state draws, the reason it
+/// shows and the one command that clears it. Recording off is a blocker card with Open settings,
+/// a missing permission and a busy microphone each name their own cause and remedy, and the
+/// ready state puts Start Vidshot in the same centered position.
+enum VidshotsPageLogic {
+    enum Presentation: Equatable {
+        case off
+        case permission(String)
+        case busy(String)
+        case ready
+        case recording
+        case list
+    }
+
+    enum Action: Equatable {
+        case openExperimentalSettings
+        case openSystemSettings(String)
+        case startVidshot
+        case finishVidshot
+    }
+
+    struct Copy: Equatable {
+        let title: String
+        let detail: String
+        let blockerTitle: String?
+        let blockerMessage: String?
+        let actionTitle: String?
+        let action: Action?
+    }
+
+    static let pageTitle = "Vidshots"
+    static let privacyNote = "Recordings and transcripts stay on this Mac"
+    static let grammar = "Narrate a window or a selected screen region."
+
+    static func presentation(enabled: Bool, isRecording: Bool, hasRecords: Bool,
+                             state: FeedbackCapturePillState?) -> Presentation {
+        if isRecording { return .recording }
+        guard enabled else { return .off }
+        if case .blocked(let permission)? = state { return .permission(permission) }
+        if case .busy(let activity)? = state { return .busy(activity) }
+        return hasRecords ? .list : .ready
+    }
+
+    static func copy(for presentation: Presentation) -> Copy {
+        switch presentation {
+        case .off:
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: "Vidshot is off",
+                        blockerMessage: "Turn it on in Settings under Experimental.",
+                        actionTitle: "Open settings", action: .openExperimentalSettings)
+        case .permission(let permission):
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: "Vidshot needs \(permission)",
+                        blockerMessage: "Allow \(permission) access in System Settings, then return here to start.",
+                        actionTitle: "Open System Settings", action: .openSystemSettings(permission))
+        case .busy(let activity):
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: "\(activity) is using the audio",
+                        blockerMessage: "Finish it or wait for it to end, then try the Vidshot again.",
+                        actionTitle: "Try again", action: .startVidshot)
+        case .ready:
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: nil, blockerMessage: nil,
+                        actionTitle: "Start Vidshot", action: .startVidshot)
+        case .recording:
+            return Copy(title: "Recording a Vidshot", detail: "Select Stop Vidshot to finish and save it.",
+                        blockerTitle: nil, blockerMessage: nil,
+                        actionTitle: "Stop Vidshot", action: .finishVidshot)
+        case .list:
+            return Copy(title: pageTitle, detail: privacyNote,
+                        blockerTitle: nil, blockerMessage: nil,
+                        actionTitle: "Start Vidshot", action: .startVidshot)
+        }
+    }
+
+    static func noticeStyle(for presentation: Presentation) -> MuesliNotice.Style {
+        switch presentation {
+        case .off: return .info
+        case .permission: return .warning
+        case .busy: return .warning
+        case .ready, .recording, .list: return .info
+        }
+    }
+}
+
+// MARK: - 7. VIDSHOTS PAGE
 struct VidshotsPage: View {
     let appState: AppState
     let controller: MuesliController
+    /// Shared with the dashboard, which draws the bottom action bar.
+    var chrome = MeetingsListChrome()
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
+    @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @State private var playingID: String?
+    @State private var panel = MuesliActionPanelState()
+
+    private var presentation: VidshotsPageLogic.Presentation {
+        let capture = controller.feedbackCapture
+        let isRecording = capture.ownsMicrophone || (capture.state?.isRecording ?? false)
+        return VidshotsPageLogic.presentation(enabled: controller.config.enableFeedbackCapture,
+                                              isRecording: isRecording,
+                                              hasRecords: !capture.records.isEmpty,
+                                              state: capture.state)
+    }
 
     var body: some View {
         let records = controller.feedbackCapture.records
@@ -452,85 +553,195 @@ struct VidshotsPage: View {
                 }, backLabel: appState.vidshotDetailReturnsToMeetings ? "Meetings" : "Vidshots")
                 .id(id)
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: MuesliTheme.spacing16) {
-                            vidshotsTitle
-                            Spacer(minLength: MuesliTheme.spacing16)
-                            recordingButton
-                        }
-                        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                            vidshotsTitle
-                            recordingButton
-                        }
-                    }
-                    .padding(.horizontal, MuesliTheme.pageInset)
-                    if records.isEmpty {
-                        MuesliEmptyState(
-                            symbol: "video",
-                            title: "No Vidshots yet",
-                            detail: "Record a window or screen region to create a Vidshot."
-                        )
-                        .frame(maxWidth: .infinity, minHeight: rem(250))
-                    } else {
-                        LazyVStack(spacing: 0) {
-                            ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
-                                if index == 0 || !Calendar.current.isDate(
-                                    Date(timeIntervalSince1970: record.createdAt),
-                                    inSameDayAs: Date(timeIntervalSince1970: records[index - 1].createdAt)) {
-                                    Text(Date(timeIntervalSince1970: record.createdAt).formatted(date: .abbreviated, time: .omitted))
-                                        .font(MuesliTheme.captionSemibold())
-                                        .foregroundStyle(MuesliTheme.textSecondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.horizontal, MuesliTheme.pageInset)
-                                        .padding(.top, MuesliTheme.spacing16)
-                                }
-                                TimelineVidshotRow(record: record, store: controller.feedbackCapture.store,
-                                    revision: appState.timelineHistoryRevision, playingID: $playingID,
-                                    onSelect: {
-                                        appState.vidshotDetailReturnsToMeetings = false
-                                        appState.selectedVidshotID = record.id
-                                    },
-                                    onCopy: { await controller.feedbackCapture.copy(id: record.id) },
-                                    onDelete: { try await controller.feedbackCapture.delete(id: record.id) })
-                            }
-                        }
-                    }
+            VStack(spacing: 0) {
+                vidshotsHeader(startVisible: records.isEmpty ? nil : (presentation == .recording ? .finish : .start))
+                pageBody(records: records)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(MuesliTheme.backgroundBase)
+            .overlay(alignment: .bottomTrailing) {
+                if panel.isOpen {
+                    MuesliActionPanelState.overlay(root: actionSections, panel: $panel)
                 }
-                // The shared page top, so the title sits where every other page title sits.
-                .padding(.top, MuesliTheme.pageTop)
             }
+            .onChange(of: barContent, initial: true) { _, content in
+                chrome.bar = content
+            }
+            .onChange(of: chrome.actionsRequest) { _, _ in panel.toggle() }
+            .onChange(of: chrome.chatPanelOpen) { _, open in
+                if !open { panel.close() }
+            }
+            .onAppear {
+                if case .actions = openPanelOnAppear { panel.open() }
+            }
+            .onDisappear { panel.close() }
             .task { await controller.feedbackCapture.reload() }
-        }
-    }
-
-    private var vidshotsTitle: some View {
-        PageTitle("Vidshots")
-            .fixedSize()
-    }
-
-    private var recordingButton: some View {
-        let isRecording = controller.feedbackCapture.ownsMicrophone
-        return Button {
-            controller.toggleFeedbackCapture()
-        } label: {
-            HStack(spacing: MuesliTheme.spacing6) {
-                MuesliIcon((isRecording) ? .stop : .plus, size: MuesliTheme.glyphSmall, weight: (isRecording) ? .state : .line)
-                Text(isRecording ? "Finish Vidshot" : "Start Vidshot")
-                    .font(MuesliTheme.captionSemibold())
-                    .lineLimit(1)
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                Task { await controller.feedbackCapture.reload() }
             }
-            .padding(.horizontal, MuesliTheme.spacing12)
-            .padding(.vertical, MuesliTheme.spacing8)
+            .muesliKeyMonitor(isActive: true, editorShortcuts: [MeetingsBottomEdge.askShortcut, MeetingsBottomEdge.actionsShortcut]) { command, _ in
+                guard case .shortcut(let shortcut) = command else { return false }
+                if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
+                if shortcut == MeetingsBottomEdge.actionsShortcut { panel.toggle(); return true }
+                return false
+            }
         }
-        .buttonStyle(.muesli(.primary))
-        .disabled(!controller.config.enableFeedbackCapture && !isRecording)
-        .help(!controller.config.enableFeedbackCapture && !isRecording
-            ? "Enable Vidshot in Settings to start recording"
-            : (isRecording ? "Finish recording" : "Start a Vidshot"))
-        .accessibilityIdentifier("vidshots.record")
-        .fixedSize()
+    }
+
+    private enum HeaderStart {
+        case start, finish
+    }
+
+    @ViewBuilder
+    private func vidshotsHeader(startVisible: HeaderStart?) -> some View {
+        let trailing: AnyView? = startVisible.map { start in
+            AnyView(
+                Button {
+                    controller.toggleFeedbackCapture()
+                } label: {
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        MuesliIcon(start == .finish ? .stop : .plus, size: MuesliTheme.glyphSmall, weight: start == .finish ? .state : .line)
+                        Text(start == .finish ? "Finish Vidshot" : "Start Vidshot")
+                            .font(MuesliTheme.caption().weight(.semibold))
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(minHeight: MuesliTheme.controlHeight)
+                }
+                .buttonStyle(.muesli(.primary))
+                .fixedSize()
+                .accessibilityIdentifier("vidshots.record")
+            )
+        }
+        MuesliPaneHeader(title: VidshotsPageLogic.pageTitle,
+                         fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                         horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         combinesAccessibility: false,
+                         trailing: trailing,
+                         leading: {
+                             VidshotIcon()
+                                 .frame(width: MuesliTheme.glyphLarge, height: MuesliTheme.glyphLarge)
+                                 .foregroundStyle(MuesliTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
+    }
+
+    @ViewBuilder
+    private func pageBody(records: [FeedbackCaptureRecord]) -> some View {
+        let state = presentation
+        if state == .list || state == .recording && !records.isEmpty {
+            listBody(records: records)
+        } else {
+            centeredBody(state: state)
+        }
+    }
+
+    private func centeredBody(state: VidshotsPageLogic.Presentation) -> some View {
+        let copy = VidshotsPageLogic.copy(for: state)
+        return VStack(spacing: MuesliTheme.spacing24) {
+            VStack(spacing: MuesliTheme.spacing8) {
+                MuesliIcon(.videoCamera, size: MuesliTheme.glyphDisplay, weight: .display)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+                Text(copy.title)
+                    .font(MuesliTheme.title3())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                Text(copy.detail)
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            if let blockerTitle = copy.blockerTitle, let blockerMessage = copy.blockerMessage {
+                MuesliNotice(style: VidshotsPageLogic.noticeStyle(for: state),
+                             presentation: .blocker,
+                             title: blockerTitle,
+                             message: blockerMessage,
+                             actionTitle: copy.actionTitle,
+                             action: copy.action.map { action in { perform(action) } })
+            } else if let actionTitle = copy.actionTitle, let action = copy.action {
+                Button {
+                    perform(action)
+                } label: {
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        Text(actionTitle)
+                            .font(MuesliTheme.caption().weight(.semibold))
+                        MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(minHeight: MuesliTheme.controlHeight)
+                }
+                .buttonStyle(.muesli(.primary))
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, MuesliTheme.spacing24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func perform(_ action: VidshotsPageLogic.Action) {
+        panel.close()
+        switch action {
+        case .openExperimentalSettings:
+            controller.openSettings(.pane(.experimental),
+                                    anchor: SettingsSearchIndex.anchor("Vidshot"), source: "Vidshots")
+        case .openSystemSettings(let permission):
+            if let feature = FeaturePermission(rawValue: permission) { feature.openSettings() }
+        case .startVidshot, .finishVidshot:
+            controller.toggleFeedbackCapture()
+        }
+    }
+
+    @ViewBuilder
+    private func listBody(records: [FeedbackCaptureRecord]) -> some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
+                    if index == 0 || !Calendar.current.isDate(
+                        Date(timeIntervalSince1970: record.createdAt),
+                        inSameDayAs: Date(timeIntervalSince1970: records[index - 1].createdAt)) {
+                        Text(Date(timeIntervalSince1970: record.createdAt).formatted(date: .abbreviated, time: .omitted))
+                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, MuesliTheme.pageInset)
+                            .padding(.top, MuesliTheme.spacing16)
+                    }
+                    TimelineVidshotRow(record: record, store: controller.feedbackCapture.store,
+                        revision: appState.timelineHistoryRevision, playingID: $playingID,
+                        onSelect: {
+                            appState.vidshotDetailReturnsToMeetings = false
+                            appState.selectedVidshotID = record.id
+                        },
+                        onCopy: { await controller.feedbackCapture.copy(id: record.id) },
+                        onDelete: { try await controller.feedbackCapture.delete(id: record.id) })
+                }
+            }
+        }
+    }
+
+    private var barContent: MeetingsActionBarContent {
+        MeetingsActionBarContent(title: VidshotsPageLogic.pageTitle,
+                                 detail: VidshotsPageLogic.privacyNote,
+                                 toast: nil)
+    }
+
+    private var actionSections: [MuesliActionSection] {
+        let state = presentation
+        var actions: [MuesliAction] = []
+        let copy = VidshotsPageLogic.copy(for: state)
+        if let title = copy.actionTitle, let action = copy.action {
+            actions.append(MuesliAction(id: "vidshots-primary", title: title, symbol: "videoCamera") {
+                perform(action)
+            })
+        }
+        actions.append(MuesliAction(id: "vidshots-settings", title: "Open Vidshot settings…", symbol: "gearSix") {
+            panel.close()
+            controller.openSettings(.pane(.experimental),
+                                    anchor: SettingsSearchIndex.anchor("Vidshot"), source: "Vidshots")
+        })
+        var sections = [MuesliActionSection(id: "vidshots", title: "Vidshots", actions: actions)]
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        return sections
     }
 }
 
@@ -569,9 +780,9 @@ struct TimelineVidshotRow: View {
         HStack(alignment: .top, spacing: MuesliTheme.spacing20) {
             Button(action: onSelect) {
                 Text(ActivityFeedView.formatTime(Date(timeIntervalSince1970: record.createdAt).ISO8601Format()))
-                    .font(MuesliTheme.font(size: ActivityFeedMetrics.timeColumnFontSize, weight: .medium, design: .monospaced))
+                    .font(.system(size: rem(13), weight: .medium, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textTertiary)
-                    .frame(width: rem(80), alignment: .leading).padding(.top, ActivityFeedMetrics.timeColumnTopInset)
+                    .frame(width: rem(80), alignment: .leading).padding(.top, rem(2))
             }.buttonStyle(.plain)
                 .accessibilityLabel("Open Vidshot recorded \(Date(timeIntervalSince1970: record.createdAt).formatted())")
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
@@ -579,7 +790,7 @@ struct TimelineVidshotRow: View {
                     Button(action: onSelect) {
                         HStack(spacing: MuesliTheme.spacing8) {
                             VidshotIcon().frame(width: rem(14), height: rem(14)).foregroundStyle(MuesliTheme.accentText)
-                            Text("Vidshot").font(MuesliTheme.headline()).foregroundStyle(MuesliTheme.textPrimary)
+                            Text("Vidshot").font(MuesliTheme.font(size: 14, weight: .semibold)).foregroundStyle(MuesliTheme.textPrimary)
                             if !appName.isEmpty {
                                 Text(appName).font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textSecondary).lineLimit(1)
                             }
@@ -588,10 +799,10 @@ struct TimelineVidshotRow: View {
                         }
                     }.buttonStyle(.plain).accessibilityHint("Open Vidshot")
                     Spacer(minLength: 0)
-                    HStack(spacing: ActivityFeedMetrics.actionSpacing) {
+                    HStack(spacing: rem(2)) {
                         if copyConfirmation != nil {
                             Text("Copied").font(MuesliTheme.captionMedium())
-                                .foregroundStyle(MuesliTheme.successText).padding(.trailing, MuesliTheme.spacing4)
+                                .foregroundStyle(MuesliTheme.successText).padding(.trailing, rem(4))
                         }
                         TimelineRowActionButton(
                             symbol: copyConfirmation == nil ? "doc.on.doc" : "checkmark",
@@ -624,7 +835,7 @@ struct TimelineVidshotRow: View {
                         .frame(height: rem(220))
                         .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                 }
-                HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
+                HStack(alignment: .top, spacing: rem(12)) {
                     if player == nil {
                         ZStack {
                             Button(action: onSelect) {
@@ -674,7 +885,7 @@ struct TimelineVidshotRow: View {
         }
         .background {
             Button(action: onSelect) {
-                Rectangle().fill(MuesliTheme.shadow.opacity(ActivityFeedMetrics.invisibleHitAreaOpacity)).contentShape(Rectangle())
+                Rectangle().fill(Color.black.opacity(0.001)).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHidden(true)
@@ -767,17 +978,4 @@ struct TimelineSearchRequest: Equatable {
         guard let completed else { return false }
         return scope == completed.scope && limit >= completed.limit
     }
-}
-
-// MARK: - 10. ACTIVITY FEED METRICS
-/// Sizes for the activity feed's load-more inset, vidshot row time column and action spacing,
-/// plus the near-transparent hit area. The theme applies the window zoom when it reads a
-/// length or builds a font.
-private enum ActivityFeedMetrics {
-    static let timeColumnFontSize: CGFloat = 13
-    static let invisibleHitAreaOpacity: Double = 0.001
-
-    static var loadMoreInset: CGFloat { rem(10) }
-    static var timeColumnTopInset: CGFloat { rem(2) }
-    static var actionSpacing: CGFloat { rem(2) }
 }

@@ -18,6 +18,27 @@ private enum DictionaryRowMetrics {
     static var tagsPanelTopInset: CGFloat { rem(120) }
 }
 
+// MARK: - 2b. SUGGESTIONS AND EMPTY COPY
+/// The Suggestions row explains near its label what turning suggestions on does, and hands
+/// VoiceOver the label, the switch value and the hint together as one control.
+enum DictionarySuggestionCopy {
+    static let label = "Dictionary suggestions"
+    static let description = "Fix words that dictation gets wrong as you type."
+    static let hint = "Briefly reads focused app text after dictation to detect corrections."
+
+    static func accessibilityValue(isOn: Bool) -> String {
+        isOn ? "On" : "Off"
+    }
+}
+
+/// The empty Dictionary page copy its controls draw.
+enum DictionaryEmptyCopy {
+    static let title = "No custom words yet"
+    static let detail = "Add names, brands and terms that transcription gets wrong."
+    static let addTitle = "Add word"
+    static let importTitle = "Import dictionary…"
+}
+
 // MARK: - 3. DICTIONARY VIEW
 /// The dictionary as an editable table, Finder's list view for words: the plain search bar with
 /// a filter chip and a sort chip, a compact Suggestions section, column headers that sort, a new
@@ -66,6 +87,13 @@ struct DictionaryView: View {
     @State private var addFilterNotice: String?
     @FocusState private var cellFocus: DictionaryCell?
     @FocusState private var searchFocused: Bool
+    /// The empty page's own control that takes focus back when a cancelled file panel returns.
+    @FocusState private var emptyActionFocused: DictionaryEmptyAction?
+
+    private enum DictionaryEmptyAction: Hashable {
+        case add
+        case importFile
+    }
 
     /// Everything the keyboard, the panel, the rows and the bar read from one render.
     private struct ListState {
@@ -357,7 +385,7 @@ struct DictionaryView: View {
                             .padding(.vertical, MuesliTheme.spacing6)
                         }
                         if state.words.isEmpty && !isAdding {
-                            emptyState
+                            emptyState(minHeight: max(proxy.size.height - rem(64), rem(220)))
                         } else {
                             Section {
                                 if state.shown.isEmpty && !state.words.isEmpty {
@@ -398,34 +426,40 @@ struct DictionaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var emptyState: some View {
-        MuesliEmptyState(symbol: "character.book.closed", title: "No custom words yet",
-                         detail: "Add names, brands and terms that transcription gets wrong.") {
-            Button(action: startAdding) {
-                HStack(spacing: MuesliTheme.spacing6) {
-                    Text("Add word")
-                    MuesliShortcutHint(shortcut: DictionaryShortcuts.add)
+    /// The empty group centers in the room left under the Suggestions row, so it reads as the
+    /// page's answer instead of hanging just below the top controls. Add word is the primary
+    /// control and Import is a bordered secondary button with the same focus ring as any button.
+    private func emptyState(minHeight: CGFloat) -> some View {
+        MuesliEmptyState(symbol: "character.book.closed", title: DictionaryEmptyCopy.title,
+                         detail: DictionaryEmptyCopy.detail) {
+            VStack(spacing: MuesliTheme.spacing12) {
+                Button(action: startAdding) {
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        Text(DictionaryEmptyCopy.addTitle)
+                        MuesliShortcutHint(shortcut: DictionaryShortcuts.add)
+                    }
+                    .font(MuesliTheme.caption().weight(.semibold))
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(height: rem(28))
                 }
-                .font(MuesliTheme.captionMedium())
-                .padding(.horizontal, MuesliTheme.spacing12)
-                .frame(height: rem(28))
-            }
-            .buttonStyle(.muesli(.secondary))
-            Button(action: importDictionary) {
-                HStack(spacing: MuesliTheme.spacing6) {
-                    Text("Import dictionary…")
-                    MuesliShortcutHint(shortcut: DictionaryShortcuts.importFile)
+                .buttonStyle(.muesli(.primary))
+                .focused($emptyActionFocused, equals: .add)
+                Button(action: importDictionary) {
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        Text(DictionaryEmptyCopy.importTitle)
+                        MuesliShortcutHint(shortcut: DictionaryShortcuts.importFile)
+                    }
+                    .font(MuesliTheme.caption())
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(height: rem(28))
                 }
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .padding(.horizontal, MuesliTheme.spacing12)
-                .frame(height: rem(28))
+                .buttonStyle(.muesli(.secondary))
+                .focused($emptyActionFocused, equals: .importFile)
+                .disabled(appState.dictionaryFileOperation != nil)
             }
-            .buttonStyle(.muesli(.quiet))
-            .disabled(appState.dictionaryFileOperation != nil)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, DictionaryViewMetrics.emptyStateTopInset)
+        .frame(maxWidth: .infinity, minHeight: minHeight)
+        .accessibilityIdentifier("dictionary.empty")
     }
 
     private func newWordRow(layout: MuesliTableColumnLayout<DictionarySortKey>, marksWidth: CGFloat) -> some View {
@@ -526,16 +560,20 @@ struct DictionaryView: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
-            // Gray and without its explanation, so the switch stays findable without outweighing
-            // the words; the explanation lives in the help text and the VoiceOver hint.
-            Text("Dictionary suggestions")
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textTertiary)
-                .lineLimit(1)
-                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                Text(DictionarySuggestionCopy.label)
+                    .font(MuesliTheme.font(size: 12))
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .lineLimit(1)
+                Text(DictionarySuggestionCopy.description)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .lineLimit(1)
+            }
+            .accessibilityHidden(true)
             Spacer(minLength: rem(8))
             Toggle(
-                "Dictionary suggestions",
+                DictionarySuggestionCopy.label,
                 isOn: Binding(
                     get: { appState.config.enableDictionaryCorrectionPrompts },
                     set: { handleDictionaryCorrectionPromptsToggle($0) }
@@ -544,12 +582,16 @@ struct DictionaryView: View {
             .toggleStyle(.muesliSwitch)
             .labelsHidden()
             .controlSize(MuesliTheme.controlSize(.mini))
-            .accessibilityHint("Briefly reads focused app text after dictation to detect corrections.")
+            .accessibilityLabel(DictionarySuggestionCopy.label)
+            .accessibilityValue(DictionarySuggestionCopy.accessibilityValue(
+                isOn: appState.config.enableDictionaryCorrectionPrompts))
+            .accessibilityHint(DictionarySuggestionCopy.hint)
+            .help(DictionarySuggestionCopy.hint)
             .featureTourTarget(.dictionarySuggestions)
         }
         .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.rowHeight), alignment: .leading)
-        .help("Briefly reads focused app text after dictation to detect corrections")
+        .help(DictionarySuggestionCopy.hint)
         ForEach(Array(suggestions.prefix(suggestionLimit)), id: \.id) { suggestion in
             DictionarySuggestionRow(suggestion: suggestion, controller: controller)
         }
@@ -1261,7 +1303,15 @@ struct DictionaryView: View {
         panel.canChooseDirectories = false
         panel.canCreateDirectories = false
 
-        presentFilePanel(panel) { url in controller.importDictionary(from: url) }
+        presentFilePanel(panel, onCancel: {
+            if appState.config.customWords.isEmpty {
+                emptyActionFocused = .importFile
+            } else {
+                searchFocused = true
+            }
+        }) { url in
+            controller.importDictionary(from: url)
+        }
     }
 
     private func exportDictionary() {
@@ -1275,18 +1325,20 @@ struct DictionaryView: View {
         presentFilePanel(panel) { url in controller.exportDictionary(to: url) }
     }
 
-    private func presentFilePanel(_ panel: NSSavePanel, onPick: @escaping (URL) -> Void) {
+    private func presentFilePanel(_ panel: NSSavePanel, onCancel: @escaping () -> Void = {},
+                                  onPick: @escaping (URL) -> Void) {
         NSApp.activate()
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else {
+                onCancel()
+                return
+            }
+            onPick(url)
+        }
         if let window = NSApp.keyWindow ?? NSApp.mainWindow {
-            panel.beginSheetModal(for: window) { response in
-                guard response == .OK, let url = panel.url else { return }
-                onPick(url)
-            }
+            panel.beginSheetModal(for: window, completionHandler: finish)
         } else {
-            panel.begin { response in
-                guard response == .OK, let url = panel.url else { return }
-                onPick(url)
-            }
+            panel.begin(completionHandler: finish)
         }
     }
 }

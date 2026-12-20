@@ -334,7 +334,7 @@ enum MeetingsBottomEdge {
 
     static let askShortcut = MuesliShortcut("j", .command)
     static let actionsShortcut = MuesliShortcut("k", .command)
-    static let newMeetingShortcut = MuesliShortcut("n", .command)
+    static let newMeetingShortcut = MuesliCreationActions.newMeetingShortcut
     static let renameShortcut = MuesliShortcut("r", .command)
     static let moveShortcut = MuesliShortcut("m", [.command, .shift])
     static let deleteShortcut = MuesliShortcut("x", .control)
@@ -370,6 +370,11 @@ enum MeetingsBottomEdge {
         documentOpen: Bool = false
     ) -> (composer: Composer, showsActionBar: Bool) {
         if documentOpen { return (chatPanelOpen ? .panel : .collapsed, false) }
+        // Time Turner and Vidshots own the bottom action bar without a docked composer: Ask
+        // opens the chat window and Actions opens the page's own action panel.
+        if tab == .timeTurner || tab == .vidshots {
+            return searchActive ? (.none, false) : (.none, true)
+        }
         guard [.dictations, .meetings, .people].contains(tab) else { return (.none, false) }
         guard !searchActive else { return (.docked, false) }
         if tab == .meetings, navigation != .browser || showsPeople { return (.docked, false) }
@@ -2306,4 +2311,133 @@ private enum MeetingsDetailPaneMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factRowSpacing: CGFloat { rem(10) }
     static var factRowVerticalInset: CGFloat { rem(1.75) }
+
+// MARK: - 12. COMPACT RAIL
+/// The compact Meetings rail: at narrow window widths the browser drops to one list level beside
+/// the selected preview, keeps titles on the first line with their metadata below, and hides the
+/// preview before it would squeeze a title. An explicit Columns choice stays available with
+/// horizontal navigation and an empty library shows the merged pristine pane.
+enum MeetingsCompactRailLogic {
+    static let previewWidth: CGFloat = 243
+    static let minimumListWidth: CGFloat = 424
+    static var previewThreshold: CGFloat { previewWidth + minimumListWidth }
+    static let headerHeight: CGFloat = 40
+    static let folderColumnWidth: CGFloat = 252
+    /// The detail width below which the browser drops to the compact rail. It carries the same
+    /// unzoomed width as the window breakpoint in `DashboardWindowLayout` but compares the
+    /// detail column, so it stays a separate constant.
+    static let compactDetailWidthThreshold: CGFloat = 760
+
+    static func isCompactWidth(detailWidth: CGFloat) -> Bool {
+        isCompactWidth(detailWidth: detailWidth, factor: MuesliTheme.zoom.factor)
+    }
+
+    /// Compares the detail width against the zoom-scaled threshold, so a zoomed window keeps
+    /// the compact rail at the same unzoomed width as a window at actual size.
+    static func isCompactWidth(detailWidth: CGFloat, factor: CGFloat) -> Bool {
+        detailWidth < MuesliMetrics(factor: factor).rem(compactDetailWidthThreshold)
+    }
+
+    static func showsPreview(detailWidth: CGFloat) -> Bool {
+        showsPreview(detailWidth: detailWidth, factor: MuesliTheme.zoom.factor)
+    }
+
+    static func showsPreview(detailWidth: CGFloat, factor: CGFloat) -> Bool {
+        detailWidth >= MuesliMetrics(factor: factor).rem(previewThreshold)
+    }
+
+    /// The compact width resolves to one list level. An explicit choice of Icons, List or
+    /// Columns is honored, and Columns moves sideways through the levels it needs.
+    static func resolvedView(picked: FolderBrowserViewMode?) -> FolderBrowserViewMode {
+        picked ?? .list
+    }
+
+    struct Row: Equatable {
+        let meetingID: Int64
+        let title: String
+        let status: String?
+        let folder: String
+        let time: String?
+        let duration: String?
+        let metaLine: String
+    }
+
+    static func row(for meeting: MeetingRecord, folders: [MeetingFolder], now: Date,
+                    locale: Locale = .current, timeZone: TimeZone = .current) -> Row {
+        let status: String?
+        switch meeting.status {
+        case .recording: status = "Recording"
+        case .processing: status = "Processing"
+        case .failed: status = "Failed"
+        case .completed, .noteOnly: status = nil
+        }
+        let folder = meeting.folderID.flatMap { MeetingsListLogic.folderPath($0, folders: folders) } ?? "Unfiled"
+        var time: String?
+        if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
+            var style = Date.FormatStyle(date: .omitted, time: .shortened)
+            style.locale = locale
+            style.timeZone = timeZone
+            time = start.formatted(style)
+        }
+        let duration = meeting.source == .granolaImport ? nil : MeetingsListFormatting.shortDuration(meeting.durationSeconds)
+        let left = [status, folder].compactMap { $0 }.joined(separator: " · ")
+        let right = [time, duration].compactMap { $0 }.joined(separator: " ")
+        let metaLine = [left, right].filter { !$0.isEmpty }.joined(separator: "   ")
+        return Row(meetingID: meeting.id, title: meeting.title, status: status, folder: folder,
+                   time: time, duration: duration, metaLine: metaLine)
+    }
+
+    /// The path header names Meetings, then the whole current scope with no leading ellipsis.
+    static func pathParts(location: MeetingsFolderLocation, folders: [MeetingFolder],
+                          locationTitle: String) -> [String] {
+        var parts = ["Meetings"]
+        switch location {
+        case .library, .all:
+            parts.append("All meetings")
+        case .unfiled:
+            parts.append("Unfiled")
+        case .folder(let id):
+            if let path = MeetingsListLogic.folderPath(id, folders: folders) {
+                parts.append(contentsOf: path.components(separatedBy: " / "))
+            } else {
+                parts.append(locationTitle)
+            }
+        }
+        return parts
+    }
+
+    /// "9 meetings · 4h 40m": the footer states the library total once and leaves scope to the
+    /// path header.
+    static func footerDetail(count: Int, totalDuration: TimeInterval) -> String {
+        let duration = FolderBrowserLogic.recordedLabel(totalDuration) ?? "0m"
+        return "\(FolderBrowserLogic.countLabel(count)) · \(duration)"
+    }
+
+    static let footerCommands = ["Open meeting", "Ask", "Actions"]
+
+    static func totalDuration(of meetings: [MeetingRecord]) -> TimeInterval {
+        meetings.reduce(0) { $0 + $1.durationSeconds }
+    }
+}
+
+// MARK: - 13. PRISTINE EMPTY LIBRARY
+/// The pristine Meetings library: no meetings, no query and no filter, so the results and the
+/// preview merge into one pane beside the folder column while the saved view preference stays
+/// untouched for the first meeting.
+enum MeetingsEmptyLibraryLogic {
+    static let title = "No meetings yet"
+    static let detail = "Record a meeting or use an audio file."
+    static let clearFiltersTitle = "Clear filters"
+    static let pathParts = ["Meetings", "All meetings"]
+
+    static func isPristine(totalMeetingCount: Int, hasPreset: Bool, query: String,
+                           hasOriginFilter: Bool, hasPersonFilter: Bool, filterIsAll: Bool) -> Bool {
+        totalMeetingCount == 0 && !hasPreset
+            && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !hasOriginFilter && !hasPersonFilter && filterIsAll
+    }
+
+    static func footerDetail(count: Int) -> String {
+        "\(count) meeting\(count == 1 ? "" : "s")"
+    }
 }

@@ -405,23 +405,28 @@ struct MemoryExplorerView: View {
                 .modifier(TimeTurnerControlSurface(enabled: !inline))
                 }
                 Spacer()
-                Button { showsSearch.toggle() } label: { MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphMedium) }
-                    .accessibilityLabel("Search screen history")
-                    .help("Search by text, app, and date")
-                    .popover(isPresented: $showsSearch) {
-                        TimeTurnerSearchView(memory: memory, initialDay: day) { item in
-                            daySnapshot.prepare(for: item.capturedAt)
-                            scrubScale = VisualMemoryScrubScale(dates: daySnapshot.moments.map(\.capturedAt))
-                            day = item.capturedAt
-                            selectedCaptureID = item.id
-                            playhead = item.capturedAt
-                            showsSearch = false
+                let canInspect = TimeTurnerPageLogic.showsInspectionControls(hasContent: !ordered.isEmpty)
+                if canInspect {
+                    Button { showsSearch.toggle() } label: { MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphMedium) }
+                        .accessibilityLabel("Search screen history")
+                        .help("Search by text, app, and date")
+                        .popover(isPresented: $showsSearch) {
+                            TimeTurnerSearchView(memory: memory, initialDay: day) { item in
+                                daySnapshot.prepare(for: item.capturedAt)
+                                scrubScale = VisualMemoryScrubScale(dates: daySnapshot.moments.map(\.capturedAt))
+                                day = item.capturedAt
+                                selectedCaptureID = item.id
+                                playhead = item.capturedAt
+                                showsSearch = false
+                            }
                         }
-                    }
+                }
                 Label { Text("On this Mac") } icon: { MuesliIcon(.lockSimple, size: MuesliTheme.glyphMedium) }.font(MuesliTheme.font(.caption)).foregroundStyle(.secondary)
                 if inline {
-                    Button { expandExplorer() } label: { MuesliIcon(.arrowsOutSimple, size: MuesliTheme.glyphMedium).frame(width: rem(26), height: rem(26)) }
-                        .buttonStyle(.plain).accessibilityLabel("Expand screen history").disabled(selected == nil)
+                    if canInspect {
+                        Button { expandExplorer() } label: { MuesliIcon(.arrowsOutSimple, size: MuesliTheme.glyphMedium).frame(width: rem(26), height: rem(26)) }
+                            .buttonStyle(.plain).accessibilityLabel("Expand screen history").disabled(selected == nil)
+                    }
                 } else {
                     Button { closeExplorer() } label: { MuesliIcon(.x, size: MuesliTheme.glyphMedium).frame(width: rem(26), height: rem(26)) }
                         .modifier(TimeTurnerGlassButtons(enabled: true)).accessibilityLabel("Close screen history").keyboardShortcut(.cancelAction)

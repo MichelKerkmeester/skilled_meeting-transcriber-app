@@ -17,6 +17,8 @@ enum MuesliPaneHeaderMetrics {
     static var separatorSize: CGFloat { rem(11) }
     static var historyButtonSize: CGFloat { rem(28) }
     static var historyIconSize: CGFloat { MuesliTheme.glyphSmall }
+    static let pageHeight: CGFloat = 55
+    static let pageInset: CGFloat = 24
 }
 
 /// One step of a pane header's breadcrumb trail, such as the origin list or the open page.
@@ -66,6 +68,17 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
     /// The gap between the title line and the subtitle, in unzoomed points.
     var titleBottomPadding: CGFloat = 2
     var style: Style = .pane
+    /// The fixed height of a full-width page header, or nil for a pane's natural height.
+    var fixedHeight: CGFloat? = nil
+    /// The horizontal inset of a full-width page header from the page edges, in unzoomed points.
+    var horizontalInset: CGFloat = 0
+    /// Whether a full-width page header draws the list hairline along its bottom edge.
+    var showsBottomHairline: Bool = false
+    /// Whether a full-width page header reads as one element or keeps its trailing control
+    /// separately focusable.
+    var combinesAccessibility: Bool = true
+    /// The trailing control or status chip of a full-width page header, at the far end of the row.
+    var trailing: AnyView? = nil
     let leading: Leading
     let accessory: Accessory
     /// When set, the header draws the shared breadcrumb form: history buttons, the crumb trail
@@ -83,6 +96,11 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
          spacing: CGFloat = 10,
          titleBottomPadding: CGFloat = 2,
          style: Style = .pane,
+         fixedHeight: CGFloat? = nil,
+         horizontalInset: CGFloat = 0,
+         showsBottomHairline: Bool = false,
+         combinesAccessibility: Bool = true,
+         trailing: AnyView? = nil,
          @ViewBuilder leading: () -> Leading,
          @ViewBuilder accessory: () -> Accessory) {
         self.title = title
@@ -92,6 +110,11 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
         self.spacing = spacing
         self.titleBottomPadding = titleBottomPadding
         self.style = style
+        self.fixedHeight = fixedHeight
+        self.horizontalInset = horizontalInset
+        self.showsBottomHairline = showsBottomHairline
+        self.combinesAccessibility = combinesAccessibility
+        self.trailing = trailing
         self.leading = leading()
         self.accessory = accessory()
     }
@@ -176,6 +199,25 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
     }
 
     private var paneBody: some View {
+        if let fixedHeight {
+            row
+                .padding(.horizontal, rem(horizontalInset))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: rem(fixedHeight))
+                .overlay(alignment: .bottom) {
+                    if showsBottomHairline {
+                        Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .accessibilityElement(children: combinesAccessibility ? .combine : .contain)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack(alignment: .center, spacing: rem(spacing)) {
             leading
             VStack(alignment: .leading, spacing: 0) {
@@ -196,6 +238,10 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
                         .lineLimit(1)
                         .paneLineBox(12)
                 }
+            }
+            if let trailing {
+                Spacer(minLength: MuesliTheme.spacing8)
+                trailing
             }
         }
     }
@@ -224,9 +270,16 @@ extension MuesliPaneHeader where Leading == EmptyView {
          subtitleInk: Color = MuesliTheme.textTertiary,
          titleBottomPadding: CGFloat = 2,
          style: Style = .pane,
+         fixedHeight: CGFloat? = nil,
+         horizontalInset: CGFloat = 0,
+         showsBottomHairline: Bool = false,
+         combinesAccessibility: Bool = true,
+         trailing: AnyView? = nil,
          @ViewBuilder accessory: () -> Accessory) {
         self.init(title: title, subtitle: subtitle, titleInk: titleInk, subtitleInk: subtitleInk,
-                  titleBottomPadding: titleBottomPadding, style: style,
+                  titleBottomPadding: titleBottomPadding, style: style, fixedHeight: fixedHeight,
+                  horizontalInset: horizontalInset, showsBottomHairline: showsBottomHairline,
+                  combinesAccessibility: combinesAccessibility, trailing: trailing,
                   leading: { EmptyView() }, accessory: accessory)
     }
 }
@@ -237,9 +290,16 @@ extension MuesliPaneHeader where Leading == EmptyView, Accessory == EmptyView {
          titleInk: Color = MuesliTheme.textPrimary,
          subtitleInk: Color = MuesliTheme.textTertiary,
          titleBottomPadding: CGFloat = 2,
-         style: Style = .pane) {
+         style: Style = .pane,
+         fixedHeight: CGFloat? = nil,
+         horizontalInset: CGFloat = 0,
+         showsBottomHairline: Bool = false,
+         combinesAccessibility: Bool = true,
+         trailing: AnyView? = nil) {
         self.init(title: title, subtitle: subtitle, titleInk: titleInk, subtitleInk: subtitleInk,
-                  titleBottomPadding: titleBottomPadding, style: style,
+                  titleBottomPadding: titleBottomPadding, style: style, fixedHeight: fixedHeight,
+                  horizontalInset: horizontalInset, showsBottomHairline: showsBottomHairline,
+                  combinesAccessibility: combinesAccessibility, trailing: trailing,
                   leading: { EmptyView() }, accessory: { EmptyView() })
     }
 }

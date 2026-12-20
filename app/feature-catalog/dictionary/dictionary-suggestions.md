@@ -37,12 +37,15 @@ The "Suggestions" section lists the stored `dictionarySuggestions` as one line e
 
 ---
 
+The suggestions row explains beside its label what turning suggestions on does ("Fix words that dictation gets wrong as you type.") and hands VoiceOver the label, the switch value and the hint together as one control. The empty dictionary centers below the suggestions row, Add word is the primary control with Command-N, Import dictionary is a bordered secondary button with Shift-Command-I and a visible focus ring, and cancelling the file panel returns focus to Import dictionary.
+
 ## 3. SOURCE FILES
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
+| `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the suggestions description, combined VoiceOver label and value, and the empty dictionary shortcuts |
 | `muesli-native/sources/muesli-native-app/dictionary-suggestion-prompt-controller.swift` | Handler | line 11: DictionarySuggestionPromptController shows the floating card and runs its countdown |
 | `muesli-native/sources/muesli-native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
 | `muesli-native/sources/muesli-native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
