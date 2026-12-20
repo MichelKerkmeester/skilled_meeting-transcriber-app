@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Tool** | `git filter-repo` pinned by version and checksum, run on a fresh `git clone --mirror` in scratch |
-| **Public repo** | `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` named at `README.md:183` and `app-identity.swift:13` after path moves |
+| **Public repo** | `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` named at `README.md:183` and `app-identity.swift:13` after path moves |
 | **Precondition** | 116 closing head after child 010 passes both whole-tree zero-hit commands |
 | **Backup** | Full bundle with all refs, tags and notes copied off machine with SHA-256 and annotated rollback tag `backup/pre-history-rewrite` |
 | **Trailers** | One seven digit `Commit-Id` per commit, head `d0eb685a` at `0000571`, re-minted in topological order with `Spec:` trailers preserved |
@@ -112,7 +112,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Child 010 zero-hit closing head | Internal, build order | Pending | 011 plans from that closing head and records it when 010 closes |
-| Public repo `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` and push access | Operator controlled | Present per root README | Plan only. The operator supplies the fresh yes and runs or authorizes the push after 116 |
+| Public repo `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` and push access | Operator controlled | Present per root README | Plan only. The operator supplies the fresh yes and runs or authorizes the push after 116 |
 | Parent AI Systems repository at `/Users/michelkerkmeester/MEGA/Development/AI Systems` | External repo, read-only here | Present | The plan lists its Claude Project Sync Loop and nested mirror pinned hash references and supplies remap steps. This repo never edits it |
 | Rewriting AI Systems repository own history | Separate operator question | Not part of this plan | Recorded as a separate question with no action |
 <!-- /ANCHOR:dependencies -->

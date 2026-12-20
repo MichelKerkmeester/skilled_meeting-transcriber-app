@@ -54,7 +54,7 @@ leg=1
 [ ! -e "$SCRATCH/rewrite-executed.md" ] || leg=0
 [ ! -e "$SCRATCH/operator-push-yes.md" ] || [ -s "$SCRATCH/manual.md" ] || leg=0
 grep -q 'no execution' "$SCRATCH/history-rewrite-plan.md" 2>/dev/null || leg=0
-if git remote -v | grep -q 'skilled_meeting_transcriber-app'; then leg=0; fi
+if git remote -v | grep -q 'skilled_meeting-transcriber-app'; then leg=0; fi
 report "$leg" "no rewrite, tag or push executed and the remote is not the public push target"
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

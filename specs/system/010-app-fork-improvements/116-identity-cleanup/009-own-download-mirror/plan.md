@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 009: own download mirror"
-description: "Inventory every upstream URL and file fetched from assets.muesli.works, muesli-hq.github.io and Muesli-HQ GitHub releases with rg and path:line, audit licences and name blocked models, stage our own mirror release files in github.com/MichelKerkmeester/skilled_meeting_transcriber-app with manifests carrying pinned SHA-256 checksums, point code and tests at the mirror, prove no upstream host remains and leave the upload to the operator's fresh yes."
+description: "Inventory every upstream URL and file fetched from assets.muesli.works, muesli-hq.github.io and Muesli-HQ GitHub releases with rg and path:line, audit licences and name blocked models, stage our own mirror release files in github.com/MichelKerkmeester/skilled_meeting-transcriber-app with manifests carrying pinned SHA-256 checksums, point code and tests at the mirror, prove no upstream host remains and leave the upload to the operator's fresh yes."
 trigger_phrases:
   - "own download mirror plan"
   - "upstream download inventory plan"
@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, Bash, Python release scripts, JSON, TSV |
-| **Mirror host** | `github.com/MichelKerkmeester/skilled_meeting_transcriber-app` release assets, default tag `downloads-identity-v1` |
+| **Mirror host** | `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` release assets, default tag `downloads-identity-v1` |
 | **Mirror set** | 9 rewritten manifests in format `transcriber-model-manifest-v1`, 166 flattened model files, 4843962785 bytes, 1 checksum manifest, cleanup catalog and signature |
 | **Licences** | Mirror models CC-BY-4.0 and MIT, cleared cleanup models Apache-2.0, blocked models excluded and named |
 | **Branch** | `identity-009`, builds sequentially after 008 in packet 116 |

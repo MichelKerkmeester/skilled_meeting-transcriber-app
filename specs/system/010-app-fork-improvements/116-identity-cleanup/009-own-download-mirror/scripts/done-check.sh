@@ -65,7 +65,7 @@ leg=1
 [ -s "$SCRATCH/mirror-evidence.md" ] || leg=0
 [ -s "$SCRATCH/mirror-release/transcriber-mirror-checksums.json" ] || leg=0
 for k in MedASR Cohere Gemma LFM Bodhan SenseVoice s1-mini; do grep -q "$k" "$SCRATCH/licence-audit.md" 2>/dev/null || leg=0; done
-grep -q 'skilled_meeting_transcriber-app' "$SCRATCH/upload-command.txt" 2>/dev/null || leg=0
+grep -q 'skilled_meeting-transcriber-app' "$SCRATCH/upload-command.txt" 2>/dev/null || leg=0
 if rg -n "$host_a|$host_b|$host_c|${old_cap}-HQ/" app/native/sources app/native/tests app/scripts scripts -g '*.swift' -g '*.sh' -g '*.py' >/dev/null 2>&1; then leg=0; fi
 [ -s app/native/tests/transcriber-tests/mirror-host-tests.swift ] || leg=0
 report "$leg" "inventory, licence audit, staged checksum manifest and upload command exist, blocked models are named and no upstream host remains in app sources, scripts or tests"

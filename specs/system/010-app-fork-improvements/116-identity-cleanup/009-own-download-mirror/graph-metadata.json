@@ -197,7 +197,7 @@
     ],
     "causal_summary": "The app still fetches models and catalogs from upstream hosts that carry the old name",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T07:18:24.750Z",
+    "last_save_at": "2026-12-20T07:23:21.137Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,11 +206,11 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:6d78eb78f47570e2570aec68084a5909daa6d9b2e3fb213ca6eff6b5a7564d8f",
+    "source_fingerprint": "sha256:70453cbda37f42406e2a968b3688bdbbfc78ab75b0371c1f72dda962347cbb99",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "22e78d3997165c82957bef13863236ea5e2960fa79bfeda30b06ac5f9a35785d",
-      "plan.md": "b26874c98eb753eaa684df9302d045079bd42f715d0dd9dca2ea1cc4080351be",
+      "spec.md": "62057c1feda48dbfe15fc9eb52b697e4aa9be444bd22610dd03dc5c4789e542c",
+      "plan.md": "37e10bbe7d9dbfa5a7cbbd55a2765240fe0b3dec79c6efba4a175903bec6fe5b",
       "tasks.md": "405cc92cca104357d8ff60c3070f5396eb52502fea480d906a6ae842df4bef99"
     },
     "last_active_child_id": null,
