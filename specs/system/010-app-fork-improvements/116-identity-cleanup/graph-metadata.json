@@ -221,7 +221,7 @@
     ],
     "causal_summary": "Skilled Transcriber still carries the inherited fork's naming everywhere",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:41:26.655Z",
+    "last_save_at": "2026-12-20T22:15:44.396Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -229,11 +229,11 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:0ec9e6d2498fcf9f04398bb23e7952c6e1a4ff5f2b912fdd6a0db339d4a8d207",
+    "source_fingerprint": "sha256:b08b8189d2f01db0a30752a9bc70cb47b1cb0087ebe7a268f5123e5ed20688e2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "126cd3e295d49344fa6c0022ecff7362a52473dae221e862902051426d30da49",
-      "plan.md": "8133d7a7567269a979e83a51d272ae250af9119fbb4c9e1fdd2545d3a640944e",
+      "spec.md": "bc45b5ac8fd91d585928047fd931754cb16d82dda6b08603cfe74e3a8551d0a8",
+      "plan.md": "86de5c49ff8d07e544a196f4eab9d135f30f7f5456ff5c7f9ef7d5a84524356e",
       "tasks.md": "2539c34b76e24e8c6c945e1a619dbebc45527979b29eaa24ccd41a036403c65f"
     },
     "last_active_child_id": null,
