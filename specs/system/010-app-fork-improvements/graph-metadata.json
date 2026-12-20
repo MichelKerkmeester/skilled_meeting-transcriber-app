@@ -117,7 +117,8 @@
     "system/010-app-fork-improvements/112-merged-meetings-browser",
     "system/010-app-fork-improvements/113-loop-finish-all-open-and",
     "system/010-app-fork-improvements/115-design-review-wave",
-    "system/010-app-fork-improvements/116-identity-cleanup"
+    "system/010-app-fork-improvements/116-identity-cleanup",
+    "system/010-app-fork-improvements/118-operator-page-design-fixes"
   ],
   "manual": {
     "depends_on": [],
