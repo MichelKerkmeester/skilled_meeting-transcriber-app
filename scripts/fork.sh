@@ -346,6 +346,7 @@ readonly TEST_FILTERS=(
   PeopleListLayoutTests
   PeopleTableTests
   PeopleFactsReadTests
+  ActionBarHeaderTests
   PeopleStoreTests
   SettingsSectionListTests
   SettingsWindowTabsTests

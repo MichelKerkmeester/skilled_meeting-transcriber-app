@@ -370,6 +370,9 @@ struct DashboardRootView: View {
                 VStack(spacing: 0) {
                     detailContent.frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        headerBar
+                    }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         bottomEdge
                     }
@@ -572,7 +575,7 @@ struct DashboardRootView: View {
         return DashboardWindowLayout.detailWidth(windowWidth: width, style: sidebarPresentation.style, hairline: MuesliTheme.hairline)
     }
 
-    /// The composer and, on the list screens and a meeting page, the action bar under it.
+    /// The composer along the bottom edge. The list screens' action bar is the page header.
     @ViewBuilder
     private var bottomEdge: some View {
         let layout = bottomEdgeLayout
@@ -621,35 +624,41 @@ struct DashboardRootView: View {
                     .accessibilityHidden(collapsed)
                     .zIndex(1)
             }
-            if layout.showsActionBar, let bar = meetingsChrome.bar {
-                MuesliActionBar(
-                    title: bar.title,
-                    detail: bar.detail,
-                    toast: bar.toast,
-                    toastActionLabel: bar.toastActionLabel,
-                    onToastAction: { meetingsChrome.toastActionRequest &+= 1 },
-                    notice: barNotice.map { $0.noticeView(appState: appState, controller: controller) },
-                    hintLabel: bar.hintLabel,
-                    hintShortcut: bar.hintShortcut,
-                    onHint: { meetingsChrome.hintRequest &+= 1 },
-                    secondaryLabel: bar.secondaryLabel,
-                    secondaryShortcut: bar.secondaryShortcut,
-                    onSecondary: { meetingsChrome.secondaryRequest &+= 1 },
-                    primaryLabel: bar.primaryLabel,
-                    onPrimary: { meetingsChrome.primaryRequest &+= 1 },
-                    primaryEscapeHint: bar.primaryEscapeHint,
-                    dropsSecondaryWhenTight: bar.dropsSecondaryWhenTight,
-                    onAsk: {
-                        if appState.selectedTab == .timeTurner || appState.selectedTab == .vidshots {
-                            controller.showMeetingChatWindow()
-                        } else {
-                            meetingsChrome.toggleChatPanel()
-                        }
-                    },
-                    onActions: { meetingsChrome.actionsRequest &+= 1 },
-                    allowsCompactActions: appState.selectedTab == .people
-                )
-            }
+        }
+    }
+
+    /// The list screens' action bar, drawn as the first row of the page so the selected item's
+    /// actions and the Actions panel sit at the top, joined to the page header under it.
+    @ViewBuilder
+    private var headerBar: some View {
+        if bottomEdgeLayout.showsActionBar, let bar = meetingsChrome.bar {
+            MuesliActionBar(
+                title: bar.title,
+                detail: bar.detail,
+                toast: bar.toast,
+                toastActionLabel: bar.toastActionLabel,
+                onToastAction: { meetingsChrome.toastActionRequest &+= 1 },
+                notice: barNotice.map { $0.noticeView(appState: appState, controller: controller) },
+                hintLabel: bar.hintLabel,
+                hintShortcut: bar.hintShortcut,
+                onHint: { meetingsChrome.hintRequest &+= 1 },
+                secondaryLabel: bar.secondaryLabel,
+                secondaryShortcut: bar.secondaryShortcut,
+                onSecondary: { meetingsChrome.secondaryRequest &+= 1 },
+                primaryLabel: bar.primaryLabel,
+                onPrimary: { meetingsChrome.primaryRequest &+= 1 },
+                primaryEscapeHint: bar.primaryEscapeHint,
+                dropsSecondaryWhenTight: bar.dropsSecondaryWhenTight,
+                onAsk: {
+                    if appState.selectedTab == .timeTurner || appState.selectedTab == .vidshots {
+                        controller.showMeetingChatWindow()
+                    } else {
+                        meetingsChrome.toggleChatPanel()
+                    }
+                },
+                onActions: { meetingsChrome.actionsRequest &+= 1 },
+                allowsCompactActions: appState.selectedTab == .people
+            )
         }
     }
 

@@ -197,6 +197,8 @@ struct ModelsView: View {
     private var pageContent: some View {
         let state = listState
         return VStack(spacing: 0) {
+            // The action bar heads the page above both the list and the pane.
+            actionBar(state)
             GeometryReader { proxy in
                 let paneWidth = rem(MeetingsListLogic.detailPaneWidth)
                 if proxy.size.width - paneWidth - 1 >= rem(Self.minimumListWidth) {
@@ -215,10 +217,9 @@ struct ModelsView: View {
                     }
                 }
             }
-            actionBar(state)
         }
         .background(MuesliTheme.backgroundBase)
-        .overlay(alignment: .bottomTrailing) {
+        .overlay(alignment: .topTrailing) {
             if list.panel.isOpen {
                 MuesliActionPanelOverlay(
                         pageTitle: list.panel.pageTitle,
@@ -229,7 +230,8 @@ struct ModelsView: View {
                         onRun: { list.run($0) },
                         onDismiss: { list.panel.close() }
                     )
-                    .padding(.bottom, rem(MuesliActionBar.height))
+                    // Under the header bar, so the panel drops from the Actions button.
+                    .padding(.top, rem(MuesliActionBar.height))
             }
         }
         .muesliKeyMonitor(isActive: true) { command, focus in
@@ -1092,7 +1094,9 @@ struct ModelsView: View {
             onPrimary: { runPrimary(state.entry) },
             onActions: {
                 if list.panel.isOpen { list.panel.close() } else { list.panel.open() }
-            }
+            },
+            // The pane beside the list has no header row, so the bar closes the header itself.
+            placement: .headerWithRule
         )
     }
 

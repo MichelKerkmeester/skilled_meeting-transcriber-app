@@ -92,6 +92,8 @@ struct ShortcutsView: View {
 
     private func content(_ state: TableState) -> some View {
         VStack(spacing: 0) {
+            // The action bar is the page's first row, joined to the search row under it.
+            actionBar(state)
             searchRow(state)
             tableScroll(state)
                 .overlay(alignment: .bottomTrailing) {
@@ -107,7 +109,6 @@ struct ShortcutsView: View {
                         )
                     }
                 }
-            actionBar(state)
         }
         .background(MuesliTheme.backgroundBase)
         .muesliKeyMonitor(isActive: recordingTarget == nil) { command, focus in

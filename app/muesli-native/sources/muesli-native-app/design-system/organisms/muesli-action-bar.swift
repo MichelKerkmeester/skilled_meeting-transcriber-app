@@ -5,17 +5,42 @@
 import AIElementsSwift
 import SwiftUI
 
-// MARK: - 0. ACTION BAR METRICS
-/// The bar's detail-line glyph and label sizes, kept as tokens so the bar adds no raw literals.
-enum MuesliActionBarMetrics {
-    static var detailSize: CGFloat { rem(12) }
+// MARK: - 0. ACTION BAR PLACEMENT
+/// Where a list-style bar sits on its surface. A page carries it as its first header row, so the
+/// selected item's actions read before the content. A floating panel, a document page and a
+/// history column keep it as their foot.
+enum MuesliActionBarPlacement: Equatable {
+    /// The page's first row on the page surface. It draws no rule of its own, so it joins the
+    /// page header beneath it as one header block instead of a second stacked bar.
+    case header
+    /// The page's only header row, on a page with no header of its own, so it closes the block
+    /// with its own rule along the bottom edge.
+    case headerWithRule
+    /// The raised foot of a panel or document, with its rule along the top edge.
+    case footer
+
+    /// The edge that carries the bar's hairline, or nil when the next header row supplies it.
+    var ruleEdge: VerticalEdge? {
+        switch self {
+        case .header: return nil
+        case .headerWithRule: return .bottom
+        case .footer: return .top
+        }
+    }
+
+    var isHeader: Bool { self != .footer }
+
+    /// The fill: the page surface for a header, so it never reads as separate chrome, and the
+    /// raised surface for a foot.
+    var fill: Color { isHeader ? MuesliTheme.backgroundBase : MuesliTheme.backgroundRaised }
 }
 
 // MARK: - 1. ACTION BAR
-/// The bottom edge of a list screen: a count or a toast on the left, as Raycast draws it; on the
-/// right an optional second action, the selected item's primary action with its return key,
-/// Ask and Actions. `title` names the screen to VoiceOver; `detail`, when given, is the visible
-/// label in its place, such as "9 meetings".
+/// The header row of a list screen: a count, a title or a toast on the left, as Raycast draws
+/// it; on the right an optional second action, the selected item's primary action with its
+/// return key, Ask and Actions. `title` names the screen to VoiceOver; `detail`, when given, is
+/// the visible label in its place, such as "9 meetings". The label uses the secondary heading
+/// role so it never outgrows the page's own header at any zoom.
 struct MuesliActionBar: View {
     enum Style: Equatable {
         case list, setup
@@ -75,6 +100,8 @@ struct MuesliActionBar: View {
     /// the named key would be captured instead of opening the panel.
     var actionsShortcut: MuesliShortcut? = MuesliShortcut("k", .command)
     var style: Style = .list
+    /// A page header by default. Panels, document pages and history columns pass `.footer`.
+    var placement: MuesliActionBarPlacement = .header
     var setupLeadingLabel: String? = nil
     var setupLeadingShowsArrow = true
     var setupLeadingEnabled = true
@@ -184,7 +211,7 @@ struct MuesliActionBar: View {
                             .accessibilityHidden(true)
                     }
                     Text(detail ?? title)
-                        .font(MuesliTheme.font(size: MuesliActionBarMetrics.detailSize, weight: .medium))
+                        .font(MuesliTheme.calloutSemibold())
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -237,9 +264,11 @@ struct MuesliActionBar: View {
         .padding(.trailing, MuesliTheme.spacing6)
         .frame(height: rem(barHeight))
         .frame(maxWidth: .infinity)
-        .background(MuesliTheme.backgroundRaised)
-        .overlay(alignment: .top) {
-            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+        .background(placement.fill)
+        .overlay(alignment: placement.ruleEdge == .bottom ? .bottom : .top) {
+            if placement.ruleEdge != nil {
+                Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline).allowsHitTesting(false)
+            }
         }
     }
 

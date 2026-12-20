@@ -2464,6 +2464,7 @@ extension MeetingDetailView {
                     hintInk: MuesliTheme.textPrimary,
                     onAsk: { controller.showMeetingChatWindow() },
                     onActions: { togglePanel() },
+                    placement: .footer,
                     barHeight: NotesEditorMetrics.actionFooterHeight
                 )
             } else {
@@ -2481,6 +2482,7 @@ extension MeetingDetailView {
                     hintInk: MuesliTheme.textPrimary,
                     onAsk: { controller.showMeetingChatWindow() },
                     onActions: { togglePanel() },
+                    placement: .footer,
                     barHeight: NotesEditorMetrics.actionFooterHeight
                 )
             }
@@ -2495,6 +2497,7 @@ extension MeetingDetailView {
                 onPrimary: { runPrimary(for: meeting) },
                 onAsk: { controller.showMeetingChatWindow() },
                 onActions: { togglePanel() },
+                placement: .footer,
                 barHeight: NotesEditorMetrics.actionFooterHeight
             )
         }

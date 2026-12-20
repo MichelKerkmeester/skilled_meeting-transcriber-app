@@ -493,7 +493,8 @@ struct GlobalSearchPanel: View {
                 primaryLabel: primaryLabel,
                 onPrimary: openSelection,
                 onActions: toggleActions,
-                onClose: close
+                onClose: close,
+                placement: .footer
             )
         }
         .overlay(alignment: .bottomTrailing) {

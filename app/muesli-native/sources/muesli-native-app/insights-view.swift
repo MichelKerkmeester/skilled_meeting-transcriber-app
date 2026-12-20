@@ -430,6 +430,8 @@ struct InsightsView: View {
         GeometryReader { proxy in
             let narrow = InsightsPageLogic.isNarrow(detailWidth: proxy.size.width)
             VStack(spacing: 0) {
+                // The action bar is the page's first row, joined to the page header under it.
+                actionBar
                 header(narrow: narrow)
                 ScrollViewReader { scrollProxy in
                     ScrollView {
@@ -459,11 +461,11 @@ struct InsightsView: View {
                         }
                     }
                 }
-                actionBar
             }
             .background(MuesliTheme.backgroundBase.ignoresSafeArea())
-            .overlay(alignment: .bottomTrailing) {
-                if panel.isOpen { panelOverlay }
+            .overlay(alignment: .topTrailing) {
+                // Under the header bar, so the panel drops from the Actions button.
+                if panel.isOpen { panelOverlay.padding(.top, rem(MuesliActionBar.height)) }
             }
             .overlay {
                 keyboardShortcuts
@@ -1048,7 +1050,7 @@ struct InsightsView: View {
 
     private var panelOverlay: some View {
         let root = actionRoot
-        return ZStack(alignment: .bottomTrailing) {
+        return ZStack(alignment: MuesliActionBarPlacement.header.panelAlignment) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { panel.close() }
@@ -1063,8 +1065,7 @@ struct InsightsView: View {
                 onBack: { panel.back() },
                 onRun: runPanelAction
             )
-            .padding(.trailing, MuesliTheme.spacing8)
-            .padding(.bottom, MuesliTheme.spacing6)
+            .muesliActionPanelInset()
         }
     }
 

@@ -1944,7 +1944,7 @@ struct MeetingsView: View {
 
     private func folderActionPanelOverlay(_ context: FolderContext) -> some View {
         let root = folderActionSections(context: context)
-        return ZStack(alignment: .bottomTrailing) {
+        return ZStack(alignment: MuesliActionBarPlacement.header.panelAlignment) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { closeActionPanel() }
@@ -1957,8 +1957,7 @@ struct MeetingsView: View {
                 header: AnyView(MuesliActionSectionHeader(title: context.selectedMeeting?.title ?? context.locationTitle)),
                 onRun: { run($0) }
             )
-            .padding(.trailing, MuesliTheme.spacing8)
-            .padding(.bottom, MuesliTheme.spacing6)
+            .muesliActionPanelInset()
         }
         .onChange(of: panel.query) { _, _ in panel.selection = nil }
     }
