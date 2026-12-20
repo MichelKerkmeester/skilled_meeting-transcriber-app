@@ -25,7 +25,7 @@ PEOPLE_FILES=("$SRC/people-table-layout.swift" "$SRC/people-table.swift" "$SRC/p
 DICTIONARY_FILES=("$SRC/dictionary-list-layout.swift" "$SRC/dictionary-view.swift" "$SRC/dictionary-browser-views.swift")
 DICTATION_FILES=("$SRC/dictations-view.swift" "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift")
 
-# The 004 build forks from the 011 foundation commit recorded in scratch/011-contract.md at T001.
+# This build forks from the component library foundation commit recorded in the foundation contract note.
 # When it is absent, fall back to the commit that added this packet so planning history is never
 # treated as build history. Only commits carrying the 004 Spec trailer are checked.
 PACKET_BASE="$(git log --diff-filter=A --format=%H -- "$PKT/spec.md" 2>/dev/null | tail -n 1 || true)"

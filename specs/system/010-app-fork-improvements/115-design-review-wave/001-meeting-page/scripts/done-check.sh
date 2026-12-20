@@ -20,7 +20,7 @@ PKT="specs/system/010-app-fork-improvements/115-design-review-wave/001-meeting-p
 SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 SPEC_TRAILER="system/010-app-fork-improvements/115-design-review-wave/001-meeting-page"
-# The gate floor is packet 110's baseline and may only rise once 011 and 001 add tests.
+# The gate floor is the test count before this wave and may only rise as the wave adds tests.
 MIN_TESTS=3125
 # Checker baselines at planning head bb70798c may only fall.
 CATALOG_VIOLATION_BASELINE=40

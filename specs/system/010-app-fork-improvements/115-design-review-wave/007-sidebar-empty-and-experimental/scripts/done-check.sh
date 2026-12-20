@@ -22,7 +22,7 @@ MIN_TESTS=3234
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 
-# The 007 build forks from the 011 foundation commit recorded in scratch/011-contract.md at T002.
+# This build forks from the component library foundation commit recorded in the foundation contract note.
 # When it is absent, fall back to the commit that added this packet so planning history is never
 # treated as build history. Only commits carrying the 007 Spec trailer are checked.
 PACKET_BASE="$(git log --diff-filter=A --format=%H -- "$PKT/spec.md" 2>/dev/null | tail -n 1 || true)"

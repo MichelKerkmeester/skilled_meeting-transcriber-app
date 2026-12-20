@@ -19,7 +19,7 @@ PKT="specs/system/010-app-fork-improvements/115-design-review-wave/009-chat-wind
 SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 # The parent plan head is the planning base. The build lane starts from its rebased head and
-# updates this constant to that start head, as packet 112's done-check did.
+# updates this constant to that start head,.
 BASE_SHA="c15b6179ad05baff023bf8b5a7064246c2f98e87"
 # Planning floor from the newest recorded gate count in the repository. The build lane raises it
 # to the count captured in scratch/baseline.txt before its edits.

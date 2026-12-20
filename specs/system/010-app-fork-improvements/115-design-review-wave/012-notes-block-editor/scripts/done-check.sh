@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Item completion check for phase 012, the notes block editor of the design review wave.
+# Item completion check for the notes block editor of the design review wave.
 # Code, test, doc and render legs read the committed tree, and every build, gate and render
 # log must carry a full head=<sha> bound to the packet code. Read-only and fast: no builds,
 # no test suites, no gate runs and no network. Manual and VoiceOver rows are the only
@@ -22,7 +22,7 @@ SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 SPEC_TRAILER="system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor"
 CHECK_SET="specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/check_set.py"
-# The gate floor is packet 110's baseline and may only rise once 011, 001 and 012 add tests.
+# The gate floor is the test count before this wave and may only rise as the wave adds tests.
 MIN_TESTS=3182
 # Checker baselines at planning head 5bc5a658 may only fall.
 CATALOG_VIOLATION_BASELINE=40
