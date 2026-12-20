@@ -414,9 +414,187 @@ enum ShortcutConflictLogic {
     }
 }
 
-// MARK: - 8. METRICS
+// MARK: - 8. ROW STATE AND AVAILABILITY
+/// What a Shortcuts row's availability word means for its ink and its action, kept apart from
+/// the display copy so a wording change never changes the colour or the enabled state.
+enum ShortcutAvailabilityKind: Equatable {
+    case fixed
+    case on
+    case off
+    case blocked
+}
+
+/// One row of the Shortcuts page as the view draws it: its availability word and kind, its blocked
+/// reason and the one recovery action that opens the missing permission, plus the conflict note
+/// and replacement offer the selected row carries.
+struct ShortcutRowState: Equatable {
+    let availability: String
+    let kind: ShortcutAvailabilityKind
+    let reason: String?
+    let recoveryTitle: String?
+    let conflictNote: String?
+    let replacementTitle: String?
+
+    /// Whether the row offers a working access recovery action.
+    var offersRecovery: Bool { recoveryTitle != nil }
+}
+
+enum ShortcutRowStateLogic {
+    /// The whole row state a global or fixed row draws. The availability word, reason and
+    /// recovery action all read the row's setting definition snapshot through the shared
+    /// setting control availability API, so the word, switch and recovery never disagree.
+    @MainActor
+    static func state(for entry: ShortcutsTableEntry, config: AppConfig,
+                      definitions: [MuesliSetting],
+                      permissions: OnboardingPermissionSnapshot? = nil,
+                      conflictNote: String? = nil,
+                      replacementTitle: String? = nil) -> ShortcutRowState {
+        guard let assignment = entry.assignment else {
+            return ShortcutRowState(availability: "Fixed", kind: .fixed, reason: nil, recoveryTitle: nil,
+                                    conflictNote: conflictNote, replacementTitle: replacementTitle)
+        }
+        let availability = MuesliSettingControl.availability(forSettingID: assignment.enableSettingID,
+                                                              definitions: definitions, config: config,
+                                                              permissions: permissions)
+        let enabled = config[keyPath: assignment.enableKeyPath]
+        let word: String
+        let kind: ShortcutAvailabilityKind
+        if enabled, let blockedWord = availability?.word {
+            word = blockedWord
+            kind = .blocked
+        } else if enabled {
+            word = "On"
+            kind = .on
+        } else {
+            word = "Off"
+            kind = .off
+        }
+        return ShortcutRowState(availability: word, kind: kind,
+                                reason: availability?.reason,
+                                recoveryTitle: availability?.recoveryTitle,
+                                conflictNote: conflictNote,
+                                replacementTitle: replacementTitle)
+    }
+}
+
+/// The competing binding that already owns a global shortcut's chord: a fixed screen key or a
+/// menu item, with the words the selected conflicted row names it by.
+struct ShortcutFixedCompetitor: Equatable {
+    let shortcutLabel: String
+    let title: String
+    let area: String
+
+    /// The sentence the selected conflicted row prints, such as
+    /// `⌘J is fixed for “Ask about meetings” in Chat.`
+    var sentence: String {
+        "\(shortcutLabel) is fixed for “\(title)” in \(area)."
+    }
+}
+
+/// The amber conflict count and the replacement offer of the Shortcuts page.
+struct ShortcutConflictSummary: Equatable {
+    let count: Int
+    let label: String
+    let firstAssignment: ShortcutAssignment?
+    let competitor: ShortcutFixedCompetitor?
+    let replacementTitle: String?
+
+    static let none = ShortcutConflictSummary(count: 0, label: "", firstAssignment: nil, competitor: nil, replacementTitle: nil)
+
+    var firstRowID: String? { firstAssignment.map { "global-\($0.rawValue)" } }
+}
+
+extension ShortcutConflictLogic {
+    /// The fixed action that already owns the chord of `assignment`, in table order, or nil when
+    /// no fixed key competes.
+    static func fixedCompetitor(for assignment: ShortcutAssignment, config: AppConfig, menu: NSMenu?,
+                                screenEntries: [ShortcutsTableEntry] = ShortcutsTableLogic.screenEntries) -> ShortcutFixedCompetitor? {
+        guard config[keyPath: assignment.enableKeyPath] else { return nil }
+        let hotkey = config[keyPath: assignment.keyPath]
+        guard let shortcut = hotkey.listShortcut else { return nil }
+        for entry in screenEntries {
+            guard case .fixed(let fixed) = entry.binding, fixed == shortcut else { continue }
+            return ShortcutFixedCompetitor(shortcutLabel: shortcut.label, title: entry.title, area: entry.area.rawValue)
+        }
+        if let item = ShortcutsTableLogic.menuItem(owning: shortcut, in: menu) {
+            return ShortcutFixedCompetitor(shortcutLabel: shortcut.label,
+                                           title: ShortcutsTableLogic.rowTitle(of: item), area: "the menu bar")
+        }
+        return nil
+    }
+
+    /// The count the search bar shows and the replacement the selected conflicted row offers.
+    /// Replacing keeps the competing fixed action in place, so the offer names it and stays
+    /// available until the conflict clears.
+    static func summary(config: AppConfig, menu: NSMenu?,
+                        screenEntries: [ShortcutsTableEntry] = ShortcutsTableLogic.screenEntries) -> ShortcutConflictSummary {
+        let conflicted = ShortcutAssignment.tableOrder.filter { note(for: $0, config: config, menu: menu, screenEntries: screenEntries) != nil }
+        guard let first = conflicted.first else { return .none }
+        let competitor = fixedCompetitor(for: first, config: config, menu: menu, screenEntries: screenEntries)
+        let replacement = competitor == nil ? nil : "Replace shortcut"
+        return ShortcutConflictSummary(count: conflicted.count,
+                                       label: conflicted.count == 1 ? "1 conflict" : "\(conflicted.count) conflicts",
+                                       firstAssignment: first, competitor: competitor,
+                                       replacementTitle: replacement)
+    }
+}
+
+/// What Escape does in the Shortcuts page: it cancels an active capture before it clears the
+/// search, and a page with neither lets the key go.
+enum ShortcutsEscapeOrder {
+    enum Action: Equatable { case cancelCapture, clearSearch, none }
+
+    static func action(isCapturing: Bool, hasSearch: Bool) -> Action {
+        if isCapturing { return .cancelCapture }
+        if hasSearch { return .clearSearch }
+        return .none
+    }
+}
+
+// MARK: - 9. SEARCH RESULT
+extension ShortcutsTableLogic {
+    /// The parts one shortcut search result carries beside its highlighted title: its scope, its
+    /// parent group, its availability word and its key cap. Settings search draws all four so a
+    /// result reads as its row in the table does.
+    struct SearchResult: Equatable {
+        let title: String
+        let scope: String
+        let parentGroup: String
+        let availability: String
+        let availabilityKind: ShortcutAvailabilityKind
+        let keyCap: String
+
+        /// The one line VoiceOver and the result's detail read.
+        var detail: String {
+            [scope, parentGroup, availability].filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+    }
+
+    @MainActor
+    static func searchResult(for entry: ShortcutsTableEntry, config: AppConfig,
+                             definitions: [MuesliSetting],
+                             permissions: OnboardingPermissionSnapshot? = nil) -> SearchResult {
+        let row = ShortcutRowStateLogic.state(for: entry, config: config, definitions: definitions,
+                                               permissions: permissions)
+        return SearchResult(title: entry.title,
+                            scope: entry.scope,
+                            parentGroup: entry.area.rawValue,
+                            availability: row.availability,
+                            availabilityKind: row.kind,
+                            keyCap: keyCapText(for: entry, config: config))
+    }
+
+    /// The filtered row count shown beside the shortcut search field while a query is active,
+    /// formatted through the shared match count style.
+    static func filteredCountLabel(_ count: Int, hasQuery: Bool) -> String? {
+        guard hasQuery else { return nil }
+        return MuesliMatchCount.total([count])
+    }
+}
+
+// MARK: - 10. METRICS
 /// The numbers of the table: 36 point rows like every Raycast list, a 28 point column header,
-/// and the mockup's 1.3 : 1.5 : 0.5 split of the row between action, shortcut and scope.
+/// a fixed action, shortcut and scope column, and the availability column taking the rest.
 enum ShortcutsTableMetrics {
     static let rowHeight: CGFloat = MuesliListMetrics.rowHeight
     static let headerHeight: CGFloat = 28
@@ -424,18 +602,11 @@ enum ShortcutsTableMetrics {
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10.
     static let horizontalInset: CGFloat = 16
     static let columnGap: CGFloat = 10
-    static let fractions: (action: CGFloat, shortcut: CGFloat, scope: CGFloat) = (1.3, 1.5, 0.5)
-
-    struct Columns: Equatable {
-        let shortcut: CGFloat
-        let scope: CGFloat
-    }
-
-    /// The key and scope column widths of a table `tableWidth` wide; the action name takes the rest.
-    static func columns(tableWidth: CGFloat) -> Columns {
-        let inner = max(tableWidth - 2 * rem(horizontalInset) - 2 * rem(columnGap), 0)
-        let total = fractions.action + fractions.shortcut + fractions.scope
-        return Columns(shortcut: (inner * fractions.shortcut / total).rounded(),
-                       scope: (inner * fractions.scope / total).rounded())
-    }
+    /// The action column keeps the longest shortcut action name on one line, so it holds a fixed
+    /// 306 points while the trailing availability column takes the remaining width.
+    static let actionWidth: CGFloat = 306
+    /// The key-cap column stays narrow so the variable-width key caps never push the scope out.
+    static let shortcutWidth: CGFloat = 116
+    /// The scope column keeps space for the longest scope word without crowding availability.
+    static let scopeWidth: CGFloat = 148
 }

@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all 60 design review boards on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-010` planning clone, the build lane cuts its branch from the landed 011 head |
 | **Parent Spec** | `../spec.md` |

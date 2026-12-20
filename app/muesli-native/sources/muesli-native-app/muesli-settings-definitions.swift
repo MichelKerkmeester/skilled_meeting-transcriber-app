@@ -157,19 +157,26 @@ extension MuesliController {
                  discovery: MuesliSetting.Discovery? = nil,
                  voiceRestriction: String? = nil,
                  requestPermission: (() -> Void)? = nil,
+                 permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil,
+                 modelLink: MuesliSettingModelLink? = nil,
                  voiceUnavailable: @escaping (String) -> String? = { _ in nil },
                  activation: MuesliSettingActivation? = nil,
                  unavailable: @escaping (String) -> String? = { _ in nil },
                  apply: @escaping (String) async throws -> Void) {
-            settings.append(.init(publicDiscovery: discovery, id: id, label: label, choices: choices, read: read,
-                                  unavailable: unavailable, apply: apply, presentation: presentation, followUpSelections: followUpSelections, voiceRestriction: voiceRestriction, requestPermission: requestPermission, voiceUnavailable: voiceUnavailable, activation: activation))
+            var setting = MuesliSetting(publicDiscovery: discovery, id: id, label: label, choices: choices, read: read,
+                                        unavailable: unavailable, apply: apply, presentation: presentation, followUpSelections: followUpSelections, voiceRestriction: voiceRestriction, requestPermission: requestPermission, voiceUnavailable: voiceUnavailable, activation: activation)
+            setting.permissionGate = permissionGate
+            setting.modelLink = modelLink
+            settings.append(setting)
         }
         func toggle(_ id: String, _ label: String, _ key: WritableKeyPath<AppConfig, Bool>,
                     requestPermission: (() -> Void)? = nil,
+                    permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil,
                     unavailable: @escaping (Bool) -> String? = { _ in nil },
                     apply: ((Bool) throws -> Void)? = nil) {
             add(id, label, [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
                 read: { $0[keyPath: key] ? "on" : "off" }, requestPermission: requestPermission,
+                permissionGate: permissionGate,
                 unavailable: { unavailable($0 == "on") }) { value in
                 if let apply { try apply(value == "on") }
                 else { self.updateConfig { $0[keyPath: key] = value == "on" } }
@@ -185,8 +192,9 @@ extension MuesliController {
             }
         }
         func textMenu(_ id: String, _ label: String, _ choices: [Choice], _ key: WritableKeyPath<AppConfig, String>,
+                      presentation: MuesliSetting.Presentation = .automatic,
                       deletionWarning: String? = nil) {
-            add(id, label, choices, read: { $0[keyPath: key] }) { value in
+            add(id, label, choices, read: { $0[keyPath: key] }, presentation: presentation) { value in
                 self.updateConfig { $0[keyPath: key] = value }
             }
             if let deletionWarning {
@@ -332,7 +340,9 @@ extension MuesliController {
             self.updateConfig { $0.showFloatingIndicator = enabled }
             self.refreshIndicatorVisibility()
         }
-        toggle("show_hotkey_hover", "Show shortcut on floating indicator hover", \.showHotkeyOnFloatingIndicator)
+        toggle("show_hotkey_hover", "Show shortcut on floating indicator hover", \.showHotkeyOnFloatingIndicator,
+               unavailable: { _ in SettingsAppearanceCopy.hoverShortcutAvailability(
+                   floatingIndicatorOn: self.config.showFloatingIndicator).reason })
         add("indicator_style", "Recording indicator style", RecordingIndicatorStyle.allCases.map {
             Choice(id: $0.rawValue, label: $0 == .classic ? "Classic floating pill" : $0.title)
         }, read: { $0.recordingIndicatorStyle.rawValue }, unavailable: { _ in
@@ -359,8 +369,10 @@ extension MuesliController {
                 throw MuesliSettings.Failure.rejected(result.message ?? "This shortcut could not be changed.")
             }
         }
-        func shortcutPermission(_ enabled: Bool) -> String? {
-            self.settingsShortcutPermission(enabled: enabled, pushToTalk: false)
+        func shortcutPermission(feature: String, purpose: String? = nil) -> (Bool) -> String? {
+            { enabled in
+                self.settingsShortcutPermission(enabled: enabled, pushToTalk: false, feature: feature, purpose: purpose)
+            }
         }
         var pasteChoices = [Choice(id: "automatic", label: PasteShortcut.automatic.displayLabel)]
         if case .custom = config.pasteShortcut {
@@ -390,9 +402,21 @@ extension MuesliController {
                 }, shortcutAssignment: target))
         }
         settings.append(recordingModeDefinition(capturedShortcut: dictationToggleShortcut))
-        toggle("cua_shortcut", "Computer use shortcut enabled", \.enableComputerUseHotkey, requestPermission: self.requestSettingsPermissions, unavailable: shortcutPermission) { try checkShortcut(self.updateComputerUseHotkeyEnabled($0)) }
-        toggle("meeting_shortcut", "Meeting recording shortcut enabled", \.enableMeetingRecordingHotkey, requestPermission: self.requestSettingsPermissions, unavailable: shortcutPermission) { try checkShortcut(self.updateMeetingRecordingHotkeyEnabled($0)) }
-        toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk, requestPermission: self.requestPushToTalkSettingsPermissions, unavailable: { self.settingsShortcutPermission(enabled: $0, pushToTalk: true) }) { enabled in
+        toggle("cua_shortcut", "Computer use shortcut enabled", \.enableComputerUseHotkey,
+               requestPermission: self.requestSettingsPermissions,
+               permissionGate: { _ in .standard(feature: "Computer Use") },
+               unavailable: shortcutPermission(feature: "Computer Use")) { try checkShortcut(self.updateComputerUseHotkeyEnabled($0)) }
+        toggle("meeting_shortcut", "Meeting recording shortcut enabled", \.enableMeetingRecordingHotkey,
+               requestPermission: self.requestSettingsPermissions,
+               permissionGate: { _ in .standard(feature: "meeting recording") },
+               unavailable: shortcutPermission(feature: "meeting recording")) { try checkShortcut(self.updateMeetingRecordingHotkeyEnabled($0)) }
+        toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk,
+               requestPermission: self.requestPushToTalkSettingsPermissions,
+               permissionGate: { config in
+                   .pushToTalk(feature: "Push to Talk",
+                               profile: .resolved(for: config.resolvedOnboardingUseCase))
+               },
+               unavailable: { self.settingsShortcutPermission(enabled: $0, pushToTalk: true, feature: "Push to Talk") }) { enabled in
             if self.updatePushToTalkEnabled(enabled, requestPermissions: enabled) == .needsPermissions {
                 throw MuesliSettings.Failure.rejected("Push to talk needs permission. Complete setup in Settings before using the shortcut.")
             }
@@ -539,13 +563,20 @@ extension MuesliController {
         }
         presets("openai_dictation_model", "OpenAI dictation model", OpenAITranscriptionClient.modelPresets.map { SummaryModelPreset(id: $0, label: $0) }, \.openaiDictationModel,
                 apply: selectOpenAIDictationModel)
-        textMenu("parakeet_language", "Parakeet language", ParakeetLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.parakeetLanguage)
-        textMenu("qwen_language", "Qwen language", Qwen3AsrLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.qwen3AsrLanguage)
-        add("apple_speech_language", "Apple Speech language", appState.settingsAppleSpeechLanguages.map { .init(id: $0.id, label: $0.label) },
-            read: { $0.resolvedAppleSpeechLanguage }) { self.selectAppleSpeechLanguage($0) }
-        textMenu("cohere_language", "Cohere language", CohereTranscribeLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.cohereLanguage)
+        textMenu("parakeet_language", "Parakeet language", ParakeetLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.parakeetLanguage,
+                 presentation: .languageMenu)
+        textMenu("qwen_language", "Qwen language", Qwen3AsrLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.qwen3AsrLanguage,
+                 presentation: .languageMenu)
+        add("apple_speech_language", "Apple Speech language",
+            appState.settingsAppleSpeechLanguages.map { option in
+                .init(id: option.id, label: option.id == AppleSpeechLanguageOption.systemIdentifier
+                      ? ModelsSystemLanguage.rowTitle : option.label)
+            },
+            read: { $0.resolvedAppleSpeechLanguage }, presentation: .languageMenu) { self.selectAppleSpeechLanguage($0) }
+        textMenu("cohere_language", "Cohere language", CohereTranscribeLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.cohereLanguage,
+                 presentation: .languageMenu)
         add("whisper_language", "Whisper language", WhisperKitLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.whisperLanguage }, voiceUnavailable: { value in
+            read: { $0.whisperLanguage }, presentation: .languageMenu, voiceUnavailable: { value in
                 guard value == WhisperKitLanguage.cantonese.rawValue else { return nil }
                 return self.voiceTranscriptionModels().contains {
                     $0.backend == "whisper" && !WhisperKitLanguage.cantonese.isSupported(by: $0.model)
@@ -566,7 +597,7 @@ extension MuesliController {
             })
         }
         add("bodhan_language", "Bodhan language", BodhanLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.bodhanLanguage }, activation: bodhanActivation { model, value in
+            read: { $0.bodhanLanguage }, presentation: .languageMenu, activation: bodhanActivation { model, value in
                 BodhanLanguage.choices(for: model.rawValue).contains { $0.rawValue == value }
             }) { value in
                 if let language = BodhanLanguage(rawValue: value) { self.selectBodhanLanguage(language) }
@@ -578,7 +609,7 @@ extension MuesliController {
                 if let mode = BodhanOutputMode(rawValue: value) { self.selectBodhanOutputMode(mode) }
             }
         add("nemotron_language", "Nemotron language", Nemotron35Language.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.nemotron35Language }) { value in
+            read: { $0.nemotron35Language }, presentation: .languageMenu) { value in
             if let language = Nemotron35Language(rawValue: value) { await self.setNemotron35Language(language) }
         }
         for (id, label, key, setter) in [
@@ -598,7 +629,10 @@ extension MuesliController {
             read: { $0.feedbackCaptureDrawModifier.rawValue }) { value in
                 if let modifier = FeedbackCaptureDrawModifier(rawValue: value) { self.setFeedbackCaptureDrawModifier(modifier) }
             }
-        toggle("quill", "Quill rewrite selected text", \.enableQuilMode, requestPermission: self.requestSettingsPermissions, unavailable: shortcutPermission) { try checkShortcut(self.updateQuilModeEnabled($0)) }
+        toggle("quill", "Quill rewrite selected text", \.enableQuilMode,
+               requestPermission: self.requestSettingsPermissions,
+               permissionGate: { _ in .standard(feature: "Quill", purpose: "for voice edits") },
+               unavailable: shortcutPermission(feature: "Quill", purpose: "for voice edits")) { try checkShortcut(self.updateQuilModeEnabled($0)) }
         add("cleanup_source", "Cleanup source", TranscriptCleanupBackendOption.all.filter { !$0.isGemma4LiteRT }.map { .init(id: $0.backend, label: $0.label) },
             read: { TranscriptCleanupBackendOption.resolved($0.postProcessorBackend).isOnDevice ? TranscriptCleanupBackendOption.local.backend : $0.postProcessorBackend }) { value in
                 self.selectPostProcessorBackend(.resolved(value))
@@ -667,7 +701,8 @@ extension MuesliController {
         toggle("microphone_bleed_filter", "Filter speaker bleed from mic lines", \.microphoneBleedFilterEnabled)
         add("microphone_bleed_filter_threshold", "Mic bleed overlap threshold",
             [0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map { threshold in
-                Choice(id: String(format: "%.1f", threshold), label: String(format: "%.1f", threshold))
+                Choice(id: String(format: "%.1f", threshold),
+                       label: SettingsMeetingsCopy.bleedThresholdPercent(threshold))
             },
             read: { String(format: "%.1f", $0.microphoneBleedFilterThreshold) }) { value in
             guard let threshold = Double(value), (0.4...0.9).contains(threshold) else { return }
@@ -790,7 +825,9 @@ extension MuesliController {
         }
         add("quill_source", "Quill writing model source", QuilModelSourceOption.all.map { .init(id: $0.id, label: $0.label) },
             read: { QuilModelSourceOption.resolved(for: .resolved($0.quilBackend)).id },
-            followUpSelections: [QuilModelSourceOption.localModels.id: "quill_local_model"], unavailable: { value in
+            followUpSelections: [QuilModelSourceOption.localModels.id: "quill_local_model"],
+            modelLink: MuesliSettingModelLink(destinationLabel: "View local models", destination: .models(.quill)),
+            unavailable: { value in
                 value == QuilModelSourceOption.localModels.id && localQuill.isEmpty ? "Download a Quill model from Models first." : nil
             }) { value in
             guard let source = QuilModelSourceOption.all.first(where: { $0.id == value }) else { return }
@@ -813,7 +850,8 @@ extension MuesliController {
             if self.config.enableQuilMode { _ = self.ensureQuilModelIsAvailable() }
         }
         add("quill_local_model", "Local Quill writing model", localQuill.map { .init(id: $0.quilModelID, label: $0.quilLabel) },
-            read: { $0.quilModel }) { value in
+            read: { $0.quilModel },
+            modelLink: MuesliSettingModelLink(destinationLabel: "View local models", destination: .models(.quill))) { value in
             guard let model = localQuill.first(where: { $0.quilModelID == value }) else { return }
             self.updateConfig { $0.quilBackend = model.quilBackend.backend; $0.quilModel = model.quilModelID }
             if self.config.enableQuilMode { _ = self.ensureQuilModelIsAvailable() }

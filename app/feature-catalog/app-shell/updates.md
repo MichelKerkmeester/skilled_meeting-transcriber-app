@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The app checks for application updates through Sparkle and installs a chosen update.
 
-The user meets the updater in the application menu, in the menu bar icon menu and on the "About" screen. The sidebar's Settings row carries the "Update" or "Ready" badge when an update is available or ready and opens the Settings window on "About", whose tab shows a dot.
+The user meets the updater in the application menu, in the menu bar icon menu and on the "About" screen. The sidebar's Settings row carries the shared `MuesliUpdateBadge` when an update is available or ready and opens the Settings window on "About" for an app update or "Models" for a cleanup model update, whose tab shows a dot. One shared `MuesliUpdateBadge.Status` rule feeds the badge state, destination, tooltip, collapsed dot and Settings route.
 
 ---
 
@@ -38,9 +38,9 @@ The sidebar Settings row now carries `MuesliUpdateBadge` at its label size while
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 552: SparkleUpdateDelegate reports update states and recovery guidance |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7144: checkForUpdates starts the standard Sparkle check after menu tracking |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7134: checkForUpdates starts the standard Sparkle check after menu tracking |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 252: checkForUpdates adds the status panel update command when an updater exists |
-| `muesli-native/sources/muesli-native-app/about-view.swift` | Handler | line 36: updateBanner renders the update status banner |
+| `muesli-native/sources/muesli-native-app/about-view.swift` | Handler | line 207: versionCard renders the version block with the Open updater action |
 | `muesli-native/sources/muesli-native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 141: SparkleUpdateStatus declares the update states |
 

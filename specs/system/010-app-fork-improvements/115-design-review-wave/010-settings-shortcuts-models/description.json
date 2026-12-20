@@ -1,27 +1,27 @@
 {
-  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
-  "description": "Settings, shortcuts and models design review: six approved boards and 36 findings, shared settings search with real definitions and source counts, summary provider disclosure, shortcut enablement and conflict repair, shared model uses and guarded removal, one-line sidebar Settings row with Update badge, About version block and notices sheet, and adoption of the shared design-system search highlight.",
-  "keywords": [
-    "settings review",
-    "settings search",
-    "settings shortcuts models",
-    "shared search highlight",
-    "summary provider disclosure",
-    "shortcut conflict replacement",
-    "shared model uses",
-    "about updater version block",
-    "notices sheet",
-    "sidebar update badge"
-  ],
-  "lastUpdated": "2026-12-19T07:02:38.000Z",
-  "specId": "010",
-  "folderSlug": "settings-shortcuts-models",
-  "parentChain": [
-    "system",
-    "010-app-fork-improvements",
-    "115-design-review-wave"
-  ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+ "specFolder": "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
+ "description": "The settings review of 2026-12-19 read 38 dark renders and recorded 6 High, 23 Medium and 7 Low findings across Settings, Shortcuts, Models, About",
+ "keywords": [
+  "settings review",
+  "settings search",
+  "settings shortcuts models",
+  "shared search highlight",
+  "summary provider disclosure",
+  "shortcut conflict replacement",
+  "shared model uses",
+  "about updater version block",
+  "notices sheet",
+  "sidebar update badge"
+ ],
+ "lastUpdated": "2026-12-20T04:01:52.000Z",
+ "specId": "010",
+ "folderSlug": "settings-shortcuts-models",
+ "parentChain": [
+  "system",
+  "010-app-fork-improvements",
+  "115-design-review-wave"
+ ],
+ "memorySequence": 0,
+ "memoryNameHistory": [],
+ "level": "2"
 }

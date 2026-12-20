@@ -62,7 +62,7 @@ struct DesignSystemMoleculeTests {
     @Test("the action bar notice and toast run through the notice model")
     func noticeModelFeedsTheActionBar() throws {
         let notice = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift")
-        for style in ["case info, success, failure, warning, progress", "case panel", "case bar", "case banner", "case toast"] {
+        for style in ["case info", "case success", "case failure", "case warning", "case progress", "case panel", "case bar", "case banner", "case toast"] {
             #expect(notice.contains(style), "missing \(style)")
         }
         let bar = try Self.source("muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift")

@@ -49,6 +49,7 @@ struct ShortcutsView: View {
         let selection: String?
         let entry: ShortcutsTableEntry?
         let conflicts: [ShortcutAssignment: String]
+        let conflictSummary: ShortcutConflictSummary
         let root: [MuesliActionSection]
         let showsOptions: Bool
         /// The settings definitions shared by the rows, the panel and the controls.
@@ -69,8 +70,10 @@ struct ShortcutsView: View {
             conflicts[assignment] = ShortcutConflictLogic.note(for: assignment, config: config, menu: menu)
         }
         let showsOptions = optionTexts.contains(where: optionMatches)
+        let conflictSummary = ShortcutConflictLogic.summary(config: config, menu: menu)
         return TableState(sections: sections, order: order, selection: selection, entry: entry,
-                          conflicts: conflicts, root: actionSections(entry, definitions: definitions),
+                          conflicts: conflicts, conflictSummary: conflictSummary,
+                          root: actionSections(entry, definitions: definitions),
                           showsOptions: showsOptions, definitions: definitions)
     }
 
@@ -88,26 +91,23 @@ struct ShortcutsView: View {
     }
 
     private func content(_ state: TableState) -> some View {
-        GeometryReader { proxy in
-            VStack(spacing: 0) {
-                searchRow(state)
-                tableScroll(state)
-                    .overlay(alignment: .bottomTrailing) {
-                        if list.panel.isOpen {
-                            MuesliActionPanelOverlay(
-                        pageTitle: list.panel.pageTitle,
-                        sections: list.panel.visibleSections(root: state.root),
-                        selectedID: list.panel.selectedID(root: state.root),
-                        query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
-                        onQueryChanged: { list.panel.selection = nil },
-                        onRun: { list.run($0) },
-                        onDismiss: { list.panel.close() }
-                    )
-                        }
+        VStack(spacing: 0) {
+            searchRow(state)
+            tableScroll(state)
+                .overlay(alignment: .bottomTrailing) {
+                    if list.panel.isOpen {
+                        MuesliActionPanelOverlay(
+                            pageTitle: list.panel.pageTitle,
+                            sections: list.panel.visibleSections(root: state.root),
+                            selectedID: list.panel.selectedID(root: state.root),
+                            query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
+                            onQueryChanged: { list.panel.selection = nil },
+                            onRun: { list.run($0) },
+                            onDismiss: { list.panel.close() }
+                        )
                     }
-                actionBar(state)
-            }
-            .environment(\.shortcutsColumns, ShortcutsTableMetrics.columns(tableWidth: proxy.size.width))
+                }
+            actionBar(state)
         }
         .background(MuesliTheme.backgroundBase)
         .muesliKeyMonitor(isActive: recordingTarget == nil) { command, focus in
@@ -171,24 +171,33 @@ struct ShortcutsView: View {
 
     private func searchRow(_ state: TableState) -> some View {
         MuesliSearchBar("Search shortcuts…", text: $search, isFocused: $searchFocused,
+                        count: ShortcutsTableLogic.filteredCountLabel(state.order.count, hasQuery: !search.isEmpty),
                         accessibilityLabel: "Search shortcuts by action, area, scope or key",
                         accessibilityIdentifier: "shortcuts.search") {
-            let conflicted = ShortcutAssignment.tableOrder.filter { state.conflicts[$0] != nil }
-            if let first = conflicted.first {
+            if let first = state.conflictSummary.firstAssignment {
                 Button {
                     showRow(first)
                 } label: {
-                    MuesliScopeChipLabel(title: conflicted.count == 1 ? "1 conflict" : "\(conflicted.count) conflicts")
-                        .padding(.horizontal, MuesliTheme.spacing8)
-                        .frame(minHeight: rem(22))
-                        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
-                        }
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                            .foregroundStyle(MuesliTheme.warningText)
+                        Text(state.conflictSummary.label)
+                            .font(MuesliTheme.captionMedium())
+                            .foregroundStyle(MuesliTheme.warningText)
+                        MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                            .foregroundStyle(MuesliTheme.warningText)
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing8)
+                    .frame(minHeight: rem(22))
+                    .background(MuesliTheme.warningText.opacity(MuesliTheme.warningTintRest), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).strokeBorder(MuesliTheme.warningBorder, lineWidth: 1)
+                    }
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
                 .help("Select the first shortcut whose keys are already taken")
+                .accessibilityLabel("Select the first conflict, \(state.conflictSummary.label)")
                 .accessibilityIdentifier("shortcuts.conflicts")
             }
         }
@@ -199,13 +208,16 @@ struct ShortcutsView: View {
     }
 
     private struct ShortcutsColumnHeader: View {
-        @Environment(\.shortcutsColumns) private var columns
-
         var body: some View {
             HStack(spacing: rem(ShortcutsTableMetrics.columnGap)) {
-                label("Action").frame(maxWidth: .infinity, alignment: .leading)
-                label("Shortcut").frame(width: columns.shortcut, alignment: .leading)
-                label("Scope").frame(width: columns.scope, alignment: .leading)
+                label("Action")
+                    .frame(width: rem(ShortcutsTableMetrics.actionWidth), alignment: .leading)
+                label("Shortcut")
+                    .frame(width: rem(ShortcutsTableMetrics.shortcutWidth), alignment: .leading)
+                label("Scope")
+                    .frame(width: rem(ShortcutsTableMetrics.scopeWidth), alignment: .leading)
+                label("Availability")
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, rem(ShortcutsTableMetrics.horizontalInset))
             .frame(height: rem(ShortcutsTableMetrics.headerHeight))
@@ -255,11 +267,18 @@ struct ShortcutsView: View {
     private func tableRows(_ state: TableState) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if state.sections.isEmpty && !state.showsOptions {
-                Text("No shortcut matches “\(search)”")
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, ShortcutsViewMetrics.emptyStateTopInset)
+                VStack(spacing: MuesliTheme.spacing12) {
+                    Text("No shortcut matches “\(search)”")
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                    Button("Clear search") {
+                        search = ""
+                        searchFocused = true
+                    }
+                    .buttonStyle(.muesli(.secondary))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, ShortcutsViewMetrics.emptyStateTopInset)
             }
             ForEach(state.sections) { section in
                 MuesliListSectionHeader(title: section.area.rawValue)
@@ -278,12 +297,44 @@ struct ShortcutsView: View {
     private func row(_ entry: ShortcutsTableEntry, state: TableState) -> some View {
         let selected = state.selection == entry.id
         let assignment = entry.assignment
+        let permissions = appState.interactionPermissionSnapshot?.onboardingSnapshot
+            ?? controller.liveOnboardingPermissionSnapshot()
+        let competitor = assignment.flatMap {
+            ShortcutConflictLogic.fixedCompetitor(for: $0, config: appState.config, menu: menu)
+        }
+        let rowState = ShortcutRowStateLogic.state(
+            for: entry, config: appState.config, definitions: state.definitions, permissions: permissions,
+            conflictNote: assignment.flatMap { displayedRecording == $0 ? nil : state.conflicts[$0] },
+            replacementTitle: competitor == nil ? nil : "Replace shortcut")
+        let detail: ShortcutsRowDetail? = {
+            if let line = assignment.flatMap({ detailLine(for: $0, definitions: state.definitions) }) { return line }
+            guard selected, let competitor, let assignment, displayedRecording == nil else { return nil }
+            return ShortcutsRowDetail(text: competitor.sentence, isWarning: true,
+                                      replacementTitle: rowState.replacementTitle,
+                                      onReplace: { startRecording(assignment) })
+        }()
+        let accessory: AnyView? = assignment.map { target in
+            AnyView(MuesliSettingControl(controller: controller, id: target.enableSettingID,
+                                         showsUnavailableReason: false)
+                .fixedSize())
+        }
+        let reviewAccess: (() -> Void)? = {
+            guard rowState.offersRecovery, let assignment else { return nil }
+            return permissionRequest(for: assignment, definitions: state.definitions)
+        }()
         let line = ShortcutsTableRow(
             title: entry.title,
             scope: entry.scope,
+            availability: rowState.availability,
+            availabilityKind: rowState.kind,
+            availabilityHelp: rowState.reason,
             isSelected: selected,
-            note: assignment.flatMap { displayedRecording == $0 ? nil : state.conflicts[$0] },
-            detail: assignment.flatMap { detailLine(for: $0, definitions: state.definitions) },
+            note: rowState.conflictNote,
+            detail: detail,
+            rowAccessory: accessory,
+            reviewAccess: reviewAccess,
+            reviewAccessTitle: rowState.recoveryTitle,
+            searchTerms: MuesliSearchHighlightLogic.terms(in: search),
             onSelect: { list.selection = entry.id },
             onActivate: {
                 list.selection = entry.id
@@ -371,9 +422,8 @@ struct ShortcutsView: View {
     }
 
     private func permissionRequest(for assignment: ShortcutAssignment, definitions: [MuesliSetting]) -> (() -> Void)? {
-        guard let setting = definitions.first(where: { $0.id == assignment.enableSettingID }),
-              setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"] != nil else { return nil }
-        return setting.requestPermission
+        MuesliSettingControl.recoveryAction(forSettingID: assignment.enableSettingID,
+                                            definitions: definitions, config: appState.config)
     }
 
     // MARK: - 5. OPTIONS
@@ -384,8 +434,7 @@ struct ShortcutsView: View {
 
     /// The words each Options row is found by: its label and its gray detail.
     private var optionTexts: [String] {
-        ShortcutAssignment.tableOrder.map(\.switchTitle)
-            + ["Recording mode " + Self.dictationModeDetail, "Hands-free mode " + Self.handsFreeDetail]
+        ["Recording mode " + Self.dictationModeDetail, "Hands-free mode " + Self.handsFreeDetail]
             + activationDelays.map { "Activation delay " + $0.title } + [Self.resetTitle]
     }
 
@@ -396,27 +445,11 @@ struct ShortcutsView: View {
         }
     }
 
-    /// Why a shortcut switch cannot turn on until access is granted, shown as the row's gray
-    /// detail beside the label so the row keeps the table's height. Matches the reason the
-    /// setting control would draw under the switch.
-    private func permissionReason(for assignment: ShortcutAssignment, definitions: [MuesliSetting]) -> String? {
-        guard let setting = definitions.first(where: { $0.id == assignment.enableSettingID }),
-              setting.requestPermission != nil else { return nil }
-        return setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"]
-    }
-
     private func optionsSection(definitions: [MuesliSetting]) -> some View {
         // Permission grants can change availability without changing saved config.
         let _ = appState.interactionPermissionSnapshot
         return VStack(alignment: .leading, spacing: 0) {
             MuesliListSectionHeader(title: "Options")
-            ForEach(ShortcutAssignment.tableOrder.filter { optionMatches($0.switchTitle) }, id: \.self) { assignment in
-                optionRow(assignment.switchTitle, detail: permissionReason(for: assignment, definitions: definitions)) {
-                    MuesliSettingControl(controller: controller, id: assignment.enableSettingID,
-                                         showsUnavailableReason: false)
-                        .fixedSize()
-                }
-            }
             if optionMatches("Recording mode " + Self.dictationModeDetail) {
             optionRow("Recording mode", detail: Self.dictationModeDetail) {
                 MuesliSettingControl(controller: controller, id: "dictation_activation",
@@ -533,6 +566,10 @@ struct ShortcutsView: View {
 
     private func actionBar(_ state: TableState) -> some View {
         let recording = displayedRecording
+        let selectedIsConflict = state.entry?.id == state.conflictSummary.firstRowID
+        let replacementTitle = selectedIsConflict ? state.conflictSummary.replacementTitle : nil
+        // The footer counts the listed shortcut rows, not match occurrences, so its wording names
+        // the rows it counts.
         return MuesliActionBar(
             title: "Shortcuts",
             detail: recording != nil ? "Recording: press the new keys" : "\(state.order.count) shortcuts",
@@ -541,7 +578,7 @@ struct ShortcutsView: View {
             secondaryLabel: recording != nil && !recorder.requiresCombination ? "Clear" : nil,
             secondaryShortcut: recording != nil && !recorder.requiresCombination ? MuesliShortcut(key: .delete) : nil,
             onSecondary: { if let recording { clearShortcut(recording) } },
-            primaryLabel: recording == nil && state.entry?.assignment != nil ? "Record shortcut" : nil,
+            primaryLabel: recording == nil && state.entry?.assignment != nil ? (replacementTitle ?? "Record shortcut") : nil,
             onPrimary: { if let entry = state.entry { runPrimary(entry) } },
             onActions: {
                 stopRecording()
@@ -571,9 +608,16 @@ struct ShortcutsView: View {
             runPrimary(entry)
             return true
         case .escape:
-            guard !search.isEmpty else { return false }
-            search = ""
-            return true
+            switch ShortcutsEscapeOrder.action(isCapturing: recorder.target != nil, hasSearch: !search.isEmpty) {
+            case .cancelCapture:
+                stopRecording()
+                return true
+            case .clearSearch:
+                search = ""
+                return true
+            case .none:
+                return false
+            }
         case .itemMenu:
             guard let entry = state.entry else { return false }
             list.selection = entry.id
@@ -614,7 +658,8 @@ struct ShortcutsView: View {
                              isEnabled: pendingShortcut == nil) { setEnabled(assignment, !isOn) },
             ]
             if let review = permissionRequest(for: assignment, definitions: definitions) {
-                actions.append(MuesliAction(id: "review-access", title: "Review access", symbol: "lock.shield", perform: review))
+                actions.append(MuesliAction(id: "review-access", title: MuesliSettingControl.reviewAccessTitle,
+                                            symbol: "lock.shield", perform: review))
             }
             sections.append(MuesliActionSection(id: "shortcut", title: entry.title, actions: actions))
         }
@@ -922,30 +967,48 @@ struct ShortcutsRowDetail {
     let text: String
     let isWarning: Bool
     var reviewAccess: (() -> Void)? = nil
+    var replacementTitle: String? = nil
+    var onReplace: (() -> Void)? = nil
 }
 
 struct ShortcutsTableRow<Shortcut: View>: View {
 
     let title: String
     let scope: String
+    var availability: String = ""
+    var availabilityKind: ShortcutAvailabilityKind = .off
+    var availabilityHelp: String? = nil
     let isSelected: Bool
     let note: String?
     let detail: ShortcutsRowDetail?
+    var rowAccessory: AnyView? = nil
+    var reviewAccess: (() -> Void)? = nil
+    var reviewAccessTitle: String? = nil
+    var searchTerms: [String] = []
     let onSelect: () -> Void
     let onActivate: () -> Void
     @ViewBuilder let shortcut: () -> Shortcut
-    @Environment(\.shortcutsColumns) private var columns
     @State private var isHovering = false
+
+    /// The availability word's ink: the quiet list ink for Fixed and Off, primary for On, and
+    /// the warning ink only when access blocks the shortcut.
+    private var availabilityInk: Color {
+        switch availabilityKind {
+        case .fixed, .off: return MuesliTheme.listAsh
+        case .on: return MuesliTheme.textPrimary
+        case .blocked: return MuesliTheme.warningText
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: rem(ShortcutsTableMetrics.columnGap)) {
-                Text(title)
+                MuesliSearchHighlight(title, terms: searchTerms)
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(width: rem(ShortcutsTableMetrics.actionWidth), alignment: .leading)
                 HStack(spacing: MuesliTheme.spacing8) {
                     shortcut()
                     if let note {
@@ -958,12 +1021,28 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                             .accessibilityLabel("Conflict: \(note)")
                     }
                 }
-                .frame(width: columns.shortcut, alignment: .leading)
+                .frame(width: rem(ShortcutsTableMetrics.shortcutWidth), alignment: .leading)
                 Text(scope)
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.listAsh)
                     .lineLimit(1)
-                    .frame(width: columns.scope, alignment: .leading)
+                    .frame(width: rem(ShortcutsTableMetrics.scopeWidth), alignment: .leading)
+                HStack(spacing: MuesliTheme.spacing8) {
+                    if !availability.isEmpty {
+                        Text(availability)
+                            .font(MuesliTheme.font(size: 12))
+                            .foregroundStyle(availabilityInk)
+                            .lineLimit(1)
+                            .help(availabilityHelp ?? availability)
+                    }
+                    if let reviewAccess {
+                        MuesliSettingControl.InlineRecoveryAction(
+                            title: reviewAccessTitle ?? MuesliSettingControl.reviewAccessTitle,
+                            help: "Review access opens the missing permission for this shortcut", action: reviewAccess)
+                    }
+                    if let rowAccessory { rowAccessory }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
             if let detail {
@@ -974,7 +1053,13 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let review = detail.reviewAccess {
-                        Button("Review access", action: review)
+                        MuesliSettingControl.InlineRecoveryAction(
+                            title: MuesliSettingControl.reviewAccessTitle,
+                            help: "Review access opens the missing permission for this shortcut", action: review)
+                    }
+                    Spacer(minLength: 0)
+                    if let title = detail.replacementTitle, let onReplace = detail.onReplace {
+                        Button(title, action: onReplace)
                             .buttonStyle(.muesli(.secondary))
                             .controlSize(MuesliTheme.controlSize(.small))
                             .fixedSize()
@@ -1039,11 +1124,7 @@ struct ShortcutRecorderCell: View {
                         RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                             .fill(isHovering ? MuesliTheme.backgroundHover : Color.clear)
                     }
-                if !isEnabled {
-                    Text("Off")
-                        .font(MuesliTheme.metadataRegular())
-                        .foregroundStyle(MuesliTheme.listAsh)
-                }
+
             }
         case .recording(let held):
             HStack(spacing: MuesliTheme.spacing6) {
@@ -1116,21 +1197,11 @@ struct ShortcutsRenderPreview: Equatable {
     var held: NSEvent.ModifierFlags = []
 }
 
-private struct ShortcutsColumnsKey: EnvironmentKey {
-    static let defaultValue = ShortcutsTableMetrics.columns(tableWidth: 900)
-}
-
 private struct ShortcutsRenderPreviewKey: EnvironmentKey {
     static let defaultValue: ShortcutsRenderPreview? = nil
 }
 
 extension EnvironmentValues {
-    /// The widths of the table's key and scope columns, set once from the page width.
-    var shortcutsColumns: ShortcutsTableMetrics.Columns {
-        get { self[ShortcutsColumnsKey.self] }
-        set { self[ShortcutsColumnsKey.self] = newValue }
-    }
-
     var shortcutsRenderPreview: ShortcutsRenderPreview? {
         get { self[ShortcutsRenderPreviewKey.self] }
         set { self[ShortcutsRenderPreviewKey.self] = newValue }

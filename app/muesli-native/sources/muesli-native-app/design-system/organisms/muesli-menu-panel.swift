@@ -1245,10 +1245,73 @@ enum MuesliMenuTriggerLogic {
     }
 }
 
+/// One open language menu: its whole rows, the focused row, the visible scroll window and
+/// whether focus stays inside the panel until a choice or Escape.
+struct MuesliLanguageMenuState: Equatable {
+    let items: [MuesliLanguageMenuItem]
+    let focusedIndex: Int
+    let offset: Int
+    let visibleRows: Int
+    let showsScrollIndicator: Bool
+    let trapsFocus: Bool
+
+    var focusedID: String? {
+        items.indices.contains(focusedIndex) ? items[focusedIndex].id : nil
+    }
+
+    var visibleItems: [MuesliLanguageMenuItem] {
+        Array(items.dropFirst(offset).prefix(visibleRows))
+    }
+}
+
+struct MuesliLanguageMenuItem: Equatable, Identifiable {
+    let id: String
+    let title: String
+    let isChecked: Bool
+}
+
+enum MuesliLanguageMenuLogic {
+    static let visibleRows = 8
+
+    /// The open state with focus on the checked value and the viewport scrolled so the checked
+    /// row fits whole. A selection or Escape leaves the panel and the trap stays on while open.
+    static func open(items: [MuesliLanguageMenuItem], checkedID: String) -> MuesliLanguageMenuState {
+        let checkedIndex = items.firstIndex { $0.id == checkedID } ?? 0
+        let maxOffset = max(items.count - visibleRows, 0)
+        let offset = min(max(checkedIndex - visibleRows / 2, 0), maxOffset)
+        return MuesliLanguageMenuState(items: items, focusedIndex: checkedIndex, offset: offset,
+                                       visibleRows: visibleRows, showsScrollIndicator: items.count > visibleRows,
+                                       trapsFocus: true)
+    }
+
+    /// Moving focus within the panel keeps the focused row whole and never lets focus leave the
+    /// panel at either scroll limit.
+    static func moved(_ state: MuesliLanguageMenuState, by delta: Int) -> MuesliLanguageMenuState {
+        guard !state.items.isEmpty else { return state }
+        let nextIndex = min(max(state.focusedIndex + delta, 0), state.items.count - 1)
+        var offset = state.offset
+        let maxOffset = max(state.items.count - state.visibleRows, 0)
+        if nextIndex < offset { offset = nextIndex }
+        if nextIndex >= offset + state.visibleRows { offset = nextIndex - state.visibleRows + 1 }
+        offset = min(max(offset, 0), maxOffset)
+        return MuesliLanguageMenuState(items: state.items, focusedIndex: nextIndex, offset: offset,
+                                       visibleRows: state.visibleRows, showsScrollIndicator: state.showsScrollIndicator,
+                                       trapsFocus: true)
+    }
+}
+
 /// The closed pop-up button: shows the current value with the up-down indicator and opens the
-/// List variant with the chosen row over the trigger. It replaces every native pop-up button
-/// and every menu-style picker.
+/// List variant with the chosen row over the trigger. Its language contract opens an inline
+/// panel on the checked row, fits whole rows, reports scrolling and traps focus until a choice
+/// or Escape. It replaces every native pop-up button and every menu-style picker.
 struct MuesliPopUpButton: View {
+    /// How the open list is presented. The floating List variant is the standard pop-up. The
+    /// language contract keeps a long value menu in the page so the checked row opens whole.
+    enum MenuContract: Equatable {
+        case standard
+        case language
+    }
+
     let itemID: String
     /// The VoiceOver name of the control, such as the setting row's label.
     var label: String? = nil
@@ -1261,11 +1324,15 @@ struct MuesliPopUpButton: View {
     var isEnabled = true
     /// The index of the first row of a second section, so a separator sits after the neutral row.
     var dividerBeforeIndex: Int? = nil
+    /// Whether the rows open in the floating Menu panel or in the shared language contract.
+    var menuContract: MenuContract = .standard
     let onSelect: (Int) -> Void
     @State private var anchorModel = MuesliMenuAnchorModel()
     @State private var isOpen = false
     @State private var isHovering = false
+    @State private var languageState: MuesliLanguageMenuState?
     @FocusState private var isFocused: Bool
+    @FocusState private var languagePanelFocused: Bool
     /// An ancestor's `.disabled` must dim the control too, not only block its clicks.
     @Environment(\.isEnabled) private var environmentEnabled
 
@@ -1279,61 +1346,70 @@ struct MuesliPopUpButton: View {
     var body: some View {
         let closed = self.closed
         let frameWidth = MuesliMenuTriggerLayout.popUpFrameWidth(width: width)
-        Button(action: open) {
-            HStack(spacing: MuesliTheme.spacing6) {
-                Text(closed.title)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(closed.dimsTitle ? MuesliTheme.textTertiary : MuesliTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .layoutPriority(1)
-                Spacer(minLength: 0)
-                MuesliIcon(.caretUpDown, size: rem(MuesliMenuTriggerLayout.popUpIndicatorSize))
-                    .foregroundStyle(closed.isEnabled && (isOpen || isFocused) ? MuesliTheme.textSecondary
-                                     : MuesliTheme.textTertiary)
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+            Button(action: open) {
+                HStack(spacing: MuesliTheme.spacing6) {
+                    Text(closed.title)
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(closed.dimsTitle ? MuesliTheme.textTertiary : MuesliTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .layoutPriority(1)
+                    Spacer(minLength: 0)
+                    MuesliIcon(.caretUpDown, size: rem(MuesliMenuTriggerLayout.popUpIndicatorSize))
+                        .foregroundStyle(closed.isEnabled && (isOpen || isFocused) ? MuesliTheme.textSecondary
+                                         : MuesliTheme.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.leading, rem(MuesliMenuTriggerLayout.popUpTitlePadding))
+                .padding(.trailing, rem(MuesliMenuTriggerLayout.popUpIndicatorPadding))
+                .frame(width: frameWidth.map { rem($0) }, alignment: .leading)
+                .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.leading, rem(MuesliMenuTriggerLayout.popUpTitlePadding))
-            .padding(.trailing, rem(MuesliMenuTriggerLayout.popUpIndicatorPadding))
-            .frame(width: frameWidth.map { rem($0) }, alignment: .leading)
-            .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(MuesliTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
+                                                  height: MuesliMenuTriggerLayout.popUpHeight,
+                                                  corner: MuesliMenuTriggerLayout.popUpCorner,
+                                                  isEnabled: closed.isEnabled))
+            .overlay {
+                RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
+                    .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .overlay(alignment: .top) {
+                // The 7 percent top highlight every raised control carries.
+                RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
+                    .fill(MuesliTheme.textPrimary.opacity(MuesliListMetrics.topHighlightOpacity))
+                    .frame(height: 1)
+                    .padding(.horizontal, MuesliMenuPanelMetrics.highlightHorizontalInset)
+                    .allowsHitTesting(false)
+            }
+            .muesliMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
+            .onHover { isHovering = $0 }
+            .focused($isFocused)
+            // Up and Down open the closed control, as on the native pop-up, and never change the
+            // value while it is closed.
+            .onKeyPress(keys: [.upArrow, .downArrow]) { _ in
+                guard closed.isEnabled else { return .ignored }
+                open()
+                return .handled
+            }
+            .disabled(!isEnabled)
+            .accessibilityLabel(label ?? currentTitle)
+            .accessibilityValue(currentTitle)
+            .accessibilityHint("Opens a menu")
+            if menuContract == .language, isOpen, let languageState {
+                languagePanel(languageState)
+            }
         }
-        .buttonStyle(MuesliTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
-                                              height: MuesliMenuTriggerLayout.popUpHeight,
-                                              corner: MuesliMenuTriggerLayout.popUpCorner,
-                                              isEnabled: closed.isEnabled))
-        .overlay {
-            RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
-                .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .overlay(alignment: .top) {
-            // The 7 percent top highlight every raised control carries.
-            RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
-                .fill(MuesliTheme.textPrimary.opacity(MuesliListMetrics.topHighlightOpacity))
-                .frame(height: 1)
-                .padding(.horizontal, MuesliMenuPanelMetrics.highlightHorizontalInset)
-                .allowsHitTesting(false)
-        }
-        .muesliMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
-        .onHover { isHovering = $0 }
-        .focused($isFocused)
-        // Up and Down open the closed control, as on the native pop-up, and never change the
-        // value while it is closed.
-        .onKeyPress(keys: [.upArrow, .downArrow]) { _ in
-            guard closed.isEnabled else { return .ignored }
-            open()
-            return .handled
-        }
-        .disabled(!isEnabled)
-        .accessibilityLabel(label ?? currentTitle)
-        .accessibilityValue(currentTitle)
-        .accessibilityHint("Opens a menu")
     }
 
     private func open() {
         guard closed.isEnabled else { return }
+        if menuContract == .language {
+            openLanguageMenu()
+            return
+        }
         let sections = MuesliMenuTriggerLogic.popUpSections(id: itemID, choices: choices, selectedIndex: selectedIndex,
                                                             dividerBeforeIndex: dividerBeforeIndex, onSelect: onSelect)
         let selectedID = MuesliMenuTriggerLogic.selectedID(choices: choices, selectedIndex: selectedIndex)
@@ -1357,6 +1433,78 @@ struct MuesliPopUpButton: View {
                                                  titleInset: titleInset)
         isOpen = true
         MuesliMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
+    }
+
+    private func openLanguageMenu() {
+        let items = choices.enumerated().map { index, choice in
+            MuesliLanguageMenuItem(id: choice.id, title: choice.title, isChecked: index == selectedIndex)
+        }
+        let checkedID = selectedIndex.flatMap { choices.indices.contains($0) ? choices[$0].id : nil } ?? ""
+        languageState = MuesliLanguageMenuLogic.open(items: items, checkedID: checkedID)
+        isOpen = true
+    }
+
+    @ViewBuilder
+    private func languagePanel(_ state: MuesliLanguageMenuState) -> some View {
+        let actions = state.visibleItems.map { item in
+            let choice = choices.first { $0.id == item.id }
+            return MuesliAction(id: item.id, title: item.title, symbol: "",
+                                isEnabled: choice?.isEnabled ?? true,
+                                mark: item.isChecked ? .on : .off) {
+                chooseLanguage(item.id)
+            }
+        }
+        let sections = [MuesliActionSection(id: itemID + ".language", actions: actions, kind: .radio)]
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+            MuesliActionPanel(sections: sections, selectedID: state.focusedID, query: .constant(""),
+                              width: MuesliMenuPanelLayout.listMinWidth, showsFilterField: false,
+                              onRun: { action in chooseLanguage(action.id) })
+                .accessibilityIdentifier(itemID + ".panel")
+            if state.showsScrollIndicator {
+                HStack(spacing: MuesliTheme.spacing4) {
+                    MuesliIcon(.caretUpDown, size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .accessibilityHidden(true)
+                    let first = state.offset + 1
+                    let last = min(state.offset + state.visibleRows, state.items.count)
+                    Text("Showing \(first) to \(last) of \(state.items.count)")
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+            }
+        }
+        .focusable(state.trapsFocus)
+        .focused($languagePanelFocused)
+        .focusEffectDisabled()
+        .onAppear { languagePanelFocused = true }
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            let delta: Int = press.key == .upArrow ? -1 : 1
+            if let current = languageState {
+                languageState = MuesliLanguageMenuLogic.moved(current, by: delta)
+            }
+            return .handled
+        }
+        .onKeyPress(keys: [.return]) { _ in
+            if let focusedID = languageState?.focusedID { chooseLanguage(focusedID) }
+            return .handled
+        }
+        .onKeyPress(keys: [.escape]) { _ in
+            closeLanguageMenu()
+            return .handled
+        }
+        .onKeyPress(keys: [.tab]) { _ in .handled }
+    }
+
+    private func chooseLanguage(_ id: String) {
+        guard let index = choices.firstIndex(where: { $0.id == id }), choices[index].isEnabled else { return }
+        closeLanguageMenu()
+        onSelect(index)
+    }
+
+    private func closeLanguageMenu() {
+        isOpen = false
+        languageState = nil
+        isFocused = true
     }
 }
 

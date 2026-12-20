@@ -551,14 +551,14 @@ if not any_text(('shortcuts-view.swift', 'shortcuts-table-layout.swift', 'shortc
 if not any_text(('settings-window.swift', 'settings-section-list.swift'), 'Rewrite selected text'):
     sys.exit(1)
 settings_view = read('settings-view.swift')
-for term in ('Jump to section', 'Muted apps'):
+for term in ('Jump to section', 'SettingsMeetingsCopy.mutedAppsTitle'):
     if term not in settings_view:
         sys.exit(1)
 if not any_text(('about-view.swift', 'about-acknowledgements.swift'), 'Open updater'):
     sys.exit(1)
-if not any_text(('sidebar-view.swift', 'design-system/atoms/muesli-update-badge.swift'), 'View available update'):
+if not any_text(('design-system/organisms/sidebar-view.swift', 'design-system/atoms/muesli-update-badge.swift'), 'View available update'):
     sys.exit(1)
-for name in ('settings-window.swift', 'settings-section-list.swift', 'settings-view.swift', 'shortcuts-view.swift', 'shortcuts-table-layout.swift', 'models-view.swift', 'models-list-layout.swift', 'sidebar-view.swift', 'about-view.swift', 'about-acknowledgements.swift'):
+for name in ('settings-window.swift', 'settings-section-list.swift', 'settings-view.swift', 'shortcuts-view.swift', 'shortcuts-table-layout.swift', 'models-view.swift', 'models-list-layout.swift', 'design-system/organisms/sidebar-view.swift', 'about-view.swift', 'about-acknowledgements.swift'):
     text = read(name)
     if re.search(r'\.contextMenu\s*[\{\(]', text) or re.search(r'\bNSMenu\s*\(', text):
         sys.exit(1)

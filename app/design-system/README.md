@@ -731,28 +731,6 @@ Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control
 
 Component page: [Badge](./components/badge/README.md)
 
-#### Update badge
-
-The one update capsule of the app: a Mist fill with a down-arrow glyph and a short word in Iron ink, drawn in the sidebar Settings row while an app or model update waits. Tier 1, a single atom following Untitled UI's Badge and Raycast's status pill. The capsule reads as a quiet status mark rather than a second button, because the row that carries it already opens the update destination.
-
-**Anatomy.** A `MuesliStoredIcon` arrow glyph and the short label in `metadata()` bold, 4 point apart, with `onAccent` ink on an `accent` Mist capsule (`Capsule`), 8 by 4 padding at the label size. Both sizes ignore decorative glyphs to VoiceOver and read the accessibility label and value handed to them.
-
-**Variants and sizes.** One axis, `size`, with `label` and `indicator`. The label size draws the arrow and the word with `spacing8` horizontal padding. The indicator size keeps the arrow alone at `spacing6` horizontal padding, so the Settings row can drop the word before its label truncates. Both sizes carry the same accessibility label and value.
-
-**States.** Rest only. The badge is content inside a row, never a control. The Settings row owns hover, press and keyboard focus, and the shared sidebar focus ring draws around the row.
-
-**Keyboard and accessibility.** No widget pattern. `MuesliUpdateBadge` combines its children into one element with the accessibility label and value the row passes: availability is announced on the Settings row in either size. The tooltip travels on the same row.
-
-**Usage.**
-
-- Use `MuesliUpdateBadge` in a row whose action opens the update destination, as the Settings row does.
-- Let the row drop the badge to `indicator` before its own label would wrap or truncate.
-- Never draw a private capsule or a coloured dot for an update.
-
-Swift: `MuesliUpdateBadge(label:symbol:size:accessibilityLabel:accessibilityValue:)` in `design-system/atoms/muesli-update-badge.swift`.
-
-Component page: [Update badge](./components/update-badge/README.md)
-
 #### Notice
 
 One notice model for the in-window notices and the action-bar toast, now including the raised blocker card a blocked page shows with its one recovery action. Tier 1, a single component. Follows Untitled UI's Alert and Toast primitives, translated into the Raycast surface roles.
@@ -1082,23 +1060,24 @@ Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:...)` in `muesli-a
 
 The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
 
-**Anatomy.** Four slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. It fills the width its row offers, so every pop-up in a settings column shares the column's edge, or takes the caller's fixed width.
+**Anatomy.** Five slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant, and the `scroll indicator` line under a language list that shows fewer than all its choices. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. It fills the width its row offers, so every pop-up in a settings column shares the column's edge, or takes the caller's fixed width.
 
-**Variants and sizes.** One size. The caller may fix the width or let the control fill its row. The opened list is the Menu panel List variant, 220 to 330 points and never narrower than the trigger as drawn. When every choice shares one symbol the list leaves the icon slot out and lines the chosen title up with the trigger title without it. The list is split into two radio sections at `dividerBeforeIndex` when the neutral row sits apart, such as All apps from the apps A to Z.
+**Variants and sizes.** One size. The caller may fix the width or let the control fill its row. `menuContract` selects `.standard` for the floating Menu panel List variant or `.language` for the shared language menu contract, which opens focused on the checked value, shows eight whole rows, reports when more rows scroll and keeps focus inside until a choice or Escape. The opened standard list is the Menu panel List variant, 220 to 330 points and never narrower than the trigger as drawn. When every choice shares one symbol the list leaves the icon slot out and lines the chosen title up with the trigger title without it. The list is split into two radio sections at `dividerBeforeIndex` when the neutral row sits apart, such as All apps from the apps A to Z.
 
 **States.** Rest is `surfacePrimary`. Hover is `backgroundHover` `#1C1916`. Pressed and open take the `surfaceSelected` plate and the indicator in `textSecondary`. Keyboard focus takes the selection plate. Disabled, by the control or by an ancestor, draws title and indicator in `textTertiary` with no hover. A chosen value that cannot be picked again, such as a custom value or an unavailable model, keeps its title in `textTertiary` while the control stays enabled, as `NSPopUpButton` draws it. The list rows carry the Menu panel states.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA select-only combobox with a button trigger: a click, Return, Space, Up or Down opens the list, arrows move through the radio rows, and Return or Space chooses, closes and reports the selection. While closed Up and Down open the list and never change the value. VoiceOver reads the control as a pop-up button with its label, its current value and the hint Opens a menu. Selection is reported by index or id, never by a title that two choices could share.
+**Keyboard and accessibility.** Maps to the WAI-ARIA select-only combobox with a button trigger: a click, Return, Space, Up or Down opens the list, arrows move through the radio rows, and Return or Space chooses, closes and reports the selection. While closed Up and Down open the list and never change the value. A language panel keeps arrows, Return and Escape inside and traps Tab until a choice or Escape returns focus to the trigger. VoiceOver reads the control as a pop-up button with its label, its current value and the hint Opens a menu. Selection is reported by index or id, never by a title that two choices could share.
 
 **Usage.**
 
 - Use it for a setting with a finite list of choices, a filter over one value and any place a native pop-up button used to sit.
+- Use the `.language` contract for a long language list so Settings and Models share the same focus, whole-row and scroll indicator behaviour.
 - Use `MuesliMenuButton` or the `muesliMenuButton` modifier for a pull-down that shows an action rather than a current value.
 - Use a segmented control for two to five inline choices that need no list surface.
 
 References: [Untitled UI Select](https://www.untitledui.com/react/components/select) for the trigger anatomy and states, [React Aria Select](https://react-aria.adobe.com/Select) for the keyboard and accessibility contract and [Base UI Select](https://base-ui.com/react/components/select) for placing the chosen row over the trigger.
 
-Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:onSelect:)` in `muesli-menu-panel.swift`.
+Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `muesli-menu-panel.swift`.
 
 Component page: [Pop-up button](./components/pop-up-button/README.md)
 
@@ -1178,13 +1157,13 @@ Component page: [Calendar](./components/calendar/README.md)
 
 The dashboard navigation sidebar, drawn as the full 196 point column beside the detail in regular mode, as the 68 point icon rail, or as the expanded overlay in compact mode. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/sidebar) for the state split (one `SidebarProvider` model read through `useSidebar`, with separate desktop `open` and mobile `openMobile` states), its `icon` collapsible mode, its one `SIDEBAR_KEYBOARD_SHORTCUT` constant that every trigger routes through `toggleSidebar`, and its trigger named Toggle Sidebar. Follows [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) for the anatomy (logo, search field, a nav list with section subheadings, footer items), the slim 68 point rail (`MAIN_SIDEBAR_WIDTH = 68`), the current row marked as the page (`aria-current`) and the same content rendered in a mobile drawer host. The row density is the app's own Raycast list density.
 
-**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case), `row` lines 28 points high one point apart (Meetings lists no folder rows under it, since the meetings browser's first column holds the folder tree), a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the `update badge` capsule on Models or Settings, and the `settings row` at the foot behind a hairline. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
+**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case), `row` lines 28 points high one point apart (Meetings lists no folder rows under it, since the meetings browser's first column holds the folder tree), a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`MuesliUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `MuesliUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
 
 **Variants and sizes.** One axis, `presentation`, with three values that come from `DashboardSidebarPresentation.style`. `inline` is the full 196 point column beside the detail in regular mode. `rail` is the 68 point icon rail, used for the regular collapsed choice and for the compact closed state, and keeps the section order with its icons and tooltips. `overlay` is the full 196 point sidebar drawn in `DashboardSidebarOverlay` above the detail in compact mode. Below `DashboardWindowLayout.sidebarOverlayBreakpoint` (760 points at actual size, compared in unzoomed points through `rem(760)`) the sidebar starts as the rail whatever the regular collapse choice is. The regular choice is remembered in `DashboardSidebarPresentation.isWideCollapsed` and restored when the window grows past the breakpoint. There is one size of each presentation.
 
 **States.** Expanded and collapsed follow the model's `presentation`. A selected row sits on `surfaceSelected`, or `backgroundHover` under the pointer, with its glyph in `accentText` and its label in `textPrimary`, and its selected trait for VoiceOver. A hovered or pressed row takes `backgroundHover` and a faint `textPrimary` overlay. Keyboard focus draws a 2 point `accentText` ring. The rail shows the recording dot on the Meetings icon because it has no room for the timer. The overlay's open state and its motion belong to Sidebar overlay. A sidebar row never takes a disabled state in this use.
 
-**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-9 shortcuts follow the same saved order the rows draw. Control-Command-S, the macOS key for a sidebar, toggles it from anywhere in the dashboard window: in regular mode it switches the column between expanded and the rail, and in compact mode it opens and closes the overlay. It is shown in four places that all read `DashboardSidebarCommand`: the View menu item Show Sidebar or Hide Sidebar with its key equivalent, the toggle's tooltip, the overlay's own collapse button tooltip, and the last row of each dashboard page's Command-K panel with its key cap. The menu item owns the key, so the panel row draws the cap and never takes the key press. While a layout hides the whole sidebar, as compact quick notes does, the menu item is disabled and the panel row is absent. The toggle is named Hide sidebar or Show sidebar in its label, the same words the menu uses. The rail keeps each icon's tab name and tooltip. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
+**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-9 shortcuts follow the same saved order the rows draw. Control-Command-S, the macOS key for a sidebar, toggles it from anywhere in the dashboard window: in regular mode it switches the column between expanded and the rail, and in compact mode it opens and closes the overlay. It is shown in four places that all read `DashboardSidebarCommand`: the View menu item Show Sidebar or Hide Sidebar with its key equivalent, the toggle's tooltip, the overlay's own collapse button tooltip, and the last row of each dashboard page's Command-K panel with its key cap. The menu item owns the key, so the panel row draws the cap and never takes the key press. While a layout hides the whole sidebar, as compact quick notes does, the menu item is disabled and the panel row is absent. The toggle is named Hide sidebar or Show sidebar in its label, the same words the menu uses. The rail keeps each icon's tab name and tooltip. The sidebar Settings row's update badge is a separate focus stop named `View available update`, with the Settings row beside it keeping its own label and key path. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
 
 **Usage.**
 
@@ -1950,25 +1929,93 @@ Swift: `MuesliSwitchStyle` through `.toggleStyle(.muesliSwitch)` in `muesli-swit
 
 Component page: [Switch](./components/switch/README.md)
 
+#### Notice
+
+The one notice model for the four in-window notices and the action-bar toast. Tier 1, a single component. Follows Untitled UI's Alert and Toast primitives, translated into the Raycast surface roles.
+
+**Anatomy.** A `style`, an optional `title`, a `message` and optional actions. The panel style draws a tinted tag with an optional leading glyph. The failure panel adds the warning glyph and the red-tint edge. The warning panel adds the warning glyph, the `warningText` tint and `warningBorder` edge and an optional trailing action, and it carries the Meeting summaries destination disclosure above the provider credentials. The progress banner draws a small `ProgressView`, a semibold title, a caption status line, a cancel action and the raised card chrome. The bar style draws one line with an optional leading glyph, an inline title in primary ink, an optional secondary action and an optional close button.
+
+**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning` and `progress`. `presentation` picks `panel`, `bar`, `banner` or `toast`. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels, `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. There is one text size per presentation from the type ramp.
+
+**States.** Rest only. An enabled or disabled action follows the shared secondary button style. A progress notice is moving by nature and is announced as a status.
+
+**Keyboard and accessibility.** No widget pattern. The message is read as text, the action is a native button, and the close button carries the dismiss label. A progress notice labels its spinner Preparing transcription. A notice never carries meaning in its hue alone, the message says the state in words.
+
+**Usage.**
+
+- Use `MuesliNotice` for an inline update, error, success, warning or progress notice and for an action-bar toast or invitation.
+- Use the `warning` style for a data destination disclosure, such as the meeting summary provider notice.
+- Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
+- Do not build a new notice view per screen.
+
+Swift: `MuesliNotice(style:title:message:...)` in `design-system/molecules/muesli-notice.swift`.
+
+Component page: [Notice](./components/notice/README.md)
+
+#### Model uses
+
+The one list of every feature sharing a downloaded model file. Tier 1, a single component over a pure use list. Follows the Models inspector's shared download card, where a file that serves several tasks names all of them before anyone switches or removes it.
+
+**Anatomy.** Rows of three slots in drawing order: the `feature glyph` in `textSecondary` at `glyphSmall`, the `feature name` in `body` `textPrimary`, and the `use state` trailing. An active use takes the success `MuesliBadge` reading Active, a downloaded use reads Downloaded in `caption` `textSecondary`, and an absent use reads Not downloaded in `caption` `textTertiary`. Hairline rules in `listHairline` separate the rows.
+
+**Variants and sizes.** One axis, `use state`, with `active`, `downloaded` and `notDownloaded`. The list takes the inspector's width and draws one row per use in feature order. It has no size variant.
+
+**States.** Rest only per row. A row with a selection action takes the shared plain button pressed and focus behaviour. The state is always written in words beside the glyph, so a reader never tells the states apart by hue alone.
+
+**Keyboard and accessibility.** Each row is one accessibility element reading the feature name and its state word together, with the row's own switch hint when it can be activated. The decorative glyph is hidden. Tab reaches an actionable row in list order and Return runs it.
+
+**Usage.**
+
+- Use `MuesliModelUseList` in the Models inspector's shared download card for every feature that reads the selected file.
+- Use `MuesliBadge` for the active state and quiet text for the downloaded and absent states.
+- Never copy a feature-use row into a screen-private list.
+
+Swift: `MuesliModelUseList` in `design-system/molecules/muesli-model-use-list.swift`.
+
+Component page: [Model uses](./components/model-uses/README.md)
+
+#### Update badge
+
+The one update capsule of the app: a compact text badge that sits beside the sidebar Settings row. Tier 1, a single component. Follows the sidebar footer's proposed badge, which drops the glyph so the Settings label keeps one line and pressing the badge opens the destination its update lives in.
+
+**Anatomy.** One `label` slot, a single word in `MuesliTheme.onAccent` at 11 point bold inside a capsule filled with `MuesliTheme.accent`, padded 8 points horizontally and 4 points vertically. The capsule carries no glyph.
+
+**Variants and sizes.** Two axes: `state` with `available` reading Update and `ready` reading Ready, and `destination` with `about` for an app update and `models` for a cleanup model update. The optional `size` axis has `label` and `indicator`, where the indicator trims the horizontal padding from `spacing8` to `spacing6` so the row can give the badge less room before its label truncates. The badge stays fixed to its content so it never wraps or truncates. `MuesliUpdateBadge.Status` derives the state, destination, copy and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings window share one decision.
+
+**States.** Rest, hover, pressed and focused through the shared plain button style when an action is set. A badge without an action draws the same capsule as static content. It never shows a disabled state, because an update badge exists only while the update does.
+
+**Keyboard and accessibility.** With an action, the badge is a button named `View available update` or `View ready update` for the About destination and `View available model update` or `View ready model update` for the Models destination, and Return or Space opens that destination. Its help line names the same destination. Without an action, the capsule is a single labelled element.
+
+**Usage.**
+
+- Use `MuesliUpdateBadge` beside the sidebar Settings label.
+- Set `destination` to `about` for an app update and `models` for a cleanup model update, and route its action to the same page.
+- Never add a glyph to the compact badge and never draw a second update capsule in a screen.
+
+Swift: `MuesliUpdateBadge(state:destination:action:)` in `design-system/atoms/muesli-update-badge.swift`.
+
+Component page: [Update badge](./components/update-badge/README.md)
+
 #### Setting control
 
 The one renderer of a settings row's control, driven by the canonical setting definition rather than by a per-screen binding. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a labelled setting control and [Untitled UI's Toggles](https://www.untitledui.com/react/components/toggles) for a switch row that keeps its label and hint, applied to the app's shared settings definitions.
 
-**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a text menu, a presets list or an add action chosen from the definition, the `unavailable reason` line shown when the setting cannot apply, and the `error` line shown when a save fails. The label, hint and availability come from `MuesliSettingControl`'s definition and are rendered with the shared Settings row layout.
+**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a language menu, a text menu, a presets list or an add action chosen from the definition, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, the unavailable reason shown with a blocked switch, and the `error` line shown when a save fails. `SettingsRow` places the label reason and `MuesliSettingAvailability` slots in its label column, and `AvailabilitySlots` and `InlineRecoveryAction` draw the same slots for settings search, shortcut rows and the Models language picker.
 
-**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, text menu, presets or add. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind.
+**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, language menu, text menu, presets or add. A language definition carries `presentation: .languageMenu` and uses the shared pop-up button language contract. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind.
 
 **States.** Rest, focused, disabled with its reason, unavailable with its reason and error after a failed mutation. A disabled control dims its child through the shared Button style and keeps the reason visible. A custom value that cannot be picked again keeps its tertiary title. The control reads its value back from the config after each mutation.
 
-**Keyboard and accessibility.** Each kind keeps its child's contract: Space toggles a switch, Space or Return opens a menu or pop-up, and the text menu takes normal typing. VoiceOver reads the setting's label, its current value and its hint, and an unavailable reason is read with the control. Voice-eligible settings are read through the same canonical definition, so a custom view never builds its own switch mapping.
+**Keyboard and accessibility.** Each kind keeps its child's contract: Space toggles a switch, Space or Return opens a menu or pop-up, and the text menu takes normal typing. A language menu opens on its checked value, fits whole rows, indicates scrolling and traps focus until a choice or Escape. VoiceOver reads the setting's label, its current value and its hint, and an unavailable reason is read with the control. Voice-eligible settings are read through the same canonical definition, so a custom view never builds its own switch mapping.
 
 **Usage.**
 
-- Use it for every settings row in the Settings window and in a settings search result.
+- Use it for every settings row in the Settings window, a settings search result, a shortcut row and a Models field.
+- Use `SettingsRow` with `MuesliSettingAvailability` when the reason belongs in the label column, and pass `showsUnavailableReason: false` so the slots are never drawn twice.
 - Use `MuesliPopUpButton` directly when a finite choice appears outside Settings.
 - Never build a per-screen switch or menu binding for a setting already in the definitions.
 
-Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
+Swift: `MuesliSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `muesli-setting-control.swift`.
 
 Component page: [Setting control](./components/setting-control/README.md)
 
@@ -2236,6 +2283,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Avatar](./components/avatar/README.md)
 - [Avatar stack](./components/avatar-stack/README.md)
 - [Badge](./components/badge/README.md)
+- [Model uses](./components/model-uses/README.md)
 - [Update badge](./components/update-badge/README.md)
 - [Button](./components/button/README.md)
 - [Callout](./components/callout/README.md)

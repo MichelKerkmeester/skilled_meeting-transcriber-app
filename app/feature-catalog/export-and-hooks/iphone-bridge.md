@@ -36,7 +36,7 @@ Discovery asks for a bridge device refresh every `retryInterval` until `timeout`
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/iphone-bridge-card.swift` | Handler | line 102: ICloudSyncFlowPolicy selects the sync button for the bridge state |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 756: syncSettingsPane repeats the flow in Settings |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 724: syncSettingsPane repeats the flow in Settings |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 2701: beginIPhoneBridgeDeviceDiscovery waits for the device |
 | `muesli-native/sources/muesli-native-app/iphone-bridge-links.swift` | Shared | line 7: IPhoneBridgeLinks builds the deep link the QR code carries |
 

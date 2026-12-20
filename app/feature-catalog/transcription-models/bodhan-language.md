@@ -38,8 +38,8 @@ The row is registered as `bodhan_language` and lists every case of `BodhanLangua
 | `muesli-native/sources/muesli-native-app/bodhan-backend.swift` | Shared | line 77: BodhanLanguage declares the language cases, the per-model choices and the fallback |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2159: bodhanLanguage stores the chosen code in the config |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Registers the "Bodhan language" setting with an activation that checks model support |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1417: indicLanguageMenu shows the control with the choices for the selected model |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4067: selectBodhanLanguage writes the choice into the config |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1006: indicLanguageMenu shows the control with the choices for the selected model |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4075: selectBodhanLanguage writes the choice into the config |
 
 ### Validation And Tests
 

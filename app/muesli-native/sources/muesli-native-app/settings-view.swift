@@ -95,6 +95,11 @@ private struct ICloudLinkedDeviceRow: View {
 }
 
 struct SettingsView: View {
+    private enum Metrics {
+        static let jumpPanelWidth: CGFloat = 260
+        static let jumpPanelOffset: CGFloat = 30
+    }
+
     private enum PendingDataDestruction {
         case dictations
         case meetings
@@ -111,9 +116,9 @@ struct SettingsView: View {
         var message: String {
             switch self {
             case .dictations:
-                return "This will permanently remove all saved dictations and failed dictation recordings. This cannot be undone."
+                return SettingsGeneralCopy.clearDictationsConfirmation
             case .meetings:
-                return "This will permanently remove all saved meetings, notes, transcripts, and retained audio recordings. This cannot be undone."
+                return SettingsGeneralCopy.clearMeetingsConfirmation
             }
         }
 
@@ -152,6 +157,7 @@ struct SettingsView: View {
     @State private var isShowingClaudeCodeAdvanced = false
     @State private var isShowingSummaryOutputAdvanced = false
     @State private var pendingDataDestruction: PendingDataDestruction?
+    @State private var isShowingMeetingsJump = false
     @State private var isShowingDictionaryAccessibilityPrompt = false
     @State private var isPreviewingClip = false
     @State private var selectedPane: SettingsPane
@@ -728,11 +734,14 @@ struct SettingsView: View {
                     compactActionButton("Clear dictation history", role: .destructive) {
                         pendingDataDestruction = .dictations
                     }
+                    .help(SettingsGeneralCopy.clearDictationsScope)
                     compactActionButton("Clear meeting history", role: .destructive) {
                         pendingDataDestruction = .meetings
                     }
                     .disabled(controller.isMeetingRecording())
-                    .help("Stop the current meeting recording before clearing meeting history.")
+                    .help(controller.isMeetingRecording()
+                        ? "Stop the current meeting recording before clearing meeting history."
+                        : SettingsGeneralCopy.clearMeetingsScope)
                 }
                 .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
             }
@@ -964,9 +973,12 @@ struct SettingsView: View {
                 if displayedDictationBackend != nil {
                     settingsControl(appState.dictationProvider.isHosted ? "dictation_fallback_model" : "dictation_model")
                 } else {
-                    Text("No compatible model installed")
-                        .font(MuesliTheme.callout())
-                        .foregroundStyle(MuesliTheme.textSecondary)
+                    VStack(alignment: .trailing, spacing: MuesliTheme.spacing4) {
+                        Text("No compatible model installed")
+                            .font(MuesliTheme.callout())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                        MuesliSettingControl.AvailabilitySlots(reason: SettingsDictationCopy.lockedModelRoute)
+                    }
                 }
             }
             if appState.dictationProvider == .local,
@@ -1159,7 +1171,7 @@ struct SettingsView: View {
             SettingsDivider()
             settingsRow(
                 "Mic bleed overlap threshold",
-                description: "Share of a sentence's word trigrams that must match the call audio to drop it.",
+                description: "\(SettingsMeetingsCopy.bleedThresholdPercent(appState.config.microphoneBleedFilterThreshold)) · \(SettingsMeetingsCopy.bleedThresholdExplanation)",
                 controlWidth: meetingControlWidth
             ) {
                 settingsControl("microphone_bleed_filter_threshold")
@@ -1281,15 +1293,10 @@ struct SettingsView: View {
         settingsSection("Quill", icon: QuillIcon.image()) {
             settingsCompactRow(
                 "Rewrite selected text",
-                description: "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor."
+                description: "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor.",
+                availability: settingAvailability("quill")
             ) {
-                settingsControl("quill")
-            }
-            if let quilPermissionMessage = controller.independentShortcutPermissionMessageIfNeeded(
-                isEnabled: appState.config.enableQuilMode
-            ) {
-                SettingsNote(quilPermissionMessage, tone: .warning)
-                    .padding(.bottom, MuesliTheme.spacing4)
+                settingsControl("quill", showsUnavailableReason: false)
             }
             Group {
                 SettingsDivider()
@@ -1297,8 +1304,8 @@ struct SettingsView: View {
                     settingsControl("quill_sound")
                 }
                 SettingsDivider()
-                settingsRow("Writing model source", description: "Shared by Quill and Computer Use writing tasks.", controlWidth: meetingControlWidth) {
-                    settingsControl("quill_source")
+                settingsRow("Writing model source", description: quillWritingModelSourceDescription, controlWidth: meetingControlWidth) {
+                    settingsControl("quill_source", showsUnavailableReason: false)
                 }
                 if selectedQuilBackend.isOnDevice {
                     SettingsDivider()
@@ -1582,6 +1589,12 @@ struct SettingsView: View {
 
     private var meetingSummarySettingsSection: some View {
         settingsSection("Meeting summaries") {
+            let disclosure = SettingsMeetingsCopy.summaryDisclosure(
+                provider: appState.selectedMeetingSummaryBackend.label,
+                screenContextOn: appState.config.enableScreenContext)
+            MuesliNotice(style: .warning, title: disclosure.title, message: disclosure.message)
+                .accessibilityIdentifier("settings.meetings.disclosure")
+            SettingsDivider()
             settingsRow(
                 "Summary backend",
                 // Ollama, LM Studio and custom endpoints can be on another machine; don't imply local.
@@ -2302,9 +2315,18 @@ struct SettingsView: View {
                 settingsRow("Enable Vidshot", description: "Record a window or screen region with microphone narration. Captures stay on this Mac.") {
                     settingsControl("feedback_capture")
                 }
-                settingsRow("Draw modifier") { settingsControl("feedback_capture_draw_modifier") }
-                compactActionButton(controller.feedbackCaptureOwnsMicrophone ? "Finish Vidshot" : "Start Vidshot") { controller.toggleFeedbackCapture() }
+                if let modifier = SettingsExperimentalCopy.modifierDisclosure(
+                    afterSetup: appState.config.enableFeedbackCapture,
+                    modifier: appState.config.feedbackCaptureDrawModifier.label) {
+                    settingsCompactRow("Draw modifier", description: modifier) {
+                        settingsControl("feedback_capture_draw_modifier")
+                    }
+                }
+                compactActionButton(controller.feedbackCaptureOwnsMicrophone ? "Finish Vidshot" : SettingsExperimentalCopy.startTitle) { controller.toggleFeedbackCapture() }
                     .disabled(!appState.config.enableFeedbackCapture)
+                    .help(SettingsExperimentalCopy.modifierDisclosure(afterSetup: appState.config.enableFeedbackCapture,
+                                                                      modifier: appState.config.feedbackCaptureDrawModifier.label)
+                        ?? "Enable Vidshot to choose the draw modifier.")
             }
             TimeTurnerSettingsView(controller: controller, appState: appState)
             computerUseSettingsPane
@@ -2324,7 +2346,7 @@ struct SettingsView: View {
                 SettingsDivider()
                 let plannerModel = ComputerUsePlannerClient.plannerModel(for: appState.config)
                 let isLocalPlanner = ComputerUseLocalPlanner.isLocal(plannerModel)
-                settingsRow("Planner backend", controlWidth: meetingControlWidth) {
+                settingsRow("Planner backend", description: "\(SettingsExperimentalCopy.readinessTitle): whether the selected planner backend can run on this Mac right now.", controlWidth: meetingControlWidth) {
                     settingsControl("cua_backend")
                 }
                 SettingsDivider()
@@ -2379,10 +2401,11 @@ struct SettingsView: View {
 
     private var meetingsSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
+            meetingsJumpHeader
             meetingTranscriptionSettingsSection
 
             settingsSection("Meeting context") {
-                screenContextRow("Meeting context", includesScreenOCR: true)
+                screenContextRow(SettingsMeetingsCopy.contextRowTitle, includesScreenOCR: true)
             }
 
             meetingSummarySettingsSection
@@ -2614,6 +2637,46 @@ struct SettingsView: View {
         }
     }
 
+    /// The Meetings page header with one Jump to section trigger opening the shared action
+    /// panel of section headings. Picking a section scrolls to its heading, and Escape closes
+    /// the panel and restores the trigger.
+    private var meetingsJumpHeader: some View {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+            Text(SettingsMeetingsCopy.providerSectionLabel)
+                .font(MuesliTheme.paneTitle())
+                .foregroundStyle(MuesliTheme.textPrimary)
+            Spacer(minLength: MuesliTheme.spacing8)
+            Button(SettingsMeetingsCopy.jumpTitle) {
+                isShowingMeetingsJump.toggle()
+            }
+            .buttonStyle(.muesli(.secondary))
+            .disabled(SettingsMeetingsCopy.jumpSections.isEmpty)
+            .help("Move the page to a section heading")
+            .accessibilityIdentifier("settings.meetings.jump")
+        }
+        .padding(.bottom, MuesliTheme.spacing8)
+        .overlay(alignment: .topTrailing) {
+            if isShowingMeetingsJump {
+                MuesliActionPanel(
+                    sections: [MuesliActionSection(id: "meetings-sections", title: "Sections",
+                                                   actions: SettingsMeetingsCopy.jumpSections.map { section in
+                        MuesliAction(id: section, title: section, symbol: "text.alignleft")
+                    })],
+                    selectedID: nil,
+                    query: .constant(""),
+                    onRun: { action in
+                        isShowingMeetingsJump = false
+                        guard SettingsMeetingsCopy.jumpSections.contains(action.id) else { return }
+                        appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: action.id)
+                    }
+                )
+                .onExitCommand { isShowingMeetingsJump = false }
+                .frame(width: rem(Metrics.jumpPanelWidth))
+                .offset(y: rem(Metrics.jumpPanelOffset))
+            }
+        }
+    }
+
     private var meetingJoinActionDescription: String {
         appState.config.meetingJoinDefaultAction == .recordOnly
             ? "Used in notifications and on Today's upcoming meetings."
@@ -2653,9 +2716,9 @@ struct SettingsView: View {
                         settingsControl("indicator_position")
                     }
                     SettingsDivider()
-                    settingsCompactRow("Show keyboard shortcut on hover") {
-                        settingsControl("show_hotkey_hover")
-                        .disabled(!appState.config.showFloatingIndicator)
+                    settingsCompactRow("Show keyboard shortcut on hover",
+                                       availability: settingAvailability("show_hotkey_hover")) {
+                        settingsControl("show_hotkey_hover", showsUnavailableReason: false)
                     }
                 }
             }
@@ -2696,42 +2759,45 @@ struct SettingsView: View {
         }
     }
 
+    /// A wrapping grid of the menu bar icon options, so the strip never cuts an option at the
+    /// right edge. Every option keeps its own focus ring, help and accessible name.
     private var menuBarIconPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: MuesliTheme.spacing4) {
-                ForEach(MenuBarIconRenderer.options, id: \.id) { option in
-                    let isSelected = appState.config.menuBarIcon == option.id
-                    Button {
-                        controller.setSettingFromUI("menu_icon", value: option.id)
-                    } label: {
-                        Group {
-                            if option.id == "muesli",
-                               let img = MenuBarIconRenderer.make(choice: "muesli") {
-                                Image(nsImage: img)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: rem(14), height: rem(14))
-                            } else {
-                                MuesliStoredIcon(symbol: option.id, size: MuesliTheme.glyphSmall)
-                            }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: SettingsViewMetrics.menuBarIconCorner * 5 + rem(1)),
+                                     spacing: MuesliTheme.spacing4)],
+                  alignment: .leading, spacing: MuesliTheme.spacing4) {
+            ForEach(MenuBarIconRenderer.options, id: \.id) { option in
+                let isSelected = appState.config.menuBarIcon == option.id
+                Button {
+                    controller.setSettingFromUI("menu_icon", value: option.id)
+                } label: {
+                    Group {
+                        if option.id == "muesli",
+                           let img = MenuBarIconRenderer.make(choice: "muesli") {
+                            Image(nsImage: img)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: rem(14), height: rem(14))
+                        } else {
+                            MuesliStoredIcon(symbol: option.id, size: MuesliTheme.glyphSmall)
                         }
-                        .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
-                        .frame(width: rem(26), height: rem(26))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: SettingsViewMetrics.menuBarIconCorner)
-                                .strokeBorder(
-                                    isSelected ? MuesliTheme.accentText.opacity(0.6) : MuesliTheme.surfaceBorder,
-                                    lineWidth: 1
-                                )
-                        )
                     }
-                    .buttonStyle(.muesli(isSelected ? .tinted : .quiet, shape: .rounded(rem(5))))
-                    .help(option.label)
-                    .accessibilityLabel(option.label)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
+                    .frame(width: rem(26), height: rem(26))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: SettingsViewMetrics.menuBarIconCorner)
+                            .strokeBorder(
+                                isSelected ? MuesliTheme.accentText.opacity(0.6) : MuesliTheme.surfaceBorder,
+                                lineWidth: 1
+                            )
+                    )
                 }
+                .buttonStyle(.muesli(isSelected ? .tinted : .quiet, shape: .rounded(SettingsViewMetrics.menuBarIconCorner)))
+                .help(option.label)
+                .accessibilityLabel(option.label)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .accessibilityIdentifier("settings.appearance.iconGrid")
     }
 
     private func claudeCodeAccountControl() -> some View {
@@ -3073,7 +3139,7 @@ struct SettingsView: View {
                     .padding(.bottom, MuesliTheme.spacing4)
             }
             SettingsDivider()
-            SettingsRow(label: "", description: "Already enabled access in System Settings? Restart \(AppIdentity.displayName) to apply permission changes.") {
+            SettingsRow(label: "", description: SettingsGeneralCopy.restartExplanation) {
                 compactActionButton("Restart \(AppIdentity.displayName)…") {
                     controller.confirmPermissionRestart()
                 }
@@ -3094,7 +3160,7 @@ struct SettingsView: View {
         // The status sits flush right as in the form; the System Settings link shows to its
         // left while the pointer is on the row, and stays available to VoiceOver throughout.
         SettingsHoverRow { isHovering in
-            settingsCompactRow(name) {
+            settingsCompactRow(name, description: SettingsGeneralCopy.permissionExplanations.first { $0.permission == name }?.usedBy) {
                 HStack(spacing: MuesliTheme.spacing8) {
                     Button {
                         openPrivacyPane(pane)
@@ -3288,20 +3354,41 @@ struct SettingsView: View {
     private func settingsRow(
         _ label: String,
         description: String? = nil,
+        availability: MuesliSettingAvailability? = nil,
         controlWidth rowControlWidth: CGFloat? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
-        SettingsRow(label: label, description: description, controlWidth: rowControlWidth ?? controlWidth, control: control)
+        SettingsRow(label: label, description: description, availability: availability,
+                    controlWidth: rowControlWidth ?? controlWidth, control: control)
     }
 
     /// Switches and small buttons: intrinsic width, so the label keeps the remaining space.
     private func settingsCompactRow(
         _ label: String,
         description: String? = nil,
+        availability: MuesliSettingAvailability? = nil,
         newFeature: NewFeature? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
-        SettingsRow(label: label, description: description, controlWidth: nil, newFeature: newFeature, control: control)
+        SettingsRow(label: label, description: description, availability: availability,
+                    controlWidth: nil, newFeature: newFeature, control: control)
+    }
+
+    /// The availability slots a setting definition reports for its label column.
+    private func settingAvailability(_ id: String) -> MuesliSettingAvailability? {
+        MuesliSettingControl.availability(forSettingID: id,
+            definitions: presentationCatalog.definitions(for: controller),
+            config: appState.config)
+    }
+
+    /// The writing model source row's label copy, with the Quill prerequisite beside the label.
+    private var quillWritingModelSourceDescription: String {
+        var parts = ["Shared by Quill and Computer Use writing tasks."]
+        if let prerequisite = SettingsExperimentalCopy.prerequisiteReason(
+            feature: "Quill", isAvailable: !quilLocalModels.isEmpty) {
+            parts.append(prerequisite)
+        }
+        return parts.joined(separator: " ")
     }
 
     /// Optional setup reference, kept out of the way but available without hovering.
@@ -3319,8 +3406,8 @@ struct SettingsView: View {
 
     // MARK: - 5. CONTROLS
 
-    private func settingsControl(_ id: String) -> some View {
-        MuesliSettingControl(controller: controller, id: id)
+    private func settingsControl(_ id: String, showsUnavailableReason: Bool = true) -> some View {
+        MuesliSettingControl(controller: controller, id: id, showsUnavailableReason: showsUnavailableReason)
     }
 
     @ViewBuilder
@@ -3348,19 +3435,25 @@ struct SettingsView: View {
 
     private var mutedMeetingDetectionAppsControl: some View {
         let muted = Set(appState.config.mutedMeetingDetectionAppBundleIDs)
-        return VStack(alignment: .leading, spacing: SettingsViewMetrics.mutedAppsSectionSpacing) {
-            Text("Don't notify me when a call is detected in these apps:")
-                .font(MuesliTheme.body())
-                .foregroundStyle(MuesliTheme.textPrimary)
-
-            LazyVGrid(columns: [
-                GridItem(.flexible(), spacing: MuesliTheme.spacing8),
-                GridItem(.flexible(), spacing: MuesliTheme.spacing8),
-            ], alignment: .leading, spacing: MuesliTheme.spacing8) {
-                ForEach(MuesliSettings.meetingDetectionAppOptions) { app in
-                    mutedDetectionAppButton(app, isMuted: muted.contains(app.bundleID))
+        return DisclosureGroup {
+            VStack(alignment: .leading, spacing: SettingsViewMetrics.mutedAppsSectionSpacing) {
+                Text(SettingsMeetingsCopy.mutedAppsSelection(count: muted.count))
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                LazyVGrid(columns: [
+                    GridItem(.flexible(), spacing: MuesliTheme.spacing8),
+                    GridItem(.flexible(), spacing: MuesliTheme.spacing8),
+                ], alignment: .leading, spacing: MuesliTheme.spacing8) {
+                    ForEach(MuesliSettings.meetingDetectionAppOptions) { app in
+                        mutedDetectionAppButton(app, isMuted: muted.contains(app.bundleID))
+                    }
                 }
             }
+            .padding(.top, MuesliTheme.spacing8)
+        } label: {
+            Text(SettingsMeetingsCopy.mutedAppsTitle(count: muted.count))
+                .font(MuesliTheme.body())
+                .foregroundStyle(MuesliTheme.textPrimary)
         }
         .padding(.leading, MuesliTheme.spacing16)
         .overlay(alignment: .leading) {
@@ -3368,6 +3461,7 @@ struct SettingsView: View {
                 .fill(MuesliTheme.surfaceBorder)
                 .frame(width: rem(2))
         }
+        .accessibilityIdentifier("settings.meetings.mutedApps")
     }
 
     private func mutedDetectionAppButton(_ app: MeetingDetectionAppOption, isMuted: Bool) -> some View {

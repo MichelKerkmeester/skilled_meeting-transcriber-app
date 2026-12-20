@@ -130,15 +130,20 @@ struct UpdateActionRoutingTests {
     @Test("Sidebar update badge is status-only and does not start updates")
     func sidebarUpdateBadgeIsStatusOnly() throws {
         let text = try source("design-system/organisms/sidebar-view.swift")
+        let badge = try source("design-system/atoms/muesli-update-badge.swift")
 
-        #expect(text.contains("private var pendingUpdateCTA: UpdateCTA?"))
-        #expect(text.contains("label: \"Update\""))
-        #expect(text.contains("Open About for update instructions"))
-        #expect(!text.contains("if updateCTA != nil"))
+        #expect(text.contains("MuesliUpdateBadge.status(sparkle: appState.sparkleUpdateStatus"))
+        #expect(text.contains("settingsUpdateStatus?.settingsDestination"))
+        #expect(text.contains("MuesliUpdateBadge(state: status.state, destination: status.destination)"))
+        #expect(badge.contains("case .available: return \"Update\""))
+        #expect(badge.contains("Open About to update"))
+        #expect(badge.contains("Open Models to update the cleanup model"))
+        #expect(!text.contains("UpdateCTA"))
         #expect(!text.contains("Update Now"))
         #expect(!text.contains("controller.checkForUpdates()"))
-        #expect(!text.contains("Open About to install the update"))
-        #expect(!text.contains("Open About to finish installing the update"))
+        #expect(!badge.contains("checkForUpdates"))
+        #expect(!badge.contains("Open About to install the update"))
+        #expect(!badge.contains("Open About to finish installing the update"))
     }
 
     @Test("manual update checks wait until menu tracking ends")

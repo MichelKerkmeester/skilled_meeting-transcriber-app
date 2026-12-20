@@ -786,7 +786,9 @@
    "slots": [
     "control",
     "unavailable reason",
-    "error"
+    "error",
+    "label reason",
+    "inline recovery action"
    ],
    "parts": [],
    "model": [],
@@ -1357,12 +1359,14 @@
     "label",
     "indicator",
     "mark column",
-    "row"
+    "row",
+    "scroll indicator"
    ],
    "parts": [],
    "model": [
     "MuesliMenuTriggerLayout",
-    "MuesliMenuTriggerLogic"
+    "MuesliMenuTriggerLogic",
+    "MuesliLanguageMenuLogic"
    ],
    "readme": "README.md#pop-up-button",
    "html": "muesli-design-system.html#pop-up-button",
@@ -1463,6 +1467,10 @@
     {
      "slot": "toggle",
      "swiftType": "SidebarToggleButton"
+    },
+    {
+     "slot": "update badge",
+     "swiftType": "MuesliUpdateBadge"
     }
    ],
    "model": [
@@ -2541,10 +2549,25 @@
       "label",
       "indicator"
      ]
+    },
+    {
+     "property": "state",
+     "swiftEnum": "MuesliUpdateBadge.State",
+     "values": [
+      "available",
+      "ready"
+     ]
+    },
+    {
+     "property": "destination",
+     "swiftEnum": "MuesliUpdateBadge.Destination",
+     "values": [
+      "about",
+      "models"
+     ]
     }
    ],
    "slots": [
-    "glyph",
     "label"
    ],
    "parts": [],
@@ -2619,6 +2642,34 @@
    "html": "muesli-design-system.html#model-picker-header",
    "page": "components/model-picker-header/README.md",
    "gallery": "model-picker-header"
+  },
+  {
+   "name": "Model uses",
+   "tier": 1,
+   "swiftType": "MuesliModelUseList",
+   "file": "design-system/molecules/muesli-model-use-list.swift",
+   "axes": [
+    {
+     "property": "use state",
+     "swiftEnum": "MuesliModelUseList.UseState",
+     "values": [
+      "active",
+      "downloaded",
+      "notDownloaded"
+     ]
+    }
+   ],
+   "slots": [
+    "feature glyph",
+    "feature name",
+    "use state"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#model-uses",
+   "html": "muesli-design-system.html#model-uses",
+   "page": "components/model-uses/README.md",
+   "gallery": "model-uses"
   }
  ],
  "internals": [

@@ -7,6 +7,7 @@
 // the pane on the right, Return for its main action and every action in the Command-K panel.
 // MARK: - 1. IMPORTS
 import AppKit
+import MuesliCore
 import SwiftUI
 
 // MARK: - 2. SHORTCUTS
@@ -42,7 +43,7 @@ enum ModelsListStatus: Equatable {
         switch self {
         case .active: return "Active"
         case .update, .activeUpdate: return "Update"
-        case .downloading(let fraction): return "\(Int((min(max(fraction, 0), 1) * 100).rounded(.down)))%"
+        case .downloading(let fraction): return ModelsDownloadLogic.percentText(fraction: fraction)
         case .downloaded: return "Downloaded"
         case .available: return "Available"
         case .download: return "Not downloaded"
@@ -459,7 +460,8 @@ enum ModelsRowChipResolver {
         if let blockingReason {
             reason = blockingReason
         } else if context.isDownloading {
-            reason = "Wait for the download to finish."
+            let precision = BodhanModel(rawValue: selectedModel)?.isInt8 == true ? 8 : 16
+            reason = ModelsPrecisionPolicy.lockReason(precision: precision, isLocked: true)
         } else if variants.count <= 1 {
             reason = "Only one value is available."
         } else {
@@ -483,7 +485,13 @@ enum ModelsRowChipResolver {
         guard let state = context.settings[controlID] else { return nil }
         let choices = state.choices
             .filter { allowedChoiceIDs?.contains($0.id) ?? true }
-            .map { Choice(id: $0.id, label: $0.label, isAvailable: $0.isAvailable && !state.unavailableIDs.contains($0.id)) }
+            .map { choice in
+                let label = controlID == "apple_speech_language"
+                    && choice.id == AppleSpeechLanguageOption.systemIdentifier
+                    ? ModelsSystemLanguage.rowTitle : choice.label
+                return Choice(id: choice.id, label: label,
+                              isAvailable: choice.isAvailable && !state.unavailableIDs.contains(choice.id))
+            }
         let value = choices.first { $0.id == state.current }?.label ?? state.current
         let reason: String?
         if let blockingReason {
@@ -546,7 +554,7 @@ struct ModelsListChip: View {
     }
 
     static func triggerID(rowID: String, chipID: String) -> String {
-        rowID.isEmpty ? "models.chip." + chipID : "models.chip.\(rowID).\(chipID)"
+        ModelsChipTargetLogic.targetID(rowID: rowID, chipID: chipID)
     }
 
     /// A choice writes through the existing setter for a setting, or the variant path for
@@ -657,13 +665,15 @@ struct ModelsListRow: View {
     let onChooseBodhanVariant: (String) -> Void
     let onSelect: () -> Void
     let onActivate: () -> Void
+    var showsRecommended = false
     @State private var isHovering = false
 
     init(entry: ModelsListEntry, isSelected: Bool, primaryLabel: String?,
          chips: [ModelsRowChipResolver.Chip] = [],
          controller: MuesliController? = nil,
          onChooseBodhanVariant: @escaping (String) -> Void = { _ in },
-         onSelect: @escaping () -> Void, onActivate: @escaping () -> Void) {
+         onSelect: @escaping () -> Void, onActivate: @escaping () -> Void,
+         showsRecommended: Bool = false) {
         self.entry = entry
         self.isSelected = isSelected
         self.primaryLabel = primaryLabel
@@ -672,6 +682,7 @@ struct ModelsListRow: View {
         self.onChooseBodhanVariant = onChooseBodhanVariant
         self.onSelect = onSelect
         self.onActivate = onActivate
+        self.showsRecommended = showsRecommended
     }
 
     var body: some View {
@@ -705,6 +716,13 @@ struct ModelsListRow: View {
                 .layoutPriority(3)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+            if showsRecommended {
+                MuesliBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
+                            neutralInk: MuesliTheme.textSecondary)
+                    .fixedSize()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             if !chips.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     chipGroup(chips)
@@ -793,7 +811,280 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - 10. MODELS LIST LAYOUT METRICS
+// MARK: - 10. SHARED MODEL USES
+/// Derives every use of a model file from the category states so the inspector's use list and
+/// the per-category status columns read one source. The design-system use type is the one data
+/// model for a shared model feature.
+enum ModelsUseLogic {
+    struct Feature: Equatable {
+        let id: String
+        let title: String
+        let symbol: String
+        let isDownloaded: Bool
+        let isActive: Bool
+    }
+
+    /// One use per feature in feature order. A feature is active only when it holds the file,
+    /// otherwise downloaded when its category holds it, otherwise not downloaded.
+    static func uses(features: [Feature]) -> [MuesliModelUseList.Use] {
+        features.map { feature in
+            let state: MuesliModelUseList.UseState = feature.isActive ? .active : (feature.isDownloaded ? .downloaded : .notDownloaded)
+            return MuesliModelUseList.Use(id: feature.id, title: feature.title, symbol: feature.symbol, state: state)
+        }
+    }
+
+    /// The uses of one shared Gemma file: whether a feature is downloaded follows the file on
+    /// disk for all three features, and only whether one is active follows the current selection.
+    static func gemmaUses(isDownloaded: Bool, quillIsActive: Bool, dictationIsActive: Bool,
+                          cleanupIsActive: Bool) -> [MuesliModelUseList.Use] {
+        uses(features: [
+            Feature(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: isDownloaded,
+                    isActive: isDownloaded && quillIsActive),
+            Feature(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: isDownloaded,
+                    isActive: isDownloaded && dictationIsActive),
+            Feature(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: isDownloaded,
+                    isActive: isDownloaded && cleanupIsActive),
+        ])
+    }
+
+    /// The titles of the features whose active use blocks removing the shared file.
+    static func activeUses(_ uses: [MuesliModelUseList.Use]) -> [MuesliModelUseList.Use] {
+        uses.filter { $0.state == .active }
+    }
+
+    /// The confirmation of a shared file deletion: the file, the features it affects and the
+    /// disk space it frees.
+    static func removalConfirmation(title: String, size: String, uses: [MuesliModelUseList.Use]) -> ModelsRemovalConfirmation {
+        ModelsRemovalPolicy.confirmation(title: title, size: size, uses: uses)
+    }
+}
+
+/// The shared-file deletion guard: a model with an active use cannot be deleted until every
+/// active feature switches to another model, and the confirmation names the file, the affected
+/// features and the space it frees.
+struct ModelsRemovalConfirmation: Equatable {
+    let title: String
+    let sharedFile: String
+    let affectedFeatures: [String]
+    let diskSpace: String
+    let message: String
+    let confirmLabel: String
+}
+
+enum ModelsRemovalPolicy {
+    static let blockedTitle = "Delete download"
+    static let removeTitle = "Remove from this Mac"
+
+    /// The sentence a blocked Delete download control carries beside its disabled reason.
+    static func blockedReason(uses: [MuesliModelUseList.Use]) -> String? {
+        let active = uses.filter { $0.state == .active }
+        guard !active.isEmpty else { return nil }
+        let names = active.map(\.title).joined(separator: " and ")
+        return "Switch \(names) to another model first. Deleting this file removes it from all \(uses.count) \(uses.count == 1 ? "feature" : "features")."
+    }
+
+    /// Whether the delete action can run for a model with these uses.
+    static func canRemove(uses: [MuesliModelUseList.Use]) -> Bool {
+        blockedReason(uses: uses) == nil
+    }
+
+    /// The confirmation content shown before any shared file is deleted.
+    static func confirmation(title: String, size: String, uses: [MuesliModelUseList.Use]) -> ModelsRemovalConfirmation {
+        let features = uses.map(\.title)
+        let list = features.count <= 1 ? (features.first ?? "") : features.dropLast().joined(separator: ", ") + " and " + (features.last ?? "")
+        let message = "Deleting this shared file removes it from \(list) and frees \(size) on this Mac."
+        return ModelsRemovalConfirmation(title: "Delete \(title)?",
+                                         sharedFile: "\(title) · \(size)",
+                                         affectedFeatures: features,
+                                         diskSpace: size,
+                                         message: message,
+                                         confirmLabel: "Delete download")
+    }
+
+    /// Whether the replacement picker offers downloads because no installed model can replace
+    /// the one being switched away from.
+    static func pickerOffersDownloads(installedAlternatives: Int) -> Bool {
+        installedAlternatives <= 0
+    }
+}
+
+/// One downloaded model's progress as the list and the pane draw it: one percent source, the
+/// transferred size, the same selected variant and Pause on Return.
+struct ModelsDownloadSummary: Equatable {
+    let modelID: String
+    let variantID: String
+    let fraction: Double
+    let percentText: String
+    let transferredText: String
+    let paneShowsProgress: Bool
+    let pauseTitle: String
+}
+
+enum ModelsDownloadLogic {
+    /// The percent word for one clamped fraction, shared by the status chip and the summary.
+    static func percentText(fraction: Double) -> String {
+        let clamped = min(max(fraction, 0), 1)
+        return "\(Int((clamped * 100).rounded(.down)))%"
+    }
+
+    /// The percent and pause presentation for a download known only by its fraction, without
+    /// inventing byte counts.
+    static func summary(modelID: String, variantID: String, phase: ModelDownloadPhase,
+                        fraction: Double) -> ModelsDownloadSummary {
+        let clamped = min(max(fraction, 0), 1)
+        return ModelsDownloadSummary(modelID: modelID, variantID: variantID, fraction: clamped,
+                                     percentText: phase == .preparing ? "Preparing" : percentText(fraction: clamped),
+                                     transferredText: "",
+                                     paneShowsProgress: phase != .preparing,
+                                     pauseTitle: phase == .paused ? "Resume" : "Pause")
+    }
+
+    /// The one progress presentation both the list row and the pane read when bytes are known.
+    static func summary(modelID: String, variantID: String, phase: ModelDownloadPhase,
+                        completedBytes: Int64, totalBytes: Int64?) -> ModelsDownloadSummary {
+        let fraction: Double
+        if let totalBytes, totalBytes > 0 {
+            fraction = min(max(Double(completedBytes) / Double(totalBytes), 0), 1)
+        } else {
+            fraction = 0
+        }
+        let percent = percentText(fraction: fraction)
+        let transferred: String
+        if let totalBytes, totalBytes > 0 {
+            transferred = "\(ModelDownloadDisplayFormatting.bytes(completedBytes)) of \(ModelDownloadDisplayFormatting.bytes(totalBytes))"
+        } else {
+            transferred = ModelDownloadDisplayFormatting.bytes(completedBytes)
+        }
+        return ModelsDownloadSummary(modelID: modelID, variantID: variantID, fraction: fraction,
+                                     percentText: phase == .preparing ? "Preparing" : percent,
+                                     transferredText: transferred,
+                                     paneShowsProgress: phase != .preparing,
+                                     pauseTitle: phase == .paused ? "Resume" : "Pause")
+    }
+
+    /// Pause, resume and retry all keep the same variant selected, so the rows do not jump.
+    static func variantAfterAction(_ action: ModelsDownloadAction, currentVariant: String) -> String {
+        switch action {
+        case .pause, .resume, .retry:
+            return currentVariant
+        }
+    }
+}
+
+enum ModelsDownloadAction: Equatable { case pause, resume, retry }
+
+/// The reason a precision chip reads locked and when it unlocks.
+enum ModelsPrecisionPolicy {
+    static func lockReason(precision: Int, isLocked: Bool) -> String? {
+        guard isLocked else { return nil }
+        return "\(precision)-bit precision unlocks when this model finishes downloading."
+    }
+}
+
+/// The update notice of a model one build behind: it names the installed build as the
+/// alternative and says whether updating activates the new build.
+struct ModelsUpdateResult: Equatable {
+    let title: String
+    let message: String
+    let alternativeTitle: String
+    let updateTitle: String
+    let returnTarget: String
+    let updateActivates: Bool
+}
+
+enum ModelsUpdateNoticeLogic {
+    static func notice(modelName: String, installedBuild: String, activeFeature: String, updateActivates: Bool) -> ModelsUpdateResult {
+        let message = updateActivates
+            ? "Updating switches \(activeFeature) to the new build. \(installedBuild) stays installed as the alternative."
+            : "Updating keeps \(activeFeature) on \(installedBuild) until you switch it."
+        return ModelsUpdateResult(title: "Update available for \(modelName)",
+                                  message: message,
+                                  alternativeTitle: "Use \(installedBuild) for \(activeFeature)",
+                                  updateTitle: "Update",
+                                  returnTarget: "Update",
+                                  updateActivates: updateActivates)
+    }
+}
+
+/// The inspector's field and action columns: variant, language and precision share the one field
+/// column, and destructive actions sit in their own group below the switching controls.
+enum ModelsInspectorLayout {
+    static let fieldColumn = "field"
+    static let fieldRows = ["variant", "language", "precision"]
+    static let fieldColumnWidth: CGFloat = 64
+    static let fieldTitles = ["variant": "Variant", "language": "Language",
+                              "precision": "Precision", "output": "Output"]
+    static let actionGroup = "actions"
+    static let destructiveGroup = "destructive"
+    static let groupOrder = ["field", "actions", "destructive"]
+
+    static func column(for field: String) -> String {
+        fieldRows.contains(field) ? fieldColumn : actionGroup
+    }
+
+    static func group(for action: String) -> String {
+        action == "delete" || action == "remove" ? destructiveGroup : actionGroup
+    }
+}
+
+/// Every model chip chevron has its own hit target and the pane keeps the equivalent controls,
+/// so adjoining chips never read as one control.
+enum ModelsChipTargetLogic {
+    static func targetID(rowID: String, chipID: String) -> String {
+        rowID.isEmpty ? "models.chip." + chipID : "models.chip.\(rowID).\(chipID)"
+    }
+
+    static func targets(rowID: String, chipIDs: [String]) -> [String] {
+        chipIDs.map { targetID(rowID: rowID, chipID: $0) }
+    }
+
+    static func targetsAreDistinct(rowID: String, chipIDs: [String]) -> Bool {
+        Set(targets(rowID: rowID, chipIDs: chipIDs)).count == chipIDs.count
+    }
+
+    static func paneEquivalentIDs(chipIDs: [String]) -> [String] {
+        chipIDs.map { "pane.\($0)" }
+    }
+}
+
+/// System Language reads System in its row and the full resolved language on a second pane line,
+/// keeping the built-in status and saved speech explanation.
+enum ModelsSystemLanguage {
+    static let rowTitle = "System"
+    static let builtInStatus = "Built in to macOS"
+    static let explanation = "Uses the language saved in System Settings. Speech stays on this Mac."
+
+    static var rowLabel: String { rowTitle }
+
+    static func paneLine(resolved: String) -> String {
+        "\(rowTitle) · \(resolved)"
+    }
+}
+
+/// The Recommended badge repeats in the row when width permits.
+enum ModelsRecommendedLogic {
+    static let title = "Recommended"
+
+    /// The rough unzoomed points a row needs before the Recommended badge fits beside its name.
+    /// The estimate is a name average width plus the status column, glyph, size and badge, which
+    /// is intentionally a simplification with a ceiling: it decides only whether to repeat the
+    /// badge in the row, and the pane always carries the badge.
+    enum Metrics {
+        static let averageGlyphWidth: CGFloat = 7
+        static let fixedRowWidth: CGFloat = 220
+    }
+
+    /// Whether a row with this title has room for the badge beside the name at the given width.
+    static func repeatsInRow(title: String, width: CGFloat) -> Bool {
+        width >= minimumRowWidth(title: title)
+    }
+
+    static func minimumRowWidth(title: String) -> CGFloat {
+        CGFloat(title.count) * Metrics.averageGlyphWidth + Metrics.fixedRowWidth
+    }
+}
+
+// MARK: - 11. MODELS LIST LAYOUT METRICS
 /// Local lengths and glyph proportions for the Models list rows. The theme applies the window
 /// zoom when it reads a length.
 private enum ModelsListLayoutMetrics {

@@ -40,12 +40,12 @@ A two-channel recording takes the fork's per-channel pass of `two-channel-record
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 312: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7521: StereoRecordingFullPass runs when the saved recording has two channels |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7509: StereoRecordingFullPass runs when the saved recording has two channels |
 | `muesli-native/sources/muesli-native-app/stereo-recording-full-pass.swift` | Shared | line 15: StereoRecordingFullPass transcribes each channel apart and merges the sides |
 | `muesli-native/sources/muesli-native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps the microphone turns and the system segments apart |
 | `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter labels the microphone lines "You" or "Local speaker N" and the system lines "Speaker N" |
 | `muesli-native/sources/muesli-native-app/speaker-retranscription-naming.swift` | Handler | line 35: prepare plans one route for each diarized channel |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7658: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7612: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
 
 ### Validation And Tests
 

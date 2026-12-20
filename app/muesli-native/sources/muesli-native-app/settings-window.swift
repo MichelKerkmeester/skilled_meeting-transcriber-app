@@ -164,6 +164,19 @@ enum SettingsWindowTitle {
 }
 
 // MARK: - 5. SEARCH
+/// One parent area of matching shortcuts with its count, so a search lists the shortcuts under
+/// the area that owns them and the parent group name is part of what the search matches.
+struct ShortcutSearchGroup: Identifiable, Equatable {
+    let area: String
+    let entries: [ShortcutsTableEntry]
+
+    var id: String { area }
+
+    var title: String {
+        SettingsSearchTaxonomy.groupTitle(path: "Shortcuts / \(area)", count: entries.count)
+    }
+}
+
 /// One query over the settings index and the Shortcuts table, grouped by the tab that holds each
 /// hit, so the toolbar can count hits per tab and Return opens the first one.
 struct SettingsWindowSearch: Equatable {
@@ -180,12 +193,50 @@ struct SettingsWindowSearch: Equatable {
     init(query: String, hiding hidden: Set<String> = [], settingLabels: [String: String] = [:],
          shortcutEntries: [ShortcutsTableEntry], config: AppConfig) {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        queryText = trimmed
         guard !trimmed.isEmpty else { self = .empty; return }
         sections = SettingsSearchIndex.sections(trimmed, hiding: hidden, settingLabels: settingLabels)
         shortcuts = ShortcutsTableLogic.sections(shortcutEntries, query: trimmed, config: config).flatMap(\.entries)
     }
 
     var isEmpty: Bool { sections.isEmpty && shortcuts.isEmpty }
+
+    /// The whole result count a settings search header prints: settings hits plus shortcuts.
+    var totalCount: Int { sections.reduce(0) { $0 + $1.hitCount } + shortcuts.count }
+
+    /// The named header a search shows above its results: the query, the total and the title
+    /// Return opens from the first hit.
+    var header: SettingsSearchHeader {
+        SettingsSearchHeader(query: queryText, total: totalCount, returnTarget: firstHitTitle)
+    }
+
+    /// The trimmed query the header prints.
+    private(set) var queryText: String = ""
+
+    /// The title Return opens: the first setting row's title, the section heading when the
+    /// section matched whole, or the first shortcut's title.
+    var firstHitTitle: String? {
+        if let first = sections.first {
+            if let row = first.rows.first { return row.title }
+            switch first.entry.destination {
+            case .models: return "\(first.entry.heading) models"
+            default: return first.entry.heading
+            }
+        }
+        return shortcuts.first?.title
+    }
+
+    /// The shortcut results grouped under their parent area in table order.
+    var shortcutGroups: [ShortcutSearchGroup] {
+        var order: [String] = []
+        var grouped: [String: [ShortcutsTableEntry]] = [:]
+        for entry in shortcuts {
+            let area = entry.area.rawValue
+            if grouped[area] == nil { order.append(area) }
+            grouped[area, default: []].append(entry)
+        }
+        return order.map { ShortcutSearchGroup(area: $0, entries: grouped[$0] ?? []) }
+    }
 
     /// Hits per tab: a section counts its rows, or one when it has none, and each shortcut one.
     var hits: [SettingsTab: Int] {
@@ -227,6 +278,7 @@ struct SettingsWindowContent: View {
     var onClose: () -> Void = {}
     var onTitleChange: (String) -> Void = { _ in }
     @Environment(\.muesliPresetSearch) private var presetSearch
+    @Environment(\.shortcutsRenderPreview) private var presetShortcuts
     @State private var query = ""
     @State private var shortcutsPreset: ShortcutsRenderPreview?
     @State private var shortcutsGeneration = 0
@@ -238,6 +290,7 @@ struct SettingsWindowContent: View {
     var body: some View {
         let definitions = presentationCatalog.definitions(for: controller)
         let search = windowSearch(definitions: definitions)
+        let settingValues = Self.settingValues(definitions, config: appState.config)
         VStack(spacing: 0) {
             toolbar(search)
             Rectangle()
@@ -250,7 +303,10 @@ struct SettingsWindowContent: View {
                 } else {
                     SettingsWindowResults(search: search, query: trimmedQuery,
                                           settingLabels: Self.labels(definitions),
-                                          controller: controller, onOpen: open, onOpenShortcut: openShortcut)
+                                          definitions: definitions,
+                                          settingValues: settingValues,
+                                          controller: controller, onOpen: open, onOpenShortcut: openShortcut,
+                                          onClear: { query = "" })
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -262,6 +318,10 @@ struct SettingsWindowContent: View {
         .overlay { MuesliItemContextMenuPresenter() }
         .onAppear {
             if let presetSearch { query = presetSearch }
+            if let presetShortcuts {
+                shortcutsPreset = presetShortcuts
+                shortcutsGeneration &+= 1
+            }
             onTitleChange(SettingsWindowTitle.title(tab: appState.selectedSettingsTab, query: query))
         }
         .onChange(of: appState.selectedSettingsTab) { _, tab in
@@ -316,7 +376,7 @@ struct SettingsWindowContent: View {
     /// Models.
     private func updateBadge(_ tab: SettingsTab) -> MuesliToolbarTab<SettingsTab>.Badge? {
         switch tab {
-        case .about where SettingsUpdateBadge.appUpdatePending(appState.sparkleUpdateStatus):
+        case .about where MuesliUpdateBadge.appUpdatePending(appState.sparkleUpdateStatus):
             return .dot(accessibilityLabel: "Update available")
         case .models where !appState.modelLibrary.cleanupModelUpdates.isEmpty:
             return .dot(accessibilityLabel: "Cleanup model update available")
@@ -342,7 +402,8 @@ struct SettingsWindowContent: View {
                 appState: appState,
                 onShare: { controller.openContributionSidebarShare($0) },
                 onOpenManualDiagnosticReport: { controller.openManualDiagnosticReport() },
-                onSetAutomaticDiagnosticIssuePrompts: { controller.setAutomaticDiagnosticIssuePrompts($0) }
+                onSetAutomaticDiagnosticIssuePrompts: { controller.setAutomaticDiagnosticIssuePrompts($0) },
+                onOpenUpdater: { controller.checkForUpdates() }
             )
         }
     }
@@ -360,6 +421,15 @@ struct SettingsWindowContent: View {
 
     private static func labels(_ definitions: [MuesliSetting]) -> [String: String] {
         Dictionary(definitions.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The readable current value of every setting definition, so a model hit can show the label
+    /// its tab shows instead of a raw identifier.
+    private static func settingValues(_ definitions: [MuesliSetting], config: AppConfig) -> [String: String] {
+        Dictionary(definitions.map { setting in
+            let snapshot = setting.snapshot(config: config, source: .manualUI)
+            return (setting.id, setting.choice(for: snapshot.current)?.label ?? snapshot.current)
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     private func openFirst(_ search: SettingsWindowSearch) -> () -> Void {
@@ -390,25 +460,6 @@ struct SettingsWindowContent: View {
     }
 }
 
-/// Whether the app update is waiting, the state the About tab's dot and the sidebar's Settings
-/// badge both read.
-enum SettingsUpdateBadge {
-    static func appUpdatePending(_ status: SparkleUpdateStatus) -> Bool {
-        switch status {
-        case .available, .downloaded: return true
-        case .idle, .checking, .busy, .installing, .upToDate, .disabled, .failed: return false
-        }
-    }
-
-    /// Where the sidebar's Settings row opens while it carries a badge: About for an app update,
-    /// the cleanup models for a model update, otherwise the last tab.
-    static func destination(appUpdatePending: Bool, modelUpdates: Int) -> SettingsDestination? {
-        if appUpdatePending { return .about }
-        if modelUpdates > 0 { return .models(.postProcessing) }
-        return nil
-    }
-}
-
 // MARK: - 8. SEARCH RESULTS
 /// The results of a window search: the settings rows under their headings, each with its live
 /// control, then the shortcuts that match with their keys.
@@ -416,29 +467,46 @@ struct SettingsWindowResults: View {
     let search: SettingsWindowSearch
     let query: String
     let settingLabels: [String: String]
+    var definitions: [MuesliSetting] = []
+    var settingValues: [String: String] = [:]
     let controller: MuesliController
     let onOpen: (SettingsDestination, String?) -> Void
     let onOpenShortcut: (ShortcutsTableEntry) -> Void
+    var onClear: (() -> Void)? = nil
+
+    private var permissions: OnboardingPermissionSnapshot? {
+        controller.appState.interactionPermissionSnapshot?.onboardingSnapshot
+            ?? controller.liveOnboardingPermissionSnapshot()
+    }
 
     var body: some View {
         if search.isEmpty {
             MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings or shortcuts",
-                             detail: "Try another word")
-                .frame(maxWidth: .infinity)
-                .padding(.top, SettingsWindowSearchMetrics.emptyStateTopInset)
-                .frame(maxHeight: .infinity, alignment: .top)
+                             detail: "Try another word") {
+                if let onClear {
+                    Button("Clear search", action: onClear)
+                        .buttonStyle(.muesli(.secondary))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, SettingsWindowSearchMetrics.emptyStateTopInset)
+            .frame(maxHeight: .infinity, alignment: .top)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    header
                     if !search.sections.isEmpty {
                         SettingsSearchResults(sections: search.sections, query: query, settingLabels: settingLabels,
-                                              controller: controller, onOpen: onOpen, scrolls: false)
+                                              controller: controller, onOpen: onOpen, scrolls: false, onClear: onClear,
+                                              permissions: permissions, definitions: definitions,
+                                              config: controller.appState.config, settingValues: settingValues,
+                                              onOpenModel: { onOpen($0, nil) })
                     }
-                    if !search.shortcuts.isEmpty {
-                        MuesliListSectionHeader(title: "Shortcuts · \(search.shortcuts.count)")
+                    ForEach(search.shortcutGroups) { group in
+                        MuesliListSectionHeader(title: group.title)
                             .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
-                            .accessibilityIdentifier("settings.result.shortcuts")
-                        ForEach(search.shortcuts) { entry in
+                            .accessibilityIdentifier("settings.result.shortcuts.\(group.area)")
+                        ForEach(group.entries) { entry in
                             shortcutRow(entry)
                         }
                     }
@@ -450,23 +518,69 @@ struct SettingsWindowResults: View {
         }
     }
 
-    private func shortcutRow(_ entry: ShortcutsTableEntry) -> some View {
-        let key = ShortcutsTableLogic.keyCapText(for: entry, config: controller.appState.config)
-        return Button { onOpenShortcut(entry) } label: {
-            HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
-                VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
-                    Text(MuesliSearchHighlightLogic.attributed(entry.title, terms: MuesliSearchHighlightLogic.terms(in: query)))
-                        .font(MuesliTheme.body())
-                        .foregroundStyle(MuesliTheme.textPrimary)
-                    Text(entry.scope)
+    /// The named header above the results: the query and total, the title Return opens with its
+    /// key cap and the Clear hint with its Escape cap.
+    private var header: some View {
+        let header = search.header
+        return HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing12) {
+            Text(header.title)
+                .font(MuesliTheme.headline())
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .accessibilityIdentifier("settings.search.header")
+            Spacer(minLength: MuesliTheme.spacing8)
+            if let returnLabel = header.returnLabel {
+                HStack(spacing: MuesliTheme.spacing6) {
+                    Text(returnLabel)
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
+                    MuesliKeyCap(glyph: "↵")
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(returnLabel), Return")
+            }
+            if let onClear {
+                Button(action: onClear) {
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        Text(header.clearHint)
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                        MuesliKeyCap(glyph: "esc")
+                    }
+                }
+                .buttonStyle(.muesli(.quiet, compresses: false))
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
+        .padding(.top, MuesliTheme.spacing16)
+        .padding(.bottom, MuesliTheme.spacing8)
+    }
+
+    private func shortcutRow(_ entry: ShortcutsTableEntry) -> some View {
+        let result = ShortcutsTableLogic.searchResult(for: entry, config: controller.appState.config,
+                                                      definitions: definitions, permissions: permissions)
+        let terms = MuesliSearchHighlightLogic.terms(in: query)
+        let availabilityInk: Color = switch result.availabilityKind {
+        case .on: MuesliTheme.successText
+        case .blocked: MuesliTheme.warningText
+        case .fixed, .off: MuesliTheme.textSecondary
+        }
+        return Button { onOpenShortcut(entry) } label: {
+            HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
+                MuesliSearchHighlight(entry.title, terms: terms)
+                    .font(MuesliTheme.body())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(result.scope)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                Text(result.availability)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(availabilityInk)
                 // The same key cap the Shortcuts table and every key hint draw, so a found
                 // shortcut reads exactly as it does on its tab.
-                if !key.isEmpty {
-                    MuesliKeyCap(glyph: key)
+                if !result.keyCap.isEmpty {
+                    MuesliKeyCap(glyph: result.keyCap)
                 }
                 SettingsResultChevron()
             }
@@ -476,7 +590,7 @@ struct SettingsWindowResults: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
-        .accessibilityLabel(key.isEmpty ? entry.title : "\(entry.title), \(key)")
+        .accessibilityLabel(result.detail.isEmpty ? result.title : "\(result.title), \(result.detail)")
         .accessibilityHint("Opens Shortcuts")
     }
 }

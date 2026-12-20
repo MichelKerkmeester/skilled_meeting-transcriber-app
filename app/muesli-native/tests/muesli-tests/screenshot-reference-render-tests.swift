@@ -2290,16 +2290,16 @@ enum ScreenCatalog {
                 fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-feedbackCapture")
                 fixture.show(.shortcuts)
             },
-            settings("22d-shortcuts-search", "Shortcuts filtered by a search for \"meeting\"") { fixture in
+            settings("22d-shortcuts-search", "Shortcuts filtered by a search for \"meeting\": the filtered count, the matching rows with their availability column and no-results Clear search state") { fixture in
                 fixture.shortcutsPreview = ShortcutsRenderPreview(query: "meeting")
                 fixture.show(.shortcuts)
             },
             settings("23-about", "Settings window, About tab") { $0.show(.about) },
-            page("23e-sidebar-settings-update", "Sidebar with an app update waiting: the Settings row keeps its icon and whole label on one line with the compact Update capsule beside it, which drops to its indicator before the label could truncate") { fixture in
+            page("23e-sidebar-settings-update", "Sidebar with an app update waiting: Chat and Terminal under App, then the Settings row on one line with the compact text-only Update badge beside it") { fixture in
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.showToday()
             },
-            settings("23f-settings-window-about-update", "Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page") { fixture in
+            settings("23f-settings-window-about-update", "Settings window opened from the sidebar Update badge: the About tab open with its dot in the toolbar, the pane header and the single version block naming Version 9.9.9 available and Open updater") { fixture in
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.show(.about)
             },
@@ -2308,7 +2308,7 @@ enum ScreenCatalog {
                   size: NSSize(width: 620, height: 520)) { _ in
                 AnyView(AboutNoticesView())
             },
-            sheet("23c-about-notices-license-open", "All notices sheet scrolled to the Inter entry with its full license text open", width: 620,
+            sheet("23c-about-notices-license-open", "All notices sheet with the Apache 2.0 license text first, scrolled to the Inter entry with its full license text open and the current section named in the pinned header", width: 620,
                   size: NSSize(width: 620, height: 520)) { _ in
                 AnyView(AboutNoticesView(focus: .acknowledgement("inter"), expandedNotices: ["fonts/OFL.txt"]))
             },
@@ -2343,7 +2343,7 @@ enum ScreenCatalog {
             fixture.listSearch = "floating"
             fixture.show(.settings)
         })
-        shots.append(settings("26f-settings-search-shortcuts", "Settings window searched for \"quill\": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs") { fixture in
+        shots.append(settings("26f-settings-search-shortcuts", "Settings window searched for \"quill\": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps") { fixture in
             fixture.appState.selectedSettingsPane = .general
             fixture.listSearch = "quill"
             fixture.show(.settings)
@@ -3325,10 +3325,12 @@ enum ComponentCatalog {
                     row("monospaced") { MuesliBadge(text: "MBP-14", monospaced: true) }
                 })
             },
-            gallery("update-badge", "Update badges at both sizes: the label capsule with its arrow and word, and the indicator capsule with the arrow alone") { _ in
-                AnyView(HStack(spacing: 16) {
-                    row("label") { MuesliUpdateBadge(label: "Update", accessibilityLabel: "Update available") }
-                    row("indicator") { MuesliUpdateBadge(label: "Update", size: .indicator, accessibilityLabel: "Update available") }
+            gallery("update-badge", "Update badge capsule: available and ready, static and routed to About", width: 360) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("available") { MuesliUpdateBadge(state: .available) }
+                    row("ready") { MuesliUpdateBadge(state: .ready) }
+                    row("routed") { MuesliUpdateBadge(state: .available, action: {}) }
+                    row("routed ready") { MuesliUpdateBadge(state: .ready, action: {}) }
                 })
             },
             gallery("phosphor-icons", "Phosphor glyphs at the four glyph sizes and three weights, with composed badges") { _ in
@@ -4514,6 +4516,22 @@ enum ComponentCatalog {
                     row("ready dim") { FeedbackCapturePillView(state: .readyToCopy(partial: nil)) }
                     row("failed retained") { FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true)) }
                     row("failed lost") { FeedbackCapturePillView(state: .failed(stage: "Save", message: "The disk was unavailable.", retainedMedia: false)) }
+                })
+            },
+            gallery("model-uses", "Model use list for one shared download: an active feature and two downloaded features, and a not downloaded use", width: 520) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("shared uses") {
+                        MuesliModelUseList(uses: [
+                            .init(id: "quill", title: "Quill", symbol: "pencil.line", state: .active),
+                            .init(id: "dictation", title: "Dictation", symbol: "mic", state: .downloaded),
+                            .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", state: .downloaded),
+                        ])
+                    }
+                    row("not downloaded") {
+                        MuesliModelUseList(uses: [
+                            .init(id: "dictation", title: "Dictation", symbol: "mic", state: .notDownloaded),
+                        ])
+                    }
                 })
             },
         ]

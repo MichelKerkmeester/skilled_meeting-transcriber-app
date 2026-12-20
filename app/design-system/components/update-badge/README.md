@@ -1,22 +1,22 @@
 #### Update badge
 
-The one update capsule of the app: a Mist fill with a down-arrow glyph and a short word in Iron ink, drawn in the sidebar's Settings row while an app or model update waits. Tier 1, a single atom following Untitled UI's Badge and Raycast's status pill. The capsule reads as a quiet status mark rather than a second button, because the row that carries it already opens the update destination.
+The one update capsule of the app: a compact text badge that sits beside the sidebar Settings row. Tier 1, a single component. Follows the sidebar footer's proposed badge, which drops the glyph so the Settings label keeps one line and pressing the badge opens the destination its update lives in.
 
-**Anatomy.** A `MuesliStoredIcon` arrow glyph and the short label in `metadata()` bold, 4 point apart, with `onAccent` ink on an `accent` Mist capsule (`Capsule`), 8 by 4 padding at the label size. Both sizes ignore decorative glyphs to VoiceOver and read the accessibility label and value handed to them.
+**Anatomy.** One `label` slot, a single word in `MuesliTheme.onAccent` at 11 point bold inside a capsule filled with `MuesliTheme.accent`, padded 8 points horizontally and 4 points vertically. The capsule carries no glyph.
 
-**Variants and sizes.** One axis, `size`, with `label` and `indicator`. The label size draws the arrow and the word with `spacing8` horizontal padding. The indicator size keeps the arrow alone at `spacing6` horizontal padding, so the Settings row can drop the word before its label truncates. Both sizes carry the same accessibility label and value.
+**Variants and sizes.** Two axes: `state` with `available` reading `Update` and `ready` reading `Ready`, and `destination` with `about` for an app update and `models` for a cleanup model update. The optional `size` axis has `label` and `indicator`, where the indicator trims the horizontal padding from `spacing8` to `spacing6` so the row can give the badge less room before its label truncates. The badge stays fixed to its content so it never wraps or truncates. `MuesliUpdateBadge.Status` derives the state, destination, label, accessible name, help and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings window all read one decision.
 
-**States.** Rest only. The badge is content inside a row, never a control. The Settings row owns hover, press and keyboard focus, and the shared sidebar focus ring draws around the row.
+**States.** Rest, hover, pressed and focused through the shared plain button style when an action is set. A badge without an action draws the same capsule as static content. It never shows a disabled state, because an update badge exists only while the update does.
 
-**Keyboard and accessibility.** No widget pattern. `MuesliUpdateBadge` combines its children into one element with the accessibility label and value the row passes: availability is announced on the Settings row in either size. The tooltip travels on the same row.
+**Keyboard and accessibility.** With an action, the badge is a button named `View available update` or `View ready update` for the About destination and `View available model update` or `View ready model update` for the Models destination, and Return or Space opens that destination. Its help line names the same destination. Without an action, the capsule is a single labelled element.
 
 **Usage.**
 
-- Use `MuesliUpdateBadge` in a row whose action opens the update destination, as the Settings row does.
-- Let the row drop the badge to `indicator` before its own label would wrap or truncate.
-- Never draw a private capsule or a coloured dot for an update.
+- Use `MuesliUpdateBadge` beside the sidebar Settings label.
+- Set `destination` to `about` for an app update and `models` for a cleanup model update, and route its action to the same page.
+- Never add a glyph to the compact badge and never draw a second update capsule in a screen.
 
-Swift: `MuesliUpdateBadge(label:symbol:size:accessibilityLabel:accessibilityValue:)` in `design-system/atoms/muesli-update-badge.swift`.
+Swift: `MuesliUpdateBadge(state:destination:action:)` in `design-system/atoms/muesli-update-badge.swift`.
 
 ---
 
