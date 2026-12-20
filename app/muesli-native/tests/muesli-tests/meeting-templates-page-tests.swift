@@ -487,6 +487,35 @@ extension MeetingTemplatesPageTests {
         #expect(!MeetingTemplatesPageLogic.showsSingleColumn(width: 900))
     }
 
+    @Test("Edit mode shows one Cancel, the action bar one with its Escape hint")
+    @MainActor
+    func editModeShowsOneCancel() async throws {
+        let library = SampleLibrary.preview { library in
+            library.controller.updateConfig {
+                $0.customMeetingTemplates = [SampleLibrary.structuredTemplate]
+                $0.defaultMeetingTemplateID = SampleLibrary.structuredTemplateID
+            }
+        }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
+        draft.name += " edited"
+        let state = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft)
+        let probe = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, state),
+            width: 1225, height: 800
+        )
+        await probe.settle()
+        defer { probe.close() }
+        let cancels = probe.nodes.filter { ($0.label ?? "").contains("Cancel") }
+        #expect(cancels.count == 1)
+        #expect(cancels.first?.label?.contains("esc") == true)
+        let cancel = try #require(cancels.first)
+        #expect(cancel.press())
+        await probe.settle(12)
+        #expect(!probe.strings.joined(separator: "\n").contains("Unsaved changes"))
+    }
+
     @Test("Back restores focus to the selected list item")
     func backRestoresListFocus() {
         #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: "custom-2", order: ["custom-1", "custom-2"]) == "custom-2")

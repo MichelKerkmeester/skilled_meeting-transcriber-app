@@ -1250,8 +1250,9 @@ struct TemplatesPage: View {
     }
 
     /// The detail header: the persistent Edit and Preview switch, the unsaved-changes marker and
-    /// Cancel and Save. In the narrow layout Back shares the same row. Save stays disabled while
-    /// a layout error remains, and the footer primary becomes Go to error.
+    /// Save. Cancel lives in the action bar with its Escape hint, as on the other edit screens.
+    /// In the narrow layout Back shares the same row. Save stays disabled while a layout error
+    /// remains, and the bar primary becomes Go to error.
     @ViewBuilder
     private func editorHeader(singleColumn: Bool) -> some View {
         let disabledSave = currentErrorCount > 0
@@ -1272,8 +1273,6 @@ struct TemplatesPage: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(1)
             }
-            Button { cancelDraft() } label: { buttonLabel("Cancel") }
-                .buttonStyle(.muesli(.quiet))
             Button { persistDraft() } label: { buttonLabel("Save") }
                 .buttonStyle(.muesli(.primary))
                 .disabled(disabledSave)

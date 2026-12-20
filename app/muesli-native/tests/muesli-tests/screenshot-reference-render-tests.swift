@@ -2685,7 +2685,7 @@ enum ScreenCatalog {
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.promptOnlyTemplateID, draft: draft)
                 fixture.show(.templates)
             },
-            page("57h-templates-repair", "Templates on the approved Repair board size: the selected template carrying its Default for new meetings metadata line, the Edit and Preview header switch with Unsaved changes, Cancel and disabled Save, the error notice naming Unknown placeholder {{owner}} with Remove line, the line-numbered editor marking line 12 and the 1 layout error footer with Go to error",
+            page("57h-templates-repair", "Templates on the approved Repair board size: the selected template carrying its Default for new meetings metadata line, the Edit and Preview header switch with Unsaved changes and disabled Save, Cancel with its Escape hint in the action bar, the error notice naming Unknown placeholder {{owner}} with Remove line, the line-numbered editor marking line 12 and the 1 layout error footer with Go to error",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.seedTemplates()
                 var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
