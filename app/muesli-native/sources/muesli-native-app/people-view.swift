@@ -493,7 +493,8 @@ struct PeopleView: View {
     /// action that folds out the next meetings in place.
     @ViewBuilder
     private func foldedMeetings(_ person: PersonWithVoice, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
-        let dateWidth = layout.width(.lastMet)
+        // The Last met column is measured from the people rows, so a folded date takes its own
+        // width from the column's start rather than truncating in a column sized for other dates.
         let dateLeading = PeopleTable.foldedMeetingDateLeading(layout: layout)
         let guide = MuesliTableDisclosure.width / 2
         if let meetings = model.foldedMeetings[person.personID] {
@@ -508,7 +509,6 @@ struct PeopleView: View {
                                     detail: meeting.date.map { PeopleTable.lastMetLabel($0) },
                                     hint: "Open",
                                     indent: PeopleTableRow.childIndent,
-                                    detailWidth: dateWidth,
                                     detailLeading: dateLeading,
                                     detailStyle: .value,
                                     guideOffset: guide) {
@@ -516,17 +516,16 @@ struct PeopleView: View {
                 }
             }
             if folded.more > 0 {
+                // The button names the next step and the tooltip names how many remain, so the
+                // date column under it stays empty instead of repeating the count.
                 MuesliTableChildRow(title: PeopleTable.showMoreLabel(remaining: folded.more),
-                                    detail: PeopleTable.moreMeetingsLabel(folded.more),
                                     indent: PeopleTableRow.childIndent,
-                                    detailWidth: dateWidth,
                                     detailLeading: dateLeading,
-                                    detailStyle: .value,
                                     guideOffset: guide,
                                     style: .showMore) {
                     showMoreMeetings(person, current: limit)
                 }
-                .help("Show more meetings of \(person.displayName)")
+                .help("\(PeopleTable.moreMeetingsLabel(folded.more)) of \(person.displayName)")
             }
         } else {
             ProgressView()
