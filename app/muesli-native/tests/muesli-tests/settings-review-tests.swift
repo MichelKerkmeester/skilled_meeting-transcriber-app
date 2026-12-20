@@ -271,7 +271,7 @@ struct SettingsReviewTests {
         #expect(view.contains(".accessibilityLabel(option.label)"))
         #expect(SettingsAppearanceCopy.iconGridColumns == 6)
         let options = try Self.source("muesli-settings-options.swift")
-        let preview = try Self.source("recording-indicator-style-picker.swift")
+        let preview = try Self.source("design-system/organisms/muesli-recording-indicator-picker.swift")
         #expect(!options.contains("previewVerticalMargin"))
         #expect(preview.contains("MuesliTheme.spacing8"))
         #expect(view.contains("MuesliTheme.spacing4"))
