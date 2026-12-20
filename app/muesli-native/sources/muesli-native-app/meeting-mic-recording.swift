@@ -1011,7 +1011,7 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
     private static func makeSystemDefaultRecorder() -> MeetingMicRecording {
         StreamingMeetingMicRecorderAdapter(
             recorder: StreamingMicRecorder(
-                directoryName: "muesli-meeting-mic",
+                directoryName: MeetingSession.streamingMicDirectoryName,
                 recoversFromInputConfigurationChanges: true,
                 // This outer recorder owns route recovery. A child restart can
                 // itself emit another configuration-change notification and
@@ -1026,9 +1026,9 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
     private static func makeAppScopedRecorder() -> MeetingMicRecording {
         StreamingMeetingMicRecorderAdapter(
             recorder: FallbackStreamingDictationRecorder(
-                primary: AudioQueueInputRecorder(directoryName: "muesli-meeting-mic-audioqueue"),
+                primary: AudioQueueInputRecorder(directoryName: MeetingSession.audioQueueMicDirectoryName),
                 fallback: StreamingMicRecorder(
-                    directoryName: "muesli-meeting-mic-app-scoped-fallback",
+                    directoryName: MeetingSession.appScopedFallbackMicDirectoryName,
                     recoversFromInputConfigurationChanges: true,
                     observesInputConfigurationChanges: false
                 )

@@ -221,6 +221,10 @@ final class MeetingSession {
         "muesli-meeting-system-chunks-\(Bundle.main.bundleIdentifier ?? "unknown")"
     static let micRepairDirectoryName =
         "muesli-meeting-mic-repair-\(Bundle.main.bundleIdentifier ?? "unknown")"
+    /// Temp directories for the raw streaming microphone and its app-scoped fallback recorders.
+    static let streamingMicDirectoryName = "muesli-meeting-mic"
+    static let audioQueueMicDirectoryName = "muesli-meeting-mic-audioqueue"
+    static let appScopedFallbackMicDirectoryName = "muesli-meeting-mic-app-scoped-fallback"
 
     private let title: String
     private let calendarEventID: String?

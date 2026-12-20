@@ -480,6 +480,33 @@ struct MeetingTemporaryAudioCleanupTests {
         #expect(MeetingSession.micDiarizationDirectoryName.hasSuffix(suffix))
     }
 
+    @Test("Launch cleanup sweeps the raw streaming microphone folders")
+    func launchCleanupSweepsRawMicrophoneFolders() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("meeting-temp-raw-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let names = [
+            MeetingSession.streamingMicDirectoryName,
+            MeetingSession.audioQueueMicDirectoryName,
+            MeetingSession.appScopedFallbackMicDirectoryName,
+        ]
+        let swept = Set(MuesliController.meetingTemporaryAudioDirectories.map(\.name))
+        for name in names {
+            #expect(swept.contains(name))
+            let folder = root.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data([1, 2, 3]).write(to: folder.appendingPathComponent("raw.wav"))
+        }
+        MuesliController.cleanupMeetingTemporaryAudio(in: root)
+        for name in names {
+            let contents = try FileManager.default.contentsOfDirectory(
+                atPath: root.appendingPathComponent(name).path
+            )
+            #expect(contents.isEmpty)
+        }
+    }
+
     @Test("Launch cleanup sweeps the raw mic, system chunk, diarization and repair folders")
     func launchCleanupSweepsMeetingAudioFolders() throws {
         let root = FileManager.default.temporaryDirectory

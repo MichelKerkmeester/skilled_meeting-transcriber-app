@@ -11455,6 +11455,9 @@ public final class MuesliController: NSObject {
             (MeetingSession.micChunkDirectoryName, "leftover meeting mic chunk files"),
             (MeetingSession.systemChunkDirectoryName, "leftover meeting system chunk files"),
             (MeetingSession.micRepairDirectoryName, "leftover meeting mic repair files"),
+            (MeetingSession.streamingMicDirectoryName, "leftover raw meeting microphone recordings"),
+            (MeetingSession.audioQueueMicDirectoryName, "leftover raw meeting microphone queue files"),
+            (MeetingSession.appScopedFallbackMicDirectoryName, "leftover raw meeting microphone fallback files"),
         ]
     }
 
