@@ -39,13 +39,28 @@
       "decided"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/muesli-native/sources/muesli-core/visual-memory-store.swift",
+      "app/muesli-native/sources/muesli-cli/time-turner-command.swift",
+      "app/muesli-native/sources/muesli-native-app/models.swift",
+      "app/muesli-native/sources/muesli-core/dictation-store.swift",
+      "app/muesli-native/sources/muesli-native-app/visual-memory-controller.swift",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "app/database-schema.md",
+      "app/fork/README.md",
+      "app/muesli-native/README.md",
+      "scripts/fork.sh",
+      "scripts/status.sh",
+      "app/changelog/v0.1.0.0.md",
+      "changelog/v0.1.2.0.md",
+      "app/scripts/build_native_app.sh"
     ],
     "entities": [
       {
@@ -79,6 +94,90 @@
         "source": "derived"
       },
       {
+        "name": "visual-memory-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/visual-memory-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "time-turner-command.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-cli/time-turner-command.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/dictation-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "visual-memory-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/visual-memory-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "database-schema.md",
+        "kind": "doc",
+        "path": "app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.0.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.0.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.2.0.md",
+        "kind": "doc",
+        "path": "changelog/v0.1.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -107,95 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Delete Time Turner",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Base Counts",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Remove Time Turner",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "User Data Handling",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "Given Settings",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Summary",
-        "kind": "proper_noun",
-        "path": "implementation-summary.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The operator decided on 2026-12-20 that the app should focus on meetings, people, the dictionary, templates and chat and chose to remove Time Turner (screen memory, its capture, storage, search, timeline, daily recaps, to-dos and its Insights entry strip) and Vidshots completely",
     "created_at": "2026-12-20T11:49:06Z",
-    "last_save_at": "2026-12-20T12:13:03.081Z",
+    "last_save_at": "2026-12-20T12:23:19.584Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,12 +220,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:78ea41d634abf375b01c722fc831de7a4148434075b2bf86b71629d86e127b1e",
+    "source_fingerprint": "sha256:3d1731a5089b41fbfa2fd8c3496076eb4e0d768e69e3b201cb058774eebc4180",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "90e1d4995329e9fa2eb205de180e890b9ec4c3e0a7039041e05d0976822f4e67",
-      "plan.md": "d69fba0aff9b224881c1e64184a7fced6fbed042ba07164c83712ff20500221a",
-      "tasks.md": "cd0c8e96d161da7e44b81224834b73c29fa5b4e00b73ed871381cb327e91ee2d",
+      "spec.md": "815f0731a05208257e744e6cb9cf910176fb6280b974110eef1d5a527e38df0d",
+      "plan.md": "c489983a276a02e0ed5a46ca8af0326a561b24cc0dff04ed6508d79c2cbaf789",
+      "tasks.md": "7a6e42de084d6e19ae7c6e9d16c23ef3b0572e380b9693bfd3da365e8e88404a",
       "implementation-summary.md": "62ec34124ed7b178adbcd2edb9efccb2c87467a555060716afee3235591f8195"
     },
     "last_active_child_id": null,
