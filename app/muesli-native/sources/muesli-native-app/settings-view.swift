@@ -2774,8 +2774,8 @@ struct SettingsView: View {
     /// A wrapping grid of the menu bar icon options, so the strip never cuts an option at the
     /// right edge. Every option keeps its own focus ring, help and accessible name.
     private var menuBarIconPicker: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(26)), spacing: rem(4))],
-                  alignment: .leading, spacing: rem(4)) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(26)), spacing: MuesliTheme.spacing4)],
+                  alignment: .leading, spacing: MuesliTheme.spacing4) {
             ForEach(MenuBarIconRenderer.options, id: \.id) { option in
                 let isSelected = appState.config.menuBarIcon == option.id
                 Button {

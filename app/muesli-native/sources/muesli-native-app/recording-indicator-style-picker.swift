@@ -50,7 +50,7 @@ struct RecordingIndicatorStylePicker: View {
                         // The shared vertical margin trims the empty top and bottom of the
                         // illustration so the menu bar choices sit higher on the page.
                         RecordingIndicatorPreview(style: style, accent: accent)
-                            .frame(height: rem(200 - 2 * SettingsAppearanceCopy.previewVerticalMargin))
+                            .frame(height: rem(200) - 2 * MuesliTheme.spacing8)
                             .clipShape(RoundedRectangle(cornerRadius: rem(8)))
                             .accessibilityHidden(true)
                         HStack(spacing: rem(8)) {

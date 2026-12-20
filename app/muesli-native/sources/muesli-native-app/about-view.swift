@@ -34,8 +34,8 @@ struct AboutView: View {
         AboutVersionLogic.block(installedVersion: installedVersion, status: appState.sparkleUpdateStatus)
     }
 
-    /// The fallback guidance the page shows when no updater action is wired, naming the menu
-    /// bar path the installed app's updater takes.
+    /// The fallback guidance the version block shows when an update check fails, naming the menu
+    /// bar path the installed updater still answers to.
     static let menuBarUpdateGuidance = "Use the menu bar icon > Check for Updates..."
 
     var body: some View {
@@ -215,6 +215,18 @@ struct AboutView: View {
                     Text(block.title)
                         .font(MuesliTheme.headline())
                         .foregroundStyle(MuesliTheme.textPrimary)
+                    if let message = block.message {
+                        Text(message)
+                            .font(MuesliTheme.callout())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if block.title == "Update check failed" {
+                        Text("\(Self.menuBarUpdateGuidance) to try again.")
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text(block.installedLine)
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)

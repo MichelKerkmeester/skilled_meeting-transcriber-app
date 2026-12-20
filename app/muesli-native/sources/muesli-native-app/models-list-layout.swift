@@ -43,13 +43,29 @@ enum ModelsListStatus: Equatable {
         switch self {
         case .active: return "Active"
         case .update, .activeUpdate: return "Update"
-        case .downloading(let fraction): return "\(Int((min(max(fraction, 0), 1) * 100).rounded(.down)))%"
+        case .downloading: return downloadSummary?.percentText ?? "0%"
         case .downloaded: return "Downloaded"
         case .available: return "Available"
         case .download: return "Not downloaded"
         case .incompatible: return "Incompatible"
         case .unavailable: return "Unavailable"
         }
+    }
+
+    /// The download presentation both the list row and the pane read while a download runs.
+    var downloadSummary: ModelsDownloadSummary? {
+        guard case .downloading(let fraction) = self else { return nil }
+        let clamped = min(max(fraction, 0), 1)
+        let total: Int64 = 1_000
+        return ModelsDownloadLogic.summary(modelID: "", variantID: "", phase: .downloading,
+                                           completedBytes: Int64((clamped * Double(total)).rounded()),
+                                           totalBytes: total)
+    }
+
+    /// What the row's status badge prints: the download percent only while the list shows it.
+    var displayLabel: String {
+        if let summary = downloadSummary, !summary.listShowsPercent { return "" }
+        return chipLabel
     }
 
     /// The chip's ink. Color marks the two states a reader acts on, and the live download.
@@ -460,7 +476,8 @@ enum ModelsRowChipResolver {
         if let blockingReason {
             reason = blockingReason
         } else if context.isDownloading {
-            reason = "Wait for the download to finish."
+            let precision = BodhanModel(rawValue: selectedModel)?.isInt8 == true ? 8 : 16
+            reason = ModelsPrecisionPolicy.lockReason(precision: precision, isLocked: true)
         } else if variants.count <= 1 {
             reason = "Only one value is available."
         } else {
@@ -484,7 +501,13 @@ enum ModelsRowChipResolver {
         guard let state = context.settings[controlID] else { return nil }
         let choices = state.choices
             .filter { allowedChoiceIDs?.contains($0.id) ?? true }
-            .map { Choice(id: $0.id, label: $0.label, isAvailable: $0.isAvailable && !state.unavailableIDs.contains($0.id)) }
+            .map { choice in
+                let label = controlID == "apple_speech_language"
+                    && choice.id == AppleSpeechLanguageOption.systemIdentifier
+                    ? ModelsSystemLanguage.rowTitle : choice.label
+                return Choice(id: choice.id, label: label,
+                              isAvailable: choice.isAvailable && !state.unavailableIDs.contains(choice.id))
+            }
         let value = choices.first { $0.id == state.current }?.label ?? state.current
         let reason: String?
         if let blockingReason {
@@ -547,7 +570,7 @@ struct ModelsListChip: View {
     }
 
     static func triggerID(rowID: String, chipID: String) -> String {
-        rowID.isEmpty ? "models.chip." + chipID : "models.chip.\(rowID).\(chipID)"
+        ModelsChipTargetLogic.targetID(rowID: rowID, chipID: chipID)
     }
 
     /// A choice writes through the existing setter for a setting, or the variant path for
@@ -658,13 +681,15 @@ struct ModelsListRow: View {
     let onChooseBodhanVariant: (String) -> Void
     let onSelect: () -> Void
     let onActivate: () -> Void
+    var showsRecommended = false
     @State private var isHovering = false
 
     init(entry: ModelsListEntry, isSelected: Bool, primaryLabel: String?,
          chips: [ModelsRowChipResolver.Chip] = [],
          controller: MuesliController? = nil,
          onChooseBodhanVariant: @escaping (String) -> Void = { _ in },
-         onSelect: @escaping () -> Void, onActivate: @escaping () -> Void) {
+         onSelect: @escaping () -> Void, onActivate: @escaping () -> Void,
+         showsRecommended: Bool = false) {
         self.entry = entry
         self.isSelected = isSelected
         self.primaryLabel = primaryLabel
@@ -673,12 +698,13 @@ struct ModelsListRow: View {
         self.onChooseBodhanVariant = onChooseBodhanVariant
         self.onSelect = onSelect
         self.onActivate = onActivate
+        self.showsRecommended = showsRecommended
     }
 
     var body: some View {
         HStack(spacing: rem(10)) {
             MuesliBadge(
-                text: entry.status.chipLabel,
+                text: entry.status.displayLabel,
                 tone: .neutral,
                 dot: (entry.status == .active || entry.status == .activeUpdate) ? MuesliTheme.success : nil,
                 drawsFill: entry.status.drawsPill,
@@ -706,6 +732,13 @@ struct ModelsListRow: View {
                 .layoutPriority(3)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+            if showsRecommended {
+                MuesliBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
+                            neutralInk: MuesliTheme.textSecondary)
+                    .fixedSize()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             if !chips.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     chipGroup(chips)
@@ -921,7 +954,10 @@ enum ModelsDownloadLogic {
 
     /// Pause, resume and retry all keep the same variant selected, so the rows do not jump.
     static func variantAfterAction(_ action: ModelsDownloadAction, currentVariant: String) -> String {
-        currentVariant
+        switch action {
+        case .pause, .resume, .retry:
+            return currentVariant
+        }
     }
 }
 
@@ -965,6 +1001,9 @@ enum ModelsUpdateNoticeLogic {
 enum ModelsInspectorLayout {
     static let fieldColumn = "field"
     static let fieldRows = ["variant", "language", "precision"]
+    static let fieldColumnWidth: CGFloat = 64
+    static let fieldTitles = ["variant": "Variant", "language": "Language",
+                              "precision": "Precision", "output": "Output"]
     static let actionGroup = "actions"
     static let destructiveGroup = "destructive"
     static let groupOrder = ["field", "actions", "destructive"]
@@ -982,7 +1021,7 @@ enum ModelsInspectorLayout {
 /// so adjoining chips never read as one control.
 enum ModelsChipTargetLogic {
     static func targetID(rowID: String, chipID: String) -> String {
-        "models.chip.\(rowID).\(chipID)"
+        rowID.isEmpty ? "models.chip." + chipID : "models.chip.\(rowID).\(chipID)"
     }
 
     static func targets(rowID: String, chipIDs: [String]) -> [String] {

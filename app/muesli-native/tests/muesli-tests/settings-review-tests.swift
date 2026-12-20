@@ -213,9 +213,11 @@ struct SettingsReviewTests {
         #expect(view.contains("settings.appearance.iconGrid"))
         #expect(view.contains(".accessibilityLabel(option.label)"))
         #expect(SettingsAppearanceCopy.iconGridColumns == 6)
-        #expect(SettingsAppearanceCopy.previewVerticalMargin <= 8)
+        let options = try Self.source("muesli-settings-options.swift")
         let preview = try Self.source("recording-indicator-style-picker.swift")
-        #expect(preview.contains("SettingsAppearanceCopy.previewVerticalMargin"))
+        #expect(!options.contains("previewVerticalMargin"))
+        #expect(preview.contains("MuesliTheme.spacing8"))
+        #expect(view.contains("MuesliTheme.spacing4"))
     }
 
     @Test("Show shortcut on hover takes one availability rule in the form and in search")
@@ -279,6 +281,10 @@ struct SettingsReviewTests {
         let view = try Self.source("shortcuts-view.swift")
         #expect(view.contains("ShortcutRowStateLogic.state"))
         #expect(view.contains("MuesliSettingControl(controller: controller, id: target.enableSettingID"))
+        #expect(view.contains("rowState.offersRecovery"))
+        #expect(view.contains("reviewAccess: reviewAccess"))
+        #expect(view.contains("reviewAccessTitle: rowState.recoveryTitle"))
+        #expect(view.contains("permissionRequest(for: assignment, definitions: state.definitions)"))
     }
 
     @Test("The conflict count jumps to the conflicted row and offers replacement")
@@ -313,6 +319,13 @@ struct SettingsReviewTests {
         #expect(window.contains("MuesliSearchHighlight(entry.title"))
         #expect(window.contains("SettingsSearchTaxonomy.groupTitle"))
         #expect(list.contains("SettingsSearchTaxonomy.groupTitle"))
+        #expect(view.contains("MuesliSearchHighlight(title, terms: searchTerms)"))
+        #expect(view.contains("ShortcutsTableLogic.filteredCountLabel"))
+        #expect(layout.contains("MuesliMatchCount.total"))
+        #expect(ShortcutsTableLogic.filteredCountLabel(2, hasQuery: true) == "2 matches")
+        #expect(ShortcutsTableLogic.filteredCountLabel(1, hasQuery: true) == "1 match")
+        #expect(ShortcutsTableLogic.filteredCountLabel(0, hasQuery: true) == nil)
+        #expect(ShortcutsTableLogic.filteredCountLabel(5, hasQuery: false) == nil)
         for text in [window, list, layout, view] {
             #expect(!text.contains("SearchExcerptHighlight"))
             #expect(!text.contains("highlightTerms"))
@@ -349,7 +362,7 @@ struct SettingsReviewTests {
     }
 
     @Test("Removal is guarded while an active use remains and confirms the shared file, features and space")
-    func modelRemovalRequiresSwitchAndConfirmsEffects() {
+    func modelRemovalRequiresSwitchAndConfirmsEffects() throws {
         let active = ModelsUseLogic.uses(features: [
             .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: true),
             .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
@@ -375,6 +388,11 @@ struct SettingsReviewTests {
         #expect(ModelsRemovalPolicy.canRemove(uses: switched))
         #expect(ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 0))
         #expect(!ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 2))
+        let wrapped = ModelsUseLogic.removalConfirmation(title: "Gemma 4 E2B", size: "3.55 GB", uses: active)
+        #expect(wrapped == ModelsRemovalPolicy.confirmation(title: "Gemma 4 E2B", size: "3.55 GB", uses: active))
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("ModelsUseLogic.removalConfirmation"))
+        #expect(view.contains("modelDeleteConfirmation"))
     }
 
     @Test("A model download shows its progress once with transferred size")
@@ -395,6 +413,10 @@ struct SettingsReviewTests {
         }
         #expect(ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4", phase: .paused,
                                             completedBytes: 128 * 1024 * 1024, totalBytes: 1_024 * 1024 * 1024).pauseTitle == "Resume")
+        let view = try? Self.source("models-view.swift")
+        #expect(view?.contains("ModelsDownloadLogic.summary") == true)
+        #expect(view?.contains("summary.paneShowsTransferred") == true)
+        #expect(view?.contains("pauseOnReturn") == true)
     }
 
     @Test("A disabled precision chip names when it unlocks")
@@ -403,10 +425,23 @@ struct SettingsReviewTests {
         #expect(reason?.contains("8-bit") == true)
         #expect(reason?.contains("unlocks") == true)
         #expect(ModelsPrecisionPolicy.lockReason(precision: 8, isLocked: false) == nil)
+        var context = ModelsRowChipResolver.Context()
+        context.settings["bodhan_language"] = ModelsRowChipResolver.SettingState(
+            current: "hi", choices: [ModelsRowChipResolver.Choice(id: "hi", label: "Hindi"),
+                                     ModelsRowChipResolver.Choice(id: "en", label: "English")])
+        context.selectedBodhanModel = BodhanModel.coreInt8.rawValue
+        context.isDownloading = true
+        let entry = ModelsListEntry(category: .dictation, kind: .family(.bodhanCore), title: "Bodhan Core",
+                                    size: "~2.46 GB", logo: nil, summary: "Fixture", status: .downloading(0.4),
+                                    option: .bodhanCore)
+        let chip = ModelsRowChipResolver.chips(for: entry, option: .bodhanCore, context: context).last
+        #expect(chip?.disabledReason == reason)
+        let view = try? Self.source("models-view.swift")
+        #expect(view?.contains("ModelsPrecisionPolicy.lockReason") == true)
     }
 
     @Test("The model update notice names the installed build and whether updating activates it")
-    func modelUpdateNoticeNamesLegacyAlternative() {
+    func modelUpdateNoticeNamesLegacyAlternative() throws {
         let notice = ModelsUpdateNoticeLogic.notice(modelName: "Cleanup", installedBuild: "Legacy",
                                                     activeFeature: "Cleanup", updateActivates: false)
         #expect(notice.alternativeTitle == "Use Legacy for Cleanup")
@@ -419,10 +454,14 @@ struct SettingsReviewTests {
                                                        activeFeature: "Cleanup", updateActivates: true)
         #expect(activating.updateActivates)
         #expect(activating.message.contains("switches Cleanup"))
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("ModelsUpdateNoticeLogic.notice"))
+        #expect(view.contains("alternativeTitle"))
+        #expect(view.contains("updateNotice.updateTitle"))
     }
 
     @Test("Model fields share one column and destructive actions sit in their own group")
-    func modelsFieldColumnAndDestructiveGroup() {
+    func modelsFieldColumnAndDestructiveGroup() throws {
         for field in ["variant", "language", "precision"] {
             #expect(ModelsInspectorLayout.column(for: field) == ModelsInspectorLayout.fieldColumn)
         }
@@ -431,6 +470,10 @@ struct SettingsReviewTests {
         #expect(ModelsInspectorLayout.group(for: "remove") == ModelsInspectorLayout.destructiveGroup)
         #expect(ModelsInspectorLayout.groupOrder == ["field", "actions", "destructive"])
         #expect(ModelsInspectorLayout.column(for: "delete") == ModelsInspectorLayout.actionGroup)
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("ModelsInspectorLayout.fieldColumnWidth"))
+        #expect(view.contains("ModelsInspectorLayout.group(for:"))
+        #expect(view.contains("ModelsInspectorLayout.column(for:"))
     }
 
     @Test("Models keeps the action bar with Command-K and Escape returns to the pane")
@@ -444,18 +487,22 @@ struct SettingsReviewTests {
     }
 
     @Test("Each model chip chevron has its own distinct target and a pane equivalent")
-    func modelChipTargetsAreDistinct() {
+    func modelChipTargetsAreDistinct() throws {
         let chips = ["variant", "language", "precision"]
         #expect(ModelsChipTargetLogic.targetsAreDistinct(rowID: "row-1", chipIDs: chips))
         let targets = ModelsChipTargetLogic.targets(rowID: "row-1", chipIDs: chips)
         #expect(Set(targets).count == chips.count)
         #expect(targets[0] != targets[1])
+        #expect(ModelsListChip.triggerID(rowID: "row-1", chipID: "language")
+                == ModelsChipTargetLogic.targetID(rowID: "row-1", chipID: "language"))
         #expect(ModelsChipTargetLogic.paneEquivalentIDs(chipIDs: chips).count == chips.count)
         #expect(!ModelsChipTargetLogic.targetsAreDistinct(rowID: "row-1", chipIDs: ["language", "language"]))
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("ModelsChipTargetLogic.paneEquivalentIDs"))
     }
 
     @Test("The language menu opens on its checked value and keeps focus inside at both scroll limits")
-    func languageMenuFocusAndScrollAtBothLimits() {
+    func languageMenuFocusAndScrollAtBothLimits() throws {
         let items = (0..<20).map { index in
             ModelsLanguageMenuItem(id: "lang-\(index)", title: "Language \(index)", isChecked: index == 12)
         }
@@ -488,21 +535,38 @@ struct SettingsReviewTests {
         let oneDown = ModelsLanguageMenuLogic.moved(down, by: -1)
         #expect(oneDown.focusedIndex == items.count - 2)
         #expect(oneDown.visibleItems.contains { $0.id == "lang-18" })
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("ModelsLanguageMenuLogic.open"))
+        #expect(view.contains("ModelsLanguageMenuLogic.moved"))
+        #expect(view.contains("menuState.showsScrollIndicator"))
+        #expect(view.contains("menuState.trapsFocus"))
+        #expect(view.contains("ModelsLanguageField"))
     }
 
     @Test("System Language reads System in the row and its resolved language on the pane line")
-    func systemLanguageRowAndResolvedPaneLine() {
+    func systemLanguageRowAndResolvedPaneLine() throws {
         #expect(ModelsSystemLanguage.rowLabel == "System")
         #expect(ModelsSystemLanguage.paneLine(resolved: "English (United Kingdom)") == "System · English (United Kingdom)")
         #expect(!ModelsSystemLanguage.builtInStatus.isEmpty)
         #expect(ModelsSystemLanguage.explanation.contains("System Settings"))
+        let layout = try Self.source("models-list-layout.swift")
+        let view = try Self.source("models-view.swift")
+        #expect(layout.contains("ModelsSystemLanguage.rowTitle"))
+        #expect(view.contains("ModelsSystemLanguage.paneLine"))
+        #expect(view.contains("ModelsSystemLanguage.builtInStatus"))
+        #expect(view.contains("ModelsSystemLanguage.explanation"))
     }
 
     @Test("The Recommended badge repeats in the row when width permits")
-    func recommendedRepeatsInRowWhenWidthAllows() {
+    func recommendedRepeatsInRowWhenWidthAllows() throws {
         #expect(ModelsRecommendedLogic.repeatsInRow(title: "Parakeet", width: 640))
         #expect(!ModelsRecommendedLogic.repeatsInRow(title: "Parakeet", width: 120))
         #expect(ModelsRecommendedLogic.title == "Recommended")
+        let view = try Self.source("models-view.swift")
+        let layout = try Self.source("models-list-layout.swift")
+        #expect(view.contains("ModelsRecommendedLogic.repeatsInRow"))
+        #expect(view.contains("ModelsRecommendedLogic.title"))
+        #expect(layout.contains("ModelsRecommendedLogic.title"))
     }
 
     @Test("The model count follows feature availability")
@@ -523,15 +587,22 @@ struct SettingsReviewTests {
     func sidebarSettingsFitsOneLineAndBadgeOpensAbout() throws {
         let sidebar = try Self.source("design-system/organisms/sidebar-view.swift")
         let badge = try Self.source("design-system/atoms/muesli-update-badge.swift")
-        #expect(sidebar.contains("MuesliUpdateBadge(state: badge)"))
+        #expect(sidebar.contains("MuesliUpdateBadge(state: badge.state, destination: badge.destination)"))
         #expect(sidebar.contains(".lineLimit(1)"))
         #expect(sidebar.contains(".fixedSize(horizontal: true, vertical: false)"))
         #expect(badge.contains("View available update"))
         #expect(badge.contains("Open About"))
+        #expect(badge.contains("Open Models to update the cleanup model"))
+        #expect(badge.contains("enum Destination"))
+        #expect(!badge.contains("head of About"))
         #expect(!badge.contains("MuesliStoredIcon"))
         #expect(SettingsUpdateBadge.destination(appUpdatePending: true, modelUpdates: 0) == .about)
+        #expect(SettingsUpdateBadge.destination(appUpdatePending: false, modelUpdates: 1) == .models(.postProcessing))
         #expect(MuesliUpdateBadge(state: .available).label == "Update")
         #expect(MuesliUpdateBadge(state: .available).accessibleName == "View available update")
+        #expect(MuesliUpdateBadge(state: .available, destination: .models).help.contains("Models"))
+        #expect(!MuesliUpdateBadge(state: .available, destination: .models).help.contains("About"))
+        #expect(MuesliUpdateBadge(state: .available, destination: .models).accessibleName == "View available model update")
         #expect(MuesliUpdateBadge(state: .ready).label == "Ready")
     }
 
@@ -544,9 +615,25 @@ struct SettingsReviewTests {
         #expect(block.updateAvailable)
         let current = AboutVersionLogic.block(installedVersion: "0.2.0", status: .upToDate)
         #expect(current.updaterTitle == nil)
+        let failed = AboutVersionLogic.block(installedVersion: "0.2.0", status: .failed(message: "The appcast could not be read."))
+        #expect(failed.title == "Update check failed")
+        #expect(failed.message == "The appcast could not be read.")
+        #expect(failed.updaterTitle == "Open updater")
+        let busy = AboutVersionLogic.block(installedVersion: "0.2.0", status: .busy(message: "Please wait."))
+        #expect(busy.title == "Updater is busy")
+        #expect(busy.message == "Please wait.")
+        #expect(busy.updaterTitle == "Open updater")
+        let disabled = AboutVersionLogic.block(installedVersion: "0.2.0", status: .disabled(message: "No feed."))
+        #expect(disabled.title == "Updates are disabled")
+        #expect(disabled.message == "No feed.")
+        #expect(disabled.updaterTitle == "Open updater")
+        let checking = AboutVersionLogic.block(installedVersion: "0.2.0", status: .checking)
+        #expect(checking.title == "Checking for updates")
         let view = try Self.source("about-view.swift")
         #expect(view.contains("onOpenUpdater"))
         #expect(view.contains("Open updater") || view.contains("updaterTitle"))
+        #expect(view.contains("block.message"))
+        #expect(view.contains("menuBarUpdateGuidance"))
         let settings = try Self.source("settings-window.swift")
         #expect(settings.contains("onOpenUpdater: { controller.checkForUpdates() }"))
     }

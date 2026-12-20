@@ -87,9 +87,8 @@ enum SettingsSearchTaxonomy {
         return trimmed.isEmpty || trimmed == tab ? tab : "\(tab) / \(trimmed)"
     }
 
-    /// The board fixes source headings as a record count in `path · N` form. That is an explicit
-    /// exception to the occurrence wording `MuesliMatchCount` owns (`1 match` and `N matches`),
-    /// because a group heading counts result rows rather than match occurrences.
+    /// A source group heading names its tab path and the result records under it in `path · N`
+    /// form, because the heading counts result rows rather than match occurrences.
     static func groupTitle(path: String, count: Int) -> String {
         "\(path) · \(count)"
     }
@@ -110,8 +109,8 @@ struct SettingsSearchHeader: Equatable {
         self.clearHint = "Clear"
     }
 
-    /// The board wording: `7 results for “quill”`, with a singular form for one hit. The header
-    /// counts result records, the explicit exception to `MuesliMatchCount`'s occurrence wording.
+    /// The header names the query and its result records, such as `7 results for “quill”`, with a
+    /// singular form for one hit, because it counts result records rather than match occurrences.
     var title: String {
         "\(total) \(total == 1 ? "result" : "results") for “\(query)”"
     }

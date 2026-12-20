@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import FluidAudio
+import Foundation
 import MuesliCore
 import SwiftUI
 
@@ -200,7 +201,7 @@ struct ModelsView: View {
                 let paneWidth = rem(MeetingsListLogic.detailPaneWidth)
                 if proxy.size.width - paneWidth - 1 >= rem(Self.minimumListWidth) {
                     HStack(spacing: 0) {
-                        listColumn(state)
+                        listColumn(state, listWidth: max(proxy.size.width - paneWidth - 1, 0))
                         Rectangle().fill(MuesliTheme.listHairline).frame(width: 1).accessibilityHidden(true)
                         pane(state.entry).frame(width: paneWidth)
                     }
@@ -208,7 +209,7 @@ struct ModelsView: View {
                     // Too narrow for the two side by side: the pane, which carries the model's
                     // options, sits under a shorter list instead of being dropped.
                     VStack(spacing: 0) {
-                        listColumn(state).frame(height: proxy.size.height * 0.45)
+                        listColumn(state, listWidth: proxy.size.width).frame(height: proxy.size.height * 0.45)
                         Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).accessibilityHidden(true)
                         pane(state.entry)
                     }
@@ -389,7 +390,7 @@ struct ModelsView: View {
         }
     }
 
-    private func listColumn(_ state: ListState) -> some View {
+    private func listColumn(_ state: ListState, listWidth: CGFloat) -> some View {
         let definitions = presentationCatalog.definitions(for: controller)
         let chipSettings = rowChipSettings(from: definitions)
         return Group {
@@ -422,7 +423,9 @@ struct ModelsView: View {
                                                   onActivate: {
                                                       list.selection = entry.id
                                                       runPrimary(entry)
-                                                  })
+                                                  },
+                                                  showsRecommended: isRecommended(entry)
+                                                      && ModelsRecommendedLogic.repeatsInRow(title: entry.title, width: listWidth))
                                     .muesliItemContextMenu(
                                         itemID: entry.id,
                                         title: entry.title,
@@ -478,7 +481,8 @@ struct ModelsView: View {
                         leading: { ModelsGlyph(logo: entry.logo, title: entry.title, size: 28) },
                         accessory: {
                             if isRecommended(entry) {
-                                MuesliBadge(text: "Recommended", tone: .neutral, neutralInk: MuesliTheme.textSecondary)
+                                MuesliBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
+                                            neutralInk: MuesliTheme.textSecondary)
                             }
                         }
                     )
@@ -500,6 +504,17 @@ struct ModelsView: View {
         default:
             return false
         }
+    }
+
+    /// The full language name Apple Speech resolves for its System choice or a chosen locale.
+    private var resolvedAppleSpeechLanguageName: String {
+        let identifier = appState.config.resolvedAppleSpeechLanguage
+        if identifier == AppleSpeechLanguageOption.systemIdentifier {
+            let locale = Locale.current
+            return locale.localizedString(forIdentifier: locale.identifier) ?? locale.identifier
+        }
+        return appleSpeechLanguageOptions.first { $0.id == identifier }?.label
+            ?? Locale.current.localizedString(forIdentifier: identifier) ?? identifier
     }
 
     /// Size and state between two hairlines, as the People pane draws its facts.
@@ -828,11 +843,13 @@ struct ModelsView: View {
         return sections
     }
 
-    /// Return: the first of update, set active, download and pause the model offers.
+    /// Return: the first of update, set active, download and pause the model offers. Pause stays
+    /// the Return action while the download summary keeps it on Return.
     private func primaryAction(for entry: ModelsListEntry?) -> MuesliAction? {
         guard let entry else { return nil }
         let actions = entryActions(entry)
         for id in ["update", "set-active", "download", "pause"] {
+            if id == "pause", entry.status.downloadSummary?.pauseOnReturn != true { continue }
             if let action = actions.first(where: { $0.id == id && $0.isEnabled }) { return action }
         }
         return nil
@@ -984,12 +1001,16 @@ struct ModelsView: View {
         }
         var actions: [MuesliAction] = []
         let update = appState.modelLibrary.cleanupModelUpdates[option.id]
-        if update != nil {
-            actions.append(MuesliAction(id: "update", title: "Update…", symbol: "arrow.triangle.2.circlepath",
+        let notice = update.map { _ in
+            ModelsUpdateNoticeLogic.notice(modelName: option.label, installedBuild: "Legacy",
+                                           activeFeature: "Cleanup", updateActivates: isPostProcessorActive(option))
+        }
+        if update != nil, let notice {
+            actions.append(MuesliAction(id: "update", title: notice.updateTitle, symbol: "arrow.triangle.2.circlepath",
                                         isEnabled: controller.canModifyModelFiles) { postProcModelToUpdate = option })
         }
         if !isPostProcessorActive(option) {
-            actions.append(setActiveAction(update != nil ? "Use Legacy for Cleanup" : "Use for Cleanup", enabled: true) {
+            actions.append(setActiveAction(notice?.alternativeTitle ?? "Use for Cleanup", enabled: true) {
                 controller.selectPostProcessor(option)
             })
         }
@@ -1077,9 +1098,10 @@ struct ModelsView: View {
 
     /// The confirmations every delete and update waits for.
     private func dialogs(_ content: some View) -> some View {
-        content
+        let sharedConfirmation = modelDeleteConfirmation
+        return content
         .alert(
-            "Delete \"\(modelToDelete?.label ?? "")\"?",
+            sharedConfirmation?.title ?? "Delete \"\(modelToDelete?.label ?? "")\"?",
             isPresented: Binding(
                 get: { modelToDelete != nil },
                 set: { if !$0 { modelToDelete = nil } }
@@ -1088,13 +1110,14 @@ struct ModelsView: View {
             Button("Cancel", role: .cancel) {
                 modelToDelete = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(sharedConfirmation?.confirmLabel ?? "Delete", role: .destructive) {
                 guard let option = modelToDelete else { return }
                 deleteModel(option)
                 modelToDelete = nil
             }
         } message: {
-            Text("The downloaded model files will be removed from this Mac. You can download the model again later.")
+            Text(sharedConfirmation?.message
+                 ?? "The downloaded model files will be removed from this Mac. You can download the model again later.")
         }
         .alert(
             "Delete \"\(postProcModelToDelete?.label ?? "")\"?",
@@ -1236,37 +1259,46 @@ struct ModelsView: View {
                 )
             }
 
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
-                if let operation = appState.pendingModelFileOperations[MeetingLiveCaptionModelStore.modelID] {
-                    modelOperationStatus(operation)
-                } else if isDownloadingLiveCaptionModel {
-                    modelCardButton(isCancellingLiveCaptionModelDownload ? "Pausing…" : "Pause", prominent: false) {
-                        pauseLiveCaptionModelDownload()
-                    }
-                    .disabled(isCancellingLiveCaptionModelDownload)
-                } else if isLiveCaptionModelDownloaded {
-                    if !isActive {
-                        modelCardButton("Set Active") {
-                            controller.updateConfig {
-                                $0.meetingLiveCaptionBackend = MeetingLiveCaptionBackend.parakeetRealtimeEOU.rawValue
-                                $0.enableLiveStreamingPartials = true
-                            }
-                        }
-                    }
-
-                    modelDeleteButton("Delete live caption model") {
-                        showDeleteLiveCaptionModelConfirmation = true
-                    }
-                    .disabled(!controller.canModifyModelFiles)
-                } else {
-                    modelCardButton("Download") {
-                        startLiveCaptionModelDownload()
-                    }
-                }
+            if let operation = appState.pendingModelFileOperations[MeetingLiveCaptionModelStore.modelID] {
+                modelOperationStatus(operation)
+            } else {
+                liveCaptionActionButtons(isActive: isActive)
             }
             modelOperationFailure(for: MeetingLiveCaptionModelStore.modelID)
         }
         .modelFormGroup()
+    }
+
+    private func liveCaptionActionButtons(isActive: Bool) -> some View {
+        var buttons: [ModelsInspectorButton] = []
+        if isDownloadingLiveCaptionModel {
+            let pauseTitle = downloadPauseTitle(for: MeetingLiveCaptionModelStore.modelID,
+                                                isDownloading: true, fallbackProgress: liveCaptionDownloadProgress)
+            buttons.append(ModelsInspectorButton(
+                id: "pause", title: isCancellingLiveCaptionModelDownload ? "Pausing…" : pauseTitle,
+                isEnabled: !isCancellingLiveCaptionModelDownload,
+                perform: { pauseLiveCaptionModelDownload() }))
+        } else if isLiveCaptionModelDownloaded {
+            if !isActive {
+                buttons.append(ModelsInspectorButton(
+                    id: "set-active", title: "Set Active", prominent: true,
+                    perform: {
+                        controller.updateConfig {
+                            $0.meetingLiveCaptionBackend = MeetingLiveCaptionBackend.parakeetRealtimeEOU.rawValue
+                            $0.enableLiveStreamingPartials = true
+                        }
+                    }))
+            }
+            buttons.append(ModelsInspectorButton(
+                id: "delete", title: "Delete live caption model",
+                isEnabled: controller.canModifyModelFiles,
+                perform: { showDeleteLiveCaptionModelConfirmation = true }))
+        } else {
+            buttons.append(ModelsInspectorButton(
+                id: "download", title: "Download", prominent: true,
+                perform: { startLiveCaptionModelDownload() }))
+        }
+        return inspectorActionGroups(buttons)
     }
 
     /// Pauses the live caption download; a later Download resumes it.
@@ -1400,29 +1432,43 @@ struct ModelsView: View {
                     .lineLimit(2)
             }
 
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
-                switch state {
-                case .downloading:
-                    cotypistCardButton("Pause", prominent: false) { cotypist.cancelDownload(model) }
-                case .ready:
-                    if !isSelected {
-                        cotypistCardButton("Use for Cotypist") { controller.setSettingFromUI("cotypist_model", value: model.rawValue) }
-                        modelDeleteButton("Delete \(model.label)") { cotypistModelToDelete = model }
-                    }
-                case .missing, .failed:
-                    cotypistCardButton("Download") { cotypist.download(model) }
-                case .unavailable:
-                    Text("Coming soon")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                }
-            }
+            cotypistActionButtons(model: model, state: state, isSelected: isSelected)
         }
         .modelFormGroup()
     }
 
-    private func cotypistCardButton(_ title: String, prominent: Bool = true, action: @escaping () -> Void) -> some View {
-        modelCardButton(title, prominent: prominent, action: action)
+    private func cotypistActionButtons(model: CotypistModel, state: CotypistSetup.ModelState, isSelected: Bool) -> some View {
+        if case .unavailable = state {
+            return AnyView(Text("Coming soon")
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textTertiary))
+        }
+        var buttons: [ModelsInspectorButton] = []
+        switch state {
+        case .downloading(let fraction):
+            let pauseTitle = downloadSummary(for: "cotypist-" + model.rawValue, variantID: model.rawValue,
+                                             fallbackProgress: fraction, isDownloading: true,
+                                             snapshot: cotypist.downloadSnapshots[model]).pauseTitle
+            buttons.append(ModelsInspectorButton(
+                id: "pause", title: pauseTitle,
+                perform: { cotypist.cancelDownload(model) }))
+        case .ready:
+            if !isSelected {
+                buttons.append(ModelsInspectorButton(
+                    id: "set-active", title: "Use for Cotypist", prominent: true,
+                    perform: { controller.setSettingFromUI("cotypist_model", value: model.rawValue) }))
+                buttons.append(ModelsInspectorButton(
+                    id: "delete", title: "Delete \(model.label)",
+                    perform: { cotypistModelToDelete = model }))
+            }
+        case .missing, .failed:
+            buttons.append(ModelsInspectorButton(
+                id: "download", title: "Download", prominent: true,
+                perform: { cotypist.download(model) }))
+        case .unavailable:
+            break
+        }
+        return AnyView(inspectorActionGroups(buttons))
     }
 
     /// The pane's buttons: the main action filled in Mist, the others bordered, each label inside
@@ -1503,11 +1549,10 @@ struct ModelsView: View {
     /// Every feature sharing this Gemma download, drawn through the shared model use list, and
     /// the removal block naming the shared file and why Delete download stays disabled until
     /// every active feature switches away.
-    @ViewBuilder
-    private func gemmaModelUsesCard(model: Gemma4LiteRTModel, isDownloaded: Bool) -> some View {
+    private func gemmaUses(for model: Gemma4LiteRTModel, isDownloaded: Bool) -> [MuesliModelUseList.Use] {
         let repo = model.repoID
         let gemmaOption = BackendOption.gemma4LiteRT(model)
-        let uses = ModelsUseLogic.uses(features: [
+        return ModelsUseLogic.uses(features: [
             ModelsUseLogic.Feature(id: "quill", title: "Quill", symbol: "pencil.line",
                                    isDownloaded: isDownloaded,
                                    isActive: isDownloaded && isGemmaActive(model, forQuill: true)),
@@ -1518,6 +1563,22 @@ struct ModelsView: View {
                                    isDownloaded: isDownloaded,
                                    isActive: isDownloaded && isGemmaActive(model, forQuill: false)),
         ])
+    }
+
+    private func gemmaModel(for option: BackendOption) -> Gemma4LiteRTModel? {
+        Gemma4LiteRTModel.allCases.first { BackendOption.gemma4LiteRT($0) == option }
+    }
+
+    private var modelDeleteConfirmation: ModelsRemovalConfirmation? {
+        guard let option = modelToDelete, let model = gemmaModel(for: option) else { return nil }
+        return ModelsUseLogic.removalConfirmation(title: option.label, size: option.sizeLabel,
+                                                  uses: gemmaUses(for: model, isDownloaded: downloadedModels.contains(option.model)))
+    }
+
+    @ViewBuilder
+    private func gemmaModelUsesCard(model: Gemma4LiteRTModel, isDownloaded: Bool) -> some View {
+        let repo = model.repoID
+        let uses = gemmaUses(for: model, isDownloaded: isDownloaded)
         let blocked = ModelsRemovalPolicy.blockedReason(uses: uses)
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             Text("Shared download · features")
@@ -1550,14 +1611,18 @@ struct ModelsView: View {
         let progress = downloadProgressPostProc[option.id] ?? 0
         let showsDownloadStatus = shouldShowDownloadStatus(for: option.id, isDownloading: isDownloading)
         let availableUpdate = isDownloaded ? appState.modelLibrary.cleanupModelUpdates[option.id] : nil
+        let updateNotice = availableUpdate.map { _ in
+            ModelsUpdateNoticeLogic.notice(modelName: option.label, installedBuild: "Legacy",
+                                           activeFeature: "Cleanup", updateActivates: isActive)
+        }
 
         return VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             ModelsPaneText(option.description)
             paneFacts(entry)
 
-            if let availableUpdate {
-                MuesliNotice(style: .info, message: availableUpdate.notes.map { "Update available: \($0)" }
-                                   ?? "Update available: an improved version of this model.")
+            if let availableUpdate, let updateNotice {
+                let notes = availableUpdate.notes.map { " \($0)" } ?? ""
+                MuesliNotice(style: .info, message: "\(updateNotice.title). \(updateNotice.message)\(notes)")
             }
 
             if showsDownloadStatus {
@@ -1569,46 +1634,60 @@ struct ModelsView: View {
                 )
             }
 
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
-                if let operation = appState.pendingModelFileOperations[option.id] {
-                    modelOperationStatus(operation)
-                } else if isDownloading {
-                    modelCardButton(appState.modelLibrary.cancellingDownloads.contains(option.id) ? "Pausing…" : "Pause", prominent: false) {
-                        cancelPostProcDownload(option)
-                    }
-                    .disabled(appState.modelLibrary.cancellingDownloads.contains(option.id))
-                } else if isDownloaded {
-                    if let availableUpdate {
-                        modelCardButton("Update…") {
-                            postProcModelToUpdate = option
-                        }
-                        .disabled(!controller.canModifyModelFiles)
-                        .help(availableUpdate.notes ?? "An improved version of this model is available.")
-                    }
-                    if !isActive {
-                        // Until updated, choosing this card runs the older model.
-                        modelCardButton(availableUpdate != nil ? "Use Legacy for Cleanup" : "Use for Cleanup",
-                                        prominent: availableUpdate == nil) {
-                            controller.selectPostProcessor(option)
-                        }
-                    }
-
-                    modelDeleteButton("Delete \(option.label)") {
-                        postProcModelToDelete = option
-                    }
-                } else if option.isDownloadable {
-                    modelCardButton("Download") {
-                        startPostProcDownload(option)
-                    }
-                } else {
-                    Text("No longer available")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                }
+            if let operation = appState.pendingModelFileOperations[option.id] {
+                modelOperationStatus(operation)
+            } else {
+                postProcActionButtons(option: option, isActive: isActive, isDownloaded: isDownloaded,
+                                      isDownloading: isDownloading, progress: progress,
+                                      availableUpdate: availableUpdate, updateNotice: updateNotice)
             }
             modelOperationFailure(for: option.id)
         }
         .modelFormGroup()
+    }
+
+    private func postProcActionButtons(option: PostProcessorOption, isActive: Bool, isDownloaded: Bool,
+                                       isDownloading: Bool, progress: Double,
+                                       availableUpdate: CleanupModelRelease?,
+                                       updateNotice: ModelsUpdateResult?) -> some View {
+        let pauseTitle = downloadPauseTitle(for: option.id, isDownloading: isDownloading,
+                                            fallbackProgress: progress)
+        let isPaused = downloadSnapshots[option.id]?.phase == .paused
+        if isDownloading {
+            let cancelling = appState.modelLibrary.cancellingDownloads.contains(option.id)
+            return AnyView(inspectorActionGroups([ModelsInspectorButton(
+                id: "pause", title: cancelling ? "Pausing…" : pauseTitle, isEnabled: !cancelling,
+                perform: { cancelPostProcDownload(option) })]))
+        }
+        if isDownloaded {
+            var buttons: [ModelsInspectorButton] = []
+            if let availableUpdate, let updateNotice {
+                buttons.append(ModelsInspectorButton(
+                    id: "update", title: isPaused ? pauseTitle : updateNotice.updateTitle,
+                    prominent: true, isEnabled: controller.canModifyModelFiles,
+                    help: availableUpdate.notes ?? "An improved version of this model is available.",
+                    perform: { postProcModelToUpdate = option }))
+            }
+            if !isActive {
+                // Until updated, choosing this card runs the older model.
+                let alternativeTitle = updateNotice?.alternativeTitle ?? "Use for Cleanup"
+                buttons.append(ModelsInspectorButton(
+                    id: "set-active", title: alternativeTitle, prominent: updateNotice == nil,
+                    perform: { controller.selectPostProcessor(option) }))
+            }
+            buttons.append(ModelsInspectorButton(
+                id: "delete", title: "Delete \(option.label)",
+                perform: { postProcModelToDelete = option }))
+            return AnyView(inspectorActionGroups(buttons))
+        }
+        if option.isDownloadable {
+            return AnyView(inspectorActionGroups([ModelsInspectorButton(
+                id: "download", title: isPaused ? pauseTitle : "Download", prominent: true,
+                perform: { startPostProcDownload(option) })]))
+        }
+        return AnyView(Text("No longer available")
+            .font(MuesliTheme.caption())
+            .foregroundStyle(MuesliTheme.textTertiary))
     }
 
     private func familyCard(
@@ -1630,17 +1709,12 @@ struct ModelsView: View {
             ModelsPaneText(selectedOption.description.isEmpty ? subtitle : selectedOption.description)
             paneFacts(variantEntry(entry, selectedOption), extra: [("Default", defaultBadge)])
 
-            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                Text("Variant")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .frame(width: rem(52), alignment: .leading)
-
+            inspectorField("variant") {
                 let variantChoices = options.map { option in
                     MuesliAction(id: option.model, title: option.label, symbol: "cpu")
                 }
                 let variantIndex = options.firstIndex(where: { $0.model == selection.wrappedValue })
-                MuesliPopUpButton(itemID: "models.variant", label: "Variant", choices: variantChoices,
+                MuesliPopUpButton(itemID: paneControlID("variant"), label: "Variant", choices: variantChoices,
                                   selectedIndex: variantIndex, width: 220,
                                   isEnabled: incompatibilityReason == nil) { index in
                     guard options.indices.contains(index) else { return }
@@ -1656,17 +1730,12 @@ struct ModelsView: View {
             }
 
             if selectedOption.supportsWhisperLanguageSelection {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "whisper_language",
-                        allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: selectedOption.model).map(\.rawValue)))
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(incompatibilityReason != nil)
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "whisper_language",
+                                        allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: selectedOption.model).map(\.rawValue)))
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .disabled(incompatibilityReason != nil)
+                        .accessibilityIdentifier(paneControlID("language"))
                 }
             }
 
@@ -1698,6 +1767,27 @@ struct ModelsView: View {
         .modelFormGroup()
     }
 
+    /// The one download presentation the list row, the pane and the Pause action read.
+    private func downloadSummary(for modelID: String, variantID: String, fallbackProgress: Double,
+                                 isDownloading: Bool,
+                                 snapshot externalSnapshot: ModelDownloadProgress? = nil) -> ModelsDownloadSummary {
+        let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
+        let phase: ModelDownloadPhase = snapshot?.phase ?? (isDownloading ? .downloading : .failed)
+        let fraction = snapshot?.fractionCompleted ?? min(max(fallbackProgress, 0), 1)
+        let scale: Double = 1_000
+        let completed = snapshot?.completedBytes ?? Int64((fraction * scale).rounded())
+        let total = snapshot?.totalBytes ?? (snapshot == nil ? Int64(scale) : nil)
+        return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: phase,
+                                           completedBytes: completed, totalBytes: total)
+    }
+
+    private func downloadPauseTitle(for modelID: String, isDownloading: Bool,
+                                    fallbackProgress: Double = 0,
+                                    snapshot externalSnapshot: ModelDownloadProgress? = nil) -> String {
+        downloadSummary(for: modelID, variantID: modelID, fallbackProgress: fallbackProgress,
+                        isDownloading: isDownloading, snapshot: externalSnapshot).pauseTitle
+    }
+
     @ViewBuilder
     private func downloadProgressView(
         for modelID: String,
@@ -1706,11 +1796,14 @@ struct ModelsView: View {
         isDownloading: Bool = true,
         snapshot externalSnapshot: ModelDownloadProgress? = nil
     ) -> some View {
+        let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
+        let summary = downloadSummary(for: modelID, variantID: modelID, fallbackProgress: fallbackProgress,
+                                      isDownloading: isDownloading, snapshot: snapshot)
         // Downloads this view doesn't own (Cotypist's) pass their snapshot in.
-        if let snapshot = externalSnapshot ?? downloadSnapshots[modelID] {
+        if let snapshot {
             VStack(alignment: .leading, spacing: rem(4)) {
-                if snapshot.phase != .preparing {
-                    ProgressView(value: snapshot.fractionCompleted ?? fallbackProgress)
+                if summary.paneShowsProgress {
+                    ProgressView(value: summary.fraction)
                         .tint(MuesliTheme.accent)
                 }
 
@@ -1724,7 +1817,7 @@ struct ModelsView: View {
                         .foregroundStyle(snapshot.phase == .failed ? MuesliTheme.destructiveText : MuesliTheme.textSecondary)
                 }
 
-                if let detail = downloadDetailText(snapshot), !detail.isEmpty {
+                if let detail = downloadDetailText(snapshot, summary: summary), !detail.isEmpty {
                     Text(detail)
                         .font(MuesliTheme.metadata())
                         .foregroundStyle(MuesliTheme.textSecondary)
@@ -1735,11 +1828,11 @@ struct ModelsView: View {
                 // Only show a moving bar while a download is actually in flight — a failure with
                 // no snapshot (e.g. an instant OS-compatibility rejection) can leave a stale
                 // message behind with nothing in progress to animate.
-                if isDownloading {
-                    ProgressView(value: fallbackProgress)
+                if isDownloading, summary.paneShowsProgress {
+                    ProgressView(value: summary.fraction)
                         .tint(MuesliTheme.accent)
                 }
-                Text(fallbackMessage ?? "\(Int(fallbackProgress * 100))% downloading…")
+                Text(fallbackMessage ?? "\(summary.percentText) downloading…")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
@@ -1756,7 +1849,7 @@ struct ModelsView: View {
         }
     }
 
-    private func downloadDetailText(_ snapshot: ModelDownloadProgress) -> String? {
+    private func downloadDetailText(_ snapshot: ModelDownloadProgress, summary: ModelsDownloadSummary) -> String? {
         var details: [String] = []
         if snapshot.totalFileCount > 0 {
             let completed = min(max(snapshot.completedFileCount, 0), snapshot.totalFileCount)
@@ -1767,7 +1860,7 @@ struct ModelsView: View {
             }
         }
         if let total = snapshot.totalBytes, total > 0 {
-            details.append("\(ModelDownloadDisplayFormatting.bytes(snapshot.completedBytes)) / \(ModelDownloadDisplayFormatting.bytes(total))")
+            if summary.paneShowsTransferred { details.append(summary.transferredText) }
             if snapshot.completedBytes < total {
                 details.append("\(ModelDownloadDisplayFormatting.bytes(total - snapshot.completedBytes)) left")
             }
@@ -1823,7 +1916,59 @@ struct ModelsView: View {
         }
     }
 
+    private struct ModelsInspectorButton: Identifiable {
+        let id: String
+        let title: String
+        var prominent = false
+        var isEnabled = true
+        var help: String? = nil
+        let perform: () -> Void
+    }
+
+    /// Draws the inspector actions in the shared group order, so switching controls stay in the
+    /// action group and destructive actions sit in their own group below them.
     @ViewBuilder
+    private func inspectorActionGroups(_ buttons: [ModelsInspectorButton]) -> some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            ForEach(ModelsInspectorLayout.groupOrder, id: \.self) { group in
+                let grouped = buttons.filter { ModelsInspectorLayout.group(for: $0.id) == group }
+                if !grouped.isEmpty {
+                    WordFlowLayout(spacing: MuesliTheme.spacing8) {
+                        ForEach(grouped) { button in
+                            if group == ModelsInspectorLayout.destructiveGroup {
+                                modelDeleteButton(button.title, action: button.perform)
+                                    .disabled(!button.isEnabled)
+                                    .help(button.help ?? button.title)
+                            } else {
+                                modelCardButton(button.title, prominent: button.prominent, action: button.perform)
+                                    .disabled(!button.isEnabled)
+                                    .help(button.help ?? button.title)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// One field row of the inspector: its label in the one shared field column and its control beside it.
+    @ViewBuilder
+    private func inspectorField(_ fieldID: String, @ViewBuilder control: () -> some View) -> some View {
+        let column = ModelsInspectorLayout.column(for: fieldID)
+        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+            Text(ModelsInspectorLayout.fieldTitles[fieldID] ?? fieldID.capitalized)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .frame(width: rem(ModelsInspectorLayout.fieldColumnWidth), alignment: .leading)
+            control()
+        }
+        .accessibilityIdentifier("models.inspector.\(column).\(fieldID)")
+    }
+
+    private func paneControlID(_ chipID: String) -> String {
+        ModelsChipTargetLogic.paneEquivalentIDs(chipIDs: [chipID]).first ?? chipID
+    }
+
     private func actionButtons(
         for option: BackendOption,
         isActive: Bool,
@@ -1834,54 +1979,75 @@ struct ModelsView: View {
         incompatibilityReason: String? = nil,
         onSetActive: (() -> Void)? = nil
     ) -> some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
-                // A delete/update in flight replaces Set Active and Delete, so neither can
-                // select or remove a model while its files are changing.
-                if let operation = appState.pendingModelFileOperations[option.model] {
-                    modelOperationStatus(operation)
-                } else if isDownloading {
-                    modelCardButton(appState.modelLibrary.cancellingDownloads.contains(option.model) ? "Pausing…" : "Pause", prominent: false) {
-                        cancelDownload(option)
-                    }
-                    .disabled(appState.modelLibrary.cancellingDownloads.contains(option.model))
-                } else if isDownloaded {
-                    // The update is the one filled button while it is offered, as with cleanup models.
-                    let offersUpdate = option.backend == BackendOption.nemotron35Multilingual.backend && nemotron35UpdateAvailable
-                    if offersUpdate {
-                        modelCardButton("Update…") { nemotronToUpdate = option }
-                            .disabled(incompatibilityReason != nil || !controller.canModifyModelFiles)
-                            .help(incompatibilityReason ?? "Update")
-                    }
-                    if !isActive {
-                        let disabledReason = incompatibilityReason ?? activationDisabledReason
-                        modelCardButton(actionTitle, prominent: !offersUpdate) {
-                            if let onSetActive {
-                                onSetActive()
-                            } else {
-                                controller.selectBackend(option)
-                            }
-                        }
-                        .disabled(disabledReason != nil)
-                        .help(disabledReason ?? actionTitle)
-                    }
-
-                    if !option.isSystemManaged {
-                        modelDeleteButton("Delete \(option.label)") {
-                            modelToDelete = option
-                        }
-                        .disabled(!controller.canModifyModelFiles)
-                    }
-                } else {
-                    modelCardButton("Download") {
-                        startDownload(option)
-                    }
-                    .disabled(incompatibilityReason != nil)
-                    .help(incompatibilityReason ?? "Download")
-                }
+        let operation = appState.pendingModelFileOperations[option.model]
+        let buttons = operation == nil
+            ? backendInspectorButtons(for: option, isActive: isActive, isDownloaded: isDownloaded,
+                                      isDownloading: isDownloading, actionTitle: actionTitle,
+                                      activationDisabledReason: activationDisabledReason,
+                                      incompatibilityReason: incompatibilityReason, onSetActive: onSetActive)
+            : []
+        return VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            // A delete/update in flight replaces Set Active and Delete, so neither can select or
+            // remove a model while its files are changing.
+            if let operation {
+                modelOperationStatus(operation)
+            } else {
+                inspectorActionGroups(buttons)
             }
             modelOperationFailure(for: option.model)
         }
+    }
+
+    private func backendInspectorButtons(
+        for option: BackendOption,
+        isActive: Bool,
+        isDownloaded: Bool,
+        isDownloading: Bool,
+        actionTitle: String,
+        activationDisabledReason: String?,
+        incompatibilityReason: String?,
+        onSetActive: (() -> Void)?
+    ) -> [ModelsInspectorButton] {
+        let progress = downloadProgress[option.model] ?? 0
+        let pauseTitle = downloadPauseTitle(for: option.model, isDownloading: isDownloading,
+                                            fallbackProgress: progress)
+        var buttons: [ModelsInspectorButton] = []
+        if isDownloading {
+            let cancelling = appState.modelLibrary.cancellingDownloads.contains(option.model)
+            buttons.append(ModelsInspectorButton(
+                id: "pause", title: cancelling ? "Pausing…" : pauseTitle, isEnabled: !cancelling,
+                perform: { cancelDownload(option) }))
+        } else if isDownloaded {
+            // The update is the one filled button while it is offered, as with cleanup models.
+            let offersUpdate = option.backend == BackendOption.nemotron35Multilingual.backend && nemotron35UpdateAvailable
+            if offersUpdate {
+                buttons.append(ModelsInspectorButton(
+                    id: "update", title: "Update…", prominent: true,
+                    isEnabled: incompatibilityReason == nil && controller.canModifyModelFiles,
+                    help: incompatibilityReason ?? "Update", perform: { nemotronToUpdate = option }))
+            }
+            if !isActive {
+                let disabledReason = incompatibilityReason ?? activationDisabledReason
+                buttons.append(ModelsInspectorButton(
+                    id: "set-active", title: actionTitle, prominent: !offersUpdate,
+                    isEnabled: disabledReason == nil, help: disabledReason ?? actionTitle,
+                    perform: {
+                        if let onSetActive { onSetActive() } else { controller.selectBackend(option) }
+                    }))
+            }
+            if !option.isSystemManaged {
+                buttons.append(ModelsInspectorButton(
+                    id: "delete", title: "Delete \(option.label)",
+                    isEnabled: controller.canModifyModelFiles, perform: { modelToDelete = option }))
+            }
+        } else {
+            let pausedTitle = downloadSnapshots[option.model]?.phase == .paused ? pauseTitle : "Download"
+            buttons.append(ModelsInspectorButton(
+                id: "download", title: pausedTitle, prominent: true,
+                isEnabled: incompatibilityReason == nil, help: incompatibilityReason ?? "Download",
+                perform: { startDownload(option) }))
+        }
+        return buttons
     }
 
     private func modelOperationStatus(_ operation: ModelFileOperation) -> some View {
@@ -1908,16 +2074,11 @@ struct ModelsView: View {
     @ViewBuilder
     private func parakeetLanguageControls(for option: BackendOption) -> some View {
         if option.backend == BackendOption.parakeetMultilingual.backend {
-            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                Text("Language")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .frame(width: rem(64), alignment: .leading)
-
-                MuesliSettingControl(controller: controller, id: "parakeet_language")
-                .labelsHidden()
-                .frame(maxWidth: rem(220), alignment: .leading)
-                .disabled(option.incompatibilityReason() != nil)
+            inspectorField("language") {
+                ModelsLanguageField(controller: controller, id: "parakeet_language")
+                    .frame(maxWidth: rem(220), alignment: .leading)
+                    .disabled(option.incompatibilityReason() != nil)
+                    .accessibilityIdentifier(paneControlID("language"))
             }
 
             Text(option == .phonon25 ? "Filters writing script." : "Filters writing script; Parakeet v2 ignores this setting.")
@@ -1976,129 +2137,119 @@ struct ModelsView: View {
             parakeetLanguageControls(for: option)
 
             if option.backend == BackendOption.cohereTranscribe.backend {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "cohere_language")
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(incompatibilityReason != nil)
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "cohere_language")
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .disabled(incompatibilityReason != nil)
+                        .accessibilityIdentifier(paneControlID("language"))
                 }
             }
 
             if option.backend == BackendOption.bodhanFlex.backend {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "bodhan_language",
-                        allowedChoiceIDs: Set(BodhanLanguage.choices(for: option.model).map(\.rawValue)))
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(incompatibilityReason != nil)
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "bodhan_language",
+                                        allowedChoiceIDs: Set(BodhanLanguage.choices(for: option.model).map(\.rawValue)))
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .disabled(incompatibilityReason != nil)
+                        .accessibilityIdentifier(paneControlID("language"))
                 }
                 // Precision takes its own line under Language, in the same label column, so the
                 // Language picker keeps its full width in a narrow pane.
                 if let precisionSelection {
-                    HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                        Text("Precision")
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .frame(width: rem(64), alignment: .leading)
-                        let precisionOptions = BackendOption.bodhanFamily.filter {
-                            BodhanModel(rawValue: $0.model)?.isCore == BodhanModel(rawValue: option.model)?.isCore
-                        }
+                    let precisionOptions = BackendOption.bodhanFamily.filter {
+                        BodhanModel(rawValue: $0.model)?.isCore == BodhanModel(rawValue: option.model)?.isCore
+                    }
+                    let precisionIndex = precisionOptions.firstIndex(where: { $0.model == precisionSelection.wrappedValue })
+                    let selectedVariant = precisionSelection.wrappedValue
+                    let precisionBits = BodhanModel(rawValue: selectedVariant)?.isInt8 == true ? 8 : 16
+                    inspectorField("precision") {
                         let precisionChoices = precisionOptions.map { variant in
                             MuesliAction(id: variant.model,
                                          title: BodhanModel(rawValue: variant.model)?.tierName ?? "Pro",
                                          symbol: "cpu")
                         }
-                        let precisionIndex = precisionOptions.firstIndex(where: { $0.model == precisionSelection.wrappedValue })
-                        MuesliPopUpButton(itemID: "models.precision." + option.model, label: "Precision",
+                        MuesliPopUpButton(itemID: paneControlID("precision"), label: "Precision",
                                           choices: precisionChoices, selectedIndex: precisionIndex, width: 100,
                                           isEnabled: !(isDownloading || incompatibilityReason != nil)) { index in
                             guard precisionOptions.indices.contains(index) else { return }
                             precisionSelection.wrappedValue = precisionOptions[index].model
                         }
                         .frame(width: rem(100))
+                        .help(isDownloading
+                              ? (ModelsPrecisionPolicy.lockReason(precision: precisionBits, isLocked: true) ?? "")
+                              : "Precision")
                     }
                 }
                 if BodhanModel(rawValue: option.model)?.isCore == false {
-                    HStack(spacing: MuesliTheme.spacing12) {
-                        Text("Output").font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textTertiary)
-                            .frame(width: rem(64), alignment: .leading)
-                        MuesliSettingControl(controller: controller, id: "bodhan_output").frame(maxWidth: rem(220), alignment: .leading)
-                        .featureTourTarget(.bodhanFlexCard)
-                        .disabled(incompatibilityReason != nil)
-                        .help("Native script, mixed Indic and English scripts, or all Latin letters.")
+                    inspectorField("output") {
+                        MuesliSettingControl(controller: controller, id: "bodhan_output")
+                            .frame(maxWidth: rem(220), alignment: .leading)
+                            .featureTourTarget(.bodhanFlexCard)
+                            .disabled(incompatibilityReason != nil)
+                            .help("Native script, mixed Indic and English scripts, or all Latin letters.")
+                            .accessibilityIdentifier(paneControlID("output"))
                     }
                 }
 
             }
 
             if option.backend == BackendOption.qwen3Asr.backend {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "qwen_language")
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(incompatibilityReason != nil)
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "qwen_language")
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .disabled(incompatibilityReason != nil)
+                        .accessibilityIdentifier(paneControlID("language"))
                 }
             }
 
             if option.backend == BackendOption.appleSpeechAnalyzer.backend {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "apple_speech_language")
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .disabled(incompatibilityReason != nil)
+                        .accessibilityIdentifier(paneControlID("language"))
+                }
+                let isSystemLanguage = appState.config.resolvedAppleSpeechLanguage
+                    == AppleSpeechLanguageOption.systemIdentifier
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    if isSystemLanguage {
+                        Text(ModelsSystemLanguage.paneLine(resolved: resolvedAppleSpeechLanguageName))
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                    Text(ModelsSystemLanguage.builtInStatus)
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "apple_speech_language")
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(incompatibilityReason != nil)
+                    Text(ModelsSystemLanguage.explanation)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             if option.supportsWhisperLanguageSelection {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "whisper_language",
-                        allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: option.model).map(\.rawValue)))
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "whisper_language",
+                                        allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: option.model).map(\.rawValue)))
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .accessibilityIdentifier(paneControlID("language"))
                 }
             }
 
             if option.backend == BackendOption.nemotron35Multilingual.backend {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    Text("Language")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .frame(width: rem(64), alignment: .leading)
-
-                    MuesliSettingControl(controller: controller, id: "nemotron_language")
-                    .labelsHidden()
-                    .frame(maxWidth: rem(220), alignment: .leading)
-                    .disabled(incompatibilityReason != nil)
+                inspectorField("language") {
+                    ModelsLanguageField(controller: controller, id: "nemotron_language")
+                        .frame(maxWidth: rem(220), alignment: .leading)
+                        .disabled(incompatibilityReason != nil)
+                        .accessibilityIdentifier(paneControlID("language"))
                 }
 
                 if isDownloaded && nemotron35UpdateAvailable && !isDownloading
                     && appState.pendingModelFileOperations[option.model] == nil {
-                    MuesliNotice(style: .info, message: "Update available: a newer build of this model.")
+                    let notice = ModelsUpdateNoticeLogic.notice(
+                        modelName: option.label, installedBuild: "the current build",
+                        activeFeature: "Dictation", updateActivates: appState.selectedBackend == option)
+                    MuesliNotice(style: .info, message: "\(notice.title). \(notice.message)")
                 }
             }
 
@@ -2723,6 +2874,142 @@ struct ModelsView: View {
         default:
             return false
         }
+    }
+}
+
+/// A language picker of the Models pane. It opens a MuesliActionPanel windowed through
+/// ModelsLanguageMenuLogic, so the panel opens on the checked language, shows whole rows, reports
+/// when more languages scroll and keeps focus inside until a choice or Escape.
+struct ModelsLanguageField: View {
+    let controller: MuesliController
+    let id: String
+    var allowedChoiceIDs: Set<String>? = nil
+    @Environment(\.muesliSettingDefinitions) private var definitions
+    @State private var menuState: ModelsLanguageMenuState?
+    @State private var isOpen = false
+    @State private var isHovering = false
+    @FocusState private var triggerFocused: Bool
+    @FocusState private var panelFocused: Bool
+
+    private func snapshot(_ setting: MuesliSetting) -> MuesliSetting.Snapshot {
+        let state = setting.snapshot(config: controller.appState.config, source: .manualUI)
+        guard let allowedChoiceIDs else { return state }
+        return .init(id: state.id, label: state.label, current: state.current,
+                     choices: state.choices.filter { allowedChoiceIDs.contains($0.id) },
+                     unavailable: state.unavailable)
+    }
+
+    private func displayTitle(_ title: String, choiceID: String) -> String {
+        id == "apple_speech_language" && choiceID == AppleSpeechLanguageOption.systemIdentifier
+            ? ModelsSystemLanguage.rowTitle : title
+    }
+
+    var body: some View {
+        if let setting = definitions.first(where: { $0.id == id }) {
+            let state = snapshot(setting)
+            let items = state.choices.map { choice in
+                ModelsLanguageMenuItem(id: choice.id, title: displayTitle(choice.label, choiceID: choice.id),
+                                       isChecked: choice.id == state.current)
+            }
+            let current = items.first { $0.isChecked }?.title ?? displayTitle(state.current, choiceID: state.current)
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                Button {
+                    guard !state.choices.isEmpty else { return }
+                    menuState = ModelsLanguageMenuLogic.open(items: items, checkedID: state.current)
+                    isOpen = true
+                } label: {
+                    HStack(spacing: rem(6)) {
+                        Text(current)
+                            .font(MuesliTheme.font(size: 13))
+                            .foregroundStyle(state.choices.isEmpty ? MuesliTheme.textTertiary : MuesliTheme.textPrimary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .layoutPriority(1)
+                        Spacer(minLength: 0)
+                        MuesliIcon(.caretUpDown, size: rem(MuesliMenuTriggerLayout.popUpIndicatorSize))
+                            .foregroundStyle(isOpen || triggerFocused ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.leading, rem(MuesliMenuTriggerLayout.popUpTitlePadding))
+                    .padding(.trailing, rem(MuesliMenuTriggerLayout.popUpIndicatorPadding))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(MuesliTriggerButtonStyle(
+                    isOpen: isOpen, isFocused: triggerFocused, isHovering: isHovering,
+                    height: MuesliMenuTriggerLayout.popUpHeight, corner: MuesliMenuTriggerLayout.popUpCorner,
+                    isEnabled: !state.choices.isEmpty))
+                .overlay {
+                    RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
+                        .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                .focused($triggerFocused)
+                .onHover { isHovering = $0 }
+                .disabled(state.choices.isEmpty)
+                .accessibilityLabel(state.label)
+                .accessibilityValue(current)
+                .accessibilityHint("Opens a menu")
+                if isOpen, let menuState {
+                    languagePanel(menuState)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func languagePanel(_ menuState: ModelsLanguageMenuState) -> some View {
+        let sections = [MuesliActionSection(id: "models-language", actions: menuState.visibleItems.map { item in
+            MuesliAction(id: item.id, title: item.title, symbol: "", mark: item.isChecked ? .on : .off) {
+                choose(item.id)
+            }
+        }, kind: .radio)]
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+            MuesliActionPanel(sections: sections, selectedID: menuState.focusedID, query: .constant(""),
+                              width: 220, showsFilterField: false, onRun: { choose($0.id) })
+                .accessibilityIdentifier("models.language.panel")
+            if menuState.showsScrollIndicator {
+                HStack(spacing: MuesliTheme.spacing4) {
+                    MuesliIcon(.caretUpDown, size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .accessibilityHidden(true)
+                    let first = menuState.offset + 1
+                    let last = min(menuState.offset + menuState.visibleRows, menuState.items.count)
+                    Text("Showing \(first) to \(last) of \(menuState.items.count)")
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+            }
+        }
+        .focusable(menuState.trapsFocus)
+        .focused($panelFocused)
+        .focusEffectDisabled()
+        .onAppear { panelFocused = true }
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            let delta: Int = press.key == .upArrow ? -1 : 1
+            self.menuState = ModelsLanguageMenuLogic.moved(menuState, by: delta)
+            return .handled
+        }
+        .onKeyPress(keys: [.return]) { _ in
+            if let focusedID = menuState.focusedID { choose(focusedID) }
+            return .handled
+        }
+        .onKeyPress(keys: [.escape]) { _ in
+            close()
+            return .handled
+        }
+        .onKeyPress(keys: [.tab]) { _ in .handled }
+    }
+
+    private func choose(_ value: String) {
+        controller.setSettingFromUI(id, value: value)
+        close()
+    }
+
+    private func close() {
+        isOpen = false
+        menuState = nil
+        triggerFocused = true
     }
 }
 

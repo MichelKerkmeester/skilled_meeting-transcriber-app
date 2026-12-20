@@ -174,6 +174,7 @@ struct ShortcutsView: View {
 
     private func searchRow(_ state: TableState) -> some View {
         MuesliSearchBar("Search shortcuts…", text: $search, isFocused: $searchFocused,
+                        count: ShortcutsTableLogic.filteredCountLabel(state.order.count, hasQuery: !search.isEmpty),
                         accessibilityLabel: "Search shortcuts by action, area, scope or key",
                         accessibilityIdentifier: "shortcuts.search") {
             if let first = state.conflictSummary.firstAssignment {
@@ -317,14 +318,22 @@ struct ShortcutsView: View {
                                          showsUnavailableReason: false)
                 .fixedSize())
         }
+        let reviewAccess: (() -> Void)? = {
+            guard rowState.offersRecovery, let assignment else { return nil }
+            return permissionRequest(for: assignment, definitions: state.definitions)
+        }()
         let line = ShortcutsTableRow(
             title: entry.title,
             scope: entry.scope,
             availability: rowState.availability,
+            availabilityHelp: rowState.reason,
             isSelected: selected,
-            note: assignment.flatMap { displayedRecording == $0 ? nil : state.conflicts[$0] },
+            note: rowState.conflictNote,
             detail: detail,
             rowAccessory: accessory,
+            reviewAccess: reviewAccess,
+            reviewAccessTitle: rowState.recoveryTitle,
+            searchTerms: MuesliSearchHighlightLogic.terms(in: search),
             onSelect: { list.selection = entry.id },
             onActivate: {
                 list.selection = entry.id
@@ -568,8 +577,8 @@ struct ShortcutsView: View {
         let recording = displayedRecording
         let selectedIsConflict = state.entry?.id == state.conflictSummary.firstRowID
         let replacementTitle = selectedIsConflict ? state.conflictSummary.replacementTitle : nil
-        // The footer counts the listed shortcut rows. The board fixes that record-count wording,
-        // the explicit exception to the occurrence wording MuesliMatchCount owns.
+        // The footer counts the listed shortcut rows, not match occurrences, so its wording names
+        // the rows it counts.
         return MuesliActionBar(
             title: "Shortcuts",
             detail: recording != nil ? "Recording: press the new keys" : "\(state.order.count) shortcuts",
@@ -975,11 +984,14 @@ struct ShortcutsTableRow<Shortcut: View>: View {
     let title: String
     let scope: String
     var availability: String = ""
+    var availabilityHelp: String? = nil
     let isSelected: Bool
     let note: String?
     let detail: ShortcutsRowDetail?
     var rowAccessory: AnyView? = nil
     var reviewAccess: (() -> Void)? = nil
+    var reviewAccessTitle: String? = nil
+    var searchTerms: [String] = []
     let onSelect: () -> Void
     let onActivate: () -> Void
     @ViewBuilder let shortcut: () -> Shortcut
@@ -999,7 +1011,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: rem(ShortcutsTableMetrics.columnGap)) {
-                Text(title)
+                MuesliSearchHighlight(title, terms: searchTerms)
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
@@ -1029,9 +1041,10 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                             .font(MuesliTheme.font(size: 12))
                             .foregroundStyle(availabilityInk)
                             .lineLimit(1)
+                            .help(availabilityHelp ?? availability)
                     }
                     if let reviewAccess {
-                        Button("Review access", action: reviewAccess)
+                        Button(reviewAccessTitle ?? "Review access", action: reviewAccess)
                             .buttonStyle(.muesli(.secondary))
                             .controlSize(MuesliTheme.controlSize(.small))
                             .fixedSize()

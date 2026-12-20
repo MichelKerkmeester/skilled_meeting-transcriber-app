@@ -576,13 +576,15 @@ struct SidebarView: View {
         .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder))
     }
 
-    /// The compact badge state beside Settings: an app update reads Update or Ready, and a
-    /// cleanup model update reads Update so the row stays one line.
-    private var settingsUpdateBadgeState: MuesliUpdateBadge.State? {
+    /// The compact badge beside Settings: an app update reads Update or Ready and opens About,
+    /// and a cleanup model update reads Update and opens the cleanup models so the row stays one
+    /// line and the tooltip names the right destination.
+    private var settingsUpdateBadge: (state: MuesliUpdateBadge.State, destination: MuesliUpdateBadge.Destination)? {
         switch appState.sparkleUpdateStatus {
-        case .available: return .available
-        case .downloaded: return .ready
-        default: return appState.modelLibrary.cleanupModelUpdates.isEmpty ? nil : .available
+        case .available: return (.available, .about)
+        case .downloaded: return (.ready, .about)
+        default:
+            return appState.modelLibrary.cleanupModelUpdates.isEmpty ? nil : (.available, .models)
         }
     }
 
@@ -614,7 +616,7 @@ struct SidebarView: View {
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                     Spacer(minLength: 0)
-                    if settingsUpdateBadgeState == nil, hoveredSettingsRow {
+                    if settingsUpdateBadge == nil, hoveredSettingsRow {
                         MuesliShortcutHint(shortcut: SidebarShortcuts.settings)
                             .accessibilityHidden(true)
                     }
@@ -631,8 +633,8 @@ struct SidebarView: View {
             .accessibilityHint("Opens the Settings window")
             .accessibilityIdentifier("sidebar.settings")
             .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
-            if let badge = settingsUpdateBadgeState {
-                MuesliUpdateBadge(state: badge) {
+            if let badge = settingsUpdateBadge {
+                MuesliUpdateBadge(state: badge.state, destination: badge.destination) {
                     onDestinationChosen()
                     openUpdateBadge()
                 }

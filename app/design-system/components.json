@@ -1840,6 +1840,14 @@
             "available",
             "ready"
           ]
+        },
+        {
+          "property": "destination",
+          "swiftEnum": "MuesliUpdateBadge.Destination",
+          "values": [
+            "about",
+            "models"
+          ]
         }
       ],
       "slots": [

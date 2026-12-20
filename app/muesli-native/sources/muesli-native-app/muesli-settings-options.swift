@@ -171,7 +171,6 @@ struct SettingsHoverShortcutAvailability: Equatable {
 
 enum SettingsAppearanceCopy {
     static let iconGridColumns = 6
-    static let previewVerticalMargin: CGFloat = 8
     static let keepVisibleOffReason = "Turn on Keep visible when idle first."
 
     /// One availability rule for the hover-shortcut switch in the form and in settings search.

@@ -415,13 +415,11 @@ enum ShortcutConflictLogic {
 }
 
 // MARK: - 8. ROW STATE AND AVAILABILITY
-/// One row of the Shortcuts page as the view draws it: its availability word, whether its switch
-/// is on, its blocked reason and the one recovery action that opens the missing permission, plus
-/// the conflict note and replacement offer the selected row carries.
+/// One row of the Shortcuts page as the view draws it: its availability word, its blocked reason
+/// and the one recovery action that opens the missing permission, plus the conflict note and
+/// replacement offer the selected row carries.
 struct ShortcutRowState: Equatable {
     let availability: String
-    let isEnabled: Bool
-    let isFixed: Bool
     let reason: String?
     let recoveryTitle: String?
     let conflictNote: String?
@@ -477,12 +475,9 @@ enum ShortcutRowStateLogic {
                       permissions: OnboardingPermissionSnapshot?, conflictNote: String? = nil,
                       replacementTitle: String? = nil) -> ShortcutRowState {
         let assignment = entry.assignment
-        let enabled = assignment.map { config[keyPath: $0.enableKeyPath] } ?? false
         let reason = assignment.flatMap { reason(for: $0, permissions: permissions) }
         let recovery = assignment.flatMap { missingGrants(for: $0, permissions: permissions).isEmpty ? nil : "Review access" }
         return ShortcutRowState(availability: availability(for: entry, config: config, permissions: permissions),
-                                isEnabled: enabled,
-                                isFixed: entry.isFixed,
                                 reason: assignment == nil ? nil : reason,
                                 recoveryTitle: assignment == nil ? nil : recovery,
                                 conflictNote: conflictNote,
@@ -589,6 +584,13 @@ extension ShortcutsTableLogic {
                      parentGroup: entry.area.rawValue,
                      availability: ShortcutRowStateLogic.availability(for: entry, config: config, permissions: permissions),
                      keyCap: keyCapText(for: entry, config: config))
+    }
+
+    /// The filtered row count shown beside the shortcut search field while a query is active,
+    /// formatted through the shared match count style.
+    static func filteredCountLabel(_ count: Int, hasQuery: Bool) -> String? {
+        guard hasQuery else { return nil }
+        return MuesliMatchCount.total([count])
     }
 }
 

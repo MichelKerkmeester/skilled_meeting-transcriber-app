@@ -779,6 +779,7 @@ enum AboutAcknowledgements {
 struct AboutVersionBlock: Equatable {
     let title: String
     let installedLine: String
+    let message: String?
     let updaterTitle: String?
     let updateAvailable: Bool
     let systemImage: String
@@ -791,19 +792,36 @@ enum AboutVersionLogic {
         let installed = "Installed on this Mac · v\(installedVersion)"
         switch status {
         case .available(let version):
-            return AboutVersionBlock(title: "Version \(version) is available", installedLine: installed,
+            return AboutVersionBlock(title: "Version \(version) is available", installedLine: installed, message: nil,
                                      updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
         case .downloaded(let version):
             return AboutVersionBlock(title: "Version \(version) is ready to install", installedLine: installed,
-                                     updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
+                                     message: updaterTitle, updaterTitle: updaterTitle, updateAvailable: true,
+                                     systemImage: "arrow.down.circle")
         case .installing(let version):
             return AboutVersionBlock(title: "Installing version \(version)", installedLine: installed,
+                                     message: "The app may relaunch when installation finishes.",
                                      updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
         case .upToDate:
-            return AboutVersionBlock(title: "Skilled Transcriber is up to date", installedLine: installed,
+            return AboutVersionBlock(title: "Skilled Transcriber is up to date", installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false, systemImage: "checkmark.circle")
-        case .idle, .checking, .busy, .disabled, .failed:
-            return AboutVersionBlock(title: "Installed on this Mac", installedLine: installed,
+        case .checking:
+            return AboutVersionBlock(title: "Checking for updates", installedLine: installed,
+                                     message: "\(AppIdentity.displayName) is checking the appcast for the latest version.",
+                                     updaterTitle: nil, updateAvailable: false,
+                                     systemImage: "arrow.triangle.2.circlepath")
+        case .busy(let message):
+            return AboutVersionBlock(title: "Updater is busy", installedLine: installed, message: message,
+                                     updaterTitle: updaterTitle, updateAvailable: false, systemImage: "clock.arrow.circlepath")
+        case .disabled(let message):
+            return AboutVersionBlock(title: "Updates are disabled", installedLine: installed, message: message,
+                                     updaterTitle: updaterTitle, updateAvailable: false, systemImage: "minus.circle.fill")
+        case .failed(let message):
+            return AboutVersionBlock(title: "Update check failed", installedLine: installed, message: message,
+                                     updaterTitle: updaterTitle, updateAvailable: false,
+                                     systemImage: "exclamationmark.triangle.fill")
+        case .idle:
+            return AboutVersionBlock(title: "Installed on this Mac", installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false, systemImage: "info.circle")
         }
     }
