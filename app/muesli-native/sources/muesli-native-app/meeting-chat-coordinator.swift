@@ -638,6 +638,7 @@ final class MeetingChatCoordinator {
         if selectedSessionID == nil {
             guard let id = await createChat(scope: newScope) else { return nil }
             adoptUntitledComposerDraft(sessionID: id)
+            await adoptDraftSettings(sessionID: id)
             return id
         }
         guard let id = selectedSessionID, !isUpdatingChat else { return nil }
@@ -700,6 +701,7 @@ final class MeetingChatCoordinator {
                     guard selectionVersion == version, !Task.isCancelled else { return false }
                     transferUntitledComposerUndoIdentity(to: session.id)
                     showCreatedSession(session.id)
+                    await adoptDraftSettings(sessionID: session.id)
                 }
             }
             await refreshHistory()
@@ -817,11 +819,7 @@ final class MeetingChatCoordinator {
             requestSessionID = await createChat(scope: composerScope, implicit: !draftHadExplicitScope && composerScope == MeetingChatScopePolicy.empty)
             if let id = requestSessionID {
                 submittedDraftKey = id
-                if let settings = draftSettings {
-                    writtenSettings.updateValue(settings, forKey: id)
-                    try? await worker.setSettings(sessionID: id, settings: settings)
-                    draftSettings = nil
-                }
+                await adoptDraftSettings(sessionID: id)
                 // An implicit first send turns the untitled composer into this chat.
                 // Move its latest text, including edits or a Stop during registration.
                 adoptUntitledComposerDraft(sessionID: id)
@@ -878,6 +876,15 @@ final class MeetingChatCoordinator {
         if let files = fileDrafts.removeValue(forKey: nil) { fileDrafts[sessionID] = files }
         transferUntitledComposerUndoIdentity(to: sessionID)
         if submittedFileDraft?.requestID == activeRequestID { submittedFileDraft?.sessionID = sessionID }
+    }
+
+    /// Moves settings picked on a new chat onto the session that registers it. The draft and the
+    /// session never share the same settings, so a scope pick or meeting attachment keeps them.
+    private func adoptDraftSettings(sessionID: UUID) async {
+        guard let settings = draftSettings else { return }
+        draftSettings = nil
+        writtenSettings.updateValue(settings, forKey: sessionID)
+        try? await worker.setSettings(sessionID: sessionID, settings: settings)
     }
     func retry(turnID: UUID, config: AppConfig, contextWindowTokens: Int? = nil) async {
         guard !isBusy, !isUpdatingChat else { return }

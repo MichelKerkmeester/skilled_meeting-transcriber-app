@@ -187,6 +187,37 @@ struct ChatModelSettingsTests {
         #expect(stored.first { $0.id == second.id }?.settings == nil)
         #expect(coordinator.currentSettings == nil)
     }
+
+    @MainActor @Test("settings chosen on a new chat move onto the chat when a scope pick or attachment registers it")
+    func draftSettingsMoveOnRegistration() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let db = directory.appendingPathComponent("muesli.db")
+        let store = DictationStore(databaseURL: db)
+        try store.migrateIfNeeded()
+        let meetingID = try store.insertMeeting(title: "Launch", calendarEventID: nil,
+            startTime: Date(), endTime: Date(), rawTranscript: "Launch notes", formattedNotes: "",
+            micAudioPath: nil, systemAudioPath: nil)
+        let chats = MeetingChatStore(databaseURL: db)
+        let coordinator = MeetingChatCoordinator(databaseURL: db)
+
+        coordinator.startDraft()
+        await coordinator.setSettings(MeetingChatSettings(instructions: "Scope brief"), for: nil)
+        #expect(coordinator.currentSettings?.instructions == "Scope brief")
+        let scopedID = try #require(await coordinator.setScope(.init(selection: .meetings([meetingID]))))
+        #expect(coordinator.selectedSessionID == scopedID)
+        #expect(coordinator.draftSettings == nil)
+        #expect(coordinator.currentSettings?.instructions == "Scope brief")
+        #expect(try chats.sessions().first { $0.id == scopedID }?.settings?.instructions == "Scope brief")
+
+        coordinator.startDraft()
+        await coordinator.setSettings(MeetingChatSettings(instructions: "Attachment brief"), for: nil)
+        #expect(await coordinator.addMeetingToScope(id: meetingID))
+        let attachedID = try #require(coordinator.selectedSessionID)
+        #expect(coordinator.draftSettings == nil)
+        #expect(coordinator.currentSettings?.instructions == "Attachment brief")
+        #expect(try chats.sessions().first { $0.id == attachedID }?.settings?.instructions == "Attachment brief")
+    }
 }
 
 // MARK: - PICKER
