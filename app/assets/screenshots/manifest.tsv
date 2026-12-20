@@ -126,23 +126,24 @@ screens	22-shortcuts	dark	screens/dark/22-shortcuts.png	940	640	stable	Shortcuts
 screens	22b-shortcuts-recording	dark	screens/dark/22b-shortcuts-recording.png	940	640	stable	Shortcuts with the dictation shortcut recording, Control and Option held
 screens	22c-shortcuts-conflict	dark	screens/dark/22c-shortcuts-conflict.png	940	640	stable	Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar
 screens	22d-shortcuts-search	dark	screens/dark/22d-shortcuts-search.png	940	640	stable	Shortcuts filtered by a search for "meeting": the filtered count, the matching rows with their availability column and no-results Clear search state
-screens	23-about	dark	screens/dark/23-about.png	940	640	stable	Settings window, About tab
+screens	23-about	dark	screens/dark/23-about.png	940	640	stable	Settings page, About section
 screens	23e-sidebar-settings-update	dark	screens/dark/23e-sidebar-settings-update.png	1225	800	stable	Sidebar with an app update waiting: Chat and Terminal under App, then the Settings row on one line with the compact text-only Update badge beside it
-screens	23f-settings-window-about-update	dark	screens/dark/23f-settings-window-about-update.png	940	640	stable	Settings window opened from the sidebar Update badge: the About tab open with its dot in the toolbar, the pane header and the single version block naming Version 9.9.9 available and Open updater
+screens	23f-settings-window-about-update	dark	screens/dark/23f-settings-window-about-update.png	940	640	stable	Settings page opened from the sidebar Update badge: the About section open with its dot in the section navigation, the pane header and the single version block naming Version 9.9.9 available and Open updater
+screens	23g-settings-page	dark	screens/dark/23g-settings-page.png	1225	800	stable	Settings as a regular main window page: the sidebar Settings row selected, the in-page section navigation on General, the search field at the right and the General form in the content area
 screens	23b-about-notices	dark	screens/dark/23b-about-notices.png	620	520	stable	All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices
 screens	23c-about-notices-license-open	dark	screens/dark/23c-about-notices-license-open.png	620	520	stable	All notices sheet with the Apache 2.0 license text first, scrolled to the Inter entry with its full license text open and the current section named in the pinned header
 screens	23d-about-notices-model-terms	dark	screens/dark/23d-about-notices-model-terms.png	620	520	stable	All notices sheet from View terms, opened at the model terms
 screens	24-time-turner	dark	screens/dark/24-time-turner.png	1225	800	stable	Time Turner with capture off and no history: the 55 point header with the Screen history off chip, the centered 564 point setup card explaining focused-window capture, local storage and exclusions before confirmation, and the footer with the privacy note, Ask and Actions
 screens	25-vidshots	dark	screens/dark/25-vidshots.png	1225	800	stable	Vidshots with recording off: the centered Record a Vidshot title and subtitle above the 472 point blocker card with Open settings, and the footer with the privacy note, Ask and Actions
-screens	26-settings-general	dark	screens/dark/26-settings-general.png	940	640	stable	Settings window, General tab
-screens	27-settings-dictation	dark	screens/dark/27-settings-dictation.png	940	640	stable	Settings window, Dictations tab
-screens	28-settings-meetings	dark	screens/dark/28-settings-meetings.png	940	640	stable	Settings window, Meetings tab
-screens	29-settings-appearance	dark	screens/dark/29-settings-appearance.png	940	640	stable	Settings window, Appearance tab
-screens	30-settings-experimental	dark	screens/dark/30-settings-experimental.png	940	640	stable	Settings window, Experimental tab
-screens	27b-settings-dictation-provider-menu	dark	screens/dark/27b-settings-dictation-provider-menu.png	940	640	stable	Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width
-screens	26d-settings-search-floating	dark	screens/dark/26d-settings-search-floating.png	940	640	stable	Settings window searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted
-screens	26f-settings-search-shortcuts	dark	screens/dark/26f-settings-search-shortcuts.png	940	640	stable	Settings window searched for "quill": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps
-screens	26e-settings-window-zoom	dark	screens/dark/26e-settings-window-zoom.png	1175	800	stable	Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom
+screens	26-settings-general	dark	screens/dark/26-settings-general.png	940	640	stable	Settings page, General section
+screens	27-settings-dictation	dark	screens/dark/27-settings-dictation.png	940	640	stable	Settings page, Dictations section
+screens	28-settings-meetings	dark	screens/dark/28-settings-meetings.png	940	640	stable	Settings page, Meetings section
+screens	29-settings-appearance	dark	screens/dark/29-settings-appearance.png	940	640	stable	Settings page, Appearance section
+screens	30-settings-experimental	dark	screens/dark/30-settings-experimental.png	940	640	stable	Settings page, Experimental section
+screens	27b-settings-dictation-provider-menu	dark	screens/dark/27b-settings-dictation-provider-menu.png	940	640	stable	Settings page, Dictations section, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width
+screens	26d-settings-search-floating	dark	screens/dark/26d-settings-search-floating.png	940	640	stable	Settings page searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted
+screens	26f-settings-search-shortcuts	dark	screens/dark/26f-settings-search-shortcuts.png	940	640	stable	Settings page searched for "quill": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps
+screens	26e-settings-window-zoom	dark	screens/dark/26e-settings-window-zoom.png	1175	800	stable	Settings page at 125 percent zoom, its section navigation and content grown with the main window's zoom
 screens	31-models-dictation	dark	screens/dark/31-models-dictation.png	940	640	stable	Models: every model in one list by category, the first Dictation model in the pane
 screens	32-models-streaming	dark	screens/dark/32-models-streaming.png	940	640	stable	Models: every model in one list by category, the first Live meetings model in the pane
 screens	33-models-postprocessing	dark	screens/dark/33-models-postprocessing.png	940	640	stable	Models: every model in one list by category, the first Cleanup model in the pane
@@ -163,12 +164,12 @@ screens	context-menu-chat	dark	screens/dark/context-menu-chat.png	720	600	stable
 screens	context-menu-flipped	dark	screens/dark/context-menu-flipped.png	520	600	stable	The lowest meeting row at the 520 point minimum window size, its anchored item menu flipped above it
 screens	21-insights-full	dark	screens/dark/21-insights-full.png	1225	1220	stable	Insights page, the whole page
 screens	22-shortcuts-full	dark	screens/dark/22-shortcuts-full.png	940	3000	stable	Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page
-screens	23-about-full	dark	screens/dark/23-about-full.png	940	3960	stable	Settings window, About tab, the whole page
-screens	26-settings-general-full	dark	screens/dark/26-settings-general-full.png	940	830	stable	Settings window, General tab, the whole page
-screens	27-settings-dictation-full	dark	screens/dark/27-settings-dictation-full.png	940	980	stable	Settings window, Dictations tab, the whole page
-screens	28-settings-meetings-full	dark	screens/dark/28-settings-meetings-full.png	940	2640	stable	Settings window, Meetings tab, the whole page
-screens	29-settings-appearance-full	dark	screens/dark/29-settings-appearance-full.png	940	800	stable	Settings window, Appearance tab, the whole page
-screens	30-settings-experimental-full	dark	screens/dark/30-settings-experimental-full.png	940	1000	stable	Settings window, Experimental tab, the whole page
+screens	23-about-full	dark	screens/dark/23-about-full.png	940	3960	stable	Settings page, About section, the whole page
+screens	26-settings-general-full	dark	screens/dark/26-settings-general-full.png	940	830	stable	Settings page, General section, the whole page
+screens	27-settings-dictation-full	dark	screens/dark/27-settings-dictation-full.png	940	980	stable	Settings page, Dictations section, the whole page
+screens	28-settings-meetings-full	dark	screens/dark/28-settings-meetings-full.png	940	2640	stable	Settings page, Meetings section, the whole page
+screens	29-settings-appearance-full	dark	screens/dark/29-settings-appearance-full.png	940	800	stable	Settings page, Appearance section, the whole page
+screens	30-settings-experimental-full	dark	screens/dark/30-settings-experimental-full.png	940	1000	stable	Settings page, Experimental section, the whole page
 screens	36-onboarding-welcome	dark	screens/dark/36-onboarding-welcome.png	800	560	stable	Onboarding Welcome at 800 by 560: the Setup rail with the coral diamond mark and 1 of 7, the Welcome heading and full-width name field with Avery, and the four use-case cards with Dictation and Meetings selected
 screens	37-onboarding-model	dark	screens/dark/37-onboarding-model.png	800	560	stable	Onboarding Speech model at 800 by 560: the two compare cards with Parakeet Unified selected and Parakeet v3 beside it, and the real download block at 62 percent, 350 of 565 MB and about 18 seconds left
 screens	38-onboarding-shortcut	dark	screens/dark/38-onboarding-shortcut.png	800	560	stable	Onboarding Shortcut at 800 by 560: the recording panel with the enlarged keyboard preview, Right Option pressed and named, Release to set this key and the Supported keys chips
