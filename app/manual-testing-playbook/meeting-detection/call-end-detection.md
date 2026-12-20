@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks **Call-end detection**: a call source is classified from the signals it actually emits, a reliable end stops at once with **Undo**, an unreliable end shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and `muesli-cli meetings signals` prints the diagnostic row before and after the call ends without meeting content.
 
+
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
 ---
 
 ## 2. SCENARIO CONTRACT

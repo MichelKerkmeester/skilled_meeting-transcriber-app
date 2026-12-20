@@ -6,7 +6,9 @@ import AppKit
 import Foundation
 import HeadlessPresentationTestSupport
 import MuesliCore
+import SwiftUI
 import Testing
+import Vision
 @testable import MuesliNativeApp
 
 @Suite("MeetingNotificationController")
@@ -776,14 +778,14 @@ struct MeetingNotificationControllerTests {
     @Test("the countdown shows a live count each second and offers Keep recording")
     func countdownLiveCountAndKeep() {
         var state = MeetingCountdownNoticeState(totalSeconds: 10)
-        #expect(state.title == "Call ended. Stopping in 10 s.")
+        #expect(state.title == "Recording stops in 10 seconds")
         #expect(state.primaryActionLabel == "Keep recording")
         #expect(state.secondaryActionLabel == "Stop now")
         #expect(state.remainingSeconds == 10)
         #expect(state.isCounting)
         state.tick()
         #expect(state.remainingSeconds == 9)
-        #expect(state.title == "Call ended. Stopping in 9 s.")
+        #expect(state.title == "Recording stops in 9 seconds")
         for _ in 0..<8 { state.tick() }
         #expect(state.isFinal)
         #expect(state.remainingSeconds == 1)
@@ -823,18 +825,18 @@ struct MeetingNotificationControllerTests {
         state.tick()
         #expect(state.isFinal)
         #expect(state.remainingSeconds == 3)
-        #expect(state.announcement == "Call ended. Stopping in 3 seconds.")
+        #expect(state.announcement == "Recording stops in 3 seconds.")
         let last = MeetingCountdownNoticeState(totalSeconds: 10, remainingSeconds: 1)
         #expect(last.isFinal)
-        #expect(last.announcement == "Call ended. Stopping in 1 second.")
+        #expect(last.announcement == "Recording stops in 1 second.")
         let finished = MeetingCountdownNoticeState(totalSeconds: 10, remainingSeconds: 0)
         #expect(!finished.isFinal)
-        #expect(finished.announcement == "Call ended. Stopping recording now.")
+        #expect(finished.announcement == "Recording stops now.")
     }
 
     @Test("the countdown notice runs its bar on the stop clock and hides the close button")
     @MainActor
-    func countdownNoticeMatchesStopClock() {
+    func countdownNoticeMatchesStopClock() throws {
         let controller = MeetingNotificationController()
         defer { controller.close() }
         let shown = controller.showEndCountdown(totalSeconds: 20, onKeepRecording: {}, onStopNow: {})
@@ -842,22 +844,85 @@ struct MeetingNotificationControllerTests {
         #expect(controller.activeDismissDuration == 20)
         #expect(controller.countdownState?.remainingSeconds == 20)
         controller.updateEndCountdown(remainingSeconds: 10)
-        #expect(controller.titleLabel?.stringValue == "Call ended. Stopping in 10 s.")
-        #expect(controller.countdownState?.isFinal == false)
+        #expect(controller.countdownState?.title == "Recording stops in 10 seconds")
+        #expect(controller.callNoticeModel?.title == "Recording stops in 10 seconds")
+        #expect(controller.callNoticeModel?.isFinal == false)
+        #expect(controller.callNoticeModel?.progressFraction == 0.5)
         controller.updateEndCountdown(remainingSeconds: 2)
-        #expect(controller.titleLabel?.stringValue == "Call ended. Stopping in 2 s.")
-        #expect(controller.countdownState?.isFinal == true)
+        #expect(controller.countdownState?.title == "Recording stops in 2 seconds")
+        #expect(controller.callNoticeModel?.title == "Recording stops in 2 seconds")
+        #expect(controller.callNoticeModel?.isFinal == true)
+        #expect(controller.callNoticeModel?.secondaryActionLabel == "Stop now")
+        #expect(controller.callNoticeModel?.primaryActionLabel == "Keep recording")
+        #expect(controller.callNoticeModel?.showsClose == false)
         #expect(MeetingNotificationController.countdownProgressFraction(remaining: 10, total: 20) == 0.5)
         #expect(MeetingNotificationController.countdownProgressFraction(remaining: 0, total: 20) == 0)
+        let model = MuesliCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 20, showsClose: false)
         let preview = MeetingNotificationController.previewCard(MeetingNotificationCardPreview(
-            title: "Call ended. Stopping in 10 s.",
-            subtitle: "Recording continues until the countdown ends.",
-            primaryActionLabel: "Keep recording",
-            secondaryActionLabel: "Stop now",
-            showsCloseButton: false
+            title: model.title, subtitle: model.message,
+            primaryActionLabel: model.primaryActionLabel ?? "", secondaryActionLabel: model.secondaryActionLabel,
+            showsCloseButton: false, notice: model
         ))
-        let buttons = Self.buttons(in: preview)
-        #expect(buttons.map(\.title) == ["Stop now", "Keep recording"])
+        let hosting = try #require(preview as? NSHostingView<MuesliCallNotice>)
+        #expect(hosting.fittingSize.width > 0 && hosting.fittingSize.height > 0)
+        let renderer = ImageRenderer(content: hosting.rootView)
+        renderer.scale = 2
+        let image = try #require(renderer.nsImage)
+        let tiff = try #require(image.tiffRepresentation)
+        let bitmap = try #require(NSBitmapImageRep(data: tiff))
+        let cgImage = try #require(bitmap.cgImage)
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = ["en-US"]
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: cgImage).perform([request])
+        let recognized = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let stopIndex = try #require(recognized.firstIndex(of: "Stop now"), "rendered: \(recognized)")
+        let keepIndex = try #require(recognized.firstIndex(of: "Keep recording"), "rendered: \(recognized)")
+        #expect(stopIndex < keepIndex)
+        #expect(model.secondaryActionLabel == "Stop now")
+        #expect(model.primaryActionLabel == "Keep recording")
+    }
+
+    @Test("an advisory notice keeps the caller's own subtitle for the scheduled-end notice")
+    @MainActor
+    func advisoryNoticeKeepsCallerSubtitle() {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        let subtitle = "Design review may still be ongoing. Stop when finished."
+        let shown = controller.show(
+            title: "Scheduled time ended",
+            subtitle: subtitle,
+            actionLabel: MuesliCallNoticeLogic.stopRecordingLabel,
+            dismissAfter: 45,
+            onStartRecording: {},
+            noticeKind: .advisory
+        )
+        #expect(shown)
+        #expect(controller.callNoticeModel?.kind == .advisory)
+        #expect(controller.callNoticeModel?.title == "Scheduled time ended")
+        #expect(controller.callNoticeModel?.message == subtitle)
+        #expect(controller.callNoticeModel?.primaryActionLabel == "Stop recording")
+    }
+
+    @Test("a countdown or Undo notice without its model is rejected rather than drawn as advisory")
+    @MainActor
+    func kindWithoutModelIsRejected() {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        for kind in [MuesliCallNoticeKind.countdown, .undo] {
+            let shown = controller.show(
+                title: "Meeting stopped",
+                subtitle: "Undo resumes this meeting.",
+                actionLabel: MuesliCallNoticeLogic.undoActionLabel,
+                onStartRecording: {},
+                noticeKind: kind
+            )
+            #expect(!shown)
+            #expect(controller.callNoticeModel == nil)
+            #expect(controller.callNoticeKind == nil)
+            #expect(!controller.isVisible)
+        }
     }
 
     @Test("the two-action notice stays within the single-action width and stacks its buttons")
@@ -934,10 +999,6 @@ struct MeetingNotificationControllerTests {
         #expect(!notice.wasShownBeforeStop)
         #expect(notice.delayAfterStop == 0.25)
         #expect(notice.shownAt >= notice.stopAt)
-    }
-
-    private static func buttons(in view: NSView) -> [NSButton] {
-        (view as? NSButton).map { [$0] } ?? view.subviews.flatMap { buttons(in: $0) }
     }
 
     private func unifiedCalendarEvent(

@@ -21,6 +21,9 @@ The user meets it after a Quill turn ends with an answer or a report about the p
 
 ## 2. HOW IT WORKS
 
+The answer panel draws through the shared `QuillAssistantView` in `design-system/organisms/quill-answer-panel.swift` with `QuillAssistantContent`, `QuillAssistantFooter` and `QuillAssistantLayout`. The footer labels the pencil control New conversation beside the bordered Follow up capsule with its microphone glyph, grouped apart from Follow up, with Copy and inline Copied feedback on the left. The panel keeps a 16 point inset, a 10 point question gap, a 12 point footer gap and a 12 point gap before the footer, with content height bounded between 96 and 420 points. Long answers scroll while the footer stays reachable.
+
+
 ### The answer panel
 
 `completeQuillAssistant` adds the turn to `QuillAssistantConversation`, writes the history entry and calls `showQuillAnswer` with the response and the question. The notch opens a panel titled "Quill" with the detail "Response" and hosts `QuillAssistantView` beneath the notch.
@@ -41,7 +44,7 @@ When a paste does not finish, `finishQuilTask` puts the message above the genera
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/quill-assistant-view.swift` | Handler | line 51: QuillAssistantView draws the answer, the question and the footer buttons |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 14: QuillAssistantView draws the answer, the question and the footer buttons |
 | `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | `showQuillAnswer` opens the panel and hosts the view beneath the notch |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `completeQuillAssistant` supplies the answer, the question and the dismiss action |
 | `muesli-native/sources/muesli-native-app/quill-assistant.swift` | Shared | Holds the conversation turns and the reply action |

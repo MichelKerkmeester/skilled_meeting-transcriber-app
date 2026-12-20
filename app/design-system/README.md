@@ -2196,7 +2196,7 @@ The native implementation owns behavior and token values. Browser specimens illu
 | Keyboard list rows, action bar, action panel and key caps | `muesli-list-components.swift`, `muesli-list-keyboard.swift`, `meetings-view.swift`, `meeting-detail-chrome.swift`, `activity-list-layout.swift` |
 | Notes and transcript reading columns | `meeting-notes-view.swift`, `meeting-detail-view.swift` |
 | Accent swatches, account and maintenance actions | `muesli-settings-options.swift`, `settings-view.swift` |
-| Centered indicator choice captions | `recording-indicator-style-picker.swift` |
+| Centered indicator choice captions | `design-system/organisms/muesli-recording-indicator-picker.swift` |
 | Single-line notch, aligned expansion, and compact computer-use tool responses | `notch-indicator-controller.swift` |
 | Image-only notification close button | `notification-dismiss-button.swift` |
 | Provider marks, sharing, and sync invitation | `models-view.swift`, `about-view.swift`, `iphone-bridge-card.swift` |
@@ -2804,3 +2804,109 @@ The always-visible page action row beside a meeting title or tab line and in a l
 - Never replace the row with a shortcut-only or overflow-only menu.
 
 Swift: `MuesliPageActions` and `MuesliPageAction` in `design-system/molecules/muesli-page-actions.swift`.
+
+#### Call notice
+
+The floating call notice card for the call-end countdown, the post-stop Undo notice and the advisory signal-lost notice. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Alerts and React Aria's Dialog.
+
+**Anatomy.** A raised 12 point card with a source glyph, a 14 point semibold title, a 12 point regular message, a 28 point action row below the message, an optional remaining-time label, an optional close control and a 3 point timed strip only on the countdown. Widths are 344 points for the countdown and Undo and 416 points for the advisory notice.
+
+**Variants and sizes.** One axis, `kind`, with `countdown`, `undo` and `advisory`. The countdown reads "Recording stops in 10 seconds" over "The call ended. Keep recording to continue." with Stop now and Keep recording. The advisory reads "Meeting signal lost" over "Recording continues even if this notice closes." with Stop recording on its own row. The undo notice reads "Meeting stopped" over "Undo resumes this meeting." with Undo and its remaining time.
+
+**States.** The final three countdown seconds use the `warningText` role on the title and strip and read "1 second" singular. Hover, pressed, focused and disabled follow `MuesliButtonStyle`. Only the advisory and Undo notices can be dismissed.
+
+**Keyboard and accessibility.** No widget pattern. The title is a header, the actions are native buttons and the close control reads Close notice. The countdown announces each second without taking focus and the close hit space stays outside the card corner.
+
+**Usage.** Use `MuesliCallNotice` for floating call notices and `MuesliNotice` for in-window notices. Never draw a second AppKit notice card. Swift: `MuesliCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/muesli-call-notice.swift`.
+
+#### Capture mode switch
+
+The one control that picks how a meeting listens, Live meeting or In person. Tier 1, a single component. Follows React Aria's ToggleButtonGroup and Ark UI's Segment Group, and the Untitled UI toggles.
+
+**Anatomy.** A track on `surfacePrimary` with a 1 point `surfaceBorder` edge holding one segment per offered mode. Each segment is a glyph and, in the named style, a visible label. The selected segment takes the tinted plate and selection outline.
+
+**Variants and sizes.** One axis, `style`, with `icon` and `named`, and one axis, `size`, with `mini` and `compact`. Named segments are 132 points wide for Live meeting and 112 for In person at 26 points high. A no-link event offers In person alone.
+
+**States.** Rest, hover, pressed, focused and selected from `MuesliButtonStyle`. Disabled glyphs use `textTertiary`. Selected text is `accentText` and unselected `textSecondary`.
+
+**Keyboard and accessibility.** Two radio-like buttons with Space or Return activation, the selected trait on the selected segment and VoiceOver reading Capture mode, its value and each segment label.
+
+**Usage.** Use `MeetingCaptureModeSwitch` on Today cards, the meeting header, the floating transcript and the Meeting now overlay. Use the named style in the overlay. Never use an icon-only wave selector in the overlay. Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/muesli-capture-mode-switch.swift`.
+
+#### Meeting now overlay
+
+The full-window Meeting now surface for a due calendar meeting. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Modals and React Aria's Dialog.
+
+**Anatomy.** An opaque `backgroundDeep` field around a 472 point raised card with a 28 point inset, a 20 point corner radius and 24 points of outer clearance. One stable status line holds the clock glyph, the countdown or elapsed label, the No meeting link badge when there is none and the time range. Below sit the 24 point medium title, platform row, attendee stack with names, divider, the Capture block with the named switch and source explanation, and the action group with Join split, Snooze 1 min and Dismiss with its Escape cap.
+
+**Variants and sizes.** The Capture block always precedes the action group. The no-link variant adds No meeting link, shows In person and Microphone only. and keeps Transcribe only as the sole action with no platform row and no chevron menu. The card fits a 520 point minimum window.
+
+**States.** The status line reads Starts in 42 sec before start and Started 2 min ago after, in one line with announcements only on a change. The action group wraps by measured width and its slots stay fixed across the start boundary.
+
+**Keyboard and accessibility.** VoiceOver enters on the title only. Escape closes an open action panel first and otherwise dismisses only the overlay window. Every action is a visible native control.
+
+**Usage.** Use `MeetingNowOverlay` for the due-meeting overlay. Use `MuesliCallNotice` for call notices and `MuesliMenuTrigger` alone for a menu trigger. Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`.
+
+#### Notch instruction
+
+The live instruction panel under the notch for its working and review states. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Alerts and React Aria's Dialog.
+
+**Anatomy.** A header with the app glyph, app name and quiet collapse chevron, the request in 13 point medium, a divider, then the working row or the review block. The working row holds the textSecondary spinner, the latest safe operation summary and the pinned Cancel, with up to three tool result rows. The review block holds the amber warning icon and Review needed lead line, then Dismiss and Review in app grouped on one baseline with Review in app as the sole primary action.
+
+**Variants and sizes.** The review state uses the approved 420 by 184 surface with the 388 by 152 panel. The working state shares the header and request and swaps in the working row.
+
+**States.** The review state never claims the edit was applied. The spinner uses `textSecondary`. Collapsing keeps the instruction and the Dismiss guard blocks a Space held from the former Cancel position.
+
+**Keyboard and accessibility.** The collapse control is quiet with a visible focus ring and returns focus to its trigger. Working pins focus on Cancel and the review handoff moves it to Review in app. The header, request, lead line and actions read in order.
+
+**Usage.** Use `NotchLiveInstructionView` for the live instruction and review handoff. Use `MuesliNotice` for in-window notices. Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requiresReview:outcome:toolResults:onReview:onCollapse:onCancel:)` in `design-system/organisms/notch-instruction.swift`.
+
+#### Quill answer panel
+
+The black Quill answer surface under the notch with a scrolling answer and fixed footer. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Buttons and shadcn/ui's Button.
+
+**Anatomy.** A black surface with 16 point bottom corners and a 16 point inset. The 12 point question and 14 point answer sit on a 21 point line height with a 10 point question gap. The footer holds Copy with inline Copied feedback on the left, then the labelled New conversation control with its pencil glyph apart from the bordered Follow up capsule with its microphone glyph. A 12 point gap separates content and footer.
+
+**Variants and sizes.** Content height stays within 96 and 420 points. A two-line answer fits its content and long answers scroll under the fixed 26 point footer.
+
+**States.** Copy shows Copied briefly and resets when the answer changes. Return stays reserved for typing in the follow-up field.
+
+**Keyboard and accessibility.** Copy, New conversation and Follow up are native buttons with visible labels and help text. VoiceOver reads the question, the selectable answer and the actions in order.
+
+**Usage.** Use `QuillAssistantView` for the Quill answer panel. Never hide New conversation behind an unlabelled glyph. Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)` in `design-system/organisms/quill-answer-panel.swift`.
+
+#### Recording indicator style picker
+
+The Settings picker that chooses the floating recording indicator style. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Toggles and React Aria's ToggleButtonGroup.
+
+**Anatomy.** The Recording indicator title, one shared header row with Style, At rest and Recording, then three full-width selectable rows of 166 points with a 12 point radius. Each row holds a radio, the style name in 14 point semibold, its 12 point description and two inert 150 by 124 point dark preview fields. The selected row carries the 2 point `defaultAccent` inset border.
+
+**Variants and sizes.** Classic, Minimal and Notch with their approved descriptions. Classic and Minimal keep both previews even where they match while recording.
+
+**States.** Selection shows the radio mark, the inset border and the selected trait. Keyboard focus draws a separate 2 point `accentText` ring outside the row. The preview fields use dark token roles with white and recording role controls.
+
+**Keyboard and accessibility.** A radio group with Space selecting the focused row. VoiceOver reads the style name, Selected or Not selected and the description as the hint. The previews are hidden and the state labels appear once in the shared header.
+
+**Usage.** Use `RecordingIndicatorStylePicker` in Settings for the indicator style. Use `MuesliSegmentedControl` for a compact inline choice. Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
+
+#### Vidshot pill
+
+The floating feedback pill of the Vidshot capture across its recording, ready, blocked and failure states. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Alerts and Buttons and Radix's Alert Dialog.
+
+**Anatomy.** A raised capsule with a 26 point radius. The failure state holds an 18 point amber warning glyph, a 13 point semibold status title, a 12 point detail and a trailing primary pill action with reserved width. The recording state holds the labelled Discard control, the capture glyph, the red dot, the waveform or No microphone signal cue, the elapsed time and Finish. The ready state holds the status and the Copy and Open actions apart by spacing.
+
+**Variants and sizes.** One state axis from `FeedbackCapturePillState`. The failure capsule is at least 67 points high. Retained failures show Open Vidshot as the primary pill and a lost save omits the recovery action. Copy is primary when a copy callback exists and dim only for genuine unavailability.
+
+**States.** Shared button states from `MuesliButtonStyle`, a shared focus ring on the focused action, inline Copied feedback and a text cue for a confirmed disconnected microphone. Hiding the transient pill never discards media and only Discard marks it for discard.
+
+**Keyboard and accessibility.** Every control is a visible native button. Discard reads Discard on screen and Discard Vidshot and delete this recording to VoiceOver and help. VoiceOver reads the status title, detail and actions in order.
+
+**Usage.** Use `FeedbackCapturePillView` for the floating and notch Vidshot feedback pill. Use `MuesliNotice` for in-window notices. Never use an unlabelled cross for discard. Swift: `FeedbackCapturePillView(state:power:finish:discard:open:repairPermission:copy:reduceMotionOverride:notch:)` in `design-system/molecules/vidshot-pill.swift`.
+
+#### Floating surface references
+
+- Alerts and floating notices follow Untitled UI Alerts at https://www.untitledui.com/react/components/alerts and Radix Alert Dialog at https://www.radix-ui.com/primitives/docs/components/alert-dialog.
+- Capture and indicator toggles follow Untitled UI Toggles at https://www.untitledui.com/react/components/toggles, React Aria ToggleButtonGroup at https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html and Ark UI Segment Group at https://ark-ui.com/react/docs/components/segment-group.
+- The meeting overlay follows Untitled UI Modals at https://www.untitledui.com/react/components/modals and React Aria Dialog at https://react-spectrum.adobe.com/react-aria/Dialog.html.
+- Actions follow Untitled UI Buttons at https://www.untitledui.com/react/components/buttons, shadcn/ui Button at https://ui.shadcn.com/docs/components/button and Untitled UI Tabs at https://www.untitledui.com/react/components/tabs.
+

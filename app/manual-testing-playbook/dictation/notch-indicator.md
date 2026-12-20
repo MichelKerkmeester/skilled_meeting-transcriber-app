@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the notch style of the recording indicator during a dictation. The style promises activity around the camera housing and a status that closes again when the dictation ends. A Mac without a camera housing shows the same status at the top center of the screen, so judge the shape you actually see.
 
+
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
 ---
 
 ## 2. SCENARIO CONTRACT

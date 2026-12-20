@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks that Vidshot records the window you pick, keeps your spoken narration and ends as a saved capture. That capture is what the gallery, the drawing overlay and the copy buttons work from.
 
+
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
 ---
 
 ## 2. SCENARIO CONTRACT

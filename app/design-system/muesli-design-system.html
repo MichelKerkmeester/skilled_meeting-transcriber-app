@@ -1714,6 +1714,13 @@
     <div class="card"><h4 id="action-panel"><a href="components/action-panel/README.md">Action panel</a></h4><p>The Command-K command panel with sections, filter field and keyboard navigation.</p></div>
     <div class="card"><h4 id="player-controls"><a href="components/player-controls/README.md">Player controls</a></h4><p>The skip back, play or pause and skip forward transport group.</p></div>
     <div class="card"><h4 id="list-screen"><a href="components/list-screen/README.md">List screen</a></h4><p>The search bar, content and footer shell of a keyboard list screen.</p></div>
+    <div class="card"><h4 id="call-notice"><a href="components/call-notice/README.md">Call notice</a></h4><p>The floating countdown, Undo and advisory call notice card with its timed strip and close rules.</p></div>
+    <div class="card"><h4 id="capture-mode-switch"><a href="components/capture-mode-switch/README.md">Capture mode switch</a></h4><p>Live meeting and In person segments in an icon or named style above the join decision.</p></div>
+    <div class="card"><h4 id="meeting-now-overlay"><a href="components/meeting-now-overlay/README.md">Meeting now overlay</a></h4><p>The due-meeting overlay with one status line, the named Capture block and the Join, Snooze and Dismiss actions.</p></div>
+    <div class="card"><h4 id="notch-instruction"><a href="components/notch-instruction/README.md">Notch instruction</a></h4><p>The live instruction panel with its working row and the Review needed handoff.</p></div>
+    <div class="card"><h4 id="quill-answer-panel"><a href="components/quill-answer-panel/README.md">Quill answer panel</a></h4><p>The black answer surface with a fitted content height, a fixed footer and the labelled New conversation control.</p></div>
+    <div class="card"><h4 id="recording-indicator-style-picker"><a href="components/recording-indicator-style-picker/README.md">Recording indicator style picker</a></h4><p>Three radio rows with shared Style, At rest and Recording headers and dark preview fields.</p></div>
+    <div class="card"><h4 id="vidshot-pill"><a href="components/vidshot-pill/README.md">Vidshot pill</a></h4><p>The raised feedback capsule for recording, ready, retained failure and lost failure states.</p></div>
   </div>
 
   <h2><span class="num">07</span> Animation & Interaction</h2>
@@ -1954,6 +1961,24 @@
   <h3>Insights Session Vocabulary</h3>
   <p class="pattern-note">App/model rankings count one saved, non-deleted dictation record as one session within the selected date range, including synced dictations. Duration and streaming chunks do not multiply the count. Meetings, Quill, and computer-use records are excluded from these rankings. Rank by session count, then word count.</p>
   <p class="pattern-note">Known counting inconsistency: the overview's Dictation sessions total uses the broader history cache, which still includes saved Quill/computer-use records. This reference documents current behavior; this PR does not change the aggregation policy.</p>
+</section>
+
+
+<section id="floating-surface-references">
+  <h2>Floating surface references</h2>
+  <p class="pattern-note">The floating surfaces follow Untitled UI and React Aria patterns, translated into the Dark Raycast token roles.</p>
+  <ul>
+    <li><a href="https://www.untitledui.com/react/components/alerts">Untitled UI Alerts</a></li>
+    <li><a href="https://www.radix-ui.com/primitives/docs/components/alert-dialog">Radix Alert Dialog</a></li>
+    <li><a href="https://www.untitledui.com/react/components/toggles">Untitled UI Toggles</a></li>
+    <li><a href="https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html">React Aria ToggleButtonGroup</a></li>
+    <li><a href="https://ark-ui.com/react/docs/components/segment-group">Ark UI Segment Group</a></li>
+    <li><a href="https://www.untitledui.com/react/components/modals">Untitled UI Modals</a></li>
+    <li><a href="https://react-spectrum.adobe.com/react-aria/Dialog.html">React Aria Dialog</a></li>
+    <li><a href="https://www.untitledui.com/react/components/buttons">Untitled UI Buttons</a></li>
+    <li><a href="https://ui.shadcn.com/docs/components/button">shadcn/ui Button</a></li>
+    <li><a href="https://www.untitledui.com/react/components/tabs">Untitled UI Tabs</a></li>
+  </ul>
 </section>
 
 <!-- FOOTER -->

@@ -21,11 +21,11 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 ## 2. HOW IT WORKS
 
-`RecordingIndicatorStyle` has three cases: `classic`, `minimal` and `notch`. `title` capitalizes the raw value, so the cards read "Classic", "Minimal" and "Notch". `description` holds "A compact floating capsule.", "A quiet bar until you need it." and "Activity around your camera notch."
+`RecordingIndicatorStyle` has three cases: `classic`, `minimal` and `notch`. `title` capitalizes the raw value, so the cards read "Classic", "Minimal" and "Notch". `RecordingIndicatorStyleLogic` owns the row models, descriptions "A compact floating capsule.", "A quiet bar until you start recording." and "Activity around your camera notch." and the preview pairs. Classic and Minimal keep both previews even where they match while recording.
 
 `recordingIndicatorStyle` on `AppConfig` reads the saved pair and returns notch when `indicatorAnchor` is notch, minimal when `indicatorHoverStyle` is shortcutPill, and classic otherwise. `selectRecordingIndicatorStyle` writes the pair back. Choosing notch stores the previous floating anchor in `savedFloatingIndicatorAnchor`, and leaving notch restores that anchor or falls back to top center.
 
-`RecordingIndicatorStylePicker` draws one button per style with a `RecordingIndicatorPreview`, a filled or empty circle, the title and the description. The preview draws the resting mark with `MenuBarIconRenderer.make(choice: "muesli")`. Settings lists "Recording indicator style" with the choices "Classic floating pill", "Minimal" and "Notch", reads the current style and reports "Finish the capture before changing the recording indicator." while a feedback capture owns the microphone. The "Floating indicator position" row is unavailable while the style is notch, with the message "Switch to a floating indicator before changing its position."
+`RecordingIndicatorStylePicker` draws the Recording indicator title, one shared Style, At rest and Recording header row and three full-width radio rows of 166 points with a 12 point radius. Each row holds a radio, the style name, its description and two inert 150 by 124 point dark preview fields with crisp white and recording role controls. The selected row carries the 2 point defaultAccent inset border and keyboard focus draws a separate 2 point accentText ring outside the row. Settings lists "Recording indicator style" with the choices "Classic floating pill", "Minimal" and "Notch", reads the current style and reports "Finish the capture before changing the recording indicator." while a feedback capture owns the microphone. The "Floating indicator position" row is unavailable while the style is notch, with the message "Switch to a floating indicator before changing its position."
 
 ---
 
@@ -35,7 +35,7 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/recording-indicator-style-picker.swift` | Handler | line 7: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-recording-indicator-picker.swift` | Component | line 52: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `indicator_style` and `indicator_position` definitions save the choice and refresh visibility |
 
 ### Validation And Tests

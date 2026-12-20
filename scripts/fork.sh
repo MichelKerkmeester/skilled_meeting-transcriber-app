@@ -109,6 +109,11 @@ readonly TEST_FILTERS=(
   MeetingNowOverlayLogicTests
   MeetingNowOverlayLifecycleTests
   MeetingNowOverlayTimerTests
+  FloatingSurfacesTests
+  NotchIndicatorTests
+  FeedbackCapturePillTests
+  RecordingIndicatorStyleTests
+  QuillAssistantTests
   GoogleCalendarTests
   MeetingSummaryClientTests
   HostedDictationPolicyTests

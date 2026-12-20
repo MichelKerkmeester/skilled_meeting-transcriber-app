@@ -12,6 +12,7 @@ One notice model for the four in-window notices and the action-bar toast. Tier 1
 **Usage.**
 
 - Use `MuesliNotice` for an inline update, error, success or progress notice and for an action-bar toast or invitation.
+- Use `MuesliCallNotice` for floating call notices, the call-end countdown, Undo and the advisory signal-lost notice.
 - Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 

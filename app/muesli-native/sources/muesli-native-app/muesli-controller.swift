@@ -12263,9 +12263,9 @@ public final class MuesliController: NSObject {
         let didShow = meetingNotification.show(
             promptID: promptID,
             title: activeMeetingSignalLossResponse == .transcriptInactivity
-                ? "Is the meeting still happening?" : "Meeting signal lost",
-            subtitle: "Recording continues. Stop if the meeting ended.",
-            actionLabel: "Stop transcribing",
+                ? MuesliCallNoticeLogic.transcriptInactivityTitle : MuesliCallNoticeLogic.signalLostTitle,
+            subtitle: MuesliCallNoticeLogic.signalLostMessage,
+            actionLabel: MuesliCallNoticeLogic.stopRecordingLabel,
             platform: MeetingPlatform.callEndSource(activeMeetingAutoStop.source),
             dismissAfter: MeetingSignalLossPromptState.notificationDuration,
             // MeetingNotificationController uses onStartRecording as its generic
@@ -12282,7 +12282,8 @@ public final class MuesliController: NSObject {
                 guard let self else { return }
                 guard self.activeMeetingID == meetingID else { return }
                 self.meetingSignalLossPromptState.markAutoDismissed()
-            }
+            },
+            noticeKind: .advisory
         )
         if !didShow { meetingSignalLossPromptState.markAutoDismissed() }
     }
@@ -16404,12 +16405,13 @@ public final class MuesliController: NSObject {
         meetingNotification.show(
             title: "Scheduled time ended",
             subtitle: "\(title) may still be ongoing. Stop when finished.",
-            actionLabel: "Stop transcribing",
+            actionLabel: MuesliCallNoticeLogic.stopRecordingLabel,
             dismissAfter: 45,
             onStartRecording: { [weak self] in
                 self?.stopMeetingRecording()
             },
-            onDismiss: nil
+            onDismiss: nil,
+            noticeKind: .advisory
         )
     }
 

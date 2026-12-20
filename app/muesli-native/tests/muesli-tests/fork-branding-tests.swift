@@ -90,7 +90,8 @@ struct ForkVisibleBrandTests {
         ("meeting-export-branding.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),
         ("contribution-milestone-prompt.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),
         ("dashboard-root-view.swift", ["Tweet about \\(AppIdentity.displayName)", "Post about \\(AppIdentity.displayName) on LinkedIn"]),
-        ("notch-indicator-controller.swift", ["Your attention is needed.", "Open \\(AppIdentity.displayName) home"]),
+        ("notch-indicator-controller.swift", ["NotchInstructionLogic.reviewLead", "Open \\(AppIdentity.displayName) home"]),
+        ("design-system/organisms/notch-instruction.swift", ["Review needed"]),
         ("meeting-split-service.swift", ["Close \\(AppIdentity.displayName), copy the database"]),
     ]
 

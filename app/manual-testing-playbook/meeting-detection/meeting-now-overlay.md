@@ -45,7 +45,7 @@ Preconditions:
 
 - Step 2: **Meeting overlay** reads on and **Overlay lead time** reads **1 minute before**.
 - Step 4: Skilled Transcriber comes to the front once and the overlay covers the whole window, including the sidebar and the bottom edge, while the rest of the Mac stays usable.
-- Step 5: the overlay shows the event title, the start and end time, the attendee names without email addresses, a countdown such as **Starts in 42 sec**, **Join & transcribe** with its dropdown, the **Capture mode** switch, **Snooze 1 min** and **Dismiss** with its escape cap.
+- Step 5: the overlay shows one stable status line with **Starts in 42 sec** at the left and the time range at the right, the event title, the platform row, the attendee stack and names without email addresses, the **Capture** block with the named **Live meeting** and **In person** segments and the source explanation **Records call audio and your microphone.** above **Join & transcribe** with its dropdown, **Snooze 1 min** and **Dismiss** with its escape cap. With an event without a link the overlay shows **No meeting link**, **In person**, **Microphone only.** and **Transcribe only** alone.
 - Step 6: the overlay closes for 60 seconds and returns at the start with **Starting now** while the event still runs.
 - Step 7: the overlay closes and a meeting recording that was already running shows its recording state unchanged.
 
