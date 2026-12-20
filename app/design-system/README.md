@@ -2485,7 +2485,7 @@ The floating formatting bubble above selected notes text. Tier 2, a data-driven 
 
 **States.** Rest, hover, pressed, focused, selected marks and pending while a skill is running. The bubble hides on collapse or Escape and never reflows the text underneath.
 
-**Keyboard and accessibility.** Every control is a keyboard-reachable Button with a spoken label. The block type menu opens `MuesliActionPanel`; selection marks reflect the selected text. VoiceOver reads the bubble as selection formatting.
+**Keyboard and accessibility.** Every control is a keyboard-reachable Button with a spoken label. The block type menu opens `MuesliActionPanel`. Selection marks reflect the selected text. VoiceOver reads the bubble as selection formatting.
 
 **Usage.**
 

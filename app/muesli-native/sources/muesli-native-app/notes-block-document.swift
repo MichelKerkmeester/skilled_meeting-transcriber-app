@@ -1484,7 +1484,7 @@ extension NotesBlock {
     }
 
     /// The plain rendered text the editor's text view draws for this block. Inline delimiters are
-    /// presentation, so the view draws styled runs without them; task metadata, block markers and
+    /// presentation, so the view draws styled runs without them. Task metadata, block markers and
     /// trailing seek links are drawn as chips beside the text.
     var renderedText: String {
         switch kind {

@@ -1,10 +1,10 @@
 #### Notes toolbar
 
-The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible; at the narrow 624 point column the hidden block commands move into the More formatting panel.
+The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel.
 
 Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/muesli-notes-toolbar.swift`. Follows the component references named in the approved design notes.
 
-**Anatomy.** The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible; at the narrow 624 point column the hidden block commands move into the More formatting panel. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `MuesliTheme`.
+**Anatomy.** The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `MuesliTheme`.
 
 **Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
 

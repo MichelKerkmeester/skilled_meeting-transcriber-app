@@ -1263,7 +1263,7 @@ final class NotesBlockEditorSession: ObservableObject {
     }
 
     /// The saved label returns only after the local store readback confirms the change, which the
-    /// page reports through `confirmSaved()`; this timeout keeps a test or preview stable.
+    /// page reports through `confirmSaved()`. This timeout keeps a test or preview stable.
     private func scheduleSavedAfterReadback() {
         savedTask?.cancel()
         let item = DispatchWorkItem { [weak self] in

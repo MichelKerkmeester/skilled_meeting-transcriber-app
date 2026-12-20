@@ -860,7 +860,7 @@ struct MuesliActionPanelOverlay: View {
 // MARK: - 8. BLOCK ACTION MENU MODEL
 /// The shared block action menu of the notes editor, expressed in `MuesliActionSection` so it
 /// draws through `MuesliActionPanel` like every other menu. The block-specific work stays in
-/// the editor; this model owns the rows, glyphs, keys and subpages.
+/// the editor. This model owns the rows, glyphs, keys and subpages.
 enum MuesliBlockActionMenu {
     static let width: CGFloat = NotesEditorMetrics.blockMenuWidth
     static let searchPlaceholder = "Search actions"
