@@ -52,19 +52,43 @@ report "$leg" "all 119 checker tests pass from scripts/checks"
 old_a="mu"
 old_b="esli"
 old="${old_a}${old_b}"
-old_cap="M${old_b}"
+old_cap="Mu${old_b}"
 leg=1
 [ ! -e app/maintenance/identity-compatibility.tsv ] || leg=0
-[ -s "$SCRATCH/migration-matrix.md" ] && [ -s "$SCRATCH/rollback.md" ] && [ -s "$SCRATCH/originator-check.md" ] || leg=0
+[ -s "$SCRATCH/migration-matrix.md" ] && [ -s "$SCRATCH/rollback.md" ] && [ -s "$SCRATCH/originator-check.md" ] && [ -s "$SCRATCH/retirement-handoff.md" ] || leg=0
 rg -q 'com\.skilled\.transcriber' app/native/sources/native-app/app-identity.swift app/native/sources/transcriber-core/credential-vault.swift 2>/dev/null || leg=0
 rg -q '@Suite\("Identity migration"\)' app/native/tests/transcriber-tests/identity-migration-tests.swift 2>/dev/null || leg=0
 for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do [ -s "$g" ] && grep -q 'Suite "Identity migration" passed' "$g" || leg=0; done
 [ -s app/native/sources/transcriber-core/legacy-identity-table.swift ] || leg=0
-if rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' >/dev/null 2>&1; then leg=0; fi
+[ -s app/native/sources/transcriber-core/model-source-table.swift ] || leg=0
+if [ -s "$SCRATCH/originator-check.md" ]; then
+  grep -qi 'provider' "$SCRATCH/originator-check.md" || leg=0
+fi
+scan_out="$(rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' 2>/dev/null || true)"
+if [ -n "$scan_out" ]; then
+  left="$(printf '%s\n' "$scan_out" | python3 -c '
+import json, sys
+old = sys.argv[1].lower()
+try:
+    markers = [str(v).lower() for v in json.load(open("app/maintenance/markers.json")).values() if old in str(v).lower()]
+except Exception:
+    markers = []
+for line in sys.stdin:
+    low = line.lower()
+    if old not in low:
+        continue
+    if line.startswith("app/native/sources/transcriber-core/model-source-table.swift:"):
+        continue
+    if any(m in low for m in markers):
+        continue
+    print(line, end="")
+' "$old")"
+  [ -z "$left" ] || leg=0
+fi
 if rg -n 'originator' app/native/sources/native-app/chatgpt-auth-manager.swift app/native/sources/native-app/chatgpt-responses-client.swift 2>/dev/null | grep -qi "$old"; then leg=0; fi
 cloud_re="iCloud\.com|${old_cap}SyncZone|${old_cap}TextRecord|${old_cap}BridgeDevice|${old}-text-records|${old}-cksyncengine"
-if rg -n -i "$cloud_re" app/native/sources app/scripts scripts >/dev/null 2>&1; then leg=0; fi
-report "$leg" "identity values moved, legacy table present with no readable old literal, originator finding and cloud drop recorded and both gate logs carry Suite Identity migration passed"
+if rg -n -i "$cloud_re" app/native/sources app/scripts scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' >/dev/null 2>&1; then leg=0; fi
+report "$leg" "identity values moved, legacy table and model source table present, no readable old literal outside the named A10 exception MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini in the model source table, originator evidence and cloud drop recorded and both gate logs carry Suite Identity migration passed"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

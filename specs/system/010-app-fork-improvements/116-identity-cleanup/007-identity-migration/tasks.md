@@ -35,8 +35,8 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-id
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup and mapping
 
-- [ ] T001 Replace 78 com.muesli strings, 47 queue labels and packaging identity with new values, set the signing default to team PYJLSWYJ2N, and drop the cloud sync identifiers and cloud entitlement. Verify: rg old active identifiers returns 0 outside encoded bytes and attribution docs, codesign team prints PYJLSWYJ2N and local entitlements show no cloud.
-- [ ] T002 Review every row of `../compatibility-map.tsv` as a rename map with no keep rows, record the migration step and named test per row in `scratch/migration-matrix.md`, and record the originator finding in `scratch/originator-check.md`. Verify: every row has a non-empty new value, where stored, migration step and test.
+- [ ] T001 Replace the active com.muesli strings, 47 queue labels and packaging identity with new values, hold the five marker-checked literals readable for child 008, set the signing default to team PYJLSWYJ2N, apply the final helper identity alignment deferred by child 005, and drop the cloud sync identifiers and cloud entitlement. Verify: rg old active identifiers returns 0 outside encoded bytes and the five held marker literals, codesign team prints PYJLSWYJ2N, the staged helper carries TranscriberCotypist and com.skilled.transcriber.inputmethod.Cotypist, and local entitlements show no cloud.
+- [ ] T002 Review every row of `../compatibility-map.tsv` as a rename map with no keep rows, record the migration step and named test per row in `scratch/migration-matrix.md`, and record the client-side originator evidence with path:line in `scratch/originator-check.md`. Verify: every row has a non-empty new value, where stored, migration step and test, and every row including model_ids_cleared, model_ids_blocked and export_footer names a passing test.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -47,12 +47,15 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-id
 - [ ] T003 Implement bootstrap with per-channel OS lock, private atomic journal, state classifier and gated app, CLI, intent, helper and login launches. Verify: state and lock tests pass and CLI-first creates no data.
 - [ ] T004 Update scripts/app.sh install for quiescence, capture of signed requirements and entitlements, missing config tolerance, backup, seed after migration and rollback output. Verify: install fixture tests pass with no destination precreated and rollback printed.
 - [ ] T005 Implement same-volume staging, SQLite backup API copy with WAL and integrity and count checks, path translation, config preservation and atomic publish. Verify: WAL-only records preserved, sidecars never paired with new DB, crash phases resume cleanly.
-- [ ] T006 Implement migration of 42 support entries, 24 model and cache roots, 25 scratch prefixes and the non-cloud defaults keys with original preservation and ambiguity stop. Verify: dataTree, modelsScratch and defaults tests pass, originals unchanged and cloud keys absent.
+- [ ] T006 Implement migration of 42 support entries, 24 model and cache roots, 25 scratch prefixes and the non-cloud production defaults keys with original preservation and ambiguity stop, leaving the dev, canary and preprod channel defaults domains stranded by design under production-profile scoping. Verify: dataTree, modelsScratch and defaults tests pass, originals unchanged, cloud keys absent and the per-channel stranded-domain case passes.
 - [ ] T007 Implement Keychain service migration, legacy accounts, ACL inspection and trust paths, new-wins order, no plaintext and no retired openrouter restore. Verify: credential and keychainAcl tests pass with signed old and new fixtures.
 - [ ] T008 Implement permission recheck, helper re-registration, Unix path length check and regrant reporting. Verify: permission tests pass and overlong path check fails with fix.
-- [ ] T014 Add the encoded legacy identity table and migrate every former compatibility value stored on disk: menu icon, template and export formats, support export file copies, skill id and config arrays, planner catalog version, tool names, trace kind, citation links in copied database answers, cleanup model ids and cache folder, and URL scheme registration. Verify: `IdentityMigrationTests.legacyValues` passes with one named case per value class, copied fixture values equal the new names, originals unchanged and no readable old literal exists in app sources or tests.
-- [ ] T015 Apply the Codex OAuth originator finding: confirm the value is the descriptive header and query label separate from clientID, rename it to skilled-transcriber and the User-Agent to Skilled Transcriber/<appVersion>, update four test assertions, and stop to report if the value is bound. Verify: `scratch/originator-check.md` records path:line, rg finds no old originator value and the two auth test suites pass.
+- [ ] T014 Add the encoded legacy identity table and migrate every former compatibility value stored on disk: menu icon, template and export formats, export footers through the encoded legacy table, support export file copies, skill id and config arrays, planner catalog version, tool names, trace kind, render-time citation sites with legacy render decoding and no database rewrite, cleanup model ids and cache folder at :88, and outbound-only companion link schemes. Verify: `IdentityMigrationTests.legacyValues` passes with one named case per value class, copied fixture values equal the new names, originals unchanged, no readable old literal exists in app sources or tests outside encoded bytes and the named blocked model rows, and no copied-database citation rewrite appears.
+- [ ] T015 Apply the Codex OAuth originator client-side finding and provider confirmation gate: record path:line, obtain and record provider confirmation that skilled-transcriber is accepted, rename the originator and the User-Agent to Skilled Transcriber/<appVersion>, update four test assertions, and stop to report if confirmation is absent or the value is bound. Verify: `scratch/originator-check.md` records path:line and the confirmation result, rg finds no old originator value only after confirmation and the two auth test suites pass.
 - [ ] T016 Drop the cloud sync identifiers and cloud entitlement from code, scripts, plists and local packaging, keep local-only entitlements and prove no cloud state migrates. Verify: rg finds no dropped cloud identifier, codesign entitlements show LocalOnly, and cloud drop tests pass.
+- [ ] T017 Create the one model source table at `app/native/sources/transcriber-core/model-source-table.swift` holding every model repository ID, with the 7 blocked model groups' upstream Hugging Face repository IDs as the named A10 zero-hit exception. Migrate stored `stt_model`, `meeting_transcription_model`, `quil_model`, `post_processor_gemma_model`, marker modelIDs in `.muesli-download-state.json` and `.muesli-managed-model-complete.json`, cleared Hugging Face cached folder names and `phequals/` prefix forms before any constant rename lands, mapping cleared repos to their new mirror model ids and keeping blocked selections unchanged. Verify: `IdentityMigrationTests.modelSelections` passes per cleared and blocked family, `model-source-table.swift` is the only source carrying blocked `Muesli-HQ/` repository IDs and `rg -n 'Muesli-HQ/' app/native/sources app/native/tests` returns only the named blocked rows in that table.
+- [ ] T018 Update the root meeting scripts at `scripts/collect_meetings.py:41`, `scripts/export_notes.py:41-42`, `scripts/file_new_meeting.py:43-44,105,118`, `scripts/move_meetings.py:34-35,67`, `scripts/render_summary.py:61-62`, `scripts/resummarize_meetings.py:54-56`, `scripts/status.sh:23-25,50,59-61` and `scripts/vocabulary.py:39-41,99` to the new support folder, database, CLI binary, process names and environment overrides. Verify: `rg -n 'Application Support/Muesli|muesli\\.db|muesli-cli|pgrep.*Muesli|MUESLI_' scripts` returns no line in the ten code scripts, the Python syntax checks pass and the root scripts smoke test passes against the new names.
+- [ ] T019 Write the retirement handoff in `scratch/retirement-handoff.md` naming the migration files, encoded legacy table, decoders, tests and fixtures for child 012 to delete and the operator migrated-library confirmation gate. Verify: the handoff lists every file and the `TEST_FILTERS` entry to remove, and child 012 references it.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -75,7 +78,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-id
 - [ ] All tasks are marked `[x]` with evidence and no `[B]` blocked task remains
 - [ ] Every requirement verification command ran and its observed output is recorded
 - [ ] Both gate runs passed with zero failures and equal counts at or above baseline
-- [ ] Every former compatibility value stored on disk migrates with a named passing test, originator finding recorded and renamed, cloud sync identifiers dropped
+- [ ] Every former compatibility value stored on disk migrates with a named passing test including export footers, render-time citations, model selections and marker modelIDs, the one model source table holds the named blocked exception, root scripts and final helper names are updated, originator evidence and provider confirmation gate are recorded, cloud sync identifiers dropped and the 012 retirement handoff is written
 - [ ] `PKT/scripts/done-check.sh` has no automated FAIL and strict validation prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
@@ -123,7 +126,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-id
 - [ ] CHK-110 [P0] No code comment names a packet, task, requirement or acceptance id
 - [ ] CHK-111 [P0] No new prose uses an em dash or semicolon
 - [ ] CHK-112 [P1] Code follows the renamed sk-code and local `sk-code-skilled-transcriber` style
-- [ ] CHK-113 [P0] No tracked source, test or fixture spells an old compatibility value as a readable literal and the encoded legacy table is the only old value storage
+- [ ] CHK-113 [P0] No tracked source, test or fixture spells an old compatibility value as a readable literal outside the encoded legacy table, the named A10 blocked model rows in the one model source table and the five marker-checked literals held for child 008
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -134,7 +137,8 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-id
 - [ ] CHK-120 [P0] Every requirement verification command passes and its output is recorded
 - [ ] CHK-121 [P0] Two full gate runs pass with zero failures and equal counts at or above baseline
 - [ ] CHK-122 [P0] All 119 checker tests pass from `scripts/checks`
-- [ ] CHK-123 [P0] `IdentityMigrationTests.legacyValues` passes with one named case per migrated value class and the originator and cloud drop cases pass in both gates
+- [ ] CHK-123 [P0] `IdentityMigrationTests.legacyValues` and `IdentityMigrationTests.modelSelections` pass with one named case per migrated value class and model family, and the originator and cloud drop cases pass in both gates
+- [ ] CHK-125 [P0] Child 012 retirement handoff names every migration file, encoded table and test to delete and the operator confirmation gate
 - [ ] CHK-124 [P1] Operator manual and installed-app checks stay open for the operator
 <!-- /ANCHOR:testing -->
 
@@ -156,7 +160,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-id
 - [ ] CHK-140 [P0] Active docs, catalog entries, playbook scenarios and anchors touched by this child are updated
 - [ ] CHK-141 [P0] Spec, plan, tasks, acceptance, checklist, description, graph metadata and done-check are present and aligned
 - [ ] CHK-142 [P0] Strict validation prints `RESULT: PASSED`
-- [ ] CHK-143 [P0] The originator finding with path:line is recorded in spec and plan and the legacy rename map rows all map to tests
+- [ ] CHK-143 [P0] The originator client-side finding with path:line and provider confirmation gate are recorded in spec and plan, and every legacy rename map row including model_ids_cleared, model_ids_blocked and export_footer maps to a test
 <!-- /ANCHOR:docs -->
 
 ---
