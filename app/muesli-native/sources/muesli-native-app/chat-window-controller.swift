@@ -131,46 +131,51 @@ struct ChatWindowContent: View {
     var body: some View {
         let coordinator = controller.meetingChatCoordinator
         let metrics = ChatPopoverMetrics.live
-        HStack(spacing: 0) {
-            if model.drawsSidebar {
-                ChatHistorySidebar(
-                    coordinator: coordinator,
-                    onFocusComposer: {
-                        model.mode = .chat
-                        model.focusRequest &+= 1
-                    },
-                    onOpenChat: { model.mode = .chat },
-                    onToggleWindow: onToggle
-                )
-                .frame(width: metrics.sidebarWidth)
-                Rectangle()
-                    .fill(MuesliTheme.listHairline)
-                    .frame(width: MuesliTheme.hairline)
-                    .accessibilityHidden(true)
-            }
-            Group {
-                if model.mode == .terminal {
-                    AgentTerminalScreen(appState: controller.appState, controller: controller)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    MeetingChatView(
-                        appState: controller.appState,
-                        controller: controller,
+        GeometryReader { proxy in
+            let overlayHidesHistory = metrics.overlayHidesHistory(surface: .window, width: proxy.size.width, inspectorOpen: model.inspectorIsOpen)
+            HStack(spacing: 0) {
+                if model.drawsSidebar && !overlayHidesHistory {
+                    ChatHistorySidebar(
                         coordinator: coordinator,
-                        docked: true,
-                        focusRequest: model.focusRequest,
-                        findRequest: model.findRequest,
-                        onEscape: onClose,
-                        surface: .window,
-                        windowSidebarVisible: model.showsSidebar,
-                        onWindowSidebarToggle: { model.showsSidebar.toggle() },
-                        closeFindRequest: model.closeFindRequest,
-                        onFindOpenChange: { model.findIsOpen = $0 },
-                        closeInspectorRequest: model.closeInspectorRequest,
-                        onInspectorOpenChange: { model.inspectorIsOpen = $0 }
+                        onFocusComposer: {
+                            model.mode = .chat
+                            model.focusRequest &+= 1
+                        },
+                        onOpenChat: { model.mode = .chat },
+                        onToggleWindow: onToggle
                     )
+                    .frame(width: metrics.sidebarWidth)
+                    Rectangle()
+                        .fill(MuesliTheme.listHairline)
+                        .frame(width: MuesliTheme.hairline)
+                        .accessibilityHidden(true)
+                }
+                Group {
+                    if model.mode == .terminal {
+                        AgentTerminalScreen(appState: controller.appState, controller: controller)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        MeetingChatView(
+                            appState: controller.appState,
+                            controller: controller,
+                            coordinator: coordinator,
+                            docked: true,
+                            focusRequest: model.focusRequest,
+                            findRequest: model.findRequest,
+                            onEscape: onClose,
+                            surface: .window,
+                            windowSidebarVisible: model.showsSidebar,
+                            onWindowSidebarToggle: { model.showsSidebar.toggle() },
+                            closeFindRequest: model.closeFindRequest,
+                            onFindOpenChange: { model.findIsOpen = $0 },
+                            closeInspectorRequest: model.closeInspectorRequest,
+                            onInspectorOpenChange: { model.inspectorIsOpen = $0 },
+                            hostWidth: proxy.size.width
+                        )
+                    }
                 }
             }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .background(MuesliTheme.backgroundBase)
         .clipShape(RoundedRectangle(cornerRadius: metrics.windowCorner))

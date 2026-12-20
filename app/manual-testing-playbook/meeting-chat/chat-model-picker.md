@@ -40,11 +40,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: the app's Menu panel opens under the chip with a **Search models…** field, a group per connected provider, small badges on the rows, a check on the current model and a footer naming Return, Command-Return and Right.
-- Step 4: the list narrows as you type, and Right opens the model's settings page with **Creativity** and **Use for new chats**, plus **Thinking** when the model has levels.
-- Step 5: Left returns to the same highlighted model. Return closes the panel and the chip shows the model you chose.
+- Step 3: the app's Menu panel opens under the chip on the current model, pins its name above the results with a **Search models…** field, a group per connected provider, small badges aligned at the trailing edge, a check on the current model and a footer reading **Choose for this chat**, **Make default for new chats** and Settings.
+- Step 4: the list narrows as you type, and Right opens the model's settings page with **Creativity** and **Make default for new chats**, plus **Thinking** when the model has levels.
+- Step 5: Left returns to the same highlighted model and keeps its disclosure chevron. Return closes the panel and the chip shows the model you chose.
 - Step 6: the panel closes and the chip keeps the model from step 5.
-- Step 7: the **Chat settings** panel opens beside or over the conversation, and Escape closes it without closing the chat window.
+- Step 7: the **Chat settings** panel opens beside the conversation at 1040 points with the **This chat** badge, an Esc key cap, **Meeting context** first, **Search saved meetings** directly under it with **This chat can search your entire meeting library, including unattached meetings.**, **Provider default** as a distinct unset state with the slider only under Custom, the notice **Files are read when attached. Meeting content goes only to the selected model. Web search is off.** and the footer actions Reset and **Use for new chats**. At 720 points the inspector overlays, history hides temporarily, the conversation keeps 420 points behind the light scrim, and Escape or an outside click restores the sidebar, reading position and Settings trigger focus without closing the window.
 - Step 8: the meeting summary model is the one you wrote down in step 1, and **Chat default model** names the model from step 6.
 
 ### Evidence

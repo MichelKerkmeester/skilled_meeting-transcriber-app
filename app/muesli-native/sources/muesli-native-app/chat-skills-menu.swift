@@ -24,10 +24,19 @@ enum ChatSkillsMenu {
     /// Remembers that the person closed the first-run tip, so it shows once per Mac.
     static let tipDefaultsKey = "MuesliChatSkillsTipDismissed"
     static let tipTitle = "Skills are saved instructions."
-    static let tipMessage = "Pick one, add your question, then send. Chat reads your meetings and history the same way it always does."
+    static let tipMessage = "Pick one, add your question, then send."
     static let placeholder = "Search skills…"
     static let queryLabel = "Search skills"
     static let menuTitle = "Skills"
+    static let managerSheetTitle = "Manage skills"
+    static let slashHeaderTitle = "Insert skill"
+    /// The header's reminder of the slash query the person is typing, so the draft stays visible.
+    static func slashKeep(_ query: String) -> String { "Keep /\(query)" }
+    static let slashInsert = "Insert"
+    static let slashReview = "Review before sending"
+    static let slashNew = "New…"
+    static let slashImport = "Import…"
+    static let slashManage = "Manage…"
     /// The "/" list's height cap: about five described rows and two group titles, so the list
     /// never covers the conversation.
     static let slashListMaxHeight: CGFloat = 280
@@ -37,13 +46,30 @@ enum ChatSkillsMenu {
     /// The empty part of the skills menu, the "/" list and the sheet's list.
     static let emptyMessage = "No matching skills"
     static let editorErrorTitle = "Couldn’t open the skill"
+    static let hiddenBadgeLabel = "Hidden"
 
-    /// The sentence beside the sheet's Shown in menu switch.
-    static func shownState(isHidden: Bool) -> String {
-        isHidden ? "No. A search still finds it, and Chat may still choose it." : "Yes, in the sparkle menu and in /"
+    /// The detail sentence for a hidden skill, using the exact approved board copy pattern. The
+    /// hidden flag removes a skill only from the unfiltered Skills menu and the initial "/" list,
+    /// while explicit search still finds it.
+    static func hiddenExplanation(for skill: MuesliHistoryTask) -> String {
+        let prefix = String(skill.title.prefix(3)).lowercased()
+        return "Hidden from the Skills menu and the initial / list. You can still find \(skill.title) by typing /\(prefix) or searching Skills."
     }
-    static let sheetSubtitle = "Saved instructions you can tag in Chat. Built-in skills can be hidden or duplicated, yours can be edited."
-    static let builtInNote = "Built-in skills can't be edited or deleted. Duplicate one to change the copy."
+
+    /// The detail sentence for a skill that is shown in the unfiltered lists.
+    static func shownExplanation(for skill: MuesliHistoryTask) -> String {
+        let prefix = String(skill.title.prefix(3)).lowercased()
+        return "Shown in the Skills menu and the initial / list. You can still find \(skill.title) by typing /\(prefix)."
+    }
+
+    /// The visibility sentence in the detail pane, keeping the checkbox column as the only editable
+    /// inclusion control.
+    static func visibilityNote(for skill: MuesliHistoryTask, isHidden: Bool) -> String {
+        isHidden ? hiddenExplanation(for: skill) : shownExplanation(for: skill)
+    }
+
+    static let sheetSubtitle = "Saved instructions you can tag in Chat."
+    static let builtInNote = "Built-in skills can't be edited or deleted. Edit a copy instead."
     static let yoursNote = "This is also a meeting template, so a change here also changes meeting summaries that use it."
 
     static func title(of source: MuesliHistoryTask.Source) -> String {
@@ -96,15 +122,44 @@ enum ChatSkillsMenu {
         return words.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
     }
 
-    /// The "/" list: an empty query, or any start of "skills", lists every shown skill in its
-    /// group. Typed letters search every skill, hidden ones too, on title, description and id.
-    static func slashGroups(_ query: String, catalog: [MuesliHistoryTask], order: [String],
-                            hidden: [String]) -> [ChatSkillGroup] {
+    /// How well a skill answers a query: 0 for a title word prefix, 1 for a description word
+    /// prefix, 2 for letters embedded inside a word, 3 for a match elsewhere. Nil when it does not match.
+    static func relevance(_ skill: MuesliHistoryTask, query: String) -> Int? {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        guard !needle.isEmpty, matches(skill, query: query) else { return nil }
+        func words(_ text: String) -> [String] {
+            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+                .split(whereSeparator: { !($0.isLetter || $0.isNumber) }).map(String.init)
+        }
+        let title = skill.title.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let summary = skill.summary.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        if title.hasPrefix(needle) || words(skill.title).contains(where: { $0.hasPrefix(needle) }) { return 0 }
+        if words(skill.summary).contains(where: { $0.hasPrefix(needle) }) { return 1 }
+        if title.contains(needle) || summary.contains(needle) { return 2 }
+        return 3
+    }
+
+    /// The "/" list in ranked order: title word prefixes first, then description matches and
+    /// embedded-letter matches, ties kept in source group order and then catalog order. An empty
+    /// query, or any start of "skills", lists every shown skill in its group. Typed letters search
+    /// every skill, hidden ones too, on title, description and id.
+    static func slashMatches(_ query: String, catalog: [MuesliHistoryTask], order: [String],
+                             hidden: [String]) -> [MuesliHistoryTask] {
         let key = query.lowercased()
         if key.isEmpty || "skills".hasPrefix(key) {
-            return groups(catalog, order: order, hidden: hidden)
+            return groups(catalog, order: order, hidden: hidden).flatMap(\.skills)
         }
-        return groups(catalog.filter { matches($0, query: query) }, order: order, hidden: hidden, includeHidden: true)
+        let sorted = ordered(catalog, order: order)
+        let sourceRank = Dictionary(uniqueKeysWithValues: MuesliHistoryTask.Source.allCases.enumerated().map { ($1, $0) })
+        return sorted.enumerated().compactMap { index, skill -> (skill: MuesliHistoryTask, score: Int, source: Int, index: Int)? in
+            guard let score = relevance(skill, query: query) else { return nil }
+            return (skill, score, sourceRank[skill.source] ?? 0, index)
+        }.sorted { left, right in
+            if left.score != right.score { return left.score < right.score }
+            if left.source != right.source { return left.source < right.source }
+            return left.index < right.index
+        }.map(\.skill)
     }
 
     /// Moves a skill up or down inside its own group and returns the full new order. A move past
@@ -165,7 +220,7 @@ enum ChatSkillsMenu {
         case MuesliHistoryTask.projectBrief.id: "the day's history about the topic you add"
         case MuesliHistoryTask.followUps.id: "your recent meetings and history"
         case MuesliHistoryTask.findMeetings.id: "your saved meetings by date and title"
-        default: "the meetings attached with @, or the chat's saved-history scope"
+        default: "attached meetings or the chat's saved-history scope"
         }
     }
 
@@ -173,19 +228,30 @@ enum ChatSkillsMenu {
     static func alsoUsedFor(_ skill: MuesliHistoryTask) -> String {
         skill.source == .history
             ? "The skills an agent lists through muesli-cli"
-            : "Meeting summaries, when picked as the template of a meeting"
+            : "Meeting summaries, when \(skill.title) is selected"
     }
 
-    /// The preview part for the highlighted row: what it reads and what picking it does.
-    static func preview(_ skill: MuesliHistoryTask) -> String {
-        let ask = skill.requiresQuery ? "Add the project or topic after it." : "You can add a question."
-        return "Reads \(reads(skill)). Inserts \(skill.title) into the message. \(ask) Nothing is sent until you send."
+    /// The preview part for the highlighted row, reserved for skills that need a topic or input
+    /// beside the inserted tag. Skills that take a plain selection explain themselves in their
+    /// description line and need no repeating footer.
+    static func preview(_ skill: MuesliHistoryTask) -> String? {
+        guard skill.requiresQuery else { return nil }
+        return "Add the project or topic after it. Reads \(reads(skill)). Nothing is sent until you send."
+    }
+
+    /// The source label shown at the trailing edge of a "/" list row.
+    static func slashSourceLabel(_ skill: MuesliHistoryTask) -> String {
+        switch skill.source {
+        case .history: "Built in"
+        case .template: "Meeting template"
+        case .yours: "Yours"
+        }
     }
 
     /// The neutral tags after a skill's title. Each carries a glyph, so none rests on colour.
     static func badges(_ skill: MuesliHistoryTask, isHidden: Bool) -> [MuesliActionBadge] {
         var badges: [MuesliActionBadge] = []
-        if isHidden { badges.append(MuesliActionBadge(text: "Hidden", symbol: "eye.slash")) }
+        if isHidden { badges.append(MuesliActionBadge(text: hiddenBadgeLabel, symbol: "eye.slash")) }
         if skill.requiresQuery { badges.append(MuesliActionBadge(text: "Needs a topic", symbol: "text.cursor")) }
         if skill.imported { badges.append(MuesliActionBadge(text: "Imported", symbol: "square.and.arrow.down")) }
         return badges

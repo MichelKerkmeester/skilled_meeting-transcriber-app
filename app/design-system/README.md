@@ -51,7 +51,8 @@ Inter is the app-wide text family, as the Raycast Style Reference sets it.
 Use `MuesliTheme.font` and semantic typography helpers in SwiftUI; use
 `AppFonts` in AppKit. This includes onboarding, chat, settings and auxiliary
 surfaces. Phosphor icons draw as SwiftUI vectors through `MuesliIcon` and its stored-name
-wrapper `MuesliStoredIcon`; code retains a system monospaced font. The bundled regular,
+wrapper `MuesliStoredIcon`. Code retains a system monospaced font, and rendered answers draw
+inline code through the 14 point monospaced `inlineCode` role. The bundled regular,
 medium, semibold, bold, italic and bold italic faces use shared registration and caching,
 never per-render I/O.
 
@@ -301,8 +302,8 @@ title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
 through the Phosphor Icon like everywhere else. Do not use the platform's default empty-state
 text styling, which differs from the dashboard typography.
 
-Main window empty states use `MuesliEmptyState(symbol:title:detail:action:)`: a
-32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
+Main window empty states use `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)`: an
+optional 32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
 `callout` line in `textSecondary` at most 320pt wide, and an optional action slot.
 `ContentUnavailableView` is not used in the main window.
 
@@ -828,7 +829,7 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 
 **Variants and sizes.** Three axes. `style` has `switch` and `keyed`. `size` has `regular` (26 point segment in a 30 point track), `compact` (20 point segment in a 24 point track) and `setup` (28 point segment in a 34 point track with a 3 point well and 8 point radii, used by the onboarding Ask me and Manual sentence setting). `selectedKind` is the button kind the chosen switch segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`.
 
-**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so state never rests on tint alone. One label weight serves both states. The keyed style slides its indicator and honours Reduce Motion. Disabled segments draw in `textTertiary`.
+**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. An `unset` option keeps a quieter secondary face and reads Default to VoiceOver, as the chat inspector's Provider default segment does before Custom reveals the creativity slider. One label weight serves both states, so choosing never shifts a segment's width. The keyed style slides its indicator between segments and honours Reduce Motion. Disabled segments draw in `textTertiary`.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. The arrows move to the adjacent segment and choose it, wrapping at the ends, and Home and End jump to the first and last. Each segment is a Button, so Tab reaches it and Space or Return chooses it. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one.
 
@@ -1450,7 +1451,7 @@ Component page: [Pane header](./components/pane-header/README.md)
 
 The one-line keyboard list item, the taller setup row and the display-only row: leading text, icon, title, optional subtitle or title-first secondary line and trailing accessories or a custom trailing slot. Tier 1, a single component with two layouts. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. In the title-first form the `subtitleLine` sits directly under the title in `metadata` `textSecondary` with optional `subtitleLineHighlights` from the shared search highlight, and the title takes higher layout priority than the trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. A `column` accessory draws a metadata value such as a result date in a fixed right-aligned trailing column, `MuesliListMetrics.trailingDateWidth`, so dates line up across rows. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. Chat history rows add a 11 point secondary `metaLine` such as `2 messages · 09:34` with optional `metaLineHighlights`, and `titleWeight` defaults to medium while those rows pass semibold. In the title-first form the `subtitleLine` sits directly under the title in `metadata` `textSecondary` with optional `subtitleLineHighlights` from the shared search highlight, and the title takes higher layout priority than the trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. A `column` accessory draws a metadata value such as a result date in a fixed right-aligned trailing column, `MuesliListMetrics.trailingDateWidth`, so dates line up across rows. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
 
 **Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `column`, `symbol`, `shortcut`, `dot`, `ring`, `meter`, `stat`, `percent`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `subtitleBelowTitle` draws the subtitle on its own line under the title, such as a template's Default for new meetings metadata or Custom layout line, `stacksSubtitle` draws the subtitle on a second line under the title for a 44 point row with a meeting cue, and `subtitleLine` is the title-first secondary line carrying the folder and match count. The row grows to the 44 point `MuesliListMetrics.avatarRowHeight` when it holds avatars or a `subtitleLine`. `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `MuesliListMetrics.rowHeight`, with an optional `rowHeight` override for a taller density such as the 44 point speaker picker row, the setup layout is 64 points high from `MuesliListMetrics.setupRowHeight` and a setup row with an inline control is 68 points high from `MuesliListMetrics.setupControlRowHeight`. A caller may set `isInteractive` to false for a display-only row, which drops click, double-tap, hover and button actions and reads as static text.
 
@@ -1479,7 +1480,7 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 - Use `MuesliActionRow` inside a Menu panel and `MuesliSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `MuesliListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
+Swift: `MuesliListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1555,7 +1556,7 @@ The bottom edge of a list screen or an onboarding window: a count, toast or noti
 
 **Anatomy.** The `list` style is a 38 point bar with a raised fill and a list hairline along the top. Its left slot shows a count label, toast, standing notice or invitation, the right side holds hint, secondary, primary with Return, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. The `setup` style is a 71 point bar with `backgroundRaised` fill, a 1 point `listHairline` top edge, 32 point horizontal padding and 12 point gaps. Its slots are `setup leading` (a 32 point secondary Back button with a 15 point arrow), `setup quiet` (a 13 point medium `textSecondary` skip link 8 points before the primary) and `setup primary` (a 32 point primary button with a 13 point semibold label and an optional 16 point arrow).
 
-**Variants and sizes.** Axis `style` has `list` and `setup`. In the list style `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action, with one height from `MuesliActionBar.height` at 38 points. In the setup style the height is 71 points from `MuesliActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
+**Variants and sizes.** Axes `style` has `list` and `setup`, and `barHeight` is in unzoomed points, 38 by default from `MuesliActionBar.height` and 36 for the chat history footer. In the list style `detailSymbol` adds a leading glyph beside the detail line, `toast` and `toastActionLabel` feed the toast through `MuesliNotice`, `notice` takes a standing view such as the formatting invitation, `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action, `dropsSecondaryWhenTight` drops the secondary action first while keeping the primary action and Actions as the Dictionary bar does with Add word, `primaryEscapeHint` draws an Escape cancel hint beside the primary action and `primaryShortcut` chooses its key cap. In the setup style the height is 71 points from `MuesliActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
 
 **States.** Rest, hover, pressed, focused and disabled through the shared button styles. The toast announces updates frequently. The setup primary and quiet actions take their disabled look from the shared button style. The bar itself has no interaction state.
 
@@ -1568,7 +1569,7 @@ The bottom edge of a list screen or an onboarding window: a count, toast or noti
 - Use `MuesliNotice` for a toast or invitation inside the list bar.
 - Use `MuesliActionPanel` for the full Command-K commands.
 
-Swift: `MuesliActionBar(title:detail:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:)` in `design-system/organisms/muesli-action-bar.swift`.
+Swift: `MuesliActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/muesli-action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
 
@@ -1885,11 +1886,11 @@ Component page: [Stats line](./components/stats-line/README.md)
 
 #### Empty state
 
-The main window's empty and no-match state, centered in the content area with a display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.
+The main window's empty and no-match state, centered in the content area with an optional display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.
 
-**Anatomy.** Slots in drawing order: the `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
+**Anatomy.** Slots in drawing order: the optional `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
 
-**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons, such as `MuesliCreationActions` for the New meeting with Command-N and Import audio pair.
+**Variants and sizes.** Axis `showsGlyph` has `true` (the default, showing the glyph) and `false` (dropping it, as the chat window does at short heights before shrinking the composer). One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons, such as `MuesliCreationActions` for the New meeting with Command-N and Import audio pair.
 
 **States.** Rest only. An empty state is static content beside its actions, so it has no hover, selected or disabled state. The buttons in the action slot keep their own states.
 
@@ -1901,7 +1902,7 @@ The main window's empty and no-match state, centered in the content area with a 
 - Use `MuesliActionPanelEmpty` inside a menu panel when a filter matches nothing.
 - Never use `ContentUnavailableView` in the main window.
 
-Swift: `MuesliEmptyState(symbol:title:detail:action:)` in `muesli-empty-state.swift`.
+Swift: `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)` and `MuesliEmptyState(symbol:title:detail:showsGlyph:)` in `muesli-empty-state.swift`.
 
 Component page: [Empty state](./components/empty-state/README.md)
 
@@ -1971,13 +1972,35 @@ Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
 
 Component page: [Setting control](./components/setting-control/README.md)
 
+#### Model picker header
+
+The pinned line above the model picker results: the model the surface uses now stays visible whichever page or filter the results show. Tier 1, a single static component. It follows the pinned current-value header of a Menu panel picker.
+
+**Anatomy.** Slots in drawing order: the `label` in the metadata ink, such as `Current model`, and the model `name` in `captionMedium` `textPrimary` on one line, with a flexible spacer after it. The row is 28 points high with 16 points of horizontal padding. VoiceOver reads it as one combined element named `<label>, <name>`.
+
+**Variants and sizes.** No variant axis. One size and one row height from `rem(28)`. The component receives both strings from the picker that hosts it, so the copy stays with the chat sections that own the picker.
+
+**States.** Rest only. The header is static and has no hover, focus, pressed or disabled state.
+
+**Keyboard and accessibility.** No key of its own. The row combines its children so VoiceOver reads the label and model name in one stop above the list, and the name never truncates the label.
+
+**Usage.**
+
+- Use it in the `header` slot of `MuesliMenuTrigger` for the chat model picker, above the grouped model rows.
+- Use `MuesliActionSection` titles for provider group headings and keep this header for the current model only.
+- Do not add a page-local copy of the pinned header, and do not place a menu row in it.
+
+Swift: `MuesliModelPickerHeader(label:name:)` in `design-system/molecules/muesli-model-picker-header.swift`.
+
+Component page: [Model picker header](./components/model-picker-header/README.md)
+
 #### Menu trigger
 
 The Menu panel's generic pull-down trigger: any label that opens the List or List with field variant below itself, with the current value as its label. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its chevron and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button keyboard and accessibility contract.
 
-**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, and an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own. The trigger passes the same `MuesliActionSection` rows, width, footer, notice, placeholder and empty message to the shared `MuesliMenuPanelHost`.
+**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger passes the same `MuesliActionSection` rows, width, footer, notice, placeholder and empty message to the shared `MuesliMenuPanelHost`.
 
-**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points. The label keeps its own chip, field or button styling, with an optional Muesli button kind applied through the modifier.
+**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Muesli button kind applied through the modifier.
 
 **States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
 
@@ -1990,7 +2013,7 @@ The Menu panel's generic pull-down trigger: any label that opens the List or Lis
 - Use `MuesliPopUpButton` when the closed control must show a current choice and open its list over the trigger.
 - Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
 
-Swift: `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
+Swift: `MuesliMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
 
 Component page: [Menu trigger](./components/menu-trigger/README.md)
 
@@ -2082,17 +2105,27 @@ Swift: `MuesliPanelButton(title:sections:kind:label:)` in `muesli-item-context-m
 
 Component page: [Panel button](./components/panel-button/README.md)
 
+#### Action panel
+
+The Command-K and Menu panel of every list screen: a searchable, grouped command list with fixed header and footer slots around an independently scrolling list. Tier 2, a behaviour model plus a Root view with named slots. The slash list uses the Insert skill header and a fixed footer of clickable actions including Insert, Review before sending and Manage, the model picker pins its current model above the results, and the Manage skills sheet draws its reorderable rows with an In menu checkbox column. Shared search highlights mark matched titles and descriptions. Slots include the page title, filter, header, footer actions, notice, preview and reorderable row. Follows [Raycast's ActionPanel](https://www.raycast.com/) and React Aria's Menu collection model.
+
+**Keyboard and accessibility.** Returns run the highlighted row, Command-Return runs its alternate command, Escape backs out or closes, and the fixed header and footer keep common actions visible and clickable. The slash list suppresses Send while open and keeps Return for inserting a choice for review.
+
+Swift: `MuesliActionPanel`, `MuesliActionPanelState`, `MuesliActionSection` and `MuesliAction` in `design-system/organisms/muesli-action-panel.swift`.
+
+Component page: [Action panel](./components/action-panel/README.md)
+
 #### Side panel
 
 The side panel of the chat window: a titled panel at the trailing edge with a close button, a scrolling form body and a footer action bar, docked beside a wide conversation or overlaid on a narrow one. Tier 1, a single container component with content and footer slots. Follows [Untitled UI's Drawers](https://www.untitledui.com/react/components/drawers) for the heading, close control, scrollable content and action footer, and [Radix Primitives' Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) and [React Aria's Dialog](https://react-spectrum.adobe.com/react-aria/Dialog.html) for the accessible title, named close button and Escape behaviour.
 
-**Anatomy.** Slots in drawing order: the `title` in the header with the heading trait, the `close` button with its own accessibility label and Escape hint, the scrolling `content` body padded by the spacing steps, and the fixed `footer` bar. The panel is 300 points wide with 44 point header and footer bars at 100 percent zoom, measured in unzoomed points. Docked it paints `backgroundBase` with a hairline leading edge. Overlaid it paints `backgroundRaised` with a leading shadow.
+**Anatomy.** Slots in drawing order: the `title` in the header with the heading trait, an optional `badge` such as the chat inspector's This chat badge, an optional `key cap` such as Esc, the `close` button with its own accessibility label and Escape hint, the scrolling `content` body padded by the spacing steps, and the fixed `footer` bar. The panel is 300 points wide with 44 point header and footer bars at 100 percent zoom, measured in unzoomed points. Docked it paints `backgroundBase` with a hairline leading edge. Overlaid it paints `backgroundRaised` with a leading shadow over the light `chatScrim` the host draws across the reading area.
 
-**Variants and sizes.** One size, 300 points wide and full height. The `docks` flag selects the docked base surface or the overlaid raised surface with shadow. There is no variant axis. The chat window docks above 720 points of width and overlays below that and in the floating panel.
+**Variants and sizes.** One size, 300 points wide and full height. The `docks` flag selects the docked base surface or the overlaid raised surface with shadow. There is no variant axis. The chat window docks the inspector only when the 268 point history column, a 420 point minimum reading column and the 300 point panel fit together, at 988 points and wider (the Docked board at 1040 points is the reference). Below that width and in the floating panel it overlays and history hides temporarily so the conversation keeps 420 points. The header badge names the live scope This chat and the footer action names the future audience Use for new chats.
 
-**States.** Rest, open in its docked or overlaid placement, and closed by the host. The header and footer remain fixed while the body scrolls. It never takes a disabled state. Focus returns to the control that opened it on close.
+**States.** Rest, open in its docked or overlaid placement, and closed by the host. The header and footer remain fixed while the body scrolls. It never takes a disabled state. Focus returns to the control that opened it, the Settings trigger, on close and restores the sidebar and reading position.
 
-**Keyboard and accessibility.** The panel is one contained accessibility region labelled by its title, the title is a heading and the close button is named. Escape ordering belongs to the host so a nested search or menu dismisses before the panel closes. Tab walks the body controls and footer actions in order, and the panel never traps focus away from the window.
+**Keyboard and accessibility.** The panel is one contained accessibility region labelled by its title, the title is a heading and the close button is named. Escape ordering belongs to the host so a nested search or menu dismisses before the panel closes. Tab stays inside the overlay while it is open and docked panes keep independent navigation, the outside click dismisses through the scrim, and focus returns to the Settings trigger.
 
 **Usage.**
 
@@ -2332,8 +2365,8 @@ The shared Menu panel follows Untitled UI's select with a combobox. The first us
 - **Menu trigger.** `MuesliMenuTrigger` in `muesli-item-context-menu.swift` anchors the panel to a `MuesliMenuChipLabel`, `MuesliMenuFieldLabel` or `MuesliMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
 - **Grouped list with a field.** `MuesliActionPanel` in `muesli-list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `MuesliAction` can add search terms and two neutral `MuesliBadge` labels. The model search includes provider and ID.
 - **Second command and detail page.** Command-Return runs `alternate`. With an empty query, Right opens `detail` and Left returns to the highlighted model. While typing, these arrows move the caret. Escape backs out of a page before closing the menu.
-- **Stepped slider.** `MuesliSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds the shared `MuesliSliderTrack`, a 4pt track with marks, a secondary fill and a 14pt thumb. Endpoint labels use secondary ink.
-- **Side panel.** `MuesliSidePanel` in `muesli-side-panel.swift` takes a title, close label and action, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow. `ChatSettingsInspector` supplies the form and actions. Its host docks at 720pt of chat width and orders Escape after find.
+- **Stepped slider.** `MuesliSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds the shared `MuesliSliderTrack`, a 4pt track with marks, a secondary fill and a 14pt thumb. Provider default is a real unset state with a hollow thumb, and the chat inspector shows the slider only under Custom. Endpoint labels use secondary ink.
+- **Side panel.** `MuesliSidePanel` in `muesli-side-panel.swift` takes a title, close label and action, an optional scope badge such as This chat, an optional Esc key cap, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow over the light chat scrim. `ChatSettingsInspector` supplies the form and actions. Its host docks only when 268pt history, 420pt reading and 300pt panel fit, at 988pt and wider, and orders Escape after find.
 
 **Menu trigger and labels**
 [Untitled UI Select](https://www.untitledui.com/react/components/select) supplies the icon, value and chevron in the field and chip. [React Aria Menu](https://react-aria.adobe.com/Menu) supplies the named trigger, open and disabled states and keyboard activation. Space or Return opens the list. The icon variant gives the composer plus a full square target and a spoken name.
@@ -2365,7 +2398,7 @@ Each part follows an open-source reference, Untitled UI first:
 - **Header icon trigger.** Untitled UI's icon dropdown trigger and [React Aria MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html): a labelled icon button that says it opens a menu and shows its open state.
 - **Switch with its state.** [Untitled UI toggles](https://www.untitledui.com/react/components/toggles) pair a toggle with a text label. The app's switch draws no label of its own, so the sentence sits beside it.
 
-- **Row with a description.** `MuesliAction.subtitle`: one line in Inter 12 `textTertiary` under the title, tail truncated, and the row grows from 32pt to `actionPanelTwoLineRowHeight`, 46pt, with the icon at the title's line. The return key, shortcut or chevron sits at the end of the title line, so the description keeps the row's full width whichever row is highlighted. The filter matches the title and this line, so a search finds a row by what it does. Lists outside the panel draw the same `MuesliActionRow`, as Chat's "/" list does.
+- **Row with a description.** `MuesliAction.subtitle`: one line in Inter 12 `textTertiary` under the title, tail truncated, and the row grows from 32pt to `actionPanelTwoLineRowHeight`, 46pt, with the icon at the title's line. The return key, shortcut or chevron sits at the end of the title line, so the description keeps the row's full width whichever row is highlighted. A focused row with a detail page keeps its chevron beside the Return hint. Capability badges on a plain model row align at the trailing edge independent of the title length. The filter matches the title and this line, marks matches with the shared highlight whenever a row asks for it, and the panel has fixed header and footer slots around its own scrolling list. The chat slash list uses the header Insert skill and the fixed footer rows Insert, Review before sending, New, Import and Manage. The Manage skills reorderable row labels its checkbox column In menu and keeps reorder, visibility and detail as separate keyboard targets. Lists outside the panel draw the same `MuesliActionRow`, as Chat's "/" list does.
 - **Group note.** `MuesliActionSection.note`: a quieter word after the group title, Inter 11 `textTertiary` beside the title, which then reads in `metadata` `textSecondary`, such as "Built in". A title without a note keeps the panel's `textTertiary` header ink. The header reads as one element to VoiceOver.
 - **Search-only row.** `MuesliAction.isSearchOnly`: left out while the field is empty and listed for a match, such as a skill hidden from the menu. Give it a neutral badge with a glyph, such as Hidden with `eye.slash`, so the reason never rests on colour.
 - **Notice.** `MuesliActionPanelNotice`: a first-run tip above the list, a bold `textPrimary` title run into a `textSecondary` sentence in Inter 12 on a `surfacePrimary` plate at `cornerMedium`, with a close glyph. The field keeps focus, so the close button is for the pointer and VoiceOver. The surface stores the dismissal and stops passing the notice.
@@ -2373,7 +2406,7 @@ Each part follows an open-source reference, Untitled UI first:
 - **Empty.** `MuesliActionPanelEmpty`: one line of `callout` in `textTertiary` in place of the rows. The panel takes an `emptyMessage` that names what is listed, and lists that draw Menu panel rows outside the panel, such as the "/" list and the Manage skills sheet, draw the same part.
 - **Width and height.** `describedPanelWidth`, 440pt, so a description line fits beside its icon. The estimate counts described rows at 46pt and adds `actionPanelNoticeHeight` and `actionPanelPreviewHeight` to the height cap, so a tip never pushes rows out of the cap.
 - **Header icon trigger.** `ChatSkillsButtonLabel`: the 24pt header square with the header button's hover fill, filled with `surfaceSelected` while its menu is open, as the settings button is while its panel is open.
-- **Manage sheet.** A scoped task attached to a window is a `.sheet`: a header with the title, one line of help and its actions, a 260pt list of groups drawn with `MuesliReorderableRow`, and a detail pane of label and value rows on `backgroundBase`. The row is a 20pt drag handle slot, a native checkbox and the title, on the selection plate with a hover step, with a 2pt `accentText` drop line above the row a drag would land in front of. An unchecked row's title steps down to `textSecondary`. A drop outside the dragged row's own group is refused, so the row springs back. Drag to reorder has a keyboard twin, Option-Command with an arrow, and each row has VoiceOver actions to show, hide and move it. The detail's Shown in menu row is the mini switch with its state in a sentence beside it, the instructions sit in a fixed box that scrolls, and a skill that cannot be opened or imported says why in an alert.
+- **Manage sheet.** A scoped task attached to a window is a `.sheet`: a header with the title, one line of help and its actions, a 260pt list of groups drawn with `MuesliReorderableRow`, and a detail pane of label and value rows on `backgroundBase`. The row is a 20pt drag handle slot, a native checkbox and the title, on the selection plate with a hover step, with a 2pt `accentText` drop line above the row a drag would land in front of. An unchecked row's title steps down to `textSecondary`. A drop outside the dragged row's own group is refused, so the row springs back. Drag to reorder has a keyboard twin, Option-Command with an arrow, and each row has VoiceOver actions to show, hide and move it. The checkbox column is labelled In menu, the detail pane carries the visibility sentence instead of a second editable control, the instructions sit in a taller fixed box that scrolls with a visible scroll cue, and a skill that cannot be opened or imported says why in an alert.
 
 ### Persistent chat composer
 

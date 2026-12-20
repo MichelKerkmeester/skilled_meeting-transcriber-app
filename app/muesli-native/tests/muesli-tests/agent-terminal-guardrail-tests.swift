@@ -70,18 +70,19 @@ struct AgentTerminalGuardrailTests {
 
     // MARK: - Notice
 
-    @Test("The notice names where content goes and claims no enforcement")
+    @Test("The notice leads with the agent's provider, keeps the permission caveat and claims no enforcement")
     func noticeNamesWhereContentGoes() {
         let text = AgentTerminalContentNotice.text
         // What an agent reads goes to that agent's own provider, not the summary backend.
         #expect(text.contains("own model provider"))
         #expect(text.contains("muesli-cli"))
-        // The prepared folder links the whole library folder.
-        #expect(text.contains("links the whole meeting library folder"))
-        // The inherited permissions carry the word probably, because that is an inference.
-        #expect(text.contains("probably"))
+        #expect(text.hasPrefix("Agents send files and muesli-cli output to their own model provider."))
+        // The summary setting does not apply and the inherited permissions stay an inference.
+        #expect(text.contains("summary model setting doesn't apply"))
+        #expect(text.contains("may inherit"))
         // The notice is a warning, not a control.
-        #expect(text.contains("cannot"))
+        #expect(text.contains("cannot restrict shell commands"))
+        #expect(!text.contains("`"))
     }
 
     @Test("The notice is visible in every state the screen can draw")
@@ -117,6 +118,77 @@ struct AgentTerminalGuardrailTests {
     func sidebarHidesTheTerminalRow() {
         #expect(AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: true) == false)
         #expect(AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: false) == true)
+    }
+
+    @Test("The Terminal notice names the separate library link row and its consequence at the action")
+    func terminalNoticeNamesLibraryLink() throws {
+        let screen = try Self.appSource("agent-terminal-screen.swift")
+        #expect(screen.contains("Link your entire meeting library"))
+        #expect(screen.contains("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting."))
+        #expect(screen.contains("Prepare folder"))
+        #expect(screen.contains("private func libraryCard"))
+        #expect(screen.contains("libraryCard(compact: compact)"))
+        #expect(screen.contains("AgentTerminalContentNotice.lead"))
+        #expect(screen.contains("AgentTerminalContentNotice.detail"))
+        #expect(!AgentTerminalContentNotice.text.contains("`"))
+        let rule = AgentTerminalContentNotice.lead + " " + AgentTerminalContentNotice.detail
+        #expect(rule == AgentTerminalContentNotice.text)
+    }
+
+    @Test("The Start shell copy says what it launches and stays separate from folder preparation")
+    func terminalStartCopySeparatesShell() throws {
+        #expect(AgentTerminalScreenPolicy.startCaption == "Opens a shell in the agent folder. You choose which agent to run.")
+        let screen = try Self.appSource("agent-terminal-screen.swift")
+        #expect(screen.contains("Text(\"Start shell\")"))
+        #expect(screen.contains("Text(AgentTerminalScreenPolicy.startCaption)"))
+        #expect(screen.contains("Run claude, opencode or pi from your agent folder."))
+        #expect(!screen.contains("Nothing runs until you click Start."))
+        #expect(!screen.contains("Folder setup"))
+        let folders = try #require(screen.range(of: "foldersCard(compact: compact)"))
+        let library = try #require(screen.range(of: "libraryCard(compact: compact)"))
+        let start = try #require(screen.range(of: "private var startSection"))
+        #expect(folders.lowerBound < library.lowerBound && library.lowerBound < start.lowerBound)
+    }
+
+    @Test("Terminal paths middle-truncate with the full path on hover, focus and VoiceOver and named Change buttons")
+    func terminalPathsTruncateWithAccessibleNames() throws {
+        let screen = try Self.appSource("agent-terminal-screen.swift")
+        let path = try #require(screen.range(of: "private func pathLabel"))
+        let pathText = String(screen[path.lowerBound...].prefix(900))
+        #expect(pathText.contains(".lineLimit(1)"))
+        #expect(pathText.contains(".truncationMode(.middle)"))
+        #expect(pathText.contains(".help(path)"))
+        #expect(pathText.contains(".accessibilityLabel(path)"))
+        #expect(pathText.contains(".focusable()"))
+        let choose = try #require(screen.range(of: "private func chooseButton"))
+        let chooseText = String(screen[choose.lowerBound...].prefix(700))
+        #expect(chooseText.contains("Change the \\(folderName)"))
+        #expect(chooseText.contains("Choose the \\(folderName)"))
+        #expect(screen.contains("folderName: \"agent folder\""))
+        #expect(screen.contains("folderName: \"skill folder\""))
+        // Preparation outcomes are both handled and announced through the notice line.
+        #expect(screen.contains("already prepared"))
+        #expect(screen.contains("AccessibilityNotification.Announcement(Self.spokenNotice(newNotice))"))
+        #expect(screen.contains("noticeLine(notice)"))
+    }
+
+    @Test("Private mode leads the face, announces the change and leaves no hidden setup control in the tab order")
+    func privateModeLeadsAndAnnounces() throws {
+        #expect(AgentTerminalScreenPolicy.disabledTitle == "Private mode is on")
+        #expect(AgentTerminalScreenPolicy.disabledDetail == "Terminal is unavailable. Review Private mode in Settings.")
+        #expect(AgentTerminalScreenPolicy.disabledMessage == "Private mode is on. Terminal is unavailable. Review Private mode in Settings.")
+        let screen = try Self.appSource("agent-terminal-screen.swift")
+        #expect(screen.contains("Text(AgentTerminalScreenPolicy.disabledTitle)"))
+        #expect(screen.contains("Text(AgentTerminalScreenPolicy.disabledDetail)"))
+        #expect(screen.contains(".onChange(of: appState.privateMode)"))
+        #expect(screen.contains("AccessibilityNotification.Announcement("))
+        #expect(screen.contains("case .disabledPrivateMode:"))
+        // The face switch replaces setup and Start controls rather than hiding them in place.
+        #expect(!screen.contains(".opacity(appState.privateMode"))
+        #expect(!screen.contains(".hidden()"))
+        let policy = try Self.appSource("agent-terminal-start-policy.swift")
+        #expect(policy.contains("disabledTitle"))
+        #expect(policy.contains("disabledDetail"))
     }
 
     @Test("Private mode ends a running shell and a turn-off leaves it alone")

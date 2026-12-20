@@ -61,6 +61,9 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
     /// The VoiceOver name of a segment whose visible title is empty, such as an icon-only view
     /// switch, so its name never comes from a glyph.
     let accessibilityTitle: (Option) -> String?
+    /// Options that represent an unset default rather than a chosen value, such as Provider default
+    /// on the chat creativity control. The chosen unset segment keeps a quieter secondary face.
+    let unset: (Option) -> Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.muesliZoomExempt) private var exempt
     @FocusState private var focusedOption: Option?
@@ -78,7 +81,8 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
         title: @escaping (Option) -> String,
         symbol: @escaping (Option) -> String? = { _ in nil },
         shortcut: @escaping (Option) -> MuesliShortcut? = { _ in nil },
-        accessibilityTitle: @escaping (Option) -> String? = { _ in nil }
+        accessibilityTitle: @escaping (Option) -> String? = { _ in nil },
+        unset: @escaping (Option) -> Bool = { _ in false }
     ) {
         self.options = options
         self._selection = selection
@@ -90,6 +94,7 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
         self.symbol = symbol
         self.shortcut = shortcut
         self.accessibilityTitle = accessibilityTitle
+        self.unset = unset
     }
 
     private var trackInset: CGFloat { size == .setup ? m.rem(3) : m.rem(2) }
@@ -138,6 +143,8 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
 
     private func switchSegment(_ option: Option) -> some View {
         let isSelected = selection == option
+        let isUnset = isSelected && unset(option)
+        let kind: MuesliButtonStyle.Kind = isSelected ? (isUnset ? .secondary : selectedKind) : .quiet
         return Button {
             choose(option)
         } label: {
@@ -153,7 +160,7 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
                 }
             }
             // Quiet buttons keep the label's own color, so it is set here for both states.
-            .foregroundStyle(isSelected ? selectedForeground : MuesliTheme.textSecondary)
+            .foregroundStyle(isSelected ? selectedForeground(unset: isUnset) : MuesliTheme.textSecondary)
             .padding(.horizontal, segmentPadding)
             .frame(height: segmentHeight)
             // A tint alone is a quiet selection cue, so the outline carries the state too.
@@ -166,11 +173,13 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
         .help(title(option).isEmpty ? (accessibilityTitle(option) ?? "") : "")
         .accessibilityLabel(accessibilityTitle(option) ?? title(option))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityValue(isUnset ? Text("Default") : Text(""))
     }
 
-    private var selectedForeground: Color {
+    private func selectedForeground(unset isUnset: Bool) -> Color {
         // The label color is set here, which would otherwise hide the style's disabled color.
         guard isEnabled else { return MuesliTheme.textTertiary }
+        if isUnset { return MuesliTheme.textPrimary }
         return selectedKind == .tinted ? MuesliTheme.accentText : MuesliTheme.onAccent
     }
 

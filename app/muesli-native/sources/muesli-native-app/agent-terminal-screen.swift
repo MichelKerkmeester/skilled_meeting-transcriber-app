@@ -68,6 +68,12 @@ struct AgentTerminalScreen: View {
                 AgentTerminalDisabledView()
             }
         }
+        .onChange(of: appState.privateMode) { _, isPrivate in
+            guard isPrivate else { return }
+            AccessibilityNotification.Announcement(
+                AgentTerminalScreenPolicy.disabledTitle + ". " + AgentTerminalScreenPolicy.disabledDetail
+            ).post()
+        }
     }
 
     private func start() {
@@ -197,6 +203,7 @@ struct AgentTerminalSetupView: View {
             header
             VStack(spacing: MuesliTheme.spacing12) {
                 foldersCard(compact: compact)
+                libraryCard(compact: compact)
                 if let notice {
                     noticeLine(notice)
                 }
@@ -209,9 +216,9 @@ struct AgentTerminalSetupView: View {
     private var header: some View {
         VStack(spacing: MuesliTheme.spacing16) {
             MuesliCard(style: .raised, inset: 0) {
-                MuesliIcon(.terminalWindow, size: MuesliTheme.glyphDisplay, weight: .display)
+                MuesliIcon(.terminalWindow, size: MuesliTheme.glyphMedium, weight: .line)
                     .foregroundStyle(MuesliTheme.accentText)
-                    .frame(width: rem(56), height: rem(56))
+                    .frame(width: rem(34), height: rem(34))
             }
             .accessibilityHidden(true)
             VStack(spacing: MuesliTheme.spacing8) {
@@ -219,7 +226,7 @@ struct AgentTerminalSetupView: View {
                     .font(MuesliTheme.title2())
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("A shell in your agent folder for claude, opencode or pi. Nothing runs until you click Start.")
+                Text("Run claude, opencode or pi from your agent folder.")
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -235,7 +242,7 @@ struct AgentTerminalSetupView: View {
             setupRow(
                 symbol: "folder",
                 title: "Agent folder",
-                detail: "Where the shell opens and your agents work.",
+                detail: nil,
                 value: .path(agentFolder),
                 compact: compact
             ) {
@@ -246,29 +253,11 @@ struct AgentTerminalSetupView: View {
             setupRow(
                 symbol: "folder.badge.gearshape",
                 title: "Skill folder",
-                detail: "The \(AppIdentity.displayName) skill your agents use.",
+                detail: nil,
                 value: .path(skillFolder),
                 compact: compact
             ) {
                 chooseButton(path: skillFolder, folderName: "skill folder", isNextStep: false, action: onChooseSkillFolder)
-            }
-            rowDivider
-            setupRow(
-                symbol: "link",
-                title: "Folder setup",
-                detail: canPrepare
-                    ? "Adds AGENTS.md and links the \(AppIdentity.displayName) skill, so agents started there find it."
-                    : "Adds AGENTS.md and links the \(AppIdentity.displayName) skill. Choose both folders first.",
-                value: .none,
-                compact: compact
-            ) {
-                Button(action: onPrepare) {
-                    actionLabel("Prepare folder")
-                }
-                .buttonStyle(.muesli(.secondary))
-                .fixedSize()
-                .disabled(!canPrepare)
-                .accessibilityLabel("Prepare the agent folder")
             }
         }
         .background(MuesliTheme.backgroundRaised)
@@ -277,6 +266,40 @@ struct AgentTerminalSetupView: View {
             RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                 .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
         )
+    }
+
+    /// The separate card row that states the whole-library consequence beside its own action.
+    private func libraryCard(compact: Bool) -> some View {
+        let layout = compact
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: MuesliTheme.spacing8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: MuesliTheme.spacing12))
+        return MuesliCard(style: .inset, inset: 0) {
+            layout {
+                HStack(alignment: compact ? .top : .center, spacing: MuesliTheme.spacing12) {
+                    rowIcon("link")
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                        Text("Link your entire meeting library")
+                            .font(MuesliTheme.headline())
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                        Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Button(action: onPrepare) {
+                    actionLabel("Prepare folder")
+                }
+                .buttonStyle(.muesli(.secondary))
+                .fixedSize()
+                .disabled(!canPrepare)
+                .accessibilityLabel("Link your entire meeting library and prepare the folder")
+                .padding(.leading, compact ? Self.iconSize + MuesliTheme.spacing12 : 0)
+            }
+            .padding(.horizontal, MuesliTheme.spacing16)
+            .padding(.vertical, MuesliTheme.spacing12)
+        }
     }
 
     private var rowDivider: some View {
@@ -296,7 +319,7 @@ struct AgentTerminalSetupView: View {
     private func setupRow<Action: View>(
         symbol: String,
         title: String,
-        detail: String,
+        detail: String?,
         value: RowValue,
         compact: Bool,
         @ViewBuilder action: () -> Action
@@ -326,18 +349,20 @@ struct AgentTerminalSetupView: View {
             .accessibilityHidden(true)
     }
 
-    private func rowText(title: String, detail: String, value: RowValue) -> some View {
-        VStack(alignment: .leading, spacing: AgentTerminalScreenMetrics.rowTextSpacing) {
+    private func rowText(title: String, detail: String?, value: RowValue) -> some View {
+        VStack(alignment: .leading, spacing: rem(2)) {
             Text(title)
-                .font(MuesliTheme.headline())
+                .font(MuesliTheme.font(size: 14, weight: .semibold))
                 .foregroundStyle(MuesliTheme.textPrimary)
-            Text(detail)
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let detail, !detail.isEmpty {
+                Text(detail)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if case .path(let path) = value {
                 pathLabel(path)
-                    .padding(.top, AgentTerminalScreenMetrics.pathTopInset)
+                    .padding(.top, rem(2))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -352,12 +377,14 @@ struct AgentTerminalSetupView: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
         } else {
             Text((path as NSString).abbreviatingWithTildeInPath)
-                .font(MuesliTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
-                .foregroundStyle(MuesliTheme.textPrimary)
+                .font(MuesliTheme.font(size: 12, design: .monospaced))
+                .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(path)
                 .accessibilityLabel(path)
+                .textSelection(.enabled)
+                .focusable()
         }
     }
 
@@ -372,7 +399,7 @@ struct AgentTerminalSetupView: View {
 
     private func actionLabel(_ title: String) -> some View {
         Text(title)
-            .font(MuesliTheme.captionMedium())
+            .font(MuesliTheme.font(size: 12, weight: .medium))
             .lineLimit(1)
             .padding(.horizontal, MuesliTheme.spacing12)
             .frame(width: Self.actionWidth, height: rem(28))
@@ -409,10 +436,10 @@ struct AgentTerminalSetupView: View {
     private var startSection: some View {
         VStack(spacing: MuesliTheme.spacing8) {
             Button(action: onStart) {
-                HStack(spacing: MuesliTheme.spacing6) {
+                HStack(spacing: rem(6)) {
                     MuesliIcon(.play, size: MuesliTheme.glyphSmall, weight: .state)
-                    Text("Start")
-                        .font(MuesliTheme.bodyMedium())
+                    Text("Start shell")
+                        .font(MuesliTheme.font(size: 14, weight: .medium))
                 }
                 .padding(.horizontal, MuesliTheme.spacing24)
                 .frame(minWidth: rem(128), minHeight: rem(36))
@@ -420,15 +447,12 @@ struct AgentTerminalSetupView: View {
             .buttonStyle(.muesli(.primary))
             .fixedSize()
             .disabled(!canStart)
-            .accessibilityLabel("Start the agent terminal")
-            // A disabled control cannot carry a tooltip, so its prerequisite is written under it.
-            if !canStart {
-                Text("Choose the agent folder to start.")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .accessibilityLabel("Start shell in the agent folder")
+            Text(AgentTerminalScreenPolicy.startCaption)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
     }
@@ -452,10 +476,10 @@ struct AgentTerminalExitedBar: View {
                 .truncationMode(.tail)
             Spacer(minLength: MuesliTheme.spacing12)
             Button(action: onRestart) {
-                HStack(spacing: MuesliTheme.spacing6) {
+                HStack(spacing: rem(6)) {
                     MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphSmall)
                     Text("Restart")
-                        .font(MuesliTheme.captionMedium())
+                        .font(MuesliTheme.font(size: 12, weight: .medium))
                 }
                 .padding(.horizontal, MuesliTheme.spacing12)
                 .frame(height: rem(28))
@@ -483,17 +507,22 @@ struct AgentTerminalExitedBar: View {
 struct AgentTerminalContentNoticeView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing12) {
-            MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+            MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .line)
                 .foregroundStyle(MuesliTheme.warningText)
                 .accessibilityHidden(true)
-            Text(AgentTerminalContentNotice.text)
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                Text(AgentTerminalContentNotice.lead)
+                    .font(MuesliTheme.caption().weight(.semibold))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                Text(AgentTerminalContentNotice.detail)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, MuesliTheme.spacing16)
-        .padding(.vertical, MuesliTheme.spacing8)
+        .padding(.vertical, MuesliTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(MuesliTheme.backgroundRaised)
         .overlay(alignment: .bottom) {
@@ -508,35 +537,32 @@ struct AgentTerminalContentNoticeView: View {
 }
 
 // MARK: - 11. AGENT TERMINAL DISABLED VIEW
-/// The face the screen shows while private mode is on. It names private mode first, and the
-/// screen draws the same permanent notice above it that every other face carries.
+/// The face the screen shows while private mode is on. It names private mode first, explains
+/// that Terminal is unavailable and where to review the setting, and never turns private mode off
+/// by itself. The screen draws the same permanent notice above it that every other face carries.
 struct AgentTerminalDisabledView: View {
     var body: some View {
-        VStack(spacing: MuesliTheme.spacing16) {
+        VStack(spacing: MuesliTheme.spacing12) {
             Spacer(minLength: 0)
             MuesliIcon(.eyeSlash, size: MuesliTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
-            Text(AgentTerminalScreenPolicy.disabledMessage)
+            Text(AgentTerminalScreenPolicy.disabledTitle)
+                .font(MuesliTheme.title3())
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .multilineTextAlignment(.center)
+            Text(AgentTerminalScreenPolicy.disabledDetail)
                 .font(MuesliTheme.body())
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: rem(560))
+                .frame(maxWidth: rem(420))
             Spacer(minLength: 0)
         }
         .padding(.horizontal, MuesliTheme.pageInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(MuesliTheme.backgroundBase)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(AgentTerminalScreenPolicy.disabledMessage)
     }
-}
-
-// MARK: - 12. AGENT TERMINAL SCREEN METRICS
-/// The setup row text spacing and path label inset and monospaced size. The theme applies the
-/// window zoom when it reads a length or builds a font.
-private enum AgentTerminalScreenMetrics {
-    static let pathFontSize: CGFloat = 12
-
-    static var rowTextSpacing: CGFloat { rem(2) }
-    static var pathTopInset: CGFloat { rem(2) }
 }

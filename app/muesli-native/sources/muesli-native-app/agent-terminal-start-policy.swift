@@ -64,9 +64,12 @@ enum AgentTerminalStartPolicy {
 /// Computed, not a stored constant, so the app name interpolates from the bundle identity like
 /// every other user-facing string and no source line hard-codes it.
 enum AgentTerminalContentNotice {
-    static var text: String {
-        "An agent in this terminal reads files and `muesli-cli` output and sends them to that agent's own model provider, not to the backend set for \(AppIdentity.displayName) summaries. The prepared folder links the whole meeting library folder, and a process the app starts probably inherits the app's microphone, contacts, calendar and automation permissions. This notice is a warning, not a control: it cannot stop what a shell runs."
-    }
+    /// The lead sentence: where the agent's files and muesli-cli output go.
+    static let lead = "Agents send files and muesli-cli output to their own model provider."
+    /// The second sentence: the summary setting does not apply, inherited permissions are probable
+    /// and the notice cannot restrict shell commands.
+    static let detail = "The summary model setting doesn't apply. A shell may inherit the app's microphone, contacts, calendar and automation permissions. This notice cannot restrict shell commands."
+    static var text: String { lead + " " + detail }
 }
 
 /// The faces the terminal screen can draw. Private mode turns the screen off whatever the
@@ -80,10 +83,15 @@ enum AgentTerminalScreenFace: Equatable, CaseIterable {
 
 /// What the screen and the sidebar consult, decided before any view draws.
 enum AgentTerminalScreenPolicy {
+    /// The lead of the private-mode face: private mode is on and the app never turns it off by itself.
+    static let disabledTitle = "Private mode is on"
+    /// The second line: Terminal is unavailable and where the setting can be reviewed.
+    static let disabledDetail = "Terminal is unavailable. Review Private mode in Settings."
     /// What the screen shows instead of the terminal while private mode is on. It names
     /// private mode first, so the reason is never ambiguous.
-    static let disabledMessage =
-        "Private mode is on, so the agent terminal is off. Turn private mode off to start a shell."
+    static let disabledMessage = disabledTitle + ". " + disabledDetail
+    /// The caption under the Start shell button: what the click launches and who chooses the agent.
+    static let startCaption = "Opens a shell in the agent folder. You choose which agent to run."
 
     /// Private mode wins over every session state, so the disabled message names it first.
     static func face(

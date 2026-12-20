@@ -886,10 +886,16 @@ struct MuesliMenuTrigger<Label: View>: View {
     var keepsSectionTitles = false
     var placeholder = "Search actions…"
     var footer: String? = nil
+    /// A fixed footer of clickable actions.
+    var footerActions: AnyView? = nil
     /// A wider panel in unzoomed points.
     var width: CGFloat? = nil
     /// A first-run tip above the list.
     var notice: MuesliActionPanelNotice? = nil
+    /// The row highlighted when the panel opens, such as the chat's current model.
+    var selectedID: String? = nil
+    /// A header part above the list, such as the chat model picker's pinned current model.
+    var header: AnyView? = nil
     var queryLabel = "Search for actions"
     var emptyMessage = MuesliActionPanelEmpty.defaultMessage
     var help: String? = nil
@@ -929,11 +935,13 @@ struct MuesliMenuTrigger<Label: View>: View {
         onOpen?()
         let variant = resolvedVariant
         var request = MuesliMenuPanelRequest(title: title, sections: sections, variant: variant,
+                                             selectedID: selectedID,
                                              placeholder: placeholder, footer: footer, width: width,
                                              triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
                                              queryLabel: queryLabel, emptyMessage: emptyMessage,
-                                             notice: notice,
+                                             notice: notice, footerActions: footerActions,
                                              keepsSectionTitles: keepsSectionTitles,
+                                             header: header,
                                              onClose: onClose)
         if let width { request.width = width }
         MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),

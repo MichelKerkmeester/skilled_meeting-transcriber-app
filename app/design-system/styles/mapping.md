@@ -168,6 +168,7 @@ Text is Inter, bundled with the app (the six static faces of the Inter 4.1 relea
 | sectionHeading | 11 | 600 | eyebrow 11 |
 | metadata | 11 | 500 | 11 |
 | paneTitle | 15 | 600 | derived: the pane header title, 15 point at the nine call sites the audit found |
+| inlineCode | 14 | 400 | system monospaced face for inline code in rendered answers, so commands and identifiers read apart from the reading text |
 | largeTitle | 32 | 600 | heading 32, never 700 |
 
 ---
@@ -325,4 +326,4 @@ Call sites move onto these roles screen by screen in later phases, where each mo
 
 ## 9. CHART, WARNING AND FOCUS ROLES
 
-The chart roles `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five-step sequential scale `chartSequential1` to `chartSequential5` are neutral roles drawn from palette primitives only, never a third-party chart hue. `warningTintRest` 0.12 and `warningBorder` amber at the medium opacity carry the warning notice fill and edge. The shared focus ring uses `focusRingWidth` 2 and `focusRingGap` 2 on `accentText` outside a dark gap, and `searchHighlight` is Mist at the hover tint over the palette replacing the earlier search match pair. All of them are exported in `tokens.json`.
+The chart roles `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five-step sequential scale `chartSequential1` to `chartSequential5` are neutral roles drawn from palette primitives only, never a third-party chart hue. `warningTintRest` 0.12 and `warningBorder` amber at the medium opacity carry the warning notice fill and edge. The shared focus ring uses `focusRingWidth` 2 and `focusRingGap` 2 on `accentText` outside a dark gap, and `searchHighlight` is Mist at the hover tint over the palette replacing the earlier search match pair. `chatScrim` uses `backgroundDeep` at `chatScrimOpacity` 0.28 behind an overlaid chat inspector, and the chat layout lengths (268 sidebar, 420 reading minimum, 300 inspector, 988 dock minimum, 42 search row, 36 footer, 44 composer and header) are exported under the chat metrics group. The Markdown answer rhythm roles (heading top spacing 16, 14, 12, 10, 8 and 6 by level, 6 block spacing and 4 blank height) are exported under the markdown metrics group and passed to the answer renderer through `AIElementsTheme`. All of them are exported in `tokens.json`.

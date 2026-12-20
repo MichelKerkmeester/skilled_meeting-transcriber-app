@@ -12,7 +12,7 @@
   "dictionary-sort-filter-tags": "Search words and replacements",
   "speaker-identification": "Voice memory can only be changed manually in Settings.",
   "people-page": "Speaker names in every meeting follow the new name.",
-  "agent-terminal": "A shell in your agent folder for claude, opencode or pi.",
+  "agent-terminal": "Opens a shell in the agent folder. You choose which agent to run.",
   "cli-speaker-assignment": "speakers review: meeting ",
   "cli-dictionary": "Muesli saved its own copy of the dictionary over this change",
   "main-window-zoom": "dashboard.zoom.v1",

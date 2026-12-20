@@ -4,9 +4,9 @@ A slider that picks one of a small list of named steps, with an optional unset s
 
 **Anatomy.** Slots: label, current value, track, marks and thumb. Each mark is a named step on the track. A disabled reason shows under the control when the slider cannot move.
 
-**Variants and sizes.** No variant axis. Steps carry a value and title, `unsetTitle` names the default state, and `disabledReason` disables the control with its explanation. One width from the form column.
+**Variants and sizes.** No variant axis. Steps carry a value and title, `unsetTitle` names the default state, and `disabledReason` disables the control with its explanation. One width from the form column. In the chat settings inspector the creativity control shows Provider default as the unset state and reveals the slider only under Custom.
 
-**States.** Rest, hover, pressed, focused, disabled and unset. Dragging moves the thumb and selects a step. Arrow keys step.
+**States.** Rest, hover, pressed, focused, disabled and unset. Dragging moves the thumb and selects a step. Arrow keys step. Provider default draws the hollow thumb at the middle step with the Provider default title, and choosing it again after an adjustment is the way back to the provider's own sampling.
 
 **Keyboard and accessibility.** Native slider semantics with the adjustable action. Left and Right move between steps, VoiceOver reads the label, the current step title and the disabled reason. The marks are named to assistive technology.
 

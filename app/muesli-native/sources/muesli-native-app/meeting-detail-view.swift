@@ -2460,7 +2460,7 @@ extension MeetingDetailView {
                     hintInk: MuesliTheme.textPrimary,
                     onAsk: { controller.showMeetingChatWindow() },
                     onActions: { togglePanel() },
-                    barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                    barHeight: NotesEditorMetrics.actionFooterHeight
                 )
             } else {
                 MuesliActionBar(
@@ -2477,7 +2477,7 @@ extension MeetingDetailView {
                     hintInk: MuesliTheme.textPrimary,
                     onAsk: { controller.showMeetingChatWindow() },
                     onActions: { togglePanel() },
-                    barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                    barHeight: NotesEditorMetrics.actionFooterHeight
                 )
             }
         } else {
@@ -2491,7 +2491,7 @@ extension MeetingDetailView {
                 onPrimary: { runPrimary(for: meeting) },
                 onAsk: { controller.showMeetingChatWindow() },
                 onActions: { togglePanel() },
-                barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                barHeight: NotesEditorMetrics.actionFooterHeight
             )
         }
     }

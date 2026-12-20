@@ -57,12 +57,11 @@ extension View {
 /// Skills and Settings control.
 struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: View>: View {
     let title: String
-    let scopeText: String?
     let isBusy: Bool
     /// True while the chat settings inspector is open, so its button reads as pressed.
     var settingsOpen = false
+    var settingsFocus: FocusState<Bool>.Binding? = nil
     let onNewChat: () -> Void
-    let onScope: () -> Void
     let onSearch: () -> Void
     let onSettings: () -> Void
     let leading: Leading
@@ -72,11 +71,10 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
 
     init(
         title: String,
-        scopeText: String?,
         isBusy: Bool,
         settingsOpen: Bool = false,
+        settingsFocus: FocusState<Bool>.Binding? = nil,
         onNewChat: @escaping () -> Void,
-        onScope: @escaping () -> Void,
         onSearch: @escaping () -> Void,
         onSettings: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
@@ -85,11 +83,10 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
-        self.scopeText = scopeText
         self.isBusy = isBusy
         self.settingsOpen = settingsOpen
+        self.settingsFocus = settingsFocus
         self.onNewChat = onNewChat
-        self.onScope = onScope
         self.onSearch = onSearch
         self.onSettings = onSettings
         self.leading = leading()
@@ -112,30 +109,8 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
-                // The model keeps its width first and the scope truncates, with a dot between
-                // the two buttons so they never read as one phrase.
-                HStack(spacing: metrics.rem(4)) {
-                    modelChip
-                        .disabled(isBusy)
-                        .layoutPriority(1)
-                    if let scopeText {
-                        Text("·")
-                            .font(MuesliTheme.font(size: metrics.subtitleLineSize))
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .accessibilityHidden(true)
-                        Button(action: onScope) {
-                            Text(scopeText)
-                                .font(MuesliTheme.font(size: metrics.subtitleLineSize))
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                                .lineLimit(1)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(isBusy)
-                        .help("Search scope")
-                        .accessibilityLabel("Choose meeting context")
-                        .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
-                    }
-                }
+                modelChip
+                    .disabled(isBusy)
             }
             .layoutPriority(1)
             Spacer(minLength: metrics.rem(4))
@@ -150,11 +125,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
                     .fill(MuesliTheme.listHairline)
                     .frame(width: MuesliTheme.hairline, height: metrics.rem(16))
                     .accessibilityHidden(true)
-                ChatHeaderIconButton(help: ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatPopoverCopy.settingsLabel,
-                                     filled: settingsOpen, action: onSettings) {
-                    MuesliIcon(.slidersHorizontal, size: MuesliTheme.glyphMedium)
-                }
-                .accessibilityValue(settingsOpen ? "Open" : "Closed")
+                settingsControl
             }
             .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
@@ -162,6 +133,20 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
         }
         .padding(.horizontal, metrics.headerHorizontalPadding)
         .frame(height: metrics.headerHeight)
+    }
+
+    @ViewBuilder
+    private var settingsControl: some View {
+        let button = ChatHeaderIconButton(help: ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatPopoverCopy.settingsLabel,
+                                          filled: settingsOpen, action: onSettings) {
+            MuesliIcon(.slidersHorizontal, size: MuesliTheme.glyphMedium)
+        }
+        .accessibilityValue(settingsOpen ? "Open" : "Closed")
+        if let settingsFocus {
+            button.focused(settingsFocus)
+        } else {
+            button
+        }
     }
 }
 
@@ -276,6 +261,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     let showsPlaceholder: Bool
     let placeholder: String
     let drawsField: Bool
+    let showsSend: Bool
     let onSend: () -> Void
     let onStop: () -> Void
     let leading: Leading
@@ -288,6 +274,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         showsPlaceholder: Bool,
         placeholder: String = ChatPopoverCopy.placeholder,
         drawsField: Bool = true,
+        showsSend: Bool = true,
         onSend: @escaping () -> Void,
         onStop: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
@@ -299,6 +286,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         self.showsPlaceholder = showsPlaceholder
         self.placeholder = placeholder
         self.drawsField = drawsField
+        self.showsSend = showsSend
         self.onSend = onSend
         self.onStop = onStop
         self.leading = leading()
@@ -359,17 +347,28 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     private func sendOrStop(_ metrics: ChatPopoverMetrics) -> some View {
         // SF Symbols, which every button style draws, rather than stroked paths. A Send with
         // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
-        if isBusy {
-            Button(action: onStop) {
-                MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
-                    .foregroundStyle(MuesliTheme.onAccent)
-                    .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
-                    .background(MuesliTheme.accent, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-                    .contentShape(Rectangle())
+        if !showsSend {
+            // An open skill list owns Return, so the send control is suppressed until a choice is made.
+            Color.clear
+                .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
+                .accessibilityHidden(true)
+        } else if isBusy {
+            HStack(spacing: rem(4)) {
+                Text(ChatPopoverCopy.stopTitle)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                Button(action: onStop) {
+                    MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
+                        .foregroundStyle(MuesliTheme.onAccent)
+                        .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
+                        .background(MuesliTheme.accent, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(ChatPopoverCopy.stopHelp)
+                .accessibilityLabel(ChatPopoverCopy.stopLabel)
             }
-            .buttonStyle(.plain)
-            .help(ChatPopoverCopy.stopHelp)
-            .accessibilityLabel(ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
                 MuesliIcon(.arrowUp, size: MuesliTheme.glyphSmall)
@@ -383,6 +382,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
             .disabled(!canSend)
             .help(ChatPopoverCopy.sendHelp)
             .accessibilityLabel(ChatPopoverCopy.sendLabel)
+            .accessibilityHint(ChatPopoverCopy.composerHint)
             .accessibilityIdentifier(ChatPopoverIdentifiers.send)
         }
     }
@@ -427,27 +427,24 @@ struct ChatHistorySidebar: View {
     private var state: SidebarState {
         let sections = ChatIndexLogic.sections(coordinator.sessions, query: indexSearch, now: fixedNow ?? Date())
         let order = ChatIndexLogic.order(sections)
-        let selection = ChatIndexLogic.effectiveSelection(index.selection, order: order)
+        let activeID = coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
+        let selection = ChatIndexLogic.effectiveSelection(index.selection ?? activeID, order: order)
         let id = ChatIndexLogic.chatID(selection)
         let chat = coordinator.sessions.first { $0.id == id }
         return SidebarState(sections: sections, order: order, selection: selection, chat: chat, root: indexActions(chat))
     }
 
     var body: some View {
+        let metrics = ChatPopoverMetrics.live
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-                Text(ChatPopoverCopy.sidebarTitle)
-                    .font(MuesliTheme.metadata())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .padding(.horizontal, MuesliTheme.spacing4)
-                    .accessibilityAddTraits(.isHeader)
-                MuesliSearchField("Search chats…", text: $indexSearch, isFocused: $indexSearchFocused,
-                                  accessibilityLabel: "Search chats",
-                                  accessibilityIdentifier: ChatPopoverIdentifiers.search)
-            }
-            .padding(.horizontal, MuesliTheme.spacing12)
-            .padding(.top, MuesliTheme.spacing12)
-            .padding(.bottom, MuesliTheme.spacing8)
+            MuesliSearchField(ChatPopoverCopy.searchChatsPlaceholder, text: $indexSearch, isFocused: $indexSearchFocused,
+                              accessibilityLabel: "Search chats",
+                              accessibilityIdentifier: ChatPopoverIdentifiers.search)
+                .padding(.horizontal, rem(12))
+                .frame(height: metrics.historySearchHeight)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline).allowsHitTesting(false)
+                }
             listBody(state)
             actionBar(state)
         }
@@ -461,13 +458,20 @@ struct ChatHistorySidebar: View {
             Button("Save") { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil }
             Button("Cancel", role: .cancel) { renamingChat = nil }
         }
-        .onChange(of: state.order) { previous, current in
-            index.selection = MuesliListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
+        .onChange(of: state.order) { _, current in
+            guard let selection = index.selection else { return }
+            index.selection = current.contains(selection) ? selection : coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
         }
-        .onChange(of: indexSearch) { _, _ in index.selection = nil }
+        .onChange(of: coordinator.selectedSessionID) { _, id in
+            index.selection = id.map(ChatIndexLogic.itemID)
+        }
+        .onChange(of: indexSearch) { _, _ in
+            index.selection = coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
+        }
         .onChange(of: index.panel.isOpen) { _, open in if !open && !indexSearchFocused { indexSearchFocused = true } }
         .task(id: coordinator.sessions.map(\.updatedAt)) { messageCounts = await coordinator.messageCounts() }
         .onAppear {
+            index.selection = coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
             if let presetSearch { indexSearch = presetSearch } else { indexSearchFocused = true }
         }
         .onDisappear { index.panel.close() }
@@ -496,8 +500,8 @@ struct ChatHistorySidebar: View {
                     Text(ChatPopoverCopy.sidebarEmptyLine)
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textTertiary)
-                        .padding(.horizontal, MuesliTheme.spacing16)
-                        .padding(.top, MuesliTheme.spacing8)
+                        .padding(.horizontal, rem(16))
+                        .padding(.top, rem(8))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else if state.sections.isEmpty {
                     MuesliEmptyState(symbol: "magnifyingglass", title: ChatPopoverCopy.noMatchTitle,
@@ -533,9 +537,9 @@ struct ChatHistorySidebar: View {
                         }
                     }
                 }
-                .padding(.horizontal, MuesliTheme.spacing6)
-                .padding(.top, MuesliTheme.spacing4)
-                .padding(.bottom, MuesliTheme.spacing12)
+                .padding(.horizontal, rem(6))
+                .padding(.top, rem(4))
+                .padding(.bottom, rem(12))
             }
             .onChange(of: index.scrollTarget) { _, target in
                 guard let target else { return }
@@ -547,11 +551,13 @@ struct ChatHistorySidebar: View {
 
     private func indexRow(_ chat: MeetingChatSession, selected: Bool) -> some View {
         let pending = coordinator.pendingChatMutations[chat.id]
+        let terms = MuesliSearchHighlightLogic.terms(in: indexSearch)
         return MuesliListRow(
             icon: nil,
             title: chat.title,
-            accessories: ChatIndexLogic.accessories(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending,
-                                                    now: fixedNow ?? Date()),
+            titleHighlights: terms,
+            metaLine: ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending),
+            titleWeight: .semibold,
             isSelected: selected,
             accessibilityHint: "Open chat",
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
@@ -633,7 +639,8 @@ struct ChatHistorySidebar: View {
             title: "Chat",
             detail: ChatIndexLogic.chatCount(state.order.count),
             toast: index.toast,
-            onActions: { index.togglePanel(chrome: indexChrome) }
+            onActions: { index.togglePanel(chrome: indexChrome) },
+            barHeight: MuesliChatLayout.historyFooterHeight
         )
     }
 }

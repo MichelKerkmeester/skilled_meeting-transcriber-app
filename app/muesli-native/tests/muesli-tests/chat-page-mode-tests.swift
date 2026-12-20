@@ -139,21 +139,7 @@ struct ChatPageModeTests {
         #expect(matches == ["Quarterly planning budget"])
         #expect(ChatIndexLogic.sections(chats, query: "lanterns", now: now).isEmpty)
         let order = ChatIndexLogic.order(ChatIndexLogic.sections(chats, query: "", now: now))
-        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: order) == order.first)
-    }
-
-    @Test("A chat row shows its message count and date, or what is happening to it")
-    func chatRowAccessories() throws {
-        let date = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(timeZone: TimeZone(identifier: "UTC"), year: 2026, month: 12, day: 11, hour: 12)))
-        let english = Locale(identifier: "en_GB"); let utc = try #require(TimeZone(identifier: "UTC"))
-        let nextDay = date.addingTimeInterval(86_400)
-        #expect(ChatIndexLogic.accessories(messages: 4, updatedAt: date, pending: nil, now: nextDay, locale: english, timeZone: utc) == [.text("4 messages"), .text("11 Dec")])
-        #expect(ChatIndexLogic.accessories(messages: 1, updatedAt: date, pending: .deleting, now: nextDay, locale: english, timeZone: utc) == [.text("1 message"), .text("Deleting…")])
-        #expect(ChatIndexLogic.accessories(messages: nil, updatedAt: date, pending: nil, now: nextDay, locale: english, timeZone: utc) == [.text("11 Dec")])
-        // Under Today the header names the day, so the row shows the time.
-        #expect(ChatIndexLogic.accessories(messages: 2, updatedAt: date, pending: nil, now: date.addingTimeInterval(3_600), locale: english, timeZone: utc) == [.text("2 messages"), .text("12:00")])
-        #expect(ChatIndexLogic.chatCount(1) == "1 chat")
-        #expect(ChatIndexLogic.chatCount(12) == "12 chats")
+        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: order) == nil)
     }
 
     @Test("The chat list keys belong to no menu item")

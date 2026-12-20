@@ -330,7 +330,11 @@
     "meter",
     "trailing",
     "row height",
-    "subtitleLine"
+    "subtitleLine",
+    "secondary meta line",
+    "title highlights",
+    "subtitle highlights",
+    "title weight"
    ],
    "parts": [],
    "model": [],
@@ -402,6 +406,14 @@
      "values": [
       "list",
       "setup"
+     ]
+    },
+    {
+     "property": "barHeight",
+     "swiftType": "CGFloat",
+     "values": [
+      "38",
+      "36"
      ]
     }
    ],
@@ -575,7 +587,8 @@
     "segment icon",
     "segment label",
     "key cap",
-    "indicator"
+    "indicator",
+    "unset state"
    ],
    "parts": [],
    "model": [
@@ -653,7 +666,8 @@
     "value",
     "track",
     "marks",
-    "thumb"
+    "thumb",
+    "unset state"
    ],
    "parts": [
     {
@@ -713,7 +727,16 @@
    "tier": 1,
    "swiftType": "MuesliEmptyState",
    "file": "design-system/molecules/muesli-empty-state.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "showsGlyph",
+     "swiftType": "Bool",
+     "values": [
+      "true",
+      "false"
+     ]
+    }
+   ],
    "slots": [
     "icon",
     "title",
@@ -835,7 +858,9 @@
     "empty",
     "footer",
     "preview",
-    "bounded height"
+    "bounded height",
+    "header",
+    "footer actions"
    ],
    "parts": [
     {
@@ -937,7 +962,10 @@
    "axes": [],
    "slots": [
     "label",
-    "indicator"
+    "indicator",
+    "header",
+    "selected row",
+    "footer actions"
    ],
    "parts": [
     {
@@ -1561,7 +1589,10 @@
     "title",
     "close",
     "content",
-    "footer"
+    "footer",
+    "badge",
+    "key cap",
+    "scrim"
    ],
    "parts": [],
    "model": [],
@@ -2545,6 +2576,23 @@
    "html": "muesli-design-system.html#stats-line",
    "page": "components/stats-line/README.md",
    "gallery": "stats-line"
+  },
+  {
+   "name": "Model picker header",
+   "tier": 1,
+   "swiftType": "MuesliModelPickerHeader",
+   "file": "design-system/molecules/muesli-model-picker-header.swift",
+   "axes": [],
+   "slots": [
+    "label",
+    "model name"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#model-picker-header",
+   "html": "muesli-design-system.html#model-picker-header",
+   "page": "components/model-picker-header/README.md",
+   "gallery": "model-picker-header"
   }
  ],
  "internals": [

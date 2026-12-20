@@ -12,12 +12,13 @@ import AIElementsSwift
 struct MeetingChatAnswerView: View {
     let answer: String
     let citations: [MeetingChatCitation]
-    /// Find in chat's words, tinted in the answer as they are in the question; empty draws none.
+    /// Find in chat's words, marked in the answer as they are in the question. Empty marks none.
     var highlightTerms: [String] = []
 
     var body: some View {
         AIResponse(answer) { text in
-            MeetingChatView.highlighted(MeetingChatView.attributedAnswer(text, citations: citations), terms: highlightTerms)
+            MuesliSearchHighlightLogic.highlighted(
+                MeetingChatView.attributedAnswer(text, citations: citations), terms: highlightTerms)
         }
         .font(MuesliTheme.reading())
     }
@@ -29,8 +30,8 @@ typealias MeetingChatMarkdownBlock = AIMarkdownBlock
 extension MuesliMetrics {
     /// The AI Elements tokens every Chat surface draws answers with at this scale: the raised
     /// surface, the hairline edge, the accent text, the notes' reading heading scale and its
-    /// inks, so a heading of each level reads as it does in notes off the page edge, and the theme's
-    /// monospaced face for code, so code follows the zoom as the text beside it does.
+    /// inks, the exported Markdown heading and block spacing roles, and the theme's monospaced
+    /// face for code, so code follows the zoom as the text beside it does.
     var chatElements: AIElementsTheme {
         AIElementsTheme(surface: MuesliTheme.backgroundRaised, border: MuesliTheme.surfaceBorder,
                         accent: MuesliTheme.accentText, focus: MuesliTheme.accentText, muted: MuesliTheme.textSecondary,
@@ -42,7 +43,10 @@ extension MuesliMetrics {
                         },
                         headingIsSecondary: { MeetingNotesHeadingScale.step(level: $0, onPage: false).secondaryInk },
                         codeFont: { font(size: $0, design: .monospaced) },
-                        metric: { rem($0) })
+                        metric: { rem($0) },
+                        headingSpacing: { level in markdownHeadingTop(level: level) },
+                        blockSpacing: markdownBlockSpacing,
+                        blankHeight: markdownBlankHeight)
     }
 }
 
@@ -54,12 +58,12 @@ extension MeetingChatView {
         for run in Array(attributed.runs) {
             if let link = run.link, link.scheme != "muesli-citation" || !citations.contains(where: { String(link.path.dropFirst()) == $0.sourceKey }) { attributed[run.range].link = nil }
         }
+        for run in Array(attributed.runs) where run.link != nil {
+            attributed[run.range].underlineStyle = .single
+        }
+        for run in Array(attributed.runs) where run.inlinePresentationIntent?.contains(.code) == true {
+            attributed[run.range].font = MuesliTheme.inlineCode()
+        }
         return attributed
-    }
-
-    /// Tints every run of `attributed` that matches one of `terms` through the shared highlight,
-    /// keeping the links and styles already there.
-    static func highlighted(_ attributed: AttributedString, terms: [String]) -> AttributedString {
-        MuesliSearchHighlightLogic.highlighted(attributed, terms: terms)
     }
 }

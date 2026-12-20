@@ -40,12 +40,12 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: a sheet titled **Meeting context** opens with **All saved meetings**, **Folder** and **Specific meetings** across the top, and the row above the list reads **No meetings selected**.
+- Step 3: a sheet titled **Meeting context** opens with **All saved meetings**, **Folder** and **Specific meetings** across the top, and the row above the list reads **No meetings selected**. In the chat settings inspector the **Meeting context** picker sits first with the **Search saved meetings** switch directly beneath it and the explanation **This chat can search your entire meeting library, including unattached meetings.**
 - Step 4: the row reads **1 selected** and **Clear selection** appears.
 - Step 5: the sheet closes.
 - Step 6: the sheet opens again and the row reads **No meetings selected** again, because Cancel kept the earlier scope.
 - Step 7: **From** and **Through** date pickers show and the tick stays on the fixture recording.
-- Step 8: the sheet closes, a chip with the meeting title shows above the field and the header subtitle shows the dates.
+- Step 8: the sheet closes, a full chip with the meeting title shows above the field, the composer shows the search glyph with **Can search all meetings** when the switch is on, and the dates appear on the scope line.
 
 ### Evidence
 

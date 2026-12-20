@@ -33,7 +33,7 @@ Preconditions:
 2. Click the sparkle in the header.
 3. Type `candidate`, then press Escape.
 4. Click the sparkle again, press Down until **Manage skills…** is highlighted and press Return.
-5. In the sheet, click **Hiring** under **Meeting templates** and clear its **Show in menu** box.
+5. In the sheet, click **Hiring** under **Meeting templates** and clear its **In menu** box.
 6. Click **Stand-Up**, press Option-Command-Up once, then press Escape.
 7. Click the sparkle, read the **Meeting templates** group, then type `candidate`.
 8. Press Escape, click in the composer and type `/` and then `hiring`.
@@ -41,13 +41,13 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the app's Menu panel opens under the sparkle with a **Search skills…** field, the tip "Skills are saved instructions." on a first open, the three groups with a quiet note after each title, a line under every skill and a preview under the list that starts with "Reads".
-- Step 3: the list narrows to **Hiring**, found by its line, and Escape closes the menu.
-- Step 4: the **Skills** sheet opens over the Chat window with the groups, a box and a drag handle per skill, and the detail of the selected skill.
-- Step 5: the detail of **Hiring** says **Built in**, **Shown in menu** turns off with the sentence "No. A search still finds it, and Chat may still choose it." beside the switch, and the actions offer **Duplicate to edit…** and **Open in Templates** with no **Delete…**.
-- Step 6: **Stand-Up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window.
-- Step 7: **Hiring** is not in **Meeting templates** and **Stand-Up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden**.
-- Step 8: the "/" list shows **Hiring** under **Meeting templates** marked **Hidden**.
+- Step 2: the app's Menu panel opens under the sparkle with a **Search skills…** field, the short tip "Skills are saved instructions. Pick one, add your question, then send." on a first open, the three groups with a quiet note after each title, a line under every skill, preview reserved for inputs such as a topic, and a fixed footer with **Manage skills…**. The open sparkle shows a selected plate and its tooltip reads **Skills (/)** and dismissing the tip keeps focus in search.
+- Step 3: the list narrows to **Hiring**, found by its line with the shared highlight, and Escape closes the menu.
+- Step 4: the **Manage skills** sheet opens over the Chat window with the groups, an **In menu** checkbox column and a drag handle per skill, and the detail of the selected skill.
+- Step 5: the detail of **Hiring** shows the **Hidden** badge and the sentence "Hidden from the Skills menu and the initial / list. You can still find Hiring by typing /hir or searching Skills." beside the **In menu** checkbox turned off, and the actions offer **Duplicate to edit…** and **Open in Templates** with the editing rule "Built-in skills can't be edited or deleted. Edit a copy instead." and no **Delete…**.
+- Step 6: **Stand-Up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window while focus returns to the opener.
+- Step 7: **Hiring** is not in **Meeting templates** and **Stand-Up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden** marked with the shared highlight.
+- Step 8: the "/" list opens as the Insert skill panel with **Keep /hiring** for the typed `/hiring` query and an Esc key cap, ranks title prefixes first, shows **Hiring** with **Meeting template** and the **Hidden** badge, marks the match with the shared highlight, and keeps **Insert**, **Review before sending**, New…, Import… and Manage… in a fixed footer while Send is suppressed.
 - Step 9: the composer shows **Hiring** as a bold tag in front of the draft and no answer starts.
 
 ### Evidence
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open **Manage skills…** again and check the **Show in menu** box and the order of **Meeting templates**.
+1. Open **Manage skills…** again and check the **In menu** box and the order of **Meeting templates**.
 2. Close and reopen the Chat window, then repeat steps 7 and 8.
 3. Look for an error line above the composer and read it.
 
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Chat does not open.
-- Undo: clear the draft, open **Manage skills…**, tick **Show in menu** for **Hiring**, click **Stand-Up** and press Option-Command-Down once.
+- Undo: clear the draft, open **Manage skills…**, tick **In menu** for **Hiring**, click **Stand-Up** and press Option-Command-Down once.
 
 ---
 

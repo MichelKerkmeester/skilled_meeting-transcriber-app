@@ -20,7 +20,17 @@ public struct AIResponse: View {
 
     private func attributed(_ text: String) -> AttributedString {
         if let inlineContent { return inlineContent(text) }
-        return (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+        var result = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+        for run in Array(result.runs) {
+            if run.link != nil {
+                result[run.range].underlineStyle = .single
+                result[run.range].foregroundColor = theme.accent
+            }
+            if run.inlinePresentationIntent?.contains(.code) == true {
+                result[run.range].font = theme.codeFont(14)
+            }
+        }
+        return result
     }
 
     public var body: some View {
@@ -28,17 +38,17 @@ public struct AIResponse: View {
         let blocks = document.blocks
         // The blank lines inside a loose item are left out, so an item's second paragraph sits as
         // close to its item as two items sit.
-        VStack(alignment: .leading, spacing: Self.blockSpacing) {
+        VStack(alignment: .leading, spacing: theme.blockSpacing) {
             ForEach(document.lists.drawnIndices(count: blocks.count), id: \.self) { index in
                 let located = blocks[index]
                 blockView(located, widestNumber: document.lists.numberColumns[index])
                     // A loose item that the next item follows straight after keeps a blank line's
                     // room below it, so it ends before the next item starts.
-                    .padding(.bottom, document.lists.heldEnds.contains(index) ? Self.blankHeight + Self.blockSpacing : 0)
+                    .padding(.bottom, document.lists.heldEnds.contains(index) ? theme.blankHeight + theme.blockSpacing : 0)
                     .modifier(AIMarkdownQuoteBars(
                         depth: located.quoteDepth,
                         nextDepth: blocks.indices.contains(index + 1) ? blocks[index + 1].quoteDepth : 0,
-                        barWidth: 3, inset: 13, gap: Self.blockSpacing, color: theme.border))
+                        barWidth: 3, inset: 13, gap: theme.blockSpacing, color: theme.border))
                     // A block an item holds, such as its second paragraph or its code, starts at
                     // the item's text column, so the item reads as one piece.
                     .modifier(HeldIndent(located: located, widestNumber: document.lists.numberColumns[index]))
@@ -47,8 +57,6 @@ public struct AIResponse: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private static let blockSpacing: CGFloat = 7
-    private static let blankHeight: CGFloat = 5
     private static let listIndentStep: CGFloat = 16
     private static let markerColumnWidth: CGFloat = 14
     private static let markerSpacing: CGFloat = 8
@@ -78,13 +86,13 @@ public struct AIResponse: View {
     @ViewBuilder private func blockView(_ located: AIMarkdownLocatedBlock, widestNumber: String?) -> some View {
         switch located.block {
         case .blank:
-            Color.clear.frame(height: Self.blankHeight)
+            Color.clear.frame(height: theme.blankHeight)
         case .heading(let level, let text):
             Text(attributed(text))
                 .font(theme.headingFont(level))
                 // The lower levels read as quieter labels where the theme says, as in the host's notes.
                 .foregroundStyle(theme.headingIsSecondary(level) ? HierarchicalShapeStyle.secondary : HierarchicalShapeStyle.primary)
-                .padding(.top, 8)
+                .padding(.top, theme.headingSpacing(level))
         case .paragraph(let text):
             Text(attributed(text)).frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):
@@ -124,11 +132,29 @@ public struct AIResponse: View {
         case .ordered(let number):
             AIMarkdownNumberMark(number, widest: widestNumber, minWidth: Self.markerColumnWidth).foregroundStyle(.secondary)
         case .task(let checked):
-            AIIcon(checked ? .checkSquare : .square, size: 14, isDecorative: false)
-                .foregroundStyle(.secondary)
-                .frame(minWidth: Self.markerColumnWidth, alignment: .trailing)
-                .accessibilityLabel(checked ? "Done" : "Not done")
+            taskMark(checked: checked)
         }
+    }
+
+    /// A read-only task mark: a small check or open ring rather than an editable checkbox, with
+    /// its state exposed as text to VoiceOver and no place in the tab order.
+    @ViewBuilder
+    private func taskMark(checked: Bool) -> some View {
+        Group {
+            if checked {
+                Image(systemName: "checkmark")
+                    .font(.caption.weight(.semibold))
+            } else {
+                Circle()
+                    .strokeBorder(theme.muted, lineWidth: 1)
+                    .frame(width: 8, height: 8)
+            }
+        }
+        .foregroundStyle(theme.muted)
+        .frame(minWidth: Self.markerColumnWidth, alignment: .trailing)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(checked ? "Done" : "Not done")
+        .accessibilityAddTraits(.isStaticText)
     }
 
     /// The table on the theme surface: a semibold header row, a border line between rows and each

@@ -39,7 +39,8 @@ struct DesignSystemManifestTests {
 
     struct Axis: Decodable {
         let property: String
-        let swiftEnum: String
+        let swiftEnum: String?
+        let swiftType: String?
         let values: [String]
     }
 
@@ -197,12 +198,16 @@ struct DesignSystemManifestTests {
                 findings.append("\(component.name): a tier 2 component without a behaviour model")
             }
             for axis in component.axes {
-                guard let cases = enumCases(axis.swiftEnum, in: all) else {
-                    findings.append("\(component.name): axis \(axis.property) names \(axis.swiftEnum), which is not declared")
-                    continue
-                }
-                if cases != axis.values {
-                    findings.append("\(component.name): axis \(axis.property) lists \(axis.values), \(axis.swiftEnum) has \(cases)")
+                if let swiftEnum = axis.swiftEnum {
+                    guard let cases = enumCases(swiftEnum, in: all) else {
+                        findings.append("\(component.name): axis \(axis.property) names \(swiftEnum), which is not declared")
+                        continue
+                    }
+                    if cases != axis.values {
+                        findings.append("\(component.name): axis \(axis.property) lists \(axis.values), \(swiftEnum) has \(cases)")
+                    }
+                } else if axis.swiftType == nil {
+                    findings.append("\(component.name): axis \(axis.property) names no swiftEnum or swiftType")
                 }
             }
             if let readme = component.readme {
@@ -282,6 +287,7 @@ struct DesignSystemManifestTests {
             #expect(component.file.hasSuffix(".swift"), "\(component.name) names no Swift file")
             for axis in component.axes {
                 #expect(!axis.values.isEmpty, "\(component.name) axis \(axis.property) lists no values")
+                #expect(axis.swiftEnum != nil || axis.swiftType != nil, "\(component.name) axis \(axis.property) names no Swift type")
             }
             if component.tier == 2 {
                 #expect(!component.slots.isEmpty, "\(component.name) is tier 2 and names no slots")

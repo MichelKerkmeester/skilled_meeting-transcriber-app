@@ -41,12 +41,12 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the chat window opens beside the library, the library is still visible behind it, and Escape closes the window.
-- Step 2: the composer is empty and the header subtitle shows the model.
+- Step 2: the composer is empty with the placeholder **Ask a question…**, the header subtitle shows the model, no history row is selected, the sidebar shows one **No chats yet** line if the library is empty and the pane invites **What would you like to know?** with **Use @ to add a meeting or / to choose a skill.**
 - Step 3: the text you typed shows in the composer.
 - Step 4: the question shows as a gray pill above the composer and the composer grows by a line.
-- Step 5: a streaming line fades at its leading edge while the answer runs, and the square send button becomes Stop with the `esc` tooltip.
-- Step 6: answer text shows under the question pill, and a **Copy** action shows on hover.
-- Step 7: the second question and its answer appear below the first, and the first answer is still on screen.
+- Step 5: a streaming line fades at its leading edge while the answer runs, the square send button becomes Stop with a visible **Stop** label and the `esc` tooltip, and the dimmed model, attachment and plus controls read as unavailable.
+- Step 6: answer text shows under the question pill, Find in chat marks matches with the shared highlight and **1 match** or **N matches** count, and a **Copy** action shows on hover and copies selected answer text when there is a selection.
+- Step 7: the second question and its answer appear below the first, the first answer is still on screen, and Escape closes Find first then stops a running answer while keeping its partial text and returning focus to the draft.
 
 ### Evidence
 

@@ -102,6 +102,7 @@ struct DesignTokenExportTests {
             ("toggleAccent", MuesliTheme.toggleAccent), ("onAccent", MuesliTheme.onAccent),
             ("accentText", MuesliTheme.accentText), ("accentStateShade", MuesliTheme.accentStateShade),
             ("accentSubtle", MuesliTheme.accentSubtle), ("searchHighlight", MuesliTheme.searchHighlight),
+            ("chatScrim", MuesliTheme.chatScrim),
             ("chartGrid", MuesliTheme.chartGrid), ("chartAxisLabel", MuesliTheme.chartAxisLabel),
             ("chartCrosshair", MuesliTheme.chartCrosshair), ("chartSeries", MuesliTheme.chartSeries),
             ("chartSequential1", MuesliTheme.chartSequential1), ("chartSequential2", MuesliTheme.chartSequential2),
@@ -131,6 +132,7 @@ struct DesignTokenExportTests {
         ("stateOverlayHover", MuesliTheme.stateOverlayHover),
         ("stateOverlayPressed", MuesliTheme.stateOverlayPressed),
         ("searchHighlightOpacity", MuesliTheme.searchHighlightOpacity),
+        ("chatScrimOpacity", MuesliTheme.chatScrimOpacity),
         ("warningTintRest", MuesliTheme.warningTintRest),
         ("destructiveTintRest", MuesliTheme.destructiveTintRest), ("destructiveTintHover", MuesliTheme.destructiveTintHover),
         ("destructiveTintPressed", MuesliTheme.destructiveTintPressed),
@@ -174,6 +176,22 @@ struct DesignTokenExportTests {
             ("setup", "setupWaveformPitch", m.setupWaveformPitch),
             ("setup", "setupWaveformCorner", m.setupWaveformCorner),
             ("setup", "setupWaveformMinHeight", m.setupWaveformMinHeight),
+            ("chat", "chatSidebarWidth", MuesliChatLayout.sidebarWidth),
+            ("chat", "chatConversationMinimumWidth", MuesliChatLayout.conversationMinimumWidth),
+            ("chat", "chatInspectorWidth", MuesliChatLayout.inspectorWidth),
+            ("chat", "chatDockMinimumWidth", MuesliChatLayout.dockMinimumWidth),
+            ("chat", "chatHistorySearchHeight", MuesliChatLayout.historySearchHeight),
+            ("chat", "chatHistoryFooterHeight", MuesliChatLayout.historyFooterHeight),
+            ("chat", "chatComposerMinimumHeight", MuesliChatLayout.composerMinimumHeight),
+            ("chat", "chatHeaderHeight", MuesliChatLayout.headerHeight),
+            ("markdown", "markdownBlockSpacing", m.markdownBlockSpacing),
+            ("markdown", "markdownBlankHeight", m.markdownBlankHeight),
+            ("markdown", "markdownHeadingTop1", m.markdownHeadingTop1),
+            ("markdown", "markdownHeadingTop2", m.markdownHeadingTop2),
+            ("markdown", "markdownHeadingTop3", m.markdownHeadingTop3),
+            ("markdown", "markdownHeadingTop4", m.markdownHeadingTop4),
+            ("markdown", "markdownHeadingTop5", m.markdownHeadingTop5),
+            ("markdown", "markdownHeadingTop6", m.markdownHeadingTop6),
         ]
     }
 
@@ -252,10 +270,18 @@ struct DesignTokenExportTests {
         let name: String
         let size: Int
         let weight: Int
+        let design: String
+
+        init(name: String, size: Int, weight: Int, design: String = "default") {
+            self.name = name
+            self.size = size
+            self.weight = weight
+            self.design = design
+        }
     }
 
     static func textStyles(in themeSource: String) -> [TextStyle] {
-        let pattern = #"func (\w+)\(\) -> Font \{ font\(size: (\d+)(?:, weight: \.(\w+))?\) \}"#
+        let pattern = #"func (\w+)\(\) -> Font \{ font\(size: (\d+)(?:, weight: \.(\w+))?(?:, design: \.(\w+))?\) \}"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let range = NSRange(themeSource.startIndex..., in: themeSource)
         return regex.matches(in: themeSource, range: range).compactMap { match in
@@ -264,7 +290,8 @@ struct DesignTokenExportTests {
                 return String(themeSource[r])
             }
             guard let name = group(1), let size = group(2).flatMap(Int.init) else { return nil }
-            return TextStyle(name: name, size: size, weight: weightValue(group(3) ?? "regular"))
+            return TextStyle(name: name, size: size, weight: weightValue(group(3) ?? "regular"),
+                             design: group(4) ?? "default")
         }
     }
 
@@ -354,7 +381,7 @@ struct DesignTokenExportTests {
         let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout", "setup"] {
+        for group in ["spacing", "radius", "size", "layout", "setup", "chat", "markdown"] {
             let items = lengths.filter { $0.group == group }
                 .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
             lengthGroups.append((group, .object(items)))
@@ -363,10 +390,14 @@ struct DesignTokenExportTests {
         let styles = textStyles(in: themeSource)
         let typeTokens: [(String, Node)] = [("fontFamily", .object([("$type", .string("string")), ("$value", .string(AppFonts.family))]))]
             + styles.map { style in
-                (style.name, .object([
+                var fields: [(String, Node)] = [
                     ("fontSize", .object([("$type", .string("number")), ("$value", .number(Double(style.size)))])),
                     ("fontWeight", .object([("$type", .string("number")), ("$value", .number(Double(style.weight)))])),
-                ]))
+                ]
+                if style.design != "default" {
+                    fields.append(("fontDesign", .object([("$type", .string("string")), ("$value", .string(style.design))])))
+                }
+                return (style.name, .object(fields))
             }
         let motionTokens: [(String, Node)] = motion.map { item in
             (item.name, .object([("$type", .string("number")), ("$value", .number(item.value))]))
@@ -461,6 +492,8 @@ struct DesignTokenExportTests {
         let fontFunctions = Self.declaredNames(#"^\s*func (\w+)\(\) -> Font \{ font\("#, in: theme)
         #expect(styles.count == fontFunctions.count && !styles.isEmpty,
                 "the type scale reader found \(styles.map(\.name)), the theme declares \(fontFunctions)")
+        #expect(styles.first(where: { $0.name == "inlineCode" })?.design == "monospaced",
+                "inline code exports its monospaced design beside its size and weight")
     }
 
     @Test("roles alias their primitive and translucent roles keep their alpha")
@@ -484,11 +517,13 @@ struct DesignTokenExportTests {
             func title1() -> Font { font(size: 24, weight: .medium) }
             func body() -> Font { font(size: 14) }
             func headline() -> Font { font(size: 14, weight: .bold) }
+            func inlineCode() -> Font { font(size: 14, design: .monospaced) }
         """
         #expect(Self.textStyles(in: source) == [
             TextStyle(name: "title1", size: 24, weight: 500),
             TextStyle(name: "body", size: 14, weight: 400),
             TextStyle(name: "headline", size: 14, weight: 600),
+            TextStyle(name: "inlineCode", size: 14, weight: 400, design: "monospaced"),
         ])
     }
 }

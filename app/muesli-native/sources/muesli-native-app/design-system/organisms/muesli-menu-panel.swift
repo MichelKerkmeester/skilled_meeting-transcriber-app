@@ -52,6 +52,8 @@ struct MuesliMenuPanelRequest: Identifiable {
     /// What the empty list says, naming what was searched, such as "No matching skills".
     var emptyMessage: String = MuesliActionPanelEmpty.defaultMessage
     var notice: MuesliActionPanelNotice? = nil
+    /// A fixed footer of clickable actions, such as the skills menu's Manage control.
+    var footerActions: AnyView? = nil
     /// Whether the first section header is drawn. A pull-down keeps every header; a context
     /// panel names the item with its first header and drops the later ones.
     var keepsSectionTitles: Bool = true
@@ -963,6 +965,7 @@ struct MuesliMenuPanelHostedView: View {
             query: Binding(get: { model.state.query }, set: { model.setQuery($0) }),
             placeholder: model.request.placeholder,
             footer: model.request.footer,
+            footerActions: model.request.footerActions,
             width: width,
             notice: model.request.notice,
             header: model.request.header,

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import MuesliCore
 @testable import MuesliNativeApp
@@ -393,9 +394,16 @@ struct ChatComposerRowTests {
     @Test("the inspector docks only in a wide chat window, and Escape closes it after find and before the window")
     func inspectorPlacementAndEscape() {
         let metrics = ChatPopoverMetrics.fixed
-        #expect(metrics.inspectorDocks(surface: .window, width: 720))
-        #expect(!metrics.inspectorDocks(surface: .window, width: 719))
+        #expect(metrics.inspectorDocks(surface: .window, width: 1040))
+        #expect(!metrics.inspectorDocks(surface: .window, width: 987))
         #expect(!metrics.inspectorDocks(surface: .panel, width: 1_200))
+        #expect(MuesliChatLayout.sidebarWidth == 268)
+        #expect(MuesliChatLayout.conversationMinimumWidth == 420)
+        #expect(MuesliChatLayout.inspectorWidth == 300)
+        #expect(MuesliChatLayout.dockMinimumWidth == 988)
+        #expect(metrics.overlayHidesHistory(surface: .window, width: 720, inspectorOpen: true))
+        #expect(!metrics.overlayHidesHistory(surface: .window, width: 1040, inspectorOpen: true))
+        #expect(!metrics.overlayHidesHistory(surface: .window, width: 720, inspectorOpen: false))
         let model = ChatWindowModel()
         model.inspectorIsOpen = true
         #expect(model.escapeAction(isAnswering: true) == .closeInspector)
@@ -406,6 +414,148 @@ struct ChatComposerRowTests {
         #expect(model.escapeAction(isAnswering: false) == .closeWindow)
     }
 
+    @Test("the Search saved meetings switch sits directly under Meeting context with its explanation")
+    func settingsScopeSwitchSitsUnderMeeting() throws {
+        #expect(ChatPopoverCopy.searchSavedMeetings == "Search saved meetings")
+        #expect(ChatPopoverCopy.searchSavedMeetingsHelp == "This chat can search your entire meeting library, including unattached meetings.")
+        #expect(ChatPopoverCopy.canSearchAllMeetings == "Can search all meetings")
+        let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
+        let context = try #require(inspector.range(of: "contextBlock"))
+        let search = try #require(inspector.range(of: "searchBlock"))
+        let model = try #require(inspector.range(of: "modelBlock"))
+        #expect(context.lowerBound < search.lowerBound && search.lowerBound < model.lowerBound)
+        #expect(inspector.contains("MuesliFormSectionHeader(\"Meeting context\""))
+        #expect(inspector.contains("ChatPopoverCopy.searchSavedMeetings"))
+        #expect(inspector.contains("ChatPopoverCopy.searchSavedMeetingsHelp"))
+        #expect(!inspector.contains("MuesliFormSectionHeader(\"Tools\")"))
+        #expect(!inspector.contains("Lets this chat search beyond the attached meetings."))
+        let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("ChatPopoverCopy.canSearchAllMeetings"))
+        #expect(view.contains("MuesliIcon(.magnifyingGlass"))
+        #expect(view.contains("requestConfig.chatSearchesLibrary"))
+        #expect(ChatPopoverCopy.inspectorNoWebSearch.contains("Meeting content goes only to the selected model"))
+    }
+
+    @Test("at 720 points the settings overlay hides history, keeps 420 points of reading and restores state")
+    func settingsOverlayHidesHistoryAt720() throws {
+        let metrics = ChatPopoverMetrics.fixed
+        let window = 720.0
+        let historyHidden = metrics.overlayHidesHistory(surface: .window, width: window, inspectorOpen: true)
+        #expect(historyHidden)
+        let conversation = window - metrics.inspectorWidth
+        #expect(conversation == 420)
+        let controller = try ChatSettingsTestSources.source("chat-window-controller.swift")
+        #expect(controller.contains("overlayHidesHistory"))
+        #expect(controller.contains("model.drawsSidebar && !overlayHidesHistory"))
+        #expect(controller.contains("hostWidth: proxy.size.width"))
+        let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("MuesliTheme.chatScrim"))
+        #expect(MuesliTheme.chatScrim == MuesliTheme.backgroundDeep.opacity(0.28))
+        #expect(view.contains(".onTapGesture { setInspector(false) }"))
+        #expect(view.contains("focusSettingsTrigger = true"))
+        #expect(view.contains(".focusSection()"))
+        #expect(view.contains("let inspectorInLayout = showInspector && (inspectorDocks || surface == .window)"))
+    }
+
+    @Test("the inspector names This chat live and Use for new chats for the future audience and persists exact values")
+    func settingsActionNamesNewChats() throws {
+        #expect(ChatPopoverCopy.inspectorThisChatBadge == "This chat")
+        #expect(ChatPopoverCopy.saveDefaultLabel == "Use for new chats")
+        #expect(ChatPopoverCopy.inspectorSummaryNote == "Meeting summaries use the model chosen in Settings.")
+        #expect(ChatPopoverCopy.inspectorNoWebSearch == "Files are read when attached. Meeting content goes only to the selected model. Web search is off.")
+        let session = MeetingChatSettings(backend: "anthropic", model: "claude-sonnet-5-5", reasoningEffort: "high",
+                                          creativity: "high", instructions: "Brief answers", searchesLibrary: false)
+        let saved = ChatRequestOverlay.defaultForNewChats(session: session, chatDefault: nil,
+                                                          provider: .openAI, model: "gpt-6.1-sol")
+        #expect(saved.backend == "openai")
+        #expect(saved.model == "gpt-6.1-sol")
+        #expect(saved.creativity == "high")
+        #expect(saved.instructions == "Brief answers")
+        #expect(saved.searchesLibrary == false)
+        #expect(saved.reasoningEffort == "high")
+        let effective = ChatRequestOverlay.config(base: AppConfig(), session: saved)
+        #expect(effective.chatInstructions == "Brief answers")
+        #expect(effective.chatCreativity == .high)
+        #expect(!effective.chatSearchesLibrary)
+        let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
+        #expect(inspector.contains("badge: ChatPopoverCopy.inspectorThisChatBadge"))
+        #expect(inspector.contains("ChatPopoverCopy.saveDefaultLabel"))
+        let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("ChatRequestOverlay.defaultForNewChats"))
+        #expect(!inspector.contains("Save as chat default"))
+    }
+
+    @Test("creativity keeps Provider default as a distinct unset state and shows its slider only under Custom")
+    func creativityDefaultHasDistinctState() throws {
+        var base = AppConfig()
+        base.chatDefault = MeetingChatSettings(creativity: "high")
+        let providerDefault = MeetingChatSettings(creativity: ChatRequestOverlay.providerCreativity)
+        #expect(ChatRequestOverlay.config(base: base, session: providerDefault).chatCreativity == nil)
+        #expect(ChatRequestOverlay.config(base: base, session: MeetingChatSettings(creativity: "low")).chatCreativity == .low)
+        let custom = ChatRequestOverlay.config(base: base, session: MeetingChatSettings(creativity: "medium"))
+        #expect(custom.chatCreativity == .medium)
+        let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
+        #expect(inspector.contains(ChatModelPickerSections.providerDefaultTitle))
+        #expect(inspector.contains("unset: { $0 == providerDefault }"))
+        #expect(inspector.contains("if requestConfig.chatCreativity != nil"))
+        #expect(inspector.contains("if !efforts.isEmpty { thinkingBlock }"))
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .claudeCode, model: "sonnet") != nil)
+        let segmented = try ChatSettingsTestSources.source("design-system/molecules/muesli-segmented-control.swift")
+        #expect(segmented.contains("let unset: (Option) -> Bool"))
+        #expect(segmented.contains(".accessibilityValue(isUnset ? Text(\"Default\") : Text(\"\"))"))
+    }
+
+    @Test("the model picker opens on the current model, pins its name and labels both Return actions with verbs")
+    func pickerOpensOnCurrentModel() throws {
+        let groups = ChatModelCatalog.groups(config: AppConfig(), isConnected: { $0 == .anthropic })
+        let opus = ChatModelCatalog.key(provider: .anthropic, model: "claude-opus-5-5")
+        let sonnet = ChatModelCatalog.key(provider: .anthropic, model: "claude-sonnet-5-5")
+        let context = ChatModelPickerContext(groups: groups, currentKey: opus, defaultKey: sonnet, effort: nil, creativity: nil)
+        #expect(ChatModelPickerSections.currentName(context) == "Claude Opus 5.5")
+        #expect(ChatModelPickerSections.rowID(modelKey: opus) == "model:" + opus)
+        #expect(ChatModelPickerSections.makeDefaultTitle == "Make default for new chats")
+        #expect(ChatModelPickerSections.footer.contains("Choose for this chat"))
+        #expect(ChatModelPickerSections.footer.contains("Make default for new chats"))
+        #expect(ChatModelPickerSections.footer.contains("→ Settings"))
+        let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("selectedID: ChatModelPickerSections.rowID(modelKey: context.currentKey)"))
+        #expect(view.contains("MuesliModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentName)"))
+        let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
+        #expect(inspector.contains("MuesliModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: name)"))
+        let picker = try ChatSettingsTestSources.source("chat-model-picker.swift")
+        #expect(!picker.contains("struct ChatModelPickerHeader"))
+        let header = try ChatSettingsTestSources.source("design-system/molecules/muesli-model-picker-header.swift")
+        #expect(header.contains("struct MuesliModelPickerHeader"))
+        #expect(header.contains("let label: String"))
+        #expect(header.contains("let name: String"))
+    }
+
+    @Test("capability badges align at the trailing edge, the focused row keeps its chevron and Escape closes to the trigger")
+    func pickerCapabilitiesAlignTrailing() throws {
+        let panel = try ChatSettingsTestSources.source("design-system/organisms/muesli-action-panel.swift")
+        let subtitleBranch = try #require(panel.range(of: "if action.subtitle == nil {"))
+        let tail = String(panel[subtitleBranch.lowerBound...].prefix(500))
+        #expect(tail.contains("Spacer(minLength: rem(8))"))
+        #expect(tail.contains("ForEach(action.badges"))
+        let accessory = try #require(panel.range(of: "private var accessory: some View"))
+        let accessoryText = String(panel[accessory.lowerBound...].prefix(700))
+        #expect(accessoryText.contains("if action.children != nil || action.detail != nil"))
+        #expect(accessoryText.contains("MuesliIcon(.caretRight"))
+        #expect(accessoryText.contains("if isSelected, showsReturnHint"))
+        let groups = ChatModelCatalog.groups(config: AppConfig(), isConnected: { $0 == .anthropic })
+        let opus = ChatModelCatalog.key(provider: .anthropic, model: "claude-opus-5-5")
+        let context = ChatModelPickerContext(groups: groups, currentKey: opus, defaultKey: "", effort: nil, creativity: nil)
+        let sections = ChatModelPickerSections.make(context, actions: ChatModelPickerActions(
+            choose: { _ in }, makeDefault: { _ in }, setEffort: { _, _ in }, setCreativity: { _, _ in },
+            openChatSettings: {}, connectProvider: {}))
+        let filtered = MuesliActionPanelLogic.filtered(sections, query: "no-such-model")
+        #expect(filtered.isEmpty)
+        let state = MuesliActionPanelState(isOpen: true, query: "no-such-model", selection: "model:" + opus)
+        #expect(state.selectedID(root: sections) == nil)
+        let menu = try ChatSettingsTestSources.source("design-system/organisms/muesli-menu-panel.swift")
+        #expect(menu.contains("if shouldRestore { restoreParent?.makeKey() }") || menu.contains("restoreParent?.makeKey()"))
+    }
+
     @Test("the header chip, the plus and the inspector menus are the app's Menu panel, with no native menu")
     func customMenusOnly() throws {
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
@@ -414,7 +564,8 @@ struct ChatComposerRowTests {
         #expect(plusMenu.contains("MuesliMenuTrigger("))
         #expect(!plusMenu.contains("Menu {"))
         #expect(!plusMenu.contains(".menuStyle("))
-        #expect(view.contains("private var modelChip: some View {\n        MuesliMenuTrigger("))
+        #expect(view.contains("private var modelChip: some View {"))
+        #expect(view.contains("MuesliMenuTrigger(itemID: modelChipID"))
         #expect(!view.contains("showModelPicker"))
         let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
         #expect(!inspector.contains("Menu {"))

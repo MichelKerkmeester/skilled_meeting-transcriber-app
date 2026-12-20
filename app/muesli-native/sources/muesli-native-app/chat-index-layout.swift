@@ -78,36 +78,32 @@ enum ChatIndexLogic {
         sections.flatMap { $0.chats.map { itemID($0.id) } }
     }
 
-    /// The selected row: the stored one while it is listed, else the first row.
+    /// The selected row: only the stored selection while it is listed. A fresh draft has no
+    /// selection at all, so no row shows the plate beside a New chat title.
     static func effectiveSelection(_ selection: String?, order: [String]) -> String? {
-        if let selection, order.contains(selection) { return selection }
-        return order.first
+        guard let selection, order.contains(selection) else { return nil }
+        return selection
     }
 
-    /// The gray accessories on the right of a row: "4 messages" and "11 Dec", or the time
-    /// ("14:05") under Today, whose header already names the day; a chat that is being renamed or
-    /// deleted names that in place of its date.
-    static func accessories(
+    /// The secondary line under a history row title: "2 messages · 09:34", with a pending
+    /// mutation named in place of the time. Every group heading already carries the day, so the
+    /// row never repeats the date and the identifying title words keep their width.
+    static func metaLine(
         messages: Int?,
         updatedAt: Date,
         pending: MeetingChatPendingMutation?,
-        now: Date = Date(),
         locale: Locale = .current,
         timeZone: TimeZone = .current
-    ) -> [MuesliListAccessory] {
-        var accessories: [MuesliListAccessory] = []
-        if let messages { accessories.append(.text(count(messages, "message"))) }
+    ) -> String {
+        let countPart = messages.map { count($0, "message") }
+        let trailing: String
         if let pending {
-            accessories.append(.text(MeetingChatView.pendingLabel(pending)))
+            trailing = MeetingChatView.pendingLabel(pending)
         } else {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = timeZone
             let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
-            let today = calendar.isDate(updatedAt, inSameDayAs: now)
-            accessories.append(.text(today ? updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-                                           : updatedAt.formatted(style.day().month(.abbreviated))))
+            trailing = updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
         }
-        return accessories
+        return [countPart, trailing].compactMap { $0 }.joined(separator: " · ")
     }
 
     static func count(_ value: Int, _ noun: String) -> String {
