@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "identity docs and catalogs",
       "catalog cross links",
-      "identity cleanup verification sweep",
+      "identity cleanup intermediate verification sweep",
       "docs and catalogs plan",
       "identity cleanup docs and catalogs plan",
       "docs and catalogs tasks",
@@ -29,11 +29,11 @@
       "cross",
       "links",
       "cleanup",
+      "intermediate",
       "verification",
       "sweep",
       "plan",
-      "tasks",
-      "acceptance"
+      "tasks"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -205,9 +205,9 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "After children 001 to 007 the code and on-disk identity use new names but thousands of documents still describe the old tree",
+    "causal_summary": "After children 001 to 007 the code, on-disk identity and legacy value migration use new names but thousands of documents still describe the old tree",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T06:28:40.403Z",
+    "last_save_at": "2026-12-20T07:18:23.271Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,12 +216,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:0f011830d0f334c59646b8f52dcb55880a27702097c072782e847ecb6ea05fde",
+    "source_fingerprint": "sha256:d60e7bf173f637b2e430612595a6cae9cbf16595725abaf07e4f07ba70a3b287",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e22143565cbccafd5eded76714c6eaf4243a0866b5f0846bf6bf4da492dd3f0c",
-      "plan.md": "6e7586481168c5848879ab9574ec9e9f902cc21fb10cd76ae52f28bf9bf932b4",
-      "tasks.md": "8a7e6deac3dddcb73e347935567884219c9b446e03357256d0d7d4e5fc305be0"
+      "spec.md": "c9fcad2cb7aa2770c925b49c672b13fa32a77b149108817cb1039b2e2e2da22c",
+      "plan.md": "7c8e1ff2c1ce1eb9dae47365bc0927a48d5861fa7d38e8b451d91c09328fe4f1",
+      "tasks.md": "a9c1e46d150eb24c4593ddcddde8975b8059bb76b7393a43786eff66cc53b2ff"
     },
     "last_active_child_id": null,
     "last_active_at": null

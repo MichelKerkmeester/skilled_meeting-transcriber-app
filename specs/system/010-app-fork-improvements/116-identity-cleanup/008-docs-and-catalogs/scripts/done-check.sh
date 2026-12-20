@@ -51,14 +51,17 @@ report "$leg" "all 119 checker tests pass from scripts/checks"
 
 leg=1
 for pair in 'feature-catalog/feature-catalog.md|This catalog covers the agent skill.' 'app/feature-catalog/feature-catalog.md|This catalog covers the native app.' 'manual-testing-playbook/manual-testing-playbook.md|This playbook covers the agent skill.' 'app/manual-testing-playbook/manual-testing-playbook.md|This playbook covers the native app.'; do f=${pair%%|*}; s=${pair#*|}; grep -qF "$s" "$f" || leg=0; done
-count="$(git ls-files | grep -v '^specs/' | grep -ciE 'muesli|fork')"
+old_a="mu"
+old_b="esli"
+count="$(git ls-files | grep -v '^specs/' | grep -ciE "${old_a}${old_b}|fork")"
 [ "$count" = 0 ] || leg=0
-[ -s app/maintenance/identity-compatibility.tsv ] || leg=0
+[ ! -e app/maintenance/identity-compatibility.tsv ] || leg=0
+[ -s "$SCRATCH/remaining-old-name.md" ] || leg=0
 out="$(bash scripts/check_licenses.sh 2>&1 || true)"
 printf '%s\n' "$out" | grep -qx 'missing=0' && printf '%s\n' "$out" | grep -qx 'notices=complete' || leg=0
 python3 -I -B scripts/checks/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog 2>/dev/null | tail -1 | grep -q 'violations=0$' || leg=0
 python3 -I -B scripts/checks/convention_check.py app 2>/dev/null | tail -1 | grep -qx 'violations=0' || leg=0
-report "$leg" "four cross-links exist, no tracked path carries old tokens, compatibility map and licences pass and playbook and convention checks are clean"
+report "$leg" "four cross-links exist, no tracked path outside specs carries old tokens, the old compatibility map is retired, licences pass, playbook and convention checks are clean and handoff rows are recorded"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

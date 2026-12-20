@@ -1,7 +1,7 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs",
-  "description": "Add the four root and app catalog cross-links, update 358 docs, 280 app catalog entries, 280 playbook scenarios, root references, architecture, changelog, licences and notices, publish the reviewed compatibility map, port stale active checks, and run the final path, content, compiled plist, migration and rollback verification sweep.",
+  "description": "Add the four root and app catalog cross-links, update 358 docs, 280 app catalog entries, 280 playbook scenarios, root references, architecture, changelog and the active notice paths for children 001 to 007, fix the stale Lucide notice, retire the old published compatibility map, port stale active checks and run an intermediate path, content, compiled plist and process verification sweep before handing the upstream download hosts to child 009 and the whole-tree scrub and history plan to children 010 and 011.",
   "keywords": [
     "docs and catalogs",
     "docs",
@@ -10,7 +10,7 @@
     "identity cleanup",
     "packet 116"
   ],
-  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "lastUpdated": "2026-12-20T07:30:00.000Z",
   "specId": "008",
   "folderSlug": "docs-and-catalogs",
   "parentChain": [

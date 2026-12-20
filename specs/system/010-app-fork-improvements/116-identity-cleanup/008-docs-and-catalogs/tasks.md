@@ -1,6 +1,6 @@
 ---
 title: "Tasks: Phase 008: docs and catalogs"
-description: "Ordered tasks for docs and catalogs: setup, implementation, verification, done-check and strict validation of packet 116 child 008."
+description: "Ordered tasks for docs and catalogs: setup, implementation, interim verification, handoff to 009 and 010, done-check and strict validation of packet 116 child 008."
 trigger_phrases:
   - "docs and catalogs tasks"
   - "identity cleanup docs and catalogs tasks"
@@ -44,9 +44,9 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 ## Phase 2: Implementation
 
 - [ ] T003 Update 280 app playbook scenarios to new paths and commands and run check_playbook_scenarios. Verify: scenarios=280 entries=280 violations=0.
-- [ ] T004 Update 358 docs and references, architecture, design-system docs, changelog entry and dated history lines. Verify: rg old active patterns returns only rows in scratch/content-exceptions.tsv.
-- [ ] T005 Update notices, check_licenses.sh, about-acknowledgements and licence paths keeping licence bytes verbatim. Verify: check_licenses prints missing=0 notices=complete and LICENSE comparisons equal.
-- [ ] T006 Publish app/maintenance/identity-compatibility.tsv with 33 complete rows and link it from app reference. Verify: 33 data rows all have file, value, reason and test.
+- [ ] T004 Update 358 docs and references, architecture, design-system docs, changelog entry and dated 2026-12-19 and 2026-12-20 history lines, and record the remaining 009 upstream host and 010 scrub rows in `PKT/scratch/remaining-old-name.md`. Verify: active doc scan returns only rows listed in that handoff file.
+- [ ] T005 Update notice paths, `check_licenses.sh`, `about-acknowledgements` and pin count, remove the stale Lucide credit and keep every third-party notice and licence text intact. Verify: `check_licenses.sh` prints missing=0 notices=complete, Vercel and Phosphor notices pass, `LICENSE` and `app/LICENSE` are unchanged since 007 and the inherited attribution reduction is listed as a 010 handoff row.
+- [ ] T006 Retire the old published compatibility map: do not create `app/maintenance/identity-compatibility.tsv`, confirm no old-value keep map ships in `app/` and update the app reference to point at migration and mirror docs. Verify: `test ! -e app/maintenance/identity-compatibility.tsv` and every rename map row maps to a named test in 007 or 009.
 - [ ] T007 Port active stale done-checks and checkers in specs to new paths, suites and licence allowlist without changing intent or historical receipts. Verify: no active check names a removed path or suite and receipts unchanged.
 <!-- /ANCHOR:phase-2 -->
 
@@ -55,9 +55,9 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification and close
 
-- [ ] T008 Run final static scans: tracked path, symlink, content exceptions, compiled plist and entitlements. Verify: path scan prints 0, broken=0 and plist and entitlements show new values and no cloud.
+- [ ] T008 Run intermediate static scans: tracked path, symlink, active content handoff rows, compiled plist and entitlements. Verify: path scan prints 0, broken=0, plist and entitlements show new values and no cloud, and remaining rows are listed in the handoff file.
 - [ ] T009 Run four checker commands, 119 checker tests, ported AI tests explicitly, check_licenses and check_set screens and components. Verify: all exit 0 and check_set prints RESULT: PASS for both sets.
-- [ ] T010 Run build, previews, two full gates and strict validation, record four scope notes and process evidence in acceptance. Verify: gates equal counts with Suite "Identity migration" passed and validate prints RESULT: PASSED.
+- [ ] T010 Run build, previews, two full gates and strict validation, record intermediate scope notes and process evidence in acceptance. Verify: gates equal counts with Suite "Identity migration" passed and validate prints RESULT: PASSED.
 - [ ] T011 Run strict validation on this folder and record the output. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh PKT --strict --no-recursive` prints `RESULT: PASSED`.
 - [ ] T012 Run `PKT/scripts/done-check.sh` and capture every leg status in `PKT/scratch/done-check.log`. Verify: no automated FAIL and only operator manual rows remain.
 <!-- /ANCHOR:phase-3 -->
@@ -70,6 +70,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 - [ ] All tasks are marked `[x]` with evidence and no `[B]` blocked task remains
 - [ ] Every requirement verification command ran and its observed output is recorded
 - [ ] Both gate runs passed with zero failures and equal counts at or above baseline
+- [ ] The old compatibility map is retired, every third-party notice is intact and handoff rows for 009 and 010 are recorded
 - [ ] `PKT/scripts/done-check.sh` has no automated FAIL and strict validation prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
@@ -82,6 +83,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 - **Plan**: `plan.md`
 - **Checklist**: `checklist.md`
 - **Acceptance**: `acceptance-criteria.md`
+- **Successor**: `../009-own-download-mirror/`
 <!-- /ANCHOR:cross-refs -->
 
 ---
@@ -104,7 +106,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 ## Pre-Implementation
 
 - [ ] CHK-101 [P0] Previous child closed cleanly and the four checker baselines are recorded
-- [ ] CHK-102 [P0] Inventory rows and compatibility map rows for this child match the tree at head
+- [ ] CHK-102 [P0] Inventory rows and rename map rows for this child match the tree at head
 - [ ] CHK-103 [P0] Reviewed maps exist in `PKT/scratch/` before the first edit
 <!-- /ANCHOR:pre-impl -->
 
@@ -137,7 +139,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 
 - [ ] CHK-130 [P0] No secret, real email address, real colleague name or private meeting content appears in a tracked file or log
 - [ ] CHK-131 [P0] No push and no install happen in the lane
-- [ ] CHK-132 [P0] Remote contracts, licence text and historical evidence stay exact under the compatibility map
+- [ ] CHK-132 [P0] Third-party notices stay intact and the retired compatibility map never ships in app
 <!-- /ANCHOR:security -->
 
 ---
@@ -148,6 +150,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/008-do
 - [ ] CHK-140 [P0] Active docs, catalog entries, playbook scenarios and anchors touched by this child are updated
 - [ ] CHK-141 [P0] Spec, plan, tasks, acceptance, checklist, description, graph metadata and done-check are present and aligned
 - [ ] CHK-142 [P0] Strict validation prints `RESULT: PASSED`
+- [ ] CHK-143 [P0] Handoff rows for 009 upstream hosts and 010 whole-tree scrub and attribution reduction are recorded in `scratch/remaining-old-name.md`
 <!-- /ANCHOR:docs -->
 
 ---
