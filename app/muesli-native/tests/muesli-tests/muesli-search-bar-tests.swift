@@ -88,7 +88,8 @@ struct MuesliSearchBarTests {
         let dictation = TimelineEntry.dictation(DictationRecord(id: 1, timestamp: "2025-10-09T09:53:00Z", durationSeconds: 4,
             rawText: "Alex and alex", appContext: "", wordCount: 3, source: "dictation", targetAppName: "Slack"))
         let row = ActivityListLogic.row(for: dictation, showsKind: false, matchCount: 2, locale: Self.gb, timeZone: Self.utc)
-        #expect(row.accessories == [.tag("Slack", .neutral), .text("2 matches")])
+        #expect(row.accessories == [.tag("Slack", .neutral)])
+        #expect(row.fixedMatchCount == 2)
         #expect(MeetingsListLogic.matchCounts(["meeting:7": .init(count: 4, excerpt: ""), "dictation:1": .init(count: 2, excerpt: "")])
                     == [7: 4])
     }

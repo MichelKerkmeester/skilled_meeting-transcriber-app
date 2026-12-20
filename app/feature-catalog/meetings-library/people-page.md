@@ -62,6 +62,9 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 ### Voice settings and calibration
 
 "Voice settings and calibration…" opens a sheet with what the screen drew below its lists before it became a list. "Speaker names" names the switches "Remember voices", "Name speakers automatically" and "Show live speaker names", which live in Settings only, and its "Open Settings" button closes the sheet and opens Settings at Meetings. Then follow "Older meetings" with "Review older meetings" and, after a finished review, "Undo last review"; "Calibration" with the threshold table; and "Voice data" with "Forget all voices". "Done" closes it. "Review…" closes this sheet first and opens the review sheet once it has gone, so two sheets never swap in place. A failed "Forget all voices" leaves the selected person, the sample list and the calibration table as they were and adds "Voices could not be forgotten.".
+### Library page review
+
+The Voices board governs the page. Unnamed voice rows show the speaker label on line one and a calendar icon with the meeting title on a labelled second line, so the title stays with the speaker when columns collapse at 200 percent zoom and at the 520 point minimum width; decorative sample bars give way before the title and Play stays beside the name with its Space hint. The action panel explains which name can change, uses the single verb Rename for named people and states why Merge is disabled when no duplicate shares a contact or email. Delete a sample stays separate from Forget voice. The editing bar shows the editing context and an Esc hint beside Save instead of library totals, a folded meeting date aligns under Last met, and focus stays on the person after Save or Cancel. The empty state links to Meetings, explains how to begin and keeps the agent CLI guidance in help. The compact bar keeps the unnamed split such as "12 people · 2 unnamed". People names use the shared `MuesliSearchHighlightLogic` highlight.
 
 ---
 
@@ -73,17 +76,17 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 14: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 308: table draws the header, the pinned and the named groups, the rows and the folded meetings |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 512: commit saves an edited name through the store or says why it cannot |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 566: play plays or stops the selected row's voice on Space or its play button |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 617: toggleFold folds a person's meetings out or in |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 670: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 856: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 966: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 516: commit saves an edited name through the store or says why it cannot |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 578: play plays or stops the selected row's voice on Space or its play button |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 629: toggleFold folds a person's meetings out or in |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 682: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 888: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 1009: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
 | `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 50: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 172: PeopleVoiceCell draws the play button, the sample bars and the sample count |
-| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 219: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 222: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `muesli-native/sources/muesli-native-app/people-list-layout.swift` | Shared | line 66: PeopleListLogic builds the sections and filters them by search and scope |
 | `muesli-native/sources/muesli-native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
 | `muesli-native/sources/muesli-native-app/people-view-model.swift` | Shared | line 94: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |
@@ -93,7 +96,7 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1247: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1276: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 545: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 569: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

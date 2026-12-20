@@ -6,6 +6,17 @@
 import SwiftUI
 import MuesliCore
 
+// MARK: - 1b. RAIL SCROLL RULES
+/// The compact rail's scroll rules: the selected destination is centred so its whole glyph and
+/// selected plate are visible at any zoom, and the Settings row stays pinned at the foot.
+enum SidebarRailLogic {
+    static let scrollAnchor: UnitPoint = .center
+
+    static func scrollTarget(selected: DashboardTab, in visible: [DashboardTab]) -> DashboardTab? {
+        visible.contains(selected) ? selected : visible.first
+    }
+}
+
 // MARK: - 2. SIDEBAR TOGGLE BUTTON
 struct SidebarToggleButton: View {
     static let accessibilityIdentifier = "dashboard.sidebar.toggle"
@@ -137,15 +148,20 @@ struct SidebarView: View {
                 .accessibilityLabel("Search all history")
                 .featureTourTarget(.searchSidebar)
 
-            ScrollView(.vertical) {
-                VStack(spacing: MuesliTheme.spacing8) {
-                    ForEach(SidebarOrder.displayOrder(from: savedSidebarOrder), id: \.rawValue) { tab in
-                        collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) {
+                    VStack(spacing: MuesliTheme.spacing8) {
+                        ForEach(SidebarOrder.displayOrder(from: savedSidebarOrder), id: \.rawValue) { tab in
+                            collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                                .id(tab.rawValue)
+                        }
                     }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
+                .scrollIndicators(.hidden)
+                .onAppear { scrollRail(proxy) }
+                .onChange(of: appState.selectedTab) { _, _ in scrollRail(proxy) }
             }
-            .scrollIndicators(.hidden)
             Spacer(minLength: 0)
             collapsedChatItems
             collapsedSettingsItem
@@ -153,6 +169,14 @@ struct SidebarView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(surface)
+    }
+
+    /// Scrolls the compact rail so the complete selected target, its glyph and its selected
+    /// plate alike, sits centred in view at any zoom, while Settings stays pinned at the foot.
+    private func scrollRail(_ proxy: ScrollViewProxy) {
+        guard let target = SidebarRailLogic.scrollTarget(selected: appState.selectedTab,
+                                                         in: SidebarOrder.displayOrder(from: savedSidebarOrder)) else { return }
+        proxy.scrollTo(target.rawValue, anchor: SidebarRailLogic.scrollAnchor)
     }
 
     private var sidebarToggleButton: some View {

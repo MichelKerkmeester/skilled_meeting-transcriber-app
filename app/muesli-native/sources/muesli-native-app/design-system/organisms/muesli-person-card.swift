@@ -9,29 +9,7 @@
 import SwiftUI
 import MuesliCore
 
-// MARK: - 2. BROWSER METRICS
-/// The merged browser's sizes in unzoomed points; callers pass them through `rem()`. The column
-/// minimum also drives the default view: below two columns' width the browser falls back to List.
-enum MuesliBrowserMetrics {
-    static let column: CGFloat = 220
-    static let preview: CGFloat = 344
-    static let compactPreview: CGFloat = 284
-    static let header: CGFloat = 40
-    static let place: CGFloat = 36
-    static let meeting: CGFloat = 44
-    static let next: CGFloat = 56
-    static let avatar: CGFloat = 24
-    static let chip: CGFloat = 20
-    static let overlap: CGFloat = 4
-    static let card: CGFloat = 300
-    /// Three faces read at a glance; more turn into a +N count.
-    static let avatarLimit = 3
-    /// Long enough that a pointer crossing a row does not open a card, short enough to feel
-    /// direct. Radix HoverCard opens at 700 ms, which is slow for a dense list.
-    static let hoverDelay: Duration = .milliseconds(500)
-}
-
-// MARK: - 3. PERSON CARD
+// MARK: - 2. PERSON CARD
 /// The card's header part: who the person is and what they share with the library. The actions
 /// below it are ordinary Menu panel rows, so the keyboard and VoiceOver walk them as any menu.
 struct MuesliPersonCard: View {
@@ -96,9 +74,10 @@ struct MuesliPersonLink {
     }
 }
 
-// MARK: - 4. AVATAR STACK
+// MARK: - 3. AVATAR STACK
 /// Up to three overlapping initials avatars and a +N count. Each avatar is its own person
-/// trigger, so the card belongs to the face under the pointer.
+/// trigger, so the card belongs to the face under the pointer. The decorative reading variant
+/// is the shared `MuesliDecorativeAvatarStack` part on the same metrics.
 struct MuesliAvatarStack: View {
     let links: [MuesliPersonLink]
     let meetingID: Int64

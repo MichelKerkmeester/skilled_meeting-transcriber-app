@@ -49,11 +49,11 @@ The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focu
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 908: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 68: ActivityListLogic builds one row per activity and groups rows by day |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 226: ActivityActionLogic lists the actions of a row |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 296: ActivityKeyLogic routes the list keys |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 343: ActivityStatsLogic writes the figures of the gray line |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 394: ActivityNotice picks the notice of the action bar |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds one row per activity and groups rows by day |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 330: ActivityActionLogic lists the actions of a row |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 403: ActivityKeyLogic routes the list keys |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 450: ActivityStatsLogic writes the figures of the gray line |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 510: ActivityNotice picks the notice of the action bar |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |

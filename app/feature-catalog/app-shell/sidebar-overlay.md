@@ -47,7 +47,7 @@ Focus moves into the overlay when it opens. The layout's focus state targets the
 | `muesli-native/sources/muesli-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | Shared | line 26: DashboardSidebarOverlay draws the compact scrim, raised panel, shadow, motion and accessibility region |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-overlay-dismiss-layer.swift` | Shared | line 38: MuesliOverlayDismissLayer consumes outside clicks and Escape for an in-window overlay |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 114: DashboardContentLayout lays out the inline column or the rail plus overlay |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 41: SidebarView draws the sidebar surface, toggle focus binding and destination callback |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 52: SidebarView draws the sidebar surface, toggle focus binding and destination callback |
 | `muesli-native/sources/muesli-native-app/dashboard-sidebar-presentation.swift` | Shared | line 151: DashboardSidebarCommand holds the Control-Command-S shortcut, the Show and Hide words, the toggle and the Command-K row |
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 412: addSidebarItem adds the View menu Show Sidebar or Hide Sidebar item with Control-Command-S |
 | `muesli-native/sources/muesli-native-app/recent-history-window-controller.swift` | Handler | line 68: RecentHistoryWindowController owns the window's sidebar model |

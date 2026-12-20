@@ -133,6 +133,9 @@ struct MuesliListRow: View {
     let icon: MuesliListIcon?
     let title: String
     var subtitle: String? = nil
+    /// Draws the subtitle on its own line under the title, for a list whose rows carry
+    /// secondary metadata such as a template's default status or layout kind.
+    var subtitleBelowTitle = false
     /// Optional third line for a search result excerpt, hidden when nil.
     var excerpt: String? = nil
     /// A fixed title column width, as a ranking breakdown row aligns its names above the meters.
@@ -188,19 +191,36 @@ struct MuesliListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(MuesliTheme.font(size: titleColumnWidth == nil ? MuesliListMetrics.titleSize : MuesliListMetrics.titleColumnSize,
-                                      weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(width: titleColumnWidth, alignment: .leading)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
+            if subtitleBelowTitle, let subtitle, !subtitle.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    titleText(String(title))
+                        .font(MuesliTheme.font(size: titleColumnWidth == nil ? MuesliListMetrics.titleSize : MuesliListMetrics.titleColumnSize,
+                                              weight: .medium))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(width: titleColumnWidth, alignment: .leading)
+                    subtitleText(subtitle)
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            } else {
+                titleText(String(title))
+                    .font(MuesliTheme.font(size: titleColumnWidth == nil ? MuesliListMetrics.titleSize : MuesliListMetrics.titleColumnSize,
+                                          weight: .medium))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .frame(width: titleColumnWidth, alignment: .leading)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             if let excerpt, !excerpt.isEmpty {
                 excerptText(excerpt)

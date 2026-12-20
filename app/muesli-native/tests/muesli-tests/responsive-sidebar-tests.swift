@@ -355,3 +355,21 @@ struct SidebarToggleShortcutTests {
         #expect(sections.first?.title == nil)
     }
 }
+
+
+extension ResponsiveSidebarTests {
+    @Test("At 200 percent zoom the compact rail centers the full selected Dictionary target and pins Settings")
+    func compactRailRevealsCompleteSelectedTargetAtZoom() {
+        let order = SidebarOrder.displayOrder(from: "")
+        #expect(order.contains(.dictionary))
+        #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: order) == .dictionary)
+        #expect(SidebarRailLogic.scrollAnchor == .center)
+        // Settings sits outside the scrolling order at the foot, so the rail keeps it pinned while the rows scroll.
+        #expect(!order.contains(.settings))
+        #expect(SidebarOrder.footer.last == .settings)
+        #expect(SidebarSection.of(.dictionary) == .library)
+        #expect(SidebarSection.of(.vidshots) == .capture)
+        #expect(DashboardWindowLayout.usesCompactSidebar(width: 740, factor: 2))
+        #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: []) == nil)
+    }
+}

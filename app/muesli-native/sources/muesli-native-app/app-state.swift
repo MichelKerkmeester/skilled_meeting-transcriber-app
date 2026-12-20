@@ -362,6 +362,9 @@ final class AppState {
 
     // Search
     var globalSearchPresented = false
+    /// Set once a Dictations setup tip is dismissed for the session, so no second setup tip
+    /// takes the same slot, such as the iPhone sync invitation replacing the formatting one.
+    var dictationsSetupTipsDismissed = false
     var searchQuery: String = ""
     var searchResultDictations: [DictationRecord] = []
     var searchResultMeetings: [MeetingRecord] = []

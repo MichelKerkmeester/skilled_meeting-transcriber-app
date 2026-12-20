@@ -13,8 +13,9 @@ private enum DictionaryRowMetrics {
     /// Allow the count, key caps and all direct actions to fit before expanding each bar.
     static let compactBarWidth: CGFloat = 420
     static let fullBulkBarWidth: CGFloat = 620
-    static var arrowWidth: CGFloat { rem(12) }
     static var tagPlusSize: CGFloat { rem(18) }
+    /// The Tags count panel offset below the search row and from the trailing edge.
+    static var tagsPanelTopInset: CGFloat { rem(120) }
 }
 
 // MARK: - 3. DICTIONARY VIEW
@@ -59,6 +60,10 @@ struct DictionaryView: View {
     /// it again, so a cancelled duplicate never leaves a twin behind.
     @State private var duplicateID: UUID?
     @State private var duplicateSourceID: UUID?
+    /// The word whose keyboard-accessible tags panel is open, from its count trigger or Actions.
+    @State private var tagsPanelWordID: UUID?
+    /// Explains an active filter that hides the word just added, with a way to clear it.
+    @State private var addFilterNotice: String?
     @FocusState private var cellFocus: DictionaryCell?
     @FocusState private var searchFocused: Bool
 
@@ -104,11 +109,34 @@ struct DictionaryView: View {
 
     private func page(_ state: ListState, width: CGFloat) -> some View {
         let compact = width < rem(DictionaryRowMetrics.compactBarWidth)
-        return VStack(spacing: 0) {
+        let bar = VStack(spacing: 0) {
             searchRow(state, compact: compact)
             listArea(state)
                 .overlay(alignment: .bottomTrailing) {
                     if panel.isOpen { panelOverlay(state.root) }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if let id = tagsPanelWordID, let word = state.words.first(where: { $0.id == id }) {
+                        DictionaryTagsPanelOverlay(
+                            word: word,
+                            allTags: state.tagCounts.map(\.tag),
+                            onToggle: { tag in
+                                if word.tags.contains(tag) {
+                                    controller.removeTag(tag, fromCustomWords: [word.id])
+                                } else {
+                                    controller.addTag(tag, toCustomWords: [word.id])
+                                }
+                            },
+                            onAddTag: {
+                                tagsPanelWordID = nil
+                                selection = word.id
+                                tagEditorTarget = word.id
+                            },
+                            onDismiss: { tagsPanelWordID = nil }
+                        )
+                        .padding(.top, DictionaryRowMetrics.tagsPanelTopInset)
+                        .padding(.trailing, MuesliTheme.spacing24)
+                    }
                 }
             if !state.marked.isEmpty {
                 bulkBar(state, compact: width < rem(DictionaryRowMetrics.fullBulkBarWidth))
@@ -117,8 +145,8 @@ struct DictionaryView: View {
                     title: "Dictionary",
                     detail: barDetail(state),
                     toast: toast,
-                    secondaryLabel: !compact && activeCell == nil ? "Add word" : nil,
-                    secondaryShortcut: !compact && activeCell == nil ? DictionaryShortcuts.add : nil,
+                    secondaryLabel: activeCell == nil ? "Add word" : nil,
+                    secondaryShortcut: activeCell == nil ? DictionaryShortcuts.add : nil,
                     onSecondary: startAdding,
                     primaryLabel: activeCell != nil ? "Save" : (state.item == nil ? nil : "Edit word"),
                     onPrimary: {
@@ -128,11 +156,14 @@ struct DictionaryView: View {
                             focusCell(DictionaryCell(row: item.id, column: .word))
                         }
                     },
+                    primaryEscapeHint: activeCell != nil,
+                    dropsSecondaryWhenTight: true,
                     onActions: togglePanel
                 )
             }
         }
         .background(MuesliTheme.backgroundBase)
+        return bar
     }
 
     private func behaviors(_ view: some View, state: ListState) -> some View {
@@ -195,6 +226,9 @@ struct DictionaryView: View {
             marked = ids
             selection = state.order.first { ids.contains($0) }
             anchor = selection
+        case .tagsPanel(let id):
+            selection = id
+            tagsPanelWordID = id
         }
     }
 
@@ -291,7 +325,9 @@ struct DictionaryView: View {
 
     private func listArea(_ state: ListState) -> some View {
         GeometryReader { proxy in
-            let marksWidth = state.marked.isEmpty ? 0 : DictionaryBrowserMetrics.selectionWidth + rem(MuesliInlineTableMetrics.columnGap)
+            // The check gutter is reserved in every row and the header, so entering bulk
+            // selection never shifts the first two columns.
+            let marksWidth = DictionaryTable.selectionGutter
             let layout = MuesliInlineTableLayout.layout(
                 DictionaryTable.columns,
                 tableWidth: max(proxy.size.width - rem(12) - marksWidth, 0),
@@ -301,6 +337,25 @@ struct DictionaryView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         suggestionsSection
+                        if let addFilterNotice {
+                            HStack(spacing: MuesliTheme.spacing8) {
+                                Text(addFilterNotice)
+                                    .font(MuesliTheme.caption())
+                                    .foregroundStyle(MuesliTheme.textSecondary)
+                                Button {
+                                    browser.query.clearFilters()
+                                    browser.query.search = ""
+                                    self.addFilterNotice = nil
+                                } label: {
+                                    Text("Clear filters")
+                                        .font(MuesliTheme.captionMedium())
+                                        .foregroundStyle(MuesliTheme.accentText)
+                                }
+                                .buttonStyle(.muesli(.quiet))
+                            }
+                            .padding(.horizontal, MuesliTheme.spacing12)
+                            .padding(.vertical, MuesliTheme.spacing6)
+                        }
                         if state.words.isEmpty && !isAdding {
                             emptyState
                         } else {
@@ -393,7 +448,7 @@ struct DictionaryView: View {
             isMarked: state.marked.contains(word.id),
             showsMarks: !state.marked.isEmpty,
             isHovered: hoveredRow == word.id,
-            highlight: DictionaryListLogic.highlightTerms(browser.query.search),
+            searchTerms: MuesliSearchHighlightLogic.terms(in: browser.query.search),
             focus: $cellFocus,
             editingCell: edit?.cell.row == word.id ? edit?.cell.column : nil,
             text: { column in cellText(column, of: word) },
@@ -420,7 +475,7 @@ struct DictionaryView: View {
             onOpenThreshold: { openThreshold(word.id) },
             onTags: {
                 selection = word.id
-                tagEditorTarget = word.id
+                tagsPanelWordID = word.id
             },
             onMore: {
                 selection = word.id
@@ -668,7 +723,15 @@ struct DictionaryView: View {
         }
         guard let word = newDraft.committed(original: nil, now: Date()) else { return }
         controller.addCustomWord(word)
-        browser.query.clearFilters()
+        switch DictionaryBrowser.revealAfterAdd(word: word, query: browser.query,
+                                               tagCounts: DictionaryBrowser.tagCounts(in: appState.config.customWords)) {
+        case .visible:
+            addFilterNotice = nil
+            selection = word.id
+            scrollTarget = word.id
+        case .hidden(let notice):
+            addFilterNotice = notice
+        }
         showToast("Added \(word.word)")
         newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
         cellFocus = DictionaryCell(row: DictionaryTable.newRowID, column: .word)
@@ -858,23 +921,25 @@ struct DictionaryView: View {
         }, kind: .radio)]
     }
 
-    /// The panel actions of one word, offered again on a right click.
+    /// The panel actions of one word, offered again on a right click: one Tags submenu with
+    /// checkable existing tags and New tag, and one Match submenu with the shared explanation.
     private func itemActions(_ word: CustomWord) -> [MuesliAction] {
         var threshold = presetActions(current: word.matchingThreshold) { controller.setThreshold($0, forCustomWords: [word.id]) }
         threshold.append(MuesliActionSection(id: "threshold-custom", actions: [
-            MuesliAction(id: "threshold-custom", title: "Custom threshold…", symbol: "slider.horizontal.3") { openThreshold(word.id) },
+            MuesliAction(id: "threshold-custom", title: "Custom match…", symbol: "slider.horizontal.3") { openThreshold(word.id) },
         ]))
         return [
             MuesliAction(id: "edit", title: "Edit word", symbol: "pencil") {
                 focusCell(DictionaryCell(row: word.id, column: .word))
             },
-            MuesliAction(id: "tags", title: "Edit tags…", symbol: "tag", shortcut: DictionaryShortcuts.tags) {
-                selection = word.id
-                tagEditorTarget = word.id
-            },
-        ] + tagActions(for: word) + [
-            MuesliAction(id: "threshold", title: "Set threshold", symbol: "gauge.with.dots.needle.50percent",
-                         shortcut: DictionaryShortcuts.threshold, children: threshold),
+            MuesliAction(id: "tags", title: DictionaryListLogic.tagsActionTitle, symbol: "tag",
+                         shortcut: DictionaryShortcuts.tags,
+                         children: tagPanelSections(for: word),
+                         subtitle: DictionaryListLogic.tagsPanelTitle(for: word)) {},
+            MuesliAction(id: "threshold", title: DictionaryListLogic.matchTerm,
+                         symbol: "gauge.with.dots.needle.50percent",
+                         shortcut: DictionaryShortcuts.threshold, children: threshold,
+                         subtitle: DictionaryListLogic.matchTermExplanation) {},
             MuesliAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square", shortcut: DictionaryShortcuts.duplicate) {
                 guard let copyID = controller.duplicateCustomWord(id: word.id) else { return }
                 duplicateID = copyID
@@ -889,6 +954,29 @@ struct DictionaryView: View {
                 deleteTargets = [word.id]
             },
         ]
+    }
+
+    /// The Tags submenu page: every existing tag with a check mark, then New tag / the tag
+    /// editor, so one entry reaches every tag action.
+    private func tagPanelSections(for word: CustomWord) -> [MuesliActionSection] {
+        let rows = DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: allTagNames())
+        let actions = rows.map { row -> MuesliAction in
+            if row.isAdd {
+                return MuesliAction(id: "tags-panel-add", title: row.title, symbol: "plus") {
+                    selection = word.id
+                    tagEditorTarget = word.id
+                }
+            }
+            return MuesliAction(id: "tags-panel-\(row.title)", title: row.title, symbol: "tag",
+                                mark: row.isOn ? .on : .off) {
+                if row.isOn {
+                    controller.removeTag(row.title, fromCustomWords: [word.id])
+                } else {
+                    controller.addTag(row.title, toCustomWords: [word.id])
+                }
+            }
+        }
+        return [MuesliActionSection(id: "tags-panel", actions: actions)]
     }
 
     private func markedActions(_ ids: Set<UUID>, cursor: CustomWord?, shown: [UUID]) -> [MuesliAction] {
@@ -906,15 +994,18 @@ struct DictionaryView: View {
             actions.append(selectAllAction(shown))
         }
         return actions + [
-            MuesliAction(id: "marked-threshold", title: "Set threshold…", symbol: "gauge.with.dots.needle.50percent",
+            MuesliAction(id: "marked-threshold", title: DictionaryListLogic.bulkThresholdLabel(count: ids.count),
+                         symbol: "gauge.with.dots.needle.50percent",
                          shortcut: DictionaryShortcuts.threshold,
-                         children: presetActions(current: nil) { controller.setThreshold($0, forCustomWords: ids) }),
-            MuesliAction(id: "marked-tag", title: "Add tag", symbol: "tag", shortcut: DictionaryShortcuts.tags,
+                         children: presetActions(current: nil) { controller.setThreshold($0, forCustomWords: ids) },
+                         subtitle: DictionaryListLogic.matchTermExplanation) {},
+            MuesliAction(id: "marked-tag", title: DictionaryListLogic.bulkTagLabel(count: ids.count), symbol: "tag",
+                         shortcut: DictionaryShortcuts.tags,
                          children: addTagSections(existing: allTagNames(), excluding: []) { tag in
                              controller.addTag(tag, toCustomWords: ids)
                              showToast("Tagged \(ids.count == 1 ? "1 word" : "\(ids.count) words") \(tag)")
                          } onNew: { isAddingTagToMarked = true }),
-            MuesliAction(id: "marked-delete", title: "Delete \(ids.count == 1 ? "1 word" : "\(ids.count) words")…",
+            MuesliAction(id: "marked-delete", title: DictionaryListLogic.bulkDeleteLabel(count: ids.count) + "…",
                          symbol: "trash", shortcut: DictionaryShortcuts.delete, role: .destructive) {
                 deleteTargets = ids
             },
@@ -938,32 +1029,6 @@ struct DictionaryView: View {
                 MuesliAction(id: DictionaryActionIDs.newTag, title: "New tag…", symbol: "plus", perform: onNew),
             ]),
         ]
-    }
-
-    /// Add and remove one tag of a word from the keyboard, the panel's way to the tag editor's
-    /// buttons.
-    private func tagActions(for word: CustomWord) -> [MuesliAction] {
-        var actions = [
-            MuesliAction(id: "add-tag", title: "Add tag", symbol: "plus.circle",
-                         children: addTagSections(existing: allTagNames(), excluding: word.tags) { tag in
-                             controller.addTag(tag, toCustomWords: [word.id])
-                             showToast("Tagged \(word.word) \(tag)")
-                         } onNew: {
-                             selection = word.id
-                             tagEditorTarget = word.id
-                         }),
-        ]
-        if !word.tags.isEmpty {
-            actions.append(MuesliAction(id: "remove-tag", title: "Remove tag", symbol: "minus.circle", children: [
-                MuesliActionSection(id: "remove-tag-options", actions: word.tags.map { tag in
-                    MuesliAction(id: DictionaryActionIDs.removeTag(tag), title: tag, symbol: "xmark") {
-                        controller.removeTag(tag, fromCustomWords: [word.id])
-                        showToast("Removed \(tag) from \(word.word)")
-                    }
-                }),
-            ]))
-        }
-        return actions
     }
 
     /// The scope chip's choices again, as panel pages, so filters and sort stay one key away:
@@ -1053,7 +1118,7 @@ struct DictionaryView: View {
         if let cell = activeCell {
             guard cell.row != DictionaryTable.newRowID else { return "New word" }
             let name = state.words.first { $0.id == cell.row }?.word ?? ""
-            return "Editing \(name), \(cell.column.title)"
+            return DictionaryListLogic.editingBarDetail(word: name, column: cell.column)
         }
         switch appState.dictionaryFileOperation {
         case .importing: return "Importing…"
@@ -1074,18 +1139,23 @@ struct DictionaryView: View {
             Spacer(minLength: rem(8))
             if !compact {
                 // A bar action like its neighbours, which opens the preset choices below it.
-                MuesliMenuTrigger(itemID: "dictionary.bulk-threshold", title: "Set threshold",
+                MuesliMenuTrigger(itemID: "dictionary.bulk-threshold",
+                                  title: DictionaryListLogic.bulkThresholdLabel(count: state.marked.count),
                                   sections: presetActions(current: nil) {
                                       controller.setThreshold($0, forCustomWords: state.marked)
                                   },
-                                  keepsSectionTitles: true, help: "Set threshold", variant: .list) {
-                    bulkLabel("Set threshold", ink: MuesliTheme.textPrimary)
+                                  keepsSectionTitles: true, help: DictionaryListLogic.matchTermExplanation,
+                                  variant: .list) {
+                    bulkLabel(DictionaryListLogic.bulkThresholdLabel(count: state.marked.count),
+                              ink: MuesliTheme.textPrimary)
                 }
                 .fixedSize()
                 barDivider
-                bulkButton("Add tag", ink: MuesliTheme.textPrimary) { isAddingTagToMarked = true }
+                bulkButton(DictionaryListLogic.bulkTagLabel(count: state.marked.count), ink: MuesliTheme.textPrimary) {
+                    isAddingTagToMarked = true
+                }
                 barDivider
-                bulkButton(DictionaryListLogic.deleteLabel(count: state.marked.count), ink: MuesliTheme.destructiveText) {
+                bulkButton(DictionaryListLogic.bulkDeleteLabel(count: state.marked.count), ink: MuesliTheme.destructiveText) {
                     deleteTargets = state.marked
                 }
                 barDivider
@@ -1234,7 +1304,7 @@ struct DictionaryTableRow: View {
     let showsMarks: Bool
     let isHovered: Bool
     /// The search text, tinted wherever it appears in the word and its replacement.
-    var highlight: [String] = []
+    var searchTerms: [String] = []
     let focus: FocusState<DictionaryCell?>.Binding
     /// The column being edited in this row, drawn with its well even before its field focuses.
     let editingCell: DictionarySortKey?
@@ -1266,6 +1336,9 @@ struct DictionaryTableRow: View {
                 // The row's own click reads the box, see hitsMark, so the box draws only.
                 DictionarySelectionToggle(isOn: isMarked, label: "Select \(word.word)", action: onToggleMark)
                     .allowsHitTesting(false)
+            } else {
+                // The reserved check gutter keeps every column still when bulk selection starts.
+                Color.clear.frame(width: DictionaryBrowserMetrics.selectionWidth, height: 1)
             }
             ForEach(layout.columns) { column in
                 cellView(column.key)
@@ -1283,7 +1356,8 @@ struct DictionaryTableRow: View {
         .onHover(perform: onHover)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(DictionaryTable.accessibilityLabel(word))
-        .accessibilityAddTraits(isSelected || isMarked ? .isSelected : [])
+        .accessibilityValue(isMarked ? "Marked" : (isSelected ? "Focused" : ""))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAction(named: "Edit tags", onTags)
         .accessibilityAction(named: showsMarks && isMarked ? "Deselect" : "Select", onToggleMark)
         .accessibilityAction(named: "More actions", onMore)
@@ -1310,7 +1384,7 @@ struct DictionaryTableRow: View {
                 isEditing: editingCell == .word,
                 isRowHovered: isHovered,
                 font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium),
-                restingText: MuesliSearchHighlightLogic.attributed(word.word, terms: highlight),
+                restingText: MuesliSearchHighlightLogic.attributed(word.word, terms: searchTerms),
                 accessibilityLabel: "Heard as",
                 onSubmit: onSubmit,
                 onTab: { onTab(cell(.word), $0) }
@@ -1319,7 +1393,7 @@ struct DictionaryTableRow: View {
             HStack(spacing: 0) {
                 MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
-                    .frame(width: DictionaryRowMetrics.arrowWidth, alignment: .leading)
+                    .frame(width: DictionaryBrowserMetrics.arrowGutterWidth, alignment: .leading)
                     .accessibilityHidden(true)
                 MuesliInlineTextCell(
                     placeholder: "Same as heard",
@@ -1348,7 +1422,7 @@ struct DictionaryTableRow: View {
                 onTab: { onTab(cell(.threshold), $0) }
             )
         case .tags:
-            DictionaryTagsCell(tags: word.tags, showsAdd: isHovered || isSelected, onAdd: onTags,
+            DictionaryTagsCell(tags: word.tags, showsAdd: isHovered || isSelected, onOpen: onTags,
                                onRemove: onRemoveTag)
                 .muesliTagPicker(isPresented: $isTagEditorPresented, anchor: tagAnchor, tags: word.tags,
                                  allTags: allTags, onAdd: onAddTag, onRemove: onRemoveTag)
@@ -1365,7 +1439,7 @@ struct DictionaryTableRow: View {
 
     /// The replacement at rest, in the secondary ink with any search match tinted.
     private var replacementText: AttributedString {
-        var attributed = MuesliSearchHighlightLogic.attributed(word.replacement ?? "", terms: highlight)
+        var attributed = MuesliSearchHighlightLogic.attributed(word.replacement ?? "", terms: searchTerms)
         let plain = attributed.runs.compactMap { $0.backgroundColor == nil ? $0.range : nil }
         for range in plain {
             attributed[range].foregroundColor = MuesliTheme.textSecondary
@@ -1393,15 +1467,16 @@ struct DictionaryMatchCell: View {
     private var isFocused: Bool { focus.wrappedValue == focusValue }
 
     var body: some View {
+        let spec = DictionaryTable.matchSpec(threshold: threshold, showsMeter: showsMeter)
         HStack(spacing: MuesliTheme.spacing6) {
-            if showsMeter {
+            if spec.showsMeter {
                 MuesliInlineMeter(progress: DictionaryTable.meterProgress(threshold))
             }
-            Text(DictionaryListLogic.percentLabel(threshold))
+            Text(spec.percent)
                 .font(MuesliTheme.captionMedium())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .monospacedDigit()
-            Text(DictionaryListLogic.bandChip(for: threshold))
+            Text(spec.band)
                 .font(MuesliTheme.metadata())
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .lineLimit(1)
@@ -1427,10 +1502,10 @@ struct DictionaryMatchCell: View {
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             DictionaryThresholdPopover(initial: threshold, onCommit: onSet)
         }
-        .help("Matching threshold \(DictionaryListLogic.percentLabel(threshold)). Click to change, or use the arrow keys.")
+        .help(DictionaryListLogic.matchTermExplanation)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Match")
-        .accessibilityValue("\(DictionaryListLogic.percentLabel(threshold)), \(DictionaryListLogic.bandChip(for: threshold))")
+        .accessibilityValue("\(spec.percent), \(spec.band)")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onStep(1)
@@ -1443,25 +1518,31 @@ struct DictionaryMatchCell: View {
 }
 
 // MARK: - 12c. TAGS CELL
-/// Every tag of a word as a removable tag group: the tags up to three chips, the arrow keys walk
-/// them, Delete removes the focused tag, then a count of the rest, and a trailing plus that
-/// opens the tag editor while the pointer is on the row or the row is selected.
+/// A word's Tags cell: one count trigger when three or more tags would clip, opening the full
+/// names in the keyboard-accessible panel, otherwise removable chips with a trailing add.
 struct DictionaryTagsCell: View {
     let tags: [String]
     let showsAdd: Bool
-    let onAdd: () -> Void
+    let onOpen: () -> Void
     var onRemove: (String) -> Void = { _ in }
 
     var body: some View {
-        MuesliTagGroup(
-            title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
-            tags: tags.map { MuesliTagGroup.Tag(id: $0, label: $0) },
-            style: .removable,
-            onRemove: { onRemove($0.label) },
-            onAdd: onAdd,
-            showsAdd: showsAdd,
-            visibleLimit: DictionaryListLogic.visibleTagLimit
-        )
+        Group {
+            switch DictionaryListLogic.tagCell(tags: tags) {
+            case .countButton:
+                MuesliTagGroup(tags: tags.map { MuesliTagGroup.Tag(id: $0, label: $0) }, onOpen: onOpen)
+            case .chips(let shown):
+                MuesliTagGroup(
+                    title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
+                    tags: shown.map { MuesliTagGroup.Tag(id: $0, label: $0) },
+                    style: .removable,
+                    onRemove: { onRemove($0.label) },
+                    onAdd: showsAdd ? onOpen : nil,
+                    showsAdd: showsAdd,
+                    visibleLimit: DictionaryListLogic.visibleTagLimit
+                )
+            }
+        }
         .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
@@ -1471,7 +1552,7 @@ struct DictionaryTagsCell: View {
 // MARK: - 13. NEW WORD ROW
 /// The row pinned above the first word: an always-ready field for the next word and its
 /// replacement. Return adds the word and keeps the row ready, Command-N focuses it.
-private struct DictionaryNewWordRow: View {
+struct DictionaryNewWordRow: View {
     let layout: MuesliTableColumnLayout<DictionarySortKey>
     let leadingInset: CGFloat
     @Binding var draft: DictionaryEditDraft
@@ -1513,7 +1594,7 @@ private struct DictionaryNewWordRow: View {
             HStack(spacing: 0) {
                 MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
-                    .frame(width: DictionaryRowMetrics.arrowWidth, alignment: .leading)
+                    .frame(width: DictionaryBrowserMetrics.arrowGutterWidth, alignment: .leading)
                     .accessibilityHidden(true)
                 MuesliInlineTextCell(placeholder: "Write as", text: $draft.replacement, focus: focus,
                                      focusValue: cell(.replacement), isRowHovered: true,
@@ -1521,17 +1602,24 @@ private struct DictionaryNewWordRow: View {
                                      onSubmit: onSubmit, onTab: { onTab(cell(.replacement), $0) })
             }
         case .threshold:
+            let spec = DictionaryTable.matchSpec(threshold: draft.threshold, columnWidth: layout.width(.threshold))
             HStack(spacing: MuesliTheme.spacing6) {
-                Text(DictionaryListLogic.percentLabel(draft.threshold))
+                if spec.showsMeter {
+                    MuesliInlineMeter(progress: DictionaryTable.meterProgress(draft.threshold))
+                }
+                Text(spec.percent)
                     .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .foregroundStyle(MuesliTheme.textPrimary)
                     .monospacedDigit()
-                Text(DictionaryListLogic.bandChip(for: draft.threshold))
+                Text(spec.band)
                     .font(MuesliTheme.metadata())
                     .foregroundStyle(MuesliTheme.textTertiary)
+                    .lineLimit(1)
             }
             .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+            .help(DictionaryListLogic.createRowMatchHelp)
             .accessibilityElement(children: .combine)
+            .accessibilityLabel("Match \(spec.percent), \(spec.band)")
         case .tags:
             Color.clear.frame(height: 1)
         case .addedAt:
@@ -1641,7 +1729,7 @@ private struct DictionaryThresholdPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             HStack {
-                Text("Match threshold")
+                Text(DictionaryListLogic.matchTerm + " threshold")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 Spacer()
@@ -1695,8 +1783,8 @@ private struct DictionaryThresholdPopover: View {
                 }
             }
 
-            Text("Higher means the heard word must sound closer before it is replaced. The arrow keys step by one on the Match cell.")
-                .font(MuesliTheme.metadataRegular())
+            Text(DictionaryListLogic.matchTermExplanation + " The arrow keys step by one on the Match cell.")
+                .font(MuesliTheme.metadata())
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

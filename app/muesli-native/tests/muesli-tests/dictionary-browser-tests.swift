@@ -202,3 +202,118 @@ struct DictionaryBrowserTests {
         #expect(controller.config.dictionarySuggestions.isEmpty)
     }
 }
+
+// MARK: - 13. LIBRARY PAGE BEHAVIOR
+extension DictionaryBrowserTests {
+    @Test("Match is the one term and explanation across the column, create row, help and Actions")
+    func matchTermIsUsedAcrossActionsAndHelp() {
+        #expect(DictionarySortKey.threshold.title == "Match")
+        #expect(DictionaryListLogic.matchTerm == "Match")
+        #expect(DictionaryListLogic.matchTermExplanation.contains("Match"))
+        #expect(DictionaryListLogic.matchTermExplanation.contains("Write as"))
+        #expect(DictionaryListLogic.matchColumnHelp == DictionaryListLogic.matchTermExplanation)
+        #expect(DictionaryListLogic.createRowMatchHelp == DictionaryListLogic.matchTermExplanation)
+        let word = CustomWord(word: "fenkaru", replacement: "Fen-Karu", tags: ["Product", "Team", "Clients"])
+        let spec = DictionaryTable.matchSpec(threshold: word.matchingThreshold, columnWidth: rem(DictionaryTable.matchWidth))
+        #expect(spec.percent == DictionaryListLogic.percentLabel(word.matchingThreshold))
+        #expect(spec.band == DictionaryListLogic.bandChip(for: word.matchingThreshold))
+    }
+
+    @Test("One Tags submenu holds the checkable tags and New tag instead of competing entries")
+    func singleTagsSubmenuAndNewTag() {
+        let word = CustomWord(word: "fenkaru", replacement: "Fen-Karu", tags: ["Clients", "Product", "Team"])
+        let rows = DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: ["Clients", "Product", "Team", "Other"])
+        #expect(DictionaryListLogic.tagsActionTitle == "Tags")
+        #expect(DictionaryListLogic.tagsPanelAddTitle == "Add tag…")
+        #expect(DictionaryListLogic.tagsPanelTitle(for: word) == "Tags for Fen-Karu")
+        #expect(rows.map(\.title) == ["Clients", "Product", "Team", "Other", "Add tag…"])
+        #expect(rows.map(\.isOn) == [true, true, true, false, false])
+        #expect(rows.last?.isAdd == true)
+    }
+
+    @Test("Keyboard movement scrolls the selected panel row whole into view")
+    @MainActor
+    func dictionaryPanelScrollsSelectedRowWhole() async throws {
+        try await expectRenderedActionPanelCentersSelection()
+        #expect(DictionaryListLogic.editingBarDetail(word: "fenkaru", column: .replacement) == "Editing fenkaru · Write as")
+    }
+
+    @Test("Bulk threshold and tag commands name the affected count the way Delete does")
+    func bulkActionsNameTheCount() {
+        #expect(DictionaryListLogic.bulkThresholdLabel(count: 3) == "Set match for 3 words")
+        #expect(DictionaryListLogic.bulkThresholdLabel(count: 1) == "Set match for 1 word")
+        #expect(DictionaryListLogic.bulkTagLabel(count: 3) == "Add tag to 3 words")
+        #expect(DictionaryListLogic.bulkTagLabel(count: 1) == "Add tag to 1 word")
+        #expect(DictionaryListLogic.bulkDeleteLabel(count: 3) == "Delete 3 words")
+    }
+
+    @Test("The tags panel lists every full name with check marks and Add tag")
+    func tagPanelListsFullNamesFromActions() {
+        let word = CustomWord(word: "fenkaru", replacement: "Fen-Karu", tags: ["Product"])
+        let rows = DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: ["Clients", "Product", "Team"])
+        #expect(rows.filter { !$0.isAdd }.map(\.title) == ["Clients", "Product", "Team"])
+        #expect(rows.first { $0.title == "Product" }?.isOn == true)
+        #expect(rows.first { $0.title == "Clients" }?.isOn == false)
+        #expect(rows.last == DictionaryListLogic.TagPanelRow(title: "Add tag…", isOn: false, isAdd: true))
+        let tags = CustomWord(word: "only", replacement: nil, tags: ["New"])
+        #expect(DictionaryListLogic.tagsPanelRows(tags: tags.tags, allTags: []).map(\.title) == ["New", "Add tag…"])
+    }
+
+    @Test("The arrow gutter clears the focused field outline and focus ring")
+    func arrowGutterClearsFocusedField() {
+        let gutter = DictionaryBrowserMetrics.arrowGutterWidth
+        #expect(DictionaryListLogic.arrowGutterClearsFocusOutline(gutterWidth: gutter))
+        #expect(!DictionaryListLogic.arrowGutterClearsFocusOutline(gutterWidth: rem(4)))
+        #expect(gutter >= MuesliTheme.glyphSmall + MuesliTheme.focusRingWidth * 2 + MuesliTheme.focusRingGap)
+    }
+
+    @Test("Adding a word reveals it, and an active filter that hides it is explained with a clear path")
+    func savedWordIsRevealedAndFilterExplained() {
+        let word = CustomWord(word: "alpha", replacement: nil)
+        var matching = DictionaryQuery()
+        matching.search = "alp"
+        #expect(DictionaryBrowser.revealAfterAdd(word: word, query: matching, tagCounts: []) == .visible(word.id))
+        var hiding = DictionaryQuery()
+        hiding.search = "beta"
+        let hidden = DictionaryBrowser.revealAfterAdd(word: word, query: hiding, tagCounts: [])
+        guard case .hidden(let notice) = hidden else {
+            Issue.record("A filtered-out new word should be explained")
+            return
+        }
+        #expect(notice.contains("alpha"))
+        #expect(notice.contains("Clear filters"))
+        #expect(notice.contains("search “beta”"))
+        #expect(DictionaryListLogic.scopeLabel(hiding, tagCounts: []) == "All words" || !notice.isEmpty)
+    }
+
+    @Test("At the narrow width the Dictionary bar drops Add word first and keeps the actions")
+    @MainActor
+    func narrowBarDropsAddWordFirst() async throws {
+        let bar = MuesliActionBar(
+            title: "Dictionary",
+            detail: "1 word",
+            secondaryLabel: "Add word",
+            secondaryShortcut: DictionaryShortcuts.add,
+            onSecondary: {},
+            primaryLabel: "Edit word",
+            onPrimary: {},
+            dropsSecondaryWhenTight: true,
+            onActions: {}
+        )
+        let narrow = RenderedViewProbe(bar, width: 300, height: 60)
+        await narrow.settle()
+        let narrowText = narrow.strings.joined(separator: "\n")
+        narrow.close()
+        #expect(narrowText.contains("Edit word"))
+        #expect(narrowText.contains("Actions"))
+        #expect(!narrowText.contains("Add word"))
+
+        let wide = RenderedViewProbe(bar, width: 700, height: 60)
+        await wide.settle()
+        let wideText = wide.strings.joined(separator: "\n")
+        wide.close()
+        #expect(wideText.contains("Add word"))
+        #expect(wideText.contains("Edit word"))
+        #expect(wideText.contains("Actions"))
+    }
+}

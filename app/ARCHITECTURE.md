@@ -261,3 +261,7 @@ The numbers in this table are local to it. No other file carries them.
 - [ai-elements-swift/scripts/README.md](ai-elements-swift/scripts/README.md): the scripts that maintain the icon source.
 - [scripts/fixtures/README.md](scripts/fixtures/README.md): the termination probe program.
 - [scripts/indic_mel_parity/README.md](scripts/indic_mel_parity/README.md): the mel spectrogram comparison scripts.
+
+## Library pages and shared search highlight
+
+The People, Dictations, Dictionary and Templates pages follow the approved library boards and consume the one shared design-system search highlight. `PeopleTable` and `PeopleListLogic` own the unnamed voice row with its meeting title line, the single Rename verb, editing context and compact unnamed split. `ActivityListLogic` and `ActivityPanelLogic` own the labelled period filter, occurrence counts in a fixed trailing column, time and source panel header and paste destination naming. `DictionaryListLogic`, `DictionaryTable` and `DictionaryBrowser` own the Match explanation and alignment, reserved check gutter, count-labelled bulk actions and the tags count panel. `MeetingTemplatesPageLogic` owns the validation line mapping and Remove line repair, reading sample notes preview, header Edit and Preview modes, narrow header and starter copy. `MuesliLineNumberedEditor` and `MuesliSampleNotesPreview` are shared design-system components with component folders, manifests, galleries and tests.

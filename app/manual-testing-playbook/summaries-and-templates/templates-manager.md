@@ -62,6 +62,7 @@ Preconditions:
 - Step 13: the **Templates** page opens again with the same list.
 - Step 15: both custom rows are gone and **Custom** shows **No custom templates yet** again.
 - An unknown placeholder such as `{{owner}}` in the layout marks the error line, blocks **Save** and names the nearest allowed placeholder.
+- Library page review: list metadata sits below the name, an unknown placeholder shows its notice with Remove line and a marked line, Save is disabled and Go to error jumps to the line, Preview opens from the header switch with the reading-type sample notes card and the model input behind What is sent to the model, and the narrow header keeps Back and the switch on one row.
 
 ### Evidence
 

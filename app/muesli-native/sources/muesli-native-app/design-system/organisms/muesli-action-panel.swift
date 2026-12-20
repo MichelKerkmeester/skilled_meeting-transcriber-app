@@ -117,6 +117,10 @@ struct MuesliActionSection: Identifiable {
 }
 
 enum MuesliActionPanelLogic {
+    /// Centers the selected row in the panel's scroll view, so keyboard movement always brings
+    /// a whole row into view and never leaves the next command as a sliver at the edge.
+    static let selectedRowScrollAnchor: UnitPoint = .center
+
     /// The sections whose actions match every word of the query, in their own order. An empty
     /// query keeps everything; a section left with no match is dropped.
     /// A row matches on its title and its description line, so a search can find a row by
@@ -505,7 +509,7 @@ struct MuesliActionPanel: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .onChange(of: selectedID) { _, id in
                     guard let id else { return }
-                    proxy.scrollTo(id)
+                    proxy.scrollTo(id, anchor: MuesliActionPanelLogic.selectedRowScrollAnchor)
                 }
             }
             if let preview {

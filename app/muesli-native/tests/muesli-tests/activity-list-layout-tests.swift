@@ -326,3 +326,124 @@ struct ActivityHeaderTests {
         #expect(!FrontAppPastePolicy.canPaste(into: nil, ownBundleID: "com.muesli.app"))
     }
 }
+
+// MARK: - 6. LIBRARY PAGE BEHAVIOR
+extension ActivityRowTests {
+    @Test("Every Dictations search occurrence uses the shared highlight and one fixed trailing count")
+    func dictationMatchesHighlightEveryOccurrence() {
+        let text = "The theme is the theatre"
+        let terms = MuesliSearchHighlightLogic.terms(in: "the")
+        let entry = ActivityFixture.dictation(text: text)
+        let row = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 4, searchTerms: terms,
+                                        locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(row.searchTerms == terms)
+        #expect(row.fixedMatchCount == 4)
+        // The Dictations list draws the count in its fixed trailing column, never in the
+        // accessories, so the app chip stays exactly where it is and no text matches the count.
+        #expect(row.accessories == [.tag("Slack", .neutral)])
+        #expect(!row.accessories.contains(.text("4 matches")))
+        let feed = ActivityListLogic.row(for: entry, showsKind: true, matchCount: 4, searchTerms: terms,
+                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(feed.fixedMatchCount == nil)
+        #expect(feed.accessories.contains(.text("4 matches")))
+        let count = MuesliSearchHighlightLogic.occurrenceCount(in: text, terms: terms)
+        #expect(count == 4)
+        let attributed = MuesliSearchHighlightLogic.attributed(text, terms: terms)
+        let tintedRuns = attributed.runs.filter { $0.backgroundColor == MuesliTheme.searchHighlight }
+        #expect(tintedRuns.count == count)
+    }
+
+    @Test("A changing match count sits in one fixed column and never shifts the app chips")
+    func dictationMatchCountsDoNotShiftAppChips() {
+        let entry = ActivityFixture.dictation(text: "Send the review notes")
+        let one = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 1, searchTerms: ["the"],
+                                        locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        let many = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 12, searchTerms: ["the"],
+                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(one.accessories == many.accessories)
+        #expect(one.accessories == [.tag("Slack", .neutral)])
+        #expect(!one.accessories.contains(.text("1 match")))
+        #expect(!many.accessories.contains(.text("12 matches")))
+        #expect(one.fixedMatchCount == 1 && many.fixedMatchCount == 12)
+        #expect(MuesliMatchCount.label(1) == "1 match")
+        #expect(MuesliMatchCount.label(12) == "12 matches")
+        #expect(ActivityListLogic.matchCountColumnWidth > 0)
+    }
+}
+
+extension ActivityActionTests {
+    @Test("The Dictations panel names the selected time and source and the paste destination")
+    func dictationPanelNamesTimeSourceAndDestination() {
+        let entry = ActivityFixture.dictation(text: "Send the launch notes", app: "Notes",
+                                              at: "2025-10-09T16:42:00Z")
+        let row = ActivityFixture.row(entry)
+        let now = MeetingBrowserLogic.parseDate("2025-10-09T18:00:00Z")!
+        let header = ActivityPanelLogic.selectionHeader(row: row, entry: entry, now: now,
+                                                        locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(header == "Today at 16:42 · Notes")
+        let items = ActivityActionLogic.items(for: row, entry: entry, pasteDestination: "Mail")
+        #expect(items.first { $0.id == .paste }?.title == "Paste into Mail")
+        #expect(PasteDestinationLogic.actionTitle(destinationName: "Mail") == "Paste into Mail")
+        #expect(PasteDestinationLogic.actionTitle(destinationName: nil) == "Paste to front app")
+        #expect(PasteDestinationLogic.actionTitle(destinationName: "   ") == "Paste to front app")
+    }
+
+    @Test("Setup commands group one level down under Setup in the Dictations actions")
+    @MainActor
+    func dictationSetupGroupsCommands() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let database = DictationStore(databaseURL: root.appendingPathComponent("test.db"))
+        try database.migrateIfNeeded()
+        let store = makeTestConfigStore(supportDirectory: root)
+        store.save(AppConfig())
+        let controller = MuesliController(runtime: .init(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                                          dictationStore: database, configStore: store)
+        let view = DictationsView(appState: controller.appState, controller: controller)
+        let actions = view.screenActions(selectedFilter: .all)
+        #expect(actions.contains { $0.title == "App formatting…" } == false)
+        #expect(actions.contains { $0.title == "Set up iCloud sync…" } == false)
+        let setup = try #require(actions.first { $0.id == "setup" })
+        #expect(setup.title == "Setup")
+        #expect(setup.children?.count == 1)
+        #expect(setup.children?.first?.actions.map(\.title) == ["App formatting…", "Set up iCloud sync…"])
+        #expect(setup.children?.first?.actions.map(\.id) == ["formatting", "icloud-sync"])
+    }
+
+    @Test("The action panel centers its selected row so the last command is never a sliver")
+    @MainActor
+    func dictationPanelScrollsWholeRows() async throws {
+        try await expectRenderedActionPanelCentersSelection()
+    }
+}
+
+extension ActivityHeaderTests {
+    @Test("The Dictations header names the period and the search count separates occurrences from dictations")
+    func dictationsHeaderNamesThePeriod() {
+        #expect(HistoryDateFilter.lastWeek.label == "Last week")
+        #expect(HistoryDateFilter.all.label == "All time")
+        #expect(ActivityListLogic.searchCountLabel(matches: 15, records: 13) == "15 matches in 13 dictations")
+        #expect(ActivityListLogic.searchCountLabel(matches: 1, records: 1) == "1 match in 1 dictation")
+        #expect(ActivityListLogic.searchCountLabel(matches: 0, records: 3) == nil)
+        #expect(ActivityListLogic.barCountLabel(shown: 13, total: 32, searching: true) == "13 of 32 dictations")
+        #expect(ActivityListLogic.barCountLabel(shown: 32, total: 32, searching: false) == "32 dictations")
+    }
+
+    @Test("A dismissed setup tip stays hidden for the session and leaves the notice slot quiet")
+    func dismissedSetupTipStaysHiddenForSession() {
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true,
+                                       sessionSuppressed: true) == nil)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true) == .formatting)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: false, syncInvited: true) == .sync)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: false, syncInvited: false) == nil)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true,
+                                       iCloudFailed: true, sessionSuppressed: true) == .iCloudFailed)
+        #expect(ActivityNotice.current(tab: .meetings, formattingInvited: true, syncInvited: true,
+                                       iCloudFailed: true) == .iCloudFailed)
+        var config = AppConfig()
+        #expect(ActivityNotice.formattingInvited(config))
+        config.dictationFormattingSetupDismissed = true
+        #expect(!ActivityNotice.formattingInvited(config))
+    }
+}

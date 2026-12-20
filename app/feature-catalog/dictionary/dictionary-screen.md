@@ -31,6 +31,9 @@ Every cell is plain text at rest. Hovering a row draws a Slate hairline round it
 Command-K opens the action panel for the selected word: "Edit word", "Set threshold…" (Shift-Command-M) with "Custom threshold…" opening the Match slider, "Edit tags…" (Command-T), "Add tag" and "Remove tag" pages, "Duplicate" (Command-D, and leaving the copy unchanged removes it, so no exact twin stays), "Select" (Shift-Command-Return) and "Delete word…" (Control-X) in coral. A delete always asks in a confirmation dialog before `removeCustomWords` runs. The panel's Dictionary section holds "Add word", "Import dictionary…" (Shift-Command-I), "Select all shown words" (Command-A in the empty search field), "Export dictionary…" (Command-E), the suggestions switch, "Show", "Threshold" and "Tag" pages that repeat the filter chip's choices, a "Sort" page with every column and both directions, with a check on the ones in use, and, while a filter is on, "Clear filters". A right click offers the word's actions as a menu. Turning "Dictionary suggestions" on without Accessibility permission shows the alert "Enable Accessibility?" instead of a saved setting. An empty list shows "No custom words yet" with an "Add word" button and a quieter "Import dictionary…" button.
 
 `DictionaryBrowser.visible` returns the matching rows in the chosen order, and the action bar reports how many are shown against the total. The table's parts are the shared editable table of the design system, so later pages reuse its header, cells and keys.
+### Library page review
+
+The Tags board governs the page. The create row Match percentage aligns with the word rows, and Match is explained as the closeness needed before Write as replaces the heard word across the column, create row, help and Actions. The replacement cell reserves an arrow gutter that clears the focused outline, and the editing bar names the word and column with an Esc hint beside Save. One Tags submenu holds checkable existing tags and New tag, and the keyboard panel lists full tag names with Add tag. Bulk selection always reserves the check gutter so columns never shift, focused and checked rows read apart, and threshold and tag commands name the count such as "Set match for 3 words" and "Add tag to 3 words". At 200 percent zoom the sort chip shortens first and three or more tags collapse to a count button such as "3 tags" that opens the same full-name keyboard panel, also reachable from Actions. A saved word is revealed, or an active filter that hides it is explained with Clear filters. At the 520 point minimum width Add word gives way first. Word and replacement cells use the shared `MuesliSearchHighlightLogic`. The compact rail centers the complete selected target and keeps Settings pinned at its foot.
 
 ---
 
@@ -40,11 +43,11 @@ Command-K opens the action panel for the selected word: "Edit word", "Set thresh
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 27: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1229: DictionaryTableRow draws one word as a 36 point row of cells |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1381: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 28: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1299: DictionaryTableRow draws one word as a 36 point row of cells |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1455: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 248: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
+| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 320: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
 | `muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | Shared | line 116: MuesliInlineTableLayout fits the columns to the width and sorts on a header click |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | Shared | line 123: MuesliTableHeader draws the sortable column header |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |

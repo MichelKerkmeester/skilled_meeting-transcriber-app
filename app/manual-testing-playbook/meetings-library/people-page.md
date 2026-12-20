@@ -62,6 +62,7 @@ Preconditions:
 - Step 10: the **Transcription** section holds the rows **Remember voices**, **Name speakers automatically** and **Show live speaker names**, each with a switch.
 - Step 11: the voice settings sheet closes and a sheet titled **Review older meetings** opens in its place, then **Done** closes it. **Calibration** shows **Calibration needs confirmed voice samples from at least two meetings.**
 - Step 12: a dialog titled **Forget all voices?** opens with a **Forget all voices** button and a **Cancel** button. After **Cancel** and **Done** the table still shows `Captain Teasel` under **VOICES**.
+- Library page review: unnamed voices show the speaker label and calendar meeting title on two lines at 200 percent and 520 pt, the bar says Rename with an editing context and Esc hint, the empty state links to Meetings, the compact count keeps the unnamed split, and the search highlight uses the shared component.
 
 ### Evidence
 

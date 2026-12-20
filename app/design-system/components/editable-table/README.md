@@ -4,7 +4,7 @@ The inline editable table of the Dictionary and People pages: a sortable header,
 
 **Anatomy.** Parts: header, sort chip, row, text cell, meter, group header, disclosure triangle and child row. `MuesliTableHeader` lays out the columns and active sort arrow, `MuesliTableSortChip` picks the sort key and direction, and cells switch between resting text, hover and an inline field.
 
-**Variants and sizes.** One axis, `cellState`, with `rest`, `hover` and `focus`. `MuesliInlineTableLayout` computes column widths and insets from the table width. One row height per table.
+**Variants and sizes.** One axis, `cellState`, with `rest`, `hover` and `focus`. `MuesliInlineTableLayout` computes column widths and insets from the table width. The check gutter is reserved in every row and header whether or not checks are drawn, so bulk selection never shifts columns. A child row can take `detailWidth` and `detailTrailingInset` so a folded date aligns under its column instead of the trailing edge. One row height per table.
 
 **States.** Rest, hover, focused, editing, selected and disabled. A focused cell shows the edit field with its edge, hover shows the row fill and a selected row uses the selection plate. Invalid values show the destructive edge.
 

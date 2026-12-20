@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
   "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
   "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -39,28 +40,28 @@
       "zoom"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/people-table.swift",
-      "app/muesli-native/sources/muesli-native-app/people-view.swift",
-      "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
-      "app/muesli-native/sources/muesli-native-app/dictations-view.swift",
-      "app/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/activity-list-components.swift",
-      "app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
-      "app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift",
-      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
-      "app/muesli-native/sources/muesli-core/meeting-template-skeleton.swift"
+      "implementation-summary.md",
+      "scratch/011-contract.md",
+      "app/design-system/components.json",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "app/README.md",
+      "app/assets/screenshots/screens/index.md",
+      "app/assets/screenshots/components/index.md",
+      "scratch/baseline.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log",
+      "scratch/check-set.log",
+      "scratch/side-by-side.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -88,99 +89,93 @@
         "source": "derived"
       },
       {
-        "name": "people-table-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "people-table.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-table.swift",
+        "name": "011-contract.md",
+        "kind": "doc",
+        "path": "scratch/011-contract.md",
         "source": "derived"
       },
       {
-        "name": "people-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
         "source": "derived"
       },
       {
-        "name": "people-list-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
-        "name": "people-view-model.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
-        "name": "dictations-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dictations-view.swift",
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
         "source": "derived"
       },
       {
-        "name": "activity-list-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
         "source": "derived"
       },
       {
-        "name": "activity-list-components.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/activity-list-components.swift",
+        "name": "baseline.md",
+        "kind": "doc",
+        "path": "scratch/baseline.md",
         "source": "derived"
       },
       {
-        "name": "dictionary-list-layout.swift",
+        "name": "build.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift",
+        "path": "scratch/build.log",
         "source": "derived"
       },
       {
-        "name": "dictionary-view.swift",
+        "name": "gate1.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
+        "path": "scratch/gate1.log",
         "source": "derived"
       },
       {
-        "name": "dictionary-browser-views.swift",
+        "name": "gate2.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift",
+        "path": "scratch/gate2.log",
         "source": "derived"
       },
       {
-        "name": "sidebar-view.swift",
+        "name": "render.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "path": "scratch/render.log",
         "source": "derived"
       },
       {
-        "name": "dashboard-root-view.swift",
+        "name": "check-set.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+        "path": "scratch/check-set.log",
         "source": "derived"
       },
       {
-        "name": "meeting-templates-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift",
+        "name": "side-by-side.md",
+        "kind": "doc",
+        "path": "scratch/side-by-side.md",
         "source": "derived"
       },
       {
-        "name": "meeting-templates-manager-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-template-skeleton.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/meeting-template-skeleton.swift",
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -206,25 +201,33 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The library pages carry a cluster of blocking and friction findings from the library audit",
     "created_at": "2026-12-19T06:57:31Z",
-    "last_save_at": "2026-12-19T09:00:23.337Z",
+    "last_save_at": "2026-12-19T22:33:49.540Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ecdaa3450b96d130588b1e041ca1ca609e2641aa4517ce078411cf3d8f31e51e",
+    "source_fingerprint": "sha256:170e88cd21aefa4cc635d7a19fcfb2f82c1e46f4f8c86fbb325103b943707a6b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9cdb8f5701cb3d7ff0f2af17d1c7163f283889af4f52d92d365d309251200ba3",
+      "spec.md": "428688cd1d2c9103592d55f72076510d48e2548d644466551981fdf9c99ed6b5",
       "plan.md": "0b2d50b3ff7b28fdb2ac64c409784f524e72029e1faf311b6befe61657c18037",
-      "tasks.md": "ce28c437e816a0dae895464823ed1def2c0f17254f2ead6d3ae9a6096ce0ee62"
+      "tasks.md": "d00eef49b36d577357fe202df842e66f200e5913299b73fe6252925eb5ff289c",
+      "implementation-summary.md": "25ac8843b6def5253af80a95baf3a627734dee5519b0aaa667250ace34a05ff7"
     },
     "last_active_child_id": null,
     "last_active_at": null

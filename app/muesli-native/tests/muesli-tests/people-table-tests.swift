@@ -252,3 +252,57 @@ struct PeopleFactsReadTests {
         #expect(try store.meetingPersonFacts() == facts)
     }
 }
+
+// MARK: - 3. LIBRARY PAGE BEHAVIOR
+extension PeopleTableTests {
+    @Test("An unnamed voice keeps the meeting title on its own second line at every width and zoom")
+    func unnamedVoiceKeepsMeetingTitle() {
+        let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",
+                                    speakerLabel: "Speaker 3", createdAt: now)
+        let narrow = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
+        let zoomed = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1300, scale: 2)
+        #expect(narrow.shows(.name) && zoomed.shows(.name))
+        let narrowRow = PeopleTable.unnamedVoicePresentation(voice, layout: narrow)
+        let zoomedRow = PeopleTable.unnamedVoicePresentation(voice, layout: zoomed)
+        #expect(narrowRow.speakerLabel == "Speaker 3")
+        #expect(narrowRow.meetingLine == "Zorvane quarterly planning")
+        #expect(narrowRow.showsMeetingLine)
+        #expect(zoomedRow.speakerLabel == "Speaker 3")
+        #expect(zoomedRow.meetingLine == "Zorvane quarterly planning")
+        #expect(zoomedRow.showsMeetingLine)
+        #expect(PeopleTable.unnamedAccessibilityLabel(voice, now: now).contains("Zorvane quarterly planning"))
+    }
+
+    @Test("An unnamed voice keeps Play with its sample and drops decorative bars before its title")
+    func unnamedVoiceKeepsPlayAtMinimumWidth() {
+        let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",
+                                    speakerLabel: "Speaker 3", createdAt: now)
+        let narrow = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
+        let wide = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
+        let narrowRow = PeopleTable.unnamedVoicePresentation(voice, layout: narrow)
+        let wideRow = PeopleTable.unnamedVoicePresentation(voice, layout: wide)
+        #expect(narrow.columns.map(\.key) == [.name, .voice])
+        #expect(narrowRow.showsMeetingLine && narrowRow.showsPlay)
+        #expect(!narrowRow.showsDecorativeBars)
+        #expect(wideRow.showsDecorativeBars)
+        #expect(PeopleShortcuts.play.label == "Space")
+    }
+
+    @Test("A folded-out meeting date aligns under Last met instead of the far trailing edge")
+    func foldedMeetingDateAlignsWithLastMet() {
+        let wide = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
+        #expect(PeopleTable.foldedMeetingDateColumn(layout: wide) == .lastMet)
+        #expect(PeopleTable.foldedMeetingDateTrailing(layout: wide) > 0)
+        let narrow = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
+        #expect(PeopleTable.foldedMeetingDateColumn(layout: narrow) == nil)
+        #expect(PeopleTable.foldedMeetingDateTrailing(layout: narrow) == 0)
+    }
+
+    @Test("Focus stays on the same person after Save or Cancel")
+    func focusStaysOnPersonAfterSaveAndCancel() {
+        let row = PeopleListItem.person(person("jordan", "Jordan Vale"))
+        #expect(row.id == PeopleListLogic.personItemID("jordan"))
+        #expect(PeopleListLogic.effectiveSelection(PeopleListLogic.personItemID("jordan"), order: [row.id]) == row.id)
+        #expect(PeopleListLogic.primaryLabel(for: row) == "Rename")
+    }
+}

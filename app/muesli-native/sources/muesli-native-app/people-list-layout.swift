@@ -135,10 +135,36 @@ enum PeopleListLogic {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
+    /// The ActionBar's count: "People · 12 people". A compact bar keeps the unnamed split
+    /// ("12 people · 2 unnamed") so the count stays actionable when the detail is short, and
+    /// while a name edits the bar names the editing context with its Escape cancel hint.
+    static func compactBarDetail(people: Int, unnamed: Int) -> String {
+        let count = peopleCount(people)
+        switch unnamed {
+        case 0: return count
+        case 1: return "\(count) · 1 unnamed"
+        default: return "\(count) · \(unnamed) unnamed"
+        }
+    }
+
+    /// The editing bar's context line, shown instead of library totals while a name holds the
+    /// keyboard.
+    static func editingContext(name: String?) -> String {
+        guard let name, !name.isEmpty else { return "Editing name" }
+        return "Editing name of \(name)"
+    }
+
+    /// What the empty state says and where its action goes: Meetings, so the reader can start
+    /// or open a meeting, with the agent CLI guidance kept in help rather than the body.
+    static let emptyStateActionTitle = "Open Meetings"
+    static let emptyStateActionHelp = "Go to Meetings to record or open a meeting"
+    static let emptyStateBody = "Start by recording or opening a meeting. Each meeting's speakers can be named here afterwards."
+    static let emptyStateHelp = "An agent can name speakers too, with muesli-cli speakers assign."
+
     /// What Return does on a row, named on the action bar.
     static func primaryLabel(for item: PeopleListItem?) -> String? {
         switch item {
-        case .person: return "Edit name"
+        case .person: return "Rename"
         case .voice: return "Name voice"
         case nil: return nil
         }

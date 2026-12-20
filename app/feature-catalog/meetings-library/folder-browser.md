@@ -65,7 +65,7 @@ The views live in `meetings-folder-browser.swift` and `muesli-person-card.swift`
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2013: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2380: personLinks builds each person's card, People route, filter and rename |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6914: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 422: meetingsSection draws one Meetings row with no folder rows under it |
 
 ### Validation And Tests
 

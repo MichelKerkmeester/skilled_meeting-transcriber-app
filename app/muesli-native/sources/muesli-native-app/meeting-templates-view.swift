@@ -246,24 +246,50 @@ enum MeetingTemplatesPageLogic {
         return skeleton.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
     }
 
-    /// The heading helper's note: how many headings it found and how many of them would keep
-    /// only the text written under them, so the operator chooses with the limit in view.
+    /// The heading helper's note: how many headings it found, which three sections the model
+    /// can fill and how many headings would keep only the text written under them.
     static func headingHelperNote(headingCount: Int, withoutPlaceholder: Int) -> (lead: String, rest: String) {
         let lead = "Your instructions contain \(headingCount) \(headingCount == 1 ? "heading" : "headings")."
         let copies = "Create layout from headings copies \(headingCount == 1 ? "it" : "them") here."
+        let fillable = modelFilledTitles.joined(separator: ", ")
         let limit: String
         if withoutPlaceholder == 0 {
             limit = "Each one gets a placeholder the model fills."
         } else {
             let sections = withoutPlaceholder == 1 ? "1 section" : "\(withoutPlaceholder) sections"
-            limit = "Only Summary, Action Items and Decisions have a placeholder the model fills, so \(withoutPlaceholder == headingCount ? "" : "the other ")\(sections) would keep the text you write under \(withoutPlaceholder == 1 ? "it" : "them"). Keep instructions only if you want the model to write every section."
+            limit = "Only \(fillable) have a placeholder the model fills, so \(withoutPlaceholder == headingCount ? "" : "the other ")\(sections) would keep the text you write under \(withoutPlaceholder == 1 ? "it" : "them"). Keep instructions only if you want the model to write every section."
         }
         return (lead, "\(copies) \(limit)")
+    }
+
+    /// The three sections the model fills when a layout is made from the instructions.
+    static var modelFilledTitles: [String] {
+        [MeetingTemplatePlaceholder.summary, .action_items, .decisions].map { placeholder in
+            switch placeholder {
+            case .summary: return "Summary"
+            case .action_items: return "Action items"
+            case .decisions: return "Decisions"
+            default: return placeholder.rawValue
+            }
+        }
     }
 
     static func starterSkeleton() -> String {
         "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Summary\n{{summary}}\n\n## Action Items\n{{action_items}}\n\n## Decisions\n{{decisions}}\n"
     }
+
+    /// The row the preview sample switch names: the short sample label, not the fixture title.
+    static func previewSampleTitle(for id: String) -> String {
+        switch id {
+        case "fixture-planning-session": return "Planning session"
+        case "fixture-customer-call": return "Customer call"
+        default: return fixture(id: id).title
+        }
+    }
+
+    /// The preview's no-model notice: the sample meeting comes from this Mac and runs without a
+    /// model.
+    static let previewSampleNotice = "This preview uses a sample on this Mac. It runs without a model."
 
     /// The fallback when the caret of the skeleton editor is out of reach: the token goes on a
     /// line of its own at the end, never glued to the last heading.
@@ -283,6 +309,210 @@ enum MeetingTemplatesPageLogic {
     /// The count line the action bar shows, such as "2 custom, 6 starters".
     static func countLine(customCount: Int, starterCount: Int) -> String {
         "\(customCount) custom, \(starterCount) \(starterCount == 1 ? "starter" : "starters")"
+    }
+
+    // MARK: Validation repair, preview and mode
+
+    /// The one-based line and token a layout diagnostic points at, mapped from the validator's
+    /// character offsets so the repair names and clears the exact line.
+    struct DiagnosticLine: Equatable {
+        let line: Int
+        let text: String
+        let token: String?
+    }
+
+    static func diagnosticLine(for diagnostic: MeetingTemplateSkeletonDiagnostic, in skeleton: String) -> DiagnosticLine? {
+        guard let line = MuesliLineNumberedEditorLogic.line(forCharacterOffset: diagnostic.range.lowerBound,
+                                                             in: skeleton),
+              let text = MuesliLineNumberedEditorLogic.line(at: line, in: skeleton) else { return nil }
+        return DiagnosticLine(line: line, text: text, token: diagnostic.token)
+    }
+
+    /// The error notice shown above the layout editor: it names the unknown placeholder and
+    /// offers the one-click Remove line repair.
+    static let removeLineTitle = "Remove line"
+    static let goToErrorTitle = "Go to error"
+
+    struct ValidationNotice: Equatable {
+        let title: String
+        let message: String
+        let actionTitle: String
+    }
+
+    static func validationNotice(for diagnostic: MeetingTemplateSkeletonDiagnostic) -> ValidationNotice {
+        let token = diagnostic.token ?? ""
+        if diagnostic.isUnknownPlaceholder {
+            return ValidationNotice(title: "Unknown placeholder \(token)",
+                                    message: "Remove this line, or replace \(token) with one of the allowed placeholders.",
+                                    actionTitle: removeLineTitle)
+        }
+        return ValidationNotice(title: diagnostic.message,
+                                message: "Fix the placeholder on its line, or use \(removeLineTitle).",
+                                actionTitle: removeLineTitle)
+    }
+
+    /// Removes only the standalone offending line when the line holds nothing else, or the
+    /// diagnosed occurrence from that line otherwise, so every other line of the draft is
+    /// preserved and an earlier copy of the token on the same line is left alone.
+    static func removingOffendingLine(for diagnostic: MeetingTemplateSkeletonDiagnostic, in skeleton: String) -> String {
+        guard let info = diagnosticLine(for: diagnostic, in: skeleton) else { return skeleton }
+        var lines = skeleton.components(separatedBy: "\n")
+        let index = info.line - 1
+        guard lines.indices.contains(index) else { return skeleton }
+        let token = diagnostic.token ?? ""
+        if !token.isEmpty, info.text.trimmingCharacters(in: .whitespaces) == token {
+            lines.remove(at: index)
+            return lines.joined(separator: "\n")
+        }
+        guard !token.isEmpty else { return skeleton }
+        let lineStart = lines[..<index].reduce(0) { $0 + $1.count + 1 }
+        let lower = diagnostic.range.lowerBound - lineStart
+        let upper = diagnostic.range.upperBound - lineStart
+        let line = lines[index]
+        guard lower >= 0, lower < upper, upper <= line.count else { return skeleton }
+        let lowerIndex = line.index(line.startIndex, offsetBy: lower)
+        let upperIndex = line.index(line.startIndex, offsetBy: upper)
+        var repaired = line
+        repaired.removeSubrange(lowerIndex..<upperIndex)
+        lines[index] = repaired
+        return lines.joined(separator: "\n")
+    }
+
+    /// Maps a validator character range to the UTF-16 range an AppKit text view selects, so
+    /// non-ASCII text before the error never shifts the caret or splits a surrogate pair.
+    static func utf16SelectionRange(for range: Range<Int>, in text: String) -> NSRange {
+        let characters = Array(text)
+        let lower = min(max(range.lowerBound, 0), characters.count)
+        let upper = min(max(range.upperBound, lower), characters.count)
+        let location = (String(characters[..<lower]) as NSString).length
+        let length = (String(characters[lower..<upper]) as NSString).length
+        return NSRange(location: location, length: length)
+    }
+
+    /// The action bar's count while the layout is invalid: "1 layout error".
+    static func layoutErrorCount(_ count: Int) -> String {
+        count == 1 ? "1 layout error" : "\(count) layout errors"
+    }
+
+    static func barDetail(customCount: Int, starterCount: Int, layoutErrors: Int) -> String {
+        layoutErrors > 0 ? layoutErrorCount(layoutErrors) : countLine(customCount: customCount, starterCount: starterCount)
+    }
+
+    /// Edit and Preview are view modes of the one unsaved draft: switching never saves or
+    /// changes the draft, and the editor selection is restored when Edit comes back.
+    enum DetailMode: Hashable, Equatable {
+        case edit, preview
+
+        var title: String { self == .edit ? "Edit" : "Preview" }
+    }
+
+    static func sampleNotesContent(fixture: MeetingTemplatePreviewFixture) -> SampleNotesContent {
+        let decisions = fixture.decisions.components(separatedBy: "\n").compactMap { line -> String? in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") else { return nil }
+            return String(trimmed.dropFirst(2)).trimmingCharacters(in: .whitespaces)
+        }
+        let baseDate = previewBaseDate(fixture.date)
+        let actionItems = fixture.actionItems.components(separatedBy: "\n").enumerated().compactMap { lineIndex, line -> SampleNotesActionItem? in
+            var trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard trimmed.hasPrefix("- [") else { return nil }
+            var isChecked = false
+            if trimmed.hasPrefix("- [x]") || trimmed.hasPrefix("- [X]") { isChecked = true }
+            trimmed = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+            var owner: String? = nil
+            if let colon = trimmed.range(of: ": ") {
+                let prefix = String(trimmed[..<colon.lowerBound]).trimmingCharacters(in: .whitespaces)
+                if !prefix.isEmpty {
+                    owner = prefix
+                    trimmed = String(trimmed[colon.upperBound...]).trimmingCharacters(in: .whitespaces)
+                }
+            }
+            return SampleNotesActionItem(title: trimmed, owner: owner,
+                                         due: previewDueLabel(baseDate: baseDate, offsetDays: 3 * (lineIndex + 1)),
+                                         isChecked: isChecked)
+        }
+        return SampleNotesContent(title: fixture.title, date: previewDateLabel(fixture.date),
+                                  attendees: fixture.attendees, summary: fixture.summary,
+                                  decisions: decisions, actionItems: actionItems)
+    }
+
+    private static func previewBaseDate(_ raw: String?) -> Date? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd"
+        return parser.date(from: raw)
+    }
+
+    /// The short due date of a sample action item, derived from the sample meeting's date so the
+    /// invented fixture carries owner and date beside every checkbox.
+    private static func previewDueLabel(baseDate: Date?, offsetDays: Int) -> String? {
+        guard let baseDate, let due = Calendar(identifier: .gregorian).date(byAdding: .day, value: offsetDays, to: baseDate) else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "d MMM"
+        return formatter.string(from: due)
+    }
+
+    /// Converts an ISO fixture date to the reading order the sample notes card shows, such as
+    /// "14 October 2026", returning the raw value when it is not an ISO date.
+    static func previewDateLabel(_ raw: String?) -> String? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd"
+        guard let date = parser.date(from: raw) else { return raw }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "d MMMM yyyy"
+        return formatter.string(from: date)
+    }
+
+    /// The short height of the Instructions field, sized to its content so a short instruction
+    /// leaves room for the layout and its error instead of holding a fixed empty well.
+    static func instructionsMinHeight(text: String) -> CGFloat {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return rem(64) }
+        let lines = trimmed.components(separatedBy: "\n").count + max(0, trimmed.count / 72)
+        return min(max(rem(64), rem(24) + CGFloat(lines) * rem(16)), rem(130))
+    }
+
+    /// The secondary line a template list row shows below its name, instead of badges that
+    /// squeeze the title.
+    static func listMetadata(isDefault: Bool, hasLayout: Bool, isStarter: Bool) -> String? {
+        if isDefault { return "Default for new meetings" }
+        guard !isStarter else { return nil }
+        return hasLayout ? "Custom layout" : "Instructions only"
+    }
+
+    /// Whether a starter row carries the one Fallback cue, and the detail callout explaining
+    /// Auto's fallback role once near Auto.
+    static func starterRowFallbackCue(kind: MeetingTemplateKind) -> Bool {
+        kind == .auto
+    }
+
+    static func starterDetailBadges(kind: MeetingTemplateKind, isDefault: Bool, category: String?) -> [String] {
+        var badges: [String] = []
+        if let category { badges.append(category) }
+        badges.append("Starter")
+        if isDefault { badges.append("Default") }
+        return badges
+    }
+
+    enum StarterBlock: Equatable { case instructions, layout }
+    enum StarterBlockChrome: Equatable { case reading, codeWell }
+
+    /// The row focus returns to after Back in the narrow layout: the still-selected row, or
+    /// the first listed row when that selection is gone.
+    static func focusAfterBack(selectedID: String?, order: [String]) -> String? {
+        if let selectedID, order.contains(selectedID) { return selectedID }
+        return order.first
+    }
+
+    /// Starter Instructions read as reading text; only the literal Output layout uses the
+    /// monospaced code well.
+    static func starterChrome(for block: StarterBlock) -> StarterBlockChrome {
+        block == .instructions ? .reading : .codeWell
     }
 
     struct EditorActions: Equatable {
@@ -307,20 +537,27 @@ enum MeetingTemplatesPageLogic {
         case save
         case edit
         case duplicate
+        case goToError
 
         var title: String {
             switch self {
             case .save: return "Save"
             case .edit: return "Edit template"
             case .duplicate: return "Duplicate to edit"
+            case .goToError: return "Go to error"
             }
         }
     }
 
     /// The action the bar's primary button and Return run: Save for a changed or new draft,
-    /// Edit for a stored custom template, and Duplicate to edit for a read-only starter.
-    static func primaryAction(hasDraft: Bool, isNewDraft: Bool, isDirty: Bool, starterSelected: Bool) -> PrimaryAction? {
-        if hasDraft { return isDirty || isNewDraft ? .save : .edit }
+    /// Edit for a stored custom template, and Duplicate to edit for a read-only starter. While
+    /// the layout is invalid Save is disabled in the header and this becomes Go to error.
+    static func primaryAction(hasDraft: Bool, isNewDraft: Bool, isDirty: Bool, starterSelected: Bool,
+                              hasLayoutErrors: Bool = false) -> PrimaryAction? {
+        if hasDraft {
+            if hasLayoutErrors { return .goToError }
+            return isDirty || isNewDraft ? .save : .edit
+        }
         return starterSelected ? .duplicate : nil
     }
 
@@ -383,11 +620,9 @@ enum MeetingTemplatesPageLogic {
     /// The line under the default switch, which says what the switch does in its current state.
     static func defaultSwitchHelp(isSaved: Bool, isOn: Bool, currentDefaultName: String?) -> String {
         guard isSaved else { return "Save the template first." }
-        if isOn {
-            return "New meetings are summarised with this template. You can still switch one meeting's template from its Template menu. Off falls back to Auto."
-        }
+        if isOn { return "New meetings start with this template." }
         let current = currentDefaultName ?? "Auto"
-        return "Off. New meetings use \(current). Turn on to use this template instead."
+        return "Off. New meetings use \(current)."
     }
 
     /// The preview intro for a template with no layout: the output depends on the meeting.
@@ -434,6 +669,7 @@ struct TemplatesPage: View {
         case select(String)
         case newDraft
         case duplicate(String)
+        case backToList
     }
 
     @State private var selection: String?
@@ -443,11 +679,14 @@ struct TemplatesPage: View {
     @State private var banner: TemplatesBannerMessage?
     @State private var isImporting = false
     @State private var previewFixtureID: String = MeetingTemplatesPageLogic.defaultFixture().id
+    @State private var detailMode: MeetingTemplatesPageLogic.DetailMode = .edit
     @State private var showInstructionTail = false
     @State private var showNameError = false
     @State private var showContentError = false
     @State private var saveError: String?
     @State private var narrowShowsDetail = false
+    @State private var skeletonFocusRequest = 0
+    @State private var savedSkeletonSelection: NSRange?
     @State private var panel = MuesliActionPanelState()
     @State private var showIconPicker = false
     @State private var iconAnchor = MuesliMenuAnchorModel()
@@ -457,6 +696,7 @@ struct TemplatesPage: View {
     @FocusState private var nameFocused: Bool
     @FocusState private var skeletonFocused: Bool
     @FocusState private var promptFocused: Bool
+    @FocusState private var listRowFocus: String?
 
     private var customTemplates: [CustomMeetingTemplate] {
         appState.config.customMeetingTemplates
@@ -507,17 +747,32 @@ struct TemplatesPage: View {
         draft != nil && draft?.id == nil
     }
 
+    private var currentLayoutDiagnostics: [MeetingTemplateSkeletonDiagnostic] {
+        guard let draft else { return [] }
+        return MeetingTemplatesPageLogic.validateSave(name: draft.name, prompt: draft.prompt,
+                                                     skeleton: draft.skeleton).skeletonDiagnostics
+    }
+
+    private var currentErrorCount: Int { currentLayoutDiagnostics.count }
+
     private var primaryAction: MeetingTemplatesPageLogic.PrimaryAction? {
         MeetingTemplatesPageLogic.primaryAction(
             hasDraft: draft != nil,
             isNewDraft: isNewDraft,
             isDirty: isDirty,
-            starterSelected: draft == nil && starters.contains { $0.id == selection }
+            starterSelected: draft == nil && starters.contains { $0.id == selection },
+            hasLayoutErrors: currentErrorCount > 0
         )
     }
 
     var body: some View {
         let root = actionSections()
+        let detailText = draft != nil && detailMode == .preview
+            ? "Preview · \(MeetingTemplatesPageLogic.previewSampleTitle(for: previewFixtureID))"
+            : MeetingTemplatesPageLogic.barDetail(customCount: customTemplates.count,
+                                                  starterCount: starters.count,
+                                                  layoutErrors: currentErrorCount)
+        let editingDraft = draft != nil
         return VStack(spacing: 0) {
             pageContent
                 .overlay(alignment: .bottomTrailing) {
@@ -525,13 +780,16 @@ struct TemplatesPage: View {
                 }
             MuesliActionBar(
                 title: "Templates",
-                detail: MeetingTemplatesPageLogic.countLine(customCount: customTemplates.count, starterCount: starters.count),
-                secondaryLabel: "New template",
-                secondaryShortcut: TemplatesShortcuts.newTemplate,
+                detail: detailText,
+                secondaryLabel: editingDraft ? nil : "New template",
+                secondaryShortcut: editingDraft ? nil : TemplatesShortcuts.newTemplate,
                 onSecondary: { beginNewTemplate() },
                 primaryLabel: primaryAction?.title,
                 onPrimary: { runPrimary() },
-                onActions: { togglePanel() }
+                primaryShortcut: detailMode == .preview ? MuesliShortcut("s", .command) : .returnKey,
+                onActions: { togglePanel() },
+                onClose: editingDraft ? { cancelDraft() } : nil,
+                closeLabel: "Cancel"
             )
         }
         .background(MuesliTheme.backgroundBase)
@@ -542,6 +800,13 @@ struct TemplatesPage: View {
             handleKey(command, focus: focus, root: root)
         }
         .onChange(of: panel.query) { _, _ in panel.selection = nil }
+        .onChange(of: detailMode) { previous, current in
+            if current == .preview {
+                captureEditorSelection()
+            } else if previous == .preview {
+                restoreEditorSelection()
+            }
+        }
         .onChange(of: appState.config.customMeetingTemplates.map(\.id)) { previous, current in
             reconcileSelection(previousCustomIDs: previous, currentCustomIDs: current)
         }
@@ -802,43 +1067,46 @@ struct TemplatesPage: View {
     private func starterRow(_ definition: MeetingTemplateDefinition) -> some View {
         let isSelected = selection == definition.id && draft == nil
         var accessories: [MuesliListAccessory] = []
-        if defaultID == definition.id {
-            accessories.append(.tag("Default", .accent))
-        }
-        if definition.kind == .auto {
+        if MeetingTemplatesPageLogic.starterRowFallbackCue(kind: definition.kind) {
             accessories.append(.tag("Fallback", .neutral))
         }
         // Every built-in starter carries a skeleton, so a chip on starters would say nothing
         // and cost title width; the detail pane and VoiceOver still name it.
         let label = "\(definition.title), \(kindLabel(definition.kind)) starter\(definition.kind == .auto ? ", fallback" : "")\(defaultID == definition.id ? ", default" : ""), \(definition.skeleton == nil ? "no output layout" : "has output layout")"
+        let subtitle = MeetingTemplatesPageLogic.listMetadata(isDefault: defaultID == definition.id,
+                                                             hasLayout: definition.skeleton != nil,
+                                                             isStarter: true)
         return MuesliListRow(
             icon: .symbol(definition.icon),
             title: definition.title,
+            subtitle: subtitle,
+            subtitleBelowTitle: true,
             accessories: accessories,
             isSelected: isSelected,
             accessibilityHint: "View starter",
             onSelect: { requestSelection(definition.id) },
             onActivate: { requestSelection(definition.id) }
         )
+        .focusable()
+        .focused($listRowFocus, equals: definition.id)
         .help(definition.title)
         .accessibilityLabel(Text(label))
     }
 
     private func customRow(_ template: CustomMeetingTemplate) -> some View {
         let isSelected = selection == template.id && draft?.id == template.id
-        var accessories: [MuesliListAccessory] = []
-        if defaultID == template.id {
-            accessories.append(.tag("Default", .accent))
-        }
-        if template.skeleton != nil {
-            accessories.append(.tag("Layout", .neutral))
-        }
+        // Secondary metadata sits on its own line below the name instead of squeezing the title.
         let label = "\(template.name), custom\(defaultID == template.id ? ", default" : ""), \(template.skeleton == nil ? "no output layout" : "has output layout")"
+        let subtitle = MeetingTemplatesPageLogic.listMetadata(isDefault: defaultID == template.id,
+                                                             hasLayout: template.skeleton != nil,
+                                                             isStarter: false)
         let index = customTemplates.firstIndex(where: { $0.id == template.id })
         return MuesliListRow(
             icon: .symbol(MeetingTemplates.normalizedCustomIcon(named: template.icon)),
             title: template.name,
-            accessories: accessories,
+            subtitle: subtitle,
+            subtitleBelowTitle: true,
+            accessories: [],
             isSelected: isSelected,
             accessibilityHint: "Edit template",
             onSelect: { requestSelection(template.id) },
@@ -847,6 +1115,8 @@ struct TemplatesPage: View {
                 nameFocused = true
             }
         )
+        .focusable()
+        .focused($listRowFocus, equals: template.id)
         .help(template.name)
         .accessibilityLabel(Text(label))
         .muesliItemContextMenu(
@@ -905,36 +1175,50 @@ struct TemplatesPage: View {
 
     // MARK: - 7. DETAIL PANE
 
+    /// The compact Back control, shared by the narrow detail header row.
+    private var backButton: some View {
+        Button { requestBack() } label: {
+            HStack(spacing: MuesliTheme.spacing6) {
+                MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium)
+                Text("Back")
+            }
+            .font(MuesliTheme.callout())
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .frame(minHeight: rem(28))
+        }
+        .buttonStyle(.muesli(.quiet))
+        .accessibilityLabel("Back to templates")
+    }
+
     @ViewBuilder
     private func detailPane(singleColumn: Bool) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            if singleColumn {
-                Button {
-                    narrowShowsDetail = false
-                } label: {
-                    HStack(spacing: MuesliTheme.spacing6) {
-                        MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium)
-                        Text("Back")
+            if draft != nil {
+                editorHeader(singleColumn: singleColumn)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
+                        if detailMode == .preview {
+                            previewBody()
+                        } else {
+                            editorPane()
+                        }
                     }
-                    .font(MuesliTheme.callout())
-                    .padding(.horizontal, MuesliTheme.spacing8)
-                    .frame(minHeight: rem(28))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, MuesliTheme.spacing16)
                 }
-                .buttonStyle(.muesli(.quiet))
-                .accessibilityLabel("Back to templates")
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-                    if draft != nil {
-                        editorPane()
-                    } else if let definition = selectedDefinition {
-                        starterDetail(definition)
-                    } else {
-                        noSelectionState
+            } else {
+                if singleColumn { backButton }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
+                        if let definition = selectedDefinition {
+                            starterDetail(definition)
+                        } else {
+                            noSelectionState
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, MuesliTheme.spacing16)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, MuesliTheme.spacing16)
             }
         }
         .padding(.leading, singleColumn ? 0 : MuesliTheme.spacing20)
@@ -943,6 +1227,55 @@ struct TemplatesPage: View {
         // edge instead of the editor pressing against the window's top.
         .padding(.top, singleColumn ? 0 : MeetingTemplatesPageLogic.detailTopInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// The detail header: the persistent Edit and Preview switch, the unsaved-changes marker and
+    /// Cancel and Save. In the narrow layout Back shares the same row. Save stays disabled while
+    /// a layout error remains, and the footer primary becomes Go to error.
+    @ViewBuilder
+    private func editorHeader(singleColumn: Bool) -> some View {
+        let disabledSave = currentErrorCount > 0
+        HStack(spacing: MuesliTheme.spacing8) {
+            if singleColumn { backButton }
+            MuesliSegmentedControl(
+                options: [MeetingTemplatesPageLogic.DetailMode.edit, .preview],
+                selection: $detailMode,
+                accessibilityLabel: "Edit or preview",
+                selectedKind: .tinted,
+                size: .compact,
+                title: { $0.title }
+            )
+            Spacer(minLength: MuesliTheme.spacing8)
+            if isDirty {
+                Text("Unsaved changes")
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+            }
+            Button { cancelDraft() } label: { buttonLabel("Cancel") }
+                .buttonStyle(.muesli(.quiet))
+            Button { persistDraft() } label: { buttonLabel("Save") }
+                .buttonStyle(.muesli(.primary))
+                .disabled(disabledSave)
+                .help(disabledSave ? "Fix the layout error before saving" : "Save the template")
+        }
+    }
+
+    /// Leaving the narrow detail with unsaved changes asks before discarding them.
+    private func requestBack() {
+        guard isDirty else {
+            performBack()
+            return
+        }
+        pendingAction = .backToList
+    }
+
+    private func performBack() {
+        narrowShowsDetail = false
+        let target = MeetingTemplatesPageLogic.focusAfterBack(selectedID: selection, order: orderedIDs)
+        DispatchQueue.main.async {
+            listRowFocus = target
+        }
     }
 
     @ViewBuilder
@@ -958,6 +1291,9 @@ struct TemplatesPage: View {
     @ViewBuilder
     private func starterDetail(_ definition: MeetingTemplateDefinition) -> some View {
         let hasLayout = !(definition.skeleton ?? "").isEmpty
+        let badges = MeetingTemplatesPageLogic.starterDetailBadges(kind: definition.kind,
+                                                                   isDefault: defaultID == definition.id,
+                                                                   category: definition.category)
         VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
             HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
                 MuesliStoredIcon(symbol: definition.icon, size: MuesliTheme.glyphLarge)
@@ -971,16 +1307,8 @@ struct TemplatesPage: View {
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: MuesliTheme.spacing8) {
-                        if let category = definition.category {
-                            MuesliBadge(text: category, tone: .neutral)
-                        }
-                        MuesliBadge(text: "Starter", tone: .neutral)
-                        // Default before Fallback, the order the list row shows them in.
-                        if defaultID == definition.id {
-                            MuesliBadge(text: "Default", tone: .accent)
-                        }
-                        if definition.kind == .auto {
-                            MuesliBadge(text: "Fallback", tone: .neutral)
+                        ForEach(badges, id: \.self) { badge in
+                            MuesliBadge(text: badge, tone: badge == "Default" ? .accent : .neutral)
                         }
                     }
                 }
@@ -991,7 +1319,7 @@ struct TemplatesPage: View {
                     } label: {
                         buttonLabel("Set as default")
                     }
-                    .buttonStyle(.muesli(.quiet))
+                    .buttonStyle(.muesli(.secondary))
                 }
                 Button {
                     beginDuplicate(id: definition.id)
@@ -1004,18 +1332,17 @@ struct TemplatesPage: View {
             if definition.kind == .auto {
                 MuesliCallout(MuesliCallout.lead(MeetingTemplatesPageLogic.autoNote.lead, MeetingTemplatesPageLogic.autoNote.rest))
             }
-            MuesliCallout(MuesliCallout.lead(MeetingTemplatesPageLogic.starterNote.lead, MeetingTemplatesPageLogic.starterNote.rest))
-            // The same block headers, well and type as the editor a duplicate opens in, read-only,
-            // so a starter reads as the template it will become rather than as a different page.
-            // The editor's help lines are left out because they tell the reader what to write.
+            // Instructions read as reading text and only the literal layout keeps the code well.
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 MuesliFormSectionHeader("Instructions", caption: MeetingTemplatesPageLogic.instructionsCaption)
-                readOnlyText(definition.promptBody, design: .default)
+                readOnlyText(definition.promptBody, design: .default,
+                             chrome: MeetingTemplatesPageLogic.starterChrome(for: .instructions))
             }
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 if let skeleton = definition.skeleton, hasLayout {
                     MuesliFormSectionHeader("Output layout")
-                    readOnlyText(skeleton, design: .monospaced)
+                    readOnlyText(skeleton, design: .monospaced,
+                                 chrome: MeetingTemplatesPageLogic.starterChrome(for: .layout))
                 } else {
                     MuesliFormSectionHeader(
                         "Output layout",
@@ -1037,18 +1364,26 @@ struct TemplatesPage: View {
             .frame(minHeight: rem(28))
     }
 
-    /// A starter's text in the editor's well and type: selectable, never editable. It carries no
-    /// accessibility label, because a label on static text replaces what VoiceOver reads, and the
-    /// section header above already names the block as a heading.
-    private func readOnlyText(_ text: String, design: Font.Design) -> some View {
-        Text(text)
-            .font(TemplatesViewMetrics.readOnlyTextFont(design: design))
+    /// A starter's text as read-only content: Instructions read as plain reading text, while the
+    /// literal Output layout keeps the monospaced code well. It carries no accessibility label,
+    /// because a label on static text replaces what VoiceOver reads, and the section header
+    /// above already names the block as a heading.
+    @ViewBuilder
+    private func readOnlyText(_ text: String, design: Font.Design,
+                              chrome: MeetingTemplatesPageLogic.StarterBlockChrome) -> some View {
+        let content = Text(text)
+            .font(MuesliTheme.font(size: 12, design: design))
             .foregroundStyle(MuesliTheme.textPrimary)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(MuesliTheme.spacing12)
-            .muesliTextArea()
+        if chrome == .codeWell {
+            content
+                .padding(MuesliTheme.spacing12)
+                .muesliTextArea()
+        } else {
+            content
+        }
     }
 
     // MARK: - 8. EDITOR
@@ -1067,8 +1402,6 @@ struct TemplatesPage: View {
         let diagnostics = check.skeletonDiagnostics
         let normalizedSkeleton = check.normalizedSkeleton
         let headingSkeleton = MeetingTemplatesPageLogic.skeletonFromPromptHeadings(current.prompt)
-        let fixture = MeetingTemplatesPageLogic.fixture(id: previewFixtureID)
-        let editorActions = MeetingTemplatesPageLogic.editorActions(isDirty: isDirty, isNew: current.id == nil)
 
         VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
@@ -1090,23 +1423,6 @@ struct TemplatesPage: View {
                                 showNameError = false
                             }
                         }
-                    if editorActions.showsCancel {
-                        Button {
-                            cancelDraft()
-                        } label: {
-                            buttonLabel("Cancel")
-                        }
-                        .buttonStyle(.muesli(.quiet))
-                    }
-                    if editorActions.showsSave {
-                        Button {
-                            persistDraft()
-                        } label: {
-                            buttonLabel("Save")
-                        }
-                        .buttonStyle(.muesli(.primary))
-                        .disabled(!check.skeletonDiagnostics.isEmpty)
-                    }
                 }
                 HStack(spacing: MuesliTheme.spacing8) {
                     Text(MeetingTemplatesPageLogic.statusLine(
@@ -1141,16 +1457,14 @@ struct TemplatesPage: View {
 
             defaultSwitchRow(current: current)
 
-            instructionsEditor(current: current, normalizedSkeleton: normalizedSkeleton)
+            instructionsEditor(current: current, normalizedSkeleton: normalizedSkeleton,
+                               headingSkeleton: headingSkeleton)
 
             layoutEditor(
                 current: current,
                 diagnostics: diagnostics,
-                normalizedSkeleton: normalizedSkeleton,
-                headingSkeleton: headingSkeleton
+                normalizedSkeleton: normalizedSkeleton
             )
-
-            previewPanel(current: current, fixture: fixture, normalizedSkeleton: normalizedSkeleton)
         }
         .frame(maxWidth: MuesliTheme.editorColumnMaxWidth, alignment: .leading)
     }
@@ -1264,9 +1578,11 @@ struct TemplatesPage: View {
     @ViewBuilder
     private func instructionsEditor(
         current: MeetingTemplatesPageLogic.Draft,
-        normalizedSkeleton: String?
+        normalizedSkeleton: String?,
+        headingSkeleton: String?
     ) -> some View {
         let trimmedPrompt = current.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let headingCount = MeetingTemplatesPageLogic.promptHeadings(current.prompt).count
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             MuesliFormSectionHeader(
                 "Instructions",
@@ -1278,7 +1594,7 @@ struct TemplatesPage: View {
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .scrollContentBackground(.hidden)
                 .focused($promptFocused)
-                .frame(minHeight: rem(130))
+                .frame(minHeight: MeetingTemplatesPageLogic.instructionsMinHeight(text: current.prompt))
                 .padding(MuesliTheme.spacing8)
                 .muesliTextArea(
                     isFocused: promptFocused,
@@ -1295,83 +1611,6 @@ struct TemplatesPage: View {
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.destructiveText)
             }
-        }
-    }
-
-    @ViewBuilder
-    private func layoutEditor(
-        current: MeetingTemplatesPageLogic.Draft,
-        diagnostics: [MeetingTemplateSkeletonDiagnostic],
-        normalizedSkeleton: String?,
-        headingSkeleton: String?
-    ) -> some View {
-        let headingCount = MeetingTemplatesPageLogic.promptHeadings(current.prompt).count
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader(
-                "Output layout",
-                tag: "Optional",
-                help: MeetingTemplatesPageLogic.layoutHelp(hasLayout: normalizedSkeleton != nil)
-            )
-
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
-                MuesliTagGroup(
-                    title: "Filled by the app",
-                    tags: placeholderTags(MeetingTemplatePlaceholder.appFilled),
-                    onInsert: { insertPlaceholder($0.label, into: current) }
-                )
-                MuesliTagGroup(
-                    title: "Written by the model",
-                    tags: placeholderTags(MeetingTemplatePlaceholder.modelFilled),
-                    onInsert: { insertPlaceholder($0.label, into: current) }
-                )
-            }
-
-            TextEditor(text: draftBinding.skeleton)
-                .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .scrollContentBackground(.hidden)
-                .focused($skeletonFocused)
-                .frame(minHeight: rem(normalizedSkeleton == nil ? 60 : 170))
-                .padding(MuesliTheme.spacing8)
-                .overlay(alignment: .topLeading) {
-                    if current.skeleton.isEmpty {
-                        Text(MeetingTemplatesPageLogic.emptyLayoutHint)
-                            .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .padding(.horizontal, MuesliTheme.spacing12)
-                            .padding(.vertical, MuesliTheme.spacing8)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .muesliTextArea(isFocused: skeletonFocused, isInvalid: !diagnostics.isEmpty)
-                .accessibilityLabel("Output layout")
-                .accessibilityHint(current.skeleton.isEmpty ? MeetingTemplatesPageLogic.emptyLayoutHint : "")
-
-            Text(MeetingTemplatesPageLogic.chipNote)
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textTertiary)
-
-            if let normalizedSkeleton, !MeetingTemplatesPageLogic.skeletonContainsPlaceholder(normalizedSkeleton) {
-                Text("This layout has no placeholders.")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-            }
-            if !diagnostics.isEmpty {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-                    Text(MeetingTemplatesPageLogic.validationSummary(errorCount: diagnostics.count))
-                        .font(MuesliTheme.captionMedium())
-                        .foregroundStyle(MuesliTheme.destructiveText)
-                    ForEach(Array(diagnostics.enumerated()), id: \.offset) { _, diagnostic in
-                        Text(diagnostic.message)
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(MuesliTheme.destructiveText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-            }
-
             if normalizedSkeleton == nil, !keepsInstructionsOnly, let headingSkeleton {
                 let note = MeetingTemplatesPageLogic.headingHelperNote(
                     headingCount: headingCount,
@@ -1399,6 +1638,76 @@ struct TemplatesPage: View {
         }
     }
 
+    @ViewBuilder
+    private func layoutEditor(
+        current: MeetingTemplatesPageLogic.Draft,
+        diagnostics: [MeetingTemplateSkeletonDiagnostic],
+        normalizedSkeleton: String?
+    ) -> some View {
+        let errorLine = diagnostics.first.flatMap {
+            MeetingTemplatesPageLogic.diagnosticLine(for: $0, in: current.skeleton)?.line
+        }
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            MuesliFormSectionHeader(
+                "Output layout",
+                tag: "Optional",
+                help: MeetingTemplatesPageLogic.layoutHelp(hasLayout: normalizedSkeleton != nil)
+            )
+
+            VStack(alignment: .leading, spacing: rem(6)) {
+                MuesliTagGroup(
+                    title: "Filled by the app",
+                    tags: placeholderTags(MeetingTemplatePlaceholder.appFilled),
+                    onInsert: { insertPlaceholder($0.label, into: current) }
+                )
+                MuesliTagGroup(
+                    title: "Written by the model",
+                    tags: placeholderTags(MeetingTemplatePlaceholder.modelFilled),
+                    onInsert: { insertPlaceholder($0.label, into: current) }
+                )
+            }
+
+            if let first = diagnostics.first {
+                let notice = MeetingTemplatesPageLogic.validationNotice(for: first)
+                let lineText = MeetingTemplatesPageLogic.diagnosticLine(for: first, in: current.skeleton)
+                    .map { "Line \($0.line): \($0.text)" }
+                MuesliNotice(
+                    style: .failure,
+                    presentation: .panel,
+                    title: notice.title,
+                    message: lineText.map { "\(notice.message) \($0)" } ?? notice.message,
+                    actionTitle: notice.actionTitle,
+                    action: {
+                        guard let latest = draft else { return }
+                        var updated = latest
+                        updated.skeleton = MeetingTemplatesPageLogic.removingOffendingLine(for: first,
+                                                                                          in: latest.skeleton)
+                        draft = updated
+                    }
+                )
+            }
+
+            MuesliLineNumberedEditor(
+                text: draftBinding.skeleton,
+                highlightedLine: errorLine,
+                minHeight: rem(normalizedSkeleton == nil ? 60 : 170),
+                placeholder: MeetingTemplatesPageLogic.emptyLayoutHint,
+                accessibilityLabel: "Output layout",
+                focusRequest: skeletonFocusRequest
+            )
+
+            Text(MeetingTemplatesPageLogic.chipNote)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textTertiary)
+
+            if let normalizedSkeleton, !MeetingTemplatesPageLogic.skeletonContainsPlaceholder(normalizedSkeleton) {
+                Text("This layout has no placeholders.")
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            }
+        }
+    }
+
     /// The placeholders of one filler as insert tags, with the model's own description as help.
     private func placeholderTags(_ placeholders: [MeetingTemplatePlaceholder]) -> [MuesliTagGroup.Tag] {
         placeholders.map { placeholder in
@@ -1412,65 +1721,64 @@ struct TemplatesPage: View {
         }
     }
 
+    /// The Preview view mode: a reading-type sample notes card rendered from the invented
+    /// fixture, with the sample switch, the no-model notice and the exact model input kept
+    /// behind What is sent to the model. It never edits or saves the draft.
     @ViewBuilder
-    private func previewPanel(
-        current: MeetingTemplatesPageLogic.Draft,
-        fixture: MeetingTemplatePreviewFixture,
-        normalizedSkeleton: String?
-    ) -> some View {
-        let validLayout = normalizedSkeleton.flatMap { MeetingTemplateSkeletonValidator.isValid($0) ? $0 : nil }
-        let outline = MeetingTemplatesPageLogic.promptHeadingOutline(current.prompt)
+    private func previewBody() -> some View {
+        let current = draftBinding.wrappedValue
+        let check = MeetingTemplatesPageLogic.validateSave(name: current.name, prompt: current.prompt,
+                                                           skeleton: current.skeleton)
+        let normalizedSkeleton = check.normalizedSkeleton
+        let fixture = MeetingTemplatesPageLogic.fixture(id: previewFixtureID)
+        let content = MeetingTemplatesPageLogic.sampleNotesContent(fixture: fixture)
         let tailText = MeetingTemplateSkeleton.instructionTail(
             prompt: current.prompt,
             skeleton: normalizedSkeleton,
             fixture: fixture
         )
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader("Preview", caption: "No model call, invented sample meeting") {
-                if validLayout != nil {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
+                MuesliStoredIcon(symbol: current.icon, size: MuesliTheme.glyphLarge)
+                    .foregroundStyle(MuesliTheme.accentText)
+                    .frame(width: rem(32), height: rem(32))
+                    .background(MuesliTheme.accentSubtle, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                    .accessibilityHidden(true)
+                Text(current.name)
+                    .font(MuesliTheme.title2())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if let id = current.id, id == defaultID {
+                    MuesliBadge(text: "Default", tone: .neutral)
+                }
+            }
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                HStack(spacing: MuesliTheme.spacing8) {
+                    Text("Sample meeting")
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                    Spacer(minLength: MuesliTheme.spacing8)
                     MuesliSegmentedControl(
                         options: MeetingTemplateSkeleton.fixtures.map(\.id),
                         selection: $previewFixtureID,
-                        accessibilityLabel: "Preview fixture",
+                        accessibilityLabel: "Sample meeting",
                         selectedKind: .tinted,
                         size: .compact,
-                        title: { id in MeetingTemplatesPageLogic.fixture(id: id).title }
+                        title: { id in MeetingTemplatesPageLogic.previewSampleTitle(for: id) }
                     )
                 }
-            }
-            if let validLayout {
-                Text(MeetingTemplateSkeleton.previewSampleNotice)
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                Text(MeetingTemplateSkeleton.preview(skeleton: validLayout, fixture: fixture))
-                    .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(MuesliTheme.spacing12)
-                    .muesliTextArea()
-            } else if current.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text("No content to preview yet.")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-            } else {
-                Text(MeetingTemplatesPageLogic.outlineIntro(sectionCount: outline.count))
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !outline.isEmpty {
-                    VStack(alignment: .leading, spacing: TemplatesViewMetrics.outlineRowSpacing) {
-                        ForEach(Array(outline.enumerated()), id: \.offset) { index, title in
-                            Text("\(index + 1). \(title)")
-                                .font(MuesliTheme.callout())
-                                .foregroundStyle(MuesliTheme.textPrimary)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Sections: \(outline.joined(separator: ", "))")
+                HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing6) {
+                    MuesliStoredIcon(symbol: "info", size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .accessibilityHidden(true)
+                    Text(MeetingTemplatesPageLogic.previewSampleNotice)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            MuesliSampleNotesPreview(content: content)
             DisclosureGroup("What is sent to the model", isExpanded: $showInstructionTail) {
                 Text(tailText)
                     .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
@@ -1484,6 +1792,7 @@ struct TemplatesPage: View {
             }
             .font(MuesliTheme.caption())
         }
+        .frame(maxWidth: MuesliTheme.editorColumnMaxWidth, alignment: .leading)
     }
 
     @ViewBuilder
@@ -1552,11 +1861,15 @@ struct TemplatesPage: View {
         if let renderDraft = renderState.draft {
             selection = renderState.selection ?? renderDraft.id
             draft = renderDraft
+            narrowShowsDetail = true
         } else if let selection = renderState.selection {
             applySelection(selection)
         }
         if let previewFixtureID = renderState.previewFixtureID {
             self.previewFixtureID = previewFixtureID
+        }
+        if let detailMode = renderState.detailMode {
+            self.detailMode = detailMode
         }
         if renderState.showInstructionTail {
             showInstructionTail = true
@@ -1574,6 +1887,7 @@ struct TemplatesPage: View {
     private func applySelection(_ id: String) {
         selection = id
         keepsInstructionsOnly = false
+        detailMode = .edit
         showNameError = false
         showContentError = false
         saveError = nil
@@ -1596,6 +1910,7 @@ struct TemplatesPage: View {
     private func startNewDraft() {
         selection = nil
         keepsInstructionsOnly = false
+        detailMode = .edit
         draft = MeetingTemplatesPageLogic.Draft()
         showNameError = false
         showContentError = false
@@ -1612,6 +1927,7 @@ struct TemplatesPage: View {
     }
 
     private func beginDuplicate(id: String) {
+        detailMode = .edit
         let source: MeetingTemplatesPageLogic.Draft
         if let starter = starters.first(where: { $0.id == id }) {
             source = MeetingTemplatesPageLogic.Draft(
@@ -1651,6 +1967,7 @@ struct TemplatesPage: View {
     }
 
     private func startDraft(from definition: MeetingTemplateDefinition) {
+        detailMode = .edit
         let unique = MeetingTemplatesPageLogic.duplicatedName(
             for: definition.title,
             existingNames: customTemplates.map(\.name)
@@ -1677,6 +1994,8 @@ struct TemplatesPage: View {
             startNewDraft()
         case .duplicate(let id):
             beginDuplicate(id: id)
+        case .backToList:
+            performBack()
         }
     }
 
@@ -1872,17 +2191,38 @@ struct TemplatesPage: View {
             nameFocused = true
         case .duplicate:
             if let selection { requestDuplicate(selection) }
+        case .goToError:
+            goToError()
         case nil:
             break
         }
+    }
+
+    /// Jumps to the first invalid layout line: returns to Edit when Preview is showing, takes
+    /// the keyboard in the layout editor and puts the caret on the offending token.
+    private func goToError() {
+        guard let current = draft else { return }
+        let check = MeetingTemplatesPageLogic.validateSave(name: current.name, prompt: current.prompt,
+                                                           skeleton: current.skeleton)
+        guard let first = check.skeletonDiagnostics.first,
+              let info = MeetingTemplatesPageLogic.diagnosticLine(for: first, in: current.skeleton) else { return }
+        detailMode = .edit
+        skeletonFocusRequest += 1
+        let selection = MeetingTemplatesPageLogic.utf16SelectionRange(for: first.range, in: current.skeleton)
+        DispatchQueue.main.async {
+            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+                  !editor.isFieldEditor,
+                  editor.string == current.skeleton else { return }
+            editor.setSelectedRange(selection)
+        }
+        AccessibilityNotification.Announcement("Line \(info.line)").post()
     }
 
     /// Puts a placeholder at the caret of the skeleton editor through the text view itself, so
     /// undo and the selection behave as for typed text. When the editor does not hold the caret
     /// the token goes on its own line at the end, and the editor takes focus.
     private func insertPlaceholder(_ token: String, into current: MeetingTemplatesPageLogic.Draft) {
-        if skeletonFocused,
-           let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+        if let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
            !editor.isFieldEditor,
            editor.string == current.skeleton {
             editor.insertText(token, replacementRange: editor.selectedRange())
@@ -1891,7 +2231,30 @@ struct TemplatesPage: View {
         var updated = current
         updated.skeleton = MeetingTemplatesPageLogic.appendingPlaceholder(token, to: current.skeleton)
         draft = updated
-        skeletonFocused = true
+        skeletonFocusRequest += 1
+    }
+
+    /// Remembers the layout editor's selection while Preview shows, so returning to Edit keeps
+    /// the caret where it was.
+    private func captureEditorSelection() {
+        guard let current = draft,
+              let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+              !editor.isFieldEditor,
+              editor.string == current.skeleton else { return }
+        savedSkeletonSelection = editor.selectedRange()
+    }
+
+    private func restoreEditorSelection() {
+        skeletonFocusRequest += 1
+        guard let current = draft, let range = savedSkeletonSelection else { return }
+        DispatchQueue.main.async {
+            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+                  !editor.isFieldEditor,
+                  editor.string == current.skeleton else { return }
+            let length = (editor.string as NSString).length
+            let location = min(max(range.location, 0), length)
+            editor.setSelectedRange(NSRange(location: location, length: min(range.length, length - location)))
+        }
     }
 
     // MARK: - 10. IMPORT AND EXPORT
@@ -1957,6 +2320,7 @@ struct TemplatesPageRenderState: Equatable {
     var selection: String?
     var draft: MeetingTemplatesPageLogic.Draft?
     var previewFixtureID: String?
+    var detailMode: MeetingTemplatesPageLogic.DetailMode? = nil
     var showInstructionTail = false
 }
 

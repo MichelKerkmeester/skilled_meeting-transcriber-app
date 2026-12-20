@@ -86,11 +86,83 @@ enum DictionaryListLogic {
         }
     }
 
-    /// The text a row tints as a search match: the whole trimmed query, the same needle the filter
-    /// looks for in a word and its replacement, so a one letter search still shows where it hit.
-    static func highlightTerms(_ search: String) -> [String] {
-        let needle = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return needle.isEmpty ? [] : [needle]
+    /// The one threshold term and its explanation, used by the column, the create row, the
+    /// Match help and the Actions panel: Match sets how close the heard word must sound before
+    /// Write as replaces it.
+    static let matchTerm = "Match"
+    static let matchTermExplanation = "Match is how close the heard word must sound before Write as replaces it."
+    static let matchColumnHelp = matchTermExplanation
+    static let createRowMatchHelp = matchTermExplanation
+
+    /// How a row's Tags cell draws: chips when two or fewer, the shared count trigger when three
+    /// or more so a clipped chip never replaces the full name panel.
+    enum TagCell: Equatable {
+        case chips([String])
+        case countButton
+    }
+
+    static func tagCell(tags: [String]) -> TagCell {
+        MuesliTagGroupLogic.collapsesToCountTrigger(count: tags.count) ? .countButton : .chips(tags)
+    }
+
+    /// One row of the keyboard-accessible tags panel: an existing tag with its check mark, or
+    /// the trailing Add tag action.
+    struct TagPanelRow: Equatable {
+        let title: String
+        let isOn: Bool
+        let isAdd: Bool
+    }
+
+    static let tagsPanelAddTitle = "Add tag…"
+    static let tagsActionTitle = "Tags"
+
+    /// The panel's title names the word it edits: "Tags for Fen-Karu".
+    static func tagsPanelTitle(for word: CustomWord) -> String {
+        let name = word.replacement?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return "Tags for \(name.isEmpty ? word.word : name)"
+    }
+
+    /// Every full tag name with its check state, then Add tag. Existing tags keep their list
+    /// order, with any carried tag the list has not seen yet appended, so no name is lost.
+    static func tagsPanelRows(tags: [String], allTags: [String]) -> [TagPanelRow] {
+        let carried = Set(tags.map { $0.lowercased() })
+        var seen = Set<String>()
+        var names: [String] = []
+        for name in allTags + tags {
+            let key = name.lowercased()
+            if seen.insert(key).inserted { names.append(name) }
+        }
+        var rows = names.map { name in
+            TagPanelRow(title: name, isOn: carried.contains(name.lowercased()), isAdd: false)
+        }
+        rows.append(TagPanelRow(title: tagsPanelAddTitle, isOn: false, isAdd: true))
+        return rows
+    }
+
+    /// The editing bar names the word and the column being edited, show beside Save with its
+    /// Escape cancel hint.
+    static func editingBarDetail(word: String, column: DictionarySortKey) -> String {
+        "Editing \(word) · \(column.title)"
+    }
+
+    /// The action labels of bulk threshold and tag commands name the affected count the way
+    /// Delete does: "Set match for 3 words", "Add tag to 3 words", "Delete 3 words".
+    static func bulkThresholdLabel(count: Int) -> String {
+        "Set match for \(count) \(count == 1 ? "word" : "words")"
+    }
+
+    static func bulkTagLabel(count: Int) -> String {
+        "Add tag to \(count) \(count == 1 ? "word" : "words")"
+    }
+
+    static func bulkDeleteLabel(count: Int) -> String {
+        "Delete \(count) \(count == 1 ? "word" : "words")"
+    }
+
+    /// The arrow gutter that separates Write as from Heard as clears the focused field outline
+    /// and its focus ring, so the arrow never touches the field well.
+    static func arrowGutterClearsFocusOutline(gutterWidth: CGFloat) -> Bool {
+        gutterWidth >= MuesliTheme.glyphSmall + MuesliTheme.focusRingWidth * 2 + MuesliTheme.focusRingGap
     }
 
     /// The count at the right of the Words header: the total, or how many of it a filter shows.
@@ -247,6 +319,11 @@ typealias DictionaryCell = MuesliTableCell<UUID, DictionarySortKey>
 /// Tags and then Added give way in a narrow window, so the three cells that edit always show.
 enum DictionaryTable {
     static let matchWidth: CGFloat = 128
+    /// The leading check gutter every body row and header reserves, independent of whether
+    /// checks are drawn, so bulk selection keeps every column still.
+    static var selectionGutter: CGFloat {
+        DictionaryBrowserMetrics.selectionWidth + rem(MuesliInlineTableMetrics.columnGap)
+    }
     static let columns: [MuesliTableColumn<DictionarySortKey>] = [
         MuesliTableColumn(key: .word, title: DictionarySortKey.word.title, minWidth: 96),
         MuesliTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, minWidth: 96),
@@ -285,6 +362,25 @@ enum DictionaryTable {
                 header: DictionarySortKey.addedAt.title, values: words.map { addedLabel($0.addedAt) },
                 cellSize: 11, cellWeight: .medium, sortable: sortable(.addedAt)),
         ]
+    }
+
+    /// The labels one Match cell draws: the exact percent and the band, shown after the meter
+    /// when the column is wide enough. The create row and every word row share this spec, so
+    /// the create row's percent starts where the word rows' percentages start.
+    struct MatchSpec: Equatable {
+        let percent: String
+        let band: String
+        let showsMeter: Bool
+    }
+
+    static func matchSpec(threshold: Double, showsMeter: Bool) -> MatchSpec {
+        MatchSpec(percent: DictionaryListLogic.percentLabel(threshold),
+                  band: DictionaryListLogic.bandChip(for: threshold),
+                  showsMeter: showsMeter)
+    }
+
+    static func matchSpec(threshold: Double, columnWidth: CGFloat?) -> MatchSpec {
+        matchSpec(threshold: threshold, showsMeter: (columnWidth ?? 0) >= rem(matchWidth))
     }
 
     /// The row id of the new word row pinned above the first word.
@@ -412,6 +508,7 @@ enum DictionaryOpenState: Equatable {
     case none
     case editing(DictionaryCell, text: String?)
     case marked(Set<UUID>)
+    case tagsPanel(UUID)
 }
 
 // MARK: - 7. ACTION IDS
