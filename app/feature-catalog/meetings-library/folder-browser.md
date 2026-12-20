@@ -51,12 +51,12 @@ At compact detail widths below 760 points the browser resolves to one List level
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1743: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1204: browserParticipants reads each meeting's people through the People identity union |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 1060: FolderMeetingRow holds the date, length and folder a summary reads |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1032: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1102: FolderSummaryLogic rolls the folders up and makes the library summary |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1469: MeetingsFolderBrowserMemory stores sort, icon size and a picked view per place and migrates once |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1616: FolderBrowserHistory keeps the back and forward stacks |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1684: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2345: defaultView picks Columns or List from the width and zoom |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1033: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1103: FolderSummaryLogic rolls the folders up and makes the library summary |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1470: MeetingsFolderBrowserMemory stores sort, icon size and a picked view per place and migrates once |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1617: FolderBrowserHistory keeps the back and forward stacks |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1685: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2346: defaultView picks Columns or List from the width and zoom |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 207: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 389: MuesliPathBar draws the one header row and opens the Menu panel per folder part |
@@ -67,8 +67,8 @@ At compact detail widths below 760 points the browser resolves to one List level
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1319: folderBrowserPage draws the header, search row, views and preview pane |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2105: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2474: personLinks builds each person's card, People route, filter and rename |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6915: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 290: meetingsSection draws one Meetings row with no folder rows under it |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6917: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 439: meetingsSection draws one Meetings row with no folder rows under it |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 83: MuesliAvatarStack draws up to three faces, collapsing to the count under width pressure |
 
 ### Validation And Tests

@@ -50,7 +50,7 @@ Measured on this Mac with the Homebrew MLX shader library: Voxtral transcribed a
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 11: BackendOption.voxtralMini declares the "Voxtral Mini" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
 | `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 2142: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 2695: deleteModelFiles removes the Voxtral Mini cache folder |
+| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 2843: deleteModelFiles removes the Voxtral Mini cache folder |
 | `muesli-native/sources/muesli-native-app/native-file-transcriber.swift` | Shared | line 22: voxtralMini maps `voxtral-mini` to the MLX speech backend |
 | `muesli-native/sources/muesli-cli/transcribe-command.swift` | Handler | line 32: voxtralMini accepts `--model voxtral-mini` |
 | `muesli-native/Package.swift` | Shared | line 26: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
