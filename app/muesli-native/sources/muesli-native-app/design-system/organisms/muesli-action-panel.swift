@@ -62,6 +62,10 @@ struct MuesliAction: Identifiable {
     var mark: MuesliActionMark = .none
     /// The current value shown on the right of a row that opens a choice page, before its chevron.
     var valueText: String? = nil
+    /// Words to mark in the row title and subtitle with the shared search highlight.
+    var highlightTerms: [String] = []
+    /// Whether the row marks the panel's typed filter query, as searchable skill rows do.
+    var highlightsQuery = false
     var perform: () -> Void = {}
 }
 
@@ -665,11 +669,24 @@ struct MuesliActionRow: View {
     let action: MuesliAction
     let isSelected: Bool
     var showsMarkColumn: Bool = false
+    var highlightQuery: String = ""
+    var showsReturnHint = true
     var onHover: (() -> Void)? = nil
     let onRun: () -> Void
 
     private var effectiveMark: MuesliActionMark {
         MuesliActionPanelLogic.mark(of: action)
+    }
+
+    private var highlightTerms: [String] {
+        if !action.highlightTerms.isEmpty { return action.highlightTerms }
+        return action.highlightsQuery ? MuesliSearchHighlightLogic.terms(in: highlightQuery) : []
+    }
+
+    private func styledText(_ text: String, font: Font) -> Text {
+        let terms = highlightTerms
+        guard !terms.isEmpty else { return Text(text) }
+        return Text(MuesliSearchHighlightLogic.attributed(text, terms: terms, font: font))
     }
 
     var body: some View {
@@ -697,31 +714,33 @@ struct MuesliActionRow: View {
                 }
                 VStack(alignment: .leading, spacing: rem(2)) {
                     HStack(spacing: rem(10)) {
-                        Text(action.title)
-                            .font(MuesliTheme.font(size: 13, weight: .medium))
+                        styledText(action.title, font: MuesliTheme.font(size: 13, weight: .medium))
                             .foregroundStyle(ink)
                             .lineLimit(1)
                             .layoutPriority(2)
-                        ForEach(action.badges, id: \.self) { badge in
-                            MuesliBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: MuesliTheme.textSecondary)
-                                .fixedSize()
-                        }
                         if action.subtitle != nil {
+                            ForEach(action.badges, id: \.self) { badge in
+                                MuesliBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: MuesliTheme.textSecondary)
+                                    .fixedSize()
+                            }
                             Spacer(minLength: rem(8))
                             valueLabel
                             accessory
                         }
                     }
                     if let subtitle = action.subtitle {
-                        Text(subtitle)
-                            .font(MuesliTheme.font(size: 12))
+                        styledText(subtitle, font: MuesliTheme.font(size: 12))
                             .foregroundStyle(MuesliTheme.textTertiary)
-                            .lineLimit(1)
+                            .lineLimit(isSelected ? 2 : 1)
                             .truncationMode(.tail)
                     }
                 }
                 if action.subtitle == nil {
                     Spacer(minLength: rem(8))
+                    ForEach(action.badges, id: \.self) { badge in
+                        MuesliBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: MuesliTheme.textSecondary)
+                            .fixedSize()
+                    }
                     valueLabel
                     accessory
                 }
@@ -749,15 +768,19 @@ struct MuesliActionRow: View {
     /// the description keeps the row's full width and moving the highlight never cuts it shorter.
     @ViewBuilder
     private var accessory: some View {
-        // Return runs the highlighted row, so it shows the return key, as Raycast does.
-        if isSelected {
-            MuesliShortcutHint(shortcut: .returnKey)
-        } else if let shortcut = action.shortcut {
-            MuesliShortcutHint(shortcut: shortcut)
-        } else if action.children != nil || action.detail != nil {
-            MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
-                .foregroundStyle(MuesliTheme.textTertiary)
-                .accessibilityHidden(true)
+        HStack(spacing: MuesliTheme.spacing4) {
+            // Return runs the highlighted row, so it shows the return key, as Raycast does.
+            if isSelected, showsReturnHint {
+                MuesliShortcutHint(shortcut: .returnKey)
+            } else if !isSelected, let shortcut = action.shortcut {
+                MuesliShortcutHint(shortcut: shortcut)
+            }
+            // A row with a settings page keeps its disclosure chevron even while focused.
+            if action.children != nil || action.detail != nil {
+                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
         }
     }
 

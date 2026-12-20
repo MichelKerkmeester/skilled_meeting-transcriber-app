@@ -1629,7 +1629,7 @@ enum ScreenCatalog {
 
     /// A Meetings list row's registry id, not the open meeting page's.
     private static func isMeetingRow(_ itemID: String) -> Bool {
-        itemID.hasPrefix("meeting-") && !itemID.hasPrefix("meeting-page-")
+        itemID.hasPrefix("compact-row-") || (itemID.hasPrefix("meeting-") && !itemID.hasPrefix("meeting-page-"))
     }
 
     private static func sheet(_ name: String, _ state: String, width: CGFloat, size: NSSize? = nil, prepare: @escaping (Fixture) -> Void = { _ in }, _ view: @escaping (Fixture) -> AnyView) -> ScreenshotReferenceRenderTests.Shot {
@@ -4123,7 +4123,7 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("plain") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
                     row("highlighted") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", excerpt: "The Quillet beta is ready", titleHighlights: ["quillet"], subtitleHighlights: ["beta"], excerptHighlights: ["quillet", "beta"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
-                    row("meta line") { MuesliListRow(icon: nil, title: "Quarterly planning follow-ups", titleHighlights: ["plan"], metaLine: "2 messages · 09:34", metaLineHighlights: ["2"], titleWeight: .semibold, isSelected: true, onSelect: {}, onActivate: {}).frame(width: 268) }
+                    row("meta line") { MuesliListRow(icon: nil, title: "Quarterly planning follow-ups", metaLine: "2 messages · 09:34", metaLineHighlights: ["2"], titleHighlights: ["plan"], titleWeight: .semibold, isSelected: true, onSelect: {}, onActivate: {}).frame(width: 268) }
                     row("subtitle below title") { MuesliListRow(icon: .symbol("doc.text"), title: "Fixture Structured Review", subtitle: "Default for new meetings", subtitleBelowTitle: true, isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
                     row("setup, allowed") { MuesliListRow(icon: .symbol("mic.fill"), title: "Microphone", subtitle: "Hear your voice for dictation and meetings.", accessories: [.status("Allowed", symbol: "checkmark", tone: .success)], isSelected: false, layout: .setup, onSelect: {}, onActivate: {}).frame(width: 540) }
                     row("setup, action") { MuesliListRow(icon: .symbol("rectangle.dashed.badge.record"), title: "Screen Recording", subtitle: "Capture other speakers’ audio in calls.", accessories: [.status("Off", symbol: nil, tone: .neutral), .action("Allow access")], isSelected: false, layout: .setup, onAccessoryAction: {}, onSelect: {}, onActivate: {}).frame(width: 540) }
@@ -4425,6 +4425,8 @@ enum ComponentCatalog {
                         MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up"),
                         MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right", emphasis: .tinted),
                     ]).frame(width: 760)
+                })
+            },
             gallery("call-notice", "Call notice specimens: the countdown at 10 seconds and in its amber final second, the advisory signal-lost notice with its close control, and the post-stop Undo notice with its remaining time", width: 720) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     row("countdown 10 s") { MuesliCallNotice(model: MuesliCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 10, showsClose: false)) }
@@ -4677,6 +4679,8 @@ private struct ActionsBoardPreview: View {
         .padding(.horizontal, 10).frame(height: 42)
         .background(selected ? MuesliTheme.surfaceSelected : Color.clear, in: RoundedRectangle(cornerRadius: 6))
     }
+}
+
 /// The fixed aggregate snapshots the Insights renders draw.
 enum InsightsBoardFixture {
     static var calendar: Calendar {
@@ -4750,6 +4754,7 @@ enum InsightsBoardFixture {
             meetingTypeUsage: [], firstDictation: first
         )
     }()
+}
 
 /// The line-numbered editor gallery host, which holds the editing binding for the specimen.
 private struct GalleryLineNumberedEditor: View {

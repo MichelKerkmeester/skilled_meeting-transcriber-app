@@ -296,6 +296,7 @@
       "tag",
       "folder",
       "text",
+      "column",
       "symbol",
       "shortcut",
       "dot",
@@ -306,8 +307,7 @@
       "status",
       "action",
       "hint",
-      "keyCap",
-      "column"
+      "keyCap"
      ]
     },
     {
@@ -1921,6 +1921,32 @@
    "html": "muesli-design-system.html#search-highlight",
    "page": "components/search-highlight/README.md",
    "gallery": "search-highlight"
+  },
+  {
+   "name": "Setup steps",
+   "tier": 2,
+   "swiftType": "MuesliSetupSteps",
+   "file": "design-system/molecules/muesli-setup-steps.swift",
+   "axes": [],
+   "slots": [
+    "brand mark",
+    "brand title",
+    "section label",
+    "count label",
+    "step row",
+    "step indicator",
+    "step label",
+    "privacy block"
+   ],
+   "parts": [],
+   "model": [
+    "MuesliSetupStepsLogic",
+    "MuesliSetupStepsModel"
+   ],
+   "readme": "README.md#setup-steps",
+   "html": "muesli-design-system.html#setup-steps",
+   "page": "components/setup-steps/README.md",
+   "gallery": "setup-steps"
   },
   {
    "name": "Time link",

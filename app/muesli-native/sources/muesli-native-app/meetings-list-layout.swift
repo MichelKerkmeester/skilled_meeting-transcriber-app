@@ -2452,6 +2452,7 @@ private enum MeetingsDetailPaneMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factRowSpacing: CGFloat { rem(10) }
     static var factRowVerticalInset: CGFloat { rem(1.75) }
+}
 
 // MARK: - 12. COMPACT RAIL
 /// The compact Meetings rail: at narrow window widths the browser drops to one list level beside

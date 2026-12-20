@@ -566,3 +566,9 @@ struct AgentTerminalDisabledView: View {
         .accessibilityLabel(AgentTerminalScreenPolicy.disabledMessage)
     }
 }
+
+// MARK: - 12. AGENT TERMINAL SCREEN METRICS
+/// The monospaced size of the chosen shell path, in unzoomed points for the theme to scale.
+private enum AgentTerminalScreenMetrics {
+    static let pathFontSize: CGFloat = 12
+}

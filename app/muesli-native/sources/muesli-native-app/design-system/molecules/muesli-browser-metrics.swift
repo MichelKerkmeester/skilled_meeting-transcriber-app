@@ -12,6 +12,12 @@ import SwiftUI
 /// minimum also drives the default view: below two columns' width the browser falls back to List.
 enum MuesliBrowserMetrics {
     static let column: CGFloat = 220
+    /// The places column when it is the only place column at the root of the browser.
+    static let places: CGFloat = 268
+    /// The width cap every ancestor column takes beside the active level.
+    static let ancestor: CGFloat = 220
+    /// The compact sidebar rail beside the narrow library.
+    static let rail: CGFloat = 68
     static let preview: CGFloat = 344
     static let compactPreview: CGFloat = 284
     static let header: CGFloat = 40
@@ -24,6 +30,10 @@ enum MuesliBrowserMetrics {
     static let card: CGFloat = 300
     /// Three faces read at a glance; more turn into a +N count.
     static let avatarLimit = 3
+    /// The folder list drops its non-sortable Latest column below this width.
+    static let listTightWidth: CGFloat = 720
+    /// The compact trigger height of the Today line controls beside the list.
+    static let control: CGFloat = 24
     /// Long enough that a pointer crossing a row does not open a card, short enough to feel
     /// direct. Radix HoverCard opens at 700 ms, which is slow for a dense list.
     static let hoverDelay: Duration = .milliseconds(500)

@@ -99,7 +99,7 @@ Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b
 - `MuesliAvatarStack` collapses under width pressure through `ViewThatFits` to one count carrying the meeting's people. `avatarStackCollapsesToCountUnderWidthPressure` lays the real view out at wide and narrow proposals and `titleFirstRowGivesTheTitleHigherLayoutPriority` pins the row contract.
 - The Stats line call sites use `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote` directly. The typealiases are deleted and `activityCountsUseSharedStyle` checks the page-local names are absent.
 - The raw layout literals are `MuesliTheme.hairline`, `MuesliStatsMetrics.explanationWidth` and `explanationOffset`, `MuesliBrowserMetrics.control`, `MuesliTheme.controlHeight` and `MuesliBrowserMetrics.listTightWidth`.
-- `app/design-system/components/stats-line.md` is deleted, the folder page is the one page, and done-check requires the folder README and no flat stub.
+- The `stats-line` folder page `app/design-system/components/stats-line/README.md` is the one page, the old flat stub is deleted, and done-check requires the folder README and no flat stub.
 - `MuesliSortChip.help(title:ascending:)` and `orderWord(_:)` compose the tooltip from the same field and order parts as the announcement, with no prefix stripping.
 - The feature catalog anchors for the shifted activity, stats line and person card lines are updated and the four documentation checkers hold their baselines.
 

@@ -51,7 +51,7 @@ A pristine library with no meetings, query or filter merges the results and prev
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2568: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2569: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 556: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Shared | line 76: MuesliPrivacyControl binds the Privacy switch to `private_mode` |

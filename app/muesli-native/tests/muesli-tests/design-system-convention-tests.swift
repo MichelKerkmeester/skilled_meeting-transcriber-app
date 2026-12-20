@@ -247,11 +247,11 @@ struct DesignSystemConventionTests {
             "design-system/organisms/muesli-editable-table.swift",
         ] {
             #expect(sources[path] != nil, "\(path) left the scan")
-            #expect(baseline["plain"]?[path] != nil || baseline["spacing"]?[path] != nil || baseline["font"]?[path] != nil,
-                    "\(path) has no baseline row")
         }
         #expect(counts["plain"]?["design-system/organisms/muesli-editable-table.swift"] == 3)
-        #expect(counts["spacing"]?["design-system/organisms/muesli-editable-table.swift"] == 2)
+        #expect((counts["spacing"]?["design-system/organisms/muesli-editable-table.swift"] ?? 0) == 0)
+        #expect(baseline["plain"]?["design-system/organisms/muesli-editable-table.swift"] == 3)
+        #expect(baseline["plain"]?["design-system/organisms/muesli-date-field.swift"] == 4)
         #expect(!sources.keys.contains { $0.hasPrefix("design-system/tokens/") })
         #expect(!sources.keys.contains("design-system/components-screen.swift"))
     }

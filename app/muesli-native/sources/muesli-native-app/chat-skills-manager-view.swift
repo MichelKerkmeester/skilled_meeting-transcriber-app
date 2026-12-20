@@ -144,7 +144,7 @@ struct ChatSkillsManagerView: View {
                     .fixedSize()
                     .accessibilityAddTraits(.isHeader)
             }
-            .padding(MuesliTheme.spacing8
+            .padding(MuesliTheme.spacing8)
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -266,7 +266,7 @@ struct ChatSkillsManagerView: View {
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(MuesliTheme.spacing8 + MuesliTheme.spacing2
+                            .padding(MuesliTheme.spacing8 + MuesliTheme.spacing2)
                     }
                     .id(skill.id)
                     .frame(height: rem(ChatSkillsManagerMetrics.instructionsHeight))
@@ -284,7 +284,7 @@ struct ChatSkillsManagerView: View {
                         .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline).allowsHitTesting(false))
                     actions(for: skill)
                 }
-                .padding(MuesliTheme.spacing16 + MuesliTheme.spacing2
+                .padding(MuesliTheme.spacing16 + MuesliTheme.spacing2)
             }
         } else {
             Text("No skill selected")

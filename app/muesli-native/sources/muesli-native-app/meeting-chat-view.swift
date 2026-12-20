@@ -1027,11 +1027,11 @@ struct MeetingChatView: View {
                 Label { Text("Attach a meeting") } icon: { MuesliIcon(.at, size: MuesliTheme.glyphMedium) }.font(MuesliTheme.font(.caption).weight(.semibold))
                 Spacer()
                 Text("↑↓ Choose · ↵ Attach · Esc Close").font(MuesliTheme.metadataRegular()).foregroundStyle(MuesliTheme.textSecondary)
-            }.padding(MuesliTheme.spacing12
+            }.padding(MuesliTheme.spacing12)
             Divider()
             if mentionMatches.isEmpty {
                 Text("No saved meetings match “\(mention.query)”.")
-                    .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary).padding(MuesliTheme.spacing12
+                    .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary).padding(MuesliTheme.spacing12)
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -1061,7 +1061,7 @@ struct MeetingChatView: View {
             if attachedMeetingIDs == nil {
                 Divider()
                 Text("Attaching a meeting narrows this chat to attached meetings and clears date filters.")
-                    .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary).padding(MuesliTheme.spacing8
+                    .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary).padding(MuesliTheme.spacing8)
             }
         }
         }

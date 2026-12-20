@@ -118,7 +118,7 @@ struct ChatAnswerMarkdownTests {
         #expect(view.contains("private struct HoverMessageActions"))
         #expect(view.contains(".focused($focused)"))
         #expect(view.contains("NSPasteboard.general.clearContents()"))
-        #expect(view.contains("spacing: rem(12)"))
+        #expect(view.contains("spacing: MuesliTheme.spacing12"))
         #expect(!view.contains("selectionAware"))
         #expect(!view.contains("firstResponder"))
         let copyStart = view.range(of: "private struct MeetingChatCopyButton")?.upperBound ?? view.startIndex

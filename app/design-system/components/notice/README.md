@@ -6,6 +6,8 @@ One notice model for the four in-window notices and the action-bar toast. Tier 1
 
 **Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning` and `progress`. `presentation` picks `panel`, `bar`, `banner`, `toast`, `progressBanner` or `blocker`. `detail` adds the secondary detail line. `statusRows` adds the `ProgressStatusRow` rows of the progress banner. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels, the outlined Remove line repair on a layout error, Back to meetings on the progress banner and the blocker's one primary recovery action, `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. There is one text size per presentation from the type ramp.
 
+**States.** Rest only. An enabled or disabled action follows the shared secondary button style. A progress notice is moving by nature and is announced as a status. A blocker or failure card keeps its recovery action visible until the person leaves the surface.
+
 **Keyboard and accessibility.** No widget pattern. The message is read as text, the action is a native button, and the close button carries the dismiss label. A progress notice labels its spinner Preparing transcription. A notice never carries meaning in its hue alone, the message says the state in words.
 
 **Usage.**

@@ -2888,7 +2888,8 @@ private extension MeetingsView {
     }
 
     func compactRailPage(width: CGFloat) -> some View {
-        let context = makeFolderContext(width: width)
+        let showsPreview = MeetingsCompactRailLogic.showsPreview(detailWidth: width)
+        let context = makeFolderContext(width: width, showsPane: showsPreview)
         // The context resolves an unpicked view for wide layouts. Read the raw settings first so
         // the compact rail defaults to one List level and still honors an explicit view pick.
         let settings = folderSettings(for: context.location)
@@ -2906,7 +2907,6 @@ private extension MeetingsView {
             return meetings.first?.id
         }()
         let selectedMeeting = selectedID.flatMap { id in meetings.first { $0.id == id } }
-        let showsPreview = MeetingsCompactRailLogic.showsPreview(detailWidth: width)
         let preview = showsPreview ? rem(MeetingsCompactRailLogic.previewWidth) : 0
         let listWidth = width - preview
         let parts = MeetingsCompactRailLogic.pathParts(location: context.location, folders: appState.folders,

@@ -555,8 +555,8 @@ struct ChatHistorySidebar: View {
         return MuesliListRow(
             icon: nil,
             title: chat.title,
-            titleHighlights: terms,
             metaLine: ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending),
+            titleHighlights: terms,
             titleWeight: .semibold,
             isSelected: selected,
             accessibilityHint: "Open chat",
