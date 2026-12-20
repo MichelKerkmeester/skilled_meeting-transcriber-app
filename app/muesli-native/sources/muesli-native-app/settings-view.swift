@@ -158,6 +158,8 @@ struct SettingsView: View {
     @State private var isShowingSummaryOutputAdvanced = false
     @State private var pendingDataDestruction: PendingDataDestruction?
     @State private var isShowingMeetingsJump = false
+    @State private var meetingsJumpIndex = 0
+    @FocusState private var meetingsJumpTriggerFocused: Bool
     @State private var isShowingDictionaryAccessibilityPrompt = false
     @State private var isPreviewingClip = false
     @State private var selectedPane: SettingsPane
@@ -2647,10 +2649,12 @@ struct SettingsView: View {
                 .foregroundStyle(MuesliTheme.textPrimary)
             Spacer(minLength: MuesliTheme.spacing8)
             Button(SettingsMeetingsCopy.jumpTitle) {
+                meetingsJumpIndex = 0
                 isShowingMeetingsJump.toggle()
             }
             .buttonStyle(.muesli(.secondary))
             .disabled(SettingsMeetingsCopy.jumpSections.isEmpty)
+            .focused($meetingsJumpTriggerFocused)
             .help("Move the page to a section heading")
             .accessibilityIdentifier("settings.meetings.jump")
         }
@@ -2662,18 +2666,65 @@ struct SettingsView: View {
                                                    actions: SettingsMeetingsCopy.jumpSections.map { section in
                         MuesliAction(id: section, title: section, symbol: "text.alignleft")
                     })],
-                    selectedID: nil,
+                    selectedID: meetingsJumpSelectedID,
                     query: .constant(""),
+                    showsFilterField: false,
+                    onHover: { id in
+                        if let index = SettingsMeetingsCopy.jumpSections.firstIndex(of: id) {
+                            meetingsJumpIndex = index
+                        }
+                    },
                     onRun: { action in
-                        isShowingMeetingsJump = false
-                        guard SettingsMeetingsCopy.jumpSections.contains(action.id) else { return }
-                        appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: action.id)
+                        runMeetingsJumpSection(action.id)
                     }
                 )
-                .onExitCommand { isShowingMeetingsJump = false }
+                .onExitCommand { closeMeetingsJump(restoreFocus: true) }
                 .frame(width: rem(Metrics.jumpPanelWidth))
                 .offset(y: rem(Metrics.jumpPanelOffset))
             }
+        }
+        .muesliKeyMonitor(isActive: isShowingMeetingsJump) { command, _ in
+            handleMeetingsJumpKey(command)
+        }
+    }
+
+    /// The highlighted section of the open jump panel, or nil when the list is empty.
+    private var meetingsJumpSelectedID: String? {
+        guard SettingsMeetingsCopy.jumpSections.indices.contains(meetingsJumpIndex) else { return nil }
+        return SettingsMeetingsCopy.jumpSections[meetingsJumpIndex]
+    }
+
+    /// Keys while the jump panel is open: the arrows move the highlight, Return runs the
+    /// highlighted section and Escape closes the panel back to its trigger.
+    private func handleMeetingsJumpKey(_ command: MuesliListCommand) -> Bool {
+        guard isShowingMeetingsJump else { return false }
+        switch command {
+        case .moveUp, .moveDown:
+            meetingsJumpIndex = SettingsMeetingsCopy.jumpMoved(from: meetingsJumpIndex, by: command == .moveUp ? -1 : 1)
+            return true
+        case .activate:
+            if let id = meetingsJumpSelectedID {
+                runMeetingsJumpSection(id)
+            }
+            return true
+        case .escape:
+            closeMeetingsJump(restoreFocus: true)
+            return true
+        case .itemMenu, .shortcut:
+            return false
+        }
+    }
+
+    private func runMeetingsJumpSection(_ id: String) {
+        isShowingMeetingsJump = false
+        guard SettingsMeetingsCopy.jumpSections.contains(id) else { return }
+        appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: id)
+    }
+
+    private func closeMeetingsJump(restoreFocus: Bool) {
+        isShowingMeetingsJump = false
+        if restoreFocus {
+            meetingsJumpTriggerFocused = true
         }
     }
 

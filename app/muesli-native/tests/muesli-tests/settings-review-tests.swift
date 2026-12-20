@@ -236,6 +236,10 @@ struct SettingsReviewTests {
         #expect(view.contains("MuesliActionPanel("))
         #expect(view.contains("SettingsMeetingsCopy.jumpTitle"))
         #expect(view.contains("appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor"))
+        #expect(view.contains("muesliKeyMonitor(isActive: isShowingMeetingsJump)"))
+        #expect(view.contains("SettingsMeetingsCopy.jumpMoved(from: meetingsJumpIndex"))
+        #expect(view.contains("meetingsJumpTriggerFocused"))
+        #expect(view.contains("showsFilterField: false"))
     }
 
     @Test("The mic bleed threshold reads as a percent under its filter")
