@@ -229,8 +229,14 @@ struct SettingsReviewTests {
         #expect(on.isAvailable && on.reason == nil)
         let view = try Self.source("settings-view.swift")
         let definitions = try Self.source("muesli-settings-definitions.swift")
-        #expect(view.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+        let control = try Self.source("design-system/organisms/muesli-setting-control.swift")
         #expect(definitions.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+        #expect(view.contains("settingAvailability(\"show_hotkey_hover\")"))
+        #expect(view.contains("showsUnavailableReason: false"))
+        #expect(!view.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+        #expect(control.contains("struct AvailabilitySlots"))
+        #expect(control.contains("Self.AvailabilitySlots"))
+        #expect(control.contains("state.unavailable[\"on\"] ?? state.unavailable[\"off\"]"))
     }
 
     @Test("Start Vidshot groups with enablement and discloses its modifier after setup")
@@ -504,9 +510,9 @@ struct SettingsReviewTests {
     @Test("The language menu opens on its checked value and keeps focus inside at both scroll limits")
     func languageMenuFocusAndScrollAtBothLimits() throws {
         let items = (0..<20).map { index in
-            ModelsLanguageMenuItem(id: "lang-\(index)", title: "Language \(index)", isChecked: index == 12)
+            MuesliLanguageMenuItem(id: "lang-\(index)", title: "Language \(index)", isChecked: index == 12)
         }
-        let opened = ModelsLanguageMenuLogic.open(items: items, checkedID: "lang-12")
+        let opened = MuesliLanguageMenuLogic.open(items: items, checkedID: "lang-12")
         #expect(opened.focusedID == "lang-12")
         #expect(opened.trapsFocus)
         #expect(opened.showsScrollIndicator)
@@ -514,14 +520,14 @@ struct SettingsReviewTests {
         #expect(opened.offset + opened.visibleRows <= items.count)
 
         var up = opened
-        for _ in 0..<40 { up = ModelsLanguageMenuLogic.moved(up, by: -1) }
+        for _ in 0..<40 { up = MuesliLanguageMenuLogic.moved(up, by: -1) }
         #expect(up.focusedIndex == 0)
         #expect(up.offset == 0)
         #expect(up.visibleItems.first?.id == "lang-0")
         #expect(up.trapsFocus)
 
         var down = opened
-        for _ in 0..<40 { down = ModelsLanguageMenuLogic.moved(down, by: 1) }
+        for _ in 0..<40 { down = MuesliLanguageMenuLogic.moved(down, by: 1) }
         #expect(down.focusedIndex == items.count - 1)
         #expect(down.offset == items.count - down.visibleRows)
         #expect(down.visibleItems.last?.id == "lang-19")
@@ -529,18 +535,25 @@ struct SettingsReviewTests {
         #expect(down.showsScrollIndicator)
 
         // One step from either end keeps focus on a whole visible row.
-        let oneUp = ModelsLanguageMenuLogic.moved(up, by: 1)
+        let oneUp = MuesliLanguageMenuLogic.moved(up, by: 1)
         #expect(oneUp.focusedIndex == 1)
         #expect(oneUp.visibleItems.contains { $0.id == "lang-1" })
-        let oneDown = ModelsLanguageMenuLogic.moved(down, by: -1)
+        let oneDown = MuesliLanguageMenuLogic.moved(down, by: -1)
         #expect(oneDown.focusedIndex == items.count - 2)
         #expect(oneDown.visibleItems.contains { $0.id == "lang-18" })
+        let panel = try Self.source("design-system/organisms/muesli-menu-panel.swift")
         let view = try Self.source("models-view.swift")
-        #expect(view.contains("ModelsLanguageMenuLogic.open"))
-        #expect(view.contains("ModelsLanguageMenuLogic.moved"))
-        #expect(view.contains("menuState.showsScrollIndicator"))
-        #expect(view.contains("menuState.trapsFocus"))
-        #expect(view.contains("ModelsLanguageField"))
+        let settings = try Self.source("settings-view.swift")
+        let definitions = try Self.source("muesli-settings-definitions.swift")
+        #expect(panel.contains("MuesliLanguageMenuLogic.open"))
+        #expect(panel.contains("MuesliLanguageMenuLogic.moved"))
+        #expect(panel.contains("state.showsScrollIndicator"))
+        #expect(panel.contains("state.trapsFocus"))
+        #expect(panel.contains("menuContract == .language"))
+        #expect(!view.contains("ModelsLanguageField"))
+        #expect(view.contains("MuesliSettingControl(controller: controller, id: \"whisper_language\""))
+        #expect(settings.contains("MuesliSettingControl(controller: controller, id: \"whisper_language\""))
+        #expect(definitions.contains("presentation: .languageMenu"))
     }
 
     @Test("System Language reads System in the row and its resolved language on the pane line")

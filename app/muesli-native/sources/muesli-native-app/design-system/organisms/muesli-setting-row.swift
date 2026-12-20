@@ -234,6 +234,9 @@ struct SettingsNote: View {
 struct SettingsRow<Control: View>: View {
     let label: String
     var description: String? = nil
+    /// The availability slots from a setting definition, drawn in the label column so a
+    /// blocked setting keeps its reason and recovery action beside the label.
+    var availability: MuesliSettingAvailability? = nil
     var controlWidth: CGFloat? = SettingsLayout.controlWidth
     var newFeature: NewFeature? = nil
     @ViewBuilder let control: Control
@@ -276,6 +279,10 @@ struct SettingsRow<Control: View>: View {
             }
             if let description, !description.isEmpty {
                 SettingsNote(description)
+            }
+            if let availability {
+                MuesliSettingControl.AvailabilitySlots(availability: availability)
+                    .padding(.top, MuesliTheme.spacing2)
             }
         }
     }

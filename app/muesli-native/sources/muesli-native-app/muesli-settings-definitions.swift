@@ -185,8 +185,9 @@ extension MuesliController {
             }
         }
         func textMenu(_ id: String, _ label: String, _ choices: [Choice], _ key: WritableKeyPath<AppConfig, String>,
+                      presentation: MuesliSetting.Presentation = .automatic,
                       deletionWarning: String? = nil) {
-            add(id, label, choices, read: { $0[keyPath: key] }) { value in
+            add(id, label, choices, read: { $0[keyPath: key] }, presentation: presentation) { value in
                 self.updateConfig { $0[keyPath: key] = value }
             }
             if let deletionWarning {
@@ -541,13 +542,20 @@ extension MuesliController {
         }
         presets("openai_dictation_model", "OpenAI dictation model", OpenAITranscriptionClient.modelPresets.map { SummaryModelPreset(id: $0, label: $0) }, \.openaiDictationModel,
                 apply: selectOpenAIDictationModel)
-        textMenu("parakeet_language", "Parakeet language", ParakeetLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.parakeetLanguage)
-        textMenu("qwen_language", "Qwen language", Qwen3AsrLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.qwen3AsrLanguage)
-        add("apple_speech_language", "Apple Speech language", appState.settingsAppleSpeechLanguages.map { .init(id: $0.id, label: $0.label) },
-            read: { $0.resolvedAppleSpeechLanguage }) { self.selectAppleSpeechLanguage($0) }
-        textMenu("cohere_language", "Cohere language", CohereTranscribeLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.cohereLanguage)
+        textMenu("parakeet_language", "Parakeet language", ParakeetLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.parakeetLanguage,
+                 presentation: .languageMenu)
+        textMenu("qwen_language", "Qwen language", Qwen3AsrLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.qwen3AsrLanguage,
+                 presentation: .languageMenu)
+        add("apple_speech_language", "Apple Speech language",
+            appState.settingsAppleSpeechLanguages.map { option in
+                .init(id: option.id, label: option.id == AppleSpeechLanguageOption.systemIdentifier
+                      ? ModelsSystemLanguage.rowTitle : option.label)
+            },
+            read: { $0.resolvedAppleSpeechLanguage }, presentation: .languageMenu) { self.selectAppleSpeechLanguage($0) }
+        textMenu("cohere_language", "Cohere language", CohereTranscribeLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.cohereLanguage,
+                 presentation: .languageMenu)
         add("whisper_language", "Whisper language", WhisperKitLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.whisperLanguage }, voiceUnavailable: { value in
+            read: { $0.whisperLanguage }, presentation: .languageMenu, voiceUnavailable: { value in
                 guard value == WhisperKitLanguage.cantonese.rawValue else { return nil }
                 return self.voiceTranscriptionModels().contains {
                     $0.backend == "whisper" && !WhisperKitLanguage.cantonese.isSupported(by: $0.model)
@@ -568,7 +576,7 @@ extension MuesliController {
             })
         }
         add("bodhan_language", "Bodhan language", BodhanLanguage.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.bodhanLanguage }, activation: bodhanActivation { model, value in
+            read: { $0.bodhanLanguage }, presentation: .languageMenu, activation: bodhanActivation { model, value in
                 BodhanLanguage.choices(for: model.rawValue).contains { $0.rawValue == value }
             }) { value in
                 if let language = BodhanLanguage(rawValue: value) { self.selectBodhanLanguage(language) }
@@ -580,7 +588,7 @@ extension MuesliController {
                 if let mode = BodhanOutputMode(rawValue: value) { self.selectBodhanOutputMode(mode) }
             }
         add("nemotron_language", "Nemotron language", Nemotron35Language.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.nemotron35Language }) { value in
+            read: { $0.nemotron35Language }, presentation: .languageMenu) { value in
             if let language = Nemotron35Language(rawValue: value) { await self.setNemotron35Language(language) }
         }
         for (id, label, key, setter) in [

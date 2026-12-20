@@ -44,7 +44,7 @@ When the selected cleanup model uses trained instructions, the section shows a "
 | `muesli-native/sources/muesli-native-app/transcript-cleanup-prompts-manager-view.swift` | Handler | line 9: TranscriptCleanupPromptsManagerView draws the preset list, the editor and the delete alert |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4338: selectTranscriptCleanupPrompt stores the active preset and copies its text into the cleanup prompt |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 1673: TranscriptCleanupPrompts resolves a preset id to its name and prompt |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1557: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1547: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `cleanup_preset` setting over `TranscriptCleanupPrompts.presets(custom:)` |
 
 ### Validation And Tests

@@ -421,9 +421,8 @@ struct ShortcutsView: View {
     }
 
     private func permissionRequest(for assignment: ShortcutAssignment, definitions: [MuesliSetting]) -> (() -> Void)? {
-        guard let setting = definitions.first(where: { $0.id == assignment.enableSettingID }),
-              setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"] != nil else { return nil }
-        return setting.requestPermission
+        MuesliSettingControl.recoveryAction(forSettingID: assignment.enableSettingID,
+                                            definitions: definitions, config: appState.config)
     }
 
     // MARK: - 5. OPTIONS
@@ -443,15 +442,6 @@ struct ShortcutsView: View {
         search.split(whereSeparator: \.isWhitespace).allSatisfy {
             text.range(of: String($0), options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
-    }
-
-    /// Why a shortcut switch cannot turn on until access is granted, shown as the row's gray
-    /// detail beside the label so the row keeps the table's height. Matches the reason the
-    /// setting control would draw under the switch.
-    private func permissionReason(for assignment: ShortcutAssignment, definitions: [MuesliSetting]) -> String? {
-        guard let setting = definitions.first(where: { $0.id == assignment.enableSettingID }),
-              setting.requestPermission != nil else { return nil }
-        return setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"]
     }
 
     private func optionsSection(definitions: [MuesliSetting]) -> some View {
@@ -667,7 +657,8 @@ struct ShortcutsView: View {
                              isEnabled: pendingShortcut == nil) { setEnabled(assignment, !isOn) },
             ]
             if let review = permissionRequest(for: assignment, definitions: definitions) {
-                actions.append(MuesliAction(id: "review-access", title: "Review access", symbol: "lock.shield", perform: review))
+                actions.append(MuesliAction(id: "review-access", title: MuesliSettingControl.reviewAccessTitle,
+                                            symbol: "lock.shield", perform: review))
             }
             sections.append(MuesliActionSection(id: "shortcut", title: entry.title, actions: actions))
         }
@@ -1044,11 +1035,9 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                             .help(availabilityHelp ?? availability)
                     }
                     if let reviewAccess {
-                        Button(reviewAccessTitle ?? "Review access", action: reviewAccess)
-                            .buttonStyle(.muesli(.secondary))
-                            .controlSize(MuesliTheme.controlSize(.small))
-                            .fixedSize()
-                            .help("Open the missing permission for this shortcut")
+                        MuesliSettingControl.InlineRecoveryAction(
+                            title: reviewAccessTitle ?? MuesliSettingControl.reviewAccessTitle,
+                            help: "Review access opens the missing permission for this shortcut", action: reviewAccess)
                     }
                     if let rowAccessory { rowAccessory }
                 }
@@ -1063,10 +1052,9 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let review = detail.reviewAccess {
-                        Button("Review access", action: review)
-                            .buttonStyle(.muesli(.secondary))
-                            .controlSize(MuesliTheme.controlSize(.small))
-                            .fixedSize()
+                        MuesliSettingControl.InlineRecoveryAction(
+                            title: MuesliSettingControl.reviewAccessTitle,
+                            help: "Review access opens the missing permission for this shortcut", action: review)
                     }
                     Spacer(minLength: 0)
                     if let title = detail.replacementTitle, let onReplace = detail.onReplace {

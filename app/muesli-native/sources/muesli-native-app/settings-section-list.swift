@@ -548,7 +548,11 @@ struct SettingsSearchResults: View {
             .contentShape(Rectangle())
             .onTapGesture { onOpen(section.entry.destination, section.entry.anchor) }
             if let controller, let id = row.settingID {
-                MuesliSettingControl(controller: controller, id: id)
+                // The top hit repeats the missing grant with one Review access action in its label
+                // column, so its control keeps the same definition without drawing the slots twice.
+                let showsUnavailableReason = SettingsSearchTopHit.recovery(forSettingID: id, permissions: permissions) == nil
+                MuesliSettingControl(controller: controller, id: id,
+                                     showsUnavailableReason: showsUnavailableReason)
                     .fixedSize()
             } else {
                 SettingsResultChevron()
@@ -568,15 +572,10 @@ struct SettingsSearchResults: View {
     private func settingHitAccessory(_ row: SettingsSearchRow) -> some View {
         if let id = row.settingID {
             if let recovery = SettingsSearchTopHit.recovery(forSettingID: id, permissions: permissions) {
-                HStack(spacing: MuesliTheme.spacing8) {
-                    Text(recovery.message)
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button(recovery.actionTitle) { controller?.requestSettingsPermissions() }
-                        .buttonStyle(.muesli(.secondary))
-                        .fixedSize()
-                }
+                MuesliSettingControl.AvailabilitySlots(
+                    reason: recovery.message, recoveryTitle: recovery.actionTitle,
+                    recoveryHelp: recovery.message,
+                    recovery: { controller?.requestSettingsPermissions() })
             } else if let current = settingValues[id],
                       let model = SettingsSearchTopHit.modelValue(forSettingID: id, currentLabel: current) {
                 HStack(spacing: MuesliTheme.spacing8) {

@@ -1011,23 +1011,24 @@ Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:...)` in `muesli-l
 
 The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
 
-**Anatomy.** Four slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. It fills the width its row offers, so every pop-up in a settings column shares the column's edge, or takes the caller's fixed width.
+**Anatomy.** Five slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant, and the `scroll indicator` line under a language list that shows fewer than all its choices. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. It fills the width its row offers, so every pop-up in a settings column shares the column's edge, or takes the caller's fixed width.
 
-**Variants and sizes.** One size. The caller may fix the width or let the control fill its row. The opened list is the Menu panel List variant, 220 to 330 points and never narrower than the trigger as drawn. When every choice shares one symbol the list leaves the icon slot out and lines the chosen title up with the trigger title without it. The list is split into two radio sections at `dividerBeforeIndex` when the neutral row sits apart, such as All apps from the apps A to Z.
+**Variants and sizes.** One size. The caller may fix the width or let the control fill its row. `menuContract` selects `.standard` for the floating Menu panel List variant or `.language` for the shared language menu contract, which opens focused on the checked value, shows eight whole rows, reports when more rows scroll and keeps focus inside until a choice or Escape. The opened standard list is the Menu panel List variant, 220 to 330 points and never narrower than the trigger as drawn. When every choice shares one symbol the list leaves the icon slot out and lines the chosen title up with the trigger title without it. The list is split into two radio sections at `dividerBeforeIndex` when the neutral row sits apart, such as All apps from the apps A to Z.
 
 **States.** Rest is `surfacePrimary`. Hover is `backgroundHover` `#1C1916`. Pressed and open take the `surfaceSelected` plate and the indicator in `textSecondary`. Keyboard focus takes the selection plate. Disabled, by the control or by an ancestor, draws title and indicator in `textTertiary` with no hover. A chosen value that cannot be picked again, such as a custom value or an unavailable model, keeps its title in `textTertiary` while the control stays enabled, as `NSPopUpButton` draws it. The list rows carry the Menu panel states.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA select-only combobox with a button trigger: a click, Return, Space, Up or Down opens the list, arrows move through the radio rows, and Return or Space chooses, closes and reports the selection. While closed Up and Down open the list and never change the value. VoiceOver reads the control as a pop-up button with its label, its current value and the hint Opens a menu. Selection is reported by index or id, never by a title that two choices could share.
+**Keyboard and accessibility.** Maps to the WAI-ARIA select-only combobox with a button trigger: a click, Return, Space, Up or Down opens the list, arrows move through the radio rows, and Return or Space chooses, closes and reports the selection. While closed Up and Down open the list and never change the value. A language panel keeps arrows, Return and Escape inside and traps Tab until a choice or Escape returns focus to the trigger. VoiceOver reads the control as a pop-up button with its label, its current value and the hint Opens a menu. Selection is reported by index or id, never by a title that two choices could share.
 
 **Usage.**
 
 - Use it for a setting with a finite list of choices, a filter over one value and any place a native pop-up button used to sit.
+- Use the `.language` contract for a long language list so Settings and Models share the same focus, whole-row and scroll indicator behaviour.
 - Use `MuesliMenuButton` or the `muesliMenuButton` modifier for a pull-down that shows an action rather than a current value.
 - Use a segmented control for two to five inline choices that need no list surface.
 
 References: [Untitled UI Select](https://www.untitledui.com/react/components/select) for the trigger anatomy and states, [React Aria Select](https://react-aria.adobe.com/Select) for the keyboard and accessibility contract and [Base UI Select](https://base-ui.com/react/components/select) for placing the chosen row over the trigger.
 
-Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:onSelect:)` in `muesli-menu-panel.swift`.
+Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `muesli-menu-panel.swift`.
 
 Component page: [Pop-up button](./components/pop-up-button/README.md)
 
@@ -1752,21 +1753,22 @@ Component page: [Update badge](./components/update-badge/README.md)
 
 The one renderer of a settings row's control, driven by the canonical setting definition rather than by a per-screen binding. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a labelled setting control and [Untitled UI's Toggles](https://www.untitledui.com/react/components/toggles) for a switch row that keeps its label and hint, applied to the app's shared settings definitions.
 
-**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a text menu, a presets list or an add action chosen from the definition, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, and the `error` line shown when a save fails. The label, hint and availability come from `MuesliSettingControl`'s definition and are rendered with the shared Settings row layout, and settings search draws the same definition and recovery action.
+**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a language menu, a text menu, a presets list or an add action chosen from the definition, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, the unavailable reason shown with a blocked switch, and the `error` line shown when a save fails. `SettingsRow` places the label reason and `MuesliSettingAvailability` slots in its label column, and `AvailabilitySlots` and `InlineRecoveryAction` draw the same slots for settings search, shortcut rows and the Models language picker.
 
-**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, text menu, presets or add. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind.
+**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, language menu, text menu, presets or add. A language definition carries `presentation: .languageMenu` and uses the shared pop-up button language contract. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind.
 
 **States.** Rest, focused, disabled with its reason, unavailable with its reason and error after a failed mutation. A disabled control dims its child through the shared Button style and keeps the reason visible. A custom value that cannot be picked again keeps its tertiary title. The control reads its value back from the config after each mutation.
 
-**Keyboard and accessibility.** Each kind keeps its child's contract: Space toggles a switch, Space or Return opens a menu or pop-up, and the text menu takes normal typing. VoiceOver reads the setting's label, its current value and its hint, and an unavailable reason is read with the control. Voice-eligible settings are read through the same canonical definition, so a custom view never builds its own switch mapping.
+**Keyboard and accessibility.** Each kind keeps its child's contract: Space toggles a switch, Space or Return opens a menu or pop-up, and the text menu takes normal typing. A language menu opens on its checked value, fits whole rows, indicates scrolling and traps focus until a choice or Escape. VoiceOver reads the setting's label, its current value and its hint, and an unavailable reason is read with the control. Voice-eligible settings are read through the same canonical definition, so a custom view never builds its own switch mapping.
 
 **Usage.**
 
-- Use it for every settings row in the Settings window and in a settings search result.
+- Use it for every settings row in the Settings window, a settings search result, a shortcut row and a Models field.
+- Use `SettingsRow` with `MuesliSettingAvailability` when the reason belongs in the label column, and pass `showsUnavailableReason: false` so the slots are never drawn twice.
 - Use `MuesliPopUpButton` directly when a finite choice appears outside Settings.
 - Never build a per-screen switch or menu binding for a setting already in the definitions.
 
-Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
+Swift: `MuesliSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `muesli-setting-control.swift`.
 
 Component page: [Setting control](./components/setting-control/README.md)
 

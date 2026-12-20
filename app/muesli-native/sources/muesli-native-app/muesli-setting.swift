@@ -6,7 +6,9 @@ import Foundation
 
 @MainActor
 struct MuesliSetting {
-    enum Presentation: Equatable { case automatic, discreteSlider }
+    /// How the control draws its choices. A language menu uses the shared pop-up contract
+    /// that opens on the checked value, fits whole rows and indicates scrolling.
+    enum Presentation: Equatable { case automatic, discreteSlider, languageMenu }
     struct Choice: Codable, Equatable {
         let id: String
         let label: String

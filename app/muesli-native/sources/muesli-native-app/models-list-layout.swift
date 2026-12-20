@@ -1037,61 +1037,6 @@ enum ModelsChipTargetLogic {
     }
 }
 
-/// The language menu opens focused on its checked value, fits whole rows, shows a scrolling
-/// indicator when it overflows and keeps focus inside the panel until selection or Escape.
-struct ModelsLanguageMenuState: Equatable {
-    let items: [ModelsLanguageMenuItem]
-    let focusedIndex: Int
-    let offset: Int
-    let visibleRows: Int
-    let showsScrollIndicator: Bool
-    let trapsFocus: Bool
-
-    var focusedID: String? {
-        items.indices.contains(focusedIndex) ? items[focusedIndex].id : nil
-    }
-
-    var visibleItems: [ModelsLanguageMenuItem] {
-        Array(items.dropFirst(offset).prefix(visibleRows))
-    }
-}
-
-struct ModelsLanguageMenuItem: Equatable, Identifiable {
-    let id: String
-    let title: String
-    let isChecked: Bool
-}
-
-enum ModelsLanguageMenuLogic {
-    static let visibleRows = 8
-
-    /// The open state with focus on the checked value and the viewport scrolled so the checked
-    /// row fits whole. A selection or Escape leaves the panel; the trap stays on while it is open.
-    static func open(items: [ModelsLanguageMenuItem], checkedID: String) -> ModelsLanguageMenuState {
-        let checkedIndex = items.firstIndex { $0.id == checkedID } ?? 0
-        let maxOffset = max(items.count - visibleRows, 0)
-        let offset = min(max(checkedIndex - visibleRows / 2, 0), maxOffset)
-        return ModelsLanguageMenuState(items: items, focusedIndex: checkedIndex, offset: offset,
-                                       visibleRows: visibleRows, showsScrollIndicator: items.count > visibleRows,
-                                       trapsFocus: true)
-    }
-
-    /// Moving focus within the panel keeps the focused row whole and never lets focus leave the
-    /// panel at either scroll limit.
-    static func moved(_ state: ModelsLanguageMenuState, by delta: Int) -> ModelsLanguageMenuState {
-        guard !state.items.isEmpty else { return state }
-        let nextIndex = min(max(state.focusedIndex + delta, 0), state.items.count - 1)
-        var offset = state.offset
-        let maxOffset = max(state.items.count - state.visibleRows, 0)
-        if nextIndex < offset { offset = nextIndex }
-        if nextIndex >= offset + state.visibleRows { offset = nextIndex - state.visibleRows + 1 }
-        offset = min(max(offset, 0), maxOffset)
-        return ModelsLanguageMenuState(items: state.items, focusedIndex: nextIndex, offset: offset,
-                                       visibleRows: state.visibleRows, showsScrollIndicator: state.showsScrollIndicator,
-                                       trapsFocus: true)
-    }
-}
-
 /// System Language reads System in its row and the full resolved language on a second pane line,
 /// keeping the built-in status and saved speech explanation.
 enum ModelsSystemLanguage {

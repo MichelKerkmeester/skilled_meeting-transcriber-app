@@ -4,6 +4,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
+/// What a setting definition reports when its control cannot apply: the label-column reason
+/// and the inline recovery action that opens the missing permission beside it.
+struct MuesliSettingAvailability {
+    let reason: String
+    var recoveryTitle: String? = nil
+    var recoveryHelp: String? = nil
+    var recovery: (() -> Void)? = nil
+}
+
 /// Settings UI and CUA consume the same definition; no separate voice binding.
 /// A new finite setting needs only its definition and a control with that ID.
 struct MuesliSettingControl: View {
@@ -11,8 +20,8 @@ struct MuesliSettingControl: View {
     let id: String
     var allowedChoiceIDs: Set<String>? = nil
     var onShortcutCapture: ((ShortcutAssignment, String) -> Void)? = nil
-    /// Whether a switch draws its permission reason under itself. A surface that shows the
-    /// reason on its own row turns this off so the switch row keeps one line.
+    /// Whether the control draws the definition's reason and recovery action itself. A row
+    /// that places those slots in its label column turns this off so the slots are never drawn twice.
     var showsUnavailableReason = true
     @Environment(\.muesliSettingDefinitions) private var definitions
     @Environment(\.settingsGroupStyle) private var groupStyle
@@ -25,14 +34,10 @@ struct MuesliSettingControl: View {
         Group {
             if let setting = definitions.first(where: { $0.id == id }) {
                 let state = filteredSnapshot(setting)
+                let availability = showsUnavailableReason ? Self.availability(for: setting, state: state) : nil
                 if Set(state.choices.map(\.id)) == ["on", "off"] {
-                    VStack(alignment: .leading, spacing: rem(6)) {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                         HStack {
-                            if state.unavailable["on"] != nil,
-                               let requestPermission = setting.requestPermission {
-                                Button("Review access", action: requestPermission)
-                                    .help(state.unavailable["on"] ?? "Grant the required permissions")
-                            }
                             Spacer()
                             Toggle("", isOn: Binding(get: { state.current == "on" }, set: { apply($0 ? "on" : "off") }))
                                 .toggleStyle(.muesliSwitch)
@@ -42,33 +47,37 @@ struct MuesliSettingControl: View {
                                 .disabled(state.unavailable[state.current == "on" ? "off" : "on"] != nil)
                                 .help(state.unavailable[state.current == "on" ? "off" : "on"] ?? state.label)
                         }
-                        if showsUnavailableReason, let reason = state.unavailable["on"], setting.requestPermission != nil {
-                            Text(reason).font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
+                        if let availability {
+                            Self.AvailabilitySlots(availability: availability)
                                 .multilineTextAlignment(groupStyle == .form ? .trailing : .leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                                // A switch row sizes its control to fit, so in the form the reason
-                                // wraps in a bounded column and leaves the label its width.
+                                // A switch row sizes its control to fit, so in the form the slots
+                                // wrap in a bounded column and leave the label its width.
                                 .frame(width: groupStyle == .form ? rem(240) : nil,
                                        alignment: groupStyle == .form ? .trailing : .leading)
                         }
                     }
                 } else if setting.presentation == .discreteSlider, !state.choices.isEmpty {
-                    let index = state.choices.firstIndex { $0.id == state.current } ?? 0
-                    HStack(spacing: rem(12)) {
-                        Slider(value: Binding(get: { Double(index) }, set: { value in
-                            let next = min(max(Int(value.rounded()), 0), state.choices.count - 1)
-                            apply(state.choices[next].id)
-                        }), in: 0...Double(max(state.choices.count - 1, 1)), step: 1)
-                            .tint(MuesliTheme.accent)
-                            .accessibilityLabel(state.label)
-                            .accessibilityValue(state.choices[index].label)
-                            .disabled(state.choices.count < 2)
-                        Text(state.choices[index].label)
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(MuesliTheme.textSecondary)
-                            .frame(width: rem(80), alignment: .trailing)
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+                        let index = state.choices.firstIndex { $0.id == state.current } ?? 0
+                        HStack(spacing: rem(12)) {
+                            Slider(value: Binding(get: { Double(index) }, set: { value in
+                                let next = min(max(Int(value.rounded()), 0), state.choices.count - 1)
+                                apply(state.choices[next].id)
+                            }), in: 0...Double(max(state.choices.count - 1, 1)), step: 1)
+                                .tint(MuesliTheme.accent)
+                                .accessibilityLabel(state.label)
+                                .accessibilityValue(state.choices[index].label)
+                                .disabled(state.choices.count < 2)
+                            Text(state.choices[index].label)
+                                .font(MuesliTheme.caption())
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                                .frame(width: rem(80), alignment: .trailing)
+                        }
+                        .frame(height: rem(24))
+                        if let availability {
+                            Self.AvailabilitySlots(availability: availability)
+                        }
                     }
-                    .frame(height: rem(24))
                 } else {
                     let selected = state.choices.first { $0.id == state.current }?.label ?? state.current
                     // Preserve custom or current values as a disabled first row, never as a choice.
@@ -79,18 +88,25 @@ struct MuesliSettingControl: View {
                     let selectedIndex = hasCurrent
                         ? state.choices.firstIndex(where: { $0.id == state.current })
                         : 0
-                    MuesliPopUpButton(itemID: "setting-" + id, label: state.label, choices: choices,
-                                      selectedIndex: selectedIndex, isEnabled: !state.choices.isEmpty,
-                                      onSelect: { index in
-                        let choiceIndex = index - offset
-                        guard state.choices.indices.contains(choiceIndex) else { return }
-                        let value = state.choices[choiceIndex].id
-                        if let target = setting.shortcutCapturePreparation(value), let onShortcutCapture {
-                            onShortcutCapture(target, value)
-                        } else {
-                            apply(value)
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+                        MuesliPopUpButton(
+                            itemID: "setting-" + id, label: state.label, choices: choices,
+                            selectedIndex: selectedIndex, isEnabled: !state.choices.isEmpty,
+                            menuContract: setting.presentation == .languageMenu ? .language : .standard,
+                            onSelect: { index in
+                                let choiceIndex = index - offset
+                                guard state.choices.indices.contains(choiceIndex) else { return }
+                                let value = state.choices[choiceIndex].id
+                                if let target = setting.shortcutCapturePreparation(value), let onShortcutCapture {
+                                    onShortcutCapture(target, value)
+                                } else {
+                                    apply(value)
+                                }
+                            })
+                        if let availability {
+                            Self.AvailabilitySlots(availability: availability)
                         }
-                    })
+                    }
                 }
             } else {
                 Text("Setting unavailable").foregroundStyle(MuesliTheme.textSecondary)
@@ -133,6 +149,91 @@ struct MuesliSettingControl: View {
             do { try await controller.applySetting(id, value: value) }
             catch is CancellationError { return }
             catch { errorMessage = error.localizedDescription }
+        }
+    }
+}
+
+extension MuesliSettingControl {
+    static let reviewAccessTitle = "Review access"
+
+    /// The availability slots a setting definition reports from its live snapshot.
+    @MainActor
+    static func availability(for setting: MuesliSetting, state: MuesliSetting.Snapshot) -> MuesliSettingAvailability? {
+        let isToggle = Set(state.choices.map(\.id)) == ["on", "off"]
+        let reason = isToggle ? (state.unavailable["on"] ?? state.unavailable["off"])
+                              : state.unavailable[state.current]
+        guard let reason, !reason.isEmpty else { return nil }
+        return MuesliSettingAvailability(
+            reason: reason,
+            recoveryTitle: setting.requestPermission == nil ? nil : reviewAccessTitle,
+            recoveryHelp: setting.requestPermission == nil ? nil : reason,
+            recovery: setting.requestPermission)
+    }
+
+    /// The availability slots for one definition in the live catalog.
+    @MainActor
+    static func availability(forSettingID id: String, definitions: [MuesliSetting],
+                             config: AppConfig) -> MuesliSettingAvailability? {
+        guard let setting = definitions.first(where: { $0.id == id }) else { return nil }
+        return availability(for: setting, state: setting.snapshot(config: config, source: .manualUI))
+    }
+
+    /// The reason a setting definition reports for its label when it cannot apply.
+    @MainActor
+    static func labelReason(forSettingID id: String, definitions: [MuesliSetting],
+                            config: AppConfig) -> String? {
+        availability(forSettingID: id, definitions: definitions, config: config)?.reason
+    }
+
+    /// The one inline recovery action a setting definition offers, such as Review access.
+    @MainActor
+    static func recoveryAction(forSettingID id: String, definitions: [MuesliSetting],
+                               config: AppConfig) -> (() -> Void)? {
+        availability(forSettingID: id, definitions: definitions, config: config)?.recovery
+    }
+
+    /// The shared label reason and inline recovery action slots of a setting definition. A
+    /// settings row places them in the label column, and a shortcut row or search hit repeats
+    /// the same drawing for the same availability.
+    struct AvailabilitySlots: View {
+        let availability: MuesliSettingAvailability
+
+        init(reason: String, recoveryTitle: String? = nil, recoveryHelp: String? = nil,
+             recovery: (() -> Void)? = nil) {
+            self.availability = MuesliSettingAvailability(reason: reason, recoveryTitle: recoveryTitle,
+                                                          recoveryHelp: recoveryHelp, recovery: recovery)
+        }
+
+        init(availability: MuesliSettingAvailability) {
+            self.availability = availability
+        }
+
+        var body: some View {
+            HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
+                Text(availability.reason)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let title = availability.recoveryTitle, let recovery = availability.recovery {
+                    InlineRecoveryAction(title: title, help: availability.recoveryHelp, action: recovery)
+                }
+            }
+        }
+    }
+
+    /// The inline recovery action button, such as Review access, drawn beside a reason or a
+    /// row's availability word with the shared secondary button style.
+    struct InlineRecoveryAction: View {
+        let title: String
+        var help: String? = nil
+        let action: () -> Void
+
+        var body: some View {
+            Button(title, action: action)
+                .buttonStyle(.muesli(.secondary))
+                .controlSize(MuesliTheme.controlSize(.small))
+                .fixedSize()
+                .help(help ?? title)
         }
     }
 }

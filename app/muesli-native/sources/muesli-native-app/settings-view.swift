@@ -977,7 +977,7 @@ struct SettingsView: View {
                         Text("No compatible model installed")
                             .font(MuesliTheme.callout())
                             .foregroundStyle(MuesliTheme.textSecondary)
-                        SettingsNote(SettingsDictationCopy.lockedModelRoute)
+                        MuesliSettingControl.AvailabilitySlots(reason: SettingsDictationCopy.lockedModelRoute)
                     }
                 }
             }
@@ -1293,15 +1293,10 @@ struct SettingsView: View {
         settingsSection("Quill", icon: QuillIcon.image()) {
             settingsCompactRow(
                 "Rewrite selected text",
-                description: "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor."
+                description: "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor.",
+                availability: settingAvailability("quill")
             ) {
-                settingsControl("quill")
-            }
-            if let quilPermissionMessage = controller.independentShortcutPermissionMessageIfNeeded(
-                isEnabled: appState.config.enableQuilMode
-            ) {
-                SettingsNote(quilPermissionMessage, tone: .warning)
-                    .padding(.bottom, MuesliTheme.spacing4)
+                settingsControl("quill", showsUnavailableReason: false)
             }
             Group {
                 SettingsDivider()
@@ -1309,13 +1304,8 @@ struct SettingsView: View {
                     settingsControl("quill_sound")
                 }
                 SettingsDivider()
-                settingsRow("Writing model source", description: "Shared by Quill and Computer Use writing tasks.", controlWidth: meetingControlWidth) {
-                    VStack(alignment: .trailing, spacing: MuesliTheme.spacing4) {
-                        settingsControl("quill_source")
-                        if let prerequisite = SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: !quilLocalModels.isEmpty) {
-                            SettingsNote(prerequisite)
-                        }
-                    }
+                settingsRow("Writing model source", description: quillWritingModelSourceDescription, controlWidth: meetingControlWidth) {
+                    settingsControl("quill_source", showsUnavailableReason: false)
                 }
                 if selectedQuilBackend.isOnDevice {
                     SettingsDivider()
@@ -2726,11 +2716,9 @@ struct SettingsView: View {
                         settingsControl("indicator_position")
                     }
                     SettingsDivider()
-                    let hoverAvailability = SettingsAppearanceCopy.hoverShortcutAvailability(
-                        floatingIndicatorOn: appState.config.showFloatingIndicator)
-                    settingsCompactRow("Show keyboard shortcut on hover", description: hoverAvailability.reason) {
-                        settingsControl("show_hotkey_hover")
-                        .disabled(!hoverAvailability.isAvailable)
+                    settingsCompactRow("Show keyboard shortcut on hover",
+                                       availability: settingAvailability("show_hotkey_hover")) {
+                        settingsControl("show_hotkey_hover", showsUnavailableReason: false)
                     }
                 }
             }
@@ -3365,20 +3353,41 @@ struct SettingsView: View {
     private func settingsRow(
         _ label: String,
         description: String? = nil,
+        availability: MuesliSettingAvailability? = nil,
         controlWidth rowControlWidth: CGFloat? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
-        SettingsRow(label: label, description: description, controlWidth: rowControlWidth ?? controlWidth, control: control)
+        SettingsRow(label: label, description: description, availability: availability,
+                    controlWidth: rowControlWidth ?? controlWidth, control: control)
     }
 
     /// Switches and small buttons: intrinsic width, so the label keeps the remaining space.
     private func settingsCompactRow(
         _ label: String,
         description: String? = nil,
+        availability: MuesliSettingAvailability? = nil,
         newFeature: NewFeature? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
-        SettingsRow(label: label, description: description, controlWidth: nil, newFeature: newFeature, control: control)
+        SettingsRow(label: label, description: description, availability: availability,
+                    controlWidth: nil, newFeature: newFeature, control: control)
+    }
+
+    /// The availability slots a setting definition reports for its label column.
+    private func settingAvailability(_ id: String) -> MuesliSettingAvailability? {
+        MuesliSettingControl.availability(forSettingID: id,
+            definitions: presentationCatalog.definitions(for: controller),
+            config: appState.config)
+    }
+
+    /// The writing model source row's label copy, with the Quill prerequisite beside the label.
+    private var quillWritingModelSourceDescription: String {
+        var parts = ["Shared by Quill and Computer Use writing tasks."]
+        if let prerequisite = SettingsExperimentalCopy.prerequisiteReason(
+            feature: "Quill", isAvailable: !quilLocalModels.isEmpty) {
+            parts.append(prerequisite)
+        }
+        return parts.joined(separator: " ")
     }
 
     /// Optional setup reference, kept out of the way but available without hovering.
@@ -3396,8 +3405,8 @@ struct SettingsView: View {
 
     // MARK: - 5. CONTROLS
 
-    private func settingsControl(_ id: String) -> some View {
-        MuesliSettingControl(controller: controller, id: id)
+    private func settingsControl(_ id: String, showsUnavailableReason: Bool = true) -> some View {
+        MuesliSettingControl(controller: controller, id: id, showsUnavailableReason: showsUnavailableReason)
     }
 
     @ViewBuilder

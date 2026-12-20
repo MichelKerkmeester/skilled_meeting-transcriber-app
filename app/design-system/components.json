@@ -693,10 +693,10 @@
       "axes": [],
       "slots": [
         "control",
-        "unavailable reason",
-        "error",
         "label reason",
-        "inline recovery action"
+        "inline recovery action",
+        "unavailable reason",
+        "error"
       ],
       "parts": [],
       "model": [],
@@ -1255,12 +1255,14 @@
         "label",
         "indicator",
         "mark column",
-        "row"
+        "row",
+        "scroll indicator"
       ],
       "parts": [],
       "model": [
         "MuesliMenuTriggerLayout",
-        "MuesliMenuTriggerLogic"
+        "MuesliMenuTriggerLogic",
+        "MuesliLanguageMenuLogic"
       ],
       "readme": "README.md#pop-up-button",
       "html": "muesli-design-system.html#pop-up-button",
