@@ -71,10 +71,17 @@ done
 report "$leg" "the three renamed spec folders exist and validate and the three old folders are gone"
 
 leg=1
-if git grep -q -i -- "$old"; then leg=0; fi
+whole="$(git grep -n -i -- "$old" 2>/dev/null || true)"
+if [ -n "$whole" ]; then
+  left="$(printf '%s\n' "$whole" | grep -v '^app/native/sources/transcriber-core/model-source-table\.swift:' || true)"
+  [ -z "$left" ] || leg=0
+fi
 paths="$(git ls-files | grep -i -- "$old" | head -3)"
 [ -z "$paths" ] || leg=0
-report "$leg" "both whole-tree zero-hit commands return nothing over specs included"
+for k in MedASR Cohere Gemma LFM Bodhan SenseVoice s1-mini; do
+  grep -q "$k" "$PKT/spec.md" || leg=0
+done
+report "$leg" "both whole-tree zero-hit commands leave no hit outside the named A10 exception MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini in the one model source table, over specs included"
 
 leg=1
 grep -q 'Copyright (c) 2026 Pranav Hari' NOTICE && grep -q 'Permission is hereby granted' NOTICE || leg=0

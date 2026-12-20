@@ -45,8 +45,9 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/010-sp
 
 - [ ] T003 Rewrite every mention in tests, fixtures, scripts docs, GitHub files and local skill docs with the shared map, keeping migration and mirror tests matching legacy values and upstream hosts only through encoded bytes or fragments. Verify: old token scan over those paths returns no line and no test is deleted.
 - [ ] T004 Rewrite every mention in READMEs, references, feature catalogs, manual testing playbooks, design-system docs, app docs and changelogs, preserving anchors, scenario ids, counts and links. Verify: old token scan over those paths returns no file and the four checkers and `check_set.py` pass.
+- [ ] T004b Rewrite the remaining hit groups the 116 audits found: root `scripts/**` code, docs and comments (`collect_meetings.py:41`, `status.sh:23-25` and the other eight code scripts), root `assets/**` including `assets/config-snapshot/custom-words.json:8`, `.gitignore:15,39`, `app/.gitignore:110` including the `muesli_app_icon_traced` pattern, root `benchmark/**` including `benchmark/README.md:2`, and `app/maintenance/**` including `app/maintenance/markers.json`. Verify: `rg -l -i muesli -- scripts assets .gitignore app/.gitignore benchmark app/maintenance` returns no file and `git grep -i muesli -- scripts assets .gitignore app/.gitignore benchmark app/maintenance` returns no line.
 - [ ] T005 Rewrite every mention in `NOTICE`, `THIRD-PARTY-NOTICES`, both `LICENSE` files, `app/NOTICE`, retained licence texts, `about-acknowledgements.swift`, its tests and `scripts/check_licenses.sh`, reducing the inherited attribution to the MIT copyright line plus permission text with no project name and no old link while keeping every other third-party notice intact. Verify: `check_licenses.sh` prints missing=0 notices=complete, the copyright and permission lines are present, `cmp` shows `LICENSE` and `app/LICENSE` byte-identical to the predecessor head, and `PKT/scratch/licence-redaction-diff.md` proves every other third-party block unchanged.
-- [ ] T006 Rewrite every mention in `specs/` with the shared map, including the 116 planning docs, closed packets and the legacy rename map, keeping front matter titles, template headers, anchors, links and documented facts. Run `repair-derived.cjs --apply` for every 116 folder and scrub this child folder last. Verify: `git grep -i muesli -- specs` returns nothing, the 116 parent and all eleven children validate with `RESULT: PASSED` and no new broken relative link exists.
+- [ ] T006 Rewrite every mention in `specs/` with the shared map, including the 116 planning docs, closed packets and the legacy rename map, keeping front matter titles, template headers, anchors, links and documented facts. Run `repair-derived.cjs --apply` for every 116 folder and scrub this child folder last. Verify: `git grep -i muesli -- specs` returns nothing, the 116 parent and all twelve children validate with `RESULT: PASSED` and no new broken relative link exists.
 - [ ] T007 Scrub the local working folder names under the orchestrator map in spec docs and elsewhere. Verify: `rg -l 'muesli-recovery' -- .` returns no file and the mapping and orchestrator rename status are recorded in scratch.
 <!-- /ANCHOR:phase-2 -->
 
@@ -55,8 +56,8 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/010-sp
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification and close
 
-- [ ] T008 Run build, previews, the 119 checker tests, every native suite including `Identity migration` and the mirror host suite, two full gates with `Suite "Identity migration" passed` and strict validation of the parent and eleven children. Verify: both gate logs end `gate exit=0 seconds=<n>` with zero failures and equal counts and every validation prints `RESULT: PASSED`.
-- [ ] T009 Run the final sweep over the whole tree: `git grep -i muesli`, `git ls-files | grep -i muesli`, NUL-safe path and symlink scan, whole-tree content scan, compiled plist and resource checks, checkers, `check_licenses.sh`, `check_set.py`, build and gate logs, and record every command, exit status and excerpt in `PKT/scratch/final-sweep.md`. Verify: both zero-hit commands return no output and the sweep file records all commands.
+- [ ] T008 Run build, previews, the 119 checker tests, every native suite including `Identity migration` and the mirror host suite, two full gates with `Suite "Identity migration" passed` and strict validation of the parent and twelve children. Verify: both gate logs end `gate exit=0 seconds=<n>` with zero failures and equal counts and every validation prints `RESULT: PASSED`.
+- [ ] T009 Run the final sweep over the whole tree: `git grep -i muesli`, `git ls-files | grep -i muesli`, NUL-safe path and symlink scan, whole-tree content scan, compiled plist and resource checks, checkers, `check_licenses.sh`, `check_set.py`, build and gate logs, and record every command, exit status and excerpt in `PKT/scratch/final-sweep.md`. Verify: both zero-hit commands return only the named A10 blocked model rows in the one model source table, the done-check lists the 7 group names and the sweep file records all commands.
 - [ ] T010 Run strict validation and `PKT/scripts/done-check.sh`, capture every leg status in `PKT/scratch/done-check.log`, and confirm the done-check itself carries no readable old token. Verify: validate prints `RESULT: PASSED`, done-check ends `RESULT: PASS` with no automated FAIL and only operator manual rows remain.
 <!-- /ANCHOR:phase-3 -->
 
@@ -66,8 +67,8 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/010-sp
 ## Completion Criteria
 
 - [ ] All tasks are marked `[x]` with evidence and no `[B]` blocked task remains
-- [ ] Both whole-tree zero-hit commands return nothing over `specs/` included
-- [ ] Renamed spec folders, the 116 parent and all eleven children validate strictly
+- [ ] Both whole-tree zero-hit commands return only the named A10 blocked model rows in the one model source table and list the 7 group names
+- [ ] Renamed spec folders, the 116 parent and all twelve children validate strictly
 - [ ] Every other third-party notice is intact and `check_licenses.sh` passes
 - [ ] Both gate runs passed with zero failures, equal counts and `Suite "Identity migration" passed`
 - [ ] `PKT/scripts/done-check.sh` has no automated FAIL and strict validation prints `RESULT: PASSED`
@@ -148,8 +149,8 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/010-sp
 
 - [ ] CHK-140 [P0] Active docs, catalog entries, playbook scenarios and anchors touched by this child are updated
 - [ ] CHK-141 [P0] Spec, plan, tasks, acceptance, checklist, description, graph metadata and done-check are present and aligned
-- [ ] CHK-142 [P0] Strict validation prints `RESULT: PASSED` for the renamed folders, the parent and eleven children
-- [ ] CHK-143 [P0] Both whole-tree zero-hit commands return no output and the final sweep and redaction diff are recorded
+- [ ] CHK-142 [P0] Strict validation prints `RESULT: PASSED` for the renamed folders, the parent and twelve children
+- [ ] CHK-143 [P0] Both whole-tree zero-hit commands return only the named A10 blocked model rows in the one model source table, the 7 group names are listed and the final sweep and redaction diff are recorded
 - [ ] CHK-144 [P0] Every mention in `specs/`, changelogs, notices, licence files, READMEs, catalogs, playbooks and tests is rewritten with the shared map
 <!-- /ANCHOR:docs -->
 

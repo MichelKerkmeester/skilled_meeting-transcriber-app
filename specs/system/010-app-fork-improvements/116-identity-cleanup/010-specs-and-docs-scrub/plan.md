@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 010: specs and docs scrub"
-description: "Rename the three spec folders and 26 tracked spec paths carrying the inherited name, rewrite every mention across specs, changelogs, notices, licence files, READMEs, catalogs, playbooks and tests with the shared deterministic map, reduce the inherited attribution in NOTICE, THIRD-PARTY-NOTICES and both LICENSE files to the MIT copyright line Copyright (c) 2026 Pranav Hari plus the full permission text with no project name and no Muesli-HQ link, keep every other third-party notice intact, scrub local working folder names and close with a done-check running both whole-tree zero-hit commands."
+description: "Rename the three spec folders and 26 tracked spec paths carrying the inherited name, rewrite every mention across specs, changelogs, notices, licence files, READMEs, catalogs, playbooks, assets, root scripts, .gitignore files, app/maintenance and tests with the shared deterministic map, reduce the inherited attribution in NOTICE, THIRD-PARTY-NOTICES and both LICENSE files to the MIT copyright line Copyright (c) 2026 Pranav Hari plus the full permission text with no project name and no Muesli-HQ link, keep every other third-party notice intact, scrub local working folder names and close with a done-check running both whole-tree zero-hit commands with only the named A10 blocked model source table exception."
 trigger_phrases:
   - "specs and docs scrub plan"
   - "spec folder rename plan"
@@ -31,7 +31,7 @@ contextType: "implementation"
 
 ### Overview
 
-Rename the three spec folders and their 26 paths, rewrite every mention in specs, changelogs, notices, licence files, READMEs, catalogs, playbooks and tests, reduce the inherited attribution without touching other third-party notices, scrub the local working folder names cited in spec docs, rerun the full build and check suite and prove both whole-tree zero-hit commands in the done-check.
+Rename the three spec folders and their 26 paths, rewrite every mention in specs, changelogs, notices, licence files, READMEs, catalogs, playbooks, assets, root scripts, `.gitignore` files, benchmark docs, `app/maintenance` and tests, reduce the inherited attribution without touching other third-party notices, scrub the local working folder names cited in spec docs, rerun the full build and check suite and prove both whole-tree zero-hit commands in the done-check with only the named A10 model source table exception allowed and listed by name.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -48,8 +48,8 @@ Rename the three spec folders and their 26 paths, rewrite every mention in specs
 ### Definition of Done
 
 - [ ] Every requirement R-001 to R-007 is met and proven by its verification command with observed exit status and output.
-- [ ] `git grep -i muesli` and `git ls-files | grep -i muesli` both return no output over the whole tree, `specs/` included.
-- [ ] Every renamed spec folder validates strictly and the 116 parent and all eleven children pass strict validation.
+- [ ] Both whole-tree zero-hit commands return only the named A10 exception (the 7 blocked model groups' upstream Hugging Face repository IDs in the one model source table, listed by name) and no other output, `specs/` included.
+- [ ] Every renamed spec folder validates strictly and the 116 parent and all twelve children pass strict validation.
 - [ ] `NOTICE` and `THIRD-PARTY-NOTICES` carry only the MIT copyright line plus permission text for the inherited credit, `app/LICENSE` and root `LICENSE` are clean, and every other third-party notice is intact.
 - [ ] Both gates pass with equal counts and `Suite "Identity migration" passed`, the four checkers, `check_licenses.sh` and `check_set.py` pass.
 - [ ] `scripts/done-check.sh` prints no automated FAIL and strict validation prints `RESULT: PASSED`.
@@ -71,7 +71,7 @@ One shared deterministic name map applies to every remaining file class in order
 - Rewritten specs, changelogs, READMEs, catalogs, playbooks, references, scripts docs and tests with anchors, links and facts preserved.
 - `NOTICE`, `THIRD-PARTY-NOTICES`, `app/LICENSE`, root `LICENSE`, `app/NOTICE`, retained licence texts, `about-acknowledgements.swift` and `scripts/check_licenses.sh` reduced or updated per the credit rule.
 - `scratch/local-folder-map.tsv` and `scratch/orchestrator-folder-renames.md` for local working folder names.
-- `scripts/done-check.sh` with fragment-built old token and both whole-tree zero-hit commands.
+- `scripts/done-check.sh` with fragment-built old token, the named A10 blocked model source table exception filter and both whole-tree zero-hit commands.
 
 ### Data Flow
 
@@ -99,7 +99,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
 | Zero-hit path and content | Whole tree including specs, path scan and case-insensitive content scan | fragment-built pattern in done-check, `git grep -i`, `git ls-files` |
-| Spec validation | Renamed spec folders, 116 parent and all eleven children | `validate.sh --strict --no-recursive`, `repair-derived.cjs --apply` |
+| Spec validation | Renamed spec folders, 116 parent and all twelve children | `validate.sh --strict --no-recursive`, `repair-derived.cjs --apply` |
 | Checkers and docs | Catalog anchors, playbook scenarios, convention, README images, link check, `check_set.py` | four checkers and Python checks |
 | Licences and notices | Reduced credit, no project name or link, other third-party blocks unchanged | `check_licenses.sh` and `scratch/licence-redaction-diff.md` |
 | Tests and gates | Build, previews, 119 checker tests, all native suites, mirror and Identity migration suites, two gates | `scripts/app.sh`, gate logs in scratch |
