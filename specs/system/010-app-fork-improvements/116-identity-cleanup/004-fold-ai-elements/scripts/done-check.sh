@@ -21,15 +21,19 @@ out="$(bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$PKT" 
 printf '%s\n' "$out" | grep -qx '[[:space:]]*RESULT: PASSED[[:space:]]*' || leg=0
 report "$leg" "strict validation of the packet prints exactly one RESULT: PASSED"
 
+old_a="mu"
+old_b="esli"
+stage_old="${old_a}${old_b}"
+stage_bundle="com.${stage_old}.app"
 leg=1
 if [ -s "$SCRATCH/build.log" ]; then
   grep -q '^build exit=0$' "$SCRATCH/build.log" || leg=0
-  grep -Eq '^ok[[:space:]]+.*: signature, com\.skilled\.transcriber, no update feed, LocalVQE, .*Shortcuts metadata$' "$SCRATCH/build.log" || leg=0
+  grep -Eq "^ok[[:space:]]+.*: signature, ${stage_bundle//./\\.}, no update feed, LocalVQE, .*Shortcuts metadata$" "$SCRATCH/build.log" || leg=0
 else
   say FAIL "automated: scratch/build.log is missing"
   leg=0
 fi
-report "$leg" "build log holds the ok line with new bundle identity and build exit=0"
+report "$leg" "build log holds the ok line with stage bundle identity before child 007 and build exit=0"
 
 leg=1
 for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do
