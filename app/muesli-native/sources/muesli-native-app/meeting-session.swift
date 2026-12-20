@@ -812,6 +812,13 @@ final class MeetingSession {
     }
 
     func testingWaitForDiscard() async { await discardCleanup.withLock { $0 }?.value }
+
+    /// The chunk WAV files the stop will finalize, so a test can prove a discarded stop removes them.
+    var testingChunkFileURLs: [URL] {
+        chunkRotationQueue.sync {
+            [rawMicChunkRecorder?.currentFileURL, systemChunkRecorder?.currentFileURL].compactMap { $0 }
+        }
+    }
     #endif
 
     func pause() {
@@ -1000,8 +1007,10 @@ final class MeetingSession {
             }
         }
 
-        // A discard before this point means the retained audio is never saved.
-        try await abandonStopIfRequested(removing: [retainedRecordingURL, systemAudioURL])
+        // A discard before this point means the retained audio and the final chunk files
+        // are never saved or transcribed.
+        let finalChunkURLs: [URL?] = [lastRawMicURL, lastSystemChunkURL]
+        try await abandonStopIfRequested(removing: [retainedRecordingURL, systemAudioURL] + finalChunkURLs)
         // Persist retained audio before final ASR or summary work can fail.
         // Retention is best-effort and must not bypass ASR or session teardown.
         await onRecordingReady?(retainedRecordingURL, retainedRecordingWriterError)

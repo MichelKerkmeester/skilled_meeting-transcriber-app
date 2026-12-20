@@ -367,11 +367,16 @@ struct MeetingStopAbandonGateTests {
     @Test("A discard before the recording is ready throws, never saves the audio and never sends a summary")
     func abandonBeforeRecordingReady() async throws {
         try await withSession(abandonAt: 1) { session, probe in
+            let chunkFiles = session.testingChunkFileURLs.filter { FileManager.default.fileExists(atPath: $0.path) }
+            #expect(!chunkFiles.isEmpty)
             await #expect(throws: MeetingLifecycleError.self) {
                 _ = try await session.stop { _, _ in probe.recordingReady() }
             }
             #expect(probe.readyCount == 0)
             #expect(DiscardGateSummaryURLProtocol.requests.count == 0)
+            for url in chunkFiles {
+                #expect(!FileManager.default.fileExists(atPath: url.path))
+            }
         }
     }
 
