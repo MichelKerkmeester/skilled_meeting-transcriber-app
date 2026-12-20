@@ -35,9 +35,9 @@ The play button, Space on the selected row and "Play sample" in the Command-K pa
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 172: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
-| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 510: firstSample finds the sample a row plays, from the open person's list or read on its own |
-| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 393: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
+| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 160: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
+| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 523: firstSample finds the sample a row plays, from the open person's list or read on its own |
+| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 407: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
 | `muesli-native/sources/muesli-native-app/speaker-sample-player.swift` | Shared | line 89: playableRange decides from the kept recording whether a stored range can play |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 204: removeVoiceSample deletes a sample and rebuilds the automatic names it backed in one transaction |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 188: meetingIDsWithAutomaticNames lists the meetings where the matcher, not a user, named the person |

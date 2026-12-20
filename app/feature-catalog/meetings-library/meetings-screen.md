@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Meetings screen is a keyboard browser of meetings: one header row with the path and the view switch, a search field, a gray line of figures and controls, the Up next line, one row per meeting and an action bar along the bottom edge. The browser and its three views are described in [folder-browser.md](folder-browser.md). Its scope menu also turns it into the activity feed that replaced the Timeline page.
+The Meetings screen is a keyboard browser of meetings: an action bar heading the page, one header row with the path and the view switch, a search field, a gray line of figures and controls, the Up next line, and one row per meeting. The browser and its three views are described in [folder-browser.md](folder-browser.md). Its scope menu also turns it into the activity feed that replaced the Timeline page.
 
 The user opens it from the "Meetings" item in the sidebar. The page has no title: the path header is the top of the page.
 
@@ -60,7 +60,7 @@ A pristine library with no meetings, query or filter merges the results and prev
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 566: MeetingsDetailPane draws the pane that follows the selection |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 520: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 803: copySummary puts the text on the pasteboard and names it in the action bar |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2580: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2579: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1890: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2412: sections groups the rows by day, or by week and month inside a folder |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | Shared | line 138: MuesliListRow draws the one-line row with its accessories and selection plate |

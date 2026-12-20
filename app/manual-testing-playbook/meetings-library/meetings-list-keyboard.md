@@ -44,10 +44,10 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the list keeps the fixture row and the highlight sits on it, and the bottom bar reads **Open meeting** with a Return key cap. The row ends its gray text with a match count such as **1 match** or more, the search bar shows the total after the field, and the field shows only its caret with no colored ring or border. A gray circled x sits at the right end of the field while it holds text.
-- Step 3: the action panel opens above the bottom bar with a **Meeting** section (**Open meeting**, **Rename…** with Command-R, **Move to folder…** with Shift-Command-M, **Delete meeting…** with Control-X in coral) and a **Meetings** section that starts with **New meeting** and Command-N.
+- Step 2: the list keeps the fixture row and the highlight sits on it, and the action bar at the top reads **Open meeting** with a Return key cap. The row ends its gray text with a match count such as **1 match** or more, the search bar shows the total after the field, and the field shows only its caret with no colored ring or border. A gray circled x sits at the right end of the field while it holds text.
+- Step 3: the action panel drops below the action bar at the top with a **Meeting** section (**Open meeting**, **Rename…** with Command-R, **Move to folder…** with Shift-Command-M, **Delete meeting…** with Control-X in coral) and a **Meetings** section that starts with **New meeting** and Command-N.
 - Step 4: only **Move to folder…** stays in the panel.
-- Step 5: the panel shows the folder page with **Unfiled**, every folder and **New folder…**; the filter narrows it to `Lantern Orchard`, the panel closes and the bottom bar reads **Moved to Lantern Orchard** for about three seconds.
+- Step 5: the panel shows the folder page with **Unfiled**, every folder and **New folder…**; the filter narrows it to `Lantern Orchard`, the panel closes and the action bar reads **Moved to Lantern Orchard** for about three seconds.
 - Step 6: the first Escape empties the field, the second takes the caret out of it, and the folder view lists the fixture row.
 - Step 7: the folder page opens straight from the shortcut and the row returns to unfiled.
 - Step 8: the separate chat window opens over the library and its composer reads **Ask about your meetings, @ a meeting, / for skills…**; the typed text lands in it.

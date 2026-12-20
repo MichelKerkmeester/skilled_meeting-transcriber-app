@@ -45,11 +45,11 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: **Capture** lists **Time Turner**, **Dictations** and **Vidshots** and no **Timeline** row. The Meetings page shows a gray line under its search field with a **day streak**, **words** and **WPM** figure drawn by the shared `MuesliStatsLine`, the **Privacy** switch with its 12 point explanation on hover and focus before toggling and the date menu.
-- Step 2: the chip reads **All activity**, the placeholder reads **Search activity…**, the gray line adds a **meetings** figure, and rows of every kind sit one line each under upper-case day headers; the bottom bar reads **All activity** and names the highlighted row's action with a Return key cap.
+- Step 2: the chip reads **All activity**, the placeholder reads **Search activity…**, the gray line adds a **meetings** figure, and rows of every kind sit one line each under upper-case day headers; the action bar at the top reads **All activity** and names the highlighted row's action with a Return key cap.
 - Step 3: the header is **Today** or **Yesterday** or a date. The meeting row beneath it looks as it does on the meetings list: the waveform glyph, the fixture meeting title, then its start time and its length on the right.
 - Step 4: the list narrows to the rows whose text holds `Kestrelite` and the dictation row drops out. Each row ends its gray text with a count such as **2 matches**, and the search bar shows the total after the field.
 - Step 5: only dictation rows remain, the chip reads **Dictations** and the search text is still there.
-- Step 6: the bottom bar reads **Open meeting**, Return opens the fixture meeting page with the meetings column on its left and the **Meetings ›** crumb, and the crumb returns to the feed, still on **All activity**.
+- Step 6: the action bar at the top reads **Open meeting**, Return opens the fixture meeting page with the meetings column on its left and the **Meetings ›** crumb, and the crumb returns to the feed, still on **All activity**.
 - Step 7: the list holds entries from the last two days only and the date menu now shows the words **Last 2 days**.
 - Step 8: the Command-K panel names the scope submenu **Activity type** with the current activity beside it, and choosing **Meetings** brings the meetings list back with the chip reading **All meetings**.
 - Step 9: the Insights screen opens with **INSIGHTS** in its header and a **Back to Meetings** link.

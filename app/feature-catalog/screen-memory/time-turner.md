@@ -29,7 +29,7 @@ The day strip holds a "Previous day" button, a "Choose history date" button that
 
 ---
 
-With capture off and an empty history store, the page shows the pristine state instead of date controls: the 55 point header with the "Screen history off" chip, the centered 564 point `TimeTurnerSetupCard` explaining focused-window capture, local storage and app exclusions before confirmation, and the setup primary action. Cancelling setup returns focus to "Set up Time Turner" and returning from permissions rechecks access without enabling capture. Any saved history keeps the saved days browsable. Populated wide windows align title, date and capture controls on one row, stacking the date only when narrow, and omit search and expand controls when a day has nothing to inspect. The bottom action bar carries the privacy note "Screen history stays on this Mac", Ask Command-J and Actions Command-K.
+With capture off and an empty history store, the page shows the pristine state instead of date controls: the 55 point header with the "Screen history off" chip, the centered 564 point `TimeTurnerSetupCard` explaining focused-window capture, local storage and app exclusions before confirmation, and the setup primary action. Cancelling setup returns focus to "Set up Time Turner" and returning from permissions rechecks access without enabling capture. Any saved history keeps the saved days browsable. Populated wide windows align title, date and capture controls on one row, stacking the date only when narrow, and omit search and expand controls when a day has nothing to inspect. The action bar heading the page carries the privacy note "Screen history stays on this Mac", Ask Command-J and Actions Command-K.
 
 ## 3. SOURCE FILES
 

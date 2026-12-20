@@ -39,7 +39,7 @@ The window title is "Vidshot captures" when `FeedbackCaptureWindowController` op
 
 ---
 
-With recording off, the page centers "Record a Vidshot" and its narration subtitle above the 472 point blocker card titled "Vidshot is off" with "Turn it on in Settings under Experimental." and the primary "Open settings" action that opens Experimental at the Vidshot setting. No dim corner Start shows. Once enabled with no recording yet, Start Vidshot fills the same central position. Missing permissions and another activity using the audio each get their own blocker message and action, the action panel names the currently valid command, and Escape in the region picker returns to Start. The bottom action bar carries the privacy note "Recordings and transcripts stay on this Mac", Ask Command-J and Actions Command-K.
+With recording off, the page centers "Record a Vidshot" and its narration subtitle above the 472 point blocker card titled "Vidshot is off" with "Turn it on in Settings under Experimental." and the primary "Open settings" action that opens Experimental at the Vidshot setting. No dim corner Start shows. Once enabled with no recording yet, Start Vidshot fills the same central position. Missing permissions and another activity using the audio each get their own blocker message and action, the action panel names the currently valid command, and Escape in the region picker returns to Start. The action bar heading the page carries the privacy note "Recordings and transcripts stay on this Mac", Ask Command-J and Actions Command-K.
 
 ## 3. SOURCE FILES
 

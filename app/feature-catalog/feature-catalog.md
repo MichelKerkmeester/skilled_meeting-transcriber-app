@@ -1832,7 +1832,7 @@ See [`meetings-library/older-meeting-speaker-review.md`](meetings-library/older-
 
 #### Description
 
-The People screen lists the voices this Mac remembers as a sortable table with every field on its row, a name that edits in place, a voice that plays on Space and meetings that fold out under the row.
+The People screen lists the voices this Mac remembers as a sortable table with every field on its row, a name and an email that edit in place, a voice that plays on Space and meetings that fold out under the row.
 
 #### Current Reality
 

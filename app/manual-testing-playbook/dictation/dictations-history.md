@@ -46,9 +46,9 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the words you read appear in TextEdit.
-- Step 3: the search field is at the top with a gray line of figures under it, and a **Today** header sits above a one-line row with the time on the left, the start of what you read and **TextEdit** on the right. The row is highlighted and the bottom bar reads **Copy** with a Return key cap.
+- Step 3: the action bar heads the page with the search field under it and a gray line of figures under it, and a **Today** header sits above a one-line row with the time on the left, the start of what you read and **TextEdit** on the right. The row is highlighted and the action bar reads **Copy** with a Return key cap.
 - Step 4: the whole text shows under the row.
-- Step 5: the bottom bar reads **Copied** for about three seconds.
+- Step 5: the action bar at the top reads **Copied** for about three seconds.
 - Step 6: the field shows only its caret with no colored ring or border, the row ends its gray text with a count such as **3 matches**, and the search bar shows the total after the field. The first Escape empties the field and the second takes the caret out of it.
 - Step 7: the panel lists **Copy**, **Paste to front app** with Command-Return, **Hide details** with Command-Y and **Delete dictation…** in coral with Control-X, and an alert titled **Delete Dictation** appears with the text **Are you sure you want to delete this dictation? This cannot be undone.**
 - Step 8: the row leaves the list and, when no row is left, the list shows **No dictations yet**.

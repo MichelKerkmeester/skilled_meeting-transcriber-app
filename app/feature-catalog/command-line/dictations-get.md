@@ -36,7 +36,7 @@ The command takes the dictation ID as its argument. It calls `ensureDatabaseAvai
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 852: DictationsGetCommand declares the subcommand and prints the detail payload |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 124: dictation reads one dictation record by ID |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 128: dictation reads one dictation record by ID |
 
 ### Validation And Tests
 

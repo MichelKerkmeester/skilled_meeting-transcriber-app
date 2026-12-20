@@ -49,8 +49,8 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 | `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | line 124: suggestions keeps only the rows that still wait and orders them by speaker label |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 722: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1305: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
+| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 758: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
+| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1398: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
 | `muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift` | Shared | line 141: match proposes a name only above the floor, so a weak lead stays unnamed |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Places the chips above the transcript while the transcript side of the document picker is chosen |
 

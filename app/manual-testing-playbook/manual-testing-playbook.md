@@ -1892,14 +1892,14 @@ Desired user-visible outcome: The sheet offers the one older fixture meeting, th
 ### MUE-236 | People page
 
 #### Description
-The table lists the fixture person with one stored voice and every field on the row, a header click sorts it, Return edits the name and Escape puts it back, Space plays the voice, the right arrow folds out the meetings, its voice settings sheet leads to the switches in Settings and to the review, and a cancelled forget dialog leaves the voices in place.
+The table lists the fixture person with one stored voice and every field on the row, a header click sorts it, Return edits the name and Escape puts it back, Space plays the voice, the right arrow folds out the meetings, its voice settings sheet leads to the switches in Settings and to the review, a cancelled forget dialog leaves the voices in place, and a typed email saves with the Manual badge while a malformed one is refused inline.
 
 #### Scenario Contract
 Prompt: `Show me the voices this Mac remembers and where the speaker name switches are.`
 
 Needs: recording, model-download
 
-Desired user-visible outcome: The table shows `Captain Teasel` with one stored voice and every field on its row, the header sorts and reverses, Return and Escape edit and restore the name, Space plays and stops the voice, the arrows fold the meetings, Command-K works, **Cancel** on **Forget all voices?** leaves that row in place, **Open Settings** reaches the three switches and **Review…** opens the review sheet.
+Desired user-visible outcome: The table shows `Captain Teasel` with one stored voice and every field on its row, the header sorts and reverses, Return and Escape edit and restore the name, Space plays and stops the voice, the arrows fold the meetings, Command-K works, **Cancel** on **Forget all voices?** leaves that row in place, a typed email saves with the **Manual** badge and a malformed one is refused inline, **Open Settings** reaches the three switches and **Review…** opens the review sheet.
 
 #### Test Execution
 > **Feature File:** [MUE-236](meetings-library/people-page.md)
@@ -1979,7 +1979,7 @@ Prompt: `I want to move a meeting into a folder and ask a question without touch
 
 Needs: recording
 
-Desired user-visible outcome: Command-K lists the row's actions with their shortcuts, the panel filters as typed, the move shows **Moved to Lantern Orchard** in the bottom bar and Command-J opens and closes the composer with the typed text kept.
+Desired user-visible outcome: Command-K lists the row's actions with their shortcuts, the panel filters as typed, the move shows **Moved to Lantern Orchard** in the action bar at the top and Command-J opens and closes the composer with the typed text kept.
 
 #### Test Execution
 > **Feature File:** [MUE-267](meetings-library/meetings-list-keyboard.md)

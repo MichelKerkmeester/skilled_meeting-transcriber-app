@@ -409,6 +409,15 @@
      ]
     },
     {
+     "property": "placement",
+     "swiftEnum": "MuesliActionBarPlacement",
+     "values": [
+      "header",
+      "headerWithRule",
+      "footer"
+     ]
+    },
+    {
      "property": "barHeight",
      "swiftType": "CGFloat",
      "values": [
@@ -1039,6 +1048,14 @@
       "rest",
       "hover",
       "focus"
+     ]
+    },
+    {
+     "property": "childRowStyle",
+     "swiftEnum": "MuesliTableChildRow.Style",
+     "values": [
+      "item",
+      "showMore"
      ]
     }
    ],

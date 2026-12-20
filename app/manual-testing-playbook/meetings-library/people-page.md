@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks the **People** screen of the sidebar. It reads the table of voices, sorts it by a header, edits the fixture person's name in place and puts it back, plays the voice with Space, folds the person's meetings out and in, opens the Command-K panel, follows the voice settings sheet to the speaker name switches in **Settings**, opens the review from that sheet, and cancels the dialog that would forget every voice. It matters because this screen is where a person sees which voices the Mac keeps and where the switches that decide that are.
 
-Design wave check: an empty People page shows the shared borderless empty state No people yet with Name speakers in a meeting to add them here., New meeting with Command-N and Import audio, no scope or sort chips and the footer Voice samples stay on this Mac with Ask and Actions.
+Design wave check: an empty People page shows the shared borderless empty state No people yet with Name speakers in a meeting to add them here., New meeting with Command-N and Import audio, no scope or sort chips and the action bar heading the page with Voice samples stay on this Mac, Ask and Actions.
 
 ---
 
@@ -32,23 +32,24 @@ Preconditions:
 
 - Feature ID: MUE-236
 - Feature Name: People page
-- Scenario Objective: The table lists the fixture person with one stored voice and every field on the row, a header click sorts it, Return edits the name and Escape puts it back, Space plays the voice, the right arrow folds out the meetings, its voice settings sheet leads to the switches in Settings and to the review, and a cancelled forget dialog leaves the voices in place.
+- Scenario Objective: The table lists the fixture person with one stored voice and every field on the row, a header click sorts it, Return edits the name and Escape puts it back, Space plays the voice, the right arrow folds out the meetings, its voice settings sheet leads to the switches in Settings and to the review, a cancelled forget dialog leaves the voices in place, and a typed email saves with the Manual badge while a malformed one is refused inline.
 - Exact Prompt: `Show me the voices this Mac remembers and where the speaker name switches are.`
 
 ### Exact Command Sequence
 
 1. Click **People** in the sidebar.
 2. Click the chevron on the **Meetings** sidebar row so its folder list is closed, then read the rows above and below **People**.
-3. Read the table header, the rows and the bar at the bottom.
+3. Read the action bar at the top, the table header and the rows.
 4. Press the down arrow and read the bar. Click the **Meetings** column header, read the header and the sort chip, then click **Name** twice and read them again.
 5. With `Captain Teasel` selected, press Return, type ` Test`, press Escape, read the name, then press Escape again.
-6. Press Space, listen, then press Space again. In a wide window, click Play in the bottom bar and then click Stop. Type a search with a space and check that the bar hides the Space hint. Clear the search. Press the Right Arrow key, read the line under the row, then press the Left Arrow key.
+6. Press Space, listen, then press Space again. In a wide window, click Play in the action bar and then click Stop. Type a search with a space and check that the bar hides the Space hint. Clear the search. Press the Right Arrow key, read the line under the row, then press the Left Arrow key.
 7. Press Command-K and read the panel, then press Escape.
 8. Press Command-K, choose **Voice settings and calibration…** and read the **Speaker names** section of the sheet.
 9. Click **Open Settings** in that section.
 10. Read the **Transcription** section of the **Meetings** page in **Settings**.
 11. Click **People** in the sidebar, press Command-K, choose **Voice settings and calibration…**, click **Review…** in **Older meetings**, read the sheet that opens and click **Done**. Then press Command-K, choose **Voice settings and calibration…** again and read the **Calibration** section.
 12. Click **Forget all voices** in the **Voice data** section, click **Cancel** in the dialog and click **Done**.
+13. Click the **Email** cell of `Captain Teasel`, type `teasel-at-example`, press Return and read the row. Then replace it with `captain.teasel`, an at sign and `example.com`, press Return and read the row. Press Command-K, choose **Edit email**, delete the text, press Return and read the row.
 
 ### Expected Signals
 
@@ -58,12 +59,14 @@ Preconditions:
 - Step 4: the down arrow selects `Captain Teasel` and the bar names **Edit name** with the Return key. After the **Meetings** click the header shows a down arrow after **Meetings** and the chip reads **Sort: Meetings, High to low**, while **Who is Speaker 2?** stays on top. Two clicks on **Name** bring back the up arrow and **Sort: Name, A to Z**.
 - Step 5: Return puts the caret in the name inside a raised field and the bar reads **Save**. After the first Escape the field reads `Captain Teasel` again, and after the second the field closes and the row still reads `Captain Teasel`.
 - Step 6: the first Space plays the stored sample and the play button turns into a stop button. The second Space stops it. The Right Arrow key turns the triangle down and shows the fixture meeting title and its day under the row. The Left Arrow key folds it in again.
-- Step 7: the panel lists **Edit name**, **Play sample**, **Show meetings**, **Merge with…**, **Open a meeting…**, **Delete a sample…** and **Forget voice…**, then **Ask about meetings**, **Review older meetings…**, **Voice settings and calibration…** and **Forget all voices…**. **Delete a sample…**, **Forget voice…** and **Forget all voices…** are drawn in red.
+- Step 7: the panel lists **Edit name**, **Edit email**, **Play sample**, **Show meetings**, **Merge with…**, **Open a meeting…**, **Delete a sample…** and **Forget voice…**, then **Ask about meetings**, **Review older meetings…**, **Voice settings and calibration…** and **Forget all voices…**. **Delete a sample…**, **Forget voice…** and **Forget all voices…** are drawn in red.
 - Step 8: a sheet opens whose **Speaker names** section names **Remember voices, Name speakers automatically, Show live speaker names** with the line **These switches are in Settings, under Meetings.** and an **Open Settings** button. The sheet holds no switch.
 - Step 9: the sheet closes and **Settings** opens on its **Meetings** page.
 - Step 10: the **Transcription** section holds the rows **Remember voices**, **Name speakers automatically** and **Show live speaker names**, each with a switch.
 - Step 11: the voice settings sheet closes and a sheet titled **Review older meetings** opens in its place, then **Done** closes it. **Calibration** shows **Calibration needs confirmed voice samples from at least two meetings.**
 - Step 12: a dialog titled **Forget all voices?** opens with a **Forget all voices** button and a **Cancel** button. After **Cancel** and **Done** the table still shows `Captain Teasel` under **VOICES**.
+- Step 13: the malformed address keeps the field open with the warning **Enter an email like** and a sample address under the row. The good address saves, shows on the row and the source badge reads **Manual**. After clearing, the row shows the calendar or contact address it had before, or **No email**.
+- Layout: the action bar is the first row of the page with a small title, the **Meetings** counts right-align in one column, the play buttons line up down the table, the folded meetings sit under a thin guide with their days in the **Last met** column, and a person with more than five meetings ends the fold in a **Show N more** button that folds out more on a click.
 - Library page review: unnamed voices show the speaker label and calendar meeting title on two lines at 200 percent and 520 pt, the bar says Rename with an editing context and Esc hint, the empty state links to Meetings, the compact count keeps the unnamed split, and the search highlight uses the shared component.
 
 ### Evidence
@@ -72,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the table shows `Captain Teasel` with one stored voice and every field on its row, the header sorts and reverses, Return and Escape edit and restore the name, Space plays and stops the voice, the arrows fold the meetings, Command-K works, **Cancel** on **Forget all voices?** leaves that row in place, **Open Settings** reaches the three switches and **Review…** opens the review sheet.
+- PASS when the table shows `Captain Teasel` with one stored voice and every field on its row, the header sorts and reverses, Return and Escape edit and restore the name, Space plays and stops the voice, the arrows fold the meetings, Command-K works, **Cancel** on **Forget all voices?** leaves that row in place, a typed email saves with the **Manual** badge and a malformed one is refused inline, **Open Settings** reaches the three switches and **Review…** opens the review sheet.
 - FAIL when the sidebar has no **People** row, a group or a column is missing, the unnamed voice moves under the people after a sort, Escape keeps the typed text, the sheet holds a switch or **Open Settings** lands elsewhere, **Review…** opens nothing, Space plays nothing or **Cancel** empties the voice list.
 
 ### Failure Triage

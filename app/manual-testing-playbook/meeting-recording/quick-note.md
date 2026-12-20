@@ -36,7 +36,7 @@ Preconditions:
 2. Press Command-K and check that **New meeting** carries the Command-N key cap. Press Escape, then press Command-N.
 3. In a window narrower than about 880 points click **Live**, or in a wider window read the live transcript beside the notes.
 4. Read the first two lines of the fixture script aloud at a normal pace.
-5. Click **Meetings** in the sidebar and look at the action bar along the bottom edge.
+5. Click **Meetings** in the sidebar and look at the action bar at the top of the page.
 6. Double click the row titled `Meeting` in the list to open it.
 7. Click **Stop** in the header.
 8. Wait until the **Notes** and **Transcript** tabs are shown.
