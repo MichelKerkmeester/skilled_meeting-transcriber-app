@@ -33,7 +33,7 @@ The earlier mode-based rich text editor and its `Edit notes` edit mode are retir
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/notes-block-editor.swift` | Handler | line 1617: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
+| `muesli-native/sources/muesli-native-app/notes-block-editor.swift` | Handler | line 1620: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
 | `muesli-native/sources/muesli-native-app/notes-block-document.swift` | Handler | line 792: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
 | `muesli-native/sources/muesli-native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
 | `muesli-native/sources/muesli-native-app/notes-ai-suggestions.swift` | Handler | line 101: NotesSuggestionModel drives writing skills and summary previews through the app Ask configuration |
