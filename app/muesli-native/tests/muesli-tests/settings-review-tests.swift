@@ -796,6 +796,8 @@ struct SettingsReviewTests {
         #expect(!view.contains("block.title == \"Update check failed\""))
         let settings = try Self.source("settings-window.swift")
         #expect(settings.contains("onOpenUpdater: { controller.checkForUpdates() }"))
+        let dashboard = try Self.source("dashboard-root-view.swift")
+        #expect(dashboard.contains("onOpenUpdater: { controller.checkForUpdates() }"))
     }
 
     @Test("The notices sheet pins Done, names its current section and offers a jump menu")

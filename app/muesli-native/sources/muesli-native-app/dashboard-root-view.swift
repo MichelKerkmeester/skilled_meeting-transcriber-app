@@ -744,7 +744,8 @@ struct DashboardRootView: View {
                     appState: appState,
                     onShare: { controller.openContributionSidebarShare($0) },
                     onOpenManualDiagnosticReport: { controller.openManualDiagnosticReport() },
-                    onSetAutomaticDiagnosticIssuePrompts: { controller.setAutomaticDiagnosticIssuePrompts($0) }
+                    onSetAutomaticDiagnosticIssuePrompts: { controller.setAutomaticDiagnosticIssuePrompts($0) },
+                    onOpenUpdater: { controller.checkForUpdates() }
                 )
             }
         }
