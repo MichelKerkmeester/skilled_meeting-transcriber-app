@@ -47,7 +47,7 @@ The card follows the approved Meeting board: a 472 point raised card with a 28 p
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 284: meetingNowOverlay publishes the candidate to the window |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2180: showMeetingNowOverlay and line 2181: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 37: toggle declares `meeting_now_overlay`; line 33: menu declares `meeting_now_lead_time` |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 711: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3457: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 
