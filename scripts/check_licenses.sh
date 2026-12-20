@@ -34,7 +34,7 @@ for path in \
   app/ai-elements-swift/LICENSE \
   app/ai-elements-swift/NOTICE \
   app/ai-elements-swift/licenses/AI-Elements-LICENSE \
-  app/ai-elements-swift/licenses/Lucide-LICENSE \
+  app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt \
   app/muesli-native/sources/gemma-audio-evaluation/LICENSE \
   app/muesli-native/sources/muesli-llm/LICENSE \
   app/muesli-native/sources/muesli-native-app/resources/licenses/MLX-Swift-MIT.txt \
@@ -159,7 +159,7 @@ fi
 
 for name in \
   "Muesli" "Pranav Hari" "FluidAudio" "Qwen3" "Apache" "AI Elements" "Vercel" \
-  "Lucide" "Gemma" "Hugging Face" "SwiftTerm" "LLM.swift" "WhisperKit" \
+  "Phosphor" "Gemma" "Hugging Face" "SwiftTerm" "LLM.swift" "WhisperKit" \
   "Meeting Transcriber" "ZIPFoundation" "swift-argument-parser" "Sparkle" \
   "dtln" "LocalVQE" "Parakeet" "Phonon" "MedASR" "Inter" "XGrammar" "MLX" \
   "THIRD-PARTY-NOTICES"
