@@ -11,6 +11,8 @@ struct MuesliSettingAvailability {
     var recoveryTitle: String? = nil
     var recoveryHelp: String? = nil
     var recovery: (() -> Void)? = nil
+    /// The short availability word a Shortcuts row reads for the same permission gate.
+    var word: String? = nil
 }
 
 /// Settings UI and CUA consume the same definition; no separate voice binding.
@@ -170,26 +172,42 @@ extension MuesliSettingControl {
             recovery: setting.requestPermission)
     }
 
+    /// The availability slots for one definition from an explicit permission snapshot, so a row
+    /// or search hit reports the same grant as the setting form and its switch.
+    @MainActor
+    static func availability(for setting: MuesliSetting, config: AppConfig,
+                             permissions: OnboardingPermissionSnapshot? = nil) -> MuesliSettingAvailability? {
+        let state = setting.snapshot(config: config, source: .manualUI, permissions: permissions)
+        guard var value = availability(for: setting, state: state) else { return nil }
+        if let permissions {
+            value.word = setting.availabilityWord(config: config, permissions: permissions)
+        }
+        return value
+    }
+
     /// The availability slots for one definition in the live catalog.
     @MainActor
     static func availability(forSettingID id: String, definitions: [MuesliSetting],
-                             config: AppConfig) -> MuesliSettingAvailability? {
+                             config: AppConfig,
+                             permissions: OnboardingPermissionSnapshot? = nil) -> MuesliSettingAvailability? {
         guard let setting = definitions.first(where: { $0.id == id }) else { return nil }
-        return availability(for: setting, state: setting.snapshot(config: config, source: .manualUI))
+        return availability(for: setting, config: config, permissions: permissions)
     }
 
     /// The reason a setting definition reports for its label when it cannot apply.
     @MainActor
     static func labelReason(forSettingID id: String, definitions: [MuesliSetting],
-                            config: AppConfig) -> String? {
-        availability(forSettingID: id, definitions: definitions, config: config)?.reason
+                            config: AppConfig,
+                            permissions: OnboardingPermissionSnapshot? = nil) -> String? {
+        availability(forSettingID: id, definitions: definitions, config: config, permissions: permissions)?.reason
     }
 
     /// The one inline recovery action a setting definition offers, such as Review access.
     @MainActor
     static func recoveryAction(forSettingID id: String, definitions: [MuesliSetting],
-                               config: AppConfig) -> (() -> Void)? {
-        availability(forSettingID: id, definitions: definitions, config: config)?.recovery
+                               config: AppConfig,
+                               permissions: OnboardingPermissionSnapshot? = nil) -> (() -> Void)? {
+        availability(forSettingID: id, definitions: definitions, config: config, permissions: permissions)?.recovery
     }
 
     /// The shared label reason and inline recovery action slots of a setting definition. A

@@ -43,29 +43,13 @@ enum ModelsListStatus: Equatable {
         switch self {
         case .active: return "Active"
         case .update, .activeUpdate: return "Update"
-        case .downloading: return downloadSummary?.percentText ?? "0%"
+        case .downloading(let fraction): return ModelsDownloadLogic.percentText(fraction: fraction)
         case .downloaded: return "Downloaded"
         case .available: return "Available"
         case .download: return "Not downloaded"
         case .incompatible: return "Incompatible"
         case .unavailable: return "Unavailable"
         }
-    }
-
-    /// The download presentation both the list row and the pane read while a download runs.
-    var downloadSummary: ModelsDownloadSummary? {
-        guard case .downloading(let fraction) = self else { return nil }
-        let clamped = min(max(fraction, 0), 1)
-        let total: Int64 = 1_000
-        return ModelsDownloadLogic.summary(modelID: "", variantID: "", phase: .downloading,
-                                           completedBytes: Int64((clamped * Double(total)).rounded()),
-                                           totalBytes: total)
-    }
-
-    /// What the row's status badge prints: the download percent only while the list shows it.
-    var displayLabel: String {
-        if let summary = downloadSummary, !summary.listShowsPercent { return "" }
-        return chipLabel
     }
 
     /// The chip's ink. Color marks the two states a reader acts on, and the live download.
@@ -704,7 +688,7 @@ struct ModelsListRow: View {
     var body: some View {
         HStack(spacing: rem(10)) {
             MuesliBadge(
-                text: entry.status.displayLabel,
+                text: entry.status.chipLabel,
                 tone: .neutral,
                 dot: (entry.status == .active || entry.status == .activeUpdate) ? MuesliTheme.success : nil,
                 drawsFill: entry.status.drawsPill,
@@ -849,6 +833,20 @@ enum ModelsUseLogic {
         }
     }
 
+    /// The uses of one shared Gemma file: whether a feature is downloaded follows the file on
+    /// disk for all three features, and only whether one is active follows the current selection.
+    static func gemmaUses(isDownloaded: Bool, quillIsActive: Bool, dictationIsActive: Bool,
+                          cleanupIsActive: Bool) -> [MuesliModelUseList.Use] {
+        uses(features: [
+            Feature(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: isDownloaded,
+                    isActive: isDownloaded && quillIsActive),
+            Feature(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: isDownloaded,
+                    isActive: isDownloaded && dictationIsActive),
+            Feature(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: isDownloaded,
+                    isActive: isDownloaded && cleanupIsActive),
+        ])
+    }
+
     /// The titles of the features whose active use blocks removing the shared file.
     static func activeUses(_ uses: [MuesliModelUseList.Use]) -> [MuesliModelUseList.Use] {
         uses.filter { $0.state == .active }
@@ -918,15 +916,30 @@ struct ModelsDownloadSummary: Equatable {
     let fraction: Double
     let percentText: String
     let transferredText: String
-    let listShowsPercent: Bool
     let paneShowsProgress: Bool
-    let paneShowsTransferred: Bool
     let pauseTitle: String
-    let pauseOnReturn: Bool
 }
 
 enum ModelsDownloadLogic {
-    /// The one progress presentation both the list row and the pane read.
+    /// The percent word for one clamped fraction, shared by the status chip and the summary.
+    static func percentText(fraction: Double) -> String {
+        let clamped = min(max(fraction, 0), 1)
+        return "\(Int((clamped * 100).rounded(.down)))%"
+    }
+
+    /// The percent and pause presentation for a download known only by its fraction, without
+    /// inventing byte counts.
+    static func summary(modelID: String, variantID: String, phase: ModelDownloadPhase,
+                        fraction: Double) -> ModelsDownloadSummary {
+        let clamped = min(max(fraction, 0), 1)
+        return ModelsDownloadSummary(modelID: modelID, variantID: variantID, fraction: clamped,
+                                     percentText: phase == .preparing ? "Preparing" : percentText(fraction: clamped),
+                                     transferredText: "",
+                                     paneShowsProgress: phase != .preparing,
+                                     pauseTitle: phase == .paused ? "Resume" : "Pause")
+    }
+
+    /// The one progress presentation both the list row and the pane read when bytes are known.
     static func summary(modelID: String, variantID: String, phase: ModelDownloadPhase,
                         completedBytes: Int64, totalBytes: Int64?) -> ModelsDownloadSummary {
         let fraction: Double
@@ -935,7 +948,7 @@ enum ModelsDownloadLogic {
         } else {
             fraction = 0
         }
-        let percent = "\(Int((fraction * 100).rounded(.down)))%"
+        let percent = percentText(fraction: fraction)
         let transferred: String
         if let totalBytes, totalBytes > 0 {
             transferred = "\(ModelDownloadDisplayFormatting.bytes(completedBytes)) of \(ModelDownloadDisplayFormatting.bytes(totalBytes))"
@@ -943,13 +956,10 @@ enum ModelsDownloadLogic {
             transferred = ModelDownloadDisplayFormatting.bytes(completedBytes)
         }
         return ModelsDownloadSummary(modelID: modelID, variantID: variantID, fraction: fraction,
-                                     percentText: phase == .downloading || phase == .paused ? percent : phase == .preparing ? "Preparing" : percent,
+                                     percentText: phase == .preparing ? "Preparing" : percent,
                                      transferredText: transferred,
-                                     listShowsPercent: true,
                                      paneShowsProgress: phase != .preparing,
-                                     paneShowsTransferred: true,
-                                     pauseTitle: phase == .paused ? "Resume" : "Pause",
-                                     pauseOnReturn: true)
+                                     pauseTitle: phase == .paused ? "Resume" : "Pause")
     }
 
     /// Pause, resume and retry all keep the same variant selected, so the rows do not jump.

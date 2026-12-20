@@ -3663,14 +3663,22 @@ public final class MuesliController: NSObject {
         selectBackend(option, makePrimaryDictationModel: false)
     }
 
-    func settingsShortcutPermission(enabled: Bool, pushToTalk: Bool,
+    func settingsShortcutPermission(enabled: Bool, pushToTalk: Bool, feature: String = "this shortcut",
+                                    purpose: String? = nil,
                                     permissions: OnboardingPermissionSnapshot? = nil) -> String? {
         guard enabled else { return nil }
         let snapshot = permissions ?? currentOnboardingPermissionSnapshot()
-        let allowed = pushToTalk
-            ? PushToTalkEnablementPolicy.PermissionProfile.resolved(for: config.resolvedOnboardingUseCase).hasRequiredPermissions(snapshot)
-            : ShortcutFeatureEnablementPolicy.hasRequiredPermissions(snapshot)
-        return allowed ? nil : "Grant the required microphone, Accessibility and Input Monitoring permissions in Settings first."
+        let gate: ShortcutPermissionGate = pushToTalk
+            ? .pushToTalk(feature: feature == "this shortcut" ? "Push to Talk" : feature,
+                          profile: .resolved(for: config.resolvedOnboardingUseCase))
+            : .standard(feature: feature, purpose: purpose)
+        return gate.reason(for: "on", in: snapshot)
+    }
+
+    /// The live onboarding permission snapshot for surfaces whose view body needs the same
+    /// snapshot before the interaction permission monitor has published one.
+    func liveOnboardingPermissionSnapshot() -> OnboardingPermissionSnapshot {
+        currentOnboardingPermissionSnapshot()
     }
 
     func showPermissionsSettings() {

@@ -55,15 +55,18 @@ struct ShortcutsTableTests {
         #expect(HotkeyConfig.quilDefault.listShortcut == nil)
     }
 
-    @Test("The shortcut and scope columns stay narrow so the action name and availability read whole")
+    @Test("The action, shortcut and scope columns keep their fixed widths and availability takes the rest")
     func columns() {
-        let columns = ShortcutsTableMetrics.columns(tableWidth: 1_029)
-        let inner = 1_029 - 2 * rem(ShortcutsTableMetrics.horizontalInset) - 2 * rem(ShortcutsTableMetrics.columnGap)
-        #expect(abs(columns.shortcut - (inner * ShortcutsTableMetrics.shortcutFraction).rounded()) <= 0.5)
-        #expect(abs(columns.scope - (inner * ShortcutsTableMetrics.scopeFraction).rounded()) <= 0.5)
-        #expect(columns.shortcut <= rem(130))
-        #expect(columns.scope <= rem(160))
-        #expect(ShortcutsTableMetrics.columns(tableWidth: 0) == .init(shortcut: 0, scope: 0))
+        #expect(ShortcutsTableMetrics.actionWidth == 306)
+        #expect(ShortcutsTableMetrics.shortcutWidth == 116)
+        #expect(ShortcutsTableMetrics.scopeWidth == 148)
+        let view = (try? String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/muesli-native-app/shortcuts-view.swift"), encoding: .utf8)) ?? ""
+        #expect(view.contains("rem(ShortcutsTableMetrics.actionWidth)"))
+        #expect(view.contains("rem(ShortcutsTableMetrics.shortcutWidth)"))
+        #expect(view.contains("rem(ShortcutsTableMetrics.scopeWidth)"))
+        #expect(view.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
     }
 
     // MARK: Search

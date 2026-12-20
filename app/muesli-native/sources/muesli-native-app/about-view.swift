@@ -221,7 +221,7 @@ struct AboutView: View {
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if block.title == "Update check failed" {
+                    if block.showsUpdateFallback {
                         Text("\(Self.menuBarUpdateGuidance) to try again.")
                             .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textSecondary)

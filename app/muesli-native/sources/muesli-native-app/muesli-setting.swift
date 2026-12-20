@@ -4,6 +4,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 
+/// The readable model value and destination a model-bearing setting definition points at, so
+/// settings search shows the same destination as the tab without naming the setting id.
+struct MuesliSettingModelLink: Equatable {
+    let destinationLabel: String
+    let destination: SettingsDestination
+}
+
 @MainActor
 struct MuesliSetting {
     /// How the control draws its choices. A language menu uses the shared pop-up contract
@@ -46,6 +53,11 @@ struct MuesliSetting {
     /// A manual UI may prepare a missing shortcut instead of applying an unavailable choice.
     /// The executor still rejects that choice until the prerequisite is supplied.
     var shortcutCapturePreparation: (String) -> ShortcutAssignment? = { _ in nil }
+    /// The permission gate for a shortcut setting, so an explicit permission snapshot yields the
+    /// same missing grant, availability word and recovery action as the live setting form.
+    var permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil
+    /// The model value destination a model-bearing setting links to in settings search.
+    var modelLink: MuesliSettingModelLink? = nil
 
     func choice(for value: String) -> Choice? {
         if let choice = choices.first(where: { $0.id == value }) { return choice }
@@ -58,12 +70,24 @@ struct MuesliSetting {
             ?? (source == .voice ? activation?.unavailable(value) : nil)
     }
 
-    func snapshot(config: AppConfig, source: MuesliSettings.ApplySource = .voice) -> Snapshot {
-        Snapshot(id: id, label: label, current: read(config), choices: choices,
+    func snapshot(config: AppConfig, source: MuesliSettings.ApplySource = .voice,
+                  permissions: OnboardingPermissionSnapshot? = nil) -> Snapshot {
+        return Snapshot(id: id, label: label, current: read(config), choices: choices,
                  unavailable: Dictionary(uniqueKeysWithValues: choices.compactMap { choice in
-                     availability(choice.id, source: source).map { (choice.id, $0) }
+                     let reason: String?
+                     if let permissions, let gate = permissionGate?(config) {
+                         reason = gate.reason(for: choice.id, in: permissions)
+                     } else {
+                         reason = availability(choice.id, source: source)
+                     }
+                     return reason.map { (choice.id, $0) }
                  }), shortcutCombination: shortcutAssignment?.combinationRules, followUpSelections: followUpSelections.isEmpty ? nil : followUpSelections,
                  activation: activation.map { "If inactive or incompatible, selecting a choice asks where to activate \($0.label), or whether to save the preference for later. Do not reject it solely for missing activation." })
+    }
+
+    /// The short availability word the same permission gate gives for an explicit snapshot.
+    func availabilityWord(config: AppConfig, permissions: OnboardingPermissionSnapshot) -> String? {
+        permissionGate?(config)?.availabilityWord(in: permissions)
     }
 }
 

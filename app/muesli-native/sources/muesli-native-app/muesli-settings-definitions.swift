@@ -157,19 +157,26 @@ extension MuesliController {
                  discovery: MuesliSetting.Discovery? = nil,
                  voiceRestriction: String? = nil,
                  requestPermission: (() -> Void)? = nil,
+                 permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil,
+                 modelLink: MuesliSettingModelLink? = nil,
                  voiceUnavailable: @escaping (String) -> String? = { _ in nil },
                  activation: MuesliSettingActivation? = nil,
                  unavailable: @escaping (String) -> String? = { _ in nil },
                  apply: @escaping (String) async throws -> Void) {
-            settings.append(.init(publicDiscovery: discovery, id: id, label: label, choices: choices, read: read,
-                                  unavailable: unavailable, apply: apply, presentation: presentation, followUpSelections: followUpSelections, voiceRestriction: voiceRestriction, requestPermission: requestPermission, voiceUnavailable: voiceUnavailable, activation: activation))
+            var setting = MuesliSetting(publicDiscovery: discovery, id: id, label: label, choices: choices, read: read,
+                                        unavailable: unavailable, apply: apply, presentation: presentation, followUpSelections: followUpSelections, voiceRestriction: voiceRestriction, requestPermission: requestPermission, voiceUnavailable: voiceUnavailable, activation: activation)
+            setting.permissionGate = permissionGate
+            setting.modelLink = modelLink
+            settings.append(setting)
         }
         func toggle(_ id: String, _ label: String, _ key: WritableKeyPath<AppConfig, Bool>,
                     requestPermission: (() -> Void)? = nil,
+                    permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil,
                     unavailable: @escaping (Bool) -> String? = { _ in nil },
                     apply: ((Bool) throws -> Void)? = nil) {
             add(id, label, [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
                 read: { $0[keyPath: key] ? "on" : "off" }, requestPermission: requestPermission,
+                permissionGate: permissionGate,
                 unavailable: { unavailable($0 == "on") }) { value in
                 if let apply { try apply(value == "on") }
                 else { self.updateConfig { $0[keyPath: key] = value == "on" } }
@@ -362,8 +369,10 @@ extension MuesliController {
                 throw MuesliSettings.Failure.rejected(result.message ?? "This shortcut could not be changed.")
             }
         }
-        func shortcutPermission(_ enabled: Bool) -> String? {
-            self.settingsShortcutPermission(enabled: enabled, pushToTalk: false)
+        func shortcutPermission(feature: String, purpose: String? = nil) -> (Bool) -> String? {
+            { enabled in
+                self.settingsShortcutPermission(enabled: enabled, pushToTalk: false, feature: feature, purpose: purpose)
+            }
         }
         var pasteChoices = [Choice(id: "automatic", label: PasteShortcut.automatic.displayLabel)]
         if case .custom = config.pasteShortcut {
@@ -393,9 +402,21 @@ extension MuesliController {
                 }, shortcutAssignment: target))
         }
         settings.append(recordingModeDefinition(capturedShortcut: dictationToggleShortcut))
-        toggle("cua_shortcut", "Computer use shortcut enabled", \.enableComputerUseHotkey, requestPermission: self.requestSettingsPermissions, unavailable: shortcutPermission) { try checkShortcut(self.updateComputerUseHotkeyEnabled($0)) }
-        toggle("meeting_shortcut", "Meeting recording shortcut enabled", \.enableMeetingRecordingHotkey, requestPermission: self.requestSettingsPermissions, unavailable: shortcutPermission) { try checkShortcut(self.updateMeetingRecordingHotkeyEnabled($0)) }
-        toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk, requestPermission: self.requestPushToTalkSettingsPermissions, unavailable: { self.settingsShortcutPermission(enabled: $0, pushToTalk: true) }) { enabled in
+        toggle("cua_shortcut", "Computer use shortcut enabled", \.enableComputerUseHotkey,
+               requestPermission: self.requestSettingsPermissions,
+               permissionGate: { _ in .standard(feature: "Computer Use") },
+               unavailable: shortcutPermission(feature: "Computer Use")) { try checkShortcut(self.updateComputerUseHotkeyEnabled($0)) }
+        toggle("meeting_shortcut", "Meeting recording shortcut enabled", \.enableMeetingRecordingHotkey,
+               requestPermission: self.requestSettingsPermissions,
+               permissionGate: { _ in .standard(feature: "meeting recording") },
+               unavailable: shortcutPermission(feature: "meeting recording")) { try checkShortcut(self.updateMeetingRecordingHotkeyEnabled($0)) }
+        toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk,
+               requestPermission: self.requestPushToTalkSettingsPermissions,
+               permissionGate: { config in
+                   .pushToTalk(feature: "Push to Talk",
+                               profile: .resolved(for: config.resolvedOnboardingUseCase))
+               },
+               unavailable: { self.settingsShortcutPermission(enabled: $0, pushToTalk: true, feature: "Push to Talk") }) { enabled in
             if self.updatePushToTalkEnabled(enabled, requestPermissions: enabled) == .needsPermissions {
                 throw MuesliSettings.Failure.rejected("Push to talk needs permission. Complete setup in Settings before using the shortcut.")
             }
@@ -608,7 +629,10 @@ extension MuesliController {
             read: { $0.feedbackCaptureDrawModifier.rawValue }) { value in
                 if let modifier = FeedbackCaptureDrawModifier(rawValue: value) { self.setFeedbackCaptureDrawModifier(modifier) }
             }
-        toggle("quill", "Quill rewrite selected text", \.enableQuilMode, requestPermission: self.requestSettingsPermissions, unavailable: shortcutPermission) { try checkShortcut(self.updateQuilModeEnabled($0)) }
+        toggle("quill", "Quill rewrite selected text", \.enableQuilMode,
+               requestPermission: self.requestSettingsPermissions,
+               permissionGate: { _ in .standard(feature: "Quill", purpose: "for voice edits") },
+               unavailable: shortcutPermission(feature: "Quill", purpose: "for voice edits")) { try checkShortcut(self.updateQuilModeEnabled($0)) }
         add("cleanup_source", "Cleanup source", TranscriptCleanupBackendOption.all.filter { !$0.isGemma4LiteRT }.map { .init(id: $0.backend, label: $0.label) },
             read: { TranscriptCleanupBackendOption.resolved($0.postProcessorBackend).isOnDevice ? TranscriptCleanupBackendOption.local.backend : $0.postProcessorBackend }) { value in
                 self.selectPostProcessorBackend(.resolved(value))
@@ -801,7 +825,9 @@ extension MuesliController {
         }
         add("quill_source", "Quill writing model source", QuilModelSourceOption.all.map { .init(id: $0.id, label: $0.label) },
             read: { QuilModelSourceOption.resolved(for: .resolved($0.quilBackend)).id },
-            followUpSelections: [QuilModelSourceOption.localModels.id: "quill_local_model"], unavailable: { value in
+            followUpSelections: [QuilModelSourceOption.localModels.id: "quill_local_model"],
+            modelLink: MuesliSettingModelLink(destinationLabel: "View local models", destination: .models(.quill)),
+            unavailable: { value in
                 value == QuilModelSourceOption.localModels.id && localQuill.isEmpty ? "Download a Quill model from Models first." : nil
             }) { value in
             guard let source = QuilModelSourceOption.all.first(where: { $0.id == value }) else { return }
@@ -824,7 +850,8 @@ extension MuesliController {
             if self.config.enableQuilMode { _ = self.ensureQuilModelIsAvailable() }
         }
         add("quill_local_model", "Local Quill writing model", localQuill.map { .init(id: $0.quilModelID, label: $0.quilLabel) },
-            read: { $0.quilModel }) { value in
+            read: { $0.quilModel },
+            modelLink: MuesliSettingModelLink(destinationLabel: "View local models", destination: .models(.quill))) { value in
             guard let model = localQuill.first(where: { $0.quilModelID == value }) else { return }
             self.updateConfig { $0.quilBackend = model.quilBackend.backend; $0.quilModel = model.quilModelID }
             if self.config.enableQuilMode { _ = self.ensureQuilModelIsAvailable() }

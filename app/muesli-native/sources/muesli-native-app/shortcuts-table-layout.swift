@@ -415,11 +415,21 @@ enum ShortcutConflictLogic {
 }
 
 // MARK: - 8. ROW STATE AND AVAILABILITY
-/// One row of the Shortcuts page as the view draws it: its availability word, its blocked reason
-/// and the one recovery action that opens the missing permission, plus the conflict note and
-/// replacement offer the selected row carries.
+/// What a Shortcuts row's availability word means for its ink and its action, kept apart from
+/// the display copy so a wording change never changes the colour or the enabled state.
+enum ShortcutAvailabilityKind: Equatable {
+    case fixed
+    case on
+    case off
+    case blocked
+}
+
+/// One row of the Shortcuts page as the view draws it: its availability word and kind, its blocked
+/// reason and the one recovery action that opens the missing permission, plus the conflict note
+/// and replacement offer the selected row carries.
 struct ShortcutRowState: Equatable {
     let availability: String
+    let kind: ShortcutAvailabilityKind
     let reason: String?
     let recoveryTitle: String?
     let conflictNote: String?
@@ -430,56 +440,38 @@ struct ShortcutRowState: Equatable {
 }
 
 enum ShortcutRowStateLogic {
-    /// The availability word a row reads in its own column, in words so it never rests on a
-    /// colour or a switch position alone.
-    static func availability(for entry: ShortcutsTableEntry, config: AppConfig,
-                             permissions: OnboardingPermissionSnapshot?) -> String {
-        if entry.isFixed { return "Fixed" }
-        guard let assignment = entry.assignment else { return "Fixed" }
-        let enabled = config[keyPath: assignment.enableKeyPath]
-        if enabled, !missingGrants(for: assignment, permissions: permissions).isEmpty {
-            return "Mic access needed"
-        }
-        return enabled ? "On" : "Off"
-    }
-
-    /// The first missing permission a global shortcut needs for the feature it belongs to.
-    static func missingGrants(for assignment: ShortcutAssignment,
-                              permissions: OnboardingPermissionSnapshot?) -> [String] {
-        guard let permissions else { return [] }
-        switch assignment {
-        // Push to talk keeps its own permission profile and never blocks the row.
-        case .dictation: return []
-        case .meetingRecording, .feedbackCapture, .quil, .computerUse:
-            var missing: [String] = []
-            if !permissions.microphone { missing.append("Microphone") }
-            if !permissions.accessibility { missing.append("Accessibility") }
-            if !permissions.inputMonitoring { missing.append("Input Monitoring") }
-            return missing
-        }
-    }
-
-    /// The reason a missing grant blocks a feature, naming the first missing permission so the
-    /// reader knows which one to grant first.
-    static func reason(for assignment: ShortcutAssignment, permissions: OnboardingPermissionSnapshot?) -> String? {
-        guard let first = missingGrants(for: assignment, permissions: permissions).first else { return nil }
-        switch first {
-        case "Microphone": return "Mic access needed to use \(assignment.label)."
-        case "Accessibility": return "Accessibility access is needed to use \(assignment.label)."
-        default: return "Input Monitoring is needed to use \(assignment.label)."
-        }
-    }
-
-    /// The whole row state a global or fixed row draws.
+    /// The whole row state a global or fixed row draws. The availability word, reason and
+    /// recovery action all read the row's setting definition snapshot through the shared
+    /// setting control availability API, so the word, switch and recovery never disagree.
+    @MainActor
     static func state(for entry: ShortcutsTableEntry, config: AppConfig,
-                      permissions: OnboardingPermissionSnapshot?, conflictNote: String? = nil,
+                      definitions: [MuesliSetting],
+                      permissions: OnboardingPermissionSnapshot? = nil,
+                      conflictNote: String? = nil,
                       replacementTitle: String? = nil) -> ShortcutRowState {
-        let assignment = entry.assignment
-        let reason = assignment.flatMap { reason(for: $0, permissions: permissions) }
-        let recovery = assignment.flatMap { missingGrants(for: $0, permissions: permissions).isEmpty ? nil : "Review access" }
-        return ShortcutRowState(availability: availability(for: entry, config: config, permissions: permissions),
-                                reason: assignment == nil ? nil : reason,
-                                recoveryTitle: assignment == nil ? nil : recovery,
+        guard let assignment = entry.assignment else {
+            return ShortcutRowState(availability: "Fixed", kind: .fixed, reason: nil, recoveryTitle: nil,
+                                    conflictNote: conflictNote, replacementTitle: replacementTitle)
+        }
+        let availability = MuesliSettingControl.availability(forSettingID: assignment.enableSettingID,
+                                                              definitions: definitions, config: config,
+                                                              permissions: permissions)
+        let enabled = config[keyPath: assignment.enableKeyPath]
+        let word: String
+        let kind: ShortcutAvailabilityKind
+        if enabled, let blockedWord = availability?.word {
+            word = blockedWord
+            kind = .blocked
+        } else if enabled {
+            word = "On"
+            kind = .on
+        } else {
+            word = "Off"
+            kind = .off
+        }
+        return ShortcutRowState(availability: word, kind: kind,
+                                reason: availability?.reason,
+                                recoveryTitle: availability?.recoveryTitle,
                                 conflictNote: conflictNote,
                                 replacementTitle: replacementTitle)
     }
@@ -569,6 +561,7 @@ extension ShortcutsTableLogic {
         let scope: String
         let parentGroup: String
         let availability: String
+        let availabilityKind: ShortcutAvailabilityKind
         let keyCap: String
 
         /// The one line VoiceOver and the result's detail read.
@@ -577,13 +570,18 @@ extension ShortcutsTableLogic {
         }
     }
 
+    @MainActor
     static func searchResult(for entry: ShortcutsTableEntry, config: AppConfig,
+                             definitions: [MuesliSetting],
                              permissions: OnboardingPermissionSnapshot? = nil) -> SearchResult {
-        SearchResult(title: entry.title,
-                     scope: entry.scope,
-                     parentGroup: entry.area.rawValue,
-                     availability: ShortcutRowStateLogic.availability(for: entry, config: config, permissions: permissions),
-                     keyCap: keyCapText(for: entry, config: config))
+        let row = ShortcutRowStateLogic.state(for: entry, config: config, definitions: definitions,
+                                               permissions: permissions)
+        return SearchResult(title: entry.title,
+                            scope: entry.scope,
+                            parentGroup: entry.area.rawValue,
+                            availability: row.availability,
+                            availabilityKind: row.kind,
+                            keyCap: keyCapText(for: entry, config: config))
     }
 
     /// The filtered row count shown beside the shortcut search field while a query is active,
@@ -596,7 +594,7 @@ extension ShortcutsTableLogic {
 
 // MARK: - 10. METRICS
 /// The numbers of the table: 36 point rows like every Raycast list, a 28 point column header,
-/// and the mockup's 1.3 : 1.5 : 0.5 split of the row between action, shortcut and scope.
+/// a fixed action, shortcut and scope column, and the availability column taking the rest.
 enum ShortcutsTableMetrics {
     static let rowHeight: CGFloat = MuesliListMetrics.rowHeight
     static let headerHeight: CGFloat = 28
@@ -604,23 +602,11 @@ enum ShortcutsTableMetrics {
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10.
     static let horizontalInset: CGFloat = 16
     static let columnGap: CGFloat = 10
-    /// The trailing availability column: the availability word, the Review access recovery and
-    /// the global row's enablement switch sit here, clear of the variable-width key caps.
-    static let availabilityWidth: CGFloat = 190
-    /// The board's column split: a narrow key column, a short scope column, a fixed
-    /// availability column and the action name taking the remaining width.
-    static let shortcutFraction: CGFloat = 0.12
-    static let scopeFraction: CGFloat = 0.15
-
-    struct Columns: Equatable {
-        let shortcut: CGFloat
-        let scope: CGFloat
-    }
-
-    /// The key and scope column widths of a table `tableWidth` wide; the action name takes the rest.
-    static func columns(tableWidth: CGFloat) -> Columns {
-        let inner = max(tableWidth - 2 * rem(horizontalInset) - 2 * rem(columnGap), 0)
-        return Columns(shortcut: (inner * shortcutFraction).rounded(),
-                       scope: (inner * scopeFraction).rounded())
-    }
+    /// The action column keeps the longest shortcut action name on one line, so it holds a fixed
+    /// 306 points while the trailing availability column takes the remaining width.
+    static let actionWidth: CGFloat = 306
+    /// The key-cap column stays narrow so the variable-width key caps never push the scope out.
+    static let shortcutWidth: CGFloat = 116
+    /// The scope column keeps space for the longest scope word without crowding availability.
+    static let scopeWidth: CGFloat = 148
 }

@@ -37,6 +37,46 @@ struct SettingsReviewTests {
         ShortcutsTableLogic.entries(config: config, menu: nil)
     }
 
+    /// The shortcut setting definitions without a controller: the same permission gates and
+    /// recovery metadata the live catalog carries, for pure availability tests.
+    private func shortcutDefinitions() -> [MuesliSetting] {
+        func toggle(_ id: String, _ label: String, _ key: WritableKeyPath<AppConfig, Bool>,
+                    gate: @escaping (AppConfig) -> ShortcutPermissionGate?) -> MuesliSetting {
+            MuesliSetting(id: id, label: label,
+                          choices: [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
+                          read: { $0[keyPath: key] ? "on" : "off" },
+                          unavailable: { _ in nil }, apply: { _ in },
+                          requestPermission: {}, permissionGate: gate)
+        }
+        return [
+            toggle("cua_shortcut", "Computer use shortcut enabled", \.enableComputerUseHotkey) { _ in
+                .standard(feature: "Computer Use")
+            },
+            toggle("meeting_shortcut", "Meeting recording shortcut enabled", \.enableMeetingRecordingHotkey) { _ in
+                .standard(feature: "meeting recording")
+            },
+            toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk) { config in
+                .pushToTalk(feature: "Push to Talk", profile: .resolved(for: config.resolvedOnboardingUseCase))
+            },
+            toggle("feedback_capture", "Vidshot", \.enableFeedbackCapture) { _ in nil },
+            toggle("quill", "Quill rewrite selected text", \.enableQuilMode) { _ in
+                .standard(feature: "Quill", purpose: "for voice edits")
+            },
+            MuesliSetting(id: "quill_sound", label: "Quill sounds",
+                          choices: [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
+                          read: { $0.quilSoundEnabled ? "on" : "off" },
+                          unavailable: { _ in nil }, apply: { _ in }),
+            MuesliSetting(id: "quill_source", label: "Quill writing model source", choices: [],
+                          read: { _ in "local-models" }, unavailable: { _ in nil }, apply: { _ in },
+                          modelLink: MuesliSettingModelLink(destinationLabel: "View local models",
+                                                             destination: .models(.quill))),
+            MuesliSetting(id: "quill_local_model", label: "Local Quill writing model", choices: [],
+                          read: { _ in "" }, unavailable: { _ in nil }, apply: { _ in },
+                          modelLink: MuesliSettingModelLink(destinationLabel: "View local models",
+                                                             destination: .models(.quill))),
+        ]
+    }
+
     // MARK: - Settings search
 
     @Test("Settings search groups every result under its source tab with a path and count")
@@ -60,21 +100,32 @@ struct SettingsReviewTests {
 
     @Test("The top hit restores the missing grant and the readable model destination")
     func settingsSearchTopHitRestoresAccessAndModelDestination() throws {
+        let definitions = shortcutDefinitions()
+        let config = AppConfig()
         let missingMicrophone = permissions(microphone: false)
-        let recovery = try #require(SettingsSearchTopHit.recovery(forSettingID: "quill", permissions: missingMicrophone))
+        let recovery = try #require(SettingsSearchTopHit.recovery(forSettingID: "quill", definitions: definitions,
+                                                                  config: config, permissions: missingMicrophone))
         #expect(recovery.message == "Allow microphone access to use Quill for voice edits.")
         #expect(recovery.actionTitle == "Review access")
-        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill", permissions: permissions()) == nil)
-        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill_sound", permissions: missingMicrophone) == nil)
-        let model = try #require(SettingsSearchTopHit.modelValue(forSettingID: "quill_local_model",
-                                                                 currentLabel: "Gemma 4 E2B"))
+        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill", definitions: definitions,
+                                              config: config, permissions: permissions()) == nil)
+        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill_sound", definitions: definitions,
+                                              config: config, permissions: missingMicrophone) == nil)
+        let modelSetting = try #require(definitions.first { $0.id == "quill_local_model" })
+        let model = try #require(SettingsSearchTopHit.modelValue(for: modelSetting, currentLabel: "Gemma 4 E2B"))
         #expect(model.label == "Gemma 4 E2B")
         #expect(model.destinationLabel == "View local models")
         #expect(model.destination == .models(.quill))
+        #expect(SettingsSearchTopHit.modelValue(for: definitions[0], currentLabel: "Gemma 4 E2B") == nil)
         let window = try Self.source("settings-window.swift")
         let list = try Self.source("settings-section-list.swift")
+        let definitionsSource = try Self.source("muesli-settings-definitions.swift")
         #expect(list.contains("MuesliSearchHighlight(row.title"))
         #expect(list.contains("settingHitAccessory"))
+        #expect(list.contains("MuesliSettingControl.availability"))
+        #expect(!list.contains("settingID == \"quill\""))
+        #expect(definitionsSource.contains("permissionGate:"))
+        #expect(definitionsSource.contains("modelLink:"))
         #expect(!list.contains("SearchExcerptHighlight"))
         #expect(window.contains("MuesliSearchHighlight(entry.title"))
         #expect(!window.contains("SearchExcerptHighlight"))
@@ -85,18 +136,24 @@ struct SettingsReviewTests {
         var config = AppConfig()
         config.enableComputerUseHotkey = false
         let entries = shortcutEntries(config)
+        let definitions = shortcutDefinitions()
         let entry = try #require(entries.first { $0.assignment == .computerUse })
-        let result = ShortcutsTableLogic.searchResult(for: entry, config: config, permissions: permissions())
+        let result = ShortcutsTableLogic.searchResult(for: entry, config: config, definitions: definitions,
+                                                      permissions: permissions())
         #expect(result.parentGroup == "Quill and Computer Use")
         #expect(result.scope == "Global")
         #expect(result.availability == "Off")
+        #expect(result.availabilityKind == .off)
         #expect(!result.keyCap.isEmpty)
         #expect(result.detail.contains("Quill and Computer Use"))
         // The parent group name is searched, so "quill" finds the Computer Use shortcut.
         let matches = ShortcutsTableLogic.sections(entries, query: "quill", config: config).flatMap(\.entries)
         #expect(matches.contains { $0.assignment == .computerUse })
         config.enableComputerUseHotkey = true
-        #expect(ShortcutsTableLogic.searchResult(for: entry, config: config, permissions: permissions()).availability == "On")
+        let onResult = ShortcutsTableLogic.searchResult(for: entry, config: config, definitions: definitions,
+                                                        permissions: permissions())
+        #expect(onResult.availability == "On")
+        #expect(onResult.availabilityKind == .on)
     }
 
     @Test("The no-results state offers a clear action")
@@ -271,26 +328,54 @@ struct SettingsReviewTests {
         var config = AppConfig()
         config.enableMeetingRecordingHotkey = true
         let entries = shortcutEntries(config)
+        let definitions = shortcutDefinitions()
         let entry = try #require(entries.first { $0.assignment == .meetingRecording })
-        let blocked = ShortcutRowStateLogic.state(for: entry, config: config, permissions: permissions(microphone: false))
+        let blocked = ShortcutRowStateLogic.state(for: entry, config: config, definitions: definitions,
+                                                  permissions: permissions(microphone: false))
         #expect(blocked.availability == "Mic access needed")
+        #expect(blocked.kind == .blocked)
         #expect(blocked.offersRecovery)
         #expect(blocked.recoveryTitle == "Review access")
-        #expect(blocked.reason?.contains("Mic access needed") == true)
-        let ready = ShortcutRowStateLogic.state(for: entry, config: config, permissions: permissions())
+        #expect(blocked.reason?.contains("microphone access") == true)
+        let blockedAccessibility = ShortcutRowStateLogic.state(for: entry, config: config, definitions: definitions,
+                                                               permissions: permissions(accessibility: false))
+        #expect(blockedAccessibility.availability == "Accessibility access needed")
+        #expect(blockedAccessibility.kind == .blocked)
+        #expect(blockedAccessibility.reason?.contains("Accessibility access") == true)
+        let blockedInput = ShortcutRowStateLogic.state(for: entry, config: config, definitions: definitions,
+                                                       permissions: permissions(inputMonitoring: false))
+        #expect(blockedInput.availability == "Input Monitoring access needed")
+        #expect(blockedInput.reason?.contains("Input Monitoring") == true)
+        let ready = ShortcutRowStateLogic.state(for: entry, config: config, definitions: definitions,
+                                                permissions: permissions())
         #expect(ready.availability == "On")
+        #expect(ready.kind == .on)
         #expect(!ready.offersRecovery)
         let fixedEntry = try #require(entries.first { $0.isFixed })
-        let fixedState = ShortcutRowStateLogic.state(for: fixedEntry, config: config, permissions: permissions())
+        let fixedState = ShortcutRowStateLogic.state(for: fixedEntry, config: config, definitions: definitions,
+                                                     permissions: permissions())
         #expect(fixedState.availability == "Fixed")
+        #expect(fixedState.kind == .fixed)
         #expect(fixedState.reason == nil)
         let view = try Self.source("shortcuts-view.swift")
+        let layout = try Self.source("shortcuts-table-layout.swift")
         #expect(view.contains("ShortcutRowStateLogic.state"))
+        #expect(view.contains("width: rem(ShortcutsTableMetrics.actionWidth)"))
+        #expect(view.contains("width: rem(ShortcutsTableMetrics.shortcutWidth)"))
+        #expect(view.contains("width: rem(ShortcutsTableMetrics.scopeWidth)"))
+        #expect(view.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
+        #expect(ShortcutsTableMetrics.actionWidth == 306)
+        #expect(ShortcutsTableMetrics.shortcutWidth == 116)
+        #expect(ShortcutsTableMetrics.scopeWidth == 148)
         #expect(view.contains("MuesliSettingControl(controller: controller, id: target.enableSettingID"))
         #expect(view.contains("rowState.offersRecovery"))
         #expect(view.contains("reviewAccess: reviewAccess"))
         #expect(view.contains("reviewAccessTitle: rowState.recoveryTitle"))
         #expect(view.contains("permissionRequest(for: assignment, definitions: state.definitions)"))
+        #expect(view.contains("availabilityKind: rowState.kind"))
+        #expect(layout.contains("MuesliSettingControl.availability"))
+        #expect(!layout.contains("missingGrants"))
+        #expect(!view.contains("availability == \"On\""))
     }
 
     @Test("The conflict count jumps to the conflicted row and offers replacement")
@@ -365,6 +450,13 @@ struct SettingsReviewTests {
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: false, isActive: false),
         ])
         #expect(missed.first?.state == .notDownloaded)
+        let sharedFile = ModelsUseLogic.gemmaUses(isDownloaded: true, quillIsActive: true,
+                                                  dictationIsActive: false, cleanupIsActive: false)
+        #expect(sharedFile.map(\.title) == ["Quill", "Dictation", "Cleanup"])
+        #expect(sharedFile.map(\.state) == [.active, .downloaded, .downloaded])
+        let missingFile = ModelsUseLogic.gemmaUses(isDownloaded: false, quillIsActive: false,
+                                                   dictationIsActive: false, cleanupIsActive: false)
+        #expect(missingFile.map(\.state) == [.notDownloaded, .notDownloaded, .notDownloaded])
     }
 
     @Test("Removal is guarded while an active use remains and confirms the shared file, features and space")
@@ -399,6 +491,12 @@ struct SettingsReviewTests {
         let view = try Self.source("models-view.swift")
         #expect(view.contains("ModelsUseLogic.removalConfirmation"))
         #expect(view.contains("modelDeleteConfirmation"))
+        #expect(view.contains("ModelsUseLogic.gemmaUses"))
+        #expect(view.contains("ModelsRemovalPolicy.blockedReason"))
+        #expect(view.contains("canDeleteModel"))
+        #expect(view.contains("guard canDeleteModel(option) else { return }"))
+        #expect(view.contains("quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend"))
+        #expect(view.contains(".disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)"))
     }
 
     @Test("A model download shows its progress once with transferred size")
@@ -406,23 +504,26 @@ struct SettingsReviewTests {
         let summary = ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4",
                                                   phase: .downloading, completedBytes: 128 * 1024 * 1024,
                                                   totalBytes: 1_024 * 1024 * 1024)
-        #expect(summary.listShowsPercent)
         #expect(summary.paneShowsProgress)
-        #expect(summary.paneShowsTransferred)
         #expect(summary.percentText.hasSuffix("%"))
         #expect(summary.transferredText.contains(" of "))
         #expect(summary.pauseTitle == "Pause")
-        #expect(summary.pauseOnReturn)
         #expect(summary.variantID == "gemma-e2b-q4")
         for action in [ModelsDownloadAction.pause, .resume, .retry] {
             #expect(ModelsDownloadLogic.variantAfterAction(action, currentVariant: "gemma-e2b-q4") == "gemma-e2b-q4")
         }
+        let fractionOnly = ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4",
+                                                       phase: .downloading, fraction: 0.9996)
+        #expect(fractionOnly.percentText == "99%")
+        #expect(fractionOnly.transferredText.isEmpty)
+        #expect(ModelsDownloadLogic.percentText(fraction: 0.429) == "42%")
         #expect(ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4", phase: .paused,
                                             completedBytes: 128 * 1024 * 1024, totalBytes: 1_024 * 1024 * 1024).pauseTitle == "Resume")
         let view = try? Self.source("models-view.swift")
         #expect(view?.contains("ModelsDownloadLogic.summary") == true)
-        #expect(view?.contains("summary.paneShowsTransferred") == true)
-        #expect(view?.contains("pauseOnReturn") == true)
+        #expect(view?.contains("summary.transferredText") == true)
+        #expect(view?.contains("fraction: fallbackProgress") == true)
+        #expect(view?.contains("pauseOnReturn") != true)
     }
 
     @Test("A disabled precision chip names when it unlocks")
@@ -600,7 +701,13 @@ struct SettingsReviewTests {
     func sidebarSettingsFitsOneLineAndBadgeOpensAbout() throws {
         let sidebar = try Self.source("design-system/organisms/sidebar-view.swift")
         let badge = try Self.source("design-system/atoms/muesli-update-badge.swift")
-        #expect(sidebar.contains("MuesliUpdateBadge(state: badge.state, destination: badge.destination)"))
+        #expect(sidebar.contains("MuesliUpdateBadge.status"))
+        #expect(sidebar.contains("MuesliUpdateBadge(state: status.state, destination: status.destination)"))
+        #expect(sidebar.contains("settingsUpdateStatus?.help"))
+        #expect(sidebar.contains("settingsUpdateStatus?.accessibleName"))
+        #expect(sidebar.contains("settingsUpdateStatus?.settingsDestination"))
+        #expect(!sidebar.contains("UpdateCTA"))
+        #expect(!sidebar.contains("SettingsUpdateBadge"))
         #expect(sidebar.contains(".lineLimit(1)"))
         #expect(sidebar.contains(".fixedSize(horizontal: true, vertical: false)"))
         #expect(badge.contains("View available update"))
@@ -609,13 +716,27 @@ struct SettingsReviewTests {
         #expect(badge.contains("enum Destination"))
         #expect(!badge.contains("head of About"))
         #expect(!badge.contains("MuesliStoredIcon"))
-        #expect(SettingsUpdateBadge.destination(appUpdatePending: true, modelUpdates: 0) == .about)
-        #expect(SettingsUpdateBadge.destination(appUpdatePending: false, modelUpdates: 1) == .models(.postProcessing))
-        #expect(MuesliUpdateBadge(state: .available).label == "Update")
+        let appUpdate = try #require(MuesliUpdateBadge.status(sparkle: .available(version: "9.9.9"), modelUpdates: 2))
+        #expect(appUpdate.state == .available)
+        #expect(appUpdate.destination == .about)
+        #expect(appUpdate.settingsDestination == .about)
+        #expect(appUpdate.label == "Update")
+        #expect(appUpdate.accessibleName == "View available update")
+        let modelUpdate = try #require(MuesliUpdateBadge.status(sparkle: .upToDate, modelUpdates: 1))
+        #expect(modelUpdate.state == .available)
+        #expect(modelUpdate.destination == .models)
+        #expect(modelUpdate.settingsDestination == .models(.postProcessing))
+        #expect(modelUpdate.help.contains("Models"))
+        #expect(!modelUpdate.help.contains("About"))
+        #expect(modelUpdate.accessibleName == "View available model update")
+        let readyUpdate = try #require(MuesliUpdateBadge.status(sparkle: .downloaded(version: "9.9.9"), modelUpdates: 0))
+        #expect(readyUpdate.state == .ready)
+        #expect(readyUpdate.label == "Ready")
+        #expect(MuesliUpdateBadge.status(sparkle: .upToDate, modelUpdates: 0) == nil)
+        #expect(MuesliUpdateBadge.appUpdatePending(.available(version: "9.9.9")))
+        #expect(MuesliUpdateBadge.appUpdatePending(.downloaded(version: "9.9.9")))
+        #expect(!MuesliUpdateBadge.appUpdatePending(.upToDate))
         #expect(MuesliUpdateBadge(state: .available).accessibleName == "View available update")
-        #expect(MuesliUpdateBadge(state: .available, destination: .models).help.contains("Models"))
-        #expect(!MuesliUpdateBadge(state: .available, destination: .models).help.contains("About"))
-        #expect(MuesliUpdateBadge(state: .available, destination: .models).accessibleName == "View available model update")
         #expect(MuesliUpdateBadge(state: .ready).label == "Ready")
     }
 
@@ -632,6 +753,8 @@ struct SettingsReviewTests {
         #expect(failed.title == "Update check failed")
         #expect(failed.message == "The appcast could not be read.")
         #expect(failed.updaterTitle == "Open updater")
+        #expect(failed.showsUpdateFallback)
+        #expect(!block.showsUpdateFallback)
         let busy = AboutVersionLogic.block(installedVersion: "0.2.0", status: .busy(message: "Please wait."))
         #expect(busy.title == "Updater is busy")
         #expect(busy.message == "Please wait.")
@@ -647,6 +770,8 @@ struct SettingsReviewTests {
         #expect(view.contains("Open updater") || view.contains("updaterTitle"))
         #expect(view.contains("block.message"))
         #expect(view.contains("menuBarUpdateGuidance"))
+        #expect(view.contains("block.showsUpdateFallback"))
+        #expect(!view.contains("block.title == \"Update check failed\""))
         let settings = try Self.source("settings-window.swift")
         #expect(settings.contains("onOpenUpdater: { controller.checkForUpdates() }"))
     }

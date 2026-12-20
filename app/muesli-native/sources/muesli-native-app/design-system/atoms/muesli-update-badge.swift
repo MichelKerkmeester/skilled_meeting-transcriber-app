@@ -35,16 +35,22 @@ struct MuesliUpdateBadge: View {
     }
 
     /// The capsule word. It stays a single word so the badge never wraps beside a row label.
-    var label: String {
+    var label: String { Self.label(for: state) }
+
+    /// The accessible name names what pressing the badge does, so a screen reader never reads
+    /// the capsule word alone.
+    var accessibleName: String { Self.accessibleName(state: state, destination: destination) }
+
+    var help: String { Self.help(state: state, destination: destination) }
+
+    static func label(for state: State) -> String {
         switch state {
         case .available: return "Update"
         case .ready: return "Ready"
         }
     }
 
-    /// The accessible name names what pressing the badge does, so a screen reader never reads
-    /// the capsule word alone.
-    var accessibleName: String {
+    static func accessibleName(state: State, destination: Destination) -> String {
         switch (state, destination) {
         case (.available, .about): return "View available update"
         case (.ready, .about): return "View ready update"
@@ -53,12 +59,52 @@ struct MuesliUpdateBadge: View {
         }
     }
 
-    var help: String {
+    static func help(state: State, destination: Destination) -> String {
         switch (state, destination) {
         case (.available, .about): return "Open About to update \(AppIdentity.displayName)"
         case (.ready, .about): return "Open About to finish the update"
         case (.available, .models): return "Open Models to update the cleanup model"
         case (.ready, .models): return "Open Models to finish the model update"
+        }
+    }
+
+    /// The one update decision for the Settings row, the About tab dot and the badge routes. Its
+    /// state, destination, label, accessible name and help all come from this value.
+    struct Status: Equatable {
+        let state: State
+        let destination: Destination
+
+        var label: String { MuesliUpdateBadge.label(for: state) }
+        var accessibleName: String { MuesliUpdateBadge.accessibleName(state: state, destination: destination) }
+        var help: String { MuesliUpdateBadge.help(state: state, destination: destination) }
+
+        /// The Settings window page the badge opens for this update.
+        var settingsDestination: SettingsDestination {
+            switch destination {
+            case .about: return .about
+            case .models: return .models(.postProcessing)
+            }
+        }
+    }
+
+    /// The pending update shown by the Settings row: an app update wins over a cleanup model
+    /// update, and no update returns nil so the row opens its last tab.
+    static func status(sparkle: SparkleUpdateStatus, modelUpdates: Int) -> Status? {
+        switch sparkle {
+        case .available:
+            return Status(state: .available, destination: .about)
+        case .downloaded:
+            return Status(state: .ready, destination: .about)
+        case .idle, .checking, .busy, .installing, .upToDate, .disabled, .failed:
+            return modelUpdates > 0 ? Status(state: .available, destination: .models) : nil
+        }
+    }
+
+    /// Whether an app update is waiting, the fact the About tab dot and the Settings row both read.
+    static func appUpdatePending(_ status: SparkleUpdateStatus) -> Bool {
+        switch status {
+        case .available, .downloaded: return true
+        case .idle, .checking, .busy, .installing, .upToDate, .disabled, .failed: return false
         }
     }
 

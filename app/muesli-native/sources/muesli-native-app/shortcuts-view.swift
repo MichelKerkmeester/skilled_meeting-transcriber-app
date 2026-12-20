@@ -91,26 +91,23 @@ struct ShortcutsView: View {
     }
 
     private func content(_ state: TableState) -> some View {
-        GeometryReader { proxy in
-            VStack(spacing: 0) {
-                searchRow(state)
-                tableScroll(state)
-                    .overlay(alignment: .bottomTrailing) {
-                        if list.panel.isOpen {
-                            MuesliActionPanelOverlay(
-                        pageTitle: list.panel.pageTitle,
-                        sections: list.panel.visibleSections(root: state.root),
-                        selectedID: list.panel.selectedID(root: state.root),
-                        query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
-                        onQueryChanged: { list.panel.selection = nil },
-                        onRun: { list.run($0) },
-                        onDismiss: { list.panel.close() }
-                    )
-                        }
+        VStack(spacing: 0) {
+            searchRow(state)
+            tableScroll(state)
+                .overlay(alignment: .bottomTrailing) {
+                    if list.panel.isOpen {
+                        MuesliActionPanelOverlay(
+                            pageTitle: list.panel.pageTitle,
+                            sections: list.panel.visibleSections(root: state.root),
+                            selectedID: list.panel.selectedID(root: state.root),
+                            query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
+                            onQueryChanged: { list.panel.selection = nil },
+                            onRun: { list.run($0) },
+                            onDismiss: { list.panel.close() }
+                        )
                     }
-                actionBar(state)
-            }
-            .environment(\.shortcutsColumns, ShortcutsTableMetrics.columns(tableWidth: proxy.size.width))
+                }
+            actionBar(state)
         }
         .background(MuesliTheme.backgroundBase)
         .muesliKeyMonitor(isActive: recordingTarget == nil) { command, focus in
@@ -211,14 +208,16 @@ struct ShortcutsView: View {
     }
 
     private struct ShortcutsColumnHeader: View {
-        @Environment(\.shortcutsColumns) private var columns
-
         var body: some View {
             HStack(spacing: rem(ShortcutsTableMetrics.columnGap)) {
-                label("Action").frame(maxWidth: .infinity, alignment: .leading)
-                label("Shortcut").frame(width: columns.shortcut, alignment: .leading)
-                label("Scope").frame(width: columns.scope, alignment: .leading)
-                label("Availability").frame(width: rem(ShortcutsTableMetrics.availabilityWidth), alignment: .trailing)
+                label("Action")
+                    .frame(width: rem(ShortcutsTableMetrics.actionWidth), alignment: .leading)
+                label("Shortcut")
+                    .frame(width: rem(ShortcutsTableMetrics.shortcutWidth), alignment: .leading)
+                label("Scope")
+                    .frame(width: rem(ShortcutsTableMetrics.scopeWidth), alignment: .leading)
+                label("Availability")
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, rem(ShortcutsTableMetrics.horizontalInset))
             .frame(height: rem(ShortcutsTableMetrics.headerHeight))
@@ -299,11 +298,12 @@ struct ShortcutsView: View {
         let selected = state.selection == entry.id
         let assignment = entry.assignment
         let permissions = appState.interactionPermissionSnapshot?.onboardingSnapshot
+            ?? controller.liveOnboardingPermissionSnapshot()
         let competitor = assignment.flatMap {
             ShortcutConflictLogic.fixedCompetitor(for: $0, config: appState.config, menu: menu)
         }
         let rowState = ShortcutRowStateLogic.state(
-            for: entry, config: appState.config, permissions: permissions,
+            for: entry, config: appState.config, definitions: state.definitions, permissions: permissions,
             conflictNote: assignment.flatMap { displayedRecording == $0 ? nil : state.conflicts[$0] },
             replacementTitle: competitor == nil ? nil : "Replace shortcut")
         let detail: ShortcutsRowDetail? = {
@@ -326,6 +326,7 @@ struct ShortcutsView: View {
             title: entry.title,
             scope: entry.scope,
             availability: rowState.availability,
+            availabilityKind: rowState.kind,
             availabilityHelp: rowState.reason,
             isSelected: selected,
             note: rowState.conflictNote,
@@ -975,6 +976,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
     let title: String
     let scope: String
     var availability: String = ""
+    var availabilityKind: ShortcutAvailabilityKind = .off
     var availabilityHelp: String? = nil
     let isSelected: Bool
     let note: String?
@@ -986,16 +988,15 @@ struct ShortcutsTableRow<Shortcut: View>: View {
     let onSelect: () -> Void
     let onActivate: () -> Void
     @ViewBuilder let shortcut: () -> Shortcut
-    @Environment(\.shortcutsColumns) private var columns
     @State private var isHovering = false
 
     /// The availability word's ink: the quiet list ink for Fixed and Off, primary for On, and
     /// the warning ink only when access blocks the shortcut.
     private var availabilityInk: Color {
-        switch availability {
-        case "Fixed", "Off": return MuesliTheme.listAsh
-        case "On": return MuesliTheme.textPrimary
-        default: return MuesliTheme.warningText
+        switch availabilityKind {
+        case .fixed, .off: return MuesliTheme.listAsh
+        case .on: return MuesliTheme.textPrimary
+        case .blocked: return MuesliTheme.warningText
         }
     }
 
@@ -1007,7 +1008,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(width: rem(ShortcutsTableMetrics.actionWidth), alignment: .leading)
                 HStack(spacing: rem(8)) {
                     shortcut()
                     if let note {
@@ -1020,12 +1021,12 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                             .accessibilityLabel("Conflict: \(note)")
                     }
                 }
-                .frame(width: columns.shortcut, alignment: .leading)
+                .frame(width: rem(ShortcutsTableMetrics.shortcutWidth), alignment: .leading)
                 Text(scope)
                     .font(MuesliTheme.font(size: 12))
                     .foregroundStyle(MuesliTheme.listAsh)
                     .lineLimit(1)
-                    .frame(width: columns.scope, alignment: .leading)
+                    .frame(width: rem(ShortcutsTableMetrics.scopeWidth), alignment: .leading)
                 HStack(spacing: MuesliTheme.spacing8) {
                     if !availability.isEmpty {
                         Text(availability)
@@ -1041,7 +1042,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                     }
                     if let rowAccessory { rowAccessory }
                 }
-                .frame(width: rem(ShortcutsTableMetrics.availabilityWidth), alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
             if let detail {
@@ -1196,21 +1197,11 @@ struct ShortcutsRenderPreview: Equatable {
     var held: NSEvent.ModifierFlags = []
 }
 
-private struct ShortcutsColumnsKey: EnvironmentKey {
-    static let defaultValue = ShortcutsTableMetrics.columns(tableWidth: 900)
-}
-
 private struct ShortcutsRenderPreviewKey: EnvironmentKey {
     static let defaultValue: ShortcutsRenderPreview? = nil
 }
 
 extension EnvironmentValues {
-    /// The widths of the table's key and scope columns, set once from the page width.
-    var shortcutsColumns: ShortcutsTableMetrics.Columns {
-        get { self[ShortcutsColumnsKey.self] }
-        set { self[ShortcutsColumnsKey.self] = newValue }
-    }
-
     var shortcutsRenderPreview: ShortcutsRenderPreview? {
         get { self[ShortcutsRenderPreviewKey.self] }
         set { self[ShortcutsRenderPreviewKey.self] = newValue }

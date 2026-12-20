@@ -4,7 +4,7 @@ The one update capsule of the app: a compact text badge that sits beside the sid
 
 **Anatomy.** One `label` slot, a single word in `MuesliTheme.onAccent` at 11 point bold inside a capsule filled with `MuesliTheme.accent`, padded 8 points horizontally and 4 points vertically. The capsule carries no glyph.
 
-**Variants and sizes.** Two axes: `state` with `available` reading `Update` and `ready` reading `Ready`, and `destination` with `about` for an app update and `models` for a cleanup model update. One size, fixed to its content so the badge never wraps or truncates.
+**Variants and sizes.** Two axes: `state` with `available` reading `Update` and `ready` reading `Ready`, and `destination` with `about` for an app update and `models` for a cleanup model update. One size, fixed to its content so the badge never wraps or truncates. `MuesliUpdateBadge.Status` derives the state, destination, label, accessible name, help and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings window all read one decision.
 
 **States.** Rest, hover, pressed and focused through the shared plain button style when an action is set. A badge without an action draws the same capsule as static content. It never shows a disabled state, because an update badge exists only while the update does.
 

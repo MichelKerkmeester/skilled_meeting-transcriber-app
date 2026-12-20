@@ -783,6 +783,8 @@ struct AboutVersionBlock: Equatable {
     let updaterTitle: String?
     let updateAvailable: Bool
     let systemImage: String
+    /// Whether the block shows the menu bar fallback guidance for a failed update check.
+    var showsUpdateFallback = false
 }
 
 enum AboutVersionLogic {
@@ -819,7 +821,8 @@ enum AboutVersionLogic {
         case .failed(let message):
             return AboutVersionBlock(title: "Update check failed", installedLine: installed, message: message,
                                      updaterTitle: updaterTitle, updateAvailable: false,
-                                     systemImage: "exclamationmark.triangle.fill")
+                                     systemImage: "exclamationmark.triangle.fill",
+                                     showsUpdateFallback: true)
         case .idle:
             return AboutVersionBlock(title: "Installed on this Mac", installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false, systemImage: "info.circle")

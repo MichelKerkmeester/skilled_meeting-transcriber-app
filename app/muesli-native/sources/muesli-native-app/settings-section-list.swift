@@ -137,35 +137,29 @@ struct SettingsSearchModelValue: Equatable {
     let destination: SettingsDestination
 }
 
-/// The recovery and model value a settings search hit derives from the live permission snapshot
-/// and the selected model, so a search result reads exactly as its tab does.
+/// The recovery and model value a settings search hit derives from the setting definition and
+/// its live availability, so a search result reads exactly as its tab does.
 enum SettingsSearchTopHit {
-    static let reviewAccessTitle = "Review access"
+    static let reviewAccessTitle = MuesliSettingControl.reviewAccessTitle
 
-    /// The missing grant that blocks `feature`, or nil when every required permission is held.
-    /// The order follows the onboarding gate so the first missing permission is named first.
-    static func missingGrant(feature: String, permissions: OnboardingPermissionSnapshot) -> String? {
-        if !permissions.microphone { return "Allow microphone access to use \(feature) for voice edits." }
-        if !permissions.accessibility { return "Allow Accessibility access to use \(feature) for voice edits." }
-        if !permissions.inputMonitoring { return "Allow Input Monitoring to use \(feature) for voice edits." }
-        return nil
+    /// The recovery pair for a setting whose definition reports an unavailable reason and a
+    /// recovery action, or nil when the setting is available or has no recovery.
+    @MainActor
+    static func recovery(forSettingID settingID: String, definitions: [MuesliSetting],
+                         config: AppConfig, permissions: OnboardingPermissionSnapshot? = nil) -> SettingsSearchRecovery? {
+        guard let availability = MuesliSettingControl.availability(forSettingID: settingID, definitions: definitions,
+                                                                   config: config, permissions: permissions),
+              let actionTitle = availability.recoveryTitle else { return nil }
+        return SettingsSearchRecovery(message: availability.reason, actionTitle: actionTitle)
     }
 
-    /// The recovery pair for a setting that needs the voice-edit permissions, or nil when the
-    /// setting has every grant or takes no permission.
-    static func recovery(forSettingID settingID: String, permissions: OnboardingPermissionSnapshot?) -> SettingsSearchRecovery? {
-        guard settingID == "quill", let permissions else { return nil }
-        guard let message = missingGrant(feature: "Quill", permissions: permissions) else { return nil }
-        return SettingsSearchRecovery(message: message, actionTitle: reviewAccessTitle)
-    }
-
-    /// The readable model label and the destination that holds the model settings, for a setting
-    /// whose value names a model rather than a plain flag.
-    static func modelValue(forSettingID settingID: String, currentLabel: String) -> SettingsSearchModelValue? {
-        guard settingID == "quill_local_model" || settingID == "quill_source" else { return nil }
+    /// The readable model label and the destination the setting definition links to, for a
+    /// setting whose value names a model rather than a plain flag.
+    static func modelValue(for setting: MuesliSetting, currentLabel: String) -> SettingsSearchModelValue? {
+        guard let link = setting.modelLink else { return nil }
         return SettingsSearchModelValue(label: currentLabel,
-                                        destinationLabel: "View local models",
-                                        destination: .models(.quill))
+                                        destinationLabel: link.destinationLabel,
+                                        destination: link.destination)
     }
 }
 
@@ -486,6 +480,10 @@ struct SettingsSearchResults: View {
     /// The live permission snapshot the top hit's recovery reads, so a warning names the actual
     /// missing grant rather than three permissions in a trailing block.
     var permissions: OnboardingPermissionSnapshot? = nil
+    /// The catalog definitions the search rows and their recovery slots read.
+    var definitions: [MuesliSetting] = []
+    /// The config the definitions snapshot reads for their live availability.
+    var config: AppConfig = AppConfig()
     /// The readable current value of each setting definition, keyed by setting id.
     var settingValues: [String: String] = [:]
     /// Opens a destination from a model value's action such as View local models.
@@ -550,7 +548,8 @@ struct SettingsSearchResults: View {
             if let controller, let id = row.settingID {
                 // The top hit repeats the missing grant with one Review access action in its label
                 // column, so its control keeps the same definition without drawing the slots twice.
-                let showsUnavailableReason = SettingsSearchTopHit.recovery(forSettingID: id, permissions: permissions) == nil
+                let showsUnavailableReason = SettingsSearchTopHit.recovery(forSettingID: id, definitions: definitions,
+                                                                           config: config, permissions: permissions) == nil
                 MuesliSettingControl(controller: controller, id: id,
                                      showsUnavailableReason: showsUnavailableReason)
                     .fixedSize()
@@ -571,13 +570,15 @@ struct SettingsSearchResults: View {
     @ViewBuilder
     private func settingHitAccessory(_ row: SettingsSearchRow) -> some View {
         if let id = row.settingID {
-            if let recovery = SettingsSearchTopHit.recovery(forSettingID: id, permissions: permissions) {
+            if let recovery = SettingsSearchTopHit.recovery(forSettingID: id, definitions: definitions,
+                                                             config: config, permissions: permissions) {
                 MuesliSettingControl.AvailabilitySlots(
                     reason: recovery.message, recoveryTitle: recovery.actionTitle,
                     recoveryHelp: recovery.message,
                     recovery: { controller?.requestSettingsPermissions() })
             } else if let current = settingValues[id],
-                      let model = SettingsSearchTopHit.modelValue(forSettingID: id, currentLabel: current) {
+                      let setting = definitions.first(where: { $0.id == id }),
+                      let model = SettingsSearchTopHit.modelValue(for: setting, currentLabel: current) {
                 HStack(spacing: MuesliTheme.spacing8) {
                     Text(model.label)
                         .font(MuesliTheme.captionMedium())

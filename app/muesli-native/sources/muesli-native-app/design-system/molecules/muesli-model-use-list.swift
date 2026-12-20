@@ -10,7 +10,9 @@ import SwiftUI
 /// file that serves several features names all of them before anyone switches or removes it.
 struct MuesliModelUseList: View {
     enum UseState: String, Equatable {
-        case active, downloaded, notDownloaded
+        case active
+        case downloaded
+        case notDownloaded
     }
 
     struct Use: Identifiable, Equatable {

@@ -89,13 +89,20 @@ struct SettingsWindowRoutingTests {
     }
 
     @Test("The Settings row opens About for an app update, the cleanup models for a model update, else the last tab")
-    func updateBadgeRoute() {
-        #expect(SettingsUpdateBadge.destination(appUpdatePending: true, modelUpdates: 2) == .about)
-        #expect(SettingsUpdateBadge.destination(appUpdatePending: false, modelUpdates: 1) == .models(.postProcessing))
-        #expect(SettingsUpdateBadge.destination(appUpdatePending: false, modelUpdates: 0) == nil)
-        #expect(SettingsUpdateBadge.appUpdatePending(.available(version: "9.9.9")))
-        #expect(SettingsUpdateBadge.appUpdatePending(.downloaded(version: "9.9.9")))
-        #expect(!SettingsUpdateBadge.appUpdatePending(.upToDate))
+    func updateBadgeRoute() throws {
+        let appUpdate = try #require(MuesliUpdateBadge.status(sparkle: .available(version: "9.9.9"), modelUpdates: 2))
+        #expect(appUpdate.destination == .about)
+        #expect(appUpdate.settingsDestination == .about)
+        let readyUpdate = try #require(MuesliUpdateBadge.status(sparkle: .downloaded(version: "9.9.9"), modelUpdates: 0))
+        #expect(readyUpdate.state == .ready)
+        #expect(readyUpdate.settingsDestination == .about)
+        let modelUpdate = try #require(MuesliUpdateBadge.status(sparkle: .upToDate, modelUpdates: 1))
+        #expect(modelUpdate.destination == .models)
+        #expect(modelUpdate.settingsDestination == .models(.postProcessing))
+        #expect(MuesliUpdateBadge.status(sparkle: .upToDate, modelUpdates: 0) == nil)
+        #expect(MuesliUpdateBadge.appUpdatePending(.available(version: "9.9.9")))
+        #expect(MuesliUpdateBadge.appUpdatePending(.downloaded(version: "9.9.9")))
+        #expect(!MuesliUpdateBadge.appUpdatePending(.upToDate))
     }
 
     @Test("Escape in the search clears a query first, then closes the window")

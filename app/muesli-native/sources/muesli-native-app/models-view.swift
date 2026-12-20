@@ -849,7 +849,6 @@ struct ModelsView: View {
         guard let entry else { return nil }
         let actions = entryActions(entry)
         for id in ["update", "set-active", "download", "pause"] {
-            if id == "pause", entry.status.downloadSummary?.pauseOnReturn != true { continue }
             if let action = actions.first(where: { $0.id == id && $0.isEnabled }) { return action }
         }
         return nil
@@ -918,6 +917,7 @@ struct ModelsView: View {
         case .unavailableDownload(let model):
             guard let option = BackendOption.incompatibleDownloadedOptions(downloadedModels).first(where: { $0.model == model }) else { return [] }
             return [deleteAction("Delete…", enabled: controller.canModifyModelFiles
+                                    && canDeleteModel(option)
                                     && appState.pendingModelFileOperations[option.model] == nil) { modelToDelete = option }]
         }
     }
@@ -985,7 +985,9 @@ struct ModelsView: View {
             })
         }
         if !option.isSystemManaged {
-            actions.append(deleteAction("Delete…", enabled: controller.canModifyModelFiles) { modelToDelete = option })
+            actions.append(deleteAction("Delete…", enabled: controller.canModifyModelFiles && canDeleteModel(option)) {
+                modelToDelete = option
+            })
         }
         return actions
     }
@@ -1111,10 +1113,14 @@ struct ModelsView: View {
                 modelToDelete = nil
             }
             Button(sharedConfirmation?.confirmLabel ?? "Delete", role: .destructive) {
-                guard let option = modelToDelete else { return }
+                guard let option = modelToDelete, canDeleteModel(option) else {
+                    modelToDelete = nil
+                    return
+                }
                 deleteModel(option)
                 modelToDelete = nil
             }
+            .disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)
         } message: {
             Text(sharedConfirmation?.message
                  ?? "The downloaded model files will be removed from this Mac. You can download the model again later.")
@@ -1550,19 +1556,27 @@ struct ModelsView: View {
     /// the removal block naming the shared file and why Delete download stays disabled until
     /// every active feature switches away.
     private func gemmaUses(for model: Gemma4LiteRTModel, isDownloaded: Bool) -> [MuesliModelUseList.Use] {
-        let repo = model.repoID
         let gemmaOption = BackendOption.gemma4LiteRT(model)
-        return ModelsUseLogic.uses(features: [
-            ModelsUseLogic.Feature(id: "quill", title: "Quill", symbol: "pencil.line",
-                                   isDownloaded: isDownloaded,
-                                   isActive: isDownloaded && isGemmaActive(model, forQuill: true)),
-            ModelsUseLogic.Feature(id: "dictation", title: "Dictation", symbol: "mic",
-                                   isDownloaded: isDownloaded && appState.selectedBackend.backend == gemmaOption.backend,
-                                   isActive: isDownloaded && appState.selectedBackend.model == repo),
-            ModelsUseLogic.Feature(id: "cleanup", title: "Cleanup", symbol: "sparkles",
-                                   isDownloaded: isDownloaded,
-                                   isActive: isDownloaded && isGemmaActive(model, forQuill: false)),
-        ])
+        return ModelsUseLogic.gemmaUses(
+            isDownloaded: isDownloaded,
+            quillIsActive: isGemmaActive(model, forQuill: true),
+            dictationIsActive: appState.selectedBackend.backend == gemmaOption.backend
+                && appState.selectedBackend.model == model.repoID,
+            cleanupIsActive: isGemmaActive(model, forQuill: false))
+    }
+
+    /// The reason a shared Gemma file is blocked from deletion, or nil when every use has
+    /// switched away or the file is not a shared Gemma model.
+    private func deleteBlockedReason(for option: BackendOption) -> String? {
+        guard let model = gemmaModel(for: option) else { return nil }
+        return ModelsRemovalPolicy.blockedReason(
+            uses: gemmaUses(for: model, isDownloaded: downloadedModels.contains(option.model)))
+    }
+
+    /// Whether a model delete may run, guarding every shared Gemma file through the same policy
+    /// as its uses card.
+    private func canDeleteModel(_ option: BackendOption) -> Bool {
+        deleteBlockedReason(for: option) == nil
     }
 
     private func gemmaModel(for option: BackendOption) -> Gemma4LiteRTModel? {
@@ -1580,28 +1594,28 @@ struct ModelsView: View {
         let repo = model.repoID
         let uses = gemmaUses(for: model, isDownloaded: isDownloaded)
         let blocked = ModelsRemovalPolicy.blockedReason(uses: uses)
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            Text("Shared download · features")
-                .font(MuesliTheme.sectionHeading())
-                .foregroundStyle(MuesliTheme.textTertiary)
-            MuesliModelUseList(uses: uses)
-            SettingsDivider()
-            Text(ModelsRemovalPolicy.removeTitle)
-                .font(MuesliTheme.captionMedium())
-                .foregroundStyle(MuesliTheme.textPrimary)
-            if let blocked {
-                Text(blocked)
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        MuesliCard(style: .inset, inset: MuesliTheme.spacing12, showsBorder: false) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                Text("Shared download · features")
+                    .font(MuesliTheme.sectionHeading())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                MuesliModelUseList(uses: uses)
+                SettingsDivider()
+                Text(ModelsRemovalPolicy.removeTitle)
+                    .font(MuesliTheme.captionMedium())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                if let blocked {
+                    Text(blocked)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                modelDeleteButton(ModelsRemovalPolicy.blockedTitle) {
+                    modelToDelete = BackendOption.gemma4LiteRT(model)
+                }
+                .disabled(blocked != nil || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
             }
-            modelDeleteButton(ModelsRemovalPolicy.blockedTitle) {
-                modelToDelete = BackendOption.gemma4LiteRT(model)
-            }
-            .disabled(blocked != nil || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
         }
-        .padding(MuesliTheme.spacing12)
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
     }
 
     private func postProcModelCard(_ option: PostProcessorOption, entry: ModelsListEntry) -> some View {
@@ -1663,7 +1677,7 @@ struct ModelsView: View {
             var buttons: [ModelsInspectorButton] = []
             if let availableUpdate, let updateNotice {
                 buttons.append(ModelsInspectorButton(
-                    id: "update", title: isPaused ? pauseTitle : updateNotice.updateTitle,
+                    id: "update", title: updateNotice.updateTitle,
                     prominent: true, isEnabled: controller.canModifyModelFiles,
                     help: availableUpdate.notes ?? "An improved version of this model is available.",
                     perform: { postProcModelToUpdate = option }))
@@ -1772,13 +1786,14 @@ struct ModelsView: View {
                                  isDownloading: Bool,
                                  snapshot externalSnapshot: ModelDownloadProgress? = nil) -> ModelsDownloadSummary {
         let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
-        let phase: ModelDownloadPhase = snapshot?.phase ?? (isDownloading ? .downloading : .failed)
-        let fraction = snapshot?.fractionCompleted ?? min(max(fallbackProgress, 0), 1)
-        let scale: Double = 1_000
-        let completed = snapshot?.completedBytes ?? Int64((fraction * scale).rounded())
-        let total = snapshot?.totalBytes ?? (snapshot == nil ? Int64(scale) : nil)
+        if let snapshot {
+            return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: snapshot.phase,
+                                               completedBytes: snapshot.completedBytes,
+                                               totalBytes: snapshot.totalBytes)
+        }
+        let phase: ModelDownloadPhase = isDownloading ? .downloading : .failed
         return ModelsDownloadLogic.summary(modelID: modelID, variantID: variantID, phase: phase,
-                                           completedBytes: completed, totalBytes: total)
+                                           fraction: fallbackProgress)
     }
 
     private func downloadPauseTitle(for modelID: String, isDownloading: Bool,
@@ -1860,7 +1875,7 @@ struct ModelsView: View {
             }
         }
         if let total = snapshot.totalBytes, total > 0 {
-            if summary.paneShowsTransferred { details.append(summary.transferredText) }
+            if !summary.transferredText.isEmpty { details.append(summary.transferredText) }
             if snapshot.completedBytes < total {
                 details.append("\(ModelDownloadDisplayFormatting.bytes(total - snapshot.completedBytes)) left")
             }
@@ -2036,9 +2051,12 @@ struct ModelsView: View {
                     }))
             }
             if !option.isSystemManaged {
+                let blockedDelete = deleteBlockedReason(for: option)
                 buttons.append(ModelsInspectorButton(
                     id: "delete", title: "Delete \(option.label)",
-                    isEnabled: controller.canModifyModelFiles, perform: { modelToDelete = option }))
+                    isEnabled: controller.canModifyModelFiles && blockedDelete == nil,
+                    help: blockedDelete ?? "Delete \(option.label)",
+                    perform: { modelToDelete = option }))
             }
         } else {
             let pausedTitle = downloadSnapshots[option.model]?.phase == .paused ? pauseTitle : "Download"
@@ -2684,6 +2702,7 @@ struct ModelsView: View {
     }
 
     private func deleteModel(_ option: BackendOption) {
+        guard canDeleteModel(option) else { return }
         guard let mutation = controller.beginModelFileOperation(.deleting, modelID: option.model) else { return }
         if option == .nemotron35Multilingual,
            appState.config.resolvedMeetingLiveCaptionBackend == .nemotron35 {
@@ -2692,6 +2711,21 @@ struct ModelsView: View {
         if appState.selectedPostProcessorBackend == .gemma4LiteRT,
            appState.config.postProcessorGemmaModel == option.model {
             controller.selectPostProcessorBackend(.local)
+        }
+        if let model = gemmaModel(for: option),
+           appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend,
+           appState.config.quilModel == model.repoID {
+            if let fallback = Gemma4LiteRTModel.generalPurpose.first(where: {
+                $0 != model && downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
+            }) {
+                selectQuillModel(backend: .gemma4LiteRT, model: fallback.repoID)
+            } else {
+                controller.updateConfig {
+                    $0.quilBackend = TranscriptCleanupBackendOption.local.backend
+                    $0.quilModel = PostProcessorOption.defaultQuilOption.id
+                }
+                if appState.config.enableQuilMode { _ = controller.ensureQuilModelIsAvailable() }
+            }
         }
         if appState.selectedBackend == option {
             let fallback = BackendOption.compatibleOptions().first {

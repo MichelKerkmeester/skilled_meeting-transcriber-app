@@ -93,7 +93,7 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1247: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1276: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 525: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 490: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

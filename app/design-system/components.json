@@ -1363,6 +1363,10 @@
         {
           "slot": "toggle",
           "swiftType": "SidebarToggleButton"
+        },
+        {
+          "slot": "update badge",
+          "swiftType": "MuesliUpdateBadge"
         }
       ],
       "model": [
