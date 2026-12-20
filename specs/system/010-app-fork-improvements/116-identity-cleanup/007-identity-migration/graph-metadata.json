@@ -15,15 +15,28 @@
       "first launch migration",
       "on-disk identifier migration",
       "keychain acl migration",
-      "non destructive data copy"
+      "non destructive data copy",
+      "legacy compatibility value migration",
+      "identity migration plan",
+      "identity cleanup on-disk identity migration plan",
+      "legacy compatibility value migration plan",
+      "identity migration tasks",
+      "identity cleanup on-disk identity migration tasks",
+      "legacy compatibility value migration tasks"
     ],
     "key_topics": [
-      "identity migration",
+      "identity",
+      "migration",
+      "first",
+      "launch",
+      "on-disk",
+      "identifier",
       "keychain",
-      "defaults",
-      "sqlite backup",
-      "rollback",
-      "acl"
+      "acl",
+      "non",
+      "destructive",
+      "data",
+      "copy"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -32,13 +45,8 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/native/sources/transcriber-core/identity-bootstrap.swift",
-      "app/native/sources/native-app/app-identity.swift",
       "app/scripts/build_native_app.sh",
-      "app/native/sources/native-app-shell/**/*.swift",
-      "app/native/sources/native-app/*.swift",
-      "app/native/tests/transcriber-tests/identity-migration-tests.swift",
-      "app/maintenance/identity-compatibility.tsv"
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -64,11 +72,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Suite Identity",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Move",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Codex",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implement Keychain",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pranav Hari Guruvayurappan",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Move bundle, channels, helper, defaults domain, Keychain service prefix, support folder, database, scratch and cache identifiers to com.skilled.transcriber and TRANSCRIBER_*, add the locked journaled first-launch bootstrap before every writer, copy existing user data, defaults, credentials, models and scratch non-destructively from the confirmed production profile, handle Keychain ACLs and rollback, and add IdentityMigrationTests with Suite Identity migration in TEST_FILTERS and the gate.",
+    "causal_summary": "Every on-disk identity uses the inherited production identity",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T07:18:21.818Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -77,12 +205,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:a3e1656ac8fde9e6c0278bb48dadebac7e6383123f4e4c02bd2bd087b0cf204b",
+    "source_fingerprint": "sha256:bbfd7aef8c7309feaa5dddc771841f0da988116261b141eaea513f23dcdce152",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ad30119bbccf0c9d15256285a560789ee04035cca57452993426cf292bfa5312",
-      "plan.md": "45d44914ec904ef7f54a2f7798f318012a605b4dc2a3d2ea64a44a1cf0ed3e2b",
-      "tasks.md": "f95e915ad1962bdb2888677b8bb68457c03cb4cacc6eac616775dd8dbe5f1130"
+      "spec.md": "479cf083d1e558fabaef7dc404056c1ce9ccb0aa45ff9c6139e6f3add80482a9",
+      "plan.md": "615e544269947e1768f48b8855317f557ef119c08279b2fcdd4f8e588a085fa9",
+      "tasks.md": "fcfffe306222e43e72a81bcb43bb670ae152c255bc504f5aadb545b0f2e3b0ff"
     },
     "last_active_child_id": null,
     "last_active_at": null

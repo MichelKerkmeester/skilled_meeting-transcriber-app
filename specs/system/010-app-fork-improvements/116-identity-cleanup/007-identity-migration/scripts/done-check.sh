@@ -49,13 +49,22 @@ else
 fi
 report "$leg" "all 119 checker tests pass from scripts/checks"
 
+old_a="mu"
+old_b="esli"
+old="${old_a}${old_b}"
+old_cap="M${old_b}"
 leg=1
-[ -s app/maintenance/identity-compatibility.tsv ] || leg=0
-[ -s "$SCRATCH/migration-matrix.md" ] && [ -s "$SCRATCH/rollback.md" ] || leg=0
+[ ! -e app/maintenance/identity-compatibility.tsv ] || leg=0
+[ -s "$SCRATCH/migration-matrix.md" ] && [ -s "$SCRATCH/rollback.md" ] && [ -s "$SCRATCH/originator-check.md" ] || leg=0
 rg -q 'com\.skilled\.transcriber' app/native/sources/native-app/app-identity.swift app/native/sources/transcriber-core/credential-vault.swift 2>/dev/null || leg=0
 rg -q '@Suite\("Identity migration"\)' app/native/tests/transcriber-tests/identity-migration-tests.swift 2>/dev/null || leg=0
 for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do [ -s "$g" ] && grep -q 'Suite "Identity migration" passed' "$g" || leg=0; done
-report "$leg" "identity values moved, compatibility map and rollback are recorded and both gate logs carry Suite Identity migration passed"
+[ -s app/native/sources/transcriber-core/legacy-identity-table.swift ] || leg=0
+if rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' >/dev/null 2>&1; then leg=0; fi
+if rg -n 'originator' app/native/sources/native-app/chatgpt-auth-manager.swift app/native/sources/native-app/chatgpt-responses-client.swift 2>/dev/null | grep -qi "$old"; then leg=0; fi
+cloud_re="iCloud\.com|${old_cap}SyncZone|${old_cap}TextRecord|${old_cap}BridgeDevice|${old}-text-records|${old}-cksyncengine"
+if rg -n -i "$cloud_re" app/native/sources app/scripts scripts >/dev/null 2>&1; then leg=0; fi
+report "$leg" "identity values moved, legacy table present with no readable old literal, originator finding and cloud drop recorded and both gate logs carry Suite Identity migration passed"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0
