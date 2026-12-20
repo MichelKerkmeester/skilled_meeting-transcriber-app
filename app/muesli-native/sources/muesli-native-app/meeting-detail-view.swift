@@ -626,7 +626,7 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func retranscriptionStatus(for meeting: MeetingRecord) -> some View {
         if appState.meetingRetranscriptions[meeting.id] != nil {
-            VStack(alignment: .leading, spacing: rem(8)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 HStack {
                     if let job = appState.meetingRetranscriptions[meeting.id] {
                         if job.isRunning { ProgressView().controlSize(MuesliTheme.controlSize(.small)) }
@@ -653,7 +653,7 @@ struct MeetingDetailView: View {
                 }
             }
             .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(40))
-            .padding(.bottom, rem(12))
+            .padding(.bottom, MuesliTheme.spacing12)
             .accessibilityIdentifier("meeting.retranscription.status")
         }
     }
@@ -714,10 +714,10 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func iconButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 Text(label)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
             }
@@ -1518,8 +1518,8 @@ extension MeetingDetailView {
                 query: $panel.query,
                 onRun: { run($0) }
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, MuesliTheme.spacing8)
+            .padding(.bottom, MuesliTheme.spacing6)
         }
     }
 
@@ -2801,7 +2801,7 @@ struct MarqueeTitleTextField: View {
             .onChange(of: isTitleFocused) { _, _ in
                 restartMarqueeIfNeeded()
             }
-            .padding(.vertical, rem(4))
+            .padding(.vertical, MuesliTheme.spacing4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .leading) {
                 Text(text.isEmpty ? "Meeting Title" : text)

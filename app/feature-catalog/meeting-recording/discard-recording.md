@@ -56,7 +56,7 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 586: StatusBarRecordingRow orders the status menu's recording rows |
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |
 | `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 125: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4612: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4657: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
 
 ### Validation And Tests
 

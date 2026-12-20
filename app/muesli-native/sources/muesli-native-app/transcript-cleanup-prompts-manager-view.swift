@@ -124,7 +124,7 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var header: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text(TranscriptCleanupPromptsManagerLogic.title)
                     .font(MuesliTheme.title2())
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -237,7 +237,7 @@ struct TranscriptCleanupPromptsManagerView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.accentText)
                     Text(name)
@@ -245,10 +245,10 @@ struct TranscriptCleanupPromptsManagerView: View {
                         .foregroundStyle(MuesliTheme.textPrimary)
                     if isActive {
                         Text("Active")
-                            .font(MuesliTheme.font(size: 11, weight: .semibold))
+                            .font(MuesliTheme.sectionHeading())
                             .foregroundStyle(MuesliTheme.accentText)
-                            .padding(.horizontal, rem(6))
-                            .padding(.vertical, rem(2))
+                            .padding(.horizontal, MuesliTheme.spacing6)
+                            .padding(.vertical, MuesliTheme.spacing2)
                             .background(MuesliTheme.accentSubtle)
                             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                     }
@@ -280,7 +280,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 .font(MuesliTheme.captionMedium())
                 .foregroundStyle(MuesliTheme.textPrimary)
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                 Text("Name")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
@@ -301,12 +301,12 @@ struct TranscriptCleanupPromptsManagerView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                 Text("Prompt")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 TextEditor(text: $draftPrompt)
-                    .font(.system(size: rem(12), design: .monospaced))
+                    .font(MuesliTheme.font(size: TranscriptCleanupPromptsMetrics.promptEditorFontSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: rem(180))
@@ -459,16 +459,24 @@ struct TranscriptCleanupPromptsManagerView: View {
     ) -> some View {
         let style: MuesliButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
         return Button(role: role, action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 if let systemImage {
                     MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
+                    .font(MuesliTheme.captionSemibold())
             }
             .padding(.horizontal, MuesliTheme.spacing12)
             .frame(height: rem(28))
         }
         .buttonStyle(.muesli(style))
     }
+}
+
+// MARK: - 4. TRANSCRIPT CLEANUP PROMPTS MANAGER METRICS
+/// The prompt editor's monospaced size and badge spacing, in unzoomed points for the theme to scale.
+private enum TranscriptCleanupPromptsMetrics {
+    static let promptEditorFontSize: CGFloat = 12
+
+    static var activeBadgeVerticalInset: CGFloat { rem(2) }
 }

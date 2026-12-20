@@ -1564,7 +1564,7 @@ The rich text notes editor shows Markdown as styled text and applies heading, bo
 
 #### Current Reality
 
-Upstream feature that the fork feature `live-meeting-layout` changed. It starts at `MarkdownRichTextEditor` in `markdown-rich-text-editor.swift`.
+Upstream feature that the fork feature `live-meeting-layout` changed. It starts at `NotesBlockEditor` in `notes-block-editor.swift`.
 
 #### Source Files
 

@@ -350,9 +350,9 @@ struct AgentTerminalSetupView: View {
     }
 
     private func rowText(title: String, detail: String?, value: RowValue) -> some View {
-        VStack(alignment: .leading, spacing: rem(2)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
             Text(title)
-                .font(MuesliTheme.font(size: 14, weight: .semibold))
+                .font(MuesliTheme.headline())
                 .foregroundStyle(MuesliTheme.textPrimary)
             if let detail, !detail.isEmpty {
                 Text(detail)
@@ -362,7 +362,7 @@ struct AgentTerminalSetupView: View {
             }
             if case .path(let path) = value {
                 pathLabel(path)
-                    .padding(.top, rem(2))
+                    .padding(.top, MuesliTheme.spacing2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -377,7 +377,7 @@ struct AgentTerminalSetupView: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
         } else {
             Text((path as NSString).abbreviatingWithTildeInPath)
-                .font(MuesliTheme.font(size: 12, design: .monospaced))
+                .font(MuesliTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -399,7 +399,7 @@ struct AgentTerminalSetupView: View {
 
     private func actionLabel(_ title: String) -> some View {
         Text(title)
-            .font(MuesliTheme.font(size: 12, weight: .medium))
+            .font(MuesliTheme.captionMedium())
             .lineLimit(1)
             .padding(.horizontal, MuesliTheme.spacing12)
             .frame(width: Self.actionWidth, height: rem(28))
@@ -436,10 +436,10 @@ struct AgentTerminalSetupView: View {
     private var startSection: some View {
         VStack(spacing: MuesliTheme.spacing8) {
             Button(action: onStart) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     MuesliIcon(.play, size: MuesliTheme.glyphSmall, weight: .state)
                     Text("Start shell")
-                        .font(MuesliTheme.font(size: 14, weight: .medium))
+                        .font(MuesliTheme.bodyMedium())
                 }
                 .padding(.horizontal, MuesliTheme.spacing24)
                 .frame(minWidth: rem(128), minHeight: rem(36))
@@ -476,10 +476,10 @@ struct AgentTerminalExitedBar: View {
                 .truncationMode(.tail)
             Spacer(minLength: MuesliTheme.spacing12)
             Button(action: onRestart) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphSmall)
                     Text("Restart")
-                        .font(MuesliTheme.font(size: 12, weight: .medium))
+                        .font(MuesliTheme.captionMedium())
                 }
                 .padding(.horizontal, MuesliTheme.spacing12)
                 .frame(height: rem(28))

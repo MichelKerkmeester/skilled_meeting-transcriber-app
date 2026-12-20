@@ -562,7 +562,7 @@ struct DictionaryView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
                 Text(DictionarySuggestionCopy.label)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .lineLimit(1)
                 Text(DictionarySuggestionCopy.description)

@@ -543,9 +543,9 @@ private extension View {
     func playerChrome(_ active: Bool) -> some View {
         if active {
             self
-                .padding(.leading, rem(8))
-                .padding(.trailing, rem(12))
-                .padding(.vertical, rem(6))
+                .padding(.leading, MuesliTheme.spacing8)
+                .padding(.trailing, MuesliTheme.spacing12)
+                .padding(.vertical, MuesliTheme.spacing6)
                 .background(MuesliTheme.backgroundRaised)
                 .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
                 .overlay(

@@ -34,7 +34,7 @@ struct NewMeetingContactView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text(NewMeetingContactCopy.title)
                     .font(MuesliTheme.title2())
                 Text(NewMeetingContactCopy.detail)
@@ -72,7 +72,7 @@ struct NewMeetingContactView: View {
                     save()
                 } label: {
                     Text(NewMeetingContactCopy.save)
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }

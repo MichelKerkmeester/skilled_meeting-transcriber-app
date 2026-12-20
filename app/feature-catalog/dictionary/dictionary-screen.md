@@ -43,9 +43,9 @@ The Tags board governs the page. The create row Match percentage aligns with the
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 28: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1299: DictionaryTableRow draws one word as a 36 point row of cells |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1455: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 49: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1351: DictionaryTableRow draws one word as a 36 point row of cells |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1464: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 320: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
 | `muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | Shared | line 116: MuesliInlineTableLayout fits the columns to the width and sorts on a header click |

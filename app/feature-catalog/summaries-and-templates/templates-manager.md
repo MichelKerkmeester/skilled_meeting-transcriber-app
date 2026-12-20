@@ -57,9 +57,9 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView draws the list, the editor and the file panels |
+| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4431: createCustomMeetingTemplate stores a new custom template |
-| `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 425: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
+| `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 660: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
 | `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | Handler | MuesliMenuButton opens the Menu panel from a primary click for Start from a starter |

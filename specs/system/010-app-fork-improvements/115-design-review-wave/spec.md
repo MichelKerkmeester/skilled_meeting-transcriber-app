@@ -42,7 +42,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all 69 design review boards to build on 2026-12-19 |
-| **Status** | Planned: parent authored in the design lane on 2026-12-19 and amended with operator amendments A1 and A7, twelve child plans exist and validate, build not started |
+| **Status** | In Progress: parent authored in the design lane on 2026-12-19 and amended with operator amendments A1 and A7, children 001 to 009, 011 and 012 built and merged on 2026-12-20, child 010 still in review, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design` |
 | **Parent Spec** | `../spec.md` |

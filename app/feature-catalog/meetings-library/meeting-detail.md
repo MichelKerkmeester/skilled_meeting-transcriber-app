@@ -54,8 +54,7 @@ The 38 point `MuesliActionBar` foot names the open tab or mode and keeps Copy no
 | `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | line 9: MeetingNotesView draws the reading surface, decision rows, action item rows and shared highlight |
 | `muesli-native/sources/muesli-native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-underline-tabs.swift` | Shared | line 35: MuesliUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 82: MeetingDetailView builds the header, the content modes and the actions |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 501: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 160: MeetingDetailView builds the header, the content modes and the actions |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 91: MeetingDetailPrimaryAction picks what Return copies |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 143: MeetingDetailActionLogic lists the panel actions for each state |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
@@ -65,7 +64,7 @@ The 38 point `MuesliActionBar` foot names the open tab or mode and keeps Copy no
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-transcript-turn.swift` | Shared | line 14: MuesliTranscriptTurn draws a saved gutter turn or live turn |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-recording-bar.swift` | Shared | line 35: MuesliRecordingBar draws the recording state row and controls |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 213: MuesliContextRail draws People, Chapters and In folder sections |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift` | Shared | line 102: MuesliNotice draws the progress banner and status rows |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift` | Shared | line 117: MuesliNotice draws the progress banner and status rows |
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-meeting-page-metrics.swift` | Shared | line 9: MeetingPageMetrics holds the shared meeting page sizes |
 
 ### Validation And Tests

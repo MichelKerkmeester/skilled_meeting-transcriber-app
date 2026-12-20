@@ -38,7 +38,7 @@ The command reads the meeting's applied speaker names and the fresh payload reso
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 582: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options and emits a fresh payload with the meeting's applied speaker names |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4338: updateMeetingNotes writes `formatted_notes` for the meeting row |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4383: updateMeetingNotes writes `formatted_notes` for the meeting row |
 | `muesli-native/sources/muesli-core/muesli-paths.swift` | Shared | line 22: postDataDidChange posts the local data-change notification after the write |
 
 ### Validation And Tests

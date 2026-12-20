@@ -264,7 +264,7 @@ struct MeetingTemplatesManagerView: View {
     private func embeddedDraftSheet(_ draft: SkillEditorDraft) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                     Text(draft.editID == nil ? "New skill" : "Edit skill")
                         .font(MuesliTheme.title2())
                         .foregroundStyle(MuesliTheme.textPrimary)
@@ -346,8 +346,8 @@ struct MeetingTemplatesManagerView: View {
     private func customTemplateRow(_ template: CustomMeetingTemplate) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-                VStack(alignment: .leading, spacing: rem(4)) {
-                    HStack(spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         MuesliStoredIcon(symbol: template.icon, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(MuesliTheme.accentText)
                         Text(template.name)
@@ -407,7 +407,7 @@ struct MeetingTemplatesManagerView: View {
                 .foregroundStyle(MuesliTheme.textPrimary)
 
             }
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                 Text("Name")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
@@ -429,7 +429,7 @@ struct MeetingTemplatesManagerView: View {
             }
 
             if initialDraft != nil {
-                VStack(alignment: .leading, spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                     Text("Description")
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
@@ -444,12 +444,12 @@ struct MeetingTemplatesManagerView: View {
             DisclosureGroup("Icon") { customIconPicker }
                 .font(MuesliTheme.caption())
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                 Text("Prompt")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 TextEditor(text: $draftTemplatePrompt)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: rem(140))
@@ -564,7 +564,7 @@ struct MeetingTemplatesManagerView: View {
     @ViewBuilder
     private var customIconPicker: some View {
         let columns = [
-            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: rem(6))
+            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: MuesliTheme.spacing6)
         ]
 
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
@@ -579,7 +579,7 @@ struct MeetingTemplatesManagerView: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
 
-            LazyVGrid(columns: columns, alignment: .leading, spacing: rem(6)) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: MuesliTheme.spacing6) {
                 ForEach(MeetingTemplates.customIconOptions) { icon in
                     Button {
                         draftTemplateIcon = icon.symbolName
@@ -672,16 +672,16 @@ struct MeetingTemplatesManagerView: View {
 
     @ViewBuilder
     private func actionLabel(_ title: String, systemImage: String? = nil) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             if let systemImage {
                 MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
             }
             Text(title)
-                .font(MuesliTheme.font(size: 13, weight: .medium))
+                .font(MuesliTheme.calloutMedium())
                 .lineLimit(1)
         }
         .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, MuesliTheme.spacing6)
         // A narrow sheet must never wrap a label inside its button.
         .fixedSize()
     }

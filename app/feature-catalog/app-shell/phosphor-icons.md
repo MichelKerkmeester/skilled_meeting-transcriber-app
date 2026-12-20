@@ -53,13 +53,13 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 142: MuesliGlyphImage returns a template NSImage for literal and stored names |
 | `muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift` | Shared | line 9: MuesliGlyphDescriptor holds the translated name, weight and badge |
 | `muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift` | Shared | line 25: MuesliGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 147: glyphSmall starts the four Phosphor glyph size roles |
-| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 153: glyphWeightLine starts the three fixed glyph weights |
+| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 150: glyphSmall starts the four Phosphor glyph size roles |
+| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 156: glyphWeightLine starts the three fixed glyph weights |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-empty-state.swift` | Shared | line 8: MuesliEmptyState draws its symbol at the display glyph through the translator |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 592: MuesliActionRow routes MuesliAction.symbol through MuesliStoredIcon |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 560: MuesliActionRow routes MuesliAction.symbol through MuesliStoredIcon |
 | `muesli-native/sources/muesli-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `muesli-native/sources/muesli-native-app/about-acknowledgements.swift` | Shared | line 28: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 219: MuesliStoredIcon draws the sidebar row glyph for its icon string |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 223: MuesliStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

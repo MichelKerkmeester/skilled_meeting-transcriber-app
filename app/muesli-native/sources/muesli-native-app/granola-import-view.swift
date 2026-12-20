@@ -88,7 +88,7 @@ struct GranolaImportView: View {
                     if index > 0 {
                         MuesliDivider(tone: .surface)
                     }
-                    HStack(alignment: .center, spacing: rem(14)) {
+                    HStack(alignment: .center, spacing: MuesliTheme.spacing12 + MuesliTheme.spacing2) {
                         Text("\(index + 1)")
                             .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textPrimary)
@@ -98,7 +98,7 @@ struct GranolaImportView: View {
                                 Circle().strokeBorder(MuesliTheme.listIron, lineWidth: 1)
                             }
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: rem(3)) {
+                        VStack(alignment: .leading, spacing: MuesliTheme.spacing4 - MuesliTheme.hairline) {
                             Text(step.title)
                                 .font(MuesliTheme.headline())
                                 .foregroundStyle(MuesliTheme.textPrimary)
@@ -125,7 +125,7 @@ struct GranolaImportView: View {
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(records.prefix(50).enumerated()), id: \.offset) { _, record in
-                    VStack(alignment: .leading, spacing: rem(4)) {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                         Text(record.title.isEmpty ? "Untitled document" : record.title)
                             .font(MuesliTheme.headline())
                             .foregroundStyle(MuesliTheme.textPrimary)

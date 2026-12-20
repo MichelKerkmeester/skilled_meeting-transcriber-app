@@ -35,7 +35,7 @@ Hands-free dictation also records a voice note when the onboarding use case incl
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictations-view.swift` | Handler | line 269: voiceNoteButton switches between "Record Voice Note" and "Stop Voice Note" |
+| `muesli-native/sources/muesli-native-app/dictations-view.swift` | Handler | line 387: voiceNoteButton switches between "Record Voice Note" and "Stop Voice Note" |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `toggleVoiceNoteRecording` starts or stops the note and `finishStandardDictationBookkeeping` saves the text |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | `isVoiceNoteRecording` drives the button label and state |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | `includesVoiceNotes` and `resolvedOnboardingUseCase` decide when the button and the empty prompt appear |

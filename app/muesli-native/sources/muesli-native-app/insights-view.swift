@@ -1281,27 +1281,27 @@ private struct InsightsLoadingStatus: View {
 
     var body: some View {
         MuesliCard(style: .raised, inset: rem(16)) {
-            HStack(spacing: rem(16)) {
+            HStack(spacing: MuesliTheme.spacing16) {
                 ProgressView()
                     .controlSize(MuesliTheme.controlSize(.small))
                     .tint(MuesliTheme.accent)
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                     Text("Building your Insights")
-                        .font(MuesliTheme.font(size: 14, weight: .semibold))
+                        .font(MuesliTheme.headline())
                         .foregroundStyle(MuesliTheme.textPrimary)
                     ZStack(alignment: .leading) {
                         Text(InsightsLoadingCopy.messages[messageIndex])
                             .id(messageIndex)
                             .transition(.opacity)
                     }
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 }
                 Spacer()
                 MuesliIcon(.shieldCheck, size: MuesliTheme.glyphLarge, weight: .state)
                     .foregroundStyle(MuesliTheme.accentText)
             }
-            .padding(.horizontal, rem(4))
+            .padding(.horizontal, MuesliTheme.spacing4)
         }
         .task {
             guard !reduceMotion else { return }
