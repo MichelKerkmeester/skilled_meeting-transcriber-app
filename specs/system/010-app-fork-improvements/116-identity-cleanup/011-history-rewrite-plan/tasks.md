@@ -34,7 +34,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/011-hi
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Plan setup and templates
 
-- [ ] T001 Record the 116 closing head precondition, the public repo name, the tool `git filter-repo` with its version pin and the mirror clone working method in the plan and `PKT/scratch/history-rewrite-plan.md` template. Verify: plan names the repo, tool, version pin, mirror method and precondition and no filter-repo command runs.
+- [ ] T001 Record the final post-012 116 closing head precondition, the public repo name with `app-identity.swift:12` cite, the tool `git filter-repo` with its version pin and the mirror clone working method in the plan and `PKT/scratch/history-rewrite-plan.md` template. Verify: plan names the repo, tool, version pin, mirror method and precondition and no filter-repo command runs.
 - [ ] T002 Create the scratch templates `scratch/history-replacement-rules.tsv`, `scratch/commit-hash-remap.tsv`, `scratch/commit-id-remap.tsv`, `scratch/history-rewrite-command-sequence.md` and `scratch/operator-push-yes.md` with column headers and placeholders only. Verify: every template exists and the concrete old token table is generated at build time into scratch and not tracked.
 <!-- /ANCHOR:phase-1 -->
 
@@ -43,11 +43,11 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/011-hi
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Plan content
 
-- [ ] T003 Write the replacement rules section and template columns for path, content, message and metadata rules, ordered longest match first with collision check, and the fixed point expectation that the final tree equals the pre-rewrite tree except pinned hash updates. Verify: every rule class is present and the plan docs carry no readable old token.
+- [ ] T003 Write the replacement rules section and template columns for path, content, message and metadata rules, ordered longest match first with collision check, and the one-new-commit pinned hash update expectation that the rewritten tree equals the pre-rewrite tree except pinned hash updates landed on top. Verify: every rule class is present and the plan docs carry no readable old token.
 - [ ] T004 Write the backup bundle and rollback tag section: full bundle command and SHA-256 record, annotated rollback tag `backup/pre-history-rewrite`, branch tip record, restore drill and rollback steps. Verify: plan names the bundle, tag, SHA-256, drill and rollback steps.
-- [ ] T005 Write the pinned commit hash remap section: tree inventory distinguishing git commit hashes from content hashes, parent AI Systems repository inventory covering the Claude Project Sync Loop and labels matching the nested mirror path, commit map columns, fixed point tree iteration, parent remap steps and the separate AI Systems own-history question. Verify: many pinned hash forms and parent paths are listed and the parent repo is never edited.
-- [ ] T006 Write the `Commit-Id` trailer re-minting section: seven digit topological re-mint from `0000001`, preserved `Spec:` trailers and bodies, old to new map file and proof checks. Verify: plan names the format, example `0000571`, map and checks.
-- [ ] T007 Write the post-rewrite verification and operator force-push gate: zero-hit commands with fragment-built old token on a fresh clone, build, previews, checkers, licences, set checks, two gates with the migration suite line, strict validation, tree diff, force-push commands, fresh yes record file and post-push fresh clone check. Verify: every command and gate is listed and no push happens.
+- [ ] T005 Write the pinned commit hash remap section: tree inventory distinguishing git commit hashes from content hashes, parent AI Systems repository inventory covering the Claude Project Sync Loop and labels matching the nested mirror path, commit map columns, one-new-commit pinned hash landing that closes the map, pin-resolution check, parent remap steps and the separate AI Systems own-history question. Verify: many pinned hash forms and parent paths are listed and the parent repo is never edited.
+- [ ] T006 Write the `Commit-Id` trailer re-minting section: seven digit topological re-mint from `0000001`, trailer-less initial commit rule (gains `0000001` or is excluded), preserved `Spec:` trailers and bodies, old to new map file and proof checks re-verified at the freeze head. Verify: plan names the format, example `0000571`, the initial commit `7a448893` rule, map and checks.
+- [ ] T007 Write the post-rewrite verification and operator force-push gate: zero-hit commands with fragment-built old token and named A10 exception on a fresh clone, pin-resolution check for every pinned hash, build, previews, checkers, licences, set checks, two gates at the post-012 head without the removed migration suite, strict validation, tree diff, force-push commands, fresh yes record file and post-push fresh clone check. Verify: every command and gate is listed and no push happens.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -102,7 +102,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/011-hi
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-101 [P0] Previous child closed cleanly with both whole-tree zero-hit commands passing
+- [ ] CHK-101 [P0] Previous child 010 closed with both whole-tree zero-hit commands passing under the named A10 exception and child 012 closed after operator confirmation with the migration code and encoded table deleted
 - [ ] CHK-102 [P0] Closing head, public repo and parent AI Systems paths are recorded in scratch templates
 - [ ] CHK-103 [P0] No rewrite, tag or push is planned inside the lane working tree
 <!-- /ANCHOR:pre-impl -->

@@ -23,16 +23,16 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Tool** | `git filter-repo` pinned by version and checksum, run on a fresh `git clone --mirror` in scratch |
-| **Public repo** | `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` named at `README.md:183` and `app-identity.swift:13` after path moves |
-| **Precondition** | 116 closing head after child 010 passes both whole-tree zero-hit commands |
+| **Public repo** | `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` named at `README.md:183` and `app-identity.swift:12` after path moves |
+| **Precondition** | Final 116 head after child 010 passes both whole-tree zero-hit commands with the named A10 exception and child 012 closes after operator migrated-library confirmation |
 | **Backup** | Full bundle with all refs, tags and notes copied off machine with SHA-256 and annotated rollback tag `backup/pre-history-rewrite` |
-| **Trailers** | One seven digit `Commit-Id` per commit, head `d0eb685a` at `0000571`, re-minted in topological order with `Spec:` trailers preserved |
+| **Trailers** | Seven digit `Commit-Id` trailers re-minted in topological order, head `d0eb685a` at `0000571`, initial commit `7a448893` gains `0000001` or is excluded, counts re-verified at freeze head |
 | **Operator gate** | Force-push waits for the operator's fresh yes in `scratch/operator-push-yes.md` |
 | **Branch** | `identity-011`, builds last in packet 116 and executes no rewrite |
 
 ### Overview
 
-Write and verify the ten-section history rewrite plan as a plan only. The plan names the tool and working method, the replacement rules held in a build-time scratch table, the backup bundle, rollback tag and restore drill, the pinned commit hash remap inside the tree and in the parent AI Systems repository, the `Commit-Id` trailer re-minting, the post-rewrite verification and the operator force-push gate, and it records the AI Systems own-history rewrite as a separate operator question. Nothing executes and nothing is pushed.
+Write and verify the ten-section history rewrite plan as a plan only. The plan names the tool and working method, the replacement rules held in a build-time scratch table, the backup bundle, rollback tag and restore drill, the pinned commit hash remap inside the tree landed as one new commit on top of the rewritten head with a pin-resolution check and in the parent AI Systems repository, the `Commit-Id` trailer re-minting with the trailer-less initial commit rule, the post-rewrite verification at the post-012 head and the operator force-push gate, and it records the AI Systems own-history rewrite as a separate operator question. Nothing executes and nothing is pushed.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -42,14 +42,14 @@ Write and verify the ten-section history rewrite plan as a plan only. The plan n
 
 ### Definition of Ready
 
-- [ ] Child 010 closed on both whole-tree zero-hit commands and the 116 parent and eleven children validate strictly.
+- [ ] Child 010 closed both whole-tree zero-hit commands with the named A10 exception, child 012 closed after the operator confirmed the migrated library, and the 116 parent and twelve children validate strictly.
 - [ ] The 116 closing head SHA and the pre-rewrite final head are recorded in the plan templates.
 - [ ] The parent AI Systems repository path and the Claude Project Sync Loop location are verified read-only and listed in the pinned hash inventory.
 
 ### Definition of Done
 
 - [ ] Every requirement R-001 to R-007 is met and proven by its verification command with observed exit status and output.
-- [ ] The plan set contains all ten plan sections, the scratch templates and every required term.
+- [ ] The plan set contains all ten plan sections, the one-new-commit pinned hash landing and pin-resolution check, the trailer-less initial commit rule, the post-012 head precondition, the scratch templates and every required term.
 - [ ] This folder carries no readable inherited name with a fragment-built scan returning no row.
 - [ ] No `git filter-repo` run happened, no ref changed in the lane or remote, and no push, tag or upload happened.
 - [ ] `scripts/done-check.sh` prints no automated FAIL and `validate.sh --strict --no-recursive` prints `RESULT: PASSED`.
@@ -75,7 +75,7 @@ A plan-only child with a documented execution sequence for a mirror clone, rule 
 
 ### Data Flow
 
-No data flows in this child. The plan describes the later flow: close 116 at the zero-hit head, clone public repo as mirror, record backup bundle and rollback tag, generate rule tables from the encoded legacy table, run filter-repo in passes until both zero-hit commands return nothing and pinned hashes are closed, re-mint `Commit-Id` trailers, verify on a fresh clone, update parent AI Systems pinned references through the operator, request the fresh push yes and push only after it.
+No data flows in this child. The plan describes the later flow: close 116 at the post-012 head where child 010's zero-hit commands return only the named A10 exception and child 012 has deleted the migration code and encoded legacy table, clone public repo as mirror, record backup bundle and rollback tag, generate rule tables from the build-time scratch rule table, run filter-repo once, land pinned hash updates as one new commit on top of the rewritten head, re-mint `Commit-Id` trailers with the initial commit rule, verify on a fresh clone including pin resolution, update parent AI Systems pinned references through the operator, request the fresh push yes and push only after it.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -86,8 +86,8 @@ No data flows in this child. The plan describes the later flow: close 116 at the
 Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation and Verification checkbox and task state.
 
 1. Confirm the 010 closing state and write the plan set and scratch templates.
-2. Write replacement rules, backup bundle and rollback tag, pinned hash remap and `Commit-Id` re-minting sections and tables.
-3. Write post-rewrite verification and operator force-push gate sections, run strict validation and close the done-check with no execution.
+2. Write replacement rules, backup bundle and rollback tag, pinned hash remap landed as one new commit on top of the rewritten head with pin-resolution check, and `Commit-Id` re-minting including the trailer-less initial commit rule sections and tables.
+3. Write post-rewrite verification at the post-012 head and operator force-push gate sections, run strict validation and close the done-check with no execution.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -111,7 +111,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Child 010 zero-hit closing head | Internal, build order | Pending | 011 plans from that closing head and records it when 010 closes |
+| Child 010 zero-hit head and child 012 retirement head | Internal, build order | Pending | 011 plans from the final post-012 head and records it when 012 closes |
 | Public repo `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` and push access | Operator controlled | Present per root README | Plan only. The operator supplies the fresh yes and runs or authorizes the push after 116 |
 | Parent AI Systems repository at `/Users/michelkerkmeester/MEGA/Development/AI Systems` | External repo, read-only here | Present | The plan lists its Claude Project Sync Loop and nested mirror pinned hash references and supplies remap steps. This repo never edits it |
 | Rewriting AI Systems repository own history | Separate operator question | Not part of this plan | Recorded as a separate question with no action |

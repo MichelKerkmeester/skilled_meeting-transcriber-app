@@ -12,7 +12,7 @@ SCRATCH="$PKT/scratch"
 old_a="mu"
 old_b="esli"
 old="${old_a}${old_b}"
-old_cap="M${old_b}"
+old_cap="Mu${old_b}"
 leg=1
 for f in spec.md plan.md tasks.md acceptance-criteria.md checklist.md description.json graph-metadata.json scripts/done-check.sh; do
   [ -s "$PKT/$f" ] || leg=0
@@ -33,7 +33,11 @@ grep -q 'Commit-Id' "$PKT/spec.md" && grep -qi 're-mint' "$PKT/spec.md" || leg=0
 grep -qi 'force-push' "$PKT/spec.md" && grep -qi 'fresh yes' "$PKT/spec.md" || leg=0
 grep -qi 'separate operator question' "$PKT/spec.md" || leg=0
 grep -qi 'backup/pre-history-rewrite' "$PKT/spec.md" || leg=0
-report "$leg" "plan names git filter-repo, backup bundle, rollback tag, pinned hash remap, Commit-Id re-minting, force-push fresh yes and the separate AI Systems question"
+grep -qi 'pin-resolution' "$PKT/spec.md" || leg=0
+grep -qi 'one new commit on top of the rewritten head' "$PKT/spec.md" || leg=0
+grep -qi 'trailer-less initial commit' "$PKT/spec.md" || leg=0
+grep -q '7a448893' "$PKT/spec.md" || leg=0
+report "$leg" "plan names git filter-repo, backup bundle, rollback tag, pinned hash remap landed as one new commit with pin-resolution check, Commit-Id re-minting with the trailer-less initial commit rule, force-push fresh yes and the separate AI Systems question"
 
 leg=1
 [ -s "$SCRATCH/history-rewrite-plan.md" ] || leg=0
