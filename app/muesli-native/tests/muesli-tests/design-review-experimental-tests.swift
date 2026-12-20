@@ -439,12 +439,37 @@ struct DesignReviewExperimentalTests {
         #expect(!path.contains { $0.hasPrefix("…") })
     }
 
-    @Test("the compact footer states the total, Open meeting, Ask and Actions")
+    @Test("the compact footer states the total, shortens by width and keeps Move, Open meeting, Ask and Actions")
     func compactRailFooterCommands() {
         #expect(MeetingsCompactRailLogic.footerDetail(count: 9, totalDuration: 16_800) == "9 meetings · 4h 40m")
         #expect(MeetingsCompactRailLogic.footerDetail(count: 1, totalDuration: 3_000) == "1 meeting · 50m")
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 37, totalDuration: 73_740, availableWidth: 672) == "37 meetings · 20h 29m")
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 37, totalDuration: 73_740, availableWidth: 532) == "37 meetings")
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 37, totalDuration: 73_740, availableWidth: 452) == nil)
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 37, totalDuration: 73_740, availableWidth: 1_344, factor: 2) == "37 meetings · 20h 29m")
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 37, totalDuration: 73_740, availableWidth: 1_064, factor: 2) == "37 meetings")
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 37, totalDuration: 73_740, availableWidth: 904, factor: 2) == nil)
         #expect(MeetingsCompactRailLogic.footerCommands == ["Open meeting", "Ask", "Actions"])
         #expect(MeetingsCompactRailLogic.footerCommands[0] == "Open meeting")
+    }
+
+    @Test("the compact rail bar keeps Move and runs it on the secondary action")
+    func compactRailBarKeepsMoveCommand() throws {
+        let view = try Self.source("meetings-view.swift")
+        let bar = try #require(view.range(of: "func compactBarContent"))
+        let next = try #require(view.range(of: "func handleCompactRailKey", range: bar.upperBound..<view.endIndex))
+        let body = String(view[bar.lowerBound..<next.lowerBound])
+        #expect(body.contains("secondaryLabel: selectedMeeting == nil ? nil : \"Move\""))
+        #expect(body.contains("secondaryShortcut: selectedMeeting == nil ? nil : MeetingsBottomEdge.moveShortcut"))
+        #expect(body.contains("availableWidth: width"))
+        #expect(body.contains("title: context.locationTitle"))
+        let page = try #require(view.range(of: "func compactRailPage"))
+        let compact = try #require(view.range(of: "func compactBarContent", range: page.upperBound..<view.endIndex))
+        let rail = String(view[page.lowerBound..<compact.lowerBound])
+        let secondary = try #require(rail.range(of: ".onChange(of: chrome.secondaryRequest)"))
+        let appear = try #require(rail.range(of: ".onAppear", range: secondary.upperBound..<rail.endIndex))
+        let handler = String(rail[secondary.lowerBound..<appear.lowerBound])
+        #expect(handler.contains("MuesliActionPanelLogic.action(for: MeetingsBottomEdge.moveShortcut"))
     }
 
     // MARK: - Empty People, Dictations and Dictionary

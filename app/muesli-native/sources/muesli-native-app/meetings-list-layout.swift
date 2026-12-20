@@ -720,7 +720,8 @@ struct MeetingsDetailPane: View {
         } else {
             // The meeting page's own renderer, so headings, bold, lists, checkboxes and quotes read
             // the same in the pane; it scrolls on its own under the pinned facts.
-            MeetingNotesView(markdown: notes, alignsToPageEdge: true, compact: true, verticalInset: 6)
+            MeetingNotesView(markdown: notes, searchTerms: searchTerms,
+                             alignsToPageEdge: true, compact: true, verticalInset: 6)
                 // A new meeting opens at the top of its notes, not where the last one was left.
                 .id(meeting.id)
                 .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
@@ -2553,6 +2554,31 @@ enum MeetingsCompactRailLogic {
     static func footerDetail(count: Int, totalDuration: TimeInterval) -> String {
         let duration = FolderBrowserLogic.recordedLabel(totalDuration) ?? "0m"
         return "\(FolderBrowserLogic.countLabel(count)) · \(duration)"
+    }
+
+    /// The width below which the footer drops the duration total to keep every command visible.
+    static let footerFullDetailMinimumWidth: CGFloat = 620
+    /// The width below which the footer drops the count as well and shows only the scope title.
+    static let footerCountMinimumWidth: CGFloat = 480
+
+    /// The footer detail that fits the available width: the count and duration total while there
+    /// is room for every command, the count alone when the duration must give way, and nil when
+    /// the bar falls back to its scope title.
+    static func footerDetail(count: Int, totalDuration: TimeInterval, availableWidth: CGFloat) -> String? {
+        footerDetail(count: count, totalDuration: totalDuration, availableWidth: availableWidth,
+                     factor: MuesliTheme.zoom.factor)
+    }
+
+    static func footerDetail(count: Int, totalDuration: TimeInterval, availableWidth: CGFloat,
+                             factor: CGFloat) -> String? {
+        let metrics = MuesliMetrics(factor: factor)
+        if availableWidth >= metrics.rem(footerFullDetailMinimumWidth) {
+            return footerDetail(count: count, totalDuration: totalDuration)
+        }
+        if availableWidth >= metrics.rem(footerCountMinimumWidth) {
+            return FolderBrowserLogic.countLabel(count)
+        }
+        return nil
     }
 
     static let footerCommands = ["Open meeting", "Ask", "Actions"]

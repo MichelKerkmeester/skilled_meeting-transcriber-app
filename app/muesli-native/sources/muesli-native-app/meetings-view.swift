@@ -2894,7 +2894,7 @@ private extension MeetingsView {
         // the compact rail defaults to one List level and still honors an explicit view pick.
         let settings = folderSettings(for: context.location)
         let resolved = MeetingsCompactRailLogic.resolvedView(picked: settings.pickedView)
-        let meetings = context.rows.compactMap { row in
+        let meetings = context.entries.meetings.compactMap { row in
             appState.meetingRows.first { $0.id == row.id } ?? controller.meeting(id: row.id)
         }
         let groups = MeetingBrowserLogic.dayGroups(meetings, now: context.now, calendar: .current)
@@ -2934,7 +2934,8 @@ private extension MeetingsView {
         .muesliKeyMonitor(isActive: true, editorShortcuts: [MeetingsBottomEdge.askShortcut]) { command, _ in
             handleCompactRailKey(command, context: context, meetings: meetings, selectedID: selectedID)
         }
-        .onChange(of: compactBarContent(context: context, meetings: meetings), initial: true) { _, content in
+        .onChange(of: compactBarContent(context: context, meetings: meetings,
+                                        selectedMeeting: selectedMeeting, width: width), initial: true) { _, content in
             chrome.bar = content
         }
         .onChange(of: chrome.primaryRequest) { _, _ in
@@ -2942,10 +2943,12 @@ private extension MeetingsView {
         }
         .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
         .onChange(of: chrome.secondaryRequest) { _, _ in
-            if let selectedID { controller.showMeetingDocument(id: selectedID) }
+            if let action = MuesliActionPanelLogic.action(for: MeetingsBottomEdge.moveShortcut,
+                                                          in: folderActionSections(context: context)) { run(action) }
         }
         .onAppear {
-            chrome.bar = compactBarContent(context: context, meetings: meetings)
+            chrome.bar = compactBarContent(context: context, meetings: meetings,
+                                           selectedMeeting: selectedMeeting, width: width)
             if let preset = folderRenderState?.selection { folderSelection = preset }
             if openPanelOnAppear == .actions { openActionPanel() }
         }
@@ -2962,7 +2965,8 @@ private extension MeetingsView {
                         MuesliListSectionHeader(title: group.header)
                         ForEach(group.meetings, id: \.id) { meeting in
                             compactMeetingRow(meeting: meeting, selected: meeting.id == selectedID,
-                                              context: context)
+                                              context: context,
+                                              searchTerms: MuesliSearchHighlightLogic.terms(in: titleQuery))
                         }
                     }
                 }
@@ -2978,7 +2982,8 @@ private extension MeetingsView {
         }
     }
 
-    func compactMeetingRow(meeting: MeetingRecord, selected: Bool, context: FolderContext) -> some View {
+    func compactMeetingRow(meeting: MeetingRecord, selected: Bool, context: FolderContext,
+                           searchTerms: [String]) -> some View {
         let model = MeetingsCompactRailLogic.row(for: meeting, folders: appState.folders, now: context.now)
         let symbol = meeting.status == .recording ? "record.circle"
             : (meeting.status == .processing ? "hourglass" : "waveform")
@@ -2991,7 +2996,9 @@ private extension MeetingsView {
                     .foregroundStyle(selected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                     .frame(width: rem(18), height: rem(18))
                 VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
-                    Text(model.title)
+                    Text(MuesliSearchHighlightLogic.attributed(
+                        model.title, terms: searchTerms,
+                        font: MuesliTheme.body().weight(.semibold)))
                         .font(MuesliTheme.body().weight(.semibold))
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .lineLimit(1)
@@ -3050,13 +3057,17 @@ private extension MeetingsView {
         }
     }
 
-    func compactBarContent(context: FolderContext, meetings: [MeetingRecord]) -> MeetingsActionBarContent {
+    func compactBarContent(context: FolderContext, meetings: [MeetingRecord],
+                           selectedMeeting: MeetingRecord?, width: CGFloat) -> MeetingsActionBarContent {
         let detail = MeetingsCompactRailLogic.footerDetail(
             count: meetings.count,
-            totalDuration: MeetingsCompactRailLogic.totalDuration(of: meetings))
+            totalDuration: MeetingsCompactRailLogic.totalDuration(of: meetings),
+            availableWidth: width)
         return MeetingsActionBarContent(title: context.locationTitle,
                                         detail: detail,
                                         toast: toast,
+                                        secondaryLabel: selectedMeeting == nil ? nil : "Move",
+                                        secondaryShortcut: selectedMeeting == nil ? nil : MeetingsBottomEdge.moveShortcut,
                                         primaryLabel: meetings.isEmpty ? nil : MeetingsCompactRailLogic.footerCommands[0])
     }
 

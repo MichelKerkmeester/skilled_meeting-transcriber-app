@@ -331,6 +331,30 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsListLogic.rowSubtitle(folder: "Unfiled", matchCount: 2) == "Unfiled · 2 matches")
     }
 
+    @Test func previewNotesHighlightAgendaLines() throws {
+        let layout = try Self.source("app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift")
+        #expect(layout.contains("MeetingNotesView(markdown: notes, searchTerms: searchTerms,"))
+        let terms = MuesliSearchHighlightLogic.terms(in: "launch")
+        let heading = MuesliSearchHighlightLogic.attributed("Launch checklist", terms: terms)
+        let item = MuesliSearchHighlightLogic.attributed("Store page copy", terms: terms)
+        #expect(heading.runs.contains { $0.backgroundColor != nil })
+        #expect(!item.runs.contains { $0.backgroundColor != nil })
+    }
+
+    @Test func compactRailListUsesFilteredEntriesAndHighlights() throws {
+        let view = try Self.source("app/muesli-native/sources/muesli-native-app/meetings-view.swift")
+        #expect(view.contains("let meetings = context.entries.meetings.compactMap"))
+        let start = try #require(view.range(of: "func compactMeetingRow"))
+        let end = try #require(view.range(of: "func compactPreview", range: start.upperBound..<view.endIndex))
+        let row = String(view[start.lowerBound..<end.lowerBound])
+        #expect(row.contains("MuesliSearchHighlightLogic.attributed("))
+        #expect(view.contains("searchTerms: MuesliSearchHighlightLogic.terms(in: titleQuery)"))
+        let columns = FolderBrowserLogic.columns(location: .folder(5), folders: Self.folders,
+                                                 summaries: Self.summaries(), meetings: Self.rows,
+                                                 query: "Quillet", sort: .default)
+        #expect(columns.last?.entries.meetings.map(\.title) == ["Quillet design review", "Quillet handoff"])
+    }
+
     @Test func meetingSearchKeepsBothTotalsAndFocus() {
         let counts = [1: 2, 2: 1]
         #expect(MuesliMatchCount.total(counts.values) == "3 matches")
