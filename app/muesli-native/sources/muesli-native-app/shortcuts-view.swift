@@ -1030,7 +1030,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                 HStack(spacing: MuesliTheme.spacing8) {
                     if !availability.isEmpty {
                         Text(availability)
-                            .font(MuesliTheme.font(size: 12))
+                            .font(MuesliTheme.caption())
                             .foregroundStyle(availabilityInk)
                             .lineLimit(1)
                             .help(availabilityHelp ?? availability)
