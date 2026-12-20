@@ -1,6 +1,6 @@
 ---
 title: "Meeting notes editing"
-description: "Meeting notes render a meeting's full Markdown, headings, nested lists, checkboxes, tables, code, rules and inline formatting, and save edits to the meeting."
+description: "Meeting notes are an always-editable notes block editor: blocks render through the Notes toolbar, hover and focus block handles, a selection bubble and page actions, round-trip Markdown losslessly and save edits to the meeting."
 trigger_phrases:
   - "meeting notes editing"
   - "edit meeting notes"
@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Meeting notes render a meeting's full Markdown, headings, nested lists, checkboxes, tables, code, rules and inline formatting, and save edits to the meeting.
 
-The user reads and edits notes in the meeting detail view.
+The user reads and edits notes directly in the meeting detail view: clicking any block places the caret with no edit mode, and every change autosaves locally with a saved status.
 
 ---
 
@@ -37,11 +37,11 @@ Code blocks and tables sit on the raised surface with the list hairline as their
 
 `notesContent` on the meeting detail view chooses the text. Note-only meetings and imported manual notes show `manualNotes`, Granola imports show `formattedNotes`, a meeting without structured notes shows its transcript under a title heading and other meetings show `formattedNotes`.
 
-Note-only, recording, processing and failed meetings show `MarkdownRichTextEditor` bound to the manual notes. An edit calls `cacheMeetingManualNotes` and the notes toolbar shows "Saved" or "Saving..." while the store catches up. A highlighted citation range scrolls the matching line into view.
+Note-only, recording, processing and failed meetings show the always-editable notes block editor bound to the manual notes. An edit calls `cacheMeetingManualNotes` and the footer shows "Saving" then "Saved on this Mac" after the local store reads the text back. A highlighted citation range keeps its own role apart from the shared search highlight and the neutral selection plate.
 
 A finished meeting keeps its template, Regenerate and Copy in the action bar and the Command-K panel: Return copies the notes, "Change template…" (Command-T) picks a template and "Regenerate notes" (Command-R, "Apply template" after a choice) rewrites the notes with it through `beginSummary`; the action is disabled while a summary runs, while notes or transcript are being edited, and when the chosen summary provider cannot be used, and its help text names the provider. Before a regenerate starts, `MeetingRegenerateUndo` keeps the notes it is about to replace. Until the operator leaves the meeting, "Restore previous notes" in the panel writes them back through `updateMeetingNotes`; it hides when the notes did not change or were blank.
 
-When a finished meeting has both typed notes and AI notes, `offersMyNotesSwitch` shows an "AI notes / My notes" switch on the toolbar. **My notes** shows `manualNotes`, and Copy, **Edit notes** and **Export notes** follow whichever notes are showing, because `showsMyNotes` threads through `notesContent`, `notesSource`, `notesCopyContent` and `notesExportOverride`. The automatic export after a meeting does not read this view state and keeps writing the AI notes.
+When a finished meeting has both typed notes and AI notes, `offersMyNotesSwitch` shows an "AI notes / My notes" switch on the toolbar. **My notes** shows `manualNotes`, and Copy, the notes block editor and **Export notes** follow whichever notes are showing, because `showsMyNotes` threads through `notesContent`, `notesSource`, `notesCopyContent` and `notesExportOverride`. The automatic export after a meeting does not read this view state and keeps writing the AI notes.
 
 A click on a checkbox square in a finished meeting's notes ticks or unticks that line and saves it. `onToggleCheckbox` hands the first source line of the clicked item to `MeetingNotesCheckbox.toggled`, which flips that one marker of the stored text, under "-", "*" or "+", and leaves every other line as it was, and the view saves the result through the notes source it is showing. Only the square takes the click, so a drag across the words still selects text. The squares answer clicks while no citation narrows the view, the notes are not being edited and the meeting is no longer being captured, and the saved line reads as a ticked box in the notes and in the PDF and HTML export.
 
@@ -55,7 +55,7 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | line 9: MeetingNotesView draws the parsed blocks, decision rows, action item rows and shared search highlight, `MeetingNotesDocument` keeps them and `MeetingNotesCheckbox` flips a checkbox line |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-decision-row.swift` | Shared | line 11: MuesliDecisionRow draws a numbered decision with its time link |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-action-item-row.swift` | Shared | line 29: MuesliActionItemRow draws an action item with owner and due columns |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-action-item-row.swift` | Shared | line 59: MuesliActionItemRow draws an action item with owner and due columns |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-time-link.swift` | Shared | line 39: MuesliTimeLink draws the note source-time pill |
 | `muesli-native/sources/muesli-native-app/meeting-page-models.swift` | Shared | line 117: MeetingNotesStructure parses decisions, action items and chapter markers |
 | `ai-elements-swift/sources/ai-elements-swift/ai-markdown-block.swift` | Shared | line 12: AIMarkdownBlock parses the blocks for the notes and for Chat answers |

@@ -44,14 +44,17 @@ struct MuesliTimeLink: View {
     var action: (() -> Void)? = nil
     var isActive = false
     var showsGlyph = true
+    /// A compact notes chip: 22 points high with a small play glyph and 12 point time.
+    var isChip = false
     @FocusState private var isFocused: Bool
 
     init(time: String, verb: Verb = .play, isActive: Bool = false, showsGlyph: Bool = true,
-         action: (() -> Void)? = nil) {
+         isChip: Bool = false, action: (() -> Void)? = nil) {
         self.time = time
         self.verb = verb
         self.isActive = isActive
         self.showsGlyph = showsGlyph
+        self.isChip = isChip
         self.action = action
     }
 
@@ -85,19 +88,22 @@ struct MuesliTimeLink: View {
     private var pill: some View {
         HStack(spacing: MuesliTheme.spacing4) {
             if showsGlyph, action != nil {
-                MuesliIcon(.play, size: rem(MeetingPageMetrics.timeLinkGlyphSize), weight: .state)
+                MuesliIcon(.play, size: rem(isChip ? NotesEditorMetrics.timestampChipGlyphSize : MeetingPageMetrics.timeLinkGlyphSize),
+                           weight: .state)
                     .foregroundStyle(isActive ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
             }
             Text(time)
-                .font(MuesliTheme.font(size: MeetingPageMetrics.timeLinkFontSize, weight: .medium))
+                .font(MuesliTheme.font(size: isChip ? NotesEditorMetrics.timestampChipFontSize : MeetingPageMetrics.timeLinkFontSize,
+                                        weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(isActive ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, action == nil ? 0 : rem(MeetingPageMetrics.timeLinkPaddingX))
-        .padding(.vertical, action == nil ? 0 : rem(MeetingPageMetrics.timeLinkPaddingY))
+        .padding(.horizontal, action == nil ? 0 : rem(isChip ? NotesEditorMetrics.timestampChipPaddingX : MeetingPageMetrics.timeLinkPaddingX))
+        .padding(.vertical, action == nil || isChip ? 0 : rem(MeetingPageMetrics.timeLinkPaddingY))
+        .frame(height: isChip && action != nil ? rem(NotesEditorMetrics.chipHeight) : nil)
         .background(action == nil ? Color.clear : MuesliTheme.surfacePrimary,
-                    in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                    in: RoundedRectangle(cornerRadius: rem(isChip ? NotesEditorMetrics.timestampChipCorner : MuesliTheme.cornerSmall)))
         .contentShape(Rectangle())
     }
 }

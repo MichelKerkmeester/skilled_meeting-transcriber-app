@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks how a meeting's notes are drawn from Markdown and that an edit made in the notes editor is kept by the meeting. The fixture meeting was never summarized, so its notes are the title and the transcript, which makes the added line easy to spot.
+This scenario checks how a meeting's notes are drawn from Markdown and that an edit made in the notes editor is kept by the meeting. The fixture meeting was never summarized, so its notes are the title and the transcript, which makes the added line easy to spot. The notes surface is the always-editable notes block editor with the persistent Notes toolbar, block handles, selection bubble and visible page actions.
 
 ---
 

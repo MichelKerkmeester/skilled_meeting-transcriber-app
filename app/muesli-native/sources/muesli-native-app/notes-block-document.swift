@@ -713,8 +713,12 @@ struct NotesBlock: Equatable, Sendable, Identifiable {
             var marker: Character = "-"
             if case .bullet(let character) = listMarker { marker = character }
             let state = (task?.isChecked ?? false) ? "x" : " "
-            var line = "\(marker) [\(state)] \(inline?.canonicalMarkdown ?? text)"
-            if let suffix = task?.suffix, !suffix.isEmpty { line += " " + suffix }
+            let content = inline?.canonicalMarkdown ?? text
+            var line = "\(marker) [\(state)] "
+            if !content.isEmpty { line += content }
+            if let suffix = task?.suffix, !suffix.isEmpty {
+                line += content.isEmpty ? suffix : " " + suffix
+            }
             lines = [line]
         case .quote:
             if text.isEmpty {
@@ -1114,6 +1118,13 @@ struct NotesBlockDocument: Equatable, Sendable {
             return makeBlock(kind: .quote, lines: lines, start: start, end: end, text: stripped.joined(separator: "\n"))
         }
 
+        // A chapter marker line starts its own block so the editor can hide it from the prose
+        // while the stored line and its line ending stay byte exact.
+        if !content.hasPrefix(" "), !content.hasPrefix("\t"), isChapterMarkerLine(content) {
+            return makeBlock(kind: .paragraph, lines: lines, start: start, end: start + 1, text: content,
+                             inline: NotesInlineParser.parse(content))
+        }
+
         // Divider and unmodeled thematic breaks.
         if isDividerLine(content) {
             return makeBlock(kind: .divider, lines: lines, start: start, end: start + 1, text: trimmed)
@@ -1271,6 +1282,14 @@ struct NotesBlockDocument: Equatable, Sendable {
         return trimmed.allSatisfy { $0 == first }
     }
 
+    private static func isChapterMarkerLine(_ content: String) -> Bool {
+        let trimmed = content.trimmingCharacters(in: .whitespaces)
+        guard let space = trimmed.firstIndex(where: { $0 == " " || $0 == "\t" }) else { return false }
+        let token = String(trimmed[..<space])
+        guard ContextRailModel.clockSeconds(token) != nil else { return false }
+        return !trimmed[trimmed.index(after: space)...].trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     private static func isQuoteLine(_ content: String) -> Bool {
         var spaces = 0
         for character in content {
@@ -1416,5 +1435,93 @@ struct NotesBlockDocument: Equatable, Sendable {
         var end = start + 1
         while end < lines.count, !lines[end].isBlank { end += 1 }
         return end
+    }
+}
+
+
+// MARK: - 7. EDITOR PRESENTATION HELPERS
+
+enum NotesTextColor: String, CaseIterable, Equatable, Sendable {
+    case amber
+    case coral
+    case green
+    case blue
+    case violet
+
+    var title: String { rawValue.capitalized }
+}
+
+extension NotesBlock {
+    /// The source timestamp a block carries, either through task metadata or an inline seek link.
+    var timestampLink: NotesTimestampLink? {
+        if let taskTimestamp = task?.timestamp { return taskTimestamp }
+        if let inline {
+            for run in inline.runs {
+                guard let link = run.link, link.hasPrefix("#t="),
+                      let parsed = NotesTimestampLink.parse(label: run.text, destination: link) else { continue }
+                return parsed
+            }
+        }
+        let pattern = try? NSRegularExpression(pattern: #"\[([0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)\]\(#t=([0-9]+)\)"#)
+        let haystack = text as NSString
+        if let match = pattern?.firstMatch(in: text, options: [], range: NSRange(location: 0, length: haystack.length)),
+           match.numberOfRanges > 2 {
+            let label = haystack.substring(with: match.range(at: 1))
+            let seconds = haystack.substring(with: match.range(at: 2))
+            return NotesTimestampLink.parse(label: label, destination: "#t=\(seconds)")
+        }
+        return nil
+    }
+
+    /// A chapter marker line starts with a clock and a title. The editor keeps it in the stored
+    /// notes for the context rail while hiding it from the editable prose.
+    var isChapterMarker: Bool {
+        let plain = (inline?.plainText ?? text).trimmingCharacters(in: .whitespaces)
+        guard let space = plain.firstIndex(where: { $0 == " " || $0 == "\t" }) else { return false }
+        let token = String(plain[..<space])
+        guard ContextRailModel.clockSeconds(token) != nil else { return false }
+        return !plain[plain.index(after: space)...].trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// The plain rendered text the editor's text view draws for this block. Inline delimiters are
+    /// presentation, so the view draws styled runs without them; task metadata, block markers and
+    /// trailing seek links are drawn as chips beside the text.
+    var renderedText: String {
+        switch kind {
+        case .task:
+            return inline?.plainText ?? text
+        case .paragraph, .heading, .bulletedList, .numberedList, .quote, .callout:
+            var plain = inline?.plainText ?? text
+            if let timestamp = timestampLink, let range = plain.range(of: timestamp.display, options: .backwards) {
+                plain.removeSubrange(range)
+                plain = plain.trimmingCharacters(in: .whitespaces)
+            }
+            return plain
+        case .codeBlock:
+            return code?.bodyText ?? text
+        case .toggle:
+            return toggle?.summary ?? text
+        case .divider:
+            return ""
+        case .opaque:
+            return String(source.dropLast(trailingTerminator.count))
+        }
+    }
+}
+
+extension NotesInlineContent {
+    /// Rebuilds spans from runs when a block edit produced runs without parser spans.
+    var derivedSpans: [NotesInlineSpan] {
+        var offset = 0
+        var result: [NotesInlineSpan] = []
+        for run in runs {
+            let length = (run.text as NSString).length
+            if length > 0, !run.styles.isEmpty || run.link != nil || run.color != nil {
+                result.append(NotesInlineSpan(contentRange: NSRange(location: offset, length: length),
+                                              styles: run.styles, link: run.link, color: run.color))
+            }
+            offset += length
+        }
+        return result
     }
 }

@@ -199,7 +199,6 @@ struct MeetingDetailView: View {
     @State private var panelNewFolderName = ""
     @State private var peopleNames: [String] = []
     @State private var speakerNameChanges = 0
-    @State private var hasNotesSelection = false
     @State private var showsMyNotes = false
     /// The page width in points, read from the page container for the wide and narrow rules.
     @State private var pageContentWidth: CGFloat = 0
@@ -215,23 +214,23 @@ struct MeetingDetailView: View {
     @Environment(\.meetingPlayerRenderPreview) private var playerRenderPreview
     @Environment(\.meetingRecordingElapsedText) private var recordingElapsedText
     @Environment(\.meetingPageRenderDocumentMode) private var renderDocumentMode
+    @Environment(\.meetingNotesEditorRender) private var notesEditorRender
     private var isInProgress: Bool { meeting?.status == .recording || meeting?.status == .processing }
     @State private var isSummarizing = false
     private var isRetranscribing: Bool {
         guard let id = meeting?.id else { return false }
         return appState.meetingRetranscriptions[id]?.isRunning == true
     }
-    @State private var isEditingNotes = false
     @State private var isEditingTranscript = false
     @State private var editableTitle: String
     @State private var editableNotes: String
-    @State private var editingNotesCitation: MeetingChatCitation?
-    @State private var editingNotesSource: MeetingNotesSource?
     @State private var editableTranscript: String
     @State private var editableManualNotes: String
     @State private var loadedMeetingID: Int64?
     @State private var manualNotesSaveStatus: ManualNotesSaveStatus = .saved
-    @State private var manualEditorCommand: MarkdownEditorCommand?
+    @State private var notesSaveStatus: NotesSavedStatus = .saved
+    @State private var notesSavePending = false
+    @State private var notesSaveReadbackTask: DispatchWorkItem?
     @State private var pendingTemplateID: String
     @State private var regenerateUndo = MeetingRegenerateUndo()
     @State private var documentMode: MeetingDocumentMode
@@ -326,7 +325,10 @@ struct MeetingDetailView: View {
                 .onAppear {
                     if let renderDocumentMode { documentMode = renderDocumentMode }
                 }
-                .onChange(of: meeting.id) { _, _ in
+                .onChange(of: meeting.id) { previousID, _ in
+                    if previousID != meeting.id, let old = controller.meeting(id: previousID) {
+                        flushPendingNotesSave(for: old, meetingID: previousID)
+                    }
                     searchHighlight = nil
                     searchFindQuery = nil
                     syncLocalState(with: meeting)
@@ -338,8 +340,24 @@ struct MeetingDetailView: View {
                     syncManualNotesState(with: meeting)
                 }
                 .onChange(of: showsMyNotes) { _, _ in
-                    guard !isEditingNotes else { return }
-                    editableNotes = Self.notesContent(for: meeting, citation: citationTarget(for: meeting)?.citation, showsMyNotes: showsMyNotes)
+                    flushPendingNotesSave(for: meeting)
+                    editableNotes = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+                    notesSaveStatus = .saved
+                    notesSavePending = false
+                }
+                .onChange(of: documentMode) { previous, current in
+                    if previous == .notes, current != .notes {
+                        flushPendingNotesSave(for: meeting)
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                    flushPendingNotesSave(for: meeting)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                    flushPendingNotesSave(for: meeting)
+                }
+                .onDisappear {
+                    flushPendingNotesSave(for: meeting)
                 }
                 .task(id: MeetingSpeakerNamesModel.LoadKey(meetingID: meeting.id, transcript: meeting.rawTranscript)) {
                     // Switching meetings cancels this task, and a read that finishes late must not overwrite the new meeting's names.
@@ -572,23 +590,16 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func editButton(for meeting: MeetingRecord) -> some View {
         iconButton(
-            isEditingNotes || isEditingTranscript ? "checkmark.circle" : "pencil",
+            isEditingTranscript ? "checkmark.circle" : "pencil",
             label: editButtonLabel
         ) {
             toggleEditing(for: meeting)
         }
-        .disabled(isRetranscribing && !isEditingNotes && !isEditingTranscript)
+        .disabled(isRetranscribing && !isEditingTranscript)
     }
 
     private func toggleEditing(for meeting: MeetingRecord) {
-        if isEditingNotes {
-            notesSaveTask?.cancel()
-            notesSaveTask = nil
-            Self.saveNotes(for: meeting, notes: editableNotes, citation: editingNotesCitation, source: editingNotesSource, controller: controller)
-            isEditingNotes = false
-            editingNotesCitation = nil
-            editingNotesSource = nil
-        } else if isEditingTranscript {
+        if isEditingTranscript {
             guard !isRetranscribing else { return }
             transcriptSaveTask?.cancel()
             transcriptSaveTask = nil
@@ -609,12 +620,6 @@ struct MeetingDetailView: View {
             transcriptEditOriginalTranscript = meeting.rawTranscript
             transcriptEditHadStructuredNotes = meeting.notesState == .structuredNotes
             isEditingTranscript = true
-        } else {
-            documentMode = .notes
-            editingNotesCitation = citationTarget(for: meeting)?.citation
-            editingNotesSource = Self.notesSource(for: meeting, citation: editingNotesCitation, showsMyNotes: showsMyNotes)
-            editableNotes = Self.notesContent(for: meeting, citation: editingNotesCitation, showsMyNotes: showsMyNotes)
-            isEditingNotes = true
         }
     }
 
@@ -680,7 +685,7 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func contentToolbar(for meeting: MeetingRecord) -> some View {
         let offersSource = documentMode == .notes && Self.offersMyNotesSwitch(for: meeting)
-        let isEditing = isEditingNotes || isEditingTranscript
+        let isEditing = isEditingTranscript
         if offersSource || isEditing {
             HStack(spacing: MuesliTheme.spacing8) {
                 if offersSource {
@@ -692,12 +697,11 @@ struct MeetingDetailView: View {
                         size: .compact,
                         title: { $0 ? "My notes" : "AI notes" }
                     )
-                    .disabled(isEditingNotes)
                     .accessibilityIdentifier("meeting.notes.sourceSwitch")
                 }
                 Spacer()
                 if isEditing {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: rem(MuesliTheme.spacing6)) {
                         editButton(for: meeting)
                         MuesliShortcutHint(shortcut: MeetingDetailShortcuts.edit)
                     }
@@ -744,10 +748,7 @@ struct MeetingDetailView: View {
     }
 
     private var editButtonLabel: String {
-        if isEditingNotes || isEditingTranscript {
-            return "Done"
-        }
-        return documentMode == .transcript ? "Edit Transcript" : "Edit Notes"
+        isEditingTranscript ? "Done" : "Edit transcript"
     }
 
     private func primarySummaryActionLabel(for meeting: MeetingRecord) -> String {
@@ -758,8 +759,8 @@ struct MeetingDetailView: View {
         switch documentMode {
         case .notes:
             return Self.copyContent(for: meeting, content: .notes,
-                                    editedText: isEditingNotes ? editableNotes : nil,
-                                    citation: isEditingNotes ? editingNotesCitation : citationTarget(for: meeting)?.citation,
+                                    editedText: notesSavePending || editableNotes != Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes) ? editableNotes : nil,
+                                    citation: citationTarget(for: meeting)?.citation,
                                     speakerNames: controller.speakerDisplayNames(meetingID: meeting.id),
                                     showsMyNotes: showsMyNotes)
         case .transcript:
@@ -948,15 +949,51 @@ struct MeetingDetailView: View {
         controller.updateMeetingTitle(id: meetingID, title: editableTitle)
     }
 
-    private func debounceSaveNotes(for meeting: MeetingRecord) {
+    /// Every note edit marks the local draft as saving at once, persists it through the
+    /// existing local save path with a short debounce, and returns to saved only after the
+    /// local store reads the same text back.
+    private func notesDidChange(_ markdown: String, for meeting: MeetingRecord) {
+        editableNotes = markdown
+        notesSavePending = true
+        notesSaveStatus = .saving
         notesSaveTask?.cancel()
-        let notes = editableNotes
-        let citation = editingNotesCitation
-        let source = editingNotesSource
-        let c = controller
-        let item = DispatchWorkItem { Self.saveNotes(for: meeting, notes: notes, citation: citation, source: source, controller: c) }
+        let item = DispatchWorkItem { [meeting] in
+            commitNotesSave(for: meeting)
+        }
         notesSaveTask = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: item)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: item)
+    }
+
+    private func commitNotesSave(for meeting: MeetingRecord, meetingID: Int64? = nil) {
+        let targetID = meetingID ?? meeting.id
+        guard notesSavePending, loadedMeetingID == targetID else { return }
+        let notes = editableNotes
+        let source = Self.notesSource(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+        Self.saveNotes(for: meeting, notes: notes, citation: nil, source: source, controller: controller)
+        notesSavePending = false
+        scheduleNotesReadback(meetingID: targetID, notes: notes, source: source)
+    }
+
+    private func scheduleNotesReadback(meetingID: Int64, notes: String, source: MeetingNotesSource) {
+        notesSaveReadbackTask?.cancel()
+        let item = DispatchWorkItem { [controller] in
+            guard loadedMeetingID == meetingID else { return }
+            let current = controller.meeting(id: meetingID)
+            let stored = source == .manual ? current?.manualNotes : current?.formattedNotes
+            if stored == notes {
+                notesSaveStatus = .saved
+            }
+        }
+        notesSaveReadbackTask = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: item)
+    }
+
+    private func flushPendingNotesSave(for meeting: MeetingRecord, meetingID: Int64? = nil) {
+        let targetID = meetingID ?? meeting.id
+        notesSaveTask?.cancel()
+        notesSaveTask = nil
+        guard notesSavePending, loadedMeetingID == targetID else { return }
+        commitNotesSave(for: meeting, meetingID: targetID)
     }
 
     private func debounceSaveTranscript(meetingID: Int64) {
@@ -1086,8 +1123,14 @@ struct MeetingDetailView: View {
         let meetingChanged = previousMeetingID != meeting?.id
         loadedMeetingID = meeting?.id
         editableTitle = meeting?.title ?? ""
-        if meetingChanged || !isEditingNotes {
-            editableNotes = meeting.map { Self.notesContent(for: $0, citation: citationTarget(for: $0)?.citation, showsMyNotes: showsMyNotes) } ?? ""
+        if meetingChanged {
+            notesSavePending = false
+            notesSaveStatus = .saved
+            notesSaveTask?.cancel()
+            notesSaveTask = nil
+        }
+        if meetingChanged || !notesSavePending {
+            editableNotes = meeting.map { Self.notesContent(for: $0, citation: nil, showsMyNotes: showsMyNotes) } ?? ""
         }
         if meetingChanged || !isEditingTranscript {
             editableTranscript = meeting?.rawTranscript ?? ""
@@ -1104,15 +1147,11 @@ struct MeetingDetailView: View {
         }
         pendingTemplateID = meeting.map { controller.meetingTemplateSnapshot(for: $0).id } ?? controller.defaultMeetingTemplate().id
         if meetingChanged {
-            hasNotesSelection = false
             showsMyNotes = false
             notesSearchTerms = []
             transcriptSeekRequest = nil
             recordingLayout = .sideBySide
             documentMode = meeting.map(Self.defaultDocumentMode(for:)) ?? .notes
-            isEditingNotes = false
-            editingNotesCitation = nil
-            editingNotesSource = nil
             isEditingTranscript = false
             showFolderPopover = false
             showNewFolderPrompt = false
@@ -1242,7 +1281,7 @@ extension MeetingDetailView {
             isSummarizing: isSummarizing,
             isRetranscribing: isRetranscribing,
             isSplitting: isSplitting,
-            isEditing: isEditingNotes || isEditingTranscript,
+            isEditing: isEditingTranscript,
             canDiscardProcessing: meeting.status == .processing && appState.discardableStopMeetingIDs.contains(meeting.id)
         )
     }
@@ -1299,7 +1338,7 @@ extension MeetingDetailView {
             flushTitleSave(meetingID: meeting.id)
             controller.requestStopMeetingRecording()
         case .markMoment:
-            manualEditorCommand = MarkdownEditorCommand(kind: .mark)
+            insertRecordingMark(meeting: meeting)
         case .recordScreen: controller.startMeetingScreenRecording()
         case .discardRecording: controller.discardMeetingWithConfirmation()
         case .discardProcessing: controller.discardProcessingMeetingWithConfirmation(id: meeting.id)
@@ -1966,7 +2005,8 @@ extension MeetingDetailView {
     }
 
     private func documentTabsRow(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
-        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+        let compact = pageIsNarrow || columnWidth <= NotesEditorMetrics.narrowContentWidth * MuesliTheme.zoom.factor
+        return HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
             MuesliUnderlineTabs(
                 options: [MeetingDocumentMode.notes, .transcript],
                 selection: $documentMode,
@@ -1974,56 +2014,92 @@ extension MeetingDetailView {
                 title: { $0 == .notes ? "Notes" : "Transcript" },
                 shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript }
             )
-            .disabled(isEditingNotes || isEditingTranscript)
+            .disabled(isEditingTranscript)
+            .fixedSize(horizontal: true, vertical: false)
+            .layoutPriority(1)
             .accessibilityIdentifier("meeting.documentTabs")
-            Spacer(minLength: 0)
-            Button { toggleEditing(for: meeting) } label: {
-                HStack(spacing: MuesliTheme.spacing6) {
-                    MuesliIcon(isEditingNotes || isEditingTranscript ? .checkCircle : .pencilSimple,
-                               size: MuesliTheme.glyphSmall,
-                               weight: isEditingNotes || isEditingTranscript ? .state : .line)
-                    Text(editActionLabel(for: meeting))
-                        .font(MuesliTheme.font(size: MeetingPageMetrics.tabActionSize))
-                }
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(minHeight: MuesliTheme.controlHeight)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.muesli(.quiet))
-            .disabled(isRetranscribing && !isEditingNotes && !isEditingTranscript)
-            .help(editActionLabel(for: meeting))
-            .accessibilityLabel(editActionLabel(for: meeting))
+            Spacer(minLength: rem(MuesliTheme.spacing8))
+            MuesliPageActions(actions: pageActionItems(for: meeting, compact: compact))
+                .fixedSize(horizontal: true, vertical: false)
         }
         .frame(width: columnWidth)
+        .frame(height: rem(MeetingPageMetrics.tabRowHeight))
         .frame(maxWidth: .infinity, alignment: .center)
     }
 
-    private func editActionLabel(for meeting: MeetingRecord) -> String {
-        if isEditingNotes || isEditingTranscript { return "Done editing" }
-        return documentMode == .transcript ? "Edit transcript" : "Edit notes"
+    /// The always-visible actions beside the meeting tabs. They stay on screen in both tabs:
+    /// the notes set covers the document, the transcript set adds the excerpt to notes.
+    private func pageActionItems(for meeting: MeetingRecord, compact: Bool) -> [MuesliPageAction] {
+        switch documentMode {
+        case .notes:
+            let regenerateTitle = hasPendingTemplateChange(for: meeting)
+                ? "Apply template"
+                : (compact ? "Regenerate" : "Regenerate summary")
+            return [
+                MuesliPageAction(id: "template", title: "Template", symbol: "rectangle.split.3x1",
+                                 showsChevron: true, help: "Choose a meeting template") {
+                    openPanelPage(.template, title: "Template", meeting: meeting)
+                },
+                MuesliPageAction(id: "regenerate", title: regenerateTitle, symbol: "arrow.clockwise",
+                                 isEnabled: !isSummarizing && !isRetranscribing, help: regenerateTitle) {
+                    beginSummary(for: meeting)
+                },
+                MuesliPageAction(id: "copy", title: "Copy", symbol: "doc.on.doc", help: "Copy notes") {
+                    runPrimary(for: meeting)
+                },
+                MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up", help: "Export the meeting") {
+                    openPanelPage(.export, title: "Export", meeting: meeting)
+                },
+                MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right",
+                                 emphasis: .tinted, help: "Ask about this meeting") {
+                    controller.showMeetingChatWindow()
+                },
+            ]
+        case .transcript:
+            return [
+                MuesliPageAction(id: "add-to-notes", title: "Add to notes", symbol: "plus",
+                                 isEnabled: !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                                 help: "Insert a transcript excerpt into the notes") {
+                    addTranscriptExcerptToNotes(meeting: meeting)
+                },
+                MuesliPageAction(id: "copy", title: "Copy", symbol: "doc.on.doc", help: "Copy transcript") {
+                    runPrimary(for: meeting)
+                },
+                MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up", help: "Export the meeting") {
+                    openPanelPage(.export, title: "Export", meeting: meeting)
+                },
+                MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right",
+                                 emphasis: .tinted, help: "Ask about this meeting") {
+                    controller.showMeetingChatWindow()
+                },
+            ]
+        }
+    }
+
+    private func openPanelPage(_ id: MeetingDetailActionItem.ID, title: String, meeting: MeetingRecord) {
+        guard let sections = actionPage(id, meeting: meeting) else { return }
+        chrome?.closeChatPanel()
+        panel.open()
+        panel.openPage(title: title, sections: sections)
+    }
+
+    private func addTranscriptExcerptToNotes(meeting: MeetingRecord) {
+        let turns = TranscriptTurns.turns(from: meeting.rawTranscript)
+        guard let turn = turns.first(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else { return }
+        let seconds = Int(TranscriptPlayback.relativeOffset(turn.timestamp ?? "") ?? 0)
+        let label = turn.timestamp ?? NotesTimestampLink.format(seconds: seconds)
+        let excerpt = turn.text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        let quote = MeetingActionBarPattern.transcriptQuoteBlock(excerpt: excerpt, timestamp: label, seconds: seconds)
+        var notes = editableNotes.trimmingCharacters(in: .newlines)
+        if !notes.isEmpty { notes += "\n\n" }
+        notes += quote + "\n"
+        notesDidChange(notes, for: meeting)
+        documentMode = .notes
     }
 
     @ViewBuilder
     private func documentBody(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
-        if isEditingNotes {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                contentToolbar(for: meeting)
-                TextEditor(text: $editableNotes)
-                    .font(MuesliTheme.font(size: MeetingPageMetrics.editorFontSize, design: .monospaced))
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .scrollContentBackground(.hidden)
-                    .padding(.vertical, MuesliTheme.spacing16)
-                    .padding(.horizontal, -rem(MarkdownRichTextEditor.lineFragmentPadding))
-                    .background(MuesliTheme.backgroundBase)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .onChange(of: editableNotes) { _, _ in
-                        debounceSaveNotes(for: meeting)
-                    }
-            }
-            .padding(.horizontal, rem(MeetingPageMetrics.notesContentPadding))
-            .frame(width: columnWidth, alignment: .leading)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        } else if isEditingTranscript {
+        if isEditingTranscript {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
                 contentToolbar(for: meeting)
                 TextEditor(text: $editableTranscript)
@@ -2031,7 +2107,6 @@ extension MeetingDetailView {
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .padding(.vertical, MuesliTheme.spacing16)
-                    .padding(.horizontal, -rem(MarkdownRichTextEditor.lineFragmentPadding))
                     .background(MuesliTheme.backgroundBase)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .onChange(of: editableTranscript) { _, _ in
@@ -2055,6 +2130,7 @@ extension MeetingDetailView {
                 MeetingNotesView(markdown: meeting.manualNotes)
                     .frame(height: rem(200))
             }
+            .padding(.horizontal, rem(MeetingPageMetrics.notesColumnInset))
         }
         if meeting.source == .granolaImport, documentMode == .notes, meeting.formattedNotes.isEmpty {
             Text("No summary was included in this export.")
@@ -2064,40 +2140,47 @@ extension MeetingDetailView {
             Text("No transcript was included in this export.")
                 .foregroundStyle(MuesliTheme.textSecondary)
         }
-        let notesMarkdown = Self.notesDisplayContent(
+        let displayMarkdown = Self.notesDisplayContent(
             for: meeting, citation: sourceTarget?.citation,
             speakerNames: shownNames?.names ?? [:], showsMyNotes: showsMyNotes
         )
-        let citationRange = sourceTarget.flatMap {
-            $0.showsTranscript || $0.citation.kind == .title
-                ? nil : $0.locate(in: citationText(meeting, kind: $0.citation.kind))
-        }
-        let _ = notesPaneProbe?(notesMarkdown)
-        let togglesCheckbox = !isEditingNotes && sourceTarget == nil
-            && (meeting.status == .completed || meeting.status == .noteOnly)
-        let toggleCheckbox: ((Int) -> Void)? = togglesCheckbox ? { index in
-            let source = Self.notesSource(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
-            let stored = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
-            guard let updated = MeetingNotesCheckbox.toggled(stored, line: index) else { return }
-            Self.saveNotes(for: meeting, notes: updated, source: source, controller: controller)
-        } : nil
+        let storedMarkdown = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+        let _ = notesPaneProbe?(displayMarkdown)
         let _ = transcriptNamesProbe?(meeting.id, shownNames?.meetingID)
-        ZStack(alignment: .topLeading) {
-            MeetingNotesView(
-                markdown: notesMarkdown,
-                citationRange: citationRange,
+        let notesCompact = pageIsNarrow || columnWidth <= NotesEditorMetrics.narrowContentWidth * MuesliTheme.zoom.factor
+        let people = headerPeople(for: meeting).map(\.displayName)
+        let referenceDate = MeetingBrowserLogic.parseDate(meeting.startTime) ?? Date()
+        let playhead = Int(playerRenderPreview?.currentTime ?? playback.currentTime)
+        let notesPane = ZStack(alignment: .topLeading) {
+            NotesBlockEditor(
+                markdown: storedMarkdown,
+                columnWidth: columnWidth,
+                people: people,
+                referenceDate: referenceDate,
+                playheadSeconds: playhead,
                 searchTerms: notesSearchTerms,
-                searchScrollRange: searchHighlight,
-                onToggleCheckbox: toggleCheckbox,
-                onSeekTime: { time in seekToSourceTime(time, meeting: meeting) },
-                alignsToPageEdge: true,
-                verticalInset: MeetingPageMetrics.notesTopInset
+                savedStatus: notesSaveStatus,
+                isCompact: notesCompact,
+                renderState: notesEditorRender,
+                onMarkdownChange: { notes in notesDidChange(notes, for: meeting) },
+                onSeek: { seconds in seekToNotesSource(seconds, meeting: meeting) },
+                onAskBlock: { _ in controller.showMeetingChatWindow() },
+                onRequestMeetingChat: { controller.showMeetingChatWindow() },
+                onOpenChat: { controller.showMeetingChatWindow() }
             )
-            .padding(.horizontal, rem(pageIsNarrow ? 0 : MeetingPageMetrics.notesColumnInset))
-            .opacity(documentMode == .notes ? 1 : 0)
-            .allowsHitTesting(documentMode == .notes)
-            .accessibilityHidden(documentMode != .notes)
+            .id("\(meeting.id)-\(showsMyNotes ? "my" : "ai")")
+        }
+        .padding(.top, rem(MuesliTheme.spacing8))
+        .frame(width: columnWidth)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .opacity(documentMode == .notes ? 1 : 0)
+        .allowsHitTesting(documentMode == .notes)
+        .accessibilityHidden(documentMode != .notes)
 
+        ZStack(alignment: .topLeading) {
+            if documentMode == .notes || notesEditorRender != nil {
+                notesPane
+            }
             MeetingTranscriptView(
                 transcript: meeting.rawTranscript,
                 citationRange: sourceTarget.flatMap { $0.showsTranscript ? $0.locate(in: meeting.rawTranscript) : nil },
@@ -2115,6 +2198,16 @@ extension MeetingDetailView {
         }
         .frame(width: columnWidth)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func seekToNotesSource(_ seconds: Int, meeting: MeetingRecord) {
+        if let playback = transcriptPlayback(for: meeting) {
+            playback.seek(toTime: TimeInterval(seconds))
+            transcriptSeekSerial += 1
+            transcriptSeekRequest = TranscriptSeekRequest(serial: transcriptSeekSerial, seconds: TimeInterval(seconds))
+        } else {
+            seekToSourceTime(ContextRailModel.clockLabel(seconds: TimeInterval(seconds)), meeting: meeting)
+        }
     }
 
     private func seekToSourceTime(_ time: String, meeting: MeetingRecord) {
@@ -2195,60 +2288,56 @@ extension MeetingDetailView {
                     MuesliIcon(.fileText, size: MuesliTheme.glyphMedium)
                         .foregroundStyle(MuesliTheme.textSecondary)
                 },
-                accessory: { notesFormattingAccessory(editable: editable) }
+                accessory: { EmptyView() }
             )
             .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
             .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
             .overlay(alignment: .bottom) { paneHairline }
-            MarkdownRichTextEditor(
-                text: $editableManualNotes,
-                command: $manualEditorCommand,
-                shouldFocus: false,
-                isEditable: editable,
-                onTextChange: { notes in
-                    guard editable else { return }
-                    saveManualNotes(meetingID: meeting.id, notes: notes)
-                },
-                onSelectionChange: { hasNotesSelection = $0 },
-                horizontalInset: MarkdownRichTextEditor.horizontalInset(forTextAt: 32),
-                usesPageType: true
-            )
-            .background(MuesliTheme.backgroundBase)
-            .accessibilityHint("Add a notes line with the current time (Command-Shift-M)")
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
+            manualNotesBlockEditor(meeting, editable: editable)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
         }
         .background(MuesliTheme.backgroundBase)
     }
 
-    private func notesFormattingAccessory(editable: Bool) -> some View {
-        HStack(spacing: rem(MuesliTheme.spacing4)) {
-            noteFormatButton(icon: .textAa, label: "Heading") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .heading)
-            }
-            noteFormatButton(icon: .textB, label: "Bold") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .bold)
-            }
-            noteFormatButton(icon: .listBullets, label: "Bullet list") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
-            }
-            noteFormatButton(icon: .listChecks, label: "Checklist") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
-            }
+    /// The always-editable block editor for the live and processing My notes pane.
+    private func manualNotesBlockEditor(_ meeting: MeetingRecord, editable: Bool) -> some View {
+        GeometryReader { proxy in
+            let column = min(max(proxy.size.width - 2 * rem(MeetingPageMetrics.paneHeaderHorizontalPadding), 0),
+                             rem(NotesEditorMetrics.toolbarWidth))
+            NotesBlockEditor(
+                markdown: editableManualNotes,
+                columnWidth: column,
+                people: headerPeople(for: meeting).map(\.displayName),
+                referenceDate: MeetingBrowserLogic.parseDate(meeting.startTime) ?? Date(),
+                playheadSeconds: recordingPlayheadSeconds(),
+                searchTerms: [],
+                savedStatus: manualNotesSaveStatus == .saved ? .saved : .saving,
+                isCompact: column <= NotesEditorMetrics.narrowContentWidth * MuesliTheme.zoom.factor,
+                onMarkdownChange: { notes in
+                    guard editable else { return }
+                    editableManualNotes = notes
+                    saveManualNotes(meetingID: meeting.id, notes: notes)
+                },
+                onSeek: { _ in },
+                onAskBlock: { _ in controller.showMeetingChatWindow() },
+                onRequestMeetingChat: { controller.showMeetingChatWindow() }
+            )
+            .frame(width: column)
+            .frame(maxWidth: .infinity, alignment: .center)
         }
-        .disabled(!editable)
+        .accessibilityHint("Add a notes line with the current time (Command-Shift-M)")
     }
 
-    private func noteFormatButton(icon: AIIconName, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            MuesliIcon(icon, size: MuesliTheme.glyphSmall)
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize), height: rem(MeetingPageMetrics.transcriptFindButtonSize))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.muesli(.quiet))
-        .help(label)
-        .accessibilityLabel(label)
+    private func recordingPlayheadSeconds() -> Int {
+        guard let startedAt = controller.activeMeetingStartedAt else { return 0 }
+        return max(Int(Date().timeIntervalSince(startedAt)), 0)
+    }
+
+    private func insertRecordingMark(meeting: MeetingRecord) {
+        let prefix = MeetingMark.prefix(for: Date(), timeZone: .current)
+        editableManualNotes = MeetingMark.insertion(prefix: prefix, textBeforeCursor: editableManualNotes)
+        saveManualNotes(meetingID: meeting.id, notes: editableManualNotes)
     }
 
     private var paneHairline: some View {
@@ -2339,27 +2428,14 @@ extension MeetingDetailView {
                     MuesliIcon(.fileText, size: MuesliTheme.glyphMedium)
                         .foregroundStyle(MuesliTheme.textSecondary)
                 },
-                accessory: { notesFormattingAccessory(editable: editable) }
+                accessory: { EmptyView() }
             )
             .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
             .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
             .overlay(alignment: .bottom) { paneHairline }
-            MarkdownRichTextEditor(
-                text: $editableManualNotes,
-                command: $manualEditorCommand,
-                shouldFocus: false,
-                isEditable: editable,
-                onTextChange: { notes in
-                    guard editable else { return }
-                    saveManualNotes(meetingID: meeting.id, notes: notes)
-                },
-                onSelectionChange: { hasNotesSelection = $0 },
-                horizontalInset: MarkdownRichTextEditor.horizontalInset(forTextAt: 32),
-                usesPageType: true
-            )
-            .background(MuesliTheme.backgroundBase)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
+            manualNotesBlockEditor(meeting, editable: editable)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
         }
         .frame(width: maxWidth)
         .background(MuesliTheme.backgroundBase)
@@ -2367,20 +2443,56 @@ extension MeetingDetailView {
 
     // MARK: - Action bar
 
+    @ViewBuilder
     private func pageActionBar(_ meeting: MeetingRecord) -> some View {
         let bar = barContent(for: meeting)
-        return MuesliActionBar(
-            title: bar.title,
-            detail: bar.detail,
-            toast: bar.toast,
-            toastActionLabel: bar.toastActionLabel,
-            onToastAction: { runToastAction() },
-            primaryLabel: bar.primaryLabel,
-            onPrimary: { runPrimary(for: meeting) },
-            onAsk: { controller.showMeetingChatWindow() },
-            onActions: { togglePanel() },
-            barHeight: rem(MeetingPageMetrics.actionBarHeight)
-        )
+        if meeting.status == .completed {
+            if documentMode == .transcript {
+                MuesliActionBar(
+                    title: "Transcript",
+                    toast: bar.toast,
+                    toastActionLabel: bar.toastActionLabel,
+                    onToastAction: { runToastAction() },
+                    hintLabel: "Copy transcript",
+                    hintShortcut: MeetingDetailShortcuts.copy,
+                    onHint: { runPrimary(for: meeting) },
+                    hintInk: MuesliTheme.textPrimary,
+                    onAsk: { controller.showMeetingChatWindow() },
+                    onActions: { togglePanel() },
+                    barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                )
+            } else {
+                MuesliActionBar(
+                    title: "Notes",
+                    detail: nil,
+                    toast: bar.toast,
+                    toastActionLabel: bar.toastActionLabel,
+                    onToastAction: { runToastAction() },
+                    hintLabel: "Copy notes",
+                    hintShortcut: MeetingDetailShortcuts.copy,
+                    onHint: { runPrimary(for: meeting) },
+                    savedStatus: notesSaveStatus == .saved ? "Saved on this Mac" : "Saving",
+                    savedStatusShowsCheck: notesSaveStatus == .saved,
+                    hintInk: MuesliTheme.textPrimary,
+                    onAsk: { controller.showMeetingChatWindow() },
+                    onActions: { togglePanel() },
+                    barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                )
+            }
+        } else {
+            MuesliActionBar(
+                title: bar.title,
+                detail: bar.detail,
+                toast: bar.toast,
+                toastActionLabel: bar.toastActionLabel,
+                onToastAction: { runToastAction() },
+                primaryLabel: bar.primaryLabel,
+                onPrimary: { runPrimary(for: meeting) },
+                onAsk: { controller.showMeetingChatWindow() },
+                onActions: { togglePanel() },
+                barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+            )
+        }
     }
 
     // MARK: - Context rail data

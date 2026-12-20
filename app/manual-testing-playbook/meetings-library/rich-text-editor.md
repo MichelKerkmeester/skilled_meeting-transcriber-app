@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the notes editor inside a live meeting: the formatting commands, the style a heading and bold text get and the marker that a bullet and a checkbox line get. These commands sit on the editor itself and appear while the notes are editable: a recording, note-only or failed meeting. The run starts a recording and stops it at the end.
+This scenario checks the notes editor inside a live meeting: the formatting commands, the style a heading and bold text get and the marker that a bullet and a checkbox line get. These commands sit on the editor itself and appear while the notes are editable: a recording, note-only or failed meeting. The run starts a recording and stops it at the end. The mode-based editor is replaced by the always-editable notes block editor with the Notes toolbar, block handle and selection bubble.
 
 ---
 

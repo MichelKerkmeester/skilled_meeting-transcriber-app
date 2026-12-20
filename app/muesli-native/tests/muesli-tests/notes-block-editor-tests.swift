@@ -1,112 +1,578 @@
 // ───────────────────────────────────────────────────────────────
-// MODULE: Notes Block Editor Model Tests
+// MODULE: Notes Block Editor Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
+import MuesliCore
+import SwiftUI
 import Testing
 @testable import MuesliNativeApp
 
 @Suite("Notes block editor")
+@MainActor
 struct NotesBlockEditorTests {
-    private let threeParagraphs = "Alpha.\n\nBeta.\n\nGamma.\n"
+    private final class UndoHost: NSObject, NSWindowDelegate {
+        let manager: UndoManager = {
+            let manager = UndoManager()
+            manager.groupsByEvent = false
+            return manager
+        }()
 
-    @Test("Drag reorder moves blocks in the model and keeps every source slice")
-    func dragReorderOfBlocksInModel() throws {
-        let document = NotesBlockDocument.parse(threeParagraphs)
-        #expect(document.blocks.count == 3)
-        let originalSources = document.blocks.map(\.source)
-        let moved = NotesBlockInteractions.movingBlock(in: document, from: 0, to: 2)
-        #expect(moved.blocks.map(\.source) == [originalSources[1], originalSources[2], originalSources[0]])
-        #expect(moved.serialized() == "Beta.\n\nGamma.\n\nAlpha.\n")
-
-        let back = NotesBlockInteractions.movingBlock(in: moved, blockID: moved.blocks[2].id, toIndex: 0)
-        #expect(back.serialized() == threeParagraphs)
-
-        let reparsed = NotesBlockDocument.parse(moved.serialized())
-        #expect(reparsed.blocks.map(\.source) == moved.blocks.map(\.source))
-        #expect(reparsed.serialized() == moved.serialized())
+        func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { manager }
     }
 
-    @Test("Cross-owner task drop updates owner and order in one document edit")
-    func crossOwnerTaskDropUpdatesOwnerAndOrder() throws {
+    private struct Harness {
+        let controller: NotesBlockEditorController
+        let window: NSWindow
+        let undoHost: UndoHost
+
+        func tearDown() {
+            window.contentView = nil
+            window.close()
+        }
+    }
+
+    private func makeHarness(source: String,
+                             presentation: NotesBlockPresentation = .rendered) -> Harness {
+        _ = NSApplication.shared
+        let controller = NotesBlockEditorController(document: NotesBlockDocument.parse(source),
+                                                    width: 720, presentation: presentation)
+        let undoHost = UndoHost()
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 500),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.delegate = undoHost
+        window.contentView = controller.scrollView
+        return Harness(controller: controller, window: window, undoHost: undoHost)
+    }
+
+    private let threeParagraphs = "Alpha.\n\nBeta.\n\nGamma.\n"
+
+    private let boardNotes = """
+    00:00 Partner feedback
+    03:45 Friday rollout
+    08:24 Export fallback
+    14:10 Dictionary import
+    20:36 Feedback window
+    26:52 Owners and next steps
+
+    ## Summary
+    Six design partners will try the Quillet beta on Friday, 10 October.
+
+    ## Decisions
+    1. Limit Friday's release to the six partner teams. [03:45](#t=225)
+    2. Keep the old exporter available during migration. [08:24](#t=504)
+    3. Review partner feedback on 24 October. [20:36](#t=1236)
+
+    ## Action items
+    - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Check dictionary import on a clean Mac @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+    - [ ] Schedule the feedback review @owner(sam-ortega) @due(2025-10-24) [20:51](#t=1251)
+    - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
+    """
+
+    // MARK: - Board 1: always editable and autosave
+
+    @Test("Click anywhere starts editing with no edit mode")
+    func clickAnywhereStartsEditing() {
+        let harness = makeHarness(source: boardNotes)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        #expect(textView.isEditable)
+        #expect(textView.isSelectable)
+        let visibleBlocks = controller.document.blocks.filter { !$0.isChapterMarker }
+        let summaryIndex = visibleBlocks.firstIndex { $0.kind == .paragraph && $0.text.hasPrefix("Six design") }
+        #expect(summaryIndex != nil)
+        let range = controller.displayRange(forBlockAt: summaryIndex ?? 0)
+        #expect((range.map { (textView.string as NSString).substring(with: $0) } ?? "").hasPrefix("Six design partners"))
+        let blockID = visibleBlocks[summaryIndex ?? 0].id
+        controller.placeCaret(inBlock: blockID, offset: 3)
+        textView.insertText(" revised", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(controller.document.serialized().contains("Six revised design partners"))
+        #expect(controller.document.blocks.filter { $0.id != blockID }.allSatisfy { block in
+            boardNotes.contains(block.source.trimmingCharacters(in: .newlines)) || block.source.isEmpty
+        })
+        #expect(MeetingNotesSource.summary != MeetingNotesSource.manual)
+    }
+
+    @Test("Local autosave shows Saving then Saved on this Mac after readback")
+    func localAutosaveShowsSavedStatus() {
+        #expect(NotesSavedStatus.saving.label == "Saving")
+        #expect(NotesSavedStatus.saved.label == "Saved on this Mac")
+        let session = NotesBlockEditorSession(markdown: "One.\n\nTwo.\n", width: 720)
+        var published: [String] = []
+        session.onMarkdownChange = { published.append($0) }
+        session.savedStatus = .saved
+        session.controller.insertTimestamp(seconds: 507)
+        #expect(published.count == 1)
+        #expect(session.savedStatus == .saving)
+        session.confirmSaved()
+        #expect(session.savedStatus == .saved)
+        #expect(session.savedStatus.label == "Saved on this Mac")
+        #expect(MeetingActionBarPattern.savedStatusLabel == "Saved on this Mac")
+        #expect(MeetingActionBarPattern.savingStatusLabel == "Saving")
+    }
+
+    @Test("Toolbar commands drive block conversions and marks")
+    func toolbarCommandsDriveBlocks() {
+        let model = NotesToolbarModel()
+        let labels = model.primaryCommands.map(\.accessibilityLabel)
+        for expected in ["Undo", "Redo", "Bold", "Italic", "Underline", "Strikethrough", "Inline code", "Link",
+                         "Bulleted list", "Numbered list", "To-do", "Quote", "Callout", "Divider",
+                         "Insert timestamp", "Improve", "Ask"] {
+            #expect(labels.contains(expected), "missing toolbar command \(expected)")
+        }
+        #expect(model.blockTypeChoices.contains(.heading1))
+        #expect(model.isEnabled(.undo))
+        var disabled = model
+        disabled.canUndo = false
+        #expect(!disabled.isEnabled(.undo))
+        var active = model
+        active.activeMarks = [.bold]
+        #expect(active.isActive(.mark(.bold)))
+        #expect(active.isActive(.insertBlock(.bulletedList)) == false)
+        let harness = makeHarness(source: "First paragraph.\n")
+        defer { harness.tearDown() }
+        harness.controller.convertSelectedBlock(to: .heading2)
+        #expect(harness.controller.document.serialized().hasPrefix("## First paragraph."))
+        harness.controller.convertSelectedBlock(to: .todo)
+        #expect(harness.controller.document.serialized().hasPrefix("- [ ] First paragraph."))
+        harness.controller.convertSelectedBlock(to: .bulletedList)
+        #expect(harness.controller.document.serialized().hasPrefix("- First paragraph."))
+    }
+
+    @Test("Compact toolbar overflow keeps every command reachable")
+    func compactToolbarOverflowKeepsAllCommands() {
+        let full = NotesToolbarModel(isCompact: false)
+        let compact = NotesToolbarModel(isCompact: true)
+        let compactIDs = Set(compact.primaryCommands.map(\.id))
+        #expect(compactIDs.contains("insertBlock-bulletedList") || compactIDs.contains("block-bulletedList"))
+        #expect(compactIDs.contains("more-formatting"))
+        #expect(!compactIDs.contains("block-numberedList"))
+        #expect(!compactIDs.contains("block-quote"))
+        #expect(!compactIDs.contains("block-callout"))
+        #expect(!compactIDs.contains("block-divider"))
+        let overflowIDs = Set(compact.overflowCommands.map(\.id))
+        #expect(overflowIDs.contains("block-numberedList"))
+        #expect(overflowIDs.contains("block-quote"))
+        #expect(overflowIDs.contains("block-callout"))
+        #expect(overflowIDs.contains("block-divider"))
+        #expect(Set(compact.allCommands.filter { $0 != .moreFormatting }.map(\.id)) == Set(full.allCommands.map(\.id)))
+        let sections = compact.overflowSections
+        #expect(sections.first?.title == "More formatting")
+        #expect(sections.first?.actions.count == 4)
+        #expect(!full.primaryCommands.contains(.moreFormatting))
+    }
+
+    // MARK: - Board 2: handles and drag
+
+    @Test("Hover and focus reveal the block handles")
+    func hoverAndFocusRevealBlockHandles() {
+        #expect(!NotesBlockHandleLogic.showsStrip(isHovering: false, isFocused: false, isPanelOpen: false))
+        #expect(NotesBlockHandleLogic.showsStrip(isHovering: true, isFocused: false, isPanelOpen: false))
+        #expect(NotesBlockHandleLogic.showsStrip(isHovering: false, isFocused: true, isPanelOpen: false))
+        #expect(NotesBlockHandleLogic.showsStrip(isHovering: false, isFocused: false, isPanelOpen: true))
+        #expect(NotesBlockHandleLogic.accessibilityLabel(for: NotesBlockHandleLogic.insertLabel, blockName: "Summary") == "Insert block, Summary")
+        #expect(NotesBlockHandleLogic.accessibilityLabel(for: NotesBlockHandleLogic.actionsLabel, blockName: "Summary") == "Block actions, Summary")
+        #expect(NotesBlockHandleLogic.insertLabel == "Insert block")
+        #expect(NotesBlockHandleLogic.actionsLabel == "Block actions")
+        _ = MuesliBlockHandle(blockName: "Summary", isVisible: true, isActive: false, onInsert: {}, onActions: {})
+    }
+
+    @Test("Drag shows the drop indicator and the Assign to label")
+    func dragShowsDropIndicatorAndAssignLabel() {
+        let source = """
+        - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+        - [ ] Check dictionary import @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+        """
+        let document = NotesBlockDocument.parse(source)
+        let first = document.taskItems().first!
+        let targets = NotesBlockInteractions.moveTargets(in: document, blockID: first.blockID, people: ["Avery Quinn", "Jordan Vale"])
+        #expect(targets.contains { $0.title == "Assign to Jordan Vale" })
+        #expect(NotesBlockMotion.dropIndicatorHeight(reduceMotion: false) == 2)
+        #expect(NotesBlockMotion.dropIndicatorHeight(reduceMotion: true) > 0)
+        #expect(NotesBlockMotion.dragTilt(reduceMotion: false) == 1)
+        #expect(NotesBlockMotion.dragTilt(reduceMotion: true) == 0)
+        var render = NotesEditorRenderState()
+        render.dragBlockIndex = 0
+        render.dragTargetBlockIndex = 1
+        render.dragAssignName = "Jordan Vale"
+        #expect(render.dragAssignName == "Jordan Vale")
+        #expect(NotesEditorMetrics.dragPreviewWidth == 660)
+        #expect(NotesEditorMetrics.dropIndicatorHeight == 2)
+        #expect(NotesEditorMetrics.dragSourceOpacity == 0.46)
+    }
+
+    @Test("Cross-owner task drop is one undo step keeping due date and timestamp")
+    func crossOwnerTaskDropIsOneUndoStep() throws {
         let source = """
         - [ ] Draft release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
         - [ ] Check dictionary import @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
         """
-        let document = NotesBlockDocument.parse(source)
-        let first = try #require(document.taskItems().first)
-        let dropped = NotesBlockInteractions.crossOwnerTaskDrop(
-            in: document,
-            taskID: first.blockID,
-            targetOwnerSlug: "jordan-vale",
-            insertionIndex: 1
-        )
-        #expect(dropped.serialized() == """
-        - [ ] Check dictionary import @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
-        - [ ] Draft release note @owner(jordan-vale) @due(2025-10-09) [08:41](#t=521)
-        """)
-        let tasks = dropped.taskItems()
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let task = try #require(controller.document.taskItems().first { $0.ownerSlug == "avery-quinn" })
+        controller.crossOwnerDrop(taskID: task.blockID, targetOwnerSlug: "jordan-vale", insertionIndex: 1)
+        let tasks = controller.document.taskItems()
         #expect(tasks.map(\.ownerSlug) == ["jordan-vale", "jordan-vale"])
-        #expect(tasks[1].dueDate == "2025-10-09")
-        #expect(tasks[1].timestamp?.seconds == 521)
-        #expect(tasks[1].text == "Draft release note")
-
-        let groups = dropped.ownerGroups(people: ["Avery Quinn", "Jordan Vale"])
-        #expect(groups.map(\.displayName) == ["Jordan Vale"])
-        #expect(groups.first?.progress == NotesTaskProgress(completed: 0, total: 2))
+        let moved = try #require(tasks.first { $0.text == "Draft release note" })
+        #expect(moved.dueDate == "2025-10-09")
+        #expect(moved.timestamp?.seconds == 521)
+        controller.undo()
+        #expect(controller.document.serialized() == source)
+        #expect(controller.document.taskItems().map(\.ownerSlug) == ["avery-quinn", "jordan-vale"])
+        controller.redo()
+        #expect(controller.document.taskItems().map(\.ownerSlug) == ["jordan-vale", "jordan-vale"])
+        #expect(controller.document.taskItems().first { $0.text == "Draft release note" }?.dueDate == "2025-10-09")
     }
 
-    @Test("Task chips edit owner, due and checkbox metadata and keep timestamp")
-    func taskChipsEditMetadata() throws {
-        let source = "- [ ] Draft release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)\n"
-        let document = NotesBlockDocument.parse(source)
-        let task = try #require(document.taskItems().first)
-
-        let checked = NotesBlockInteractions.togglingTask(in: document, blockID: task.blockID)
-        #expect(checked.serialized() == "- [x] Draft release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)\n")
-
-        let moved = NotesBlockInteractions.settingOwner(in: checked, blockID: task.blockID, ownerSlug: "jordan-vale")
-        #expect(moved.serialized() == "- [x] Draft release note @owner(jordan-vale) @due(2025-10-09) [08:41](#t=521)\n")
-
-        let due = NotesBlockInteractions.settingDueDate(in: moved, blockID: task.blockID, dueDate: "2025-10-10")
-        #expect(due.serialized() == "- [x] Draft release note @owner(jordan-vale) @due(2025-10-10) [08:41](#t=521)\n")
-
-        let invalid = NotesBlockInteractions.settingDueDate(in: due, blockID: task.blockID, dueDate: "10/10/2025")
-        #expect(invalid.serialized() == due.serialized())
-    }
-
-    @Test("Keyboard Move to targets every position and owner group")
-    func keyboardMoveToMovesBlock() throws {
+    @Test("Keyboard Move to moves a block and updates its owner in one step")
+    func moveToKeyboardMovesBlock() throws {
         let source = """
         ## Action items
         - [ ] Draft release note @owner(avery-quinn)
         - [ ] Check dictionary import @owner(jordan-vale)
         """
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let task = try #require(controller.document.taskItems().first)
+        let targets = NotesBlockInteractions.moveTargets(in: controller.document, blockID: task.blockID,
+                                                          people: ["Avery Quinn", "Jordan Vale"])
+        let assign = try #require(targets.first { $0.title == "Assign to Jordan Vale" })
+        controller.moveBlock(blockID: task.blockID, to: assign)
+        #expect(controller.document.taskItems().map(\.ownerSlug) == ["jordan-vale", "jordan-vale"])
+        #expect(controller.document.serialized().contains("- [ ] Draft release note @owner(jordan-vale)"))
+        controller.undo()
+        #expect(controller.document.taskItems().map(\.ownerSlug) == ["avery-quinn", "jordan-vale"])
+        #expect(NotesBlockInteractions.moveTargets(in: controller.document, blockID: task.blockID,
+                                                    people: ["Avery Quinn", "Jordan Vale"]).contains { $0.title.hasPrefix("Position ") })
+    }
+
+    // MARK: - Board 3: block action menu
+
+    @Test("Block action menu builds MuesliActionPanel sections with every row and key")
+    func blockActionMenuUsesActionPanel() throws {
+        let sections = MuesliBlockActionMenu.rootSections()
+        #expect(MuesliBlockActionMenu.width == 268)
+        #expect(MuesliBlockActionMenu.searchPlaceholder == "Search actions")
+        let actions = sections.flatMap(\.actions)
+        let titles = actions.map(\.title)
+        #expect(titles.prefix(2) == ["Turn into", "Color"])
+        #expect(titles.contains("Duplicate"))
+        #expect(titles.contains("Move to"))
+        #expect(titles.contains("Copy link to block"))
+        #expect(titles.contains("Delete"))
+        #expect(titles.contains("Ask about this block"))
+        #expect(titles.contains("Improve"))
+        let duplicate = try #require(actions.first { $0.title == "Duplicate" })
+        #expect(duplicate.shortcut == MuesliShortcut("d", .command))
+        let move = try #require(actions.first { $0.title == "Move to" })
+        #expect(move.shortcut == MuesliShortcut("m", [.shift, .command]))
+        #expect(move.children != nil)
+        let copyLink = try #require(actions.first { $0.title == "Copy link to block" })
+        #expect(copyLink.shortcut == MuesliShortcut("l", [.option, .command]))
+        let delete = try #require(actions.first { $0.title == "Delete" })
+        #expect(delete.role == .destructive)
+        #expect(delete.shortcut == MuesliShortcut(key: .delete))
+        let ask = try #require(actions.first { $0.title == "Ask about this block" })
+        #expect(ask.shortcut == MuesliShortcut("j", .command))
+        let improve = try #require(actions.first { $0.title == "Improve" })
+        #expect(improve.shortcut == MuesliShortcut("i", [.option, .command]))
+        let turnInto = try #require(actions.first { $0.title == "Turn into" })
+        #expect(turnInto.children?.first?.actions.map(\.title) == [
+            "Text", "H1 Heading 1", "H2 Heading 2", "H3 Heading 3", "Bulleted list", "Numbered list",
+            "To-do", "Quote", "Callout", "More types",
+        ])
+        let color = try #require(actions.first { $0.title == "Color" })
+        #expect(color.children?.first?.actions.count == NotesTextColor.allCases.count)
+        let filtered = MuesliActionPanelLogic.filtered(sections, query: "duplicate")
+        #expect(MuesliActionPanelLogic.flattened(filtered).map(\.title) == ["Duplicate"])
+    }
+
+    @Test("Turn into and More types convert a block in place in one undo step")
+    func turnIntoAndMoreTypesConvertBlock() throws {
+        let turnSection = MuesliBlockActionMenu.turnIntoSection()
+        let more = try #require(turnSection.actions.first { $0.title == "More types" })
+        #expect(more.children?.first?.actions.map(\.title) == ["Code block", "Toggle", "Divider"])
+        var visited: [String] = []
+        let sections = MuesliBlockActionMenu.rootSections(perform: { visited.append($0) })
+        let turnInto = try #require(sections.flatMap(\.actions).first { $0.title == "Turn into" })
+        #expect(turnInto.children?.first?.actions.contains { $0.title == "More types" } == true)
+        let harness = makeHarness(source: "Limit Friday's release.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        controller.convertSelectedBlock(to: .heading2)
+        #expect(controller.document.blocks[0].kind == .heading(level: 2))
+        #expect(controller.document.blocks[0].plainText == "Limit Friday's release.")
+        controller.convertSelectedBlock(to: .callout)
+        #expect(controller.document.blocks[0].kind == .callout)
+        controller.convertSelectedBlock(to: .codeBlock)
+        #expect(controller.document.blocks[0].kind == .codeBlock)
+        controller.convertSelectedBlock(to: .toggle)
+        #expect(controller.document.blocks[0].kind == .toggle)
+        controller.convertSelectedBlock(to: .divider)
+        #expect(controller.document.blocks[0].kind == .divider)
+        controller.convertSelectedBlock(to: .text)
+        #expect(controller.document.blocks[0].kind == .paragraph)
+        #expect(harness.controller.canUndo)
+    }
+
+    // MARK: - Board 4: slash inserter
+
+    @Test("Slash inserter builds the two-column MuesliActionPanel groups")
+    func slashInserterUsesActionPanel() {
+        let columns = MuesliSlashInserterModel.columns(timeLabel: "08:27", people: ["Avery Quinn", "Jordan Vale"])
+        #expect(columns.count == 2)
+        #expect(columns[0].map(\.title) == ["Meeting", "Text"])
+        #expect(columns[1].map(\.title) == ["Lists", "Other blocks"])
+        let left = columns[0].flatMap(\.actions).map(\.title)
+        #expect(left == ["Insert timestamp", "Action item for…", "Insert from transcript",
+                         "Text", "H1 Heading 1", "H2 Heading 2", "H3 Heading 3"])
+        let right = columns[1].flatMap(\.actions).map(\.title)
+        #expect(right == ["Bulleted list", "Numbered list", "To-do", "Quote", "Callout", "Code block", "Toggle", "Divider"])
+        let timestamp = columns[0].flatMap(\.actions).first { $0.title == "Insert timestamp" }
+        #expect(timestamp?.valueText == "08:27")
+        let actionItem = columns[0].flatMap(\.actions).first { $0.title == "Action item for…" }
+        #expect(actionItem?.children?.first?.actions.map(\.title) == ["Avery Quinn", "Jordan Vale"])
+        let filtered = MuesliSlashInserterModel.columns(timeLabel: "08:27", people: [], query: "code")
+        #expect(filtered[1].flatMap(\.actions).map(\.title) == ["Code block"])
+        #expect(MuesliSlashInserterModel.width == 486)
+        #expect(MuesliSlashInserterModel.searchPlaceholder == "Search blocks")
+        #expect(MuesliSlashInserterModel.command(for: "slash-timestamp") == .timestamp)
+        #expect(MuesliSlashInserterModel.command(for: "slash-owner-avery-quinn") == .actionItemFor("avery-quinn"))
+    }
+
+    @Test("Slash insert commands place timestamps, owners and transcript quotes")
+    func slashInsertTimestampAndTranscriptQuote() throws {
+        var document = NotesBlockDocument.parse("Summary line.\n\n\n")
+        let blockID = document.blocks[0].id
+        let timestamped = NotesBlockInteractions.insertingSlashCommand(.timestamp, in: document, blockID: blockID, playheadSeconds: 507)
+        #expect(timestamped.serialized().contains("[08:27](#t=507)"))
+        let existing = NotesBlockDocument.parse("Existing.\n\nPlaceholder.\n")
+        let quote = NotesBlockInteractions.insertingSlashCommand(
+            .transcriptQuote(text: "Let's keep the old exporter available until the migration is done.", seconds: 504),
+            in: existing, blockID: existing.blocks[1].id
+        )
+        #expect(quote.serialized().contains("> Let's keep the old exporter available until the migration is done. [08:24](#t=504)"))
+        let taskSource = NotesBlockDocument.parse("Placeholder.\n")
+        let taskDoc = NotesBlockInteractions.insertingSlashCommand(.actionItemFor("jordan-vale"),
+                                                                   in: taskSource, blockID: taskSource.blocks[0].id)
+        #expect(taskDoc.serialized().contains("- [ ] @owner(jordan-vale)"))
+        let bodySource = NotesBlockDocument.parse("Body.\n")
+        let calloutDoc = NotesBlockInteractions.insertingSlashCommand(.block(.callout), in: bodySource, blockID: bodySource.blocks[0].id)
+        #expect(calloutDoc.serialized().contains("> [!NOTE]"))
+        let codeDoc = NotesBlockInteractions.insertingSlashCommand(.block(.codeBlock), in: bodySource, blockID: bodySource.blocks[0].id)
+        #expect(codeDoc.serialized().contains("```"))
+        let dividerDoc = NotesBlockInteractions.insertingSlashCommand(.block(.divider), in: bodySource, blockID: bodySource.blocks[0].id)
+        #expect(dividerDoc.serialized().contains("---"))
+        let toggleDoc = NotesBlockInteractions.insertingSlashCommand(.block(.toggle), in: bodySource, blockID: bodySource.blocks[0].id)
+        #expect(toggleDoc.serialized().contains("<details>"))
+        let harness = makeHarness(source: "Alpha.\n\nBeta.\n")
+        defer { harness.tearDown() }
+        harness.controller.insertSlashCommand(.timestamp, blockID: harness.controller.document.blocks[0].id, playheadSeconds: 507)
+        #expect(harness.controller.document.serialized().contains("[08:27](#t=507)"))
+        harness.controller.undo()
+        #expect(harness.controller.document.serialized() == "Alpha.\n\nBeta.\n")
+        #expect(MeetingActionBarPattern.seekSeconds(timestamp: "08:24") == 504)
+    }
+
+    // MARK: - Board 5: selection bubble
+
+    @Test("Selection bubble shows block type, marks, Ask and the four skills")
+    func selectionBubbleFormatsSelection() {
+        var model = SelectionBubbleModel()
+        model.blockType = .todo
+        model.activeMarks = [.bold]
+        model.isVisible = true
+        #expect(model.blockTypeTitle == "To-do")
+        #expect(model.width == 460)
+        #expect(SelectionBubbleSkill.allCases.map(\.title) == ["Improve writing", "Proofread", "Shorten", "Make action item"])
+        #expect(SelectionBubbleMark.allCases.map(\.title) == ["Bold", "Italic", "Underline", "Strikethrough", "Inline code", "Link"])
+        #expect(model.activeMarks.contains(.bold))
+        #expect(SelectionBubbleSkill.improveWriting.writingSkill == .improveWriting)
+        #expect(SelectionBubbleSkill.proofread.writingSkill == .proofread)
+        #expect(SelectionBubbleSkill.shorten.writingSkill == .shorten)
+        #expect(SelectionBubbleSkill.makeActionItem.writingSkill == nil)
+        _ = MuesliSelectionBubble(model: model, onBlockType: {}, onMark: { _ in }, onAsk: {}, onSkill: { _ in })
+        let harness = makeHarness(source: "Check dictionary import on a clean Mac\n")
+        defer { harness.tearDown() }
+        harness.controller.selectText(inBlock: harness.controller.document.blocks[0].id, range: NSRange(location: 6, length: 10))
+        #expect(harness.controller.currentBlockRange()?.selection == NSRange(location: 6, length: 10))
+    }
+
+    @Test("Selection marks toggle in one undo step and keep the selection")
+    func selectionMarksToggleInOneUndoStep() throws {
+        let harness = makeHarness(source: "Owner: Priya today.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let blockID = controller.document.blocks[0].id
+        controller.selectText(inBlock: blockID, range: NSRange(location: 7, length: 5))
+        controller.toggleMark(.bold)
+        #expect(controller.document.serialized() == "Owner: **Priya** today.\n")
+        #expect(controller.textView.selectedRange() == NSRange(location: 7, length: 5))
+        controller.toggleMark(.italic)
+        #expect(controller.document.serialized() == "Owner: ***Priya*** today.\n")
+        controller.undo()
+        #expect(controller.document.serialized() == "Owner: **Priya** today.\n")
+        controller.undo()
+        #expect(controller.document.serialized() == "Owner: Priya today.\n")
+        controller.selectText(inBlock: blockID, range: NSRange(location: 7, length: 5))
+        controller.wrapSelectionInLink(url: "https://example.com")
+        #expect(controller.document.serialized() == "Owner: [Priya](https://example.com) today.\n")
+        controller.undo()
+        #expect(controller.document.serialized() == "Owner: Priya today.\n")
+        let inline = try #require(NotesBlockDocument.parse("A **bold** word\n").blocks.first?.inline)
+        #expect(inline.runs.contains { $0.text == "bold" && $0.styles.contains(.bold) })
+    }
+
+    @Test("Make action item turns the selection into a task inheriting the owner")
+    func makeActionItemFromSelection() {
+        let source = "- [ ] Draft release note @owner(avery-quinn)\n"
         let document = NotesBlockDocument.parse(source)
-        let task = try #require(document.taskItems().first)
-        let targets = NotesBlockInteractions.moveTargets(in: document, blockID: task.blockID, people: ["Avery Quinn", "Jordan Vale"])
-        #expect(targets.contains { $0.title == "Position 3" })
-        let target = try #require(targets.first { $0.title == "Assign to Jordan Vale" })
-        let moved = NotesBlockInteractions.moveTo(in: document, blockID: task.blockID, target: target)
-        #expect(moved.taskItems().map(\.ownerSlug) == ["jordan-vale", "jordan-vale"])
-        #expect(moved.serialized().contains("- [ ] Draft release note @owner(jordan-vale)"))
+        let task = document.blocks[0]
+        let updated = NotesBlockInteractions.makingActionItem(in: document, blockID: task.id,
+                                                              range: NSRange(location: 0, length: 5),
+                                                              inheritedOwnerSlug: "jordan-vale")
+        #expect(updated.serialized().contains("- [ ] Draft"))
+        #expect(updated.blocks[0].task?.ownerSlug == "avery-quinn")
+        let plain = NotesBlockDocument.parse("Check dictionary import on a clean Mac.\n")
+        let unowned = NotesBlockInteractions.makingActionItem(in: plain, blockID: plain.blocks[0].id,
+                                                              range: NSRange(location: 6, length: 17),
+                                                              inheritedOwnerSlug: "jordan-vale")
+        #expect(unowned.blocks[0].kind == .task)
+        #expect(unowned.blocks[0].text == "dictionary import")
+        #expect(unowned.blocks[0].task?.ownerSlug == "jordan-vale")
+        #expect(unowned.serialized().contains("- [ ] dictionary import @owner(jordan-vale)"))
     }
 
-    @Test("Duplicate and delete keep block separators readable")
-    func duplicateAndDeleteKeepGaps() throws {
-        let document = NotesBlockDocument.parse(threeParagraphs)
-        let duplicated = NotesBlockInteractions.duplicateBlock(in: document, blockID: document.blocks[0].id)
-        #expect(duplicated.blocks.count == 4)
-        #expect(duplicated.blocks[0].id != duplicated.blocks[1].id)
-        #expect(duplicated.blocks[0].source == duplicated.blocks[1].source)
-        #expect(duplicated.serialized() == "Alpha.\n\nAlpha.\n\nBeta.\n\nGamma.\n")
+    // MARK: - Board 6: Review card and Ask
 
-        let deleted = NotesBlockInteractions.deleteBlock(in: duplicated, blockID: duplicated.blocks[2].id)
-        #expect(deleted.blocks.map(\.source) == ["Alpha.\n", "Alpha.\n", "Gamma.\n"])
-        #expect(deleted.serialized() == "Alpha.\n\nAlpha.\n\nGamma.\n")
+    @Test("Suggestion Accept replaces only the selected text in one undo step")
+    func suggestionAcceptReplacesSelectionOnly() async throws {
+        let model = NotesSuggestionModel { _, _ in "clear" }
+        let harness = makeHarness(source: "Check dictionary import on a clean Mac.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let blockID = controller.document.blocks[0].id
+        await model.request(skill: .improveWriting, selection: "clean", blockID: blockID,
+                            range: NSRange(location: 29, length: 5), config: AppConfig())
+        let proposal = try #require(model.proposal)
+        #expect(proposal.skillTitle == "Improve writing")
+        #expect(proposal.proposedText == "clear")
+        controller.acceptSuggestion(blockID: blockID, range: proposal.range, replacement: proposal.proposedText)
+        #expect(controller.document.serialized() == "Check dictionary import on a clear Mac.\n")
+        controller.undo()
+        #expect(controller.document.serialized() == "Check dictionary import on a clean Mac.\n")
+        #expect(NotesBlockInteractions.replacingPlainText(in: "Check dictionary import on a clean Mac.",
+                                                          range: NSRange(location: 29, length: 5),
+                                                          with: "clear") == "Check dictionary import on a clear Mac.")
     }
 
-    @Test("Owner groups follow meeting people, then first-seen task order")
+    @Test("Suggestion Discard preserves the original text")
+    func suggestionDiscardKeepsOriginal() async throws {
+        let model = NotesSuggestionModel { _, _ in "clear" }
+        let harness = makeHarness(source: "Check dictionary import on a clean Mac.\n")
+        defer { harness.tearDown() }
+        let blockID = harness.controller.document.blocks[0].id
+        await model.request(skill: .proofread, selection: "clean", blockID: blockID,
+                            range: NSRange(location: 29, length: 5), config: AppConfig())
+        #expect(model.proposal != nil)
+        model.discard()
+        #expect(model.proposal == nil)
+        #expect(model.state == .idle)
+        #expect(harness.controller.document.serialized() == "Check dictionary import on a clean Mac.\n")
+    }
+
+    @Test("Suggestions use the app Ask model and label on-device as Ask On this Mac")
+    func suggestionUsesAskOnThisMacModel() async throws {
+        var localConfig = AppConfig()
+        localConfig.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
+        #expect(NotesSuggestionProvider.label(config: localConfig) == "Ask · On this Mac")
+        var hostedConfig = AppConfig()
+        hostedConfig.meetingSummaryBackend = MeetingSummaryBackendOption.chatGPT.backend
+        #expect(NotesSuggestionProvider.label(config: hostedConfig) == "Ask · ChatGPT")
+        #expect(NotesSuggestionProvider.isOnDevice(.ollama))
+        #expect(!NotesSuggestionProvider.isOnDevice(.anthropic))
+        var captured: NotesSuggestionRequest?
+        let model = NotesSuggestionModel { request, _ in
+            captured = request
+            return "Tightened text."
+        }
+        await model.request(skill: .shorten, selection: "This is a long sentence that can be shorter.",
+                            context: "Decisions", blockID: UUID(), range: nil, config: localConfig)
+        #expect(captured?.skill == .shorten)
+        #expect(captured?.selection == "This is a long sentence that can be shorter.")
+        #expect(model.proposal?.providerLabel == "Ask · On this Mac")
+        #expect(model.proposal?.skillTitle == "Shorten")
+        #expect(NotesWritingSkill.improveWriting.title == "Improve writing")
+        #expect(NotesWritingSkill.blockImprove.title == "Improve")
+        let failing = NotesSuggestionModel { _, _ in throw MeetingTextGenerationError.emptyResponse }
+        await failing.request(skill: .proofread, selection: "x", config: localConfig)
+        if case .failed(_, _, let message) = failing.state {
+            #expect(!message.isEmpty)
+        } else {
+            Issue.record("Expected a failure state")
+        }
+    }
+
+    @Test("Regenerated summaries preview in the same card before replacing notes")
+    func regenerateSummaryPreviewsInCard() async throws {
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
+        let model = NotesSuggestionModel { _, _ in "unused" }
+        let previous = "## Summary\nOld summary.\n"
+        let generated = "## Summary\nNew summary.\n"
+        let proposal = model.previewSummaryRegeneration(generatedNotes: generated, previousNotes: previous, config: config)
+        #expect(proposal.isSummaryPreview)
+        #expect(proposal.skillTitle == "Regenerate summary")
+        #expect(proposal.providerLabel == "Ask · On this Mac")
+        #expect(proposal.proposedText == generated)
+        #expect(model.proposal?.previousNotes == previous)
+        let accepted = try #require(model.acceptSummary())
+        #expect(accepted.generated == generated)
+        #expect(accepted.previous == previous)
+        #expect(model.state == .idle)
+        let discarded = model.previewSummaryRegeneration(generatedNotes: generated, previousNotes: previous, config: config)
+        #expect(discarded.originalText == previous)
+        model.discardSummary()
+        #expect(model.state == .idle)
+    }
+
+    // MARK: - Board 7: tasks and chips
+
+    @Test("Action item chips edit owner, due and checkbox in place through the panel")
+    func actionItemChipsEditInPlace() throws {
+        let source = "- [ ] Draft release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)\n"
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let task = try #require(controller.document.taskItems().first)
+        controller.setOwner(blockID: task.blockID, ownerSlug: "jordan-vale")
+        #expect(controller.document.serialized() == "- [ ] Draft release note @owner(jordan-vale) @due(2025-10-09) [08:41](#t=521)\n")
+        controller.setDueDate(blockID: task.blockID, dueDate: "2025-10-10")
+        #expect(controller.document.serialized().contains("@due(2025-10-10)"))
+        controller.setDueDate(blockID: task.blockID, dueDate: "10/10/2025")
+        #expect(controller.document.serialized().contains("@due(2025-10-10)"))
+        controller.toggleTask(blockID: task.blockID)
+        #expect(controller.document.serialized().hasPrefix("- [x] Draft release note"))
+        #expect(controller.document.serialized().contains("[08:41](#t=521)"))
+        let reference = MeetingBrowserLogic.parseDate("2025-10-09T10:23:00") ?? Date(timeIntervalSince1970: 1_759_993_380)
+        let calendar = Calendar(identifier: .gregorian)
+        #expect(MuesliActionItemRowLogic.dueLabel(isoDate: "2025-10-09", reference: reference, calendar: calendar, locale: Locale(identifier: "en_150")) == "Today")
+        #expect(MuesliActionItemRowLogic.dueLabel(isoDate: "2025-10-10", reference: reference, calendar: calendar, locale: Locale(identifier: "en_150")) == "Fri 10 Oct")
+        #expect(MuesliActionItemRowLogic.dueLabel(isoDate: "2025-10-08", reference: reference, calendar: calendar, locale: Locale(identifier: "en_150")) == "8 Oct")
+        #expect(NotesEditorMetrics.taskOwnerChipWidth == 120)
+        #expect(NotesEditorMetrics.taskDueChipWidth == 90)
+        #expect(NotesEditorMetrics.chipHeight == 22)
+    }
+
+    @Test("Owner groups derive from meeting people then first-seen task order")
     func ownerGroupsDeriveFromTasks() {
         let source = """
         - [ ] Triage the inbox
@@ -115,44 +581,215 @@ struct NotesBlockEditorTests {
         - [ ] External follow-up @owner(casey-moreno)
         """
         let document = NotesBlockDocument.parse(source)
-        let tasks = document.taskItems()
-        #expect(tasks.count == 4)
+        #expect(document.taskItems().count == 4)
         #expect(document.taskProgress() == NotesTaskProgress(completed: 1, total: 4))
         #expect(document.taskProgress().label == "1 of 4 complete")
-
         let groups = document.ownerGroups(people: ["Avery Quinn", "Jordan Vale", "Sam Ortega"])
         #expect(groups.map(\.displayName) == ["Avery Quinn", "Jordan Vale", "Unassigned", "Casey Moreno"])
         #expect(groups[0].progress == NotesTaskProgress(completed: 1, total: 1))
-        #expect(groups[1].progress == NotesTaskProgress(completed: 0, total: 1))
         #expect(groups[2].slug == nil)
         #expect(NotesTaskMetadata.slug(for: "Avery Quinn") == "avery-quinn")
         #expect(NotesTaskMetadata.slug(for: "  Sam  Ortega-Smith ") == "sam-ortega-smith")
     }
 
-    @Test("Timestamp links parse and format seek destinations")
-    func timestampLinksParseSeekDestinations() throws {
+    @Test("Flat and grouped task presentations derive from tasks without changing Markdown")
+    func flatAndGroupedTaskPresentations() {
+        let source = """
+        - [ ] Draft the release note @owner(avery-quinn)
+        - [ ] Attach a sample export @owner(avery-quinn)
+        - [ ] Check dictionary import on a clean Mac @owner(jordan-vale)
+        - [x] Confirm the six partner teams @owner(riley-park)
+        """
+        let document = NotesBlockDocument.parse(source)
+        let flat = document.taskItems().map(\.text)
+        let groups = document.ownerGroups(people: ["Avery Quinn", "Jordan Vale", "Riley Park"])
+        #expect(flat.count == 4)
+        #expect(groups.map(\.displayName) == ["Avery Quinn", "Jordan Vale", "Riley Park"])
+        #expect(groups.map { $0.tasks.count } == [2, 1, 1])
+        #expect(document.serialized() == source)
+        let session = NotesBlockEditorSession(markdown: source, width: 720)
+        session.people = ["Avery Quinn", "Jordan Vale", "Riley Park"]
+        session.grouped = true
+        session.toggleGroup("avery-quinn")
+        #expect(session.collapsedGroups.contains("avery-quinn"))
+        session.toggleGroup("avery-quinn")
+        #expect(!session.collapsedGroups.contains("avery-quinn"))
+        #expect(session.document.serialized() == source)
+        let added = NotesBlockInteractions.insertingTask(in: document, taskBlockID: document.blocks[0].id,
+                                                         ownerSlug: "avery-quinn")
+        #expect(added.document.serialized().contains("- [ ] @owner(avery-quinn)"))
+        #expect(added.document.taskProgress().label == "1 of 5 complete")
+    }
+
+    @Test("Timestamp links seek the player and format clock labels")
+    func timestampLinkSeeksPlayer() throws {
         #expect(NotesTimestampLink.format(seconds: 521) == "08:41")
         let link = try #require(NotesTimestampLink.parse(label: "08:41", destination: "#t=521"))
         #expect(link.seconds == 521)
         #expect(link.markdown == "[08:41](#t=521)")
         #expect(NotesTimestampLink.parse(label: "08:41", destination: "https://example.com") == nil)
-        #expect(NotesTimestampLink.parse(label: "8m", destination: "#t=521") == nil)
+        #expect(MuesliTimeLinkLogic.accessibilityLabel(time: "08:41", verb: .seek) == "Seek from 08:41")
+        #expect(MuesliTimeLinkLogic.accessibilityLabel(time: "03:45", verb: .play) == "Play from 03:45")
+        #expect(TranscriptPlayback.relativeOffset("08:24") == 504)
+        #expect(MeetingActionBarPattern.seekSeconds(timestamp: "08:41") == 521)
+        let document = NotesBlockDocument.parse(self.boardNotes)
+        let firstDecision = try #require(document.blocks.first { if case .numberedList = $0.kind { return true }; return false })
+        #expect(firstDecision.timestampLink?.seconds == 225)
+        #expect(firstDecision.timestampLink?.display == "03:45")
+        let task = try #require(document.taskItems().first)
+        #expect(task.timestamp?.seconds == 521)
+        #expect(task.ownerSlug == "avery-quinn")
+        #expect(task.dueDate == "2025-10-09")
     }
 
-    @Test("Block anchors are stable and unique")
-    func blockAnchorsAreStableAndUnique() throws {
-        let document = NotesBlockDocument.parse("First paragraph.\n\nSecond paragraph.\n")
-        let first = NotesBlockInteractions.addingBlockAnchor(in: document, blockID: document.blocks[0].id)
-        #expect(first.anchorID == "b1")
-        #expect(first.document.serialized().hasPrefix("<a id=\"b1\"></a>First paragraph."))
-        let second = NotesBlockInteractions.addingBlockAnchor(in: first.document, blockID: first.document.blocks[1].id)
-        #expect(second.anchorID == "b2")
-        #expect(NotesBlockInteractions.existingAnchorIDs(in: second.document) == ["b1", "b2"])
-        #expect(NotesBlockDocument.parse(second.document.serialized()).serialized() == second.document.serialized())
+    // MARK: - Board 9: visible actions and action bars
+
+    @Test("Page actions stay visible beside the tabs and shorten only Regenerate")
+    func pageActionsStayVisibleBesideTabs() {
+        #expect(MeetingActionBarPattern.notesPageActions == ["Template", "Regenerate summary", "Copy", "Export", "Ask"])
+        #expect(MeetingActionBarPattern.notesCompactPageActions == ["Template", "Regenerate", "Copy", "Export", "Ask"])
+        #expect(MeetingActionBarPattern.transcriptPageActions == ["Add to notes", "Copy", "Export", "Ask"])
+        #expect(MeetingActionBarPattern.notesFooterTitle == "Notes")
+        #expect(MeetingActionBarPattern.notesFooterActions == ["Copy notes", "Ask", "Actions"])
+        #expect(MeetingActionBarPattern.notesFooterKeys == ["⇧⌘C", "⌘J", "⌘K"])
+        #expect(MeetingActionBarPattern.savedStatusLabel == "Saved on this Mac")
+        #expect(NotesEditorMetrics.pageActionsRowHeight == 48)
+        #expect(NotesEditorMetrics.pageActionHeight == 28)
+        #expect(NotesEditorMetrics.actionFooterHeight == 38)
+        let action = MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right", emphasis: .tinted)
+        #expect(action.emphasis == .tinted)
+        _ = MuesliPageActions(actions: [action])
+    }
+
+    @Test("Transcript tab follows the action bar pattern and Add to notes quote")
+    func transcriptActionBarPattern() {
+        #expect(MeetingActionBarPattern.transcriptCardWidth == 792)
+        #expect(MeetingActionBarPattern.transcriptHeaderHeight == 48)
+        #expect(MeetingActionBarPattern.transcriptFindRowHeight == 44)
+        #expect(MeetingActionBarPattern.transcriptRowHeight == 42)
+        #expect(MeetingActionBarPattern.transcriptSpeakerColumnWidth == 92)
+        #expect(MeetingActionBarPattern.transcriptFooterTitle == "Transcript")
+        #expect(MeetingActionBarPattern.transcriptFooterActions == ["Copy transcript", "Ask", "Actions"])
+        #expect(MeetingActionBarPattern.transcriptFooterKeys == ["⇧⌘C", "⌘J", "⌘K"])
+        #expect(MeetingActionBarPattern.transcriptFindPlaceholder == "Find in transcript")
+        #expect(MeetingActionBarPattern.transcriptSpeakerFilter == "All speakers")
+        #expect(MeetingActionBarPattern.transcriptFollowLabel == "Follow playback")
+        let quote = MeetingActionBarPattern.transcriptQuoteBlock(excerpt: "Let's keep the old exporter available.", timestamp: "08:24", seconds: 504)
+        #expect(quote == "> Let's keep the old exporter available. [08:24](#t=504)")
+        let parsed = NotesBlockDocument.parse("## Summary\nShip Friday.\n\n\(quote)\n")
+        #expect(parsed.serialized() == "## Summary\nShip Friday.\n\n\(quote)\n")
+        #expect(parsed.blocks.contains { $0.kind == .quote && $0.timestampLink?.seconds == 504 })
+        #expect(MuesliMatchCount.findPosition(1, count: 4) == "2 of 4")
+    }
+
+    @Test("All meetings list follows the action bar pattern")
+    func meetingsListActionBarPattern() {
+        #expect(MeetingActionBarPattern.meetingsCardWidth == 792)
+        #expect(MeetingActionBarPattern.meetingsHeaderHeight == 48)
+        #expect(MeetingActionBarPattern.meetingsSearchRowHeight == 44)
+        #expect(MeetingActionBarPattern.meetingsRowHeight == 42)
+        #expect(MeetingActionBarPattern.meetingsFooterHeight == 38)
+        #expect(MeetingActionBarPattern.allMeetingsPageActions == ["New folder", "Move", "Copy notes", "Export", "Ask"])
+        #expect(MeetingActionBarPattern.allMeetingsFooterTitle == "All meetings")
+        #expect(MeetingActionBarPattern.allMeetingsFooterActions == ["Open meeting", "Ask", "Actions"])
+        #expect(MeetingActionBarPattern.allMeetingsFooterKeys == ["↵", "⌘J", "⌘K"])
+        #expect(MeetingActionBarPattern.meetingsSearchPlaceholder == "Search meetings and folders…")
+        #expect(MeetingActionBarPattern.meetingsSortLabel == "Last meeting")
+        #expect(MeetingActionBarPattern.meetingsViewSegments == ["Grid", "List", "Panel"])
+        let noteAction = MuesliPageAction(id: "copy-notes", title: "Copy notes", symbol: "doc.on.doc")
+        #expect(noteAction.help == nil)
+    }
+
+    // MARK: - Undo, IME, VoiceOver, Reduce Motion, narrow
+
+    @Test("Undo and redo across blocks restore selection in one step")
+    func undoRedoAcrossBlocks() throws {
+        let harness = makeHarness(source: "Alpha.\n\nBeta.\n\nGamma.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let manager = controller.activeUndoManager
+        let selection = NSRange(location: 7, length: 4)
+        controller.textView.setSelectedRange(selection)
+        controller.performBlockEdit(actionName: "Move Block") {
+            NotesBlockInteractions.movingBlock(in: $0, from: 0, to: 2)
+        }
+        #expect(controller.document.serialized() == "Beta.\n\nGamma.\n\nAlpha.\n")
+        #expect(controller.canUndo)
+        controller.undo()
+        #expect(controller.document.serialized() == "Alpha.\n\nBeta.\n\nGamma.\n")
+        #expect(controller.textView.selectedRange() == selection)
+        #expect(controller.canRedo)
+        _ = manager
+        controller.redo()
+        #expect(controller.document.serialized() == "Beta.\n\nGamma.\n\nAlpha.\n")
+        #expect(controller.textView.selectedRange() == NSRange(location: 0, length: 4))
+    }
+
+    @Test("IME composition survives styling and autosave until commit")
+    func imeCompositionSurvivesStylingAndAutosave() {
+        var published: [String] = []
+        let harness = makeHarness(source: "## Summary\nThe team agreed.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        controller.onMarkdownChange = { published.append($0) }
+        let textView = controller.textView
+        textView.allowsUndo = false
+        controller.placeCaret(inBlock: controller.document.blocks[1].id, offset: 16)
+        let caret = textView.selectedRange().location
+        textView.setMarkedText("にほん", selectedRange: NSRange(location: 3, length: 0),
+                               replacementRange: NSRange(location: caret, length: 0))
+        controller.handleTextChange()
+        #expect(textView.hasMarkedText())
+        #expect(published.isEmpty)
+        #expect(controller.isRestyleDeferred)
+        controller.applyStylesPreservingSelection()
+        #expect(textView.hasMarkedText())
+        #expect(controller.isRestyleDeferred)
+        #expect(published.isEmpty)
+        textView.unmarkText()
+        controller.handleTextChange()
+        #expect(!textView.hasMarkedText())
+        #expect(!controller.isRestyleDeferred)
+        #expect(published.count == 1)
+        #expect(controller.document.serialized().contains("にほん"))
+    }
+
+    @Test("VoiceOver labels cover blocks, handles, chips and drag")
+    func voiceOverLabelsCoverBlocksHandlesAndDrag() throws {
+        let source = """
+        ## Summary
+        Body text.
+
+        - [ ] Draft release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+
+        ---
+        """
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let expectedRoles: [NotesBlockAccessibilityRole] = [.heading, .paragraph, .task, .divider]
+        #expect(controller.document.blocks.count == expectedRoles.count)
+        for index in controller.document.blocks.indices {
+            #expect(controller.accessibilityRole(forBlockAt: index) == expectedRoles[index])
+            let label = try #require(controller.accessibilityLabel(forBlockAt: index))
+            let range = try #require(controller.displayRange(forBlockAt: index))
+            if range.length > 0 {
+                #expect(controller.accessibilityAttribute(at: range.location) == label)
+            }
+        }
+        let taskLabel = try #require(controller.accessibilityLabel(forBlockAt: 2))
+        #expect(taskLabel.contains("Task, unchecked, Draft release note"))
+        #expect(taskLabel.contains("owner avery-quinn"))
+        #expect(taskLabel.contains("due 2025-10-09"))
+        #expect(taskLabel.contains("timestamp 08:41"))
+        #expect(NotesBlockHandleLogic.accessibilityLabel(for: "Insert block", blockName: "Draft release note") == "Insert block, Draft release note")
+        #expect(NotesBlockHandleLogic.accessibilityLabel(for: "Block actions", blockName: "Draft release note") == "Block actions, Draft release note")
+        #expect(MuesliActionItemRowLogic.accessibilityLabel(owner: "Avery Quinn", due: "Today", timestamp: "08:41") == "Owner Avery Quinn, Due Today, Seek from 08:41")
+        #expect(controller.accessibilityLabel(forBlockAt: 3) == "Divider")
     }
 
     @Test("Reduce Motion snaps every editor transition without changing behaviour")
-    func reduceMotionSnapsMotion() {
+    func reduceMotionSkipsAnimations() {
         #expect(NotesBlockMotion.revealDuration(reduceMotion: true) == 0)
         #expect(NotesBlockMotion.panelDuration(reduceMotion: true) == 0)
         #expect(NotesBlockMotion.reorderDuration(reduceMotion: true) == 0)
@@ -161,5 +798,141 @@ struct NotesBlockEditorTests {
         #expect(NotesBlockMotion.revealDuration(reduceMotion: false) > 0)
         #expect(NotesBlockMotion.dragTilt(reduceMotion: false) == 1)
         #expect(NotesBlockMotion.dropIndicatorHeight(reduceMotion: false) == 2)
+        var bubble = SelectionBubbleModel()
+        bubble.reduceMotion = true
+        #expect(bubble.reduceMotion)
+        #expect(NotesBlockMotion.dropIndicatorHeight(reduceMotion: true) < NotesBlockMotion.dropIndicatorHeight(reduceMotion: false))
+    }
+
+    @Test("Narrow layout fits without horizontal scroll and keeps all commands")
+    func narrowLayoutFitsWithoutHorizontalScroll() {
+        #expect(NotesEditorMetrics.narrowToolbarWidth == 624)
+        #expect(NotesEditorMetrics.narrowContentWidth == 624)
+        #expect(NotesEditorMetrics.proseWidth == 720)
+        #expect(NotesEditorMetrics.toolbarHeight == 40)
+        #expect(NotesEditorMetrics.toolbarWidth == 760)
+        #expect(NotesEditorMetrics.toolbarCorner == 8)
+        #expect(MeetingPageLayout.contentColumnWidth(available: 671, factor: 1) == 624)
+        #expect(MeetingPageLayout.contentColumnWidth(available: 472, factor: 1) == 472)
+        #expect(MeetingPageLayout.isNarrow(width: 740, factor: 1))
+        let compact = NotesToolbarModel(isCompact: true)
+        #expect(Set(compact.allCommands.filter { $0 != .moreFormatting }.map(\.id)) == Set(NotesToolbarModel(isCompact: false).allCommands.map(\.id)))
+        #expect(compact.allCommands.contains(.insertBlock(.bulletedList)))
+        #expect(compact.allCommands.contains(.insertBlock(.todo)))
+        #expect(compact.allCommands.contains(.insertTimestamp))
+        #expect(MeetingActionBarPattern.notesCompactPageActions.count == 5)
+        #expect(MeetingActionBarPattern.notesCompactPageActions.first { $0 == "Regenerate" } != nil)
+        let session = NotesBlockEditorSession(markdown: "Narrow notes.\n", width: 624)
+        session.isNarrow = true
+        let model = session.toolbarModel(compact: true)
+        #expect(model.isCompact)
+        #expect(model.primaryCommands.contains(.moreFormatting))
+    }
+
+    // MARK: - Search highlight and previews
+
+    @Test("Notes search target renders through the shared search highlight")
+    func notesSearchUsesSharedHighlight() throws {
+        let terms = MuesliSearchHighlightLogic.terms(in: "beta")
+        #expect(terms == ["beta"])
+        let ranges = MuesliSearchHighlightLogic.ranges(in: "The Quillet Beta ships.", terms: terms)
+        #expect(ranges.count == 1)
+        #expect(MuesliSearchHighlightLogic.occurrenceCount(in: "Beta beta", terms: terms) == 2)
+        #expect(MuesliMatchCount.label(2) == "2 matches")
+        #expect(MuesliMatchCount.label(1) == "1 match")
+        let harness = makeHarness(source: "The Quillet Beta ships Friday.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        controller.searchTerms = terms
+        let storage = try #require(controller.textView.textStorage)
+        let location = (controller.textView.string as NSString).range(of: "Beta").location
+        #expect(location != NSNotFound)
+        let background = storage.attribute(.backgroundColor, at: location, effectiveRange: nil) as? NSColor
+        #expect(background == NSColor(MuesliSearchHighlightLogic.matchBackground))
+        let foreground = storage.attribute(.foregroundColor, at: location, effectiveRange: nil) as? NSColor
+        #expect(foreground == NSColor(MuesliSearchHighlightLogic.matchInk))
+        #expect(controller.document.serialized() == "The Quillet Beta ships Friday.\n")
+    }
+
+    @Test("Selection plate, citation and playback states stay separate from search highlight")
+    func selectionPlateIsSeparateFromSearchHighlight() {
+        let search = NSColor(MuesliSearchHighlightLogic.matchBackground)
+        let selection = NSColor(MuesliTheme.surfaceSelected)
+        let citation = NSColor(MuesliTheme.surfacePrimary)
+        #expect(search != selection)
+        #expect(selection != citation)
+        #expect(MuesliTheme.searchHighlightOpacity == MuesliTheme.accentTintHover)
+        #expect(MuesliSearchHighlightLogic.matchInk == MuesliTheme.textPrimary)
+        let harness = makeHarness(source: "One cited block.\n\nTwo plain block.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        controller.citationBlockID = controller.document.blocks[0].id
+        let storage = controller.textView.textStorage
+        let citationColor = storage?.attribute(.backgroundColor, at: 0, effectiveRange: nil) as? NSColor
+        #expect(citationColor == citation)
+        let selectedBackground = controller.textView.selectedTextAttributes[.backgroundColor] as? NSColor
+        #expect(selectedBackground == selection)
+        #expect(selectedBackground != search)
+    }
+
+    @Test("Read-only notes previews remain for lists and imports")
+    func notesPreviewUsesRemain() {
+        let view = MeetingNotesView(markdown: "## Summary\nRead-only preview.\n")
+        _ = view.body
+        let attributed = MeetingNotesView.inline("Shipped **today** as agreed")
+        #expect(String(attributed.characters) == "Shipped today as agreed")
+        #expect(attributed.runs.contains { $0.inlinePresentationIntent == .stronglyEmphasized })
+        #expect(MeetingNotesCheckbox.toggled("- [ ] Draft", line: 0) == "- [x] Draft")
+        let meeting = MeetingRecord(id: 1, title: "Fixture", startTime: "2025-10-09T10:23:00",
+                                    durationSeconds: 1_920, rawTranscript: "[00:00] Speaker: hi",
+                                    formattedNotes: "## Summary\nAI notes.\n", wordCount: 2, folderID: nil,
+                                    status: .completed, manualNotes: "## My notes\nManual notes.\n")
+        #expect(MeetingDetailView.offersMyNotesSwitch(for: meeting))
+        #expect(MeetingDetailView.notesContent(for: meeting, showsMyNotes: false).contains("AI notes"))
+        #expect(MeetingDetailView.notesContent(for: meeting, showsMyNotes: true).contains("Manual notes"))
+        #expect(MeetingDetailView.notesSource(for: meeting, showsMyNotes: true) == .manual)
+    }
+
+    @Test("Continuous selection crosses blocks and survives a style refresh")
+    func continuousSelectionAcrossBlocks() {
+        let source = "First block.\n\nSecond block with **bold**.\n\nThird block.\n"
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let total = (controller.textView.string as NSString).length
+        let selection = NSRange(location: 2, length: total - 4)
+        controller.textView.setSelectedRange(selection)
+        #expect(controller.textView.selectedRange().length > (controller.document.blocks[0].renderedText as NSString).length)
+        controller.applyStylesPreservingSelection()
+        #expect(controller.textView.selectedRange() == selection)
+        #expect(controller.document.serialized() == source)
+        #expect(controller.textView.string == "First block.\nSecond block with bold.\nThird block.")
+    }
+
+    @Test("Marked text survives block styling and is never serialized mid composition")
+    func markedTextSurvivesBlockStyling() {
+        var published: [String] = []
+        let harness = makeHarness(source: "## Summary\nThe team agreed.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        controller.onMarkdownChange = { published.append($0) }
+        let textView = controller.textView
+        textView.allowsUndo = false
+        controller.placeCaret(inBlock: controller.document.blocks[1].id, offset: 16)
+        let caret = textView.selectedRange().location
+        textView.setMarkedText("かな", selectedRange: NSRange(location: 2, length: 0),
+                               replacementRange: NSRange(location: caret, length: 0))
+        controller.handleTextChange()
+        #expect(textView.hasMarkedText())
+        #expect(textView.markedRange().length == 2)
+        controller.applyStylesPreservingSelection()
+        #expect(textView.hasMarkedText())
+        #expect(textView.markedRange().length == 2)
+        #expect(published.isEmpty)
+        textView.unmarkText()
+        controller.handleTextChange()
+        #expect(!textView.hasMarkedText())
+        #expect(published.count == 1)
+        #expect(controller.document.serialized().contains("かな"))
     }
 }

@@ -1,12 +1,14 @@
 ---
 title: "Rich text notes editor"
-description: "The rich text notes editor shows Markdown as styled text and applies heading, bold, bullet and checkbox commands."
+description: "The mode-based rich text notes editor is replaced by the always-editable notes block editor with the persistent Notes toolbar, block handles, selection bubble and action panel menus."
 trigger_phrases:
   - "rich text notes editor"
   - "markdown notes editor"
-  - "bold notes"
-  - "checkbox notes"
+  - "notes block editor"
+  - "notes toolbar"
+  - "block handle"
 version: 1.0.0.0
+---
 ---
 
 # Rich text notes editor
@@ -21,13 +23,7 @@ The user edits notes with it in the meeting detail view.
 
 ## 2. HOW IT WORKS
 
-`MarkdownRichTextEditor` wraps an `NSTextView` in an `NSScrollView`. `MarkdownEditorCommand` names a `Kind` of `.heading`, `.bold`, `.bullet` or `.checkbox`. The toolbar in `meeting-detail-view.swift` sets the command, the coordinator applies it to the selection and writes the result back as Markdown.
-
-Headings render in a larger bold font. "- [ ] " renders as "☐", "- [x] " as "☑" and "- " as "•". Completed inline markers for bold, italic and code format as the user types. Return in a nonempty bullet or checkbox line continues the list on the next line.
-
-The editor keeps undo and automatic quote and dash substitution enabled. `isEditable` follows the meeting status and the placeholder reads "Write notes here...".
-
-A recording meeting answers Command-Shift-M, also from inside its notes editor, and lists it as "Mark this moment" in the Command-K panel; the compact quick notes header keeps a **Mark** button with "Add a notes line with the current time (Command-Shift-M)" as its help text. Each one sends `MarkdownEditorCommand.Kind.mark` through the same coordinator as the formatting commands, and the coordinator inserts what `MeetingMark.insertion` builds, so a mark starts its own line with the clock time in square brackets and lines up with the timestamps of the transcript. The insertion goes through the text view's own insertion path, which leaves one undo step to put the notes back.
+The earlier mode-based rich text editor and its `Edit notes` edit mode are retired. The notes surface is the always-editable notes block editor built on one TextKit 2 text view (`NSTextStorage` via `NSTextContentStorage` with `NSTextLayoutManager`) and the pure `NotesBlockDocument`. Clicking any block places the caret, typing autosaves locally and the footer reads `Saved on this Mac` after the local store reads back. The persistent `MuesliNotesToolbar` with `NotesToolbarModel` holds Undo, Redo, the block-type dropdown through `MuesliActionPanel`, the inline marks, the block commands, Insert timestamp, Improve and Ask, with the compact `More formatting` overflow at the narrow column. Hover and focus reveal `MuesliBlockHandle` with `+` and the grip for the block action menu and drag preview, the selection bubble carries marks and writing skills, and every menu uses the shared `MuesliActionPanel` with no native menus. Command-Shift-M still marks a moment through `MeetingMark`, and the live and processing My notes panes use the same block editor. Markdown round-trips losslessly through the corpus tests.
 
 ---
 
@@ -37,19 +33,25 @@ A recording meeting answers Command-Shift-M, also from inside its notes editor, 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 53: MarkdownRichTextEditor wraps the text view and the command handling |
-| `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 34: MeetingMark builds the clock prefix of a mark and the insertion that starts it on its own line |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Provides the formatting toolbar and persists edited notes |
-| `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | Renders the same Markdown in read mode |
+| `muesli-native/sources/muesli-native-app/notes-block-editor.swift` | Handler | line 1617: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
+| `muesli-native/sources/muesli-native-app/notes-block-document.swift` | Handler | line 792: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
+| `muesli-native/sources/muesli-native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
+| `muesli-native/sources/muesli-native-app/notes-ai-suggestions.swift` | Handler | line 101: NotesSuggestionModel drives writing skills and summary previews through the app Ask configuration |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Provides the notes block editor, local autosave status, page actions and action bar wiring |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-notes-toolbar.swift` | Shared | line 232: MuesliNotesToolbar and NotesToolbarModel draw the persistent notes toolbar and compact overflow |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-block-handle.swift` | Shared | line 27: MuesliBlockHandle draws the hover and focus insert and grip controls |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-selection-bubble.swift` | Shared | line 82: MuesliSelectionBubble and SelectionBubbleModel draw marks, Ask and writing skills |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-page-actions.swift` | Shared | line 43: MuesliPageActions draws the always-visible page action row |
+| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-notes-editor-metrics.swift` | Shared | line 9: NotesEditorMetrics holds the notes editor board geometry |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-notes-inline-markdown-tests.swift` | Automated test | Checks inline rendering, list commands and selection reporting |
+| `muesli-native/tests/muesli-tests/notes-block-editor-tests.swift` | Automated test | Checks toolbar, handles, drag, block menu, slash inserter, selection bubble, suggestions, action items, page actions, undo, IME, VoiceOver, Reduce Motion and search highlight |
+| `muesli-native/tests/muesli-tests/notes-markdown-corpus-tests.swift` | Automated test | Checks the byte-identical Markdown round trip and extensions |
+| `muesli-native/tests/muesli-tests/notes-block-editor-spike-tests.swift` | Automated test | Checks the TextKit 2 single-view engine capabilities |
 | `muesli-native/tests/muesli-tests/meeting-mark-moment-tests.swift` | Automated test | Checks the clock prefix of a mark, its zero padding, its time zone and the new line it starts |
-
----
 
 ## 4. SOURCE METADATA
 

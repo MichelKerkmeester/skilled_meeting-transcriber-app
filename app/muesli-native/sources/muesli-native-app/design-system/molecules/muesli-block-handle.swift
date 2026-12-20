@@ -1,0 +1,110 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli Block Handle
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// The hover and keyboard-focus strip at the left of a notes block: `+` opens the block
+// inserter and the six-dot grip opens the block action menu or starts a drag.
+import SwiftUI
+
+// MARK: - 1. HANDLE LOGIC
+
+enum NotesBlockHandleLogic {
+    static let insertLabel = "Insert block"
+    static let actionsLabel = "Block actions"
+
+    static func showsStrip(isHovering: Bool, isFocused: Bool, isPanelOpen: Bool) -> Bool {
+        isHovering || isFocused || isPanelOpen
+    }
+
+    static func accessibilityLabel(for action: String, blockName: String) -> String {
+        let trimmed = blockName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? action : "\(action), \(trimmed)"
+    }
+}
+
+// MARK: - 2. BLOCK HANDLE VIEW
+
+struct MuesliBlockHandle: View {
+    var blockName: String = ""
+    var isVisible = true
+    var isActive = false
+    let onInsert: () -> Void
+    let onActions: () -> Void
+    var onGripDragChanged: ((CGSize) -> Void)? = nil
+    var onGripDragEnded: ((CGSize) -> Void)? = nil
+
+    init(blockName: String = "", isVisible: Bool = true, isActive: Bool = false,
+         onInsert: @escaping () -> Void, onActions: @escaping () -> Void,
+         onGripDragChanged: ((CGSize) -> Void)? = nil,
+         onGripDragEnded: ((CGSize) -> Void)? = nil) {
+        self.blockName = blockName
+        self.isVisible = isVisible
+        self.isActive = isActive
+        self.onInsert = onInsert
+        self.onActions = onActions
+        self.onGripDragChanged = onGripDragChanged
+        self.onGripDragEnded = onGripDragEnded
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            insertButton
+            gripButton
+        }
+        .padding(.vertical, rem(NotesEditorMetrics.handlePaddingY))
+        .frame(width: rem(NotesEditorMetrics.handleStripWidth))
+        .opacity(isVisible ? 1 : 0)
+        .allowsHitTesting(isVisible)
+        .animation(.easeOut(duration: NotesBlockMotion.revealDuration(reduceMotion: false)), value: isVisible)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var insertButton: some View {
+        Button(action: onInsert) {
+            MuesliIcon(.plus, size: rem(NotesEditorMetrics.handleIconSize))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: rem(NotesEditorMetrics.handleStripWidth / 2),
+                       height: rem(NotesEditorMetrics.handleControlSize))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .help(NotesBlockHandleLogic.insertLabel)
+        .accessibilityLabel(NotesBlockHandleLogic.accessibilityLabel(
+            for: NotesBlockHandleLogic.insertLabel, blockName: blockName))
+    }
+
+    private var gripButton: some View {
+        Button(action: onActions) {
+            gripGlyph
+                .foregroundStyle(isActive ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                .frame(width: rem(NotesEditorMetrics.handleStripWidth / 2),
+                       height: rem(NotesEditorMetrics.handleControlSize))
+                .background(isActive ? MuesliTheme.surfaceSelected : Color.clear,
+                            in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.handleCorner)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .help(NotesBlockHandleLogic.actionsLabel)
+        .accessibilityLabel(NotesBlockHandleLogic.accessibilityLabel(
+            for: NotesBlockHandleLogic.actionsLabel, blockName: blockName))
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 2)
+                .onChanged { value in onGripDragChanged?(value.translation) }
+                .onEnded { value in onGripDragEnded?(value.translation) }
+        )
+    }
+
+    private var gripGlyph: some View {
+        VStack(spacing: rem(NotesEditorMetrics.handleGripDotSize)) {
+            ForEach(0..<3, id: \.self) { _ in
+                HStack(spacing: rem(NotesEditorMetrics.handleGripDotSize)) {
+                    Circle().frame(width: rem(NotesEditorMetrics.handleGripDotSize),
+                                   height: rem(NotesEditorMetrics.handleGripDotSize))
+                    Circle().frame(width: rem(NotesEditorMetrics.handleGripDotSize),
+                                   height: rem(NotesEditorMetrics.handleGripDotSize))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

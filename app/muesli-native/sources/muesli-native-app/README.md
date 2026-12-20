@@ -167,3 +167,8 @@ The global search panel uses `MuesliSearchBar` too. It routes the arrows, Return
 - [Parent package README](../../README.md)
 - [Architecture document](../../../ARCHITECTURE.md)
 - Section 3 of the [fork README](../../../fork/README.md) holds the test gate command.
+
+
+## Notes block editor
+
+The meeting notes surface and the live and processing My notes panes use the always-editable notes block editor. It runs on one TextKit 2 text view with the lossless `NotesBlockDocument` Markdown model, a persistent notes toolbar, hover and focus block handles, a selection bubble and page actions, with board geometry in `NotesEditorMetrics`.

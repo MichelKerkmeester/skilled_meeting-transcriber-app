@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text.
+This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text. The transcript tab carries the visible page actions Add to notes, Copy, Export and Ask and the shared action bar footer.
 
 ---
 

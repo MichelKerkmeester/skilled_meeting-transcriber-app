@@ -378,6 +378,9 @@ struct MuesliActionPanel: View {
     var onBack: (() -> Void)? = nil
     /// Drawn by the floating host, which supplies the AppKit menu roles itself.
     var drawsSurface: Bool = true
+    /// A two-column page, such as the slash inserter, whose sections are split either side of a
+    /// central hairline. Nil draws the standard single-column list.
+    var columnSections: [[MuesliActionSection]]? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
     let onRun: (MuesliAction) -> Void
@@ -436,28 +439,67 @@ struct MuesliActionPanel: View {
             }
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if sections.isEmpty {
-                            MuesliActionPanelEmpty(message: emptyMessage)
+                    if let columnSections {
+                        HStack(alignment: .top, spacing: 0) {
+                            ForEach(Array(columnSections.enumerated()), id: \.offset) { index, column in
+                                if index > 0 {
+                                    Rectangle()
+                                        .fill(MuesliTheme.listHairline)
+                                        .frame(width: MuesliListMetrics.actionPanelHairline)
+                                        .frame(maxHeight: .infinity)
+                                        .accessibilityHidden(true)
+                                }
+                                VStack(alignment: .leading, spacing: 0) {
+                                    let filtered = MuesliActionPanelLogic.filtered(column, query: query)
+                                    if filtered.isEmpty && index == 0 {
+                                        MuesliActionPanelEmpty(message: emptyMessage)
+                                    }
+                                    ForEach(Array(filtered.enumerated()), id: \.element.id) { sectionIndex, section in
+                                        if sectionIndex > 0 {
+                                            Rectangle().fill(MuesliTheme.listHairline)
+                                                .frame(height: MuesliListMetrics.actionPanelHairline)
+                                                .padding(.vertical, rem(MuesliListMetrics.actionPanelPadding))
+                                                .accessibilityHidden(true)
+                                        }
+                                        if let title = section.title, !title.isEmpty {
+                                            MuesliActionSectionHeader(title: title, note: section.note)
+                                        }
+                                        ForEach(section.actions) { action in
+                                            MuesliActionRow(action: action, isSelected: action.id == selectedID,
+                                                            showsMarkColumn: showsMarkColumn,
+                                                            onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                                                .id(action.id)
+                                        }
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
-                        ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                            if index > 0 {
-                                Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
-                                    .padding(.vertical, rem(4))
-                                    .accessibilityHidden(true)
+                        .padding(rem(MuesliListMetrics.actionPanelPadding))
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if sections.isEmpty {
+                                MuesliActionPanelEmpty(message: emptyMessage)
                             }
-                            if let title = section.title, !title.isEmpty {
-                                MuesliActionSectionHeader(title: title, note: section.note)
-                            }
-                            ForEach(section.actions) { action in
-                                MuesliActionRow(action: action, isSelected: action.id == selectedID,
-                                                showsMarkColumn: showsMarkColumn,
-                                                onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
-                                    .id(action.id)
+                            ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                                if index > 0 {
+                                    Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+                                        .padding(.vertical, rem(MuesliListMetrics.actionPanelPadding))
+                                        .accessibilityHidden(true)
+                                }
+                                if let title = section.title, !title.isEmpty {
+                                    MuesliActionSectionHeader(title: title, note: section.note)
+                                }
+                                ForEach(section.actions) { action in
+                                    MuesliActionRow(action: action, isSelected: action.id == selectedID,
+                                                    showsMarkColumn: showsMarkColumn,
+                                                    onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                                        .id(action.id)
+                                }
                             }
                         }
+                        .padding(rem(MuesliListMetrics.actionPanelPadding))
                     }
-                    .padding(rem(MuesliListMetrics.actionPanelPadding))
                 }
                 .frame(maxHeight: listHeight)
                 .fixedSize(horizontal: false, vertical: true)
@@ -811,5 +853,205 @@ struct MuesliActionPanelOverlay: View {
             .padding(.bottom, rem(6))
         }
         .onChange(of: query) { _, _ in onQueryChanged() }
+    }
+}
+
+
+// MARK: - 8. BLOCK ACTION MENU MODEL
+/// The shared block action menu of the notes editor, expressed in `MuesliActionSection` so it
+/// draws through `MuesliActionPanel` like every other menu. The block-specific work stays in
+/// the editor; this model owns the rows, glyphs, keys and subpages.
+enum MuesliBlockActionMenu {
+    static let width: CGFloat = NotesEditorMetrics.blockMenuWidth
+    static let searchPlaceholder = "Search actions"
+    static let turnIntoPanelWidth: CGFloat = NotesEditorMetrics.turnIntoPanelWidth
+
+    static let turnIntoID = "block.turnInto"
+    static let colorID = "block.color"
+    static let duplicateID = "block.duplicate"
+    static let moveToID = "block.moveTo"
+    static let copyLinkID = "block.copyLink"
+    static let deleteID = "block.delete"
+    static let askID = "block.ask"
+    static let improveID = "block.improve"
+    static let moreTypesID = "block.moreTypes"
+
+    static func turnIntoSection(perform: @escaping (String) -> Void = { _ in }) -> MuesliActionSection {
+        let moreTypes = MuesliActionSection(id: "turn-into-more", actions: [
+            MuesliAction(id: "turn-into-codeBlock", title: "Code block", symbol: "chevron.left.forwardslash.chevron.right",
+                         badges: [MuesliActionBadge(text: "```")]) { perform("turn-into-codeBlock") },
+            MuesliAction(id: "turn-into-toggle", title: "Toggle", symbol: "arrowtriangle.right") { perform("turn-into-toggle") },
+            MuesliAction(id: "turn-into-divider", title: "Divider", symbol: "minus",
+                         badges: [MuesliActionBadge(text: "---")]) { perform("turn-into-divider") },
+        ])
+        let rows: [MuesliAction] = [
+            MuesliAction(id: "turn-into-text", title: "Text", symbol: "textformat") { perform("turn-into-text") },
+            MuesliAction(id: "turn-into-heading1", title: "H1 Heading 1", symbol: "", badges: [MuesliActionBadge(text: "#")]) { perform("turn-into-heading1") },
+            MuesliAction(id: "turn-into-heading2", title: "H2 Heading 2", symbol: "", badges: [MuesliActionBadge(text: "##")]) { perform("turn-into-heading2") },
+            MuesliAction(id: "turn-into-heading3", title: "H3 Heading 3", symbol: "", badges: [MuesliActionBadge(text: "###")]) { perform("turn-into-heading3") },
+            MuesliAction(id: "turn-into-bulleted", title: "Bulleted list", symbol: "list.bullet", badges: [MuesliActionBadge(text: "-")]) { perform("turn-into-bulleted") },
+            MuesliAction(id: "turn-into-numbered", title: "Numbered list", symbol: "list.number", badges: [MuesliActionBadge(text: "1.")]) { perform("turn-into-numbered") },
+            MuesliAction(id: "turn-into-todo", title: "To-do", symbol: "checklist", badges: [MuesliActionBadge(text: "[]")]) { perform("turn-into-todo") },
+            MuesliAction(id: "turn-into-quote", title: "Quote", symbol: "text.quote") { perform("turn-into-quote") },
+            MuesliAction(id: "turn-into-callout", title: "Callout", symbol: "exclamationmark.bubble") { perform("turn-into-callout") },
+            MuesliAction(id: moreTypesID, title: "More types", symbol: "", children: [moreTypes]) { perform(moreTypesID) },
+        ]
+        return MuesliActionSection(id: "turn-into-page", actions: rows)
+    }
+
+    static func colorSection(colors: [NotesTextColor] = NotesTextColor.allCases,
+                             perform: @escaping (String) -> Void = { _ in }) -> MuesliActionSection {
+        let rows = colors.map { color in
+            MuesliAction(id: "color-\(color.rawValue)", title: color.title, symbol: "circle.fill",
+                         searchTerms: "color \(color.rawValue)") { perform("color-\(color.rawValue)") }
+        }
+        return MuesliActionSection(id: "color-page", actions: rows)
+    }
+
+    static func moveToSection(targets: [NotesBlockInteractions.MoveTarget],
+                              perform: @escaping (String) -> Void = { _ in }) -> MuesliActionSection {
+        let rows = targets.enumerated().map { index, target in
+            MuesliAction(id: "move-\(index)", title: target.title, symbol: target.ownerSlug == nil ? "arrow.up.arrow.down" : "person") {
+                perform("move-\(index)")
+            }
+        }
+        return MuesliActionSection(id: "move-page", actions: rows)
+    }
+
+    static func rootSections(
+        turnInto: [MuesliActionSection]? = nil,
+        color: [MuesliActionSection]? = nil,
+        moveTo: [MuesliActionSection]? = nil,
+        canTurnInto: Bool = true,
+        canColor: Bool = true,
+        canDuplicate: Bool = true,
+        canMoveTo: Bool = true,
+        canCopyLink: Bool = true,
+        canDelete: Bool = true,
+        canAsk: Bool = true,
+        canImprove: Bool = true,
+        perform: @escaping (String) -> Void = { _ in }
+    ) -> [MuesliActionSection] {
+        let turnChildren = turnInto ?? [turnIntoSection(perform: perform)]
+        let colorChildren = color ?? [colorSection(perform: perform)]
+        let moveChildren = moveTo ?? [moveToSection(targets: [], perform: perform)]
+        let first = MuesliActionSection(id: "block.transform", actions: [
+            MuesliAction(id: turnIntoID, title: "Turn into", symbol: "arrow.left.arrow.right",
+                         isEnabled: canTurnInto, children: turnChildren) { perform(turnIntoID) },
+            MuesliAction(id: colorID, title: "Color", symbol: "paintbrush",
+                         isEnabled: canColor, children: colorChildren) { perform(colorID) },
+        ])
+        let second = MuesliActionSection(id: "block.edit", actions: [
+            MuesliAction(id: duplicateID, title: "Duplicate", symbol: "doc.on.doc",
+                         shortcut: MuesliShortcut("d", .command), isEnabled: canDuplicate) { perform(duplicateID) },
+            MuesliAction(id: moveToID, title: "Move to", symbol: "arrow.turn.down.right",
+                         shortcut: MuesliShortcut("m", [.shift, .command]), isEnabled: canMoveTo,
+                         children: moveChildren) { perform(moveToID) },
+            MuesliAction(id: copyLinkID, title: "Copy link to block", symbol: "link",
+                         shortcut: MuesliShortcut("l", [.option, .command]), isEnabled: canCopyLink) { perform(copyLinkID) },
+            MuesliAction(id: deleteID, title: "Delete", symbol: "trash", shortcut: MuesliShortcut(key: .delete),
+                         role: .destructive, isEnabled: canDelete) { perform(deleteID) },
+        ])
+        let third = MuesliActionSection(id: "block.ask", actions: [
+            MuesliAction(id: askID, title: "Ask about this block", symbol: "bubble.left",
+                         shortcut: MuesliShortcut("j", .command), isEnabled: canAsk) { perform(askID) },
+            MuesliAction(id: improveID, title: "Improve", symbol: "sparkle",
+                         shortcut: MuesliShortcut("i", [.option, .command]), isEnabled: canImprove) { perform(improveID) },
+        ])
+        return [first, second, third]
+    }
+}
+
+// MARK: - 9. SLASH INSERTER MODEL
+/// The two-column slash inserter built on the shared action panel. Its groups, row copy and
+/// badges are shared between the editor, the tests and the component gallery.
+enum MuesliSlashInserterModel {
+    static let width: CGFloat = NotesEditorMetrics.slashPanelWidth
+    static let searchPlaceholder = "Search blocks"
+    static let timestampID = "slash-timestamp"
+    static let actionItemID = "slash-action-item"
+    static let transcriptID = "slash-transcript"
+
+    static func leftSections(timeLabel: String,
+                             people: [String],
+                             excerptSections: [MuesliActionSection]? = nil,
+                             perform: @escaping (String) -> Void = { _ in }) -> [MuesliActionSection] {
+        let ownerRows = people.map { person in
+            let slug = NotesTaskMetadata.slug(for: person)
+            return MuesliAction(id: "slash-owner-\(slug)", title: person, symbol: "person") {
+                perform("slash-owner-\(slug)")
+            }
+        }
+        let ownerChildren = [MuesliActionSection(id: "slash-owners", title: "People", actions: ownerRows)]
+        let transcriptChildren = excerptSections ?? [MuesliActionSection(id: "slash-excerpts", actions: [])]
+        let meeting = MuesliActionSection(id: "slash.meeting", title: "Meeting", actions: [
+            MuesliAction(id: timestampID, title: "Insert timestamp", symbol: "clock",
+                         valueText: timeLabel.isEmpty ? nil : timeLabel) { perform(timestampID) },
+            MuesliAction(id: actionItemID, title: "Action item for…", symbol: "person.badge.plus",
+                         children: ownerChildren) { perform(actionItemID) },
+            MuesliAction(id: transcriptID, title: "Insert from transcript", symbol: "waveform",
+                         children: transcriptChildren) { perform(transcriptID) },
+        ])
+        let text = MuesliActionSection(id: "slash.text", title: "Text", actions: [
+            MuesliAction(id: "slash-text", title: "Text", symbol: "text") { perform("slash-text") },
+            MuesliAction(id: "slash-h1", title: "H1 Heading 1", symbol: "", badges: [MuesliActionBadge(text: "#")]) { perform("slash-h1") },
+            MuesliAction(id: "slash-h2", title: "H2 Heading 2", symbol: "", badges: [MuesliActionBadge(text: "##")]) { perform("slash-h2") },
+            MuesliAction(id: "slash-h3", title: "H3 Heading 3", symbol: "", badges: [MuesliActionBadge(text: "###")]) { perform("slash-h3") },
+        ])
+        return [meeting, text]
+    }
+
+    static func rightSections(perform: @escaping (String) -> Void = { _ in }) -> [MuesliActionSection] {
+        let lists = MuesliActionSection(id: "slash.lists", title: "Lists", actions: [
+            MuesliAction(id: "slash-bulleted", title: "Bulleted list", symbol: "list.bullet", badges: [MuesliActionBadge(text: "-")]) { perform("slash-bulleted") },
+            MuesliAction(id: "slash-numbered", title: "Numbered list", symbol: "list.number", badges: [MuesliActionBadge(text: "1.")]) { perform("slash-numbered") },
+            MuesliAction(id: "slash-todo", title: "To-do", symbol: "checklist", badges: [MuesliActionBadge(text: "[]")]) { perform("slash-todo") },
+        ])
+        let other = MuesliActionSection(id: "slash.other", title: "Other blocks", actions: [
+            MuesliAction(id: "slash-quote", title: "Quote", symbol: "text.quote", badges: [MuesliActionBadge(text: ">")]) { perform("slash-quote") },
+            MuesliAction(id: "slash-callout", title: "Callout", symbol: "exclamationmark.bubble") { perform("slash-callout") },
+            MuesliAction(id: "slash-code", title: "Code block", symbol: "chevron.left.forwardslash.chevron.right",
+                         badges: [MuesliActionBadge(text: "```")]) { perform("slash-code") },
+            MuesliAction(id: "slash-toggle", title: "Toggle", symbol: "arrowtriangle.right") { perform("slash-toggle") },
+            MuesliAction(id: "slash-divider", title: "Divider", symbol: "minus", badges: [MuesliActionBadge(text: "---")]) { perform("slash-divider") },
+        ])
+        return [lists, other]
+    }
+
+    static func columns(timeLabel: String,
+                        people: [String],
+                        excerptSections: [MuesliActionSection]? = nil,
+                        query: String = "",
+                        perform: @escaping (String) -> Void = { _ in }) -> [[MuesliActionSection]] {
+        let left = MuesliActionPanelLogic.filtered(leftSections(timeLabel: timeLabel, people: people,
+                                                               excerptSections: excerptSections, perform: perform),
+                                                   query: query)
+        let right = MuesliActionPanelLogic.filtered(rightSections(perform: perform), query: query)
+        return [left, right]
+    }
+
+    static func command(for actionID: String) -> NotesSlashCommand? {
+        switch actionID {
+        case timestampID: return .timestamp
+        case actionItemID: return .actionItem
+        case transcriptID: return .transcript
+        case "slash-text": return .block(.text)
+        case "slash-h1": return .block(.heading1)
+        case "slash-h2": return .block(.heading2)
+        case "slash-h3": return .block(.heading3)
+        case "slash-bulleted": return .block(.bulletedList)
+        case "slash-numbered": return .block(.numberedList)
+        case "slash-todo": return .block(.todo)
+        case "slash-quote": return .block(.quote)
+        case "slash-callout": return .block(.callout)
+        case "slash-code": return .block(.codeBlock)
+        case "slash-toggle": return .block(.toggle)
+        case "slash-divider": return .block(.divider)
+        default:
+            if actionID.hasPrefix("slash-owner-") {
+                return .actionItemFor(String(actionID.dropFirst("slash-owner-".count)))
+            }
+            return nil
+        }
     }
 }

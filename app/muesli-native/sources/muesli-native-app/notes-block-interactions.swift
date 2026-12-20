@@ -272,3 +272,441 @@ enum NotesBlockMotion {
         reduceMotion ? 1 : 2
     }
 }
+
+
+// MARK: - 5. CONVERSIONS, MARKS AND SLASH COMMANDS
+
+enum NotesBlockTypeTarget: String, CaseIterable, Equatable, Sendable {
+    case text
+    case heading1
+    case heading2
+    case heading3
+    case bulletedList
+    case numberedList
+    case todo
+    case quote
+    case callout
+    case codeBlock
+    case toggle
+    case divider
+
+    init?(toolbarType: NotesToolbarBlockType) {
+        self.init(rawValue: toolbarType.rawValue)
+    }
+
+    var toolbarType: NotesToolbarBlockType {
+        NotesToolbarBlockType(rawValue: rawValue) ?? .text
+    }
+}
+
+enum NotesSlashCommand: Equatable, Sendable {
+    case timestamp
+    case actionItem
+    case actionItemFor(String)
+    case transcript
+    case transcriptQuote(text: String, seconds: Int)
+    case block(NotesToolbarBlockType)
+}
+
+extension NotesBlockInteractions {
+
+    // MARK: Conversions
+
+    /// Converts a block in place, keeping its text and inline marks in one document edit.
+    static func convertingBlock(in document: NotesBlockDocument, blockID: UUID,
+                                to target: NotesBlockTypeTarget) -> NotesBlockDocument {
+        guard let index = document.blockIndex(id: blockID) else { return document }
+        var updated = document
+        let block = updated.blocks[index]
+        let content = block.kind == .divider ? "" : (block.inline?.canonicalMarkdown ?? block.text)
+        let plain = block.kind == .divider ? "" : (block.inline?.plainText ?? block.text)
+        var converted = block
+        converted.isDirty = true
+        converted.task = nil
+        converted.listMarker = nil
+        converted.calloutKind = nil
+        converted.code = nil
+        converted.toggle = nil
+        switch target {
+        case .text:
+            converted.kind = .paragraph
+            converted.text = content
+            converted.inline = block.inline ?? NotesInlineParser.parse(content)
+        case .heading1, .heading2, .heading3:
+            let level = target == .heading1 ? 1 : (target == .heading2 ? 2 : 3)
+            converted.kind = .heading(level: level)
+            converted.text = content
+            converted.inline = block.inline ?? NotesInlineParser.parse(content)
+        case .bulletedList:
+            converted.kind = .bulletedList
+            converted.text = content
+            converted.inline = block.inline ?? NotesInlineParser.parse(content)
+            converted.listMarker = .bullet("-")
+        case .numberedList:
+            converted.kind = .numberedList
+            converted.text = content
+            converted.inline = block.inline ?? NotesInlineParser.parse(content)
+            converted.listMarker = .numbered(number: 1, delimiter: ".")
+        case .todo:
+            converted.kind = .task
+            converted.text = content
+            converted.inline = block.inline ?? NotesInlineParser.parse(content)
+            converted.listMarker = .bullet("-")
+            converted.task = block.task ?? NotesTaskMetadata()
+        case .quote:
+            converted.kind = .quote
+            converted.text = plain
+            converted.inline = nil
+        case .callout:
+            converted.kind = .callout
+            converted.text = plain
+            converted.calloutKind = "NOTE"
+            converted.inline = nil
+        case .codeBlock:
+            converted.kind = .codeBlock
+            converted.text = plain
+            let lines = plain.components(separatedBy: "\n")
+            converted.code = NotesCodePayload(fence: "```", info: "", bodyLines: lines, closingFenceLine: "```")
+        case .toggle:
+            converted.kind = .toggle
+            converted.text = plain
+            converted.toggle = NotesTogglePayload(summary: plain, body: "")
+        case .divider:
+            converted.kind = .divider
+            converted.text = "---"
+            converted.inline = nil
+        }
+        updated.blocks[index] = converted
+        return updated
+    }
+
+    static func settingColor(in document: NotesBlockDocument, blockID: UUID, color: NotesTextColor?) -> NotesBlockDocument {
+        guard let index = document.blockIndex(id: blockID), document.blocks[index].kind.isModeled else { return document }
+        var updated = document
+        var block = updated.blocks[index]
+        var inline = block.inline ?? NotesInlineParser.parse(block.text)
+        inline.runs = inline.runs.map { run in
+            var changed = run
+            changed.color = color?.rawValue
+            return changed
+        }
+        inline.spans = inline.derivedSpans
+        block.inline = inline
+        block.isDirty = true
+        updated.blocks[index] = block
+        return updated
+    }
+
+    // MARK: Marks and links
+
+    static func togglingMark(in document: NotesBlockDocument, blockID: UUID, range: NSRange,
+                             mark: NotesInlineStyle) -> NotesBlockDocument {
+        guard let index = document.blockIndex(id: blockID), document.blocks[index].kind.isModeled,
+              range.length > 0 else { return document }
+        var updated = document
+        var block = updated.blocks[index]
+        let parsed = block.inline ?? NotesInlineParser.parse(block.text)
+        let whole = parsed.plainUTF16Length
+        guard range.location >= 0, range.location + range.length <= whole else { return document }
+        let runs = applying(styles: mark, to: range, in: parsed.runs)
+        var inline = NotesInlineContent(runs: runs, spans: [], anchors: parsed.anchors)
+        inline.spans = inline.derivedSpans
+        let markdown = inline.canonicalMarkdown
+        let reparsed = NotesInlineParser.parse(markdown)
+        block.inline = reparsed
+        block.text = markdown
+        block.isDirty = true
+        updated.blocks[index] = block
+        return updated
+    }
+
+    private static func applying(styles mark: NotesInlineStyle, to range: NSRange,
+                                 in runs: [NotesInlineRun]) -> [NotesInlineRun] {
+        let selectionEnd = range.location + range.length
+        var result: [NotesInlineRun] = []
+        var cursor = 0
+        for run in runs {
+            let length = (run.text as NSString).length
+            let runStart = cursor
+            let runEnd = cursor + length
+            cursor = runEnd
+            let overlapStart = max(runStart, range.location)
+            let overlapEnd = min(runEnd, selectionEnd)
+            guard overlapStart < overlapEnd else {
+                result.append(run)
+                continue
+            }
+            let localStart = overlapStart - runStart
+            let localEnd = overlapEnd - runStart
+            let ns = run.text as NSString
+            if localStart > 0 {
+                var before = run
+                before.text = ns.substring(with: NSRange(location: 0, length: localStart))
+                result.append(before)
+            }
+            var middle = run
+            middle.text = ns.substring(with: NSRange(location: localStart, length: localEnd - localStart))
+            middle.styles = middle.styles.contains(mark) ? middle.styles.subtracting(mark) : middle.styles.union(mark)
+            result.append(middle)
+            if localEnd < length {
+                var after = run
+                after.text = ns.substring(with: NSRange(location: localEnd, length: length - localEnd))
+                result.append(after)
+            }
+        }
+        return mergedRuns(result)
+    }
+
+    private static func mergedRuns(_ runs: [NotesInlineRun]) -> [NotesInlineRun] {
+        var result: [NotesInlineRun] = []
+        for run in runs where !run.text.isEmpty {
+            if let last = result.indices.last,
+               result[last].styles == run.styles, result[last].link == run.link, result[last].color == run.color {
+                result[last].text += run.text
+            } else {
+                result.append(run)
+            }
+        }
+        return result
+    }
+
+    static func wrappingLink(in document: NotesBlockDocument, blockID: UUID, range: NSRange,
+                             url: String) -> NotesBlockDocument {
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, range.length > 0, let index = document.blockIndex(id: blockID), document.blocks[index].kind.isModeled else { return document }
+        var updated = document
+        var block = updated.blocks[index]
+        let parsed = block.inline ?? NotesInlineParser.parse(block.text)
+        let whole = parsed.plainUTF16Length
+        guard range.location >= 0, range.location + range.length <= whole else { return document }
+        let selectionEnd = range.location + range.length
+        var result: [NotesInlineRun] = []
+        var cursor = 0
+        for run in parsed.runs {
+            let length = (run.text as NSString).length
+            let runStart = cursor
+            let runEnd = cursor + length
+            cursor = runEnd
+            let overlapStart = max(runStart, range.location)
+            let overlapEnd = min(runEnd, selectionEnd)
+            guard overlapStart < overlapEnd else {
+                result.append(run)
+                continue
+            }
+            let localStart = overlapStart - runStart
+            let localEnd = overlapEnd - runStart
+            let ns = run.text as NSString
+            if localStart > 0 {
+                var before = run
+                before.text = ns.substring(with: NSRange(location: 0, length: localStart))
+                result.append(before)
+            }
+            var middle = run
+            middle.text = ns.substring(with: NSRange(location: localStart, length: localEnd - localStart))
+            middle.link = trimmed
+            result.append(middle)
+            if localEnd < length {
+                var after = run
+                after.text = ns.substring(with: NSRange(location: localEnd, length: length - localEnd))
+                result.append(after)
+            }
+        }
+        var inline = NotesInlineContent(runs: mergedRuns(result), spans: [], anchors: parsed.anchors)
+        inline.spans = inline.derivedSpans
+        let markdown = inline.canonicalMarkdown
+        block.inline = NotesInlineParser.parse(markdown)
+        block.text = markdown
+        block.isDirty = true
+        updated.blocks[index] = block
+        return updated
+    }
+
+    /// Replaces only the selected UTF16 range of plain text, which the suggestion Accept and
+    /// Discard rules use to replace a selection without touching the rest of the block.
+    static func replacingPlainText(in text: String, range: NSRange, with replacement: String) -> String {
+        let ns = text as NSString
+        let clampedLocation = min(max(0, range.location), ns.length)
+        let clampedLength = min(max(0, range.length), ns.length - clampedLocation)
+        return ns.replacingCharacters(in: NSRange(location: clampedLocation, length: clampedLength), with: replacement)
+    }
+
+    /// Accepts a selection suggestion by replacing only its range, or a block suggestion by
+    /// replacing the whole target block.
+    static func acceptingSuggestion(in document: NotesBlockDocument, blockID: UUID,
+                                    range: NSRange?, replacement: String) -> NotesBlockDocument {
+        guard let index = document.blockIndex(id: blockID) else { return document }
+        var updated = document
+        var block = updated.blocks[index]
+        let plain = block.inline?.plainText ?? block.text
+        let newPlain: String
+        if let range {
+            newPlain = replacingPlainText(in: plain, range: range, with: replacement)
+        } else {
+            newPlain = replacement
+        }
+        block.text = newPlain
+        block.inline = NotesInlineParser.parse(newPlain)
+        if case .task = block.kind {
+            let parsed = NotesTaskMetadata.parseTaskContent(newPlain)
+            block.text = parsed.body
+            block.inline = NotesInlineParser.parse(parsed.body)
+            var metadata = parsed.metadata
+            metadata.isChecked = block.task?.isChecked ?? false
+            metadata.ownerSlug = parsed.metadata.ownerSlug ?? block.task?.ownerSlug
+            metadata.dueDate = parsed.metadata.dueDate ?? block.task?.dueDate
+            metadata.timestamp = parsed.metadata.timestamp ?? block.task?.timestamp
+            block.task = metadata
+        }
+        block.isDirty = true
+        updated.blocks[index] = block
+        return updated
+    }
+
+    // MARK: Action items
+
+    /// Converts the selected text into a task block in one edit, inheriting the owner of an
+    /// owner group when one is present.
+    static func makingActionItem(in document: NotesBlockDocument, blockID: UUID, range: NSRange,
+                                 inheritedOwnerSlug: String? = nil) -> NotesBlockDocument {
+        guard let index = document.blockIndex(id: blockID) else { return document }
+        var updated = document
+        var block = updated.blocks[index]
+        let plain = block.inline?.plainText ?? block.text
+        let ns = plain as NSString
+        let location = min(max(0, range.location), ns.length)
+        let length = min(max(0, range.length), ns.length - location)
+        let selected = range.length > 0 ? ns.substring(with: NSRange(location: location, length: length)) : plain
+        let owner = block.task?.ownerSlug ?? inheritedOwnerSlug
+        var metadata = block.task ?? NotesTaskMetadata()
+        metadata.ownerSlug = owner
+        block.kind = .task
+        block.listMarker = .bullet("-")
+        block.task = metadata
+        block.text = selected
+        block.inline = NotesInlineParser.parse(selected)
+        block.calloutKind = nil
+        block.code = nil
+        block.toggle = nil
+        block.isDirty = true
+        updated.blocks[index] = block
+        return updated
+    }
+
+    static func insertingTask(in document: NotesBlockDocument, taskBlockID: UUID?, ownerSlug: String?,
+                              body: String = "") -> (document: NotesBlockDocument, blockID: UUID?) {
+        let metadata = NotesTaskMetadata(isChecked: false, ownerSlug: ownerSlug, dueDate: nil, timestamp: nil)
+        let newBlock = NotesBlock(
+            id: UUID(), kind: .task, source: "", trailingTerminator: document.lineEnding,
+            text: body, inline: NotesInlineParser.parse(body), task: metadata,
+            listMarker: .bullet("-"), calloutKind: nil, code: nil, toggle: nil, isDirty: true
+        )
+        var blocks = document.blocks
+        var gaps = document.gaps
+        let insertionIndex: Int
+        if let taskBlockID, let index = document.blockIndex(id: taskBlockID) {
+            insertionIndex = index + 1
+        } else {
+            insertionIndex = blocks.count
+        }
+        blocks.insert(newBlock, at: insertionIndex)
+        if insertionIndex > 0, insertionIndex <= gaps.count {
+            gaps.insert(document.gaps.isEmpty ? document.lineEnding : document.gaps[min(insertionIndex - 1, document.gaps.count - 1)], at: insertionIndex - 1)
+        } else if insertionIndex == blocks.count - 1, gaps.count < blocks.count - 1 {
+            gaps.append(document.gaps.last ?? document.lineEnding)
+        }
+        return (NotesBlockDocument(blocks: blocks, prefix: document.prefix, gaps: gaps,
+                                   suffix: document.suffix, lineEnding: document.lineEnding), newBlock.id)
+    }
+
+    // MARK: Slash insertions
+
+    static func insertingSlashCommand(_ command: NotesSlashCommand, in document: NotesBlockDocument,
+                                      blockID: UUID, people: [String] = [], playheadSeconds: Int = 0,
+                                      timestampLabel: String? = nil) -> NotesBlockDocument {
+        guard let index = document.blockIndex(id: blockID) else { return document }
+        let label = timestampLabel ?? NotesTimestampLink.format(seconds: playheadSeconds)
+        var updated = document
+        var block = updated.blocks[index]
+        let normalizedBody: String
+        switch command {
+        case .timestamp:
+            normalizedBody = "[\(label)](#t=\(playheadSeconds))"
+            block = replacementBlock(block, kind: .paragraph, text: normalizedBody)
+        case .actionItem, .actionItemFor:
+            let slug: String?
+            if case .actionItemFor(let value) = command {
+                slug = value
+            } else {
+                slug = nil
+            }
+            block = replacementBlock(block, kind: .task, text: "", ownerSlug: slug)
+        case .transcript, .transcriptQuote:
+            var excerpt = ""
+            var seconds = playheadSeconds
+            if case .transcriptQuote(let text, let value) = command {
+                excerpt = text
+                seconds = value
+            }
+            let linkLabel = NotesTimestampLink.format(seconds: seconds)
+            let quoteText = excerpt.isEmpty ? "[\(linkLabel)](#t=\(seconds))" : "\(excerpt) [\(linkLabel)](#t=\(seconds))"
+            block = replacementBlock(block, kind: .quote, text: quoteText)
+        case .block(let type):
+            let target = NotesBlockTypeTarget(toolbarType: type) ?? .text
+            switch target {
+            case .text: block = replacementBlock(block, kind: .paragraph, text: "")
+            case .heading1: block = replacementBlock(block, kind: .heading(level: 1), text: "")
+            case .heading2: block = replacementBlock(block, kind: .heading(level: 2), text: "")
+            case .heading3: block = replacementBlock(block, kind: .heading(level: 3), text: "")
+            case .bulletedList: block = replacementBlock(block, kind: .bulletedList, text: "")
+            case .numberedList: block = replacementBlock(block, kind: .numberedList, text: "")
+            case .todo: block = replacementBlock(block, kind: .task, text: "")
+            case .quote: block = replacementBlock(block, kind: .quote, text: "")
+            case .callout: block = replacementBlock(block, kind: .callout, text: "", calloutKind: "NOTE")
+            case .codeBlock:
+                block = replacementBlock(block, kind: .codeBlock, text: "")
+                block.code = NotesCodePayload(fence: "```", info: "", bodyLines: [""], closingFenceLine: "```")
+            case .toggle:
+                block = replacementBlock(block, kind: .toggle, text: "")
+                block.toggle = NotesTogglePayload(summary: "", body: "")
+            case .divider:
+                block = replacementBlock(block, kind: .divider, text: "---")
+            }
+        }
+        updated.blocks[index] = block
+        return updated
+    }
+
+    private static func replacementBlock(_ block: NotesBlock, kind: NotesBlockKind, text: String,
+                                         ownerSlug: String? = nil, calloutKind: String? = nil) -> NotesBlock {
+        var result = block
+        result.kind = kind
+        result.text = text
+        result.inline = kind == .codeBlock || kind == .toggle || kind == .divider || kind == .quote || kind == .callout
+            ? nil : NotesInlineParser.parse(text)
+        result.task = nil
+        result.listMarker = nil
+        result.calloutKind = calloutKind
+        result.code = nil
+        result.toggle = nil
+        result.isDirty = true
+        switch kind {
+        case .task:
+            result.task = NotesTaskMetadata(isChecked: false, ownerSlug: ownerSlug, dueDate: nil, timestamp: nil)
+            result.listMarker = .bullet("-")
+        case .bulletedList:
+            result.listMarker = .bullet("-")
+        case .numberedList:
+            result.listMarker = .numbered(number: 1, delimiter: ".")
+        default:
+            break
+        }
+        return result
+    }
+
+    // MARK: Task summaries
+
+    static func taskSummaryText(for document: NotesBlockDocument, task: NotesTaskItem) -> String {
+        _ = document
+        return task.text
+    }
+}

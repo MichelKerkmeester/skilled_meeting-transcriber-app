@@ -510,6 +510,10 @@ private struct MeetingPersonCardRenderKey: EnvironmentKey {
     static let defaultValue: MeetingPersonCardRender? = nil
 }
 
+private struct MeetingNotesEditorRenderKey: EnvironmentKey {
+    static let defaultValue: NotesEditorRenderState? = nil
+}
+
 extension EnvironmentValues {
     var meetingPlayerRenderPreview: MeetingPlayerRenderPreview? {
         get { self[MeetingPlayerRenderPreviewKey.self] }
@@ -536,5 +540,62 @@ extension EnvironmentValues {
     var meetingPersonCardRender: MeetingPersonCardRender? {
         get { self[MeetingPersonCardRenderKey.self] }
         set { self[MeetingPersonCardRenderKey.self] = newValue }
+    }
+
+    var meetingNotesEditorRender: NotesEditorRenderState? {
+        get { self[MeetingNotesEditorRenderKey.self] }
+        set { self[MeetingNotesEditorRenderKey.self] = newValue }
+    }
+}
+
+
+// MARK: - 20. ACTION BAR PATTERNS
+
+/// The page-level action rows and footers from the Actions board: the same always-visible
+/// pattern beside the meeting tabs, on the transcript tab and on the All meetings list.
+enum MeetingActionBarPattern {
+    static let notesPageActions = ["Template", "Regenerate summary", "Copy", "Export", "Ask"]
+    static let notesCompactPageActions = ["Template", "Regenerate", "Copy", "Export", "Ask"]
+    static let transcriptPageActions = ["Add to notes", "Copy", "Export", "Ask"]
+    static let allMeetingsPageActions = ["New folder", "Move", "Copy notes", "Export", "Ask"]
+    static let notesFooterActions = ["Copy notes", "Ask", "Actions"]
+    static let transcriptFooterActions = ["Copy transcript", "Ask", "Actions"]
+    static let allMeetingsFooterActions = ["Open meeting", "Ask", "Actions"]
+    static let notesFooterKeys = ["⇧⌘C", "⌘J", "⌘K"]
+    static let transcriptFooterKeys = ["⇧⌘C", "⌘J", "⌘K"]
+    static let allMeetingsFooterKeys = ["↵", "⌘J", "⌘K"]
+    static let notesFooterTitle = "Notes"
+    static let transcriptFooterTitle = "Transcript"
+    static let allMeetingsFooterTitle = "All meetings"
+    static let savedStatusLabel = "Saved on this Mac"
+    static let savingStatusLabel = "Saving"
+    static let transcriptCardWidth: CGFloat = 792
+    static let transcriptHeaderHeight: CGFloat = NotesEditorMetrics.cardHeaderHeight
+    static let transcriptFindRowHeight: CGFloat = NotesEditorMetrics.transcriptFindRowHeight
+    static let transcriptRowHeight: CGFloat = NotesEditorMetrics.transcriptRowHeight
+    static let transcriptSpeakerColumnWidth: CGFloat = NotesEditorMetrics.transcriptSpeakerColumnWidth
+    static let meetingsCardWidth: CGFloat = 792
+    static let meetingsHeaderHeight: CGFloat = NotesEditorMetrics.cardHeaderHeight
+    static let meetingsSearchRowHeight: CGFloat = NotesEditorMetrics.meetingsSearchRowHeight
+    static let meetingsRowHeight: CGFloat = NotesEditorMetrics.meetingsRowHeight
+    static let meetingsFooterHeight: CGFloat = NotesEditorMetrics.actionFooterHeight
+    static let transcriptFooterHeight: CGFloat = NotesEditorMetrics.actionFooterHeight
+    static let meetingsSearchPlaceholder = "Search meetings and folders…"
+    static let meetingsSortLabel = "Last meeting"
+    static let meetingsViewSegments = ["Grid", "List", "Panel"]
+    static let transcriptFindPlaceholder = "Find in transcript"
+    static let transcriptSpeakerFilter = "All speakers"
+    static let transcriptFollowLabel = "Follow playback"
+
+    /// The quote block an Add to notes action inserts: the excerpt and the same seek link.
+    static func transcriptQuoteBlock(excerpt: String, timestamp: String, seconds: Int) -> String {
+        "> \(excerpt) [\(timestamp)](#t=\(seconds))"
+    }
+
+    static func seekSeconds(timestamp: String) -> Int? {
+        let parts = timestamp.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 || parts.count == 3 else { return nil }
+        if parts.count == 2 { return parts[0] * 60 + parts[1] }
+        return parts[0] * 3_600 + parts[1] * 60 + parts[2]
     }
 }

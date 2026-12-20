@@ -285,10 +285,9 @@ enum MeetingDetailActionLogic {
             items.append(MeetingDetailActionItem(id: .repairTranscript, title: "Repair transcript", symbol: "bandage",
                                                  isEnabled: !state.isBusy))
         }
-        if state.showsDocument {
+        if state.showsDocument, state.documentMode == .transcript {
             items.append(MeetingDetailActionItem(id: .edit,
-                                                 title: state.isEditing ? "Done editing"
-                                                     : (state.documentMode == .transcript ? "Edit transcript" : "Edit notes"),
+                                                 title: state.isEditing ? "Done editing" : "Edit transcript",
                                                  symbol: state.isEditing ? "checkmark.circle" : "pencil",
                                                  shortcut: MeetingDetailShortcuts.edit, isEnabled: !state.isRetranscribing))
         }

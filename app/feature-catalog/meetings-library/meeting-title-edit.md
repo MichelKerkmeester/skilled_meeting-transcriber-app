@@ -35,7 +35,7 @@ A title wider than its column scrolls while the pointer rests on it. Reduce Moti
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2652: MarqueeTitleTextField shows and edits the title in the page header |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2764: MarqueeTitleTextField shows and edits the title in the page header |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `updateMeetingTitle` writes the new name while `cacheMeetingTitle` holds the pending text |
 
 ### Validation And Tests
