@@ -30,7 +30,8 @@ enum ChatSkillsMenu {
     static let menuTitle = "Skills"
     static let managerSheetTitle = "Manage skills"
     static let slashHeaderTitle = "Insert skill"
-    static let slashKeep = "Keep /sum"
+    /// The header's reminder of the slash query the person is typing, so the draft stays visible.
+    static func slashKeep(_ query: String) -> String { "Keep /\(query)" }
     static let slashInsert = "Insert"
     static let slashReview = "Review before sending"
     static let slashNew = "New…"
@@ -159,17 +160,6 @@ enum ChatSkillsMenu {
             if left.source != right.source { return left.source < right.source }
             return left.index < right.index
         }.map(\.skill)
-    }
-
-    /// The "/" list grouped by source, for callers that keep the group headings. The view uses
-    /// the globally ranked `slashMatches` order so the best match always comes first.
-    static func slashGroups(_ query: String, catalog: [MuesliHistoryTask], order: [String],
-                            hidden: [String]) -> [ChatSkillGroup] {
-        let ranked = slashMatches(query, catalog: catalog, order: order, hidden: hidden)
-        return MuesliHistoryTask.Source.allCases.compactMap { source in
-            let skills = ranked.filter { $0.source == source }
-            return skills.isEmpty ? nil : ChatSkillGroup(source: source, skills: skills)
-        }
     }
 
     /// Moves a skill up or down inside its own group and returns the full new order. A move past

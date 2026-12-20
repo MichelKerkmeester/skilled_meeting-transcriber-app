@@ -161,6 +161,14 @@ struct DesignTokenExportTests {
             ("chat", "chatHistoryFooterHeight", MuesliChatLayout.historyFooterHeight),
             ("chat", "chatComposerMinimumHeight", MuesliChatLayout.composerMinimumHeight),
             ("chat", "chatHeaderHeight", MuesliChatLayout.headerHeight),
+            ("markdown", "markdownBlockSpacing", m.markdownBlockSpacing),
+            ("markdown", "markdownBlankHeight", m.markdownBlankHeight),
+            ("markdown", "markdownHeadingTop1", m.markdownHeadingTop1),
+            ("markdown", "markdownHeadingTop2", m.markdownHeadingTop2),
+            ("markdown", "markdownHeadingTop3", m.markdownHeadingTop3),
+            ("markdown", "markdownHeadingTop4", m.markdownHeadingTop4),
+            ("markdown", "markdownHeadingTop5", m.markdownHeadingTop5),
+            ("markdown", "markdownHeadingTop6", m.markdownHeadingTop6),
         ]
     }
 
@@ -268,7 +276,7 @@ struct DesignTokenExportTests {
         let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout", "chat"] {
+        for group in ["spacing", "radius", "size", "layout", "chat", "markdown"] {
             let items = lengths.filter { $0.group == group }
                 .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
             lengthGroups.append((group, .object(items)))

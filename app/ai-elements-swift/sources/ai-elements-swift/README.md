@@ -54,7 +54,7 @@ ai-elements-swift/
 
 | File | Responsibility |
 |---|---|
-| `ai-elements-theme.swift` | Holds the `AIElementsTheme` tokens, among them a heading font and ink per level and a monospaced code font that follow the host zoom, the `aiElementsTheme` environment value and the `aiElementsTheme` view modifier. |
+| `ai-elements-theme.swift` | Holds the `AIElementsTheme` tokens, among them a heading font and ink per level, the Markdown heading top spacing by level, block spacing and blank height the host supplies from its tokens, and a monospaced code font that follow the host zoom, the `aiElementsTheme` environment value and the `aiElementsTheme` view modifier. |
 | `ai-icon.swift` | Generated from the pinned Phosphor subset. Defines `AIIconName`, `AIIconWeight`, `AIIconBadge`, the `AIIcon` view and `AIIconShape`, which draws a filled path for each name and weight. |
 | `ai-icon-image.swift` | Defines `AIIconImage`, the cached template `NSImage` copies of Phosphor glyphs for AppKit surfaces. |
 | `ai-message.swift` | Defines `AIMessageRole` and `AIMessage`, which aligns host content by role. |
@@ -63,7 +63,7 @@ ai-elements-swift/
 | `ai-activity-row.swift` | Defines `AIActivityState` and `AIActivityRow`, a title with an optional detail and a state indicator. |
 | `ai-reasoning.swift` | Defines `AIReasoningState` and `AIReasoning`, which shows a supplied summary behind a disclosure. |
 | `ai-shimmer.swift` | Defines `AIShimmer`, a status label with a highlight sweep. The sweep is left out when Reduce Motion is on. |
-| `ai-response.swift` | Defines `AIResponse`, which renders headings, nested and task lists, quotes that hold any block, rules, code blocks and tables. |
+| `ai-response.swift` | Defines `AIResponse`, which renders headings, nested and task lists, quotes that hold any block, rules, code blocks and tables, and reads its heading spacing, block spacing and blank height from the host theme. |
 | `ai-markdown-block.swift` | Defines `AIMarkdownBlock`, `AIMarkdownListItem`, `AIMarkdownTable` and `AIMarkdownLocatedBlock`, and the one-pass block parser: headings of six levels and setext headings, rules, nested bullet, ordered and task lists, quotes, fenced code and tables with aligned columns. `parseLocated` names the source lines of each block, how many quotes hold it and, for a block indented under a list item, the depth of that item. Muesli's meeting notes use the same parser. |
 | `ai-markdown-layout.swift` | Defines `AIMarkdownBox`, a code block or table on a raised surface that scrolls sideways with a trailing fade only when its content is too wide, `AIMarkdownTableLayout`, which narrows table columns to the width offered, the one long column first and then each in proportion to how far it can narrow, never past a column's widest drawn word, before a table scrolls at its narrowest, and keeps its measurements in the layout cache, `AIMarkdownQuoteBars`, the bar beside each quoted block, `AIMarkdownBulletMark`, the dot and ring that alternate with list depth, `AIMarkdownListLayout`, which finds the blank lines inside a loose item, the loose items the next item follows straight after and the widest number of each list, `AIMarkdownNumberMark` and `AIMarkdownNumberIndent`, which keep a list's numbers and the blocks its items hold in one column, and `AIMarkdownLayout.cachedDocument`, which keeps the parse and list layout of the last few answers. Muesli's meeting notes use the same pieces. |
 | `ai-source-passage.swift` | Defines `AISourcePassage`, a row with a number, metadata, a preview and an action. |

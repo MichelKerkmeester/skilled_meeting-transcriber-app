@@ -47,7 +47,7 @@ Preconditions:
 - Step 5: the detail of **Hiring** shows the **Hidden** badge and the sentence "Hidden from the Skills menu and the initial / list. You can still find Hiring by typing /hir or searching Skills." beside the **In menu** checkbox turned off, and the actions offer **Duplicate to edit…** and **Open in Templates** with the editing rule "Built-in skills can't be edited or deleted. Edit a copy instead." and no **Delete…**.
 - Step 6: **Stand-Up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window while focus returns to the opener.
 - Step 7: **Hiring** is not in **Meeting templates** and **Stand-Up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden** marked with the shared highlight.
-- Step 8: the "/" list opens as the Insert skill panel with **Keep /sum** and an Esc key cap, ranks title prefixes first, shows **Hiring** with **Meeting template** and the **Hidden** badge, marks the match with the shared highlight, and keeps **Insert**, **Review before sending**, New…, Import… and Manage… in a fixed footer while Send is suppressed.
+- Step 8: the "/" list opens as the Insert skill panel with **Keep /hiring** for the typed `/hiring` query and an Esc key cap, ranks title prefixes first, shows **Hiring** with **Meeting template** and the **Hidden** badge, marks the match with the shared highlight, and keeps **Insert**, **Review before sending**, New…, Import… and Manage… in a fixed footer while Send is suppressed.
 - Step 9: the composer shows **Hiring** as a bold tag in front of the draft and no answer starts.
 
 ### Evidence

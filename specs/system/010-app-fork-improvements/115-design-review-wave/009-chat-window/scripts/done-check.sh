@@ -144,7 +144,7 @@ report "$leg_tests" "chat suites and named tests are registered, the shared high
 
 # 5. Wiring, board copy, native dropdown boundary and comment hygiene.
 leg_wiring=1
-for term in 'What would you like to know?' 'Use @ to add a meeting or / to choose a skill.' 'This chat' 'Use for new chats' 'Can search all meetings' 'This chat can search your entire meeting library, including unattached meetings.' 'Keep /sum' 'Insert skill' 'Review before sending' 'Link your entire meeting library' 'Opens a shell in the agent folder. You choose which agent to run.' 'Private mode is on' 'In menu' 'Hidden from the Skills menu'; do
+for term in 'What would you like to know?' 'Use @ to add a meeting or / to choose a skill.' 'This chat' 'Use for new chats' 'Can search all meetings' 'This chat can search your entire meeting library, including unattached meetings.' 'Keep /' 'Insert skill' 'Review before sending' 'Link your entire meeting library' 'Opens a shell in the agent folder. You choose which agent to run.' 'Private mode is on' 'In menu' 'Hidden from the Skills menu'; do
   grep -Rqs -- "$term" "$SRC" || leg_wiring=0
 done
 for term in 'Save as chat default' 'sidebarTitle = "Recent"' 'Ask about your meetings below.' 'Folder setup' 'Nothing runs until you click Start.'; do

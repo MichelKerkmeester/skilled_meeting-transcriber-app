@@ -517,11 +517,15 @@ struct ChatComposerRowTests {
         #expect(ChatModelPickerSections.footer.contains("→ Settings"))
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("selectedID: ChatModelPickerSections.rowID(modelKey: context.currentKey)"))
-        #expect(view.contains("ChatModelPickerHeader(name: currentName)"))
+        #expect(view.contains("MuesliModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentName)"))
         let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
-        #expect(inspector.contains("ChatModelPickerHeader(name: name)"))
+        #expect(inspector.contains("MuesliModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: name)"))
         let picker = try ChatSettingsTestSources.source("chat-model-picker.swift")
-        #expect(picker.contains("struct ChatModelPickerHeader"))
+        #expect(!picker.contains("struct ChatModelPickerHeader"))
+        let header = try ChatSettingsTestSources.source("design-system/molecules/muesli-model-picker-header.swift")
+        #expect(header.contains("struct MuesliModelPickerHeader"))
+        #expect(header.contains("let label: String"))
+        #expect(header.contains("let name: String"))
     }
 
     @Test("capability badges align at the trailing edge, the focused row keeps its chevron and Escape closes to the trigger")

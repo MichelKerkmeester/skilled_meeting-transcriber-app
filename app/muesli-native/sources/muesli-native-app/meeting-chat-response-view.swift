@@ -30,8 +30,8 @@ typealias MeetingChatMarkdownBlock = AIMarkdownBlock
 extension MuesliMetrics {
     /// The AI Elements tokens every Chat surface draws answers with at this scale: the raised
     /// surface, the hairline edge, the accent text, the notes' reading heading scale and its
-    /// inks, so a heading of each level reads as it does in notes off the page edge, and the theme's
-    /// monospaced face for code, so code follows the zoom as the text beside it does.
+    /// inks, the exported Markdown heading and block spacing roles, and the theme's monospaced
+    /// face for code, so code follows the zoom as the text beside it does.
     var chatElements: AIElementsTheme {
         AIElementsTheme(surface: MuesliTheme.backgroundRaised, border: MuesliTheme.surfaceBorder,
                         accent: MuesliTheme.accentText, focus: MuesliTheme.accentText, muted: MuesliTheme.textSecondary,
@@ -43,7 +43,10 @@ extension MuesliMetrics {
                         },
                         headingIsSecondary: { MeetingNotesHeadingScale.step(level: $0, onPage: false).secondaryInk },
                         codeFont: { font(size: $0, design: .monospaced) },
-                        metric: { rem($0) })
+                        metric: { rem($0) },
+                        headingSpacing: { level in markdownHeadingTop(level: level) },
+                        blockSpacing: markdownBlockSpacing,
+                        blankHeight: markdownBlankHeight)
     }
 }
 

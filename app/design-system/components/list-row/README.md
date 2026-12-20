@@ -2,9 +2,9 @@
 
 The one-line keyboard list item: leading text, icon, title, optional subtitle and trailing accessories. Tier 1, a single component. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle or a secondary metadata line under the title, optional excerpt with search highlights on title, subtitle, meta line and excerpt, a flexible spacer and a trailing accessory stack. Accessories are a tag, folder badge, text, symbol, shortcut, dot or ring. The selection plate sits behind the row. The history sidebar uses the 13 point semibold title with an 11 point secondary meta line such as `2 messages · 09:34` below it, so the identifying title words keep their room.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle or a secondary metadata line under the title, optional excerpt with search highlights on title, subtitle, meta line and excerpt, a flexible spacer and a trailing accessory stack. Accessories are a tag, folder badge, text, symbol, shortcut, dot or ring. The selection plate sits behind the row. The title is 13 point medium by default through the `titleWeight` slot, and the history sidebar opts into the 13 point semibold title with an 11 point secondary meta line such as `2 messages · 09:34` below it, so the identifying title words keep their room.
 
-**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`) and `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`). `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. One row height from `MuesliListMetrics.rowHeight` at 36 points.
+**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`) and `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`). `titleInk` softens the title inside a detail pane and `titleWeight` defaults to medium while chat history rows pass semibold. `accessibilityHint` names the default action. One row height from `MuesliListMetrics.rowHeight` at 36 points.
 
 **States.** Rest, hover, selected and focused. Hover fills the plate with `backgroundHover`. Selected fills it with `surfaceSelected` and the inset white top highlight. Focus is owned by the enclosing keyboard list. Disabled is not a row state.
 
@@ -29,7 +29,7 @@ The one-line keyboard list item: leading text, icon, title, optional subtitle an
 - Use `MuesliActionRow` inside a Menu panel and `MuesliSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `MuesliListRow(icon:title:subtitle:subtitleHighlights:leadingText:accessories:titleInk:isSelected:accessibilityHint:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
+Swift: `MuesliListRow(icon:title:subtitle:excerpt:titleHighlights:subtitleHighlights:excerptHighlights:metaLine:metaLineHighlights:leadingText:accessories:avatars:titleInk:titleWeight:isSelected:accessibilityHint:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
 
 ---
 

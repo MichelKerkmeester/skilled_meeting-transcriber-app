@@ -1311,9 +1311,9 @@ Component page: [Selection plate](./components/selection-plate/README.md)
 
 The Raycast-density row that lists meetings, people, folders and sidebar destinations. Tier 1, a single configurable row component. Follows [Untitled UI's Sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) for the icon, title, subtitle and trailing accessory anatomy and [shadcn/ui's Sidebar](https://ui.shadcn.com/docs/components/sidebar) for one row component serving menu, list and rail placements.
 
-**Anatomy.** Slots in drawing order: the optional `leading text` (a section eyebrow), the `icon` (a symbol glyph, an initials avatar or a color swatch), the `title` in 13 point semibold, an optional `subtitle` or a secondary metadata line below the title, title, subtitle, meta line and excerpt shared highlight slots, and the `accessories` on the trailing edge. History rows place their message count and time on the 11 point meta line such as `2 messages · 09:34`, so the identifying title words keep their room. The row is 36 points high and grows a few points where a title holds its second line, with the shared selection plate behind it.
+**Anatomy.** Slots in drawing order: the optional `leading text` (a section eyebrow), the `icon` (a symbol glyph, an initials avatar or a color swatch), the `title` in 13 point medium by default, an optional `subtitle` or a secondary metadata line below the title, title, subtitle, meta line and excerpt shared highlight slots, and the `accessories` on the trailing edge. The `titleWeight` slot defaults to medium and chat history rows opt into semibold. History rows place their message count and time on the 11 point meta line such as `2 messages · 09:34`, so the identifying title words keep their room. The row is 36 points high and grows a few points where a title holds its second line, with the shared selection plate behind it.
 
-**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights.
+**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. `titleWeight` is a slot that keeps the medium default for every list and lets the chat history rows pass semibold. A row may omit both icon and accessory slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights.
 
 **States.** Rest, hovered, pressed, selected, focused and disabled. Hover and press use the shared plates, a selected row takes `surfaceSelected` with `accentText` on its glyph, keyboard focus draws the 2 point ring and disabled rows draw in `textTertiary`. A row that hosts drag, a context menu or nested buttons stays a gesture with the shared row activation traits.
 
@@ -1325,7 +1325,7 @@ The Raycast-density row that lists meetings, people, folders and sidebar destina
 - Use `MuesliTileGrid` for a two-dimensional grid of folder tiles.
 - Use `MuesliListSectionHeader` above a group of rows, never a plain bold text line.
 
-Swift: `MuesliListRow` with `MuesliListIcon` and `MuesliListAccessory` in `muesli-list-components.swift`.
+Swift: `MuesliListRow(icon:title:subtitle:excerpt:titleHighlights:subtitleHighlights:excerptHighlights:metaLine:metaLineHighlights:leadingText:accessories:avatars:titleInk:titleWeight:isSelected:accessibilityHint:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1703,6 +1703,28 @@ The one renderer of a settings row's control, driven by the canonical setting de
 Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
 
 Component page: [Setting control](./components/setting-control/README.md)
+
+#### Model picker header
+
+The pinned line above the model picker results: the model the surface uses now stays visible whichever page or filter the results show. Tier 1, a single static component. It follows the pinned current-value header of a Menu panel picker.
+
+**Anatomy.** Slots in drawing order: the `label` in the metadata ink, such as `Current model`, and the model `name` in `captionMedium` `textPrimary` on one line, with a flexible spacer after it. The row is 28 points high with 16 points of horizontal padding. VoiceOver reads it as one combined element named `<label>, <name>`.
+
+**Variants and sizes.** No variant axis. One size and one row height from `rem(28)`. The component receives both strings from the picker that hosts it, so the copy stays with the chat sections that own the picker.
+
+**States.** Rest only. The header is static and has no hover, focus, pressed or disabled state.
+
+**Keyboard and accessibility.** No key of its own. The row combines its children so VoiceOver reads the label and model name in one stop above the list, and the name never truncates the label.
+
+**Usage.**
+
+- Use it in the `header` slot of `MuesliMenuTrigger` for the chat model picker, above the grouped model rows.
+- Use `MuesliActionSection` titles for provider group headings and keep this header for the current model only.
+- Do not add a page-local copy of the pinned header, and do not place a menu row in it.
+
+Swift: `MuesliModelPickerHeader(label:name:)` in `design-system/molecules/muesli-model-picker-header.swift`.
+
+Component page: [Model picker header](./components/model-picker-header/README.md)
 
 #### Menu trigger
 

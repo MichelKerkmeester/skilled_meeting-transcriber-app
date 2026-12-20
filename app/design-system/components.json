@@ -282,6 +282,7 @@
         "title highlights",
         "subtitle highlights",
         "excerpt",
+        "title weight",
         "accessories"
       ],
       "parts": [],
@@ -1828,6 +1829,23 @@
       "html": "muesli-design-system.html#search-highlight",
       "page": "components/search-highlight/README.md",
       "gallery": "search-highlight"
+    },
+    {
+      "name": "Model picker header",
+      "tier": 1,
+      "swiftType": "MuesliModelPickerHeader",
+      "file": "design-system/molecules/muesli-model-picker-header.swift",
+      "axes": [],
+      "slots": [
+        "label",
+        "model name"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#model-picker-header",
+      "html": "muesli-design-system.html#model-picker-header",
+      "page": "components/model-picker-header/README.md",
+      "gallery": "model-picker-header"
     }
   ],
   "internals": [

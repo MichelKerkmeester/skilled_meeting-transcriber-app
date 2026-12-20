@@ -134,6 +134,28 @@ struct MuesliMetrics: Equatable {
     var glyphWeightLine: AIIconWeight { .bold }
     var glyphWeightState: AIIconWeight { .fill }
     var glyphWeightDisplay: AIIconWeight { .regular }
+    /// Markdown answer rhythm. A parent heading takes more room than a child so the outline
+    /// reads before the type shrinks, block spacing sits between blocks and blankHeight is the
+    /// empty line a loose list item keeps.
+    var markdownBlockSpacing: CGFloat { rem(6) }
+    var markdownBlankHeight: CGFloat { rem(4) }
+    var markdownHeadingTop1: CGFloat { rem(16) }
+    var markdownHeadingTop2: CGFloat { rem(14) }
+    var markdownHeadingTop3: CGFloat { rem(12) }
+    var markdownHeadingTop4: CGFloat { rem(10) }
+    var markdownHeadingTop5: CGFloat { rem(8) }
+    var markdownHeadingTop6: CGFloat { rem(6) }
+    /// The space above a Markdown heading of `level`, clamped to levels one through six.
+    func markdownHeadingTop(level: Int) -> CGFloat {
+        switch min(max(level, 1), 6) {
+        case 1: return markdownHeadingTop1
+        case 2: return markdownHeadingTop2
+        case 3: return markdownHeadingTop3
+        case 4: return markdownHeadingTop4
+        case 5: return markdownHeadingTop5
+        default: return markdownHeadingTop6
+        }
+    }
 
     private static func styleFont(_ style: Font.TextStyle) -> Font {
         switch style {

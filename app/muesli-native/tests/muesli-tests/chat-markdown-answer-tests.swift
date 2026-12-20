@@ -66,18 +66,27 @@ struct ChatAnswerMarkdownTests {
 
     @Test("parent headings get extra space before any smaller heading and all six levels stay distinct")
     func markdownHeadingSpacing() throws {
-        let padding = (1...6).map { AIMarkdownHeadingSpacing.topPadding(level: $0) }
+        let metrics = MuesliMetrics.fixed
+        let padding = (1...6).map { metrics.markdownHeadingTop(level: $0) }
         #expect(padding == padding.sorted(by: >))
         #expect(Set(padding).count == 6)
-        #expect(AIMarkdownHeadingSpacing.topPadding(level: 0) == padding[0])
-        #expect(AIMarkdownHeadingSpacing.topPadding(level: 9) == padding[5])
-        #expect((1...6).map { AIMarkdownHeadingSpacing.topPadding(level: $0, metric: { $0 * 2 }) } == padding.map { $0 * 2 })
+        #expect(metrics.markdownHeadingTop(level: 0) == padding[0])
+        #expect(metrics.markdownHeadingTop(level: 9) == padding[5])
+        #expect((1...6).map { MuesliMetrics(factor: 2).markdownHeadingTop(level: $0) } == padding.map { $0 * 2 })
+        let theme = metrics.chatElements
+        #expect((1...6).map { theme.headingSpacing($0) } == padding)
+        #expect(theme.blockSpacing == metrics.markdownBlockSpacing)
+        #expect(theme.blankHeight == metrics.markdownBlankHeight)
+        #expect(metrics.markdownBlockSpacing == 6)
+        #expect(metrics.markdownBlankHeight == 4)
         let steps = (1...6).map { MeetingNotesHeadingScale.step(level: $0, onPage: false) }
         let signatures = steps.map { "\($0.size)|\($0.weight)|\($0.secondaryInk)" }
         #expect(Set(signatures).count == 6)
         let response = try ChatMarkdownTestSources.packageSource("ai-response.swift")
-        #expect(response.contains("if case .heading") == false || response.contains(".padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level, metric: theme.metric))"))
-        #expect(response.contains(".padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level, metric: theme.metric))"))
+        #expect(!response.contains("AIMarkdownHeadingSpacing"))
+        #expect(response.contains(".padding(.top, theme.headingSpacing(level))"))
+        #expect(response.contains("spacing: theme.blockSpacing"))
+        #expect(response.contains("frame(height: theme.blankHeight)"))
     }
 
     @Test("long commands and wide tables wrap or scroll at the actual 420 point pane width")
@@ -118,7 +127,9 @@ struct ChatAnswerMarkdownTests {
         let responseView = try ChatMarkdownTestSources.source("meeting-chat-response-view.swift")
         #expect(!responseView.contains("MeetingChatAnswerSelection"))
         let response = try ChatMarkdownTestSources.packageSource("ai-response.swift")
-        #expect(response.contains("private static let blockSpacing: CGFloat = 6"))
-        #expect(response.contains("private static let blankHeight: CGFloat = 4"))
+        #expect(!response.contains("private static let blockSpacing"))
+        #expect(!response.contains("private static let blankHeight"))
+        #expect(response.contains("theme.blockSpacing"))
+        #expect(response.contains("theme.blankHeight"))
     }
 }

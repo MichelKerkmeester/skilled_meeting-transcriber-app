@@ -47,7 +47,7 @@ struct ChatSettingsInspector: View {
     }
     private var pickerHeader: AnyView {
         let name = ChatModelPickerSections.currentName(pickerContext) ?? modelText
-        return AnyView(ChatModelPickerHeader(name: name))
+        return AnyView(MuesliModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: name))
     }
     private var selectedPickerID: String? { ChatModelPickerSections.rowID(modelKey: pickerContext.currentKey) }
 
@@ -88,6 +88,7 @@ struct ChatSettingsInspector: View {
             MuesliFormSectionHeader("Meeting context")
             Button(action: onChooseScope) { MuesliMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
                 .accessibilityLabel("Meeting context, " + scopeLabel)
                 .accessibilityHint("Opens the meeting chooser")
         }

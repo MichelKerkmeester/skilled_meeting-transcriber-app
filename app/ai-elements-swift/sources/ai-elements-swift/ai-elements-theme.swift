@@ -24,6 +24,12 @@ public struct AIElementsTheme {
     public var codeFont: (CGFloat) -> Font
     /// Maps a design size to the host's zoomed size, for spacing and corner radii.
     public var metric: (CGFloat) -> CGFloat
+    /// The top padding of a Markdown heading by level, in host points, so a host can give a
+    /// parent heading more room than a child. The default keeps one uniform gap.
+    public var headingSpacing: (Int) -> CGFloat
+    /// The space between rendered Markdown blocks, and the height of a blank line, in host points.
+    public var blockSpacing: CGFloat
+    public var blankHeight: CGFloat
 
     public func font(size: CGFloat, weight: Font.Weight = .regular) -> Font {
         textFont(size, weight)
@@ -41,7 +47,10 @@ public struct AIElementsTheme {
         headingFont: ((Int) -> Font)? = nil,
         headingIsSecondary: @escaping (Int) -> Bool = { $0 >= 6 },
         codeFont: @escaping (CGFloat) -> Font = { .system(size: $0, design: .monospaced) },
-        metric: @escaping (CGFloat) -> CGFloat = { $0 }
+        metric: @escaping (CGFloat) -> CGFloat = { $0 },
+        headingSpacing: @escaping (Int) -> CGFloat = { _ in 8 },
+        blockSpacing: CGFloat = 7,
+        blankHeight: CGFloat = 5
     ) {
         self.surface = surface
         self.border = border
@@ -56,6 +65,9 @@ public struct AIElementsTheme {
         self.headingIsSecondary = headingIsSecondary
         self.codeFont = codeFont
         self.metric = metric
+        self.headingSpacing = headingSpacing
+        self.blockSpacing = blockSpacing
+        self.blankHeight = blankHeight
     }
 }
 

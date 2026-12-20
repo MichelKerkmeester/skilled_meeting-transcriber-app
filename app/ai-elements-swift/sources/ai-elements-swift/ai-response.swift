@@ -4,26 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// The space above a heading of each level. A parent heading takes more room than a child, so
-/// hierarchy is carried by space before shrinking another heading's type. Levels past six read as six.
-/// The values are design sizes in points, scaled through the host theme's metric so spacing follows
-/// the same zoom as the surrounding padding.
-public enum AIMarkdownHeadingSpacing {
-    public static func topPadding(level: Int, metric: (CGFloat) -> CGFloat = { $0 }) -> CGFloat {
-        let clamped = min(max(level, 1), 6)
-        let designSize: CGFloat
-        switch clamped {
-        case 1: designSize = 16
-        case 2: designSize = 14
-        case 3: designSize = 12
-        case 4: designSize = 10
-        case 5: designSize = 8
-        default: designSize = 6
-        }
-        return metric(designSize)
-    }
-}
-
 /// Native Markdown responses with headings, nested and task lists, quotes that hold any block,
 /// rules, code, and GFM-style tables with aligned columns.
 public struct AIResponse: View {
@@ -58,17 +38,17 @@ public struct AIResponse: View {
         let blocks = document.blocks
         // The blank lines inside a loose item are left out, so an item's second paragraph sits as
         // close to its item as two items sit.
-        VStack(alignment: .leading, spacing: Self.blockSpacing) {
+        VStack(alignment: .leading, spacing: theme.blockSpacing) {
             ForEach(document.lists.drawnIndices(count: blocks.count), id: \.self) { index in
                 let located = blocks[index]
                 blockView(located, widestNumber: document.lists.numberColumns[index])
                     // A loose item that the next item follows straight after keeps a blank line's
                     // room below it, so it ends before the next item starts.
-                    .padding(.bottom, document.lists.heldEnds.contains(index) ? Self.blankHeight + Self.blockSpacing : 0)
+                    .padding(.bottom, document.lists.heldEnds.contains(index) ? theme.blankHeight + theme.blockSpacing : 0)
                     .modifier(AIMarkdownQuoteBars(
                         depth: located.quoteDepth,
                         nextDepth: blocks.indices.contains(index + 1) ? blocks[index + 1].quoteDepth : 0,
-                        barWidth: 3, inset: 13, gap: Self.blockSpacing, color: theme.border))
+                        barWidth: 3, inset: 13, gap: theme.blockSpacing, color: theme.border))
                     // A block an item holds, such as its second paragraph or its code, starts at
                     // the item's text column, so the item reads as one piece.
                     .modifier(HeldIndent(located: located, widestNumber: document.lists.numberColumns[index]))
@@ -77,8 +57,6 @@ public struct AIResponse: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private static let blockSpacing: CGFloat = 6
-    private static let blankHeight: CGFloat = 4
     private static let listIndentStep: CGFloat = 16
     private static let markerColumnWidth: CGFloat = 14
     private static let markerSpacing: CGFloat = 8
@@ -108,13 +86,13 @@ public struct AIResponse: View {
     @ViewBuilder private func blockView(_ located: AIMarkdownLocatedBlock, widestNumber: String?) -> some View {
         switch located.block {
         case .blank:
-            Color.clear.frame(height: Self.blankHeight)
+            Color.clear.frame(height: theme.blankHeight)
         case .heading(let level, let text):
             Text(attributed(text))
                 .font(theme.headingFont(level))
                 // The lower levels read as quieter labels where the theme says, as in the host's notes.
                 .foregroundStyle(theme.headingIsSecondary(level) ? HierarchicalShapeStyle.secondary : HierarchicalShapeStyle.primary)
-                .padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level, metric: theme.metric))
+                .padding(.top, theme.headingSpacing(level))
         case .paragraph(let text):
             Text(attributed(text)).frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):

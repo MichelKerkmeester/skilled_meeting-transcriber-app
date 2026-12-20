@@ -247,7 +247,7 @@ struct MeetingChatView: View {
                           placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
                           width: MuesliListMetrics.pickerPanelWidth, notice: nil,
                           selectedID: ChatModelPickerSections.rowID(modelKey: context.currentKey),
-                          header: AnyView(ChatModelPickerHeader(name: currentName)),
+                          header: AnyView(MuesliModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentName)),
                           help: ChatPopoverCopy.modelHelp,
                           onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
             MuesliMenuChipLabel(glyph: ChatModelCatalog.glyph(for: requestProvider), text: headerModelText)
@@ -875,8 +875,6 @@ struct MeetingChatView: View {
                         }
                     }
                     .frame(height: rem(30))
-                    .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
-                    .accessibilityLabel("Meeting context, " + scopeLabel)
                     if requestConfig.chatSearchesLibrary {
                         HStack(spacing: MuesliTheme.spacing4) {
                             MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphSmall)
@@ -933,7 +931,7 @@ struct MeetingChatView: View {
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: MuesliTheme.spacing8)
-                    Text(ChatSkillsMenu.slashKeep)
+                    Text(ChatSkillsMenu.slashKeep(query.query))
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
                     MuesliKeyCap(glyph: "Esc")

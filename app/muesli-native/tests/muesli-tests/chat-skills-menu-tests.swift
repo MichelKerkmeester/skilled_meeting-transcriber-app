@@ -114,9 +114,9 @@ struct ChatSkillsSlashTests {
         let shown = ChatSkillsMenu.groups(catalog, order: [], hidden: hidden).flatMap(\.skills).map(\.id)
         #expect(!shown.contains("template-hiring"))
         for empty in ["", "s", "skills"] {
-            #expect(!ChatSkillsMenu.slashGroups(empty, catalog: catalog, order: [], hidden: hidden).flatMap(\.skills).map(\.id).contains("template-hiring"))
+            #expect(!ChatSkillsMenu.slashMatches(empty, catalog: catalog, order: [], hidden: hidden).map(\.id).contains("template-hiring"))
         }
-        #expect(ChatSkillsMenu.slashGroups("hiring", catalog: catalog, order: [], hidden: hidden).flatMap(\.skills).map(\.id) == ["template-hiring"])
+        #expect(ChatSkillsMenu.slashMatches("hiring", catalog: catalog, order: [], hidden: hidden).map(\.id) == ["template-hiring"])
         // Hiding is a menu setting only: Chat's own skill list still offers every skill.
         let tools = try? ChatSkillsTestSources.source("chat-skill-tool-session.swift")
         #expect(tools?.contains("chatHiddenSkillIDs") == false)
@@ -132,19 +132,18 @@ struct ChatSkillsSlashTests {
         }
     }
 
-    @Test("/ matches on the description and keeps the groups, so the source is never lost")
+    @Test("/ matches on the description, keeps ties in source order and keeps every skill's source")
     func slashMatchesDescription() {
         let catalog = ChatSkillsTestSources.catalog
-        let byDescription = ChatSkillsMenu.slashGroups("decisions", catalog: catalog, order: [], hidden: [])
-        #expect(byDescription.flatMap(\.skills).map(\.id).contains("daily-recap"))
-        #expect(byDescription.flatMap(\.skills).map(\.id).contains("template-auto"))
-        #expect(byDescription.map(\.source) == byDescription.map(\.source).sorted { a, b in
-            MuesliHistoryTask.Source.allCases.firstIndex(of: a)! < MuesliHistoryTask.Source.allCases.firstIndex(of: b)!
-        })
-        let sum = ChatSkillsMenu.slashGroups("sum", catalog: catalog, order: [], hidden: [])
-        #expect(sum.map(\.title).contains("Meeting templates"))
-        #expect(sum.map(\.title).contains("Yours"))
-        #expect(ChatSkillsMenu.slashGroups("zzz", catalog: catalog, order: [], hidden: []).isEmpty)
+        let byDescription = ChatSkillsMenu.slashMatches("decisions", catalog: catalog, order: [], hidden: [])
+        #expect(byDescription.map(\.id).contains("daily-recap"))
+        #expect(byDescription.map(\.id).contains("template-auto"))
+        let scores = byDescription.map { ChatSkillsMenu.relevance($0, query: "decisions") ?? -1 }
+        #expect(scores == scores.sorted())
+        let sum = ChatSkillsMenu.slashMatches("sum", catalog: catalog, order: [], hidden: [])
+        #expect(sum.map(\.source).contains(.template))
+        #expect(sum.map(\.source).contains(.yours))
+        #expect(ChatSkillsMenu.slashMatches("zzz", catalog: catalog, order: [], hidden: []).isEmpty)
         let query = MuesliSkillQuery.find(in: "/recap", selection: NSRange(location: 6, length: 0))
         #expect(query?.matches(in: catalog).map(\.id).contains("daily-recap") == true)
     }
@@ -301,10 +300,16 @@ struct ChatSkillsPanelTests {
         let query = MuesliSkillQuery.find(in: draft, selection: NSRange(location: (draft as NSString).length, length: 0))
         #expect(query?.query == "sum")
         #expect(query?.removing(from: draft) == "")
+        let hirDraft = "/hir"
+        let hir = MuesliSkillQuery.find(in: hirDraft, selection: NSRange(location: (hirDraft as NSString).length, length: 0))
+        #expect(hir?.query == "hir")
+        #expect(ChatSkillsMenu.slashKeep(query?.query ?? "") == "Keep /sum")
+        #expect(ChatSkillsMenu.slashKeep(hir?.query ?? "") == "Keep /hir")
         let view = try? ChatSkillsTestSources.source("meeting-chat-view.swift")
         #expect(view?.contains("showsSend: skillQuery == nil") == true)
         #expect(view?.contains("case .escape: dismissedSkill = query") == true)
         #expect(view?.contains("Review before sending") == false || view?.contains("ChatSkillsMenu.slashReview") == true)
+        #expect(view?.contains("Text(ChatSkillsMenu.slashKeep(query.query))") == true)
         let chrome = try? ChatSkillsTestSources.source("chat-popover-chrome.swift")
         #expect(chrome?.contains("let showsSend: Bool") == true)
         #expect(chrome?.contains("if !showsSend {") == true)
@@ -313,7 +318,8 @@ struct ChatSkillsPanelTests {
         #expect(menu?.contains("suppressesSend") == false)
         #expect(menu?.contains("static let slashReview = \"Review before sending\"") == true)
         #expect(menu?.contains("static let slashHeaderTitle = \"Insert skill\"") == true)
-        #expect(menu?.contains("static let slashKeep = \"Keep /sum\"") == true)
+        #expect(menu?.contains("static let slashKeep") == false)
+        #expect(menu?.contains("static func slashKeep(_ query: String) -> String { \"Keep /\\(query)\" }") == true)
     }
 
     @Test("slash search marks matching substrings with the shared highlight")

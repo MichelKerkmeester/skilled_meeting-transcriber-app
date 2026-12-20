@@ -557,6 +557,7 @@ struct ChatHistorySidebar: View {
             title: chat.title,
             titleHighlights: terms,
             metaLine: ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending),
+            titleWeight: .semibold,
             isSelected: selected,
             accessibilityHint: "Open chat",
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },

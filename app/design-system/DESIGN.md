@@ -64,6 +64,7 @@ Inter is the app-wide family. Headings stay at medium weight and let size do the
 ### Spacing, radii and lengths
 
 - Spacing scale: 2 for stacked lines inside a control, then 4, 6, 8, 12, 16, 20, 24, 32.
+- Markdown answer rhythm: `markdownBlockSpacing` 6, `markdownBlankHeight` 4 and `markdownHeadingTop1` through `markdownHeadingTop6` 16, 14, 12, 10, 8, 6, exported under the markdown metrics group and supplied to `AIResponse` through `AIElementsTheme`.
 - Radii: `cornerSmall` 6, `cornerMedium` 8, `cornerLarge` 16, `cornerXL` 20. Wells and fields take 8, raised containers 16, regular buttons 6, transport and capsule controls stay circle or capsule.
 - Control heights: compact 22, regular 28, large 36. Hairline 1. Glyphs: small 14, medium 16, large 20, display 32.
 - Focus ring: a `focusRingWidth` 2 pt `accentText` stroke outside a `focusRingGap` 2 pt dark gap on every focusable control and selected plate, on base and raised surfaces alike.
@@ -95,7 +96,7 @@ Chart roles are in `MuesliTheme` and `tokens.json`: `chartGrid`, `chartAxisLabel
 ## 4. COMPONENT TIERS AND OWNERSHIP
 
 - **Atom.** A single control primitive with no dependency on a molecule: Button, Icon button, Text button, Badge, Field, Key cap, Switch, Divider, Avatar and their siblings in `design-system/atoms/`.
-- **Molecule.** A small composition of atoms with one purpose: List row, Search bar, Notice, Scope chip, Section header, Segmented control, Pane header, Search highlight and their siblings in `design-system/molecules/`. A molecule may use atoms and never an organism.
+- **Molecule.** A small composition of atoms with one purpose: List row, Search bar, Notice, Scope chip, Section header, Segmented control, Pane header, Model picker header, Search highlight and their siblings in `design-system/molecules/`. A molecule may use atoms and never an organism.
 - **Organism.** A composed surface an app page places: Action bar, Action panel, Card, Player controls, List screen and their siblings in `design-system/organisms/`. An organism may use molecules and atoms. Dependencies never run upward.
 
 The manifest `components.json` lists every shared component with its tier, Swift type, source file, variant axes, slots, parts, behaviour model, README anchor, HTML anchor, component folder page and dedicated gallery. Tier 1 means one configurable component whose enums are its variants. Tier 2 means a tested behaviour model plus a data-driven Root with named slots. The numeric tier never replaces the actual atom, molecule or organism folder. The extended catalog classifies each component by its real folder and dependencies.
@@ -105,7 +106,6 @@ Rules every lane follows:
 - There is one owner per pattern. One shared component per pattern, never a page-local copy or a private style outside the design system.
 - Slots and variants over copies. Add a named slot, a variant or a modifier input to the owner instead of cloning the view in a screen.
 - Every shared view uses the `Muesli` prefix and is listed in `components.json`.
-- Chat chrome shared only by the chat window and its settings inspector, such as `ChatModelPickerHeader` in `chat-model-picker.swift`, stays beside the chat copy and picker sections that own it. It is page chrome rather than a general design-system component because no non-chat surface uses it.
 - Every menu, dropdown and picker goes through `MuesliActionPanel` or the shared menu panel. Never a native `NSMenu`, `NSPopUpButton`, SwiftUI `Menu`, menu-style `Picker`, `.contextMenu` or `.popover` where a panel belongs.
 - Common actions stay always visible and clickable. Command-K stays the power path and no common action is reachable only through a shortcut menu. Return stays reserved for typing.
 - Dark only. Accessibility, keyboard, focus, input method, undo and Reduce Motion behaviour stay intact.
@@ -139,11 +139,12 @@ Search highlight has a component folder, a README entry, an HTML anchor and a de
 
 The separate chat window has one layout rule measured against the full window width through `MuesliChatLayout` and `ChatPopoverMetrics`.
 
-- History column: 268 points wide, with a 42 point search row, day headings from `MuesliListSectionHeader`, two-line rows whose 13 point semibold title sits above an 11 point secondary meta line such as `2 messages · 09:34`, and a fixed 36 point footer action bar with the count, Actions and the Command-K key cap.
+- History column: 268 points wide, with a 42 point search row, day headings from `MuesliListSectionHeader`, two-line rows whose 13 point semibold title, opted into through the row's `titleWeight` slot, sits above an 11 point secondary meta line such as `2 messages · 09:34`, and a fixed 36 point footer action bar with the count, Actions and the Command-K key cap. Other `MuesliListRow` consumers keep the default medium title weight.
 - Reading column: at least 420 points wide. The empty pane invites a question with the chat glyph, `What would you like to know?` and `Use @ to add a meeting or / to choose a skill.` At short heights the glyph is dropped before the 44 point composer gives up any room.
 - Inspector: 300 points wide through `MuesliSidePanel`, with the `This chat` live scope badge in the header, an Esc key cap before close, the Meeting context picker with the Search saved meetings switch directly beneath it, Model, Thinking when the model supports it, Creativity with Provider default as a distinct unset state and its slider only under Custom, Instructions at 86 points, the privacy notice and the Reset and `Use for new chats` footer actions.
 - Docking: the inspector docks only when 268 points of history, 420 points of reading and the 300 point panel fit together, at 988 points and wider. Below that width and in the floating panel it overlays while history hides temporarily so the reading column keeps 420 points. The overlay draws the light `chatScrim` role over the reading area with outside-click and Escape dismissal, keeps Tab inside the overlay, and restores the sidebar, scroll position and Settings trigger focus.
-- Menus and lists: the slash list is a `MuesliActionPanel` with the Insert skill header, the `Keep /sum` and Esc key cap, ranked rows marked with the shared highlight, whole rows at rest and a fixed footer. Send is suppressed while the list is open and Return inserts a choice for review. Every menu stays on `MuesliActionPanel` or its shared trigger.
+- Model picker: the pinned current model line above the results is `MuesliModelPickerHeader` in `design-system/molecules/muesli-model-picker-header.swift`, shared by the composer model chip and the settings inspector.
+- Menus and lists: the slash list is a `MuesliActionPanel` with the Insert skill header, the live `Keep /<query>` label such as `Keep /sum` for `/sum`, and the Esc key cap, ranked rows marked with the shared highlight, whole rows at rest and a fixed footer. Send is suppressed while the list is open and Return inserts a choice for review. Every menu stays on `MuesliActionPanel` or its shared trigger.
 
 ---
 

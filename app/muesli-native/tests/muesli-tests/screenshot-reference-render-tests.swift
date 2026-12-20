@@ -3169,11 +3169,17 @@ enum ComponentCatalog {
                     row("selected") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: true); Text("Selected").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
                 })
             },
-            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, a secondary meta line under the title, selected and plain") { _ in
+            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, a secondary meta line under the title with the chat history semibold title, selected and plain") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("plain") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
                     row("highlighted") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", excerpt: "The Quillet beta is ready", titleHighlights: ["quillet"], subtitleHighlights: ["beta"], excerptHighlights: ["quillet", "beta"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
-                    row("meta line") { MuesliListRow(icon: nil, title: "Quarterly planning follow-ups", titleHighlights: ["plan"], metaLine: "2 messages · 09:34", metaLineHighlights: ["2"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 268) }
+                    row("meta line") { MuesliListRow(icon: nil, title: "Quarterly planning follow-ups", titleHighlights: ["plan"], metaLine: "2 messages · 09:34", metaLineHighlights: ["2"], titleWeight: .semibold, isSelected: true, onSelect: {}, onActivate: {}).frame(width: 268) }
+                })
+            },
+            gallery("model-picker-header", "Pinned current model header above the model picker results with its label and model name", width: 460) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    MuesliModelPickerHeader(label: "Current model", name: "Claude Opus 5.5").frame(width: 420)
+                    MuesliModelPickerHeader(label: "Current model", name: "A longer model name that stays on one line").frame(width: 420)
                 })
             },
             gallery("avatar-stack", "Overlapping person avatars with the overflow count") { _ in

@@ -111,6 +111,9 @@ struct MuesliListRow: View {
     var avatars: AnyView? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = MuesliTheme.textPrimary
+    /// The title weight. Rows keep the shared medium default unless a surface such as the chat
+    /// history asks for the stronger semibold title.
+    var titleWeight: Font.Weight = .medium
     let isSelected: Bool
     var accessibilityHint: String = "Open"
     let onSelect: () -> Void
@@ -137,7 +140,7 @@ struct MuesliListRow: View {
             if let metaLine, !metaLine.isEmpty {
                 VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
                     titleText(String(title))
-                        .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .semibold))
+                        .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: titleWeight))
                         .foregroundStyle(titleInk)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -149,7 +152,7 @@ struct MuesliListRow: View {
                 }
             } else {
                 titleText(String(title))
-                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .semibold))
+                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: titleWeight))
                     .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -207,7 +210,7 @@ struct MuesliListRow: View {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(MuesliSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .semibold)))
+            font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: titleWeight)))
     }
 
     private func subtitleText(_ subtitle: String) -> Text {
