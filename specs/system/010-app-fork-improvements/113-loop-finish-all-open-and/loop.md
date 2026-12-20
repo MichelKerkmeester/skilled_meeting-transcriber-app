@@ -69,6 +69,8 @@ baseline: skip land-r086 because it landed and gated before the contract was pin
 baseline: skip land-111 because it landed before its start row, so the baseline verify ran after the landing; its after111 gate passed at 37a6ec9e (operator approved 2026-12-19)
 baseline: skip land-c061 because it landed and its afterc061 gate ran before land-111 made it ready, so its baseline verify runs after the landing (operator approved 2026-12-19)
 baseline: skip fix-review-1 because the fix lane ran before the baseline was captured, and at 6510a51b the findings ledger did not exist so verify failed there (operator pre-approved all yeses 2026-12-20)
+baseline: skip land-118 because it landed and gated on integ before its baseline was taken, and its verify passed at the integration head (operator approved 2026-12-20)
+baseline: skip land-119 because it landed and gated on integ before its baseline was taken, and its verify passed at the integration head (operator approved 2026-12-20)
 
 Build-veil no longer waits for land-116: the Veil port lands first so the identity cleanup renames its code with everything else, and build-116 waits for land-veil instead. Land-116 still excludes the live 113 loop record from the name scan, because the record names the local working folders until they are renamed at the end, and the history-rewrite item then holds the whole tree and every commit on public main to the zero-hit rule.
 
