@@ -320,32 +320,35 @@ struct ChatModelPickerTests {
         #expect(creativity.actions[0].title == "Claude Code sets its own sampling.")
     }
 
-    @Test("the Menu panel runs Command-Return, opens a row's page on Right and comes back on Left")
+    @Test("The Menu panel runs Command-Return, opens a row's page on Right and comes back on Left")
+    @MainActor
     func panelKeys() throws {
         var alternateRuns = 0
         var performed = 0
+        var closed = 0
         let detail = MuesliActionDetail(title: "Opus", sections: [MuesliActionSection(id: "d", actions: [
             MuesliAction(id: "inner", title: "Inner", symbol: "star"),
         ])])
         let row = MuesliAction(id: "row", title: "Opus", symbol: "sparkle",
                                alternate: MuesliActionAlternate(title: "Default") { alternateRuns += 1 },
                                detail: detail, perform: { performed += 1 })
-        let coordinator = MuesliContextMenuCoordinator()
-        let request = MuesliContextMenuRequest(itemID: "picker", title: "Model", sections: [MuesliActionSection(id: "s", actions: [row])],
-                                               anchor: .zero, pointX: 0)
-        coordinator.open(request)
-        #expect(coordinator.handleKey(.shortcut(MuesliShortcut(key: .rightArrow))))
-        #expect(coordinator.panel.pages.count == 1)
-        #expect(coordinator.selectedID == "inner")
-        #expect(coordinator.handleKey(.shortcut(MuesliShortcut(key: .leftArrow))))
-        #expect(coordinator.panel.pages.isEmpty)
-        #expect(coordinator.isOpen)
-        #expect(coordinator.handleKey(.shortcut(MuesliShortcut(key: .returnKey, [.command]))))
+        let request = MuesliMenuPanelRequest(title: "Model", sections: [MuesliActionSection(id: "s", actions: [row])],
+                                             variant: .list)
+        let model = MuesliMenuPanelModel(request: request)
+        model.onLeaf = { $0.perform() }
+        model.onClose = { closed += 1 }
+        model.open()
+        #expect(model.handle(.openPage))
+        #expect(model.pageTitle == "Opus")
+        #expect(model.selectedID == "inner")
+        #expect(model.handle(.back))
+        #expect(model.pageTitle == nil)
+        #expect(model.handle(.keyEquivalent(MuesliShortcut(key: .returnKey, [.command]))))
         #expect(alternateRuns == 1)
         #expect(performed == 0)
-        #expect(!coordinator.isOpen)
-        coordinator.open(request)
-        #expect(coordinator.handleKey(.activate))
+        #expect(closed == 1)
+        model.open()
+        #expect(model.handle(.activate))
         #expect(performed == 1)
     }
 

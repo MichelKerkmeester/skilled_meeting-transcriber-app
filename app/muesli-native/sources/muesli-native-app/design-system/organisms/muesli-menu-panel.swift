@@ -619,6 +619,16 @@ final class MuesliMenuPanelModel {
                 closePanel()
                 return true
             }
+            // Command-Return runs the highlighted row's secondary command, such as making a
+            // model the default, and closes the panel the same way a leaf choice does.
+            if shortcut == MuesliShortcut(key: .returnKey, [.command]),
+               let selected = selectedID,
+               let action = MuesliActionPanelLogic.flattened(visibleSections).first(where: { $0.id == selected }),
+               action.isEnabled, let alternate = action.alternate {
+                closePanel()
+                alternate.perform()
+                return true
+            }
             if let action = MuesliActionPanelLogic.action(for: shortcut, in: currentSections) {
                 run(action)
                 return true
