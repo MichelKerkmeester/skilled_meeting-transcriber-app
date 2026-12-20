@@ -1,0 +1,99 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-19T07:26:00Z"
+  },
+  "title": "Skilled Transcriber · Editable meeting notes",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Editor.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1. Click anywhere to edit"
+    },
+    "Drag.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2. Drag an item from Avery to Jordan"
+    },
+    "Block.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3. Block actions and Turn into"
+    },
+    "Slash.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "4. Insert a block or a transcript excerpt"
+    },
+    "Select.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "5. Format a selection"
+    },
+    "Review.dc.html": {
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "6. Review a suggestion from Ask"
+    },
+    "Tasks.dc.html": {
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "7. Edit action items by owner"
+    },
+    "Narrow.dc.html": {
+      "x": 10640,
+      "y": 0,
+      "w": 740,
+      "h": 900,
+      "title": "8. Compact toolbar at 740 pt"
+    },
+    "Actions.dc.html": {
+      "x": 11460,
+      "y": 0,
+      "w": 840,
+      "h": 540,
+      "title": "9. Transcript and meetings list · Action bars"
+    }
+  },
+  "order": [
+    "Editor.dc.html",
+    "Drag.dc.html",
+    "Block.dc.html",
+    "Slash.dc.html",
+    "Select.dc.html",
+    "Review.dc.html",
+    "Tasks.dc.html",
+    "Narrow.dc.html",
+    "Actions.dc.html"
+  ],
+  "notes": {
+    "n1": {
+      "x": 0,
+      "y": 980,
+      "w": 520,
+      "text": "Meeting notes are always editable\n\nClick a sentence to type. The toolbar stays above the document. Use + or / to insert a block, then drag its grip to reorder. Dropping a task under another person changes its owner and keeps its source.\n\nSelect text to format it or ask for a rewrite. Review the change in place before accepting it.\n\nPage actions stay beside the tabs. Keyboard hints stay at the foot. The final board applies the same pattern to transcript and list selections.",
+      "size": "m",
+      "fill": "gray"
+    }
+  },
+  "designSystems": []
+}
