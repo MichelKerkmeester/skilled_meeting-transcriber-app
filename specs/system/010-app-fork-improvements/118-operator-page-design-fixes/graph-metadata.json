@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/118-operator-page-design-fixes",
+  "spec_folder": "system/010-app-fork-improvements/118-operator-page-design-fixes",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "operator page design fixes",
+      "action bar page header",
+      "people manual email",
+      "people last met",
+      "templates layout balance",
+      "operator page design fixes plan",
+      "operator page design fixes tasks",
+      "operator page design fixes acceptance criteria",
+      "operator page design fixes decision record",
+      "manual email source badge decision",
+      "operator page design fixes implementation summary"
+    ],
+    "key_topics": [
+      "operator",
+      "page",
+      "design",
+      "action",
+      "bar",
+      "header",
+      "people",
+      "manual",
+      "email",
+      "last",
+      "met",
+      "templates"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+      "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+      "scripts/fork.sh",
+      "app/changelog/v0.1.1.0.md",
+      "app/design-system/DESIGN.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-action-bar.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-action-panel.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dashboard-root-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The People",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Templates",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "On People",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Change",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Fix People",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The list pages drew the shared action bar along the bottom edge with a title that scaled twice with the zoom, so it read larger than the page heading",
+    "created_at": "2026-12-20T11:25:47Z",
+    "last_save_at": "2026-12-20T13:28:56.204Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ba7faf46ae4e72fac836c050587ac71a9db7df9ecac8e1547b1586d3f919aba1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c5a9c97a03603a23ea90300d34d14a55acf8507e47cf0fa39cbc550193112ecb",
+      "plan.md": "fe3f6df1190ea2e5a8d2dcd97a3fbd36b8d91774fb1a3035ca2dab57cb8e07a8",
+      "tasks.md": "27b08da4d4d2522cd98168e6d957aa949ab0b0dccd8bf733e5e914914ccd4d91",
+      "decision-record.md": "e7a487889c5f274515be5af4892a24eaad5885e89bc496fe7cc02aca78f38aa7",
+      "implementation-summary.md": "c21c4cb8e228bef6dd0279484c3acce2bc193ecdeef219ba432b661fbd9a470f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
