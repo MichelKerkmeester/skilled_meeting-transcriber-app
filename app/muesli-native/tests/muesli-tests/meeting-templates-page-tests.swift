@@ -2,6 +2,7 @@
 // MODULE: Meeting Templates Page Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import Testing
 import MuesliCore
@@ -246,19 +247,6 @@ struct MeetingTemplatesPageTests {
     func countLine() {
         #expect(MeetingTemplatesPageLogic.countLine(customCount: 2, starterCount: 6) == "2 custom, 6 starters")
         #expect(MeetingTemplatesPageLogic.countLine(customCount: 0, starterCount: 1) == "0 custom, 1 starter")
-    }
-
-    @Test("Save and Cancel show only for a changed or new draft")
-    func editorActionsFollowDirtyState() {
-        let clean = MeetingTemplatesPageLogic.editorActions(isDirty: false, isNew: false)
-        #expect(!clean.showsSave)
-        #expect(!clean.showsCancel)
-        let dirty = MeetingTemplatesPageLogic.editorActions(isDirty: true, isNew: false)
-        #expect(dirty.showsSave)
-        #expect(dirty.showsCancel)
-        let untouchedNew = MeetingTemplatesPageLogic.editorActions(isDirty: false, isNew: true)
-        #expect(!untouchedNew.showsSave)
-        #expect(untouchedNew.showsCancel)
     }
 
     @Test("An empty custom list opens on Auto, an existing selection stays")
@@ -514,6 +502,49 @@ extension MeetingTemplatesPageTests {
         #expect(cancel.press())
         await probe.settle(12)
         #expect(!probe.strings.joined(separator: "\n").contains("Unsaved changes"))
+    }
+
+    @Test("Escape discards a dirty draft before it leaves the narrow detail")
+    func escapeOrderDiscardsBeforeLeaving() {
+        #expect(TemplatesEscapeOrder.action(isDirty: true, narrowShowsDetail: true) == .discardDraft)
+        #expect(TemplatesEscapeOrder.action(isDirty: true, narrowShowsDetail: false) == .discardDraft)
+        #expect(TemplatesEscapeOrder.action(isDirty: false, narrowShowsDetail: true) == .leaveDetail)
+        #expect(TemplatesEscapeOrder.action(isDirty: false, narrowShowsDetail: false) == .none)
+    }
+
+    @Test("Escape discards a dirty draft like the bar Cancel and clears the Unsaved changes marker")
+    @MainActor
+    func escapeDiscardsDirtyDraft() async throws {
+        let library = SampleLibrary.preview { library in
+            library.controller.updateConfig {
+                $0.customMeetingTemplates = [SampleLibrary.structuredTemplate]
+                $0.defaultMeetingTemplateID = SampleLibrary.structuredTemplateID
+            }
+        }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        var draft = MeetingTemplatesPageLogic.Draft()
+        draft.name = "Fixture draft"
+        let probe = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, TemplatesPageRenderState(draft: draft)),
+            width: 1225, height: 800
+        )
+        await probe.settle()
+        defer { probe.close() }
+        let before = probe.strings.joined(separator: "\n")
+        #expect(before.contains("Unsaved changes"))
+        #expect(before.contains("Not saved"))
+        let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                   timestamp: 0, windowNumber: probe.window.windowNumber,
+                                                   context: nil, characters: "\u{1b}",
+                                                   charactersIgnoringModifiers: "\u{1b}", isARepeat: false,
+                                                   keyCode: 53))
+        NSApp.sendEvent(escape)
+        await probe.settle(12)
+        let after = probe.strings.joined(separator: "\n")
+        #expect(!after.contains("Unsaved changes"))
+        #expect(!after.contains("Not saved"))
+        #expect(after.contains("Select a template or create one"))
     }
 
     @Test("Back restores focus to the selected list item")

@@ -526,17 +526,6 @@ enum MeetingTemplatesPageLogic {
         block == .instructions ? .reading : .codeWell
     }
 
-    struct EditorActions: Equatable {
-        let showsSave: Bool
-        let showsCancel: Bool
-    }
-
-    /// Save appears only once the draft differs from what is stored. Cancel also stays on an
-    /// untouched new draft, which is the only way out of it besides picking another row.
-    static func editorActions(isDirty: Bool, isNew: Bool) -> EditorActions {
-        EditorActions(showsSave: isDirty, showsCancel: isDirty || isNew)
-    }
-
     /// The selection the page opens with when nothing is selected yet. With no custom templates
     /// the detail pane shows Auto rather than a second empty state beside the empty list.
     static func initialSelection(current: String?, hasDraft: Bool, customIDs: [String]) -> String? {
@@ -641,6 +630,19 @@ enum MeetingTemplatesPageLogic {
         sectionCount == 0
             ? "With instructions only, the exact output depends on the meeting. Your instructions name no sections, so the model decides the layout."
             : "With instructions only, the exact output depends on the meeting. These are the sections the model is asked for:"
+    }
+}
+
+/// What Escape does on the Templates page once no menu or panel holds the key: a dirty draft is
+/// discarded like the bar Cancel, and with nothing to discard the narrow layout leaves the detail.
+/// A page with neither lets the key go.
+enum TemplatesEscapeOrder {
+    enum Action: Equatable { case discardDraft, leaveDetail, none }
+
+    static func action(isDirty: Bool, narrowShowsDetail: Bool) -> Action {
+        if isDirty { return .discardDraft }
+        if narrowShowsDetail { return .leaveDetail }
+        return .none
     }
 }
 
@@ -2150,11 +2152,9 @@ struct TemplatesPage: View {
             runPrimary()
             return true
         case .escape:
-            if narrowShowsDetail {
-                narrowShowsDetail = false
-                return true
-            }
-            return false
+            let action = TemplatesEscapeOrder.action(isDirty: isDirty, narrowShowsDetail: narrowShowsDetail)
+            if action == .discardDraft { cancelDraft() } else if action == .leaveDetail { narrowShowsDetail = false } else { return false }
+            return true
         case .itemMenu:
             guard focus == .none, let selected = selection,
                   customTemplates.contains(where: { $0.id == selected }) else { return false }
