@@ -478,7 +478,7 @@ struct MuesliBarChart: View {
         hideTask?.cancel()
         hoveredIndex = index
         if !tooltipVisible {
-            withAnimation(MuesliChartMotion.morphAnimation(reduceMotion: reduceMotion)) {
+            withAnimation(MuesliMotion.animation(.easeOut(duration: MuesliChartMotion.tooltipFadeIn), reduceMotion: reduceMotion)) {
                 tooltipVisible = true
             }
         }
@@ -489,7 +489,7 @@ struct MuesliBarChart: View {
         hideTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(MuesliChartMotion.tooltipFadeOutDelay * 1_000_000_000))
             guard !Task.isCancelled else { return }
-            withAnimation(MuesliChartMotion.morphAnimation(reduceMotion: reduceMotion)) {
+            withAnimation(MuesliMotion.animation(.easeOut(duration: MuesliChartMotion.tooltipFadeOut), reduceMotion: reduceMotion)) {
                 tooltipVisible = false
             }
             hoveredIndex = nil

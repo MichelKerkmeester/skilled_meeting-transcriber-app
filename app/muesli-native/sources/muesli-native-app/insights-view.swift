@@ -384,7 +384,6 @@ struct InsightsView: View {
     @State private var errorMessage: String?
     @State private var loadGeneration = 0
     @State private var isRefreshing = false
-    @State private var snapshotRange: InsightsRange?
     @State private var showsCuriosities = false
     @State private var initialScrollGate = InsightsInitialScrollGate()
     @State private var panel = MuesliActionPanelState()
@@ -760,18 +759,9 @@ struct InsightsView: View {
     }
 
     private func breakdownRow(_ data: InsightsSnapshot, narrow: Bool) -> some View {
-        Group {
-            if narrow {
-                VStack(spacing: InsightsPageMetrics.cardGap) {
-                    appBreakdownCard(data, narrow: true)
-                    meetingTypeCard(data, narrow: true)
-                }
-            } else {
-                HStack(alignment: .top, spacing: InsightsPageMetrics.cardGap) {
-                    appBreakdownCard(data, narrow: false)
-                    meetingTypeCard(data, narrow: false)
-                }
-            }
+        HStack(alignment: .top, spacing: InsightsPageMetrics.cardGap) {
+            appBreakdownCard(data, narrow: narrow)
+            meetingTypeCard(data, narrow: narrow)
         }
     }
 
@@ -795,7 +785,7 @@ struct InsightsView: View {
                 if InsightsPageLogic.isFirstDictation(data), let first = data.firstDictation {
                     MuesliListRow(icon: .symbol("note.text"), title: first.destinationName,
                                   accessories: [.text("1 session · \(first.words.formatted()) words")],
-                                  isSelected: false, onSelect: {}, onActivate: {})
+                                  isSelected: false, isInteractive: false, onSelect: {}, onActivate: {})
                         .frame(minHeight: InsightsPageMetrics.breakdownRowMinHeight)
                 } else if rows.isEmpty {
                     emptyBreakdown(title: "No dictations yet", message: "Dictate once to see your apps here.")
@@ -869,6 +859,7 @@ struct InsightsView: View {
             accessories: accessories,
             isSelected: false,
             accessibilityHint: "\(row.sessions) \(row.sessions == 1 ? "session" : "sessions"), \(row.percentage)",
+            isInteractive: false,
             onSelect: {},
             onActivate: {}
         )
@@ -1218,7 +1209,6 @@ struct InsightsView: View {
         let generation = loadGeneration
         isRefreshing = true
         defer { if loadGeneration == generation { isRefreshing = false } }
-        if snapshotRange != range { snapshot = nil }
         errorMessage = nil
         let requestedRange = range
         do {
@@ -1226,7 +1216,6 @@ struct InsightsView: View {
             try Task.checkCancellation()
             guard loadGeneration == generation else { return }
             snapshot = result
-            snapshotRange = requestedRange
         } catch is CancellationError {
             return
         } catch {

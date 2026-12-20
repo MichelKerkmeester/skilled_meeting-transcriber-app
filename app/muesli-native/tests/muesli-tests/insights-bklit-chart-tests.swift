@@ -368,6 +368,42 @@ struct InsightsBklitChartTests {
         #expect(view.contains("InsightsShimmer"))
     }
 
+    @Test("Data and range changes keep the page mounted and morph in place")
+    func rangeChangesMorphInPlace() throws {
+        let view = try Self.source("insights-view.swift")
+        let start = try #require(view.range(of: "private func refresh()"))
+        let end = try #require(view.range(of: "// MARK: - 7. Insights SHIMMER"))
+        let refresh = String(view[start.lowerBound..<end.lowerBound])
+        #expect(!refresh.contains("snapshot = nil"))
+        #expect(!view.contains("snapshotRange"))
+        let breakdown = try #require(view.range(of: "private func breakdownRow"))
+        let next = try #require(view.range(of: "private func appBreakdownCard", range: breakdown.upperBound..<view.endIndex))
+        let row = String(view[breakdown.lowerBound..<next.lowerBound])
+        #expect(row.contains("HStack(alignment: .top, spacing: InsightsPageMetrics.cardGap)"))
+        #expect(!row.contains("VStack"))
+        #expect(row.contains("appBreakdownCard(data, narrow: narrow)"))
+        #expect(row.contains("meetingTypeCard(data, narrow: narrow)"))
+    }
+
+    @Test("Breakdown rows stay visual and the chart tooltip fades with the tooltip roles")
+    func breakdownRowsStayVisualAndTooltipFades() throws {
+        let view = try Self.source("insights-view.swift")
+        let first = try #require(view.range(of: "MuesliListRow(icon: .symbol(\"note.text\")"))
+        let firstEnd = try #require(view.range(of: ".frame(minHeight: InsightsPageMetrics.breakdownRowMinHeight)",
+                                               range: first.upperBound..<view.endIndex))
+        #expect(String(view[first.lowerBound..<firstEnd.upperBound]).contains("isInteractive: false"))
+        let row = try #require(view.range(of: "private func breakdownListRow"))
+        let rowEnd = try #require(view.range(of: "private func emptyBreakdown", range: row.upperBound..<view.endIndex))
+        #expect(String(view[row.lowerBound..<rowEnd.lowerBound]).contains("isInteractive: false"))
+        let chart = try Self.source("design-system/organisms/muesli-bar-chart.swift")
+        let show = try #require(chart.range(of: "private func show(index: Int)"))
+        let showEnd = try #require(chart.range(of: "private func moveFocus", range: show.upperBound..<chart.endIndex))
+        let body = String(chart[show.lowerBound..<showEnd.lowerBound])
+        #expect(body.contains("MuesliChartMotion.tooltipFadeIn"))
+        #expect(body.contains("MuesliChartMotion.tooltipFadeOut"))
+        #expect(!body.contains("morphAnimation"))
+    }
+
     // MARK: - 7. Range morph
 
     @Test("range change morphs the domain and labels and keeps the reveal from replaying")
