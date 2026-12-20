@@ -43,7 +43,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane, review round 5 fixed at code head 518a015201c2bf9b4e24edb6184687e100b3bf58, manual checks in the running app deferred to the operator. The fork build, both gate runs, the screenshot render, `scripts/done-check.sh` and the strict validator results are recorded below.
+Done: closed on 2026-12-19 in the design lane, review round 6 fixed at code head e3928380347048f5d817539284f192a0286ae98c, manual checks in the running app deferred to the operator. The fork build, both gate runs, the screenshot render, `scripts/done-check.sh` and the strict validator results are recorded below.
 
 <!-- /ANCHOR:metadata -->
 
@@ -119,6 +119,12 @@ Done: closed on 2026-12-19 in the design lane, review round 5 fixed at code head
 
 On 2026-12-20 the Terminal library warning in `agent-terminal-screen.swift:276` and skill visibility note in `chat-skills-manager-view.swift:231` switched to `MuesliCard(style: .inset, inset: 0)`. The shared card owns the fill, corner radius and border. Both views keep their content padding. The Terminal layout still adapts to narrow windows and the skills note remains a single accessibility element.
 
+### Review round 6 fix
+
+On 2026-12-20 the overlay switched to `backgroundDeep` at 28% opacity in `muesli-theme.swift:341-342`. The role resolves to the board's warm ink through `muesli-theme.swift:233-234` and `muesli-palette.swift:15`. The four export tests passed and regenerated `tokens.json:305` and `:453`. The 720-point overlay test checks the composed color at `chat-settings-and-model-selector-tests.swift:453`.
+
+The side-by-side check of the 720 by 760 Overlay board and the new 19g render kept the reading column and inspector at 420 and 300 points. At (200, 400) the reading area changed from RGB (8, 7, 6) to (14, 12, 10), the rounded result of compositing the approved rgba(11, 9, 8, 0.28) over #0F0D0B. The board PNG measures (13, 12, 9), within one level per channel.
+
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -130,7 +136,7 @@ On 2026-12-20 the Terminal library warning in `agent-terminal-screen.swift:276` 
 |----|----------|----------|
 | REQ-001 | `chat-popover-metrics.swift:16`, `chat-popover-chrome.swift:437`, `chat-popover-chrome.swift:552`, `chat-popover-chrome.swift:638`, `meeting-chat-view.swift:330`, `chat-popover-metrics.swift:127` | Draft layout, search row, two-line rows, fixed footer, 44 point header and empty pane copy implemented |
 | REQ-002 | `chat-settings-inspector.swift:55`, `:86`, `:97`, `:155`, `:201`, `:234`, `:238`, `meeting-chat-view.swift:855` | Docked inspector order, copy, unset creativity, instructions, notice, footer and composer scope implemented |
-| REQ-003 | `chat-window-controller.swift:135`, `chat-popover-metrics.swift:116`, `:122`, `meeting-chat-view.swift:230`, `:282`, `muesli-side-panel.swift:34` | Overlay hides history, keeps 420 points, draws scrim, contains focus and restores state |
+| REQ-003 | `chat-window-controller.swift:135`, `chat-popover-metrics.swift:116`, `:122`, `meeting-chat-view.swift:230`, `:289`, `muesli-theme.swift:341`, `muesli-side-panel.swift:34` | Overlay hides history, keeps 420 points, draws scrim, contains focus and restores state |
 | REQ-004 | `meeting-chat-view.swift:912`, `chat-skills-menu.swift:32`, `:34`, `:147`, `meeting-chat-view.swift:767`, `chat-popover-chrome.swift:350` | Slash panel header with the live query label, footer, ranking, shared highlight, suppressed Send, review insert and literal Escape |
 | REQ-005 | `chat-skills-manager-view.swift:70`, `:136`, `:209`, `:422`, `chat-skills-menu.swift:52`, `muesli-list-components.swift:198` | Manage skills sheet, In menu column, hidden sentence, taller instructions, scroll cue and editing rule |
 | REQ-006 | `agent-terminal-screen.swift:157`, `:272`, `:436`, `agent-terminal-start-policy.swift:66`, `:94` | Provider-led notice, folder card, separate library link card, separate Start shell caption and private face |
@@ -188,12 +194,12 @@ On 2026-12-20 the Terminal library warning in `agent-terminal-screen.swift:276` 
 <!-- ANCHOR:verification -->
 ## Verification evidence
 
-- Build: `scratch/build.log` carries `head=518a015201c2bf9b4e24edb6184687e100b3bf58`, the fork ok line naming signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` each carry `head=518a015201c2bf9b4e24edb6184687e100b3bf58`, `gate exit=0`, zero failures and equal counts of `Test run with 3266 tests in 300 suites passed`, at or above the 3240 test floor captured in `scratch/baseline.txt`. No `recorded an issue` line appears.
-- Renders: `scratch/render.log` carries `head=518a015201c2bf9b4e24edb6184687e100b3bf58`, `SCREENSHOT-RENDER wrote 8 pictures`, the render test passed, `render exit=0` and no recorded issue. `scratch/render-manifest.tsv` lists the six board screens, private Terminal and the shared card gallery. `check_set.py app/assets/screenshots` prints `pngs=272 linked=272 missing_links=0 unlinked=0`, `contact_sheet_images=272 contact_sheet_missing=0`, `blank=0`, the component index lists 86 galleries and the screen index keeps 186 screen pictures. `check_set.py` prints `RESULT: PASS`.
+- Build: `scratch/build.log` carries `head=e3928380347048f5d817539284f192a0286ae98c`, the fork ok line naming signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` each carry `head=e3928380347048f5d817539284f192a0286ae98c`, `gate exit=0`, zero failures and equal counts of `Test run with 3266 tests in 300 suites passed`, at or above the 3240 test floor captured in `scratch/baseline.txt`. No `recorded an issue` line appears.
+- Renders: `scratch/render.log` carries `head=e3928380347048f5d817539284f192a0286ae98c`, `SCREENSHOT-RENDER wrote 8 pictures`, the render test passed, `render exit=0` and no recorded issue. `scratch/render-manifest.tsv` lists the six board screens, private Terminal and the shared card gallery. `check_set.py app/assets/screenshots` prints `pngs=272 linked=272 missing_links=0 unlinked=0`, `contact_sheet_images=272 contact_sheet_missing=0`, `blank=0`, the component index lists 86 galleries and the screen index keeps 186 screen pictures. `check_set.py` prints `RESULT: PASS`.
 - Checkers: catalog `entries=280 anchors=1114 violations=1` with the known agent-terminal sidebar row as the only baseline finding, playbook `scenarios=280 entries=280 violations=0`, convention `files=1183 skipped=12 violations=0`, README images `readme_images=15 missing=0 unlisted=0 moving=0 stale=0` and `RESULT: PASS`.
 - Board check: `scratch/board-check.md` has the six rows for Draft, Docked, Overlay, Slash, Manager and Terminal with the approved source, re-rendered picture, viewport and side-by-side Pass decision.
-- Board ledger: `../board-ledger.json` has six complete 009 rows for Draft, Docked, Overlay, Slash, Manager and Terminal with source and render SHA-256 hashes, exact viewports, bound code SHA `518a015201c2bf9b4e24edb6184687e100b3bf58`, Pass side-by-side decisions and fixes covering REQ-001 to REQ-036, preserving the four 011 rows.
+- Board ledger: `../board-ledger.json` has six complete 009 rows for Draft, Docked, Overlay, Slash, Manager and Terminal with source and render SHA-256 hashes, exact viewports, bound code SHA `e3928380347048f5d817539284f192a0286ae98c`, Pass side-by-side decisions and fixes covering REQ-001 to REQ-036, preserving the four 011 rows.
 - Done-check: `scratch/done-check.log` reports OK for all automated legs 1 to 10. The only FAIL lines are the ten unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` prints `RESULT: PASSED` for `validate.sh <packet> --strict --no-recursive`.
 
@@ -226,7 +232,7 @@ The manual and VoiceOver rows are listed unchecked in `scratch/manual.md`. They 
 ## Integrator requests
 
 - Merge the six 009 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `009-chat-window` from Planned to Done at code head `518a015201c2bf9b4e24edb6184687e100b3bf58` once the wave lands.
+- Update the parent 115 phase map row for `009-chat-window` from Planned to Done at code head `e3928380347048f5d817539284f192a0286ae98c` once the wave lands.
 - Keep the design-system `MuesliListRow` `titleWeight` slot, `MuesliModelPickerHeader` molecule, `MuesliActionPanel` fixed header and footer slots, `MuesliSidePanel` badge and key cap slots, and the segmented control and stepped slider unset state when later children rebase on 009.
 - The shared 011 highlight uses its background tint in the chat slash list where the audit board drew an underline. Later children adopting the shared highlight should keep the background tint for consistency.
 

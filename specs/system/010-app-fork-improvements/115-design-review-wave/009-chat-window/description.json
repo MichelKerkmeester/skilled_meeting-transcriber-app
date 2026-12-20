@@ -1,7 +1,7 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
-  "description": "Separate chat window with history search, settings, slash search and shared inset cards in the skills manager and Terminal.",
+  "description": "Separate chat window with history search, a warm settings overlay, slash search and shared inset cards in the skills manager and Terminal.",
   "keywords": [
     "separate",
     "chat",
@@ -9,6 +9,7 @@
     "history",
     "search",
     "settings",
+    "overlay",
     "slash",
     "shared",
     "inset",
@@ -17,7 +18,7 @@
     "manager",
     "terminal"
   ],
-  "lastUpdated": "2026-12-20T01:21:43.948Z",
+  "lastUpdated": "2026-12-20T01:48:06.184Z",
   "specId": "009",
   "folderSlug": "chat-window",
   "parentChain": [
