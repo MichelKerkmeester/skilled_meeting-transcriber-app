@@ -4,6 +4,8 @@
   "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/006-rename-local-code-skill",
   "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
   "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
   "manual": {
     "depends_on": [],
     "supersedes": [],
@@ -11,29 +13,32 @@
   },
   "derived": {
     "trigger_phrases": [
-      "rename local code skill",
+      "move and rename both root skills",
+      "sk-skilled-transcriber",
       "sk-code-skilled-transcriber",
-      "local skill rename",
-      "rename local code skill plan",
-      "identity cleanup rename local code skill plan",
-      "rename local code skill tasks",
-      "identity cleanup rename local code skill tasks",
-      "rename local code skill acceptance criteria",
-      "identity cleanup rename local code skill acceptance criteria"
+      "two root skill folders",
+      "rename local code skill",
+      "identity cleanup move root skill",
+      "move and rename both root skills plan",
+      "two root skill folders plan",
+      "identity cleanup move root skill plan",
+      "move and rename both root skills tasks",
+      "two root skill folders tasks",
+      "identity cleanup rename local code skill tasks"
     ],
     "key_topics": [
+      "move",
       "rename",
+      "root",
+      "skills",
+      "sk-skilled-transcriber",
+      "sk-code-skilled-transcriber",
+      "two",
+      "skill",
+      "folders",
       "local",
       "code",
-      "skill",
-      "sk-code-skilled-transcriber",
-      "plan",
-      "identity",
-      "cleanup",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "private"
+      "identity"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -42,19 +47,22 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/AGENTS.md",
-      "app/CONTRIBUTING.md",
-      "benchmark/reports/README.md",
-      "changelog/README.md",
-      "changelog/v0.1.0.0.md",
+      "scripts/collect_meetings.py",
+      "scripts/export_notes.py",
+      "scripts/file_new_meeting.py",
+      "scripts/move_meetings.py",
+      "scripts/render_summary.py",
+      "scripts/resummarize_meetings.py",
+      "scripts/status.sh",
+      "scripts/vocabulary.py",
+      "scripts/README.md",
+      "feature-catalog/feature-catalog.md",
       "manual-testing-playbook/manual-testing-playbook.md",
-      "references/code-conventions.md",
-      "references/history-and-open-items.md",
-      "references/system-map.md",
       "benchmark/README.md",
-      "scripts/fork.sh",
-      "changelog/v0.1.1.0.md",
-      "scripts/done-check.sh"
+      "benchmark/reports/README.md",
+      "references/README.md",
+      "changelog/README.md",
+      "app/AGENTS.md"
     ],
     "entities": [
       {
@@ -82,27 +90,63 @@
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "app/AGENTS.md",
+        "name": "collect_meetings.py",
+        "kind": "file",
+        "path": "scripts/collect_meetings.py",
         "source": "derived"
       },
       {
-        "name": "CONTRIBUTING.md",
-        "kind": "doc",
-        "path": "app/CONTRIBUTING.md",
+        "name": "export_notes.py",
+        "kind": "file",
+        "path": "scripts/export_notes.py",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "move_meetings.py",
+        "kind": "file",
+        "path": "scripts/move_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "render_summary.py",
+        "kind": "file",
+        "path": "scripts/render_summary.py",
+        "source": "derived"
+      },
+      {
+        "name": "resummarize_meetings.py",
+        "kind": "file",
+        "path": "scripts/resummarize_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "vocabulary.py",
+        "kind": "file",
+        "path": "scripts/vocabulary.py",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "benchmark/reports/README.md",
+        "path": "scripts/README.md",
         "source": "derived"
       },
       {
-        "name": "v0.1.0.0.md",
+        "name": "feature-catalog.md",
         "kind": "doc",
-        "path": "changelog/v0.1.0.0.md",
+        "path": "feature-catalog/feature-catalog.md",
         "source": "derived"
       },
       {
@@ -112,39 +156,9 @@
         "source": "derived"
       },
       {
-        "name": "code-conventions.md",
+        "name": "AGENTS.md",
         "kind": "doc",
-        "path": "references/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.1.0.md",
-        "kind": "doc",
-        "path": "changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "path": "app/AGENTS.md",
         "source": "derived"
       },
       {
@@ -178,7 +192,7 @@
         "source": "derived"
       },
       {
-        "name": "Purpose Rename",
+        "name": "Purpose Move",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -194,17 +208,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview Rename",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "The private local sk-code surface lives at `local-skills/local-skilled-transcriber/` with `name: local-skilled-transcriber` in `SKILL.md`, skill id `local-skilled-transcriber` in `graph-metadata.json`, and 17 tracked files across its own docs and the app docs that name the old path or name",
+    "causal_summary": "The repository root is itself the agent skill `sk-muesli-meetings`",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:28.083Z",
+    "last_save_at": "2026-12-20T11:43:25.800Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,12 +221,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:131e364b8bd894da931b852df9e880efc6ce76e3a1e3ba31503481ab64c3c085",
+    "source_fingerprint": "sha256:a82ebea3fd9a5be32a79f37100469086b48c9b51db562006453e52cd8376a54f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ed51c6c97350b39aca7bb0ddd20473532b9ea2ed77e2cb19a6d00abbd40d2661",
-      "plan.md": "316dadc1dbec124a5d17c33a59551a66121350f33228819e0f196be8c8447cde",
-      "tasks.md": "e85ae2b99e41a3e4ecba1228dc1045327cda7557bb20dc1095dbe3acbb5a2fa7"
+      "spec.md": "f1cd1c7278462029b2f2a2949ceb9e5cd2bdeeda5dbfabe8c304a571f39f82a3",
+      "plan.md": "3513afeed86e0e8244de2f4a2c9e3f0d70599a226a0eedf1bf5690e6abd5a6ee",
+      "tasks.md": "ec06961c5579e6ecc73ff2ef8281824c776b704eb81ae8da6635cdcd4f4bd0bf"
     },
     "last_active_child_id": null,
     "last_active_at": null

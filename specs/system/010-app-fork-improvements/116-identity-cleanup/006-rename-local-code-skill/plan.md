@@ -1,14 +1,15 @@
 ---
-title: "Implementation Plan: Phase 006: rename local code skill"
-description: "Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber, set name sk-code-skilled-transcriber in SKILL.md and graph-metadata.json, update the 17 referencing files, add the changelog entry and re-run the skill's own advisor-route playbook scenario."
+title: "Implementation Plan: Phase 006: move and rename both root skills"
+description: "Move the agent skill from the repository root into sk-skilled-transcriber/ and the code skill from local-skills/local-skilled-transcriber/ into sk-code-skilled-transcriber/ with git mv, rename both to sk-skilled-transcriber and sk-code-skilled-transcriber, update every referencing file, runtime skill links, root README skill links, GitHub workflow skill test paths and parent-repo link destinations, add the code skill changelog and re-run the advisor-route playbook scenario."
 trigger_phrases:
-  - "rename local code skill plan"
-  - "identity cleanup rename local code skill plan"
+  - "move and rename both root skills plan"
+  - "two root skill folders plan"
+  - "identity cleanup move root skill plan"
 importance_tier: "important"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Phase 006: rename local code skill
+# Implementation Plan: Phase 006: move and rename both root skills
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -21,15 +22,15 @@ contextType: "implementation"
 
 | Aspect | Value |
 |--------|-------|
-| **Language** | Markdown, JSON skill metadata and Python route tools |
-| **Paths** | local-skills/sk-code-skilled-transcriber, app and reference pointers |
+| **Language** | Markdown, JSON skill metadata, Bash and Python 3 library scripts, Swift runtime links and YAML workflows |
+| **Paths** | `sk-skilled-transcriber/` (112 files), `sk-code-skilled-transcriber/` (34 files), root repository files, `scripts/app.sh`, `scripts/gate-config.sh`, `scripts/check_licenses.sh`, `scripts/checks/` |
 | **Branch** | `identity-006`, builds sequentially in packet 116 |
 | **Gate** | `scripts/app.sh` build, shared `scripts/gate-config.sh`, two full gate runs and child `scripts/done-check.sh` |
-| **Freeze** | Pre-116 reference and inventory verified at head `fb96315` |
+| **Freeze** | Pre-116 reference and inventory verified at head `fb96315` and rechecked at head `cec9c84c` |
 
 ### Overview
 
-Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber, set name sk-code-skilled-transcriber in SKILL.md and graph-metadata.json, update 17 referencing files and internal path references, add the changelog entry and re-run the advisor-route playbook scenario.
+Move the repository-root agent skill files into `sk-skilled-transcriber/` and `local-skills/local-skilled-transcriber/` into `sk-code-skilled-transcriber/` at the repository root with `git mv`, keeping history. Rename both skills to `sk-skilled-transcriber` and `sk-code-skilled-transcriber`, update every referencing file, the runtime skill links in the app source and its test, the root README skill links, the GitHub workflow paths that run the skill tests and the parent-repo rename list, update the moved library script path resolution and tests, add the code skill changelog entry and re-run the advisor-route scenario. Leave the repository root with only repository-level files, the app, the specs, the build and repository check scripts and the two root skill folders.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -40,15 +41,16 @@ Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-tr
 ### Definition of Ready
 
 - [ ] The previous child closed on strict validation, done-check and two gate runs and the tree is clean.
-- [ ] Inventory and compatibility rows for this child are recorded in `scratch/` and rechecked at head.
+- [ ] Inventory rows, the root path classification table and the compatibility map rows for this child are recorded in `scratch/` and rechecked at head.
 - [ ] Required tools and fixtures are present and the four checker baselines are recorded before editing.
 
 ### Definition of Done
 
-- [ ] Every requirement R-001 to R-005 is met and proven by its verification command with observed exit status and output.
+- [ ] Every requirement R-001 to R-011 is met and proven by its verification command with observed exit status and output.
 - [ ] Both full gate runs print zero failures and equal counts at or above the recorded baseline.
 - [ ] `scripts/done-check.sh` prints no automated FAIL and only operator manual rows stay open.
 - [ ] `validate.sh --strict --no-recursive` prints `RESULT: PASSED`.
+- [ ] No `SKILL.md` remains at the repository root, `local-skills/` is gone and both root skill folders hold their files.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -58,19 +60,22 @@ Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-tr
 
 ### Pattern
 
-One local skill folder with new name and id, graph markers on the final app tree, references updated and one dated changelog entry.
+Two root skill folders hold the two skill surfaces. `sk-skilled-transcriber/` is the agent skill that teaches an AI to run the CLI and the app and carries the previous root skill's `SKILL.md`, router, references, assets, benchmark docs, changelog, feature catalog, manual testing playbook, library scripts, tests and settings example. `sk-code-skilled-transcriber/` is the code skill that teaches writing the app's code and carries the former `local-skills/local-skilled-transcriber/` tree. The repository root keeps only repository-level files, the app, the specs and the build and repository check scripts. Moves use `git mv`, then names and references change in a separate reviewable commit.
 
 ### Key Components
 
-- SKILL.md carries the new name, version 0.1.1.0 and updated app references.
-- graph-metadata.json carries skill_id sk-code-skilled-transcriber, new markers and trigger phrases.
-- 17 referencing files point to the new folder and name.
-- Root agent skill sk-skilled-transcriber replaces sk-muesli-meetings across root docs, catalogs and playbook, including root benchmark/README.md and benchmark/reports/README.md titles, front matter and prose.
-- changelog/v0.1.1.0.md records rename and scratch/advisor-route-rerun.md records the scenario result.
+- `sk-skilled-transcriber/SKILL.md`, `ROUTER.md`, `references/`, `assets/`, `benchmark/`, `changelog/`, `feature-catalog/`, `manual-testing-playbook/`, `scripts/`, `tests/` and `local-settings.example.json` moved with history from the repository root.
+- `sk-code-skilled-transcriber/` moved with history from `local-skills/local-skilled-transcriber/`: its `SKILL.md` takes `name: sk-code-skilled-transcriber` and version `0.1.1.0`, its `graph-metadata.json` takes `skill_id: sk-code-skilled-transcriber` and final app path and content markers, and `changelog/v0.1.1.0.md` records the rename.
+- The runtime skill links in `agent-terminal-folder-preparer.swift` and its test use `sk-skilled-transcriber` and the `sk-skilled-transcriber` folder.
+- Referencing files update to the new paths and names, including the root README skill links, `AGENTS.md`, app docs, catalogs, playbooks, references, the moved skill docs and `sk-skilled-transcriber/scripts/README.md`.
+- The moved library scripts preserve sibling layout and keep repository-root paths at the repository root, with the tests under `sk-skilled-transcriber/tests/` passing unchanged in meaning.
+- `.github/workflows/*.yml` paths that run the skill tests or name a moved skill path point at the new folders while the checker workflows stay at `scripts/checks`.
+- `scratch/parent-repo-renames.md` records the parent repo `.claude/skills`, `.opencode/skills` and `.pi/skills` link destinations pointing at the `sk-skilled-transcriber` folder instead of the repository root and the shared code-skill symlink rename.
+- `changelog/v0.1.1.0.md`, `scratch/advisor-route-rerun.md` and a dated 2026-12-20 timeline entry record the code skill rename and the advisor-route scenario re-run.
 
 ### Data Flow
 
-Folder moves with git mv, name and metadata change, pointers in app and references update, changelog entry is added and advisor-route scenario runs against the renamed folder.
+The build moves files with `git mv`, confirms counts and history, renames both skills across their metadata and docs, updates every referencing file and relative link, updates runtime links and path-resolution expressions in the moved library scripts, updates workflow paths and the parent-repo list, runs the skill library tests, re-runs the advisor-route scenario, records the marker and link checks, and closes on two gate runs, strict validation and the done-check.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -80,11 +85,10 @@ Folder moves with git mv, name and metadata change, pointers in app and referenc
 
 Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation and Verification checkbox and task state.
 
-1. git mv local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber preserving 34 files.
-2. Update path and content markers in graph-metadata.json to app/native, scripts/checks, scripts/app.sh, transcriber-cli and renamed types.
-3. Rename the root agent skill across root docs, catalogs, playbook, references and root benchmark/README.md and benchmark/reports/README.md, and list external parent-repo renames in scratch/parent-repo-renames.md.
-4. Re-run MU-002 advisor-route scenario and record verdict and output path in scratch/advisor-route-rerun.md.
-4. Run link check, JSON parse, strict validation and done-check.
+1. `git mv` the 112 repository-root agent skill files into `sk-skilled-transcriber/` and `local-skills/local-skilled-transcriber/` into `sk-code-skilled-transcriber/`, preserving history and internal layout, and remove `local-skills/`.
+2. Rename the root agent skill to `sk-skilled-transcriber` across its metadata, catalogs, playbook, benchmark docs, references, root docs and runtime skill links, and rename the code skill to `sk-code-skilled-transcriber` with its version bump, graph metadata markers and changelog entry.
+3. Update every referencing file and relative link, the root README skill links, the moved library script path resolution and tests, the GitHub workflow paths that run the skill tests and the parent-repo rename list, then re-run the advisor-route scenario and record the dated history entry.
+4. Run the link check, JSON parse, skill library tests, build, previews, two full gate runs, strict validation and the done-check.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -94,10 +98,13 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Static | Old name scan with specs and changelog exclusions, link check and JSON parse | zero hits outside allowed exclusions |
-| Playbook | MU-002 advisor-route scenario re-run and recorded | scratch/advisor-route-rerun.md records PASS |
-| Skill metadata | Surface detection path and content markers | graph metadata parse and match test |
-| Validation | Strict validate and done-check | RESULT: PASSED |
+| Static | Old skill name and old path scans with specs and changelog exclusions, root layout presence and absence checks | `git grep`, `test`, `rg` |
+| Links | Relative Markdown links in both root skill folders, `README.md`, `AGENTS.md` and changed app docs resolve | `PKT/scratch/check-links.py` with `broken=0` |
+| Skill library | Moved Python, shell and test files compile and the tests under `sk-skilled-transcriber/tests/` pass | `python3 -I -m unittest discover -s sk-skilled-transcriber/tests -p 'test_*.py'`, `bash -n`, `py_compile` |
+| Skill metadata | `SKILL.md` names and versions, `graph-metadata.json` parse and marker check | `grep`, `python3 -m json.tool`, `PKT/scratch/marker-check.md` |
+| Workflows | Workflow path filters and commands name the new folders, YAML parses | `rg` over `.github`, `ruby -ryaml` |
+| Playbook | MU-002 advisor-route scenario re-run and recorded | `PKT/scratch/advisor-route-rerun.md` records `PASS` |
+| Validation | Strict validate and done-check | `RESULT: PASSED` |
 | Manual | Installed app checks and operator rows | Operator only, recorded in scratch, never ticked by a worker |
 <!-- /ANCHOR:testing -->
 
@@ -108,8 +115,11 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Child 005 | app paths, types, tools and helper names final | Green before 006 |
+| Child 005 | app paths, types, tools and helper names final | Green before 006 | Build after 005 so app paths and symbols are final before runtime link and graph metadata updates |
+| Children 001 and 002 | wrapper `scripts/app.sh`, checkers `scripts/checks/`, app path renames | Green before 006 | Workflow and docs path updates build on those final paths |
+| Child 007 | identity migration after both skills are renamed | Later in order | 007 reads the new skill paths and updates the moved library scripts to the new support paths |
 | 113 loop contract | plan-116, build-116 and land-116 checks | Present | This child must keep parent plan, tasks, old-path absence, path scan and Identity migration gate conditions satisfied |
+| Parent repo link updates | Operator or orchestrator applied at landing | Recorded in `scratch/parent-repo-renames.md` | The parent repos are never edited in this lane |
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -117,6 +127,6 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-- **Trigger**: a build, test or check fails outside this child's repair, an invariant is violated or the operator rejects the step.
-- **Procedure**: Revert the 006 commit on branch identity restoring the old folder name and pointers. No app data changes. Keep the pre-116 reference and scratch evidence. Never push or install from the lane.
+- **Trigger**: a build, test, link check, validation or done-check fails outside this child's repair, an invariant is violated or the operator rejects the step.
+- **Procedure**: Revert the 006 commits on branch `identity` in reverse order. The code skill returns to `local-skills/local-skilled-transcriber/`, the agent skill files return to the repository root, the rename edits in docs, runtime links, graph metadata and library scripts revert and the old names return. No app data changes. Keep the pre-116 reference and scratch evidence. Never push or install from the lane.
 <!-- /ANCHOR:rollback -->

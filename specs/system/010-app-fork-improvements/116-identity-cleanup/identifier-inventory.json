@@ -3,6 +3,14 @@
   "packet": "system/010-app-fork-improvements/116-identity-cleanup",
   "verified_at_head": "fb963158250eff1dd9f11c0c0ce8f843e1f79e2d",
   "method": "rg over tracked source at planning head, with NUL-safe git ls-files path scan",
+  "target_skill_paths": {
+    "agent_skill": "sk-skilled-transcriber",
+    "agent_skill_files": 112,
+    "code_skill": "sk-code-skilled-transcriber",
+    "code_skill_files": 34,
+    "removed": "local-skills",
+    "note": "Operator decision of 2026-12-20: the agent skill moves from the repository root, including SKILL.md, ROUTER.md, references/, assets/, benchmark/, changelog/, feature-catalog/, manual-testing-playbook/, its library scripts and tests and local-settings.example.json, into sk-skilled-transcriber/. The code skill moves from local-skills/local-skilled-transcriber/ to sk-code-skilled-transcriber/ at the repository root and local-skills/ is removed. The historical commands and totals below stay recorded at planning heads fb963158 and d0eb685a."
+  },
   "totals": {
     "tracked_paths_marked": 1119,
     "tracked_paths_marked_muesli": 1104,
@@ -283,5 +291,10 @@
     "git grep -n 'assets.muesli.works' -- app/muesli-native/sources | wc -l -> 27 source and test lines, 9 distinct manifest URLs",
     "git grep -n 'muesli-hq.github.io' -- app scripts references | wc -l -> 7 lines",
     "git grep -n 'github.com/Muesli-HQ/muesli/releases' -- app/scripts | wc -l -> 9 lines"
+  ],
+  "target_layout_commands": [
+    "git ls-files sk-skilled-transcriber | wc -l -> 112",
+    "git ls-files sk-code-skilled-transcriber | wc -l -> 34",
+    "test ! -e local-skills && test ! -e SKILL.md -> 0"
   ]
 }

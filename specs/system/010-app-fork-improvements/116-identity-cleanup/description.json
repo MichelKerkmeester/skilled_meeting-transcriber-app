@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup",
-  "description": "The identity cleanup of Skilled Transcriber, widened by amendments A9 and A10: twelve sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, rename the local code skill and root agent skill, migrate every on-disk identifier and former compatibility value with a tested first-launch migration and rollback, mirror every cleared upstream download and cleared Hugging Face repo in the operator's GitHub releases with pinned SHA-256 checksums while the 7 blocked model groups keep their upstream Hugging Face repository IDs in one model source table as the named zero-hit exception, scrub every mention from specs, docs, notices, licences and tests, plan the public history rewrite, and delete the one-time migration code, encoded legacy table and tests in final child 012 after the operator confirms the migrated library.",
+  "description": "The identity cleanup of Skilled Transcriber, widened by amendments A9 and A10 and the operator's two root skill folders decision of 2026-12-20: twelve sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, move the agent skill into sk-skilled-transcriber/ and the code skill into sk-code-skilled-transcriber/ at the repository root and rename both, migrate every on-disk identifier and former compatibility value with a tested first-launch migration and rollback, mirror every cleared upstream download and cleared Hugging Face repo in the operator's GitHub releases with pinned SHA-256 checksums while the 7 blocked model groups keep their upstream Hugging Face repository IDs in one model source table as the named zero-hit exception, scrub every mention from specs, docs, notices, licences and tests, plan the public history rewrite, and delete the one-time migration code, encoded legacy table and tests in final child 012 after the operator confirms the migrated library.",
   "keywords": [
     "identity cleanup",
     "identity migration",
@@ -17,7 +17,11 @@
     "migration retirement",
     "specs and docs scrub",
     "history rewrite plan",
-    "docs and catalogs"
+    "docs and catalogs",
+    "two root skill folders",
+    "sk-skilled-transcriber",
+    "sk-code-skilled-transcriber",
+    "root skill folders"
   ],
   "lastUpdated": "2026-12-20T12:00:00.000Z",
   "specId": "116",

@@ -1,7 +1,7 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/006-rename-local-code-skill",
-  "description": "Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber, set name sk-code-skilled-transcriber in SKILL.md and graph-metadata.json, update the 17 referencing files, add the changelog entry and re-run the skill's own advisor-route playbook scenario.",
+  "description": "Move the agent skill files from the repository root into sk-skilled-transcriber/ and the code skill from local-skills/local-skilled-transcriber/ into sk-code-skilled-transcriber/ at the repository root with git mv, rename both skills to sk-skilled-transcriber and sk-code-skilled-transcriber, update every referencing file, runtime skill links, root README skill links, GitHub workflow skill test paths and parent-repo link destinations, leave no SKILL.md at the repository root and no local-skills/ folder, add the code skill changelog entry and re-run the advisor-route playbook scenario.",
   "keywords": [
     "rename local code skill",
     "rename",
@@ -9,9 +9,13 @@
     "code",
     "skill",
     "identity cleanup",
-    "packet 116"
+    "packet 116",
+    "two root skill folders",
+    "sk-skilled-transcriber",
+    "sk-code-skilled-transcriber",
+    "root folder move"
   ],
-  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "lastUpdated": "2026-12-20T12:00:00.000Z",
   "specId": "006",
   "folderSlug": "rename-local-code-skill",
   "parentChain": [
