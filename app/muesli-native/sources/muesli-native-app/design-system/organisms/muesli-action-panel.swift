@@ -407,6 +407,13 @@ extension MuesliActionPanelState {
 }
 
 // MARK: - 7. ACTION PANEL
+extension MuesliListMetrics {
+    /// The floating shadow the action panel casts, the documented 25 point radius and 18 point
+    /// vertical offset shared by the Menu panel family.
+    static let actionPanelShadowRadius: CGFloat = 25
+    static let actionPanelShadowOffsetY: CGFloat = 18
+}
+
 /// The list of every action for the selected item: sections, icons and shortcuts, filtered by
 /// typing in its own field. The owner routes the arrow keys, return and escape to it.
 struct MuesliActionPanel: View {
@@ -620,7 +627,9 @@ struct MuesliActionPanel: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerPanel))
-        .shadow(color: drawsSurface ? .black.opacity(0.8) : .clear, radius: rem(25), y: rem(18))
+        .shadow(color: drawsSurface ? MuesliTheme.shadow.opacity(MuesliTheme.opacityHeavy) : .clear,
+                radius: rem(MuesliListMetrics.actionPanelShadowRadius),
+                y: rem(MuesliListMetrics.actionPanelShadowOffsetY))
         .onAppear { queryFocused = showsFilterField }
         .onChange(of: showsFilterField) { _, show in
             if show { queryFocused = true }
@@ -701,7 +710,7 @@ struct MuesliActionRow: View {
                 if showsMarkColumn {
                     markView
                         .frame(width: rem(14))
-                        .padding(.trailing, -rem(4))
+                        .padding(.trailing, -MuesliTheme.spacing4)
                         .padding(.top, action.subtitle == nil ? 0 : rem(6))
                 }
                 // The mark column carries the choice, so a chosen row keeps its own icon.
@@ -750,7 +759,7 @@ struct MuesliActionRow: View {
             .frame(maxWidth: .infinity,
                    minHeight: rem(action.subtitle == nil ? MuesliListMetrics.actionPanelRowHeight : MuesliListMetrics.actionPanelTwoLineRowHeight),
                    alignment: .leading)
-            .background(MuesliSelectionPlate(isSelected: isSelected, radius: rem(7)))
+            .background(MuesliSelectionPlate(isSelected: isSelected, radius: MuesliTheme.cornerSelection))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

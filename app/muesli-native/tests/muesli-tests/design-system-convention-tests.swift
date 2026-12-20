@@ -32,6 +32,9 @@ struct DesignSystemConventionTests {
         Rule(name: "padding", pattern: #"\.padding\((\.[a-zA-Z]+, *)?(rem\()?[0-9]"#, zeroPattern: nil),
         Rule(name: "spacing", pattern: #"spacing: *(rem\()?[0-9]"#, zeroPattern: #"spacing:\s*(rem\()?0\b"#),
         Rule(name: "color", pattern: #"Color\(hex:|Color\((white|red):|Color\.(white|black)|NSColor\."#, zeroPattern: nil),
+        Rule(name: "shorthandColor", pattern: #"(^|[^A-Za-z0-9_])\.(black|white)\b"#, zeroPattern: nil),
+        Rule(name: "prefixedRem", pattern: #"(^|[^A-Za-z0-9_])(?:-rem\([0-9]|rem\(-[0-9])"#, zeroPattern: nil),
+        Rule(name: "radiusArgument", pattern: #"(^|[^A-Za-z0-9_])radius: *-?(rem\(-?)?[0-9]"#, zeroPattern: nil),
         Rule(name: "plain", pattern: #"\.buttonStyle\(\.plain\)"#, zeroPattern: nil),
         Rule(name: "divider", pattern: #"\bDivider\(\)"#, zeroPattern: nil),
     ]
@@ -254,6 +257,20 @@ struct DesignSystemConventionTests {
         #expect(baseline["plain"]?["design-system/organisms/muesli-date-field.swift"] == 4)
         #expect(!sources.keys.contains { $0.hasPrefix("design-system/tokens/") })
         #expect(!sources.keys.contains("design-system/components-screen.swift"))
+    }
+
+    @Test("the extended rules catch shorthand colors, signed rem calls and radius arguments")
+    func extendedRulesCatchLiteralForms() throws {
+        let planted = ["planted.swift": """
+        .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
+        .padding(.trailing, -rem(4))
+        .padding(rem(-3))
+        .background(MuesliSelectionPlate(isSelected: true, radius: rem(7)))
+        """]
+        let counts = try Self.scan(planted)
+        #expect(counts["shorthandColor"]?["planted.swift"] == 1)
+        #expect(counts["prefixedRem"]?["planted.swift"] == 2)
+        #expect(counts["radiusArgument"]?["planted.swift"] == 2)
     }
 
     @Test("adding one raw corner radius fails the ratchet and removing it passes")
