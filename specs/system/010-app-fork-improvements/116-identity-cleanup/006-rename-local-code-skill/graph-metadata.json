@@ -203,7 +203,7 @@
     ],
     "causal_summary": "The private local sk-code surface lives at `local-skills/local-skilled-transcriber/` with `name: local-skilled-transcriber` in `SKILL.md`, skill id `local-skilled-transcriber` in `graph-metadata.json`, and 17 tracked files across its own docs and the app docs that name the old path or name",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T06:28:37.471Z",
+    "last_save_at": "2026-12-20T07:18:20.366Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,10 +212,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:0bd48e4821531c375a5a1381407ae29234e789deb753cd41435e0e4156977a70",
+    "source_fingerprint": "sha256:5d5a617f9cd54869fb52e220dc9664dfdd583128bde93f1a0e7a454c6d054da9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "07a32ade73ad2afa6412ab4c1c15664664b655d318c4aa66450bee44d50e797b",
+      "spec.md": "c306cab27684792efcd1034c67d58ed200523203ed7d28909d0995f026a3f74d",
       "plan.md": "5695642b286f4cffb1487622e3c561cd1485334f360ff02e5082077797b608fc",
       "tasks.md": "7afeb797a804c61708ca101de07ed8762d905c2253b0df8926b1f9d691b07d29"
     },
