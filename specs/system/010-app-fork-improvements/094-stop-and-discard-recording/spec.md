@@ -131,6 +131,26 @@ At the start of the run the round-three inventory search found 49 native dropdow
 | REQ-014 | B14 applies the Command-K copy and order pass P1 to P11 and the context menu changes |
 | REQ-015 | B15 updates the design system, catalog, playbook, changelog, architecture and reference renders, and keeps the catalog, playbook, convention and README image checkers at their baselines |
 | REQ-016 | The build prints `ok`, two gate runs pass with zero failures at or above 2928 tests, `check_set.py` passes with plain `python3`, and `scripts/done-check.sh` fails only on the manual and VoiceOver rows |
+
+### Step A requirements
+
+The Step A stop-and-discard behavior landed before Step B and remains part of this packet.
+
+| ID | Requirement |
+|----|-------------|
+| REQ-101 | A live recording can be stopped and discarded from the Meetings panel, the context menu, the meeting page panel, the Meeting menu, the status bar menu, the notch and the pill, and Option-Command-period runs it from every window |
+| REQ-102 | One sheet asks first. Cancel answers Return and Escape, "Stop and process instead" stops with processing, and "Stop and discard" comes last with Command-Delete |
+| REQ-103 | A discarded live recording processes nothing: no transcript, summary, notes export, hook, full pass or completion notice. A confirmed live discard also still applies when another stop starts while the sheet is open |
+| REQ-104 | A stop still processing can be discarded until its notes are saved, under the same slot and key as "Discard and stop processing…", and the summary is never sent once the discard is asked before its gate. A discarded stop removes its final chunk WAVs with its other temporary audio |
+| REQ-105 | Every surface lists a meeting's actions in one order with Stop first in Recording and discard first in Delete, a separator and at least two rows below Stop, never an Option alternate of Stop |
+| REQ-106 | One name for discard everywhere: sentence case in the panels, title case in the native menus |
+| REQ-107 | The Stop warning offers "Discard instead…", which opens the discard sheet once the warning has closed |
+| REQ-108 | Written notes can be kept as a note-only meeting through an unticked box |
+| REQ-109 | After a discard, detection stays quiet for the rest of the call |
+| REQ-110 | The dead "More recording actions" menu is removed, and no new native dropdown is added |
+| REQ-111 | The design system documents the action, its order and the sheet with tokens only and the reference named |
+| REQ-112 | Launch cleanup sweeps the microphone chunk, system chunk and microphone repair temp folders with the other meeting audio temp folders |
+| REQ-113 | The build prints `ok`, two gate runs pass at or above 2928 tests, the checkers keep their baselines and `check_set.py` passes |
 <!-- /ANCHOR:requirements -->
 
 ---

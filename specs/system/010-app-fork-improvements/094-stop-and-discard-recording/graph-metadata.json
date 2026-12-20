@@ -57,12 +57,12 @@
       "round-3/ordering.md",
       "round-3/design-system-menu.md",
       "app/design-system/components.json",
-      "app/muesli-native/sources/muesli-native-app/muesli-menu-panel.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-date-field.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-custom-panel.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-folder-sections.swift",
       "app/muesli-native/sources/muesli-native-app/status-panel-menu.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift"
+      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+      "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/app-delegate.swift"
     ],
     "entities": [
       {
@@ -150,18 +150,6 @@
         "source": "derived"
       },
       {
-        "name": "muesli-menu-panel.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-menu-panel.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-date-field.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-date-field.swift",
-        "source": "derived"
-      },
-      {
         "name": "muesli-custom-panel.swift",
         "kind": "file",
         "path": "app/muesli-native/sources/muesli-native-app/muesli-custom-panel.swift",
@@ -183,6 +171,18 @@
         "name": "muesli-list-components.swift",
         "kind": "file",
         "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "source": "derived"
+      },
+      {
+        "name": "status-bar-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-delegate.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/app-delegate.swift",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The app still opened native SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.popover` choice lists and `DatePicker` across 100 dropdown surfaces and date fields",
     "created_at": "2026-12-18T04:00:00Z",
-    "last_save_at": "2026-12-18T21:45:34.464Z",
+    "last_save_at": "2026-12-20T07:09:59.665Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2ec9d4dbf665d065f8c59761982e3acc78c5a70c95c988d3d7121494fa990d54",
+    "source_fingerprint": "sha256:d1ef3850e115d134f559414b2c463f9f6ff82a28ebb1e6d48ae1f340722dce9f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4db5b51b029fac7d37197e15d8b160621d5ae3dc3c8afb44d07bbc601e5132c2",
+      "spec.md": "22a0057756f507b34ef13fe3199d176f636a6111c615d0010528b39027dbe17f",
       "plan.md": "35e433285504e58b13257db5f8ce4ab1dc671f8929364613afa3d913872ab6a9",
       "tasks.md": "301c49777c774352f8473467673d71d493064c92aebafdcf77caaf0d3416449c",
-      "implementation-summary.md": "ece9a56d1fc3eb8392949b1cdfce5bb254b1c249ce2da4c20687e54cd59985db"
+      "implementation-summary.md": "1dbe0400f3b27464a530130b32d3380609660036df7f25c406fabe580298d960"
     },
     "last_active_child_id": null,
     "last_active_at": null

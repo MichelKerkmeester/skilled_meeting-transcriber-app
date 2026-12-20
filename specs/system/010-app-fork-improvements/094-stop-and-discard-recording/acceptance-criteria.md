@@ -50,6 +50,20 @@ contextType: "implementation"
 | AC-015 | REQ-015 | Given the design system and docs, When they are read and the checkers run, Then the five components are registered and documented, the Menus subsection and Status bar panel section exist, the catalog entry and playbook MUE-280 and changelog and architecture are aligned and the checkers keep their baselines | done-check legs 7 and 8 | Met | - |
 | AC-016 | REQ-016 | Given the final app tree, When built, gated twice and checked, Then the build prints `ok`, both runs pass at or above 2928 tests, the renders are re-taken and `check_set.py` passes with plain `python3` | done-check legs 9 to 12 | Met | - |
 | AC-017 | REQ-004, REQ-011 | Given the installed app, When the operator runs the manual pass and VoiceOver checks | `scratch/manual.md` rows | Deferred to the operator | Needs the installed app when nothing is recording |
+| AC-018 | REQ-101 | Given a live recording, When the operator opens any recording surface or presses Option-Command-period, Then Stop and discard is offered | `meetingsPanelLive`, `meetingPage`, `meetingMenu`, `statusMenu`, done-check-step-a leg 2 | Met | - |
+| AC-019 | REQ-102 | Given the discard sheet, When Return, Escape or Command-Delete is pressed, Then Return and Escape cancel and only Command-Delete or a click on the last button discards | `liveButtons`, `liveKeys`, `liveAnswers`, render `meeting-discard-sheet` | Met | - |
+| AC-020 | REQ-103 | Given a confirmed live discard, When it runs, Then nothing is transcribed, summarized, exported or hooked and the confirmation still discards if another stop started while the sheet was open | `MeetingDiscardSheetTests.confirmedDiscardAfterStopStarted`, done-check-step-a leg 1 | Met | - |
+| AC-021 | REQ-104 | Given a plain Stop still processing, When the operator discards it, Then the next gate throws, no summary is sent, nothing is saved and the final chunk WAVs are removed | `MeetingStopPhaseTests`, `MeetingStopAbandonGateTests`, render `10c-meeting-processing-discard` | Met | - |
+| AC-022 | REQ-105 | Given any surface, When its actions list, Then Stop leads Recording and discard leads Delete, apart from Stop and never an Option alternate | `meetingsPanelLive`, `meetingMenu`, `statusMenu`, renders `02j` and `07d` | Met | - |
+| AC-023 | REQ-106 | Given every surface, When read, Then discard has one name in its surface's casing | `oneName`, done-check-step-a leg 2 | Met | - |
+| AC-024 | REQ-107 | Given the Stop warning, When Discard instead is chosen, Then the discard sheet opens once the warning has closed | `stopWarningDiscardInstead`, render `today-card-stop-warning` | Met | - |
+| AC-025 | REQ-108 | Given written notes, When the sheet opens, Then an unticked keep box decides whether they stay as a note-only meeting | `keepNotesBox` | Met | - |
+| AC-026 | REQ-109 | Given a discard, When detection resumes, Then it stays quiet for the rest of the call | `quietPeriod` | Met | - |
+| AC-027 | REQ-110 | Given the code, When read, Then the dead menu is gone and no native dropdown is added | done-check-step-a leg 2 | Met | - |
+| AC-028 | REQ-111 | Given the design system, When read, Then the action, its order and the sheet are documented with tokens only and the reference named | done-check-step-a leg 5 | Met | - |
+| AC-029 | REQ-112 | Given stale files in the microphone chunk, system chunk or microphone repair temp folders, When the app launches, Then cleanup removes them | `MeetingTemporaryAudioCleanupTests.launchCleanupSweepsMeetingAudioFolders` | Met | - |
+| AC-030 | REQ-113 | Given the final app tree, When built, gated twice and checked, Then the build prints `ok`, both runs pass at or above 2928 tests, the checkers keep their baselines and `check_set.py` passes | done-check-step-a legs 7 to 10, `implementation-summary.md` | Met | See `implementation-summary.md` |
+| AC-031 | REQ-101, REQ-102, REQ-104, REQ-105, REQ-108, REQ-109 | Given the installed app, When the operator runs the manual pass and VoiceOver | `scratch/manual.md` seven rows | Deferred to the operator | Needs the installed app on a throwaway recording, never during a meeting the operator cares about |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -57,5 +71,7 @@ contextType: "implementation"
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-Rows AC-001 to AC-016 are met with the evidence named. AC-017 is the operator's after an install, when nothing is recording.
+Rows AC-001 to AC-016 and the restored Step A rows AC-018 to AC-030 are met with the evidence named. AC-017 and AC-031 are the operator's after an install, when nothing is recording.
+
+The Step A rows are kept beside the Step B criteria so the closed packet still shows both steps at head. Their evidence includes the final chunk cleanup on a discarded stop, the in-flight-stop routing for a confirmed live discard and the launch sweep of the chunk and repair temp folders.
 <!-- /ANCHOR:closure -->
