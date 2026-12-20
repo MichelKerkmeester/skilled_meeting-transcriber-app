@@ -7074,6 +7074,7 @@ public final class MuesliController: NSObject {
         guard let destination else {
             let section = SettingsWindowStore().lastTab
             appState.selectedSettingsTab = section
+            appState.selectedTab = .settings
             appState.settingsOpenedFrom = source
             presentSettingsPage()
             return
