@@ -37,7 +37,7 @@ A pause also calls `setMeetingPaused` on the meeting screen recording controller
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/recording-pause-button.swift` | Handler | line 8: RecordingPauseButton swaps the Pause and Resume labels |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2256: recordingBar wires the Pause control of MuesliRecordingBar to the controller |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8789: toggleMeetingRecordingPause picks pause or resume |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8526: toggleMeetingRecordingPause picks pause or resume |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 836: pause runs the capture boundary and suspends partials |
 | `muesli-native/sources/muesli-native-app/meeting-screen-recording-controller.swift` | Handler | line 340: setMeetingPaused closes or reopens the screen clip |
 

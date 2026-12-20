@@ -42,13 +42,13 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 | `muesli-native/sources/muesli-native-app/transcript-reconciler.swift` | Shared | line 62: MicrophoneBleedFilter.filter drops matching microphone sentences before overlap windows are built |
 | `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | line 102: maxLineCharacters caps every line at 600 characters and 90 seconds |
 | `muesli-native/sources/muesli-native-app/meeting-transcript-repair.swift` | Shared | line 125: MeetingTranscriptRepair runs filter and recording repair with backup and refusal guards |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2199: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 701: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3457: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2186: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
+| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 623: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3438: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 665: repairSummary formats the kept-versus-dropped result |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7780: repairMeetingTranscript runs the repair from the meeting page and stores progress |
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 779: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4433: updateRawTranscript writes one compare-and-swap transcript change after a backup |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7538: repairMeetingTranscript runs the repair from the meeting page and stores progress |
+| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 764: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4410: updateRawTranscript writes one compare-and-swap transcript change after a backup |
 
 ### Validation And Tests
 

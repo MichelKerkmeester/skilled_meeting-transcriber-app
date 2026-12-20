@@ -43,20 +43,20 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 56: MeetingRecordingFileFormat declares the saved audio formats |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 78: resolved falls back to WAV for an unknown value |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 243: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 191: writeMixedSamples interleaves the microphone and the system side for two channels |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 370: targetAACBitRatePerChannel asks for 64 kbps per channel |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 277: transcodeWAVToM4AAsync falls back to the preset export |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 259: writeMixedSamples interleaves the microphone and the system side for two channels |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 333: targetAACBitRatePerChannel asks for 64 kbps per channel |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 406: transcodeWAVToM4AAsync falls back to the preset export |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 286: MeetingRecordingWriter opens the retained writer with two channels |
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 152: DiarizationPCMWindowReader averages or picks a channel before resampling |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2192: meetingRecordingFileFormat stores the choice and defaults to wav |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 3015: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 732: recording_format exposes the format menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3402: settingsRow renders the "Recording format" menu |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11239: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 133: DiarizationPCMWindowReader averages or picks a channel before resampling |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2179: meetingRecordingFileFormat stores the choice and defaults to wav |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2943: resolvedMeetingRecordingFileFormat resolves the stored value |
+| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 654: recording_format exposes the format menu |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3383: settingsRow renders the "Recording format" menu |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10969: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 

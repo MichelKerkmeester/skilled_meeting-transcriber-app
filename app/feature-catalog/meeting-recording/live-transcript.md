@@ -42,7 +42,7 @@ While a meeting records, the path bar layout chooser selects My notes only, the 
 | `muesli-native/sources/muesli-native-app/live-transcript-view.swift` | Handler | line 434: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2689: LiveRecordingTranscriptPane passes the saved transcript prefix and the live text to the view |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 260: liveMeetingTranscript holds the committed live text |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 258: liveMeetingTranscript holds the committed live text |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Live transcript model" row in the Meetings settings pane |
 
 ### Validation And Tests

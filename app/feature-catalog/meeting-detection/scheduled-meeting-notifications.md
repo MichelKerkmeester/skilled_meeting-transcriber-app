@@ -37,7 +37,7 @@ The primary button runs the action that `resolved` picks on `MeetingJoinDefaultA
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/scheduled-meeting-notification-lead-time.swift` | Shared | line 7: ScheduledMeetingNotificationLeadTime declares the lead time choices and their seconds |
 | `muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 53: upcomingCandidates selects the events that earn a reminder |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3585: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4781: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | Builds the panel, its countdown and its split action button |
 | `muesli-native/sources/muesli-native-app/meeting-join-default-action.swift` | Shared | Supplies the action labels that the primary button and the dropdown show |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2165: scheduledMeetingNotificationLeadTime stores the chosen lead time |
