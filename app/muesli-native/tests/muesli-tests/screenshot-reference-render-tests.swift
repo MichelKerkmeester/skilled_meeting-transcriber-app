@@ -225,6 +225,9 @@ final class Fixture {
     var speakerPickerSelectedPersonID: String?
     /// The review fixture's seeded recording meeting and the cleared recording path, put back by reset.
     private var reviewSeededMeetingID: Int64?
+    /// The extra meetings and the hand-set email the People show-more picture adds, removed by reset.
+    private var peopleSeededMeetingIDs: [Int64] = []
+    private var peopleManualEmailID: String?
     private var reviewClearedRecordingID: Int64?
     /// The sidebar model a picture draws from. Reset replaces it so no compact state leaks.
     var sidebarPresentation = DashboardSidebarPresentation()
@@ -464,6 +467,12 @@ final class Fixture {
             }
             betaSearchOriginals = []
         }
+        for id in peopleSeededMeetingIDs { try? store.deleteMeeting(id: id) }
+        peopleSeededMeetingIDs = []
+        if let id = peopleManualEmailID {
+            try? store.setManualEmail(personID: id, to: nil)
+            peopleManualEmailID = nil
+        }
         if let id = reviewSeededMeetingID {
             try? store.deleteMeeting(id: id)
             reviewSeededMeetingID = nil
@@ -578,6 +587,30 @@ final class Fixture {
             formattedNotes: SampleLibrary.notes, micAudioPath: nil, systemAudioPath: nil,
             savedRecordingPath: recordingPath
         )
+    }
+
+    /// Gives the first fixture person enough invented meetings to fold out the show-more action,
+    /// and a hand-set email so its Source chip reads Manual. Reset removes both.
+    func seedPeopleShowMore() -> (first: String?, second: String?) {
+        let first = (try? store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID).flatMap { $0 }
+        let second = (try? store.searchMeetingPeople(query: SampleLibrary.people[1]).first?.personID).flatMap { $0 }
+        guard let first else { return (nil, second) }
+        let start = SampleLibrary.base.addingTimeInterval(-86_400 * 40)
+        for index in 0..<8 {
+            let begin = start.addingTimeInterval(Double(index) * 86_400)
+            guard let id = try? store.insertMeeting(
+                title: "Fixture weekly sync \(index + 1)", calendarEventID: nil, startTime: begin,
+                endTime: begin.addingTimeInterval(1_800), rawTranscript: "", formattedNotes: "",
+                micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil
+            ) else { continue }
+            peopleSeededMeetingIDs.append(id)
+            try? store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+                participantIdentifier: "manual:fixture-show-more", displayName: SampleLibrary.people[0], personID: first))
+        }
+        try? store.setManualEmail(personID: first, to: "avery.quinn@example.com")
+        peopleManualEmailID = first
+        controller.syncAppState()
+        return (first, second)
     }
 
     /// Adds the two invented custom templates to the fixture config, one prompt-only and one
@@ -1731,7 +1764,7 @@ enum ScreenCatalog {
                 fixture.sidebarPresentation.update(isCompact: true)
                 fixture.sidebarPresentation.openOverlay()
             },
-            page("01z-meetings-compact-rail-740", "Meetings at 740 by 900 matching the Rail board: the 68 point rail, the Meetings then All meetings path header with the view switch, the search row with Last meeting sort and All meetings scope chips, one title-first list level beside the 243 point preview and the footer with the total, Open meeting, Ask and Actions",
+            page("01z-meetings-compact-rail-740", "Meetings at 740 by 900 matching the Rail board: the 68 point rail, the Meetings then All meetings path header with the view switch, the search row with Last meeting sort and All meetings scope chips, one title-first list level beside the 243 point preview and the action bar heading the page with the total, Open meeting, Ask and Actions",
                  size: NSSize(width: 740, height: 900)) { $0.showToday() },
             page("01h-meetings-grouped-by-folder", "Meetings root in Icons view: All meetings and Unfiled pinned above the Folders section of timeline tiles, the icon-size slider in the one-row header beside the view switch, and the library summary in the preview pane") { fixture in
                 fixture.showFolderBrowser(.icons)
@@ -1897,7 +1930,7 @@ enum ScreenCatalog {
                 fixture.finishedExpanded = true
             },
             // The fixture day, so the empty Today band names the same date on every run.
-            page("03-meetings-empty", "Meetings with an empty library: the folder column with All meetings, Unfiled and Folders beside one merged empty pane reading No meetings yet with New meeting Command-N and Import audio, and the footer with 0 meetings, Ask and Actions") { $0.showToday() },
+            page("03-meetings-empty", "Meetings with an empty library: the folder column with All meetings, Unfiled and Folders beside one merged empty pane reading No meetings yet with New meeting Command-N and Import audio, and the action bar heading the page with 0 meetings, Ask and Actions") { $0.showToday() },
             page("04-meeting-notes", "A finished meeting open on its notes: the meetings column, the slim header, the Notes and Transcript tabs over the document and the action bar") { $0.open(meeting: $0.openMeetingID) },
             page("04b-meeting-action-panel", "A finished meeting with the action panel open on every former header action") { fixture in
                 fixture.open(meeting: fixture.openMeetingID)
@@ -2107,7 +2140,7 @@ enum ScreenCatalog {
             page("12d-people-200", "People at 200 percent zoom: Source, Email and Last met give way in that order, and Name, Meetings and Voice stay", zoom: .percent200) { $0.show(.people) },
             page("12e-people-min", "People at the 520 point minimum window: Source, Email, Last met and Meetings give way, and the name that edits and the voice that plays stay",
                  size: NSSize(width: 520, height: 760)) { $0.show(.people) },
-            page("12f-people-voices", "People on the approved Voices board size: the compact rail, the Needs a name amber group with the Play a sample hint, two-line unnamed rows with speaker label and calendar meeting title, named rows and the footer with the unnamed split",
+            page("12f-people-voices", "People on the approved Voices board size: the compact rail, the Needs a name amber group with the Play a sample hint, two-line unnamed rows with speaker label and calendar meeting title, named rows and the action bar heading the page with the unnamed split",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.show(.people)
             },
@@ -2117,7 +2150,7 @@ enum ScreenCatalog {
                     .flatMap { $0 }.map(PeopleListLogic.personItemID)
                 fixture.openPanel = .actions
             },
-            page("13-people-empty", "People page with nobody yet: the People header, the shared borderless empty state with New meeting Command-N and Import audio, and the footer with the local voice sample note, Ask and Actions") { $0.show(.people) },
+            page("13-people-empty", "People page with nobody yet: the People header, the shared borderless empty state with New meeting Command-N and Import audio, and the action bar heading the page with the local voice sample note, Ask and Actions") { $0.show(.people) },
             page("14-meetings-activity", "Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar") { fixture in
                 fixture.show(.meetings)
                 fixture.appState.meetingsActivity = .all
@@ -2153,7 +2186,7 @@ enum ScreenCatalog {
                 fixture.appState.dictationsSetupTipsDismissed = true
                 fixture.show(.dictations)
             },
-            page("16-dictations-empty", "Dictations at 740 by 900 with none yet: the 68 point rail, the Dictations header, the Dictate into any text field state with the hold and release gesture row reading the configured prompt key cap, Change shortcut, and the footer with No dictations yet, Ask and Actions", size: NSSize(width: 740, height: 900)) { $0.show(.dictations) },
+            page("16-dictations-empty", "Dictations at 740 by 900 with none yet: the 68 point rail, the Dictations header, the Dictate into any text field state with the hold and release gesture row reading the configured prompt key cap, Change shortcut, and the action bar heading the page with No dictations yet, Ask and Actions", size: NSSize(width: 740, height: 900)) { $0.show(.dictations) },
             page("17-dictionary", "Dictionary as an editable table: the search bar with its filter and sort chips, the suggestions switch, the sortable column header, the new word row and one row per word with every field shown, and the action bar") { fixture in
                 DictionaryBrowserState.shared.openState = .none
                 fixture.show(.dictionary)
@@ -2324,8 +2357,8 @@ enum ScreenCatalog {
                   size: NSSize(width: 620, height: 520)) { _ in
                 AnyView(AboutNoticesView(focus: .modelTerms))
             },
-            page("24-time-turner", "Time Turner with capture off and no history: the 55 point header with the Screen history off chip, the centered 564 point setup card explaining focused-window capture, local storage and exclusions before confirmation, and the footer with the privacy note, Ask and Actions") { $0.show(.timeTurner) },
-            page("25-vidshots", "Vidshots with recording off: the centered Record a Vidshot title and subtitle above the 472 point blocker card with Open settings, and the footer with the privacy note, Ask and Actions") { $0.show(.vidshots) },
+            page("24-time-turner", "Time Turner with capture off and no history: the 55 point header with the Screen history off chip, the centered 564 point setup card explaining focused-window capture, local storage and exclusions before confirmation, and the action bar heading the page with the privacy note, Ask and Actions") { $0.show(.timeTurner) },
+            page("25-vidshots", "Vidshots with recording off: the centered Record a Vidshot title and subtitle above the 472 point blocker card with Open settings, and the action bar heading the page with the privacy note, Ask and Actions") { $0.show(.vidshots) },
         ]
         let panes: [(SettingsPane, String)] = [
             (.general, "General"), (.dictation, "Dictations"), (.meetings, "Meetings"),
@@ -2633,7 +2666,7 @@ enum ScreenCatalog {
             page("57d-templates-empty", "Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane") { fixture in
                 fixture.show(.templates)
             },
-            page("57e-templates-narrow", "Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar", size: narrow) { fixture in
+            page("57e-templates-narrow", "Templates page in a narrow window: one column, the selected structured template detail with its Back control under the action bar", size: narrow) { fixture in
                 fixture.seedTemplates()
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID)
                 fixture.show(.templates)
@@ -2714,6 +2747,26 @@ enum ScreenCatalog {
                 fixture.browserRender?.selection = .meeting(fixture.recordingMeetingID)
                 fixture.panelSearch = "Quillet"
                 fixture.appState.globalSearchPresented = true
+            },
+        ]
+        shots += [
+            page("12g-people-1440", "People at 1440 by 900 under the header action bar: Meetings right-aligned in a fixed column, the first person folded out with each meeting date under Last met in the same type, the indent guide, the Show 4 more button, a hand-set email reading Manual and the next person's email being edited with its inline format error",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                let people = fixture.seedPeopleShowMore()
+                fixture.show(.people)
+                fixture.peopleExpanded = people.first
+                fixture.peopleSelection = people.second.map(PeopleListLogic.personItemID)
+                // The edit opens on the stored address, so closing the shot changes nobody's email.
+                fixture.peopleEdit = people.second.map {
+                    PeopleInitialEdit(personID: $0, original: "", text: "jordan.vale@example",
+                                      column: .email, error: MeetingPersonEmail.formatMessage)
+                }
+            },
+            page("57j-templates-1440", "Templates page at 1440 by 900: the action bar as the page header with its rule, the list column at a quarter of the page and the structured template's editor centred at the shared editor width with even gutters beside the rule",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.seedTemplates()
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID)
+                fixture.show(.templates)
             },
         ]
         shots += NotchCatalog.shots()
