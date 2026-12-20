@@ -652,6 +652,15 @@ struct MeetingSpeakerAssignmentView: View {
         }
     }
 
+    private func choosePerson(_ row: Row) {
+        highlightedID = row.personID
+        if Self.isAmbiguous(name: row.displayName, names: namesByID) {
+            explicitID = row.personID
+        } else {
+            onChoose(row.personID)
+        }
+    }
+
     private func personRow(_ row: Row) -> some View {
         let isHighlighted = row.personID == highlightedID
         let isExplicit = row.personID == explicitID
@@ -668,15 +677,8 @@ struct MeetingSpeakerAssignmentView: View {
             rowHeight: MuesliListMetrics.avatarRowHeight,
             isSelected: isHighlighted,
             accessibilityHint: row.contextText,
-            onSelect: {
-                highlightedID = row.personID
-                if Self.isAmbiguous(name: row.displayName, names: namesByID) {
-                    explicitID = row.personID
-                } else {
-                    onChoose(row.personID)
-                }
-            },
-            onActivate: { onChoose(row.personID) }
+            onSelect: { choosePerson(row) },
+            onActivate: { choosePerson(row) }
         )
         .help(row.contextText)
         .onHover { inside in

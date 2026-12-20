@@ -73,8 +73,8 @@ struct SpeakerPickerKeyboardTests {
         #expect(MeetingSpeakerAssignmentView.returnChoice(highlighted: "a", ids: ["a"], loadedQuery: "", query: "") == "a")
     }
 
-    @Test("Two people with one display name need an explicit selection before Return or Assign commits")
-    func ambiguousNamesakeRule() {
+    @Test("Two people with one display name need an explicit selection before Return, VoiceOver or Assign commits")
+    func ambiguousNamesakeRule() throws {
         let names = ["p1": "Avery Quinn", "p2": "Avery Quinn", "p3": "Sam Ortega"]
         #expect(MeetingSpeakerAssignmentView.isAmbiguous(name: "avery quinn", names: names))
         #expect(!MeetingSpeakerAssignmentView.isAmbiguous(name: "Sam Ortega", names: names))
@@ -93,6 +93,20 @@ struct SpeakerPickerKeyboardTests {
         #expect(MeetingSpeakerAssignmentView.cueDateText(Date(timeIntervalSince1970: 1_759_913_600),
                                                        locale: Locale(identifier: "en_GB"),
                                                        timeZone: TimeZone(identifier: "UTC")!) == "8 Oct")
+        let picker = try String(contentsOf: Self.sourceFile("meeting-speaker-assignment-view.swift"), encoding: .utf8)
+        let row = try #require(picker.range(of: "private func personRow(_ row: Row)"))
+        let next = try #require(picker.range(of: "private func addButton", range: row.upperBound..<picker.endIndex))
+        let body = String(picker[row.lowerBound..<next.lowerBound])
+        #expect(body.contains("onSelect: { choosePerson(row) }"))
+        #expect(body.contains("onActivate: { choosePerson(row) }"))
+        #expect(!body.contains("onActivate: { onChoose(row.personID) }"))
+    }
+
+    private static func sourceFile(_ name: String) -> URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("muesli-native/sources/muesli-native-app/\(name)")
     }
 
     @Test("A person's meeting cue names their newest shared meeting and its date")
