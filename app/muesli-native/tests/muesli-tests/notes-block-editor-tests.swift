@@ -1111,7 +1111,8 @@ struct NotesBlockEditorTests {
             .foregroundColor: NSColor.systemRed,
         ])
         let item = NSPasteboardItem()
-        item.setData(try rich.rtf(from: NSRange(location: 0, length: rich.length)), forType: .rtf)
+        let rtf = try #require(rich.rtf(from: NSRange(location: 0, length: rich.length)))
+        item.setData(rtf, forType: .rtf)
         item.setString("big ", forType: .string)
         #expect(pasteboard.writeObjects([item]))
         textView.paste(nil)
