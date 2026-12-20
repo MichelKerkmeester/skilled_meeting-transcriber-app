@@ -54,21 +54,28 @@ report "$leg" "all 119 checker tests pass from scripts/checks"
 old_a="mu"
 old_b="esli"
 old="${old_a}${old_b}"
-old_cap="M${old_b}"
+old_cap="Mu${old_b}"
 host_a="assets.${old}.works"
 host_b="${old}-hq.github.io"
 host_c="github.com/${old_cap}-HQ"
+host_d="${old}\.works"
+host_e="pHequals7\.github\.io"
 leg=1
 [ -s "$SCRATCH/download-inventory.tsv" ] || leg=0
 [ -s "$SCRATCH/licence-audit.md" ] || leg=0
 [ -s "$SCRATCH/upload-command.txt" ] || leg=0
 [ -s "$SCRATCH/mirror-evidence.md" ] || leg=0
 [ -s "$SCRATCH/mirror-release/transcriber-mirror-checksums.json" ] || leg=0
+[ -s app/native/sources/transcriber-core/model-source-table.swift ] || leg=0
 for k in MedASR Cohere Gemma LFM Bodhan SenseVoice s1-mini; do grep -q "$k" "$SCRATCH/licence-audit.md" 2>/dev/null || leg=0; done
 grep -q 'skilled_meeting-transcriber-app' "$SCRATCH/upload-command.txt" 2>/dev/null || leg=0
-if rg -n "$host_a|$host_b|$host_c|${old_cap}-HQ/" app/native/sources app/native/tests app/scripts scripts -g '*.swift' -g '*.sh' -g '*.py' >/dev/null 2>&1; then leg=0; fi
+scan_out="$(rg -n "$host_a|$host_b|$host_c|${old_cap}-HQ/|$host_d|$host_e" app/native/sources app/native/tests app/scripts scripts -g '*.swift' -g '*.sh' -g '*.py' 2>/dev/null || true)"
+if [ -n "$scan_out" ]; then
+  left="$(printf '%s\n' "$scan_out" | grep -v '^app/native/sources/transcriber-core/model-source-table\.swift:' || true)"
+  [ -z "$left" ] || leg=0
+fi
 [ -s app/native/tests/transcriber-tests/mirror-host-tests.swift ] || leg=0
-report "$leg" "inventory, licence audit, staged checksum manifest and upload command exist, blocked models are named and no upstream host remains in app sources, scripts or tests"
+report "$leg" "inventory, licence audit, staged checksum manifest, model source table and upload command exist, the 7 blocked model groups MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini are named, and no upstream host remains outside the named A10 exception in the one model source table"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

@@ -111,6 +111,12 @@
         "source": "derived"
       },
       {
+        "name": "Hugging Face",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -129,13 +135,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose Inventory",
+        "name": "Cohere Transcribe",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -153,6 +153,12 @@
         "source": "derived"
       },
       {
+        "name": "Cotypist Apache",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
         "name": "Overview Record",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -160,18 +166,6 @@
       },
       {
         "name": "Pattern One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Build",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -189,15 +183,21 @@
         "source": "derived"
       },
       {
-        "name": "Hugging Face",
+        "name": "Completion Criteria",
         "kind": "proper_noun",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The app still fetches models and catalogs from upstream hosts that carry the old name",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T07:23:21.137Z",
+    "last_save_at": "2026-12-20T08:08:32.719Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,12 +206,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:70453cbda37f42406e2a968b3688bdbbfc78ab75b0371c1f72dda962347cbb99",
+    "source_fingerprint": "sha256:d0dacc85522c29ce138a510e1221ee0f8429000012c2f581cfb61813793176c7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "62057c1feda48dbfe15fc9eb52b697e4aa9be444bd22610dd03dc5c4789e542c",
-      "plan.md": "37e10bbe7d9dbfa5a7cbbd55a2765240fe0b3dec79c6efba4a175903bec6fe5b",
-      "tasks.md": "405cc92cca104357d8ff60c3070f5396eb52502fea480d906a6ae842df4bef99"
+      "spec.md": "a12822565580f7544795351f4fde014518ce8b905f29b5e435093dfeb9b20aa4",
+      "plan.md": "fdecd1d1c44671b8e03fae287c506a2aa6f6e85060592c2a3317cb5986f3cfb7",
+      "tasks.md": "bd2241050145548c8f29c8c32a7ba9757db662aa894c867ef1a7b7e6314970a3"
     },
     "last_active_child_id": null,
     "last_active_at": null
