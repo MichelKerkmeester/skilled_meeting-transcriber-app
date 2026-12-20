@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: c44d5b73bd3a9c9bb41ce3eade38a49aa9f23e49
+Head: f80f7033f98a0cd8dfb66435188b6df2bcf533c6
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -192,7 +192,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x559 | - | [dark](./dark/48-notch-quill-listening.png) |
 | 49-notch-live-instruction | Notch, a spoken instruction in progress | 420x133 | - | [dark](./dark/49-notch-live-instruction.png) |
 | 50-notch-live-instruction-review | Notch, an instruction done and waiting for review: the short attention line over the Review in app button | 420x184 | - | [dark](./dark/50-notch-live-instruction-review.png) |
-| 51-recording-indicator-styles | Recording indicator style picker, Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
+| 51-recording-indicator-styles | Recording indicator style picker, Classic selected | 560x606 | - | [dark](./dark/51-recording-indicator-styles.png) |
 | 52-quill-answer | Quill answer panel | 460x242 | - | [dark](./dark/52-quill-answer.png) |
 | 53-feedback-pill-recording | Feedback capture pill, recording | 420x74 | - | [dark](./dark/53-feedback-pill-recording.png) |
 | 54-feedback-pill-ready | Feedback capture pill, ready to copy | 420x67 | - | [dark](./dark/54-feedback-pill-ready.png) |
