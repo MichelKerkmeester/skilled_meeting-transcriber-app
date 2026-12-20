@@ -64,6 +64,19 @@ python3 -I -B scripts/checks/convention_check.py app 2>/dev/null | tail -1 | gre
 report "$leg" "four cross-links exist, no tracked path outside specs carries old tokens, the old compatibility map is retired, licences pass, playbook and convention checks are clean and handoff rows are recorded"
 
 leg=1
+old_a="mu"
+old_b="esli"
+old="${old_a}${old_b}"
+if [ -f app/maintenance/markers.json ]; then
+  if git grep -q -i -- "$old" -- app/maintenance/markers.json; then leg=0; fi
+else
+  leg=0
+fi
+[ -s "$SCRATCH/markers-rewrite.md" ] || leg=0
+grep -q 'app/maintenance/markers.json' "$SCRATCH/remaining-old-name.md" 2>/dev/null || leg=0
+report "$leg" "app/maintenance/markers.json carries no old name, its matching source literals were rewritten in lockstep with evidence and the handoff names it"
+
+leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0
 report "$leg" "scratch/manual.md records operator manual and installed-app rows, unticked"
 

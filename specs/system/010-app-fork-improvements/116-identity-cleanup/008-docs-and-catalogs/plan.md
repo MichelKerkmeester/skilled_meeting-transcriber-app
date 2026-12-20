@@ -68,6 +68,7 @@ Root skill catalogs and native app catalogs stay separate with reciprocal cross-
 - Root docs, references, architecture, design-system docs, changelog and history entries updated with dated 2026-12-19 and 2026-12-20 facts.
 - Notices, `check_licenses.sh` and `about-acknowledgements` keep every third-party notice, fix Lucide and carry new paths. The inherited attribution reduction and old-name scrub happen in 010.
 - No `app/maintenance/identity-compatibility.tsv` is published. The legacy rename map stays in the planning folder.
+- `app/maintenance/markers.json` and its five matching source literals are rewritten together so the build marker check stays green and `app/maintenance` carries no old name.
 
 ### Data Flow
 
@@ -83,7 +84,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. Add four scope sentences and links to root and app feature catalog and manual testing playbook files.
 2. Update 280 app feature catalog entries and 280 app playbook scenarios to new paths and commands and run the checkers.
-3. Update docs, references, architecture, design-system docs, notices paths, Lucide fix and changelog, retire the old compatibility map and port active checks.
+3. Update docs, references, architecture, design-system docs, notices paths, Lucide fix and changelog, rewrite `app/maintenance/markers.json` with the five matching source literals in lockstep, retire the old compatibility map and port active checks.
 4. Run build, previews, two full gates and strict validation, record intermediate scope notes and handoff rows in acceptance and scratch.
 <!-- /ANCHOR:phases -->
 

@@ -24,6 +24,7 @@ One line per thing that must be true before packet 008 closes. A line is ticked 
 - [ ] CHK-008 R-008: Run the intermediate static sweep for children 001 to 007 and record counts and handoff rows. Met when built: path scan 0 outside specs, broken=0, plutil and codesign show new values and LocalOnly, handoff file lists remaining rows.
 - [ ] CHK-009 R-009: Run the four checkers, renders, `check_licenses.sh`, `check_set.py`, build, previews, tests and two gates with `Suite "Identity migration" passed`. Met when built: logs recorded in scratch with expected lines.
 - [ ] CHK-010 R-010: Record the intermediate scope notes and process evidence in acceptance. Met when built: one Met row per scope note with commands, outputs and readable evidence paths.
+- [ ] CHK-011 R-011: Rewrite the 5 old-name strings in `app/maintenance/markers.json` and the five matching source literals in lockstep, record the writes in `scratch/markers-rewrite.md` and name `app/maintenance/markers.json` as scrubbed in `scratch/remaining-old-name.md`. Met when built: `git grep -i muesli -- app/maintenance/markers.json` returns no line, the build prints its `ok` line with `verify_markers` passing and the handoff names the file.
 
 ## Build, gates and review
 
