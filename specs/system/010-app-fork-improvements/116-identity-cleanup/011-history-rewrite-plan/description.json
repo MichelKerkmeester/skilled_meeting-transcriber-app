@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan",
+  "description": "Produce a plan, not an execution, for rewriting the public repository full history after the loop final head with git filter-repo so no path, content or commit message keeps the inherited name, with replacement rules, a backup bundle and rollback tag, the remap of every pinned commit hash inside the tree and in the parent AI Systems repository, re-minting of Commit-Id trailers, the force-push as an operator step that waits for a fresh yes, and the AI Systems own-history question recorded separately.",
+  "keywords": [
+    "history rewrite plan",
+    "git filter-repo plan",
+    "pinned commit hash remap",
+    "commit id re-minting",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-20T07:30:00.000Z",
+  "specId": "011",
+  "folderSlug": "history-rewrite-plan",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

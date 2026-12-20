@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan",
+  "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "history rewrite plan",
+      "git filter-repo plan",
+      "pinned commit hash remap",
+      "commit id re-minting",
+      "history rewrite plan sequence",
+      "git filter-repo plan steps",
+      "pinned hash remap steps",
+      "history rewrite plan tasks",
+      "git filter-repo planning tasks",
+      "history rewrite plan acceptance criteria"
+    ],
+    "key_topics": [
+      "history",
+      "rewrite",
+      "plan",
+      "git",
+      "filter-repo",
+      "pinned",
+      "commit",
+      "hash",
+      "remap",
+      "re-minting",
+      "sequence",
+      "steps"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Children",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Project Sync Loop",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Write",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow No",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "When Commit",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Children 001 to 010 remove the inherited name from the final tree, paths and current content included, but the public repository history still carries it in every earlier commit path, blob and commit message",
+    "created_at": "2026-12-20T07:30:00.000Z",
+    "last_save_at": "2026-12-20T07:19:36.145Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:e571187364d4a7bdc8a0cb1209c1f3cc53451784020d5d4d9907d58406fa5b71",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5639f1b5947e5684b32acb1e55b00b98556364b5b7a64cd8cf63d041042368be",
+      "plan.md": "8c259a11eb7d1dfc815343b7d07764bb4e27ad8f6a3df9e93198594a8e872df1",
+      "tasks.md": "5acb55a7a0da890a595e489bd284b7c5a11d729b94af51966df38aa1f37948f9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

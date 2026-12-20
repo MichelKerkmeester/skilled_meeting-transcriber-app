@@ -1,0 +1,169 @@
+---
+title: "Tasks: Phase 011: history rewrite plan"
+description: "Ordered planning tasks for the history rewrite plan: preconditions, replacement rules, backup and rollback, pinned hash remap, Commit-Id re-minting, verification and operator force-push gate, done-check and strict validation of packet 116 child 011."
+trigger_phrases:
+  - "history rewrite plan tasks"
+  - "git filter-repo planning tasks"
+importance_tier: "important"
+contextType: "implementation"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 011: history rewrite plan
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`.
+
+Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan` and commands run from the repository root.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Plan setup and templates
+
+- [ ] T001 Record the 116 closing head precondition, the public repo name, the tool `git filter-repo` with its version pin and the mirror clone working method in the plan and `PKT/scratch/history-rewrite-plan.md` template. Verify: plan names the repo, tool, version pin, mirror method and precondition and no filter-repo command runs.
+- [ ] T002 Create the scratch templates `scratch/history-replacement-rules.tsv`, `scratch/commit-hash-remap.tsv`, `scratch/commit-id-remap.tsv`, `scratch/history-rewrite-command-sequence.md` and `scratch/operator-push-yes.md` with column headers and placeholders only. Verify: every template exists and the concrete old token table is generated at build time into scratch and not tracked.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Plan content
+
+- [ ] T003 Write the replacement rules section and template columns for path, content, message and metadata rules, ordered longest match first with collision check, and the fixed point expectation that the final tree equals the pre-rewrite tree except pinned hash updates. Verify: every rule class is present and the plan docs carry no readable old token.
+- [ ] T004 Write the backup bundle and rollback tag section: full bundle command and SHA-256 record, annotated rollback tag `backup/pre-history-rewrite`, branch tip record, restore drill and rollback steps. Verify: plan names the bundle, tag, SHA-256, drill and rollback steps.
+- [ ] T005 Write the pinned commit hash remap section: tree inventory distinguishing git commit hashes from content hashes, parent AI Systems repository inventory covering the Claude Project Sync Loop and labels matching the nested mirror path, commit map columns, fixed point tree iteration, parent remap steps and the separate AI Systems own-history question. Verify: many pinned hash forms and parent paths are listed and the parent repo is never edited.
+- [ ] T006 Write the `Commit-Id` trailer re-minting section: seven digit topological re-mint from `0000001`, preserved `Spec:` trailers and bodies, old to new map file and proof checks. Verify: plan names the format, example `0000571`, map and checks.
+- [ ] T007 Write the post-rewrite verification and operator force-push gate: zero-hit commands with fragment-built old token on a fresh clone, build, previews, checkers, licences, set checks, two gates with the migration suite line, strict validation, tree diff, force-push commands, fresh yes record file and post-push fresh clone check. Verify: every command and gate is listed and no push happens.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification and close
+
+- [ ] T008 Run `repair-derived.cjs --apply` on this folder, strict validation and the done-check, recording outputs in `PKT/scratch/done-check.log`. Verify: validate prints `RESULT: PASSED`, done-check ends `RESULT: PASS` and the plan term checks and zero-token scan pass.
+- [ ] T009 Confirm nothing executed: lane head and remote refs unchanged from the child predecessor, no backup bundle or rewritten ref created and no push recorded. Verify: `git rev-parse HEAD` equals the predecessor head plus only plan commits and the done-check no-execution legs pass.
+- [ ] T010 Run strict validation on this folder and record the output. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh PKT --strict --no-recursive` prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks are marked `[x]` with evidence and no `[B]` blocked task remains
+- [ ] Every requirement verification command ran and its observed output is recorded
+- [ ] Plan sections and scratch templates are complete and every required term is present
+- [ ] This folder carries no readable inherited name and nothing executed or pushed
+- [ ] `PKT/scripts/done-check.sh` has no automated FAIL and strict validation prints `RESULT: PASSED`
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: `spec.md`
+- **Plan**: `plan.md`
+- **Checklist**: `checklist.md`
+- **Acceptance**: `acceptance-criteria.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | Hard blocker | Cannot claim done until complete |
+| **[P1]** | Required | Complete or get operator approval |
+| **[P2]** | Optional | Can defer with a documented reason |
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-101 [P0] Previous child closed cleanly with both whole-tree zero-hit commands passing
+- [ ] CHK-102 [P0] Closing head, public repo and parent AI Systems paths are recorded in scratch templates
+- [ ] CHK-103 [P0] No rewrite, tag or push is planned inside the lane working tree
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-110 [P0] No code comment names a packet, task, requirement or acceptance id
+- [ ] CHK-111 [P0] No new prose uses an em dash or semicolon
+- [ ] CHK-112 [P1] Code follows the renamed sk-code and local `sk-code-skilled-transcriber` style
+- [ ] CHK-113 [P0] This folder carries no readable inherited name and the done-check builds the old token from fragments
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-120 [P0] Every requirement verification command passes and its output is recorded
+- [ ] CHK-121 [P0] Plan completeness checks find every required section and term
+- [ ] CHK-122 [P0] Zero-token scan of this folder returns no row with the fragment-built pattern
+- [ ] CHK-123 [P0] No-execution checks confirm lane head, remote refs and no push or tag
+- [ ] CHK-124 [P1] Operator manual review and later force-push yes stay open for the operator
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-130 [P0] No secret, real email address, real colleague name or private meeting content appears in a tracked file or log
+- [ ] CHK-131 [P0] No push, upload, tag, rewrite or install happens in the lane
+- [ ] CHK-132 [P0] The plan requires an off-machine backup bundle with SHA-256 and a rollback tag before any rewrite
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-140 [P0] The plan covers paths, content, messages and metadata rules, backup and rollback, tree and parent pinned hash remap, Commit-Id re-minting, verification and operator gate
+- [ ] CHK-141 [P0] Spec, plan, tasks, acceptance, checklist, description, graph metadata and done-check are present and aligned
+- [ ] CHK-142 [P0] Strict validation prints `RESULT: PASSED`
+- [ ] CHK-143 [P0] The AI Systems own-history rewrite is recorded as a separate operator question and the parent repo is never edited here
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-150 [P1] Only this child folder changes and no app code, ref or remote changes
+- [ ] CHK-151 [P1] Scratch templates and evidence live under `PKT/scratch/` and hold no secrets
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+- Planned only. Every task, checklist row and acceptance row starts open until the build lane records observed command output and exit status.
+<!-- /ANCHOR:summary -->
