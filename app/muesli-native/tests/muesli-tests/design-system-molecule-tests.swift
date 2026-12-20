@@ -174,12 +174,12 @@ struct DesignSystemMoleculeTests {
         #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: false) == false)
         #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
                                                                   forcedInteraction: .disabled))
-        #expect(!MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
-                                                                   forcedInteraction: .rest))
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
+                                                                  forcedInteraction: .rest) == false)
         #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true,
                                                                   forcedInteraction: .disabled))
-        #expect(!MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: true,
-                                                                   forcedInteraction: .disabled))
+        #expect(MuesliSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: true,
+                                                                  forcedInteraction: .disabled) == false)
         let source = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-segmented-control.swift")
         #expect(source.contains("MuesliSegmentedControlLogic.showsSelectionOutline"))
         #expect(source.contains("forcedInteraction: forcedInteraction"))
