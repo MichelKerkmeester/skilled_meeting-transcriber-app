@@ -8,7 +8,8 @@ import SwiftUI
 import Testing
 @testable import MuesliNativeApp
 
-// Every case builds its own `MuesliMetrics` value, so the process-wide zoom is only read, never set.
+// Every case builds its own `MuesliMetrics` value, so the process-wide zoom is only read, never
+// set, except in the one share-image case gated behind MUESLI_ZOOM_GLOBAL_TESTS.
 
 @Suite("Zoom metrics")
 struct MuesliMetricsTests {
@@ -190,12 +191,21 @@ struct MuesliMetricsTests {
         #expect(MuesliZoomWindowSizing.contentSize(base: base, factor: 2, visible: CGSize(width: 300, height: 200)) == base)
     }
 
-    @Test("the save image card keeps its fixed points at every zoom step")
+    @Test("the save image card keeps its fixed points at every zoom step",
+          .enabled(if: ProcessInfo.processInfo.environment["MUESLI_ZOOM_GLOBAL_TESTS"] == "1"))
     @MainActor
     func shareImageFixedPointsAtEveryZoom() {
-        defer { MuesliTheme.zoom.set(.percent100) }
-        for step in MuesliZoomStep.allCases {
+        // Walks the process-wide zoom, so it runs only under the same switch as the zoom global
+        // suite: in the ordinary parallel run it would race every size assertion that expects
+        // actual size. The preference key is cleared after every step, so a run that stops
+        // between steps leaves the persisted zoom at actual size.
+        func setZoom(_ step: MuesliZoomStep) {
             MuesliTheme.zoom.set(step)
+            UserDefaults.standard.removeObject(forKey: MuesliZoom.preferenceKey)
+        }
+        defer { setZoom(.percent100) }
+        for step in MuesliZoomStep.allCases {
+            setZoom(step)
             #expect(InsightsShareRenderer.size == CGSize(width: 1200, height: 630))
         }
     }
