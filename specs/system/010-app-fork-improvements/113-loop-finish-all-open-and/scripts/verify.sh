@@ -230,6 +230,22 @@ case "${1:-}" in
       || fail "112 spec changed beyond the pinned R6 reversal note"
     land after117 117 ;;
   land-118)  land after118 118 ;;
+  land-119)
+    landed 119; closed 119; gated after119 119
+    # The removed features may survive only in spec records, changelogs and at most two test files that
+    # hold legacy config keys or saved sidebar tokens as fixtures. Product code drops those entries as
+    # unknown, so no source, doc, script or render may spell a feature name or one of its code names.
+    # Every scan reads the committed tree, so an uncommitted deletion cannot hide a committed name.
+    rx='time[ _-]?turner|vidshot|feedback[ _-]?capture|visual[ _-]?memory|screen[ _-]?history'
+    src=$(git grep -l -i -E "$rx" HEAD -- ':!specs' ':(glob,exclude)**/changelog/**' | sed 's/^HEAD://' | grep -v -E '^app/[^/]+/tests/' | head -3)
+    [ -z "$src" ] || fail "removed features still named outside tests: $src"
+    nt=$(git grep -l -i -E "$rx" HEAD -- 'app/*/tests/*' | wc -l | tr -d ' ')
+    [ "$nt" -le 2 ] || fail "removed features named in $nt test files, at most two legacy fixture files allowed"
+    tp=$(git ls-tree -r --name-only HEAD | grep -v '^specs/' | grep -i -E "$rx|feedback-pill|22c-shortcuts-conflict" | head -3)
+    [ -z "$tp" ] || fail "tracked paths still carry the removed features: $tp"
+    pend=app/changelog/v0.1.1.0.md
+    git show "HEAD:$pend" | grep -q 'visual-memory' && git show "HEAD:$pend" | grep -q 'feedback-captures' || fail "pending changelog does not name both data folders"
+    echo "OK land-119" ;;
   land-c061) closed 061/001; land afterc061 061/002 061/003 061/004 061/005 061/006; closed 061 ;;
   land-s075)
     land afters075 075
