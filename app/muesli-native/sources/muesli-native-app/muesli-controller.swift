@@ -14899,6 +14899,10 @@ public final class MuesliController: NSObject {
         }
     }
 
+    func testingRequestProcessingDiscard(id: Int64, keepWrittenNotes: Bool = false) {
+        requestProcessingDiscard(id: id, keepWrittenNotes: keepWrittenNotes)
+    }
+
     func setDictationAudioSessionForTesting(_ id: UUID?) {
         activeDictationAudioSessionID = id
     }

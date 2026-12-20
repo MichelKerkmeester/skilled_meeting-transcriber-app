@@ -495,7 +495,7 @@ struct MeetingTemporaryAudioCleanupTests {
             MeetingSession.audioQueueMicDirectoryName,
             MeetingSession.appScopedFallbackMicDirectoryName,
         ]
-        let swept = Set(MuesliController.meetingTemporaryAudioDirectories.map(\.name))
+        let swept = Set(MuesliController.meetingTemporaryAudioDirectories.map { $0.name })
         for name in names {
             #expect(swept.contains(name))
             let folder = root.appendingPathComponent(name, isDirectory: true)
@@ -517,7 +517,7 @@ struct MeetingTemporaryAudioCleanupTests {
             .appendingPathComponent("meeting-temp-cleanup-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        let names = MuesliController.meetingTemporaryAudioDirectories.map(\.name)
+        let names = MuesliController.meetingTemporaryAudioDirectories.map { $0.name }
         let required = Set([
             "muesli-system-audio",
             "muesli-meeting-recordings",

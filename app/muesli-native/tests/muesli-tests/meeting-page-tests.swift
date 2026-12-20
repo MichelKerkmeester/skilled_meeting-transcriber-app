@@ -654,6 +654,115 @@ struct MeetingPageTests {
         #expect(ProgressStatusRow.backToMeetingsTitle == "Back to meetings")
     }
 
+    // MARK: - Processing stage
+
+    @Test("A completed stop sets the processing stage, advances it and clears it")
+    func processingStageClearsAfterCompletedStop() async throws {
+        try await exerciseStopProcessingStage(discard: false)
+    }
+
+    @Test("A discarded stop clears the processing stage")
+    func processingStageClearsAfterDiscardedStop() async throws {
+        try await exerciseStopProcessingStage(discard: true)
+    }
+
+    private func exerciseStopProcessingStage(discard: Bool) async throws {
+        _ = NSApplication.shared
+        URLProtocol.registerClass(StopStageSummaryURLProtocol.self)
+        defer { URLProtocol.unregisterClass(StopStageSummaryURLProtocol.self) }
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("meeting-stop-stage-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let meetingID = try store.insertMeeting(
+            title: "Synthetic meeting", calendarEventID: nil, startTime: Date(), endTime: Date(),
+            rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil
+        )
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.customLLM.backend
+        config.customLLMURL = "https://stop-stage-summary.example.test/v1"
+        config.customLLMModel = "synthetic-model"
+        config.customLLMFormat = CustomLLMFormat.openAI.rawValue
+        config.meetingSummaryRetryCount = 0
+        config.enableLiveStreamingPartials = false
+        config.enableScreenContext = false
+        config.soundEnabled = false
+        let configStore = makeTestConfigStore(supportDirectory: directory)
+        configStore.save(config)
+        let controller = MuesliController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: configStore
+        )
+        controller.testingPermissionSnapshot = .init(microphone: true, accessibility: true,
+            inputMonitoring: true, systemAudio: true, screenRecording: true)
+        controller.testingIndicator.presentsWindows = false
+        let inferEntered = AsyncStream<Void>.makeStream()
+        let inferRelease = AsyncStream<Void>.makeStream()
+        await controller.transcriptionCoordinator.testingInstallASR(
+            prepare: { _ in },
+            infer: { _, _ in
+                inferEntered.continuation.yield(())
+                for await _ in inferRelease.stream { break }
+                return .init(text: "Synthetic speech.", segments: [])
+            }
+        )
+        let producer = ContractProducer(useQueue: false, wrapped: false)
+        let route = RouteAwareMeetingMicRecorder(systemDefaultRecorder:
+            StreamingMeetingMicRecorderAdapter(recorder: producer, kind: .systemDefaultStreaming))
+        let session = MeetingSession(
+            title: "Synthetic meeting", calendarEventID: nil, backend: .parakeetEnglish,
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            config: config,
+            templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
+            transcriptionCoordinator: controller.transcriptionCoordinator,
+            meetingMicRecorder: route, systemAudioCapture: ContractSystemAudio(),
+            aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor())
+        )
+        try await session.testingStartCapture()
+        try producer.emit([1, 2, 3], at: 100)
+        let recorder = FakeDictationRecorder()
+        let manager = DictationAudioSessionManager(
+            recorder: recorder, duckingController: FakeDuckingManager(),
+            routingController: FakeDictationRoute(routeKind: .headphoneLike, preferredInputDeviceID: nil),
+            queue: DispatchQueue(label: "stop-stage.manager"),
+            eventQueue: DispatchQueue(label: "stop-stage.events")
+        )
+        let scheduler = HotkeyMonitorTests.ManualHotkeyScheduler()
+        controller.testingInstallDictationCapture(manager, meeting: session, hotkey: scheduler.makeMonitor())
+        controller.testingIndicator.setMeetingRecording(true, config: config)
+
+        controller.stopMeetingRecording()
+        #expect(controller.appState.meetingProcessingStageByMeeting[meetingID] == .stoppingCapture)
+        var advanced = false
+        for _ in 0..<300 {
+            if controller.appState.meetingProcessingStageByMeeting[meetingID] == .transcribingAudio {
+                advanced = true
+                break
+            }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(advanced)
+        if discard {
+            controller.testingRequestProcessingDiscard(id: meetingID)
+        }
+        inferRelease.continuation.finish()
+        var cleared = false
+        for _ in 0..<800 {
+            if controller.appState.meetingProcessingStageByMeeting[meetingID] == nil {
+                cleared = true
+                break
+            }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(cleared)
+        let urls = await session.testingFinishCapture()
+        for url in [urls.0, urls.1, urls.2, urls.3].compactMap({ $0 }) {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
     // MARK: - Narrow
 
     @Test("The narrow layout hides the context rail and narrows the player card to 624 points")
@@ -683,4 +792,27 @@ struct MeetingPageTests {
         #expect(MeetingPageLayout.transcriptFindMinimumWidth(factor: 1) > 0)
         #expect(MeetingPageMetrics.narrowContentColumnWidth <= 624)
     }
+}
+
+private final class StopStageSummaryURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host == "stop-stage-summary.example.test"
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+        let payload = Data(#"{"choices":[{"message":{"content":"Synthetic summary"}}]}"#.utf8)
+        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                       headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: payload)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }
