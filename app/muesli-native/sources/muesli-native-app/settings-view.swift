@@ -135,10 +135,8 @@ struct SettingsView: View {
     let appState: AppState
     let controller: MuesliController
     @ObservedObject private var cotypist = CotypistSetup.shared
-    @Environment(\.settingsWindowHosted) private var hostedInSettingsWindow
-    /// A pane counts as shown whenever the Settings window holds it, and in the main window only
-    /// while its page is the open one.
-    private var isShown: Bool { hostedInSettingsWindow || appState.selectedTab == .settings }
+    /// A pane counts as shown while the Settings page is the main window's open page.
+    private var isShown: Bool { appState.selectedTab == .settings }
 
     private enum OpenAIConnectionTestState: Equatable {
         case idle
@@ -471,8 +469,8 @@ struct SettingsView: View {
                 stopPermissionMonitoring()
             }
             .onChange(of: appState.selectedTab) { _, tab in
-                if !hostedInSettingsWindow, tab != .settings { appState.requestsPermissionsSettings = false }
-                if !hostedInSettingsWindow, tab == .settings {
+                if tab != .settings { appState.requestsPermissionsSettings = false }
+                if tab == .settings {
                     selectedPane = appState.selectedSettingsPane
                     refreshDownloadedModelOptions(force: true)
                     refreshAudioInputDevices()

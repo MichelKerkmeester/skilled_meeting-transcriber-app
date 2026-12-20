@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings window's toolbar.
+1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings page's section navigation.
 2. Find the **Thinking** row in **Meeting summaries** and note the level word at its right.
 3. Drag the **Thinking** slider to its right end.
 4. Click **Chat** in the sidebar and click the model button in the message box. Its tooltip reads **Choose the model and thinking level shared by meeting chats and summaries**.

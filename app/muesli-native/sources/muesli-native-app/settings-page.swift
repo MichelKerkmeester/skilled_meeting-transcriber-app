@@ -1,20 +1,19 @@
 // ───────────────────────────────────────────────────────────────
-// MODULE: Settings Window
+// MODULE: Settings Page
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// Settings, Models, Shortcuts and About live in one separate window, as Raycast's settings do.
-// It has a toolbar of tabs with a search over every setting, Command-comma opens it, Escape or
-// Command-W closes it, and it shows the last tab again on the next open. The main window keeps the
-// pages that hold the operator's own content. The panes inside are the same views the main
-// window drew before, so a setting reads and applies exactly as it did.
+// Settings, Models, Shortcuts and About live in one regular page of the main window. The page
+// carries its own section navigation, a search over every setting and the section history the
+// app's back and forward navigation steps through. Command-comma opens the page on its last
+// section, and the panes inside are the same views Settings always drew.
 import AppKit
 import Foundation
 import Observation
 import SwiftUI
 import MuesliCore
 
-// MARK: - 1. TABS
-/// The toolbar tabs of the Settings window, in their order.
+// MARK: - 1. SECTIONS
+/// The sections of the Settings page, in their order.
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general, dictation, meetings, appearance, experimental, models, shortcuts, about
 
@@ -78,14 +77,14 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The main window destinations that moved into this window. Their `DashboardTab` cases stay,
-    /// so a saved state, a View menu item or a scripted `ui navigate` name still resolves, and
-    /// each opens the window instead: Settings on its last tab, the others on their own tab.
+    /// The main window destinations that live in the Settings page. Their `DashboardTab` cases
+    /// stay, so a saved state, a View menu item or a scripted `ui navigate` name still resolves,
+    /// and each opens the page on its section: Settings on its last section, the others on theirs.
     static func opens(_ tab: DashboardTab) -> Bool {
         tab == .settings || tab == .models || tab == .shortcuts || tab == .about
     }
 
-    /// The tab a moved destination opens on, or nil for Settings, which opens on the last tab.
+    /// The section a moved destination opens on, or nil for Settings, which opens on the last one.
     init?(movedPage tab: DashboardTab) {
         switch tab {
         case .models: self = .models
@@ -96,9 +95,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - 2. LAST TAB STORE
-/// The tab the window last showed. Local presentation, like the zoom and the sidebar order:
-/// kept in UserDefaults, never in config.json. An unknown or missing value opens General.
+// MARK: - 2. LAST SECTION STORE
+/// The section the Settings page last showed. Local presentation, like the zoom and the sidebar
+/// order: kept in UserDefaults, never in config.json. An unknown or missing value opens General.
 struct SettingsWindowStore {
     static let preferenceKey = "settings.window.tab.v1"
     let defaults: UserDefaults
@@ -114,52 +113,46 @@ struct SettingsWindowStore {
 }
 
 // MARK: - 3. METRICS
-enum SettingsWindowMetrics {
-    /// The window at 100 percent. The Models tab needs about 590 points for its list beside its
-    /// detail pane, so 940 keeps both side by side with room for the size column.
-    static let baseSize = CGSize(width: 940, height: 640)
-    static let toolbarHeight: CGFloat = 64
-    static let searchWidth: CGFloat = 190
-    /// Room for the traffic lights before the first tab.
-    static let trafficLightInset: CGFloat = 78
-
-    /// The window's content at a zoom step: the base grown by the factor, clamped to the screen,
-    /// never below the base.
-    static func contentSize(factor: CGFloat, visible: CGSize?) -> CGSize {
-        MuesliZoomWindowSizing.contentSize(base: baseSize, factor: factor, visible: visible)
-    }
+/// The in-page section navigation: one full-width row of section tabs with the settings search
+/// at its trailing edge. Lengths are unzoomed points, scaled by the theme's rem.
+enum SettingsPageMetrics {
+    static var navigationHeight: CGFloat { rem(64) }
+    static var navigationInset: CGFloat { MuesliTheme.spacing16 }
+    static var searchWidth: CGFloat { rem(190) }
 }
 
-// MARK: - 4. ESCAPE AND TITLE
-/// What Escape does when it reaches the window's search field: a query clears first, and an
-/// empty field closes the window. Escape anywhere else in the window closes it, unless a page
-/// took it first, such as the shortcut recorder cancelling a recording or a list clearing its
-/// own search.
-enum SettingsWindowEscape {
-    enum Action: Equatable { case clearQuery, closeWindow }
+// MARK: - 4. SECTION HISTORY
+/// The back and forward stacks of the Settings page sections. Moving to a new section pushes
+/// the section left behind and drops any forward history, as a browser tab does.
+struct SettingsSectionHistory: Equatable, Sendable {
+    var location: SettingsTab = .general
+    var back: [SettingsTab] = []
+    var forward: [SettingsTab] = []
 
-    static func action(query: String) -> Action {
-        // The clear-then-close rule is the shared search field's own, so it is written once.
-        switch MuesliSearchFieldLogic.escape(text: query) {
-        case .clear: return .clearQuery
-        case .release: return .closeWindow
-        }
+    var canGoBack: Bool { !back.isEmpty }
+    var canGoForward: Bool { !forward.isEmpty }
+
+    mutating func go(to next: SettingsTab) {
+        guard next != location else { return }
+        back.append(location)
+        forward.removeAll()
+        location = next
     }
-}
 
-/// Where Command-F searches. Find belongs to the window in front: in the Settings window it
-/// focuses the window's own search, and it never pulls the main window forward over it.
-@MainActor
-enum SettingsWindowFind {
-    static func searchesSettings(keyWindow: NSWindow?) -> Bool {
-        keyWindow?.identifier == SettingsWindowController.windowIdentifier
+    @discardableResult
+    mutating func goBack() -> SettingsTab? {
+        guard let previous = back.popLast() else { return nil }
+        forward.append(location)
+        location = previous
+        return previous
     }
-}
 
-enum SettingsWindowTitle {
-    /// The window title follows the tab, and reads Search while a query runs.
-    static func title(tab: SettingsTab, query: String) -> String {
-        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? tab.title : "Search"
+    @discardableResult
+    mutating func goForward() -> SettingsTab? {
+        guard let next = forward.popLast() else { return nil }
+        back.append(location)
+        location = next
+        return next
     }
 }
 
@@ -255,28 +248,12 @@ struct SettingsWindowSearch: Equatable {
     }
 }
 
-// MARK: - 6. HOSTED ENVIRONMENT
-private struct SettingsWindowHostedKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    /// True inside the Settings window, where a pane counts as shown whatever page the main
-    /// window holds.
-    var settingsWindowHosted: Bool {
-        get { self[SettingsWindowHostedKey.self] }
-        set { self[SettingsWindowHostedKey.self] = newValue }
-    }
-}
-
-// MARK: - 7. WINDOW CONTENT
-/// The window's one frame: the toolbar of tabs and the search field over the open tab, or over
-/// the search results while a query runs.
-struct SettingsWindowContent: View {
+// MARK: - 6. PAGE CONTENT
+/// The Settings page: its own section navigation and search field over the open section, or
+/// over the search results while a query runs.
+struct SettingsPageView: View {
     let appState: AppState
     let controller: MuesliController
-    var onClose: () -> Void = {}
-    var onTitleChange: (String) -> Void = { _ in }
     @Environment(\.muesliPresetSearch) private var presetSearch
     @Environment(\.shortcutsRenderPreview) private var presetShortcuts
     @State private var query = ""
@@ -292,7 +269,7 @@ struct SettingsWindowContent: View {
         let search = windowSearch(definitions: definitions)
         let settingValues = Self.settingValues(definitions, config: appState.config)
         VStack(spacing: 0) {
-            toolbar(search)
+            sectionNavigation(search)
             Rectangle()
                 .fill(MuesliTheme.listHairline)
                 .frame(height: MuesliTheme.hairline)
@@ -312,7 +289,6 @@ struct SettingsWindowContent: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .background(MuesliTheme.backgroundBase)
-        .environment(\.settingsWindowHosted, true)
         .environment(\.muesliSettingDefinitions, definitions)
         // The rows and lists inside open their item menus in this window.
         .overlay { MuesliItemContextMenuPresenter() }
@@ -322,21 +298,19 @@ struct SettingsWindowContent: View {
                 shortcutsPreset = presetShortcuts
                 shortcutsGeneration &+= 1
             }
-            onTitleChange(SettingsWindowTitle.title(tab: appState.selectedSettingsTab, query: query))
         }
         .onChange(of: appState.selectedSettingsTab) { _, tab in
-            onTitleChange(SettingsWindowTitle.title(tab: tab, query: query))
+            SettingsWindowStore().lastTab = tab
         }
         .onChange(of: appState.settingsSearchFocusRequest) { _, _ in
             searchFocused = true
         }
-        .onChange(of: query) { _, text in
-            onTitleChange(SettingsWindowTitle.title(tab: appState.selectedSettingsTab, query: text))
-        }
     }
 
-    // MARK: Toolbar
-    private func toolbar(_ search: SettingsWindowSearch) -> some View {
+    // MARK: Section navigation
+    /// The page's own section navigation: the eight sections as one tab row with the settings
+    /// search at the trailing edge.
+    private func sectionNavigation(_ search: SettingsWindowSearch) -> some View {
         let hits = search.hits
         let searching = !trimmedQuery.isEmpty
         let tabs = SettingsTab.allCases.map { tab in
@@ -345,24 +319,22 @@ struct SettingsWindowContent: View {
                              isDimmed: searching && hits[tab] == nil)
         }
         return HStack(spacing: MuesliTheme.spacing12) {
-            MuesliToolbarTabs(tabs: tabs, selection: tabSelection, accessibilityLabel: "Settings tabs")
+            MuesliToolbarTabs(tabs: tabs, selection: tabSelection, accessibilityLabel: "Settings sections")
             Spacer(minLength: MuesliTheme.spacing8)
             MuesliSearchField("Search settings…", text: $query, isFocused: $searchFocused,
                               accessibilityLabel: "Search settings and shortcuts",
-                              accessibilityIdentifier: "settings.window.search",
-                              onSubmit: openFirst(search),
-                              onEmptyEscape: onClose)
+                              accessibilityIdentifier: "settings.page.search",
+                              onSubmit: openFirst(search))
                 .padding(.horizontal, MuesliTheme.spacing8)
-                .frame(width: rem(SettingsWindowMetrics.searchWidth), height: MuesliTheme.controlHeight)
+                .frame(width: SettingsPageMetrics.searchWidth, height: MuesliTheme.controlHeight)
                 .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         }
-        .padding(.leading, rem(SettingsWindowMetrics.trafficLightInset))
-        .padding(.trailing, MuesliTheme.spacing16)
-        .frame(height: rem(SettingsWindowMetrics.toolbarHeight))
+        .padding(.horizontal, SettingsPageMetrics.navigationInset)
+        .frame(height: SettingsPageMetrics.navigationHeight)
         .background(MuesliTheme.backgroundDeep)
     }
 
-    /// A pick in the toolbar opens the tab and ends a search, so the tab shows its page.
+    /// A pick in the section navigation opens the section and ends a search, so it shows its page.
     private var tabSelection: Binding<SettingsTab> {
         Binding(get: { appState.selectedSettingsTab }, set: { tab in
             query = ""
@@ -595,146 +567,18 @@ struct SettingsWindowResults: View {
     }
 }
 
-// MARK: - 9. WINDOW
-/// The settings window answers Escape through the responder chain, so a page or a field that
-/// takes Escape first, such as the shortcut recorder or a list's own search, keeps it.
-final class SettingsPanelWindow: NSWindow {
-    override func cancelOperation(_ sender: Any?) {
-        performClose(sender)
-    }
-
-    /// A bare Escape that no view, field or key monitor took reaches the window last, so it
-    /// closes the window as the cancel action does.
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53, event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty {
-            cancelOperation(nil)
-        } else {
-            super.keyDown(with: event)
-        }
-    }
-}
-
-// MARK: - 10. WINDOW CONTROLLER
-/// One Settings window, opened by Command-comma, the app and menu bar menus, the sidebar's
-/// Settings row and every deep link. Minimize and zoom are dimmed, it reopens on the last tab,
-/// centres on the screen of the window in front, and follows the main window's zoom.
-@MainActor
-final class SettingsWindowController: NSObject, NSWindowDelegate {
-    static let windowIdentifier = NSUserInterfaceItemIdentifier("muesli.settings")
-    let controller: MuesliController
-    private let store: SettingsWindowStore
-    private var window: SettingsPanelWindow?
-    private var zoomObserver: NSObjectProtocol?
-
-    var presentationWindow: NSWindow? { window }
-    var isShowing: Bool { window?.isVisible == true }
-
-    init(controller: MuesliController, defaults: UserDefaults = .standard) {
-        self.controller = controller
-        self.store = SettingsWindowStore(defaults: defaults)
-        super.init()
-    }
-
-    /// The tab the window opens on when no caller names one.
-    var lastTab: SettingsTab { store.lastTab }
-
-    func show() {
-        _ = NSApplication.shared
-        if window == nil { buildWindow() }
-        guard let window else { return }
-        store.lastTab = controller.appState.selectedSettingsTab
-        window.appearance = NSAppearance(named: MuesliTheme.appKitAppearanceName)
-        window.backgroundColor = MuesliTheme.backgroundDeepNSColor
-        if !window.isVisible {
-            applyZoom(to: window)
-            centre(window)
-        }
-        if NSApplication.shared.isActive {
-            window.makeKeyAndOrderFront(nil)
-        } else {
-            NSApplication.shared.activate()
-            window.makeKeyAndOrderFront(nil)
-        }
-    }
-
-    func close() {
-        window?.close()
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        store.lastTab = controller.appState.selectedSettingsTab
-        controller.appState.settingsOpenedFrom = nil
-    }
-
-    private func centre(_ window: NSWindow) {
-        let screen = NSApp.keyWindow?.screen ?? NSApp.mainWindow?.screen ?? NSScreen.main
-        guard let visible = screen?.visibleFrame else { window.center(); return }
-        let size = window.frame.size
-        window.setFrameOrigin(NSPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2))
-    }
-
-    private func applyZoom(to window: NSWindow) {
-        let visible = (window.screen ?? NSScreen.main)?.visibleFrame.size
-        let size = SettingsWindowMetrics.contentSize(factor: MuesliTheme.zoom.factor, visible: visible)
-        window.setContentSize(size)
-        window.contentMinSize = size
-        window.contentMaxSize = size
-    }
-
-    private func buildWindow() {
-        let size = SettingsWindowMetrics.contentSize(factor: MuesliTheme.zoom.factor,
-                                                     visible: NSScreen.main?.visibleFrame.size)
-        let window = SettingsPanelWindow(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.titled, .closable, .fullSizeContentView],
-            backing: .buffered,
-            defer: false
-        )
-        window.identifier = Self.windowIdentifier
-        window.title = controller.appState.selectedSettingsTab.title
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.titlebarAppearsTransparent = true
-        window.titlebarSeparatorStyle = .none
-        window.titleVisibility = .hidden
-        window.isMovableByWindowBackground = true
-        window.collectionBehavior = [.fullScreenNone, .moveToActiveSpace]
-        window.tabbingMode = .disallowed
-        // Settings applies every change at once, so there is nothing to keep minimized or zoomed.
-        window.standardWindowButton(.miniaturizeButton)?.isEnabled = false
-        window.standardWindowButton(.zoomButton)?.isEnabled = false
-        window.backgroundColor = MuesliTheme.backgroundDeepNSColor
-        window.appearance = NSAppearance(named: MuesliTheme.appKitAppearanceName)
-        let content = SettingsWindowContent(
-            appState: controller.appState,
-            controller: controller,
-            onClose: { [weak self] in self?.close() },
-            onTitleChange: { [weak window] title in window?.title = title }
-        )
-        window.contentView = NSHostingView(rootView: content)
-        self.window = window
-        zoomObserver = NotificationCenter.default.addObserver(forName: MuesliZoom.didChangeNotification, object: nil,
-                                                              queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, let window = self.window else { return }
-                self.applyZoom(to: window)
-            }
-        }
-    }
-}
-
 // MARK: - XCODE PREVIEW
 #if DEBUG
-#Preview("Settings window", traits: .fixedLayout(width: 940, height: 640)) {
+#Preview("Settings page", traits: .fixedLayout(width: 940, height: 640)) {
     let library = SampleLibrary.preview { library in
         library.controller.settingsAvailabilityScan = { _ in SettingsModelAvailability() }
     }
-    return SettingsWindowContent(appState: library.controller.appState, controller: library.controller)
+    return SettingsPageView(appState: library.controller.appState, controller: library.controller)
 }
 #endif
 
-// MARK: - SETTINGS WINDOW SEARCH METRICS
-/// Local insets for the settings window search empty state and results list. The theme applies
+// MARK: - SETTINGS PAGE SEARCH METRICS
+/// Local insets for the settings page search empty state and results list. The theme applies
 /// the window zoom when it reads a length.
 private enum SettingsWindowSearchMetrics {
     static var emptyStateTopInset: CGFloat { rem(48) }

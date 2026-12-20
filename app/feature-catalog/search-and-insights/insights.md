@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The Insights screen shows period and lifetime dictation totals, a daily activity bar chart, a numbered dictation streaks calendar, app and meeting type breakdowns, separate word chips and a first-dictation state for a selected time range.
 
-A person opens it from a figure in the gray line under the search field of the Meetings or Dictations screen, and from "Open insights" in their action panels. Insights stays off the sidebar. The shared breadcrumb header names the originating list (Meetings or Dictations) then Insights, and Back returns to that list.
+A person opens it from the Insights row in the Capture group of the sidebar, from a figure in the gray line under the search field of the Meetings or Dictations screen, and from "Open insights" in their action panels. The Insights row carries the chart glyph, the label Insights and its numbered Command shortcut, and a saved sidebar order from before Insights gains the row once at the end of Capture without losing its arrangement. The stat strip routes stay. The shared breadcrumb header names the originating list (Meetings or Dictations) then Insights, and Back returns to that list.
 
 ---
 

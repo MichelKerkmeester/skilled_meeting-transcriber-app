@@ -379,6 +379,7 @@ readonly TEST_FILTERS=(
   MenuPanelV2Tests
   NativeDropdownGuardTests
   MenuPanelTriggerTests
+  PageHistoryRoutingTests
   MenuContextV2Tests
   StatusPanelMenuTests
   NotificationChevronMenuTests

@@ -37,6 +37,7 @@ Preconditions:
 5. Wait for the answer to finish.
 6. Move the pointer over the new answer.
 7. Click the composer field, type `Who tells the volunteers about the new path?` and press Command Return.
+8. Press and hold on a blank part of the chat window outside any control and drag it a short distance, then close and reopen the chat window with Command-J.
 
 ### Expected Signals
 
@@ -47,6 +48,7 @@ Preconditions:
 - Step 5: a streaming line fades at its leading edge while the answer runs, the square send button becomes Stop with a visible **Stop** label and the `esc` tooltip, and the dimmed model, attachment and plus controls read as unavailable.
 - Step 6: answer text shows under the question pill, Find in chat marks matches with the shared highlight and **1 match** or **N matches** count, and a **Copy** action shows on hover and copies selected answer text when there is a selection.
 - Step 7: the second question and its answer appear below the first, the first answer is still on screen, and Escape closes Find first then stops a running answer while keeping its partial text and returning focus to the draft.
+- Step 8: the window moves with the pointer from the non-interactive area, typing and text selection in the composer and messages still work, and reopening the chat window restores the moved frame.
 
 ### Evidence
 

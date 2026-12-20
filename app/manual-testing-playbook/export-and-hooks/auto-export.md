@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Muesli and click **Settings** in the sidebar.
-2. Choose the **Meetings** tab in the Settings window's toolbar.
+2. Choose the **Meetings** tab in the Settings page's section navigation.
 3. Turn on **Auto-export meetings**, then check that **Content** reads **Notes** and **File format** reads **Markdown**.
 4. Click the folder button whose help text reads **Choose destination folder** and make a new empty folder named `lantern-exports` on your Desktop.
 5. Click **Meetings** in the sidebar, then double click the row of the fixture recording to open it.

@@ -44,7 +44,7 @@ Preconditions:
 - Step 3: the submenu shows **No dictations yet** when no dictation was saved, otherwise a short list of recent dictation texts.
 - Step 4: the submenu opens with a **Local** heading and lists the local models that are on disk.
 - Step 5: the submenu lists the meeting backends such as **ChatGPT** and **Anthropic**, with a tick in front of the current one.
-- Step 6: the Settings window opens with its toolbar of tabs and the **Search settings…** field at the toolbar's trailing edge.
+- Step 6: the Settings page opens with its toolbar of tabs and the **Search settings…** field at the toolbar's trailing edge.
 - Step 7: the same rows are listed again.
 
 ### Evidence

@@ -410,7 +410,8 @@ enum SettingsSearchIndex {
         }
         appState.selectedSettingsTab = SettingsTab(destination)
         appState.settingsOpenedFrom = source
-        appState.settingsWindowPresenter?()
+        appState.selectedTab = .settings
+        appState.settingsPagePresenter?()
     }
 }
 

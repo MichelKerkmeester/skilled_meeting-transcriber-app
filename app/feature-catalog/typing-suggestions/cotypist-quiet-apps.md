@@ -36,7 +36,7 @@ Every candidate becomes a finite toggle whose ID is `cotypist_quiet_app.` plus t
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/cotypist-quiet-apps.swift` | Shared | line 13: CotypistQuietApps builds the candidates from quiet, chosen, recommended and running apps |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 2048: cotypistQuietApps draws the chips, the add menu and the suggested apps |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 2044: cotypistQuietApps draws the chips, the add menu and the suggested apps |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares one `cotypist_quiet_app.` toggle per candidate and groups them for voice discovery |
 | `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Handler | Refuses a request from an app on the list before any model work |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | Holds `cotypistDisabledApps` in `AppConfig` |

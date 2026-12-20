@@ -23,7 +23,7 @@ A user meets it after pressing Grant for "Accessibility", "Input Monitoring" or 
 
 The onboarding permission step calls `beginSystemPermissionGuide`. `FeaturePermission.openSettings` asks the guide controller directly. Both reach `AccessibilityPermissionGuideController.showWhenSystemSettingsIsAvailable`. A borderless panel then carries an instruction such as "Drag this row up into this list" and a second panel carries the draggable row with the app icon and name.
 
-`AccessibilityPermissionGuideDropPolicy` treats a drop as an attempt only when the drag ends inside the permission list region of the frontmost System Settings window. The guide then shows the title from `AccessibilityPermissionGuideCopy.attemptedDropTitle` with the detail "If it appears above, turn on its switch". `shouldRestoreDragSource` brings the row back when muesli comes forward. It also brings the row back after `attemptedDropRetryWindow` while the access is still missing.
+`AccessibilityPermissionGuideDropPolicy` treats a drop as an attempt only when the drag ends inside the permission list region of the frontmost System Settings page. The guide then shows the title from `AccessibilityPermissionGuideCopy.attemptedDropTitle` with the detail "If it appears above, turn on its switch". `shouldRestoreDragSource` brings the row back when muesli comes forward. It also brings the row back after `attemptedDropRetryWindow` while the access is still missing.
 
 The controller reads the permission state every `permissionCheckInterval` and dismisses the guide once access exists. The setup window stays mounted behind System Settings. `applySystemSettingsGuidePresentation` hides it while a usable guide is on screen.
 

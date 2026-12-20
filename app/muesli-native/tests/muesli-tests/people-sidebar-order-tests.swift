@@ -23,15 +23,16 @@ struct PeopleSidebarOrderTests {
         #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
     }
 
-    @Test("An old saved order gains Templates and People once and keeps its own order")
+    @Test("An old saved order gains Templates, People and Insights once and keeps its own order")
     func oldSavedOrderGainsPeople() {
         let saved = "meetingChat,timeTurner,dictations,vidshots,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: saved)
         #expect(restored.filter { $0 == .people }.count == 1)
         #expect(restored.filter { $0 == .templates }.count == 1)
+        #expect(restored.filter { $0 == .insights }.count == 1)
         #expect(Array(restored.suffix(2)) == [.templates, .people])
         #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.encode(Array(restored.dropLast(2))) == saved)
+        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == saved)
     }
 
     @Test("A saved order with People keeps its place and ignores duplicates")

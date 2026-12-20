@@ -119,14 +119,14 @@ People is a sortable table of everyone with a stored voice, with each name, emai
 
 ### Action panel and settings
 
-Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings opens in its own window, like Raycast's, with a toolbar of tabs for General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About and one search over every setting and shortcut. Command-comma opens it and Escape closes it.
+Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own section navigation for General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About and one search over every setting and shortcut. Command-comma opens it on its last section.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/04b-meeting-action-panel.png" alt="The action panel open on every action of a finished meeting" width="900" />
 </p>
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/26-settings-general.png" alt="The Settings window on the General tab with its toolbar of tabs and search" width="900" />
+  <img src="app/assets/screenshots/screens/dark/26-settings-general.png" alt="The Settings page on the General section with its section navigation and search" width="900" />
 </p>
 
 &nbsp;
@@ -262,7 +262,7 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | Command Return | Send a chat message or paste a dictation to the front app |
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/22-shortcuts.png" alt="The Shortcuts tab of the Settings window with every shortcut grouped by area" width="900" />
+  <img src="app/assets/screenshots/screens/dark/22-shortcuts.png" alt="The Shortcuts section of the Settings page with every shortcut grouped by area" width="900" />
 </p>
 
 &nbsp;

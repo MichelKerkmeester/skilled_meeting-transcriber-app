@@ -15,11 +15,34 @@ struct SidebarSectionTests {
         let sections = SidebarOrder.sections(from: "")
         #expect(sections.map(\.section) == [.library, .capture])
         #expect(sections[0].tabs == [.meetings, .templates, .people, .dictionary])
-        #expect(sections[1].tabs == [.timeTurner, .dictations, .vidshots])
+        #expect(sections[1].tabs == [.timeTurner, .dictations, .vidshots, .insights])
         #expect(SidebarOrder.footer == [.meetingChat, .settings])
         #expect(Set(SidebarOrder.displayOrder(from: "")) == Set(SidebarOrder.defaults).subtracting([.meetingChat]))
         #expect(SidebarOrder.footer.allSatisfy { SidebarSection.of($0) == .app })
         #expect(SidebarSection.allCases.map(\.title) == ["Library", "Capture", "App"])
+    }
+
+    @Test("Insights is a Capture destination with its label, icon and numbered shortcut")
+    func insightsIsCaptureDestination() throws {
+        #expect(SidebarSection.of(.insights) == .capture)
+        #expect(DashboardTab.insights.sidebarLabel == "Insights")
+        #expect(DashboardTab.insights.sidebarIcon == "chart.bar.xaxis")
+        #expect(SidebarOrder.defaults.filter { $0 == .insights }.count == 1)
+        #expect(SidebarOrder.defaults.firstIndex(of: .insights) == 3)
+        let destinations = SidebarShortcuts.destinations(in: "")
+        let shortcut = try #require(destinations.first { $0.tab == .insights }?.shortcut)
+        #expect(shortcut.label == "⌘8")
+    }
+
+    @Test("An older saved order gains Insights once at the end of Capture and keeps its arrangement")
+    func oldSavedOrderGainsInsights() {
+        let saved = "dictionary,vidshots,meetings,dictations,timeTurner"
+        let restored = SidebarOrder.tabs(from: saved)
+        #expect(restored.filter { $0 == .insights }.count == 1)
+        let sections = SidebarOrder.sections(from: saved)
+        #expect(sections[0].tabs == [.dictionary, .meetings, .templates, .people])
+        #expect(sections[1].tabs == [.vidshots, .dictations, .timeTurner, .insights])
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
     }
 
     @Test("A saved order keeps its order inside each section")
@@ -60,8 +83,8 @@ struct SidebarShortcutTests {
     @Test("Command-1 to Command-9 count the rows from the top, as the View menu binds them")
     func viewMenuBindsEveryHint() throws {
         let destinations = SidebarShortcuts.destinations(in: "")
-        // Seven pages and Chat: Models and Shortcuts moved into the Settings window.
-        #expect(destinations.map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
+        // Eight pages and Chat: Models and Shortcuts live in the Settings page.
+        #expect(destinations.map(\.shortcut.label) == (1...9).map { "⌘\($0)" })
         #expect(destinations.map(\.tab) == Array((SidebarOrder.displayOrder(from: "") + [.meetingChat]).prefix(9)))
 
         let delegate = AppDelegate()
@@ -102,7 +125,7 @@ struct SidebarShortcutTests {
         let viewMenu = try #require(mainMenu.item(withTitle: "View")?.submenu)
         #expect(viewMenu.item(withTitle: "Dictionary")?.keyEquivalent == "1")
         #expect(viewMenu.items.first?.title == "Dictionary")
-        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 8)
+        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 9)
     }
 
     @Test("A destination without a key has none, and its tooltip is its name")

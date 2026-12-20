@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings window's toolbar.
+1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings page's section navigation.
 2. Scroll to **Calendars** and read the **Calendar access** row.
 3. Read the account groups below it and the line **Choose calendars to show meetings from.**
 4. Click **Manage accounts…**.

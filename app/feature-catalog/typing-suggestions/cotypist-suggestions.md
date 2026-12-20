@@ -41,7 +41,7 @@ The input method sees each key first. After a space or one of the marks `.,;:!?)
 | `muesli-native/sources/muesli-native-app/cotypist-socket-server.swift` | Shared | line 14: CotypistSocketServer serves one JSON request per connection and checks the peer's signature |
 | `muesli-native/sources/muesli-native-app/cotypist-engine.swift` | Shared | Loads the model and returns the continuation with per-token log-probabilities |
 | `muesli-native/sources/muesli-native-app/cotypist-shaper.swift` | Shared | Turns a raw continuation into the text to show or a rejection |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1994: cotypistSettingsSection draws the switch, the key hints and the options |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1990: cotypistSettingsSection draws the switch, the key hints and the options |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Wires the config, the store and the screen capture gate into the service at launch |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | Stores suggestion outcomes and their timeline sessions |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 215: CotypistSuggestionEvent declares the recorded fields and the outcomes |

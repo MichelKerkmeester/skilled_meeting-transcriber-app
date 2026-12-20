@@ -1,6 +1,6 @@
 #### Toolbar tabs
 
-The icon-over-label tab row in the Settings window toolbar with optional count or dot badges. Tier 1, a single component. Follows the macOS settings toolbar and the WAI-ARIA tabs pattern.
+The icon-over-label tab row in the Settings page section navigation with optional count or dot badges. Tier 1, a single component. Follows the macOS settings toolbar and the WAI-ARIA tabs pattern.
 
 **Anatomy.** Tabs laid out horizontally. Each tab holds an icon over a label and an optional count or dot badge. `MuesliToolbarTabButton` draws one tab.
 
@@ -12,7 +12,7 @@ The icon-over-label tab row in the Settings window toolbar with optional count o
 
 **Usage.**
 
-- Use it for the Settings window toolbar tabs.
+- Use it for the Settings page section navigation.
 - Use `MuesliUnderlineTabs` for in-page tabs.
 
 Swift: `MuesliToolbarTabs(...)` and `MuesliToolbarTabsKeys` in `muesli-toolbar-tabs.swift`.

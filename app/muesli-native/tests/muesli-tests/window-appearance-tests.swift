@@ -25,11 +25,11 @@ struct WindowAppearanceTests {
 
     @Test("Time Turner joins saved sidebar orders without losing existing positions, and the Timeline drops out")
     func timeTurnerSidebarRestoration() {
-        let legacy = "meetingChat,timeline,dictations,meetings,insights,dictionary"
+        let legacy = "meetingChat,timeline,dictations,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: legacy)
-        #expect(Array(restored.suffix(4)) == [.timeTurner, .vidshots, .templates, .people])
-        #expect(SidebarOrder.encode(Array(restored.dropLast(4))) == "meetingChat,dictations,meetings,dictionary")
-        #expect(!restored.contains(.insights))
+        #expect(Array(restored.suffix(5)) == [.timeTurner, .vidshots, .insights, .templates, .people])
+        #expect(SidebarOrder.encode(Array(restored.dropLast(5))) == "meetingChat,dictations,meetings,dictionary")
+        #expect(restored.contains(.insights))
         let moved = SidebarOrder.inserting(.timeTurner, relativeTo: .dictations, after: false, in: legacy)
         #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .timeTurner, .dictations])
         #expect(DashboardTab.timeTurner.sidebarLabel == "Time Turner")

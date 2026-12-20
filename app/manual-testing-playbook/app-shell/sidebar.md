@@ -1,6 +1,6 @@
 ---
 title: "MUE-205 -- Sidebar navigation"
-description: "This scenario checks Sidebar navigation for MUE-205: every sidebar row opens its screen, the Meetings tree folds and the toggle collapses the sidebar to an icon rail."
+description: "This scenario checks Sidebar navigation for MUE-205: every sidebar row opens its screen, the Meetings folder tree folds and opens folders, Insights sits in Capture, Settings opens the page, and the toggle collapses the sidebar to an icon rail."
 version: 1.0.0.0
 ---
 
@@ -45,13 +45,14 @@ Preconditions:
 12. Click the **Dictations** icon in the rail, then click the **Meetings** icon.
 13. Click **Stop** in the meeting header.
 14. Expand the sidebar again and hold the pointer over **Time Turner**, then over **Dictations**.
-15. Press Command-2.
+15. Press Command-3.
 16. Drag **Dictionary** above **Meetings**, hold the pointer over **Dictionary**, then press Command-1.
-17. Open the **View** menu and read the sidebar item. Press Control-Command-S, then open the **View** menu again. Press Control-Command-S once more, then press Command-K and read the last row of the panel. Open **Shortcuts** and find the sidebar row under **Navigation**.
+17. Click a folder under **Meetings**, then press mouse button 3 or swipe right on the trackpad to step back to the parent place.
+18. Open the **View** menu and read the sidebar item. Press Control-Command-S, then open the **View** menu again. Press Control-Command-S once more, then press Command-K and read the last row of the panel. Open **Shortcuts** and find the sidebar row under **Navigation**.
 
 ### Expected Signals
 
-- Step 1: there is no greeting under **muesli**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **People** and **Dictionary**, **Capture** over **Time Turner**, **Dictations** and **Vidshots** with no **Timeline** row, and **App** right after them over **Chat**, **Models**, **Shortcuts**, **Settings** and **About**. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
+- Step 1: there is no greeting under **muesli**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Time Turner**, **Dictations**, **Vidshots** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
 - Step 2: the Dictations screen fills the right side and the row stays highlighted.
 - Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it.
 - Step 4: the indented rows fold away and the chevron points right.
@@ -64,10 +65,11 @@ Preconditions:
 - Step 11: the rail shows the dot at the top right of the **Meetings** icon and no time.
 - Step 12: the live meeting page comes back instead of the meeting list.
 - Step 13: the dot leaves the row and the rail.
-- Step 14: **Time Turner** shows **⌘** **4** key caps on its right, and **Dictations** shows **⌘** **5** in place of its count: the keys count the rows from the top.
+- Step 14: **Time Turner** shows **⌘** **5** key caps on its right, and **Dictations** shows **⌘** **6** in place of its count: the keys count the rows from the top, Insights takes **⌘** **8**.
 - Step 15: the **People** page opens and its row is highlighted.
 - Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
-- Step 17: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap. The Shortcuts table lists **Show or hide sidebar** with **⌃⌘S** under **Navigation**.
+- Step 17: clicking a folder under Meetings opens that folder in the browser with the folder highlighted in the sidebar, and mouse button 3 or a swipe right steps back to the parent place.
+- Step 18: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap. The Shortcuts table lists **Show or hide sidebar** with **⌃⌘S** under **Navigation**.
 
 ### Evidence
 

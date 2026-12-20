@@ -143,8 +143,42 @@ enum MuesliMenuPanelLayout {
         return field + back + scroll + extra
     }
 
-    /// Places a panel of `panelSize` against its anchor inside the screen's visible frame.
-    static func place(anchor: MuesliMenuPanelAnchor, panelSize: CGSize, visibleFrame: CGRect) -> MuesliMenuPanelFrame {
+    /// The rectangle an anchor attaches to in screen coordinates, used to choose its screen.
+    static func anchorRect(_ anchor: MuesliMenuPanelAnchor) -> CGRect {
+        switch anchor {
+        case .list(let trigger), .popUp(let trigger, _, _): return trigger
+        case .pointer(let point): return CGRect(origin: point, size: .zero)
+        case .statusButton(let button): return button
+        }
+    }
+
+    /// The visible frame of the screen holding the anchor: the screen whose frame holds the
+    /// anchor's center, else one intersecting it, else the parent window's screen, else the
+    /// main screen. Screens arrive as pairs so a test pins a multi-display layout without
+    /// owning real displays.
+    static func visibleFrame(
+        for anchor: MuesliMenuPanelAnchor,
+        screens: [(frame: CGRect, visibleFrame: CGRect)],
+        parentVisibleFrame: CGRect?
+    ) -> CGRect {
+        let rect = anchorRect(anchor)
+        let probe = CGPoint(x: rect.midX, y: rect.midY)
+        let match = screens.first { $0.frame.contains(probe) }
+            ?? screens.first { $0.frame.intersects(rect) }
+        return match?.visibleFrame ?? parentVisibleFrame
+            ?? screens.first?.visibleFrame
+            ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
+    }
+
+    /// Places a panel of `panelSize` against its anchor inside the screen's visible frame. The
+    /// gap, margin and pop-up row offsets are unzoomed points, scaled by `zoom` so the rows line
+    /// up with the trigger at every zoom step.
+    static func place(anchor: MuesliMenuPanelAnchor, panelSize: CGSize, visibleFrame: CGRect,
+                      zoom: CGFloat = 1) -> MuesliMenuPanelFrame {
+        let scale = max(zoom, 0.01)
+        let gap = Self.gap * scale
+        let margin = Self.margin * scale
+        let statusGap = Self.statusGap * scale
         let width = panelSize.width
         let height = panelSize.height
         let minX = visibleFrame.minX + margin
@@ -169,12 +203,14 @@ enum MuesliMenuPanelLayout {
             if origin.x > maxX { origin.x = maxX; flippedLeft = true }
             if origin.x < minX { origin.x = minX }
         case .popUp(let trigger, let offset, let titleInset):
-            origin.y = trigger.midY + offset - height
+            let scaledOffset = offset * scale
+            let scaledTitleInset = titleInset * scale
+            origin.y = trigger.midY + scaledOffset - height
             if origin.y < minY { origin.y = minY; flippedAbove = true }
             origin.y = min(origin.y, maxY)
             // The trigger title opens 10 points inside the trigger. Shifting the panel so the
             // row title lands on the same x lines the two titles up.
-            origin.x = trigger.minX + MuesliMenuPanelLayout.popUpTriggerTitleInset - titleInset
+            origin.x = trigger.minX + popUpTriggerTitleInset * scale - scaledTitleInset
             if origin.x < minX { origin.x = minX; flippedLeft = true }
             if origin.x > maxX { origin.x = maxX; flippedLeft = true }
         case .pointer(let point):
@@ -189,7 +225,7 @@ enum MuesliMenuPanelLayout {
             origin.y = top - height
             if origin.y < minY { origin.y = minY; flippedAbove = true }
             origin.y = min(origin.y, maxY)
-            origin.x = button.minX - MuesliListMetrics.actionPanelPadding
+            origin.x = button.minX - MuesliListMetrics.actionPanelPadding * scale
             if origin.x > maxX { origin.x = maxX; flippedLeft = true }
             if origin.x < minX { origin.x = minX }
         }
@@ -771,9 +807,13 @@ final class MuesliMenuPanelHost {
             pageTitle: model.pageTitle, hasNotice: request.notice != nil))
         let panelHeight = max((fitted.height.isFinite && fitted.height > 0 ? fitted.height : 0) - 2 * margin, estimated)
         let panelSize = CGSize(width: width, height: panelHeight)
-        let screen = screen(for: anchor, parent: parent)
-        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let frame = MuesliMenuPanelLayout.place(anchor: anchor, panelSize: panelSize, visibleFrame: visible)
+        let visible = MuesliMenuPanelLayout.visibleFrame(
+            for: anchor,
+            screens: NSScreen.screens.map { ($0.frame, $0.visibleFrame) },
+            parentVisibleFrame: parent?.screen?.visibleFrame
+        )
+        let frame = MuesliMenuPanelLayout.place(anchor: anchor, panelSize: panelSize,
+                                                visibleFrame: visible, zoom: MuesliTheme.zoom.factor)
 
         let panelWindow = MuesliMenuPanelWindow()
         let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
@@ -802,15 +842,6 @@ final class MuesliMenuPanelHost {
         }
         NotificationCenter.default.post(name: .muesliMenuPanelDidOpen, object: panelWindow)
         installMonitors(for: panelWindow, parent: parent)
-    }
-
-    private func screen(for anchor: MuesliMenuPanelAnchor, parent: NSWindow?) -> NSScreen? {
-        switch anchor {
-        case .pointer(let point):
-            return NSScreen.screens.first { $0.frame.contains(point) } ?? parent?.screen ?? NSScreen.main
-        default:
-            return parent?.screen ?? NSScreen.main
-        }
     }
 
     func refreshAccessibility() {
@@ -993,14 +1024,29 @@ struct MuesliMenuPanelHostedView: View {
 }
 
 // MARK: - 10. TRIGGERS
-/// Reports a trigger's screen frame and window to the floating host at click time.
+/// Reports a trigger's screen frame and window to the floating host at click time. The frame is
+/// measured live from the anchor view when one is attached, so a scroll, zoom, window resize or
+/// window move since the last layout pass never leaves a stale anchor behind.
 @MainActor
 final class MuesliMenuAnchorModel {
-    private(set) var screenFrame: CGRect = .zero
+    private var fallbackFrame: CGRect = .zero
     private(set) weak var window: NSWindow?
+    private weak var anchorView: NSView?
+
+    var screenFrame: CGRect {
+        if let anchorView, let window = anchorView.window ?? window {
+            let inWindow = anchorView.convert(anchorView.bounds, to: nil)
+            return window.convertToScreen(inWindow)
+        }
+        return fallbackFrame
+    }
+
+    func attach(_ view: NSView) {
+        anchorView = view
+    }
 
     func update(frame: CGRect, window: NSWindow?) {
-        screenFrame = frame
+        fallbackFrame = frame
         self.window = window
     }
 }
@@ -1071,6 +1117,7 @@ struct MuesliMenuAnchorReader: NSViewRepresentable {
         view.model = model
         view.triggerItemID = triggerItemID
         view.onOpen = onOpen
+        model.attach(view)
         return view
     }
 
@@ -1078,6 +1125,7 @@ struct MuesliMenuAnchorReader: NSViewRepresentable {
         view.model = model
         view.triggerItemID = triggerItemID
         view.onOpen = onOpen
+        model.attach(view)
         view.report()
     }
 
@@ -1423,9 +1471,10 @@ struct MuesliPopUpButton: View {
         let sections = MuesliMenuTriggerLogic.popUpSections(id: itemID, choices: choices, selectedIndex: selectedIndex,
                                                             dividerBeforeIndex: dividerBeforeIndex, onSelect: onSelect)
         let selectedID = MuesliMenuTriggerLogic.selectedID(choices: choices, selectedIndex: selectedIndex)
+        let triggerFrame = anchorModel.screenFrame
         // The list fits its rows between the List minimum and maximum and is never narrower than
         // the trigger as drawn, which a filling pop-up only knows once it is laid out.
-        let measured = MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame)
+        let measured = MuesliMenuTriggerLayout.unzoomedWidth(of: triggerFrame)
         let drawn = measured > 0 ? measured : MuesliMenuTriggerLayout.popUpWidth(choices: choices, width: width)
         let titleInset = MuesliMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true,
                                                                 showsIcons: MuesliMenuPanelLayout.showsIcons(sections))
@@ -1439,7 +1488,7 @@ struct MuesliPopUpButton: View {
                                                            dividerBeforeIndex: dividerBeforeIndex)
         let offset = MuesliMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(selectedIndex ?? 0, 0),
                                                                  showsMarkColumn: true, extraHeight: extra)
-        let anchor = MuesliMenuPanelAnchor.popUp(trigger: anchorModel.screenFrame, chosenRowOffsetFromTop: offset,
+        let anchor = MuesliMenuPanelAnchor.popUp(trigger: triggerFrame, chosenRowOffsetFromTop: offset,
                                                  titleInset: titleInset)
         isOpen = true
         MuesliMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)

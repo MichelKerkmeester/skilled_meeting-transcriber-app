@@ -16,7 +16,7 @@ version: 1.0.1.0
 
 The Shortcuts screen lists every shortcut of the app in one table grouped by area and records a new key for a global shortcut in its key-cap cell.
 
-It is the "Shortcuts" tab of the Settings window, and a search in that window's toolbar lists matching shortcuts too. A feature tour step can scroll the screen to the recording mode control or to the computer use shortcut.
+It is the "Shortcuts" tab of the Settings page, and a search in that window's toolbar lists matching shortcuts too. A feature tour step can scroll the screen to the recording mode control or to the computer use shortcut.
 
 ---
 

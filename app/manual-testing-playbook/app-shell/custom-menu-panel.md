@@ -42,6 +42,11 @@ Preconditions:
 9. Open the notification card chevron if a prompt is visible, or open a Models row chip, and read its choices.
 10. Press Command-K on the Meetings page and read the panel's back row, mark column and keys.
 11. Open a date field and type an invalid date, press Return, then type a valid date and press Return.
+12. Scroll a long list away from a pull-down trigger, then click the trigger and check the panel anchors to the trigger's current position.
+13. Set the window zoom to 125 percent and open a pop-up button, a pull-down chip and the Settings model pop-up, checking the chosen row and title stay lined up with the trigger.
+14. Move the main window near a screen edge and open a pull-down chip and a context menu, checking the panel stays inside the visible screen.
+15. Open the chat window's history, skills and model menus and a date field calendar inside a floating panel, checking each anchors to its trigger.
+16. Resize the main window while a menu is closed, then open a pull-down chip, checking it anchors to the resized trigger.
 
 ### Expected Signals
 
@@ -56,6 +61,11 @@ Preconditions:
 - Step 9: the notification chevron is a custom pull-down with a Record as section header and radio marks. The Models chip is a radio list with mark column icons kept.
 - Step 10: Command-K shows a mark column on chosen rows, a back row on pages, and no ellipsis on rows that open a page.
 - Step 11: the invalid date keeps the calendar panel open with a destructive edge and one helper line, and the valid date commits and closes the panel.
+- Step 12: the panel opens directly under the scrolled trigger with its title aligned and inside the visible screen, never at the trigger's old position.
+- Step 13: at 125 percent zoom the gap, margin and pop-up row offset scale with the panel so the chosen row stays over the trigger and its title lines up.
+- Step 14: the panel clamps inside the visible frame at both edges and flips above or left when needed, on the screen that holds the trigger.
+- Step 15: every floating panel menu and date calendar anchors to its trigger on the anchor screen and stays inside the visible frame.
+- Step 16: the pull-down opens under the resized trigger with its edges and title aligned.
 
 ### Evidence
 

@@ -181,6 +181,76 @@ struct MenuPanelV2Tests {
         #expect(placed.flippedLeft)
     }
 
+    @Test("Placement scales its gap, margin and pop-up row offsets with the zoom")
+    func zoomedPlacement() {
+        let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let trigger = CGRect(x: 200, y: 400, width: 180, height: 35)
+        let size = CGSize(width: 240, height: 225)
+        let offset = MuesliMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: 2, showsMarkColumn: true)
+        let titleInset = MuesliMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true)
+        let placed = MuesliMenuPanelLayout.place(
+            anchor: .popUp(trigger: trigger, chosenRowOffsetFromTop: offset, titleInset: titleInset),
+            panelSize: size, visibleFrame: screen, zoom: 1.25)
+        let rowCenter = placed.origin.y + size.height - offset * 1.25
+        #expect(abs(rowCenter - trigger.midY) < 0.001)
+        #expect(placed.origin.x + titleInset * 1.25 == trigger.minX + MuesliMenuPanelLayout.popUpTriggerTitleInset * 1.25)
+
+        let listTrigger = CGRect(x: 100, y: 300, width: 120, height: 28)
+        let below = MuesliMenuPanelLayout.place(anchor: .list(trigger: listTrigger),
+                                                panelSize: CGSize(width: 220, height: 200),
+                                                visibleFrame: screen, zoom: 1.25)
+        #expect(below.origin.y == listTrigger.minY - MuesliMenuPanelLayout.gap * 1.25 - 200)
+        let edge = MuesliMenuPanelLayout.place(anchor: .list(trigger: CGRect(x: 900, y: 300, width: 120, height: 28)),
+                                               panelSize: CGSize(width: 220, height: 200),
+                                               visibleFrame: screen, zoom: 1.25)
+        #expect(edge.origin.x == screen.maxX - MuesliMenuPanelLayout.margin * 1.25 - 220)
+        #expect(edge.flippedLeft)
+    }
+
+    @Test("Visible frame comes from the screen holding the anchor, falling back to the parent screen")
+    func anchorScreenSelection() {
+        let left = (frame: CGRect(x: 0, y: 0, width: 1000, height: 800), visibleFrame: CGRect(x: 0, y: 0, width: 1000, height: 760))
+        let right = (frame: CGRect(x: 1000, y: 0, width: 1200, height: 900), visibleFrame: CGRect(x: 1000, y: 0, width: 1200, height: 860))
+        let screens = [left, right]
+        let onRight = MuesliMenuPanelLayout.visibleFrame(
+            for: .list(trigger: CGRect(x: 1500, y: 300, width: 100, height: 28)),
+            screens: screens, parentVisibleFrame: left.visibleFrame)
+        #expect(onRight == right.visibleFrame)
+        let pointerOnLeft = MuesliMenuPanelLayout.visibleFrame(
+            for: .pointer(CGPoint(x: 100, y: 100)),
+            screens: screens, parentVisibleFrame: right.visibleFrame)
+        #expect(pointerOnLeft == left.visibleFrame)
+        let offAll = MuesliMenuPanelLayout.visibleFrame(
+            for: .list(trigger: CGRect(x: 5000, y: 300, width: 100, height: 28)),
+            screens: screens, parentVisibleFrame: left.visibleFrame)
+        #expect(offAll == left.visibleFrame)
+    }
+
+    @Test("An anchor reports its live frame after its view scrolls or moves")
+    @MainActor
+    func liveAnchorFrame() throws {
+        let model = MuesliMenuAnchorModel()
+        let clip = NSView(frame: CGRect(x: 0, y: 0, width: 200, height: 120))
+        clip.wantsLayer = true
+        let scroll = NSScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: 120))
+        let document = NSView(frame: CGRect(x: 0, y: 0, width: 200, height: 600))
+        scroll.documentView = document
+        let anchor = NSView(frame: CGRect(x: 10, y: 400, width: 80, height: 28))
+        document.addSubview(anchor)
+        let window = NSWindow(contentRect: CGRect(x: 100, y: 100, width: 200, height: 120),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = scroll
+        model.attach(anchor)
+        let before = model.screenFrame
+        #expect(before.width == 80)
+        #expect(before.height == 28)
+        document.frame.origin.y = -200
+        let after = model.screenFrame
+        #expect(after != before)
+        #expect(abs(after.minY - before.minY + 200) < 0.5)
+        _ = clip
+    }
+
     @Test("A staying-open checkbox section flips its mark in place and keeps the panel open")
     @MainActor
     func checkboxSection() {

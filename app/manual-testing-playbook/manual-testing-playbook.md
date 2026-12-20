@@ -4237,17 +4237,17 @@ Desired user-visible outcome: **Dictations** moves above **Time Turner** and hol
 > **Feature File:** [MUE-206](app-shell/sidebar-order.md)
 > **Catalog:** [app-shell/sidebar-order.md](../feature-catalog/app-shell/sidebar-order.md)
 
-### MUE-207 | Settings window and panes
+### MUE-207 | Settings page and panes
 
 #### Description
-Command-comma opens a separate Settings window with a toolbar of eight tabs, Escape or Command-W closes it, it reopens on the tab chosen last and its search lists settings and shortcuts.
+Command-comma opens the Settings page in the main window with its in-page section navigation of eight sections, the sidebar Settings row selects it, section back and forward history works, it reopens on the section chosen last and its search lists settings and shortcuts.
 
 #### Scenario Contract
-Prompt: `I want settings in a window I can open and close quickly, like Raycast, without losing my place in the main window.`
+Prompt: `settings should not be a modal just make that a normal page view`
 
 Needs: none
 
-Desired user-visible outcome: Settings opens as its own window while the main page stays, each tab swaps the page in place, Escape closes it and it comes back on the tab chosen last.
+Desired user-visible outcome: Settings opens as a page in the main window, the sidebar Settings row selects it, the section tabs swap the page in place, mouse back and forward step the section history and it comes back on the section chosen last.
 
 #### Test Execution
 > **Feature File:** [MUE-207](app-shell/settings-window.md)
@@ -4855,7 +4855,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-204 | Dashboard window | App shell | [MUE-204](app-shell/dashboard-window.md) |
 | MUE-205 | Sidebar navigation | App shell | [MUE-205](app-shell/sidebar.md) |
 | MUE-206 | Reorder sidebar items | App shell | [MUE-206](app-shell/sidebar-order.md) |
-| MUE-207 | Settings window and panes | App shell | [MUE-207](app-shell/settings-window.md) |
+| MUE-207 | Settings page and panes | App shell | [MUE-207](app-shell/settings-window.md) |
 | MUE-208 | Launch at login | App shell | [MUE-208](app-shell/launch-at-login.md) |
 | MUE-209 | Application menus | App shell | [MUE-209](app-shell/app-menus.md) |
 | MUE-210 | Onboarding | App shell | [MUE-210](app-shell/onboarding.md) |

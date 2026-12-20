@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar and choose the **Dictation** tab in the Settings window's toolbar.
+1. Click **Settings** in the sidebar and choose the **Dictation** tab in the Settings page's section navigation.
 2. Under **Dictation cleanup**, check that **AI transcript cleanup** is off and that no other row appears in the section.
 3. Open TextEdit, click in a new document and hold the dictation shortcut. Say `We keep the Kestrelite frames, scratch that, we drop the painted glass` and release.
 4. Read the inserted words in TextEdit.

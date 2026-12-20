@@ -410,8 +410,13 @@ final class MuesliDatePanelHost {
         let margin = Self.shadowMargin
         let panelHeight = max((fitted.height.isFinite ? fitted.height : 0) - 2 * margin, rem(300))
         let panelSize = CGSize(width: width, height: panelHeight)
-        let visible = (parent?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let frame = MuesliMenuPanelLayout.place(anchor: anchor, panelSize: panelSize, visibleFrame: visible)
+        let visible = MuesliMenuPanelLayout.visibleFrame(
+            for: anchor,
+            screens: NSScreen.screens.map { ($0.frame, $0.visibleFrame) },
+            parentVisibleFrame: parent?.screen?.visibleFrame
+        )
+        let frame = MuesliMenuPanelLayout.place(anchor: anchor, panelSize: panelSize,
+                                                visibleFrame: visible, zoom: MuesliTheme.zoom.factor)
         let panelWindow = MuesliMenuPanelWindow()
         let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
                                  width: panelSize.width + 2 * margin, height: panelSize.height + 2 * margin)

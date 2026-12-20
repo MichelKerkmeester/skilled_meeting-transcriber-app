@@ -1461,7 +1461,9 @@
     "shortcut hint",
     "recording dot",
     "update badge",
-    "settings row"
+    "settings row",
+    "folder row",
+    "folder disclosure"
    ],
    "parts": [
     {

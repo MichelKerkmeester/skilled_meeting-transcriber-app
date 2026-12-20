@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Insights screen opens from a figure of the Meetings gray line, names the origin list then Insights and shows the redesigned page: the period totals under Overview, the Daily activity bar chart, the numbered Dictation streaks calendar, the app and meeting type breakdowns, separate Dictation and Meetings word chips, the All time row and the collapsed Curiosities row. It matters because these panels are the only place that sums a person's local history in one view.
+This scenario checks that the Insights screen opens from its Capture sidebar row and from a figure of the Meetings gray line, names the origin list then Insights and shows the redesigned page: the period totals under Overview, the Daily activity bar chart, the numbered Dictation streaks calendar, the app and meeting type breakdowns, separate Dictation and Meetings word chips, the All time row and the collapsed Curiosities row. It matters because these panels are the only place that sums a person's local history in one view.
 
 ---
 
@@ -30,8 +30,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber and click **Meetings** in the sidebar.
-2. Click the **words** figure in the gray line under the search field.
+1. Open Skilled Transcriber and click **Insights** in the Capture group of the sidebar.
+2. Click **Meetings** in the sidebar, then click the **words** figure in the gray line under the search field.
 3. Read the breadcrumb header and the four period choices.
 4. Read the four totals under **Overview** and the date range beside it.
 5. Click **90 days**, then click **30 days**.
@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the Insights screen replaces the Meetings page and the header reads **Meetings**, then **Insights**, with the period picker, refresh and **Save image** on the right.
+- Step 2: the Insights row sits in Capture with its chart glyph, label and numbered shortcut, and the stat strip figure opens the same page. The header reads **Meetings**, then **Insights**, with the period picker, refresh and **Save image** on the right.
 - Step 3: the period picker offers **30 days**, **90 days**, **12 months** and **All time** with **30 days** selected.
 - Step 4: **Overview** shows the date range and four totals: **Words dictated** with a session count, **Words transcribed** with **In meetings**, **Meetings** with the recorded duration and **Dictation pace** with words per minute.
 - Step 5: the date range and every figure update with the chosen period.

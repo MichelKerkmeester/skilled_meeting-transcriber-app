@@ -14,7 +14,7 @@ enum SidebarOrder {
     /// The saved order. Chat keeps its place here so saved orders stay valid, and draws in the
     /// App section, which the saved order does not arrange.
     static let defaults: [DashboardTab] = [
-        .timeTurner, .dictations, .vidshots, .meetings, .templates, .people, .meetingChat, .dictionary
+        .timeTurner, .dictations, .vidshots, .insights, .meetings, .templates, .people, .meetingChat, .dictionary
     ]
 
     /// A saved order may name a destination that is gone, such as the Timeline that folded into

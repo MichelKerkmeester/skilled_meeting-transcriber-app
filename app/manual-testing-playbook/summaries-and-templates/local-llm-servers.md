@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar.
-2. Click the **Meetings** tab in the Settings window's toolbar.
+2. Click the **Meetings** tab in the Settings page's section navigation.
 3. Choose **Ollama** in the **Summary backend** pop-up and read the two rows under it.
 4. Choose **LM Studio** in the **Summary backend** pop-up and read the two rows under it.
 5. Choose **Ollama** in the **Summary backend** pop-up, then click **Meetings** in the sidebar.

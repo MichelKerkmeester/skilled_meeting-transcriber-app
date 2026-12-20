@@ -162,7 +162,7 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "people-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/quill-answer-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "search-results-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "settings-window.swift", reason: "chromeless hit area on a custom page control"),
+        AllowlistEntry(rule: "plain", file: "settings-page.swift", reason: "chromeless hit area on a custom page control"),
         AllowlistEntry(rule: "plain", file: "shortcuts-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "transcript-bubble.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
     ]

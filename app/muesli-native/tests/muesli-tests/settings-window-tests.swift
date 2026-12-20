@@ -17,11 +17,11 @@ private enum SettingsWindowTestSources {
     }
 }
 
-// MARK: - 1. TABS AND LAST TAB
+// MARK: - 1. SECTIONS AND LAST SECTION
 @Suite("Settings window tabs")
 @MainActor
 struct SettingsWindowTabsTests {
-    @Test("The toolbar holds the eight tabs in order, each with a glyph")
+    @Test("The page section navigation holds the eight sections in order, each with a glyph")
     func tabOrder() {
         #expect(SettingsTab.allCases.map(\.title) == [
             "General", "Dictation", "Meetings", "Appearance", "Experimental", "Models", "Shortcuts", "About",
@@ -42,7 +42,7 @@ struct SettingsWindowTabsTests {
         #expect(SettingsTab(.about) == .about)
     }
 
-    @Test("The four moved pages open the window, Settings on its last tab, and the main pages stay pages")
+    @Test("The four destinations live in the Settings page, Settings on its last section, and the main pages stay pages")
     func movedPages() {
         #expect(DashboardTab.allCases.filter(SettingsTab.opens) == [.models, .shortcuts, .settings, .about])
         #expect(SettingsTab(movedPage: .settings) == nil)
@@ -54,7 +54,7 @@ struct SettingsWindowTabsTests {
         #expect(DashboardTab.restored("models") == .models)
     }
 
-    @Test("The window reopens on the last tab, and a missing or unknown value opens General")
+    @Test("The page reopens on the last section, and a missing or unknown value opens General")
     func lastTabStore() throws {
         let defaults = try #require(UserDefaults(suiteName: "settings-window-\(UUID())"))
         let store = SettingsWindowStore(defaults: defaults)
@@ -66,26 +66,52 @@ struct SettingsWindowTabsTests {
     }
 }
 
-// MARK: - 2. ROUTE, ESCAPE, TITLE AND SIZE
+// MARK: - 2. ROUTE, HISTORY AND SECTION NAVIGATION
 @Suite("Settings window routing")
 @MainActor
 struct SettingsWindowRoutingTests {
-    @Test("A deep link selects its tab and heading and asks the window to come forward")
+    @Test("A deep link opens the Settings page on its section and heading, and keeps back and forward history")
     func deepLink() {
         let state = AppState()
         state.selectedTab = .meetings
         var presented = 0
-        state.settingsWindowPresenter = { presented += 1 }
+        state.settingsPagePresenter = { presented += 1 }
         SettingsSearchIndex.open(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"),
                                  source: "Chat", appState: state)
+        #expect(state.selectedTab == .settings)
         #expect(state.selectedSettingsTab == .meetings)
         #expect(state.settingsSearchAnchor == "settings.section.Meeting summaries")
         #expect(state.settingsOpenedFrom == "Chat")
         SettingsSearchIndex.open(.about, appState: state)
         #expect(state.selectedSettingsTab == .about)
         #expect(state.settingsOpenedFrom == nil)
-        #expect(state.selectedTab == .meetings)
+        #expect(state.selectedTab == .settings)
         #expect(presented == 2)
+        #expect(state.settingsPageBack())
+        #expect(state.selectedSettingsTab == .meetings)
+        #expect(state.settingsPageForward())
+        #expect(state.selectedSettingsTab == .about)
+    }
+
+    @Test("Settings section history steps back and forward, drops forward on a new move and stops at the ends")
+    func sectionHistory() {
+        var history = SettingsSectionHistory()
+        #expect(!history.canGoBack && !history.canGoForward)
+        #expect(history.goBack() == nil && history.goForward() == nil)
+        history.go(to: .dictation)
+        history.go(to: .models)
+        #expect(history.location == .models)
+        #expect(history.canGoBack && !history.canGoForward)
+        #expect(history.goBack() == .dictation)
+        #expect(history.canGoForward)
+        #expect(history.goForward() == .models)
+        #expect(history.goBack() == .dictation)
+        history.go(to: .shortcuts)
+        #expect(history.location == .shortcuts)
+        #expect(!history.canGoForward)
+        // Moving to the section already shown adds no history step.
+        history.go(to: .shortcuts)
+        #expect(history.back == [.general, .dictation])
     }
 
     @Test("The Settings row opens About for an app update, the cleanup models for a model update, else the last tab")
@@ -105,21 +131,20 @@ struct SettingsWindowRoutingTests {
         #expect(!MuesliUpdateBadge.appUpdatePending(.upToDate))
     }
 
-    @Test("Escape in the search clears a query first, then closes the window")
-    func escapeLayers() {
-        #expect(SettingsWindowEscape.action(query: "float") == .clearQuery)
-        #expect(SettingsWindowEscape.action(query: "") == .closeWindow)
-    }
-
-    @Test("Command-F searches the Settings window while it is key, and the main window otherwise")
-    func findTarget() {
-        let settings = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
-        settings.identifier = SettingsWindowController.windowIdentifier
-        let main = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
-        main.identifier = NSUserInterfaceItemIdentifier("muesli.history")
-        #expect(SettingsWindowFind.searchesSettings(keyWindow: settings))
-        #expect(!SettingsWindowFind.searchesSettings(keyWindow: main))
-        #expect(!SettingsWindowFind.searchesSettings(keyWindow: nil))
+    @Test("The Settings page is a regular main window page with its own section navigation and search")
+    func settingsPageIsANormalPage() throws {
+        let detail = try SettingsWindowTestSources.source("dashboard-root-view.swift")
+        #expect(detail.contains("SettingsPageView(appState: appState, controller: controller)"))
+        let page = try SettingsWindowTestSources.source("settings-page.swift")
+        #expect(page.contains("private func sectionNavigation("))
+        #expect(page.contains("MuesliToolbarTabs(tabs: tabs, selection: tabSelection"))
+        #expect(page.contains("settings.page.search"))
+        #expect(!page.contains("SettingsWindowController"))
+        #expect(!page.contains("NSWindow("))
+        let controller = try SettingsWindowTestSources.source("muesli-controller.swift")
+        #expect(controller.contains("appState.selectedTab = .settings"))
+        #expect(controller.contains("func settingsPageBack()"))
+        #expect(controller.contains("func settingsPageForward()"))
     }
 
     @Test("A found row's text lines up with the form's, whatever the row pads")
@@ -129,27 +154,16 @@ struct SettingsWindowRoutingTests {
         #expect(SettingsFormMetrics.resultListInset >= 0)
     }
 
-    @Test("The title follows the tab and reads Search while a query runs")
-    func title() {
-        #expect(SettingsWindowTitle.title(tab: .models, query: "") == "Models")
-        #expect(SettingsWindowTitle.title(tab: .models, query: "  ") == "Models")
-        #expect(SettingsWindowTitle.title(tab: .general, query: "sync") == "Search")
+    @Test("The section navigation metrics scale with the zoom from unzoomed points")
+    func sectionNavigationMetrics() {
+        #expect(SettingsPageMetrics.navigationHeight == rem(64))
+        #expect(SettingsPageMetrics.navigationInset == MuesliTheme.spacing16)
+        #expect(SettingsPageMetrics.searchWidth == rem(190))
     }
 
-    @Test("The window is 940 by 640 at 100 percent and grows with the zoom up to the screen")
-    func zoomedSize() {
-        let visible = CGSize(width: 1440, height: 900)
-        #expect(SettingsWindowMetrics.contentSize(factor: 1, visible: visible) == CGSize(width: 940, height: 640))
-        #expect(SettingsWindowMetrics.contentSize(factor: 0.8, visible: visible) == CGSize(width: 940, height: 640))
-        let zoomed = SettingsWindowMetrics.contentSize(factor: 1.25, visible: visible)
-        #expect(zoomed == CGSize(width: 1175, height: 800))
-        let capped = SettingsWindowMetrics.contentSize(factor: 2, visible: visible)
-        #expect(capped == CGSize(width: 1296, height: 810))
-    }
-
-    @Test("The window and the tab list add no native menu, pop-up or raw colour")
+    @Test("The page, the section navigation and the search add no native menu, pop-up or raw colour")
     func customControlsOnly() throws {
-        for file in ["settings-window.swift", "design-system/molecules/muesli-toolbar-tabs.swift", "settings-section-list.swift"] {
+        for file in ["settings-page.swift", "design-system/molecules/muesli-toolbar-tabs.swift", "settings-section-list.swift"] {
             let text = try SettingsWindowTestSources.source(file)
             let native = text.range(of: #"(?<![A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu"#, options: .regularExpression)
             #expect(native == nil, "native menu in \(file)")

@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar, click the **Meetings** tab in the Settings window's toolbar and set **Name speakers automatically** to **Off**. Note the value you had first.
+1. Click **Settings** in the sidebar, click the **Meetings** tab in the Settings page's section navigation and set **Name speakers automatically** to **Off**. Note the value you had first.
 2. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**.
 3. In the panel titled **Import Audio File for Transcription**, choose the fixture audio file and click Open. When the new meeting opens, click **Transcript**.
 4. Click the label at the top of a part A line, then type `Teasel` in **Search or add a name** and choose `Captain Teasel`.

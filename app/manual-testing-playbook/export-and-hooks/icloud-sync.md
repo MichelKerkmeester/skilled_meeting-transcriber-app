@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Muesli and click **Settings** in the sidebar.
-2. Choose the **General** tab in the Settings window's toolbar.
+2. Choose the **General** tab in the Settings page's section navigation.
 3. Read the **iCloud sync** section.
 4. Click **Set up sync**.
 5. Close the window that opens with its close button.

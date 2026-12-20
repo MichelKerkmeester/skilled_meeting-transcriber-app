@@ -162,24 +162,27 @@ Avoid repeating headings in subtitles; retain short explanations of consequences
 privacy and prerequisites. Put optional setup instructions in disclosures.
 Never reduce body/helper sizes to conceal overflow.
 
-Settings is a separate window, not a page of the main window. Its toolbar tabs
-are General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and
-About, in that order. iCloud Sync lives in General, and Computer Use, Quill and
-Cotypist live in Experimental. The meeting-chat destination is labeled Chat and
-opens the separate chat window. See "Settings window and toolbar tabs" below.
+Settings is a regular page of the main window with its own section navigation,
+not a separate window. Its sections are General, Dictation, Meetings, Appearance,
+Experimental, Models, Shortcuts and About, in that order. iCloud Sync lives in
+General, and Computer Use, Quill and Cotypist live in Experimental. The
+meeting-chat destination is labeled Chat and opens the separate chat window. See
+"Settings page and section navigation" below.
 
-### Settings window and toolbar tabs
+### Settings page and section navigation
 
-Settings, Models, Shortcuts and About open in one separate window, as Raycast's
-settings do, so Settings is "easily closable and viewable" from any window. The
-main window keeps the pages that hold the operator's own content. The parts live
-in `settings-window.swift` (`SettingsWindowController`, `SettingsWindowContent`,
-`SettingsTab`, `SettingsWindowSearch`) and `muesli-toolbar-tabs.swift`
-(`MuesliToolbarTabs`, `MuesliToolbarTabButton`, `MuesliToolbarTab`), and the
-visual reference is the **Settings Window and Toolbar Tabs** entry in
-`muesli-design-system.html`. The tab list follows Untitled UI's Tabs in its
-`button-gray` type, with React Aria's keys and Radix's part split. Nothing from
-the references' CSS crosses over: every value is a theme role or a `rem` step.
+Settings, Models, Shortcuts and About open as one regular page in the main window
+content area beside the sidebar, chosen from the sidebar Settings row like any
+other page. The page draws its own section navigation row and a search over every
+setting and shortcut, and it keeps section back and forward history through
+`SettingsSectionHistory`. The parts live in `settings-page.swift` (`SettingsPageView`,
+`SettingsTab`, `SettingsSectionHistory`, `SettingsWindowSearch`) and
+`muesli-toolbar-tabs.swift` (`MuesliToolbarTabs`, `MuesliToolbarTabButton`,
+`MuesliToolbarTab`), and the visual reference is the **Settings Page and Section
+Navigation** entry in `muesli-design-system.html`. The tab list follows Untitled
+UI's Tabs in its `button-gray` type, with React Aria's keys and Radix's part
+split. Nothing from the references' CSS crosses over: every value is a theme role
+or a `rem` step.
 
 - **References.** The tab list is built from three open-source tab components.
   - [Untitled UI Tabs](https://www.untitledui.com/react/components/tabs) gives
@@ -226,24 +229,23 @@ the references' CSS crosses over: every value is a theme role or a `rem` step.
   fill, which the chip fill alone nearly matches. `.dot` is a 6 point `accent` dot for something waiting, the app update on
   About and a cleanup model update on Models, read by VoiceOver as its label. A
   tab with no hits during a search draws in `textTertiary` and stays selectable.
-- **Search.** The field at the toolbar's trailing edge, 190 points on
+- **Search.** The field at the section navigation's trailing edge, 190 points on
   `surfacePrimary` at `cornerMedium`, searches the settings index and the
   Shortcuts table at once. The results list matching settings with their live
   controls, then matching shortcuts with the same `MuesliKeyCap` the Shortcuts
   table draws. A found row's text lines up with the form's 22 point inset. With
   no hit the list reads "No matching settings or shortcuts". Command-F focuses
-  this field while the window is in front, and only reaches the main window's
-  search from the main window. Return opens the first hit.
-  Escape clears a query, and a second Escape closes the window. The title reads
-  Search while a query runs and the tab's name otherwise.
-- **Pages.** The panes are the views the main window drew before, so a setting
+  this field while the Settings page is open in the main window. Return opens the
+  first hit. Escape clears a query.
+- **Sections.** The panes are the views the main window drew before, so a setting
   reads and applies as it did. `SettingsPageLayout` draws only the form, under the
   page's own search when it has one, such as Models. The section list and its
   native section menu are gone.
 - **Sidebar.** The App group holds Chat and Terminal, which open the chat window.
-  One Settings row sits at the foot of the column behind a hairline, never
-  selected, with Command-comma as its hover key. It carries the update badge of
-  the tab that holds one, the app update first, and opens the window on that tab.
+  One Settings row sits at the foot of the column behind a hairline, selected
+  while the Settings page is open, with Command-comma as its hover key. It carries
+  the update badge of the section that holds one, the app update first, and opens
+  the page on that section.
 
 ### Progressive Settings detail
 
@@ -1157,7 +1159,7 @@ Component page: [Calendar](./components/calendar/README.md)
 
 The dashboard navigation sidebar, drawn as the full 196 point column beside the detail in regular mode, as the 68 point icon rail, or as the expanded overlay in compact mode. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/sidebar) for the state split (one `SidebarProvider` model read through `useSidebar`, with separate desktop `open` and mobile `openMobile` states), its `icon` collapsible mode, its one `SIDEBAR_KEYBOARD_SHORTCUT` constant that every trigger routes through `toggleSidebar`, and its trigger named Toggle Sidebar. Follows [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) for the anatomy (logo, search field, a nav list with section subheadings, footer items), the slim 68 point rail (`MAIN_SIDEBAR_WIDTH = 68`), the current row marked as the page (`aria-current`) and the same content rendered in a mobile drawer host. The row density is the app's own Raycast list density.
 
-**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case), `row` lines 28 points high one point apart (Meetings lists no folder rows under it, since the meetings browser's first column holds the folder tree), a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`MuesliUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `MuesliUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
+**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case, Library holds Meetings, Templates, People and Dictionary and Capture holds Time Turner, Dictations, Vidshots and Insights), `row` lines 28 points high one point apart, a nested collapsible `folder row` tree under Meetings with its count and disclosure chevron, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`MuesliUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline, selected while the Settings page is open. A folder click opens the browser through `openFolderBrowser`, folders reorder by drag through `FolderDropDelegate`, and meetings drop on a folder to move there. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `MuesliUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
 
 **Variants and sizes.** One axis, `presentation`, with three values that come from `DashboardSidebarPresentation.style`. `inline` is the full 196 point column beside the detail in regular mode. `rail` is the 68 point icon rail, used for the regular collapsed choice and for the compact closed state, and keeps the section order with its icons and tooltips. `overlay` is the full 196 point sidebar drawn in `DashboardSidebarOverlay` above the detail in compact mode. Below `DashboardWindowLayout.sidebarOverlayBreakpoint` (760 points at actual size, compared in unzoomed points through `rem(760)`) the sidebar starts as the rail whatever the regular collapse choice is. The regular choice is remembered in `DashboardSidebarPresentation.isWideCollapsed` and restored when the window grows past the breakpoint. There is one size of each presentation.
 
@@ -1210,7 +1212,7 @@ The reusable interaction layer that closes an in-window overlay when the person 
 
 **States.** Inactive and active. Inactive installs no monitor and returns nil from hit testing. Active with `outsideClick` hit-tests only outside the protected frame. Active with `escape` watches only its own host window. A trigger that is switched off is simply absent. The layer draws nothing and has no visual states.
 
-**Keyboard and accessibility.** The layer is decorative and hidden from VoiceOver. It never becomes a focus stop. An Escape key in another window, such as the Settings window or a floating Menu panel, or while a sheet hangs from the host window, is left alone. A text input takes Escape first while it composes marked text, and while a text field inside the protected frame is being edited, such as a rename field in the overlay, as the innermost layer owns Escape. A text field outside the protected frame never holds Escape back. A click inside the protected frame passes through to the overlay content. A click outside is consumed so the detail under a scrim never receives it.
+**Keyboard and accessibility.** The layer is decorative and hidden from VoiceOver. It never becomes a focus stop. An Escape key in another window, such as an open menu panel or a floating panel, or while a sheet hangs from the host window, is left alone. A text input takes Escape first while it composes marked text, and while a text field inside the protected frame is being edited, such as a rename field in the overlay, as the innermost layer owns Escape. A text field outside the protected frame never holds Escape back. A click inside the protected frame passes through to the overlay content. A click outside is consumed so the detail under a scrim never receives it.
 
 **Usage.**
 
@@ -1670,7 +1672,7 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 
 **Anatomy.** Slots in drawing order: the `tabs` row, each `tab label` in 14 point medium, the optional `key cap` beside it, and the 2 point `indicator` rule under the chosen tab over the row's `listHairline`. The row is 36 points high with a 20 point gap between tabs, and the selected label reads `textPrimary` while the rest read `listAsh`.
 
-**Variants and sizes.** One size, one tone. A tab may carry a key cap, and the chosen tab's cap stays full strength while the others sit at reduced opacity. There is no axis. The Settings window's icon-over-label toolbar is a separate component, `MuesliToolbarTabs`.
+**Variants and sizes.** One size, one tone. A tab may carry a key cap, and the chosen tab's cap stays full strength while the others sit at reduced opacity. There is no axis. The Settings page's icon-over-label section navigation is a separate component, `MuesliToolbarTabs`.
 
 **States.** Rest, hovered, selected and disabled. Hover lifts the label to `textPrimary`, the chosen tab draws the accent rule, and keyboard focus draws the 2 point accent ring above the rule. Disabled tabs dim and keep their labels. Selection never changes a label's weight.
 
@@ -1679,7 +1681,7 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 **Usage.**
 
 - Use it for two flat panes over one document, such as a meeting's Notes and Transcript.
-- Use `MuesliToolbarTabs` for the Settings window's icon and label tabs.
+- Use `MuesliToolbarTabs` for the Settings page's in-page section navigation.
 - Use `MuesliSegmentedControl` for a mode switch that changes the whole page.
 
 Swift: `MuesliUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `muesli-underline-tabs.swift`, with the model `MuesliUnderlineTabsLogic`.
@@ -1688,7 +1690,7 @@ Component page: [Underline tabs](./components/underline-tabs/README.md)
 
 #### Toolbar tabs
 
-The tab list a window toolbar draws, as the Settings window does: an icon over a short label per tab, the open tab on the selected fill and an optional count or dot badge. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `button-gray` type for the anatomy and states, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the arrow and Home and End keys with wrapping, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
+The tab list the Settings page draws as its in-page section navigation: an icon over a short label per tab, the open tab on the selected fill and an optional count or dot badge. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `button-gray` type for the anatomy and states, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the arrow and Home and End keys with wrapping, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
 
 **Anatomy.** Slots in drawing order: the `tabs` row, each `tab icon` at `glyphMedium`, the `tab label` in 11 point medium, and the optional `badge` at the glyph's top trailing corner. Each tab is a `MuesliToolbarTabButton` at least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and `backgroundHover` under the pointer at `cornerMedium`.
 
@@ -1696,11 +1698,11 @@ The tab list a window toolbar draws, as the Settings window does: an icon over a
 
 **States.** Rest, hovered, selected, focused and dimmed. The open tab reads `textPrimary` on `surfaceSelected`, hover takes `backgroundHover`, and a tab with no search hits draws in `textTertiary` while staying selectable. While the list holds the keyboard focus, the open tab draws a 2 point accent ring. One label weight serves every state.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA tabs pattern with automatic activation: Left and Right move and open the previous or next tab and wrap, Home and End jump to the first and last, and the open tab follows focus. VoiceOver reads the tab name, "Tab 3 of 8" and any badge value, with the selected trait on the open tab. Each tab carries an identifier for the window's UI checks.
+**Keyboard and accessibility.** Maps to the WAI-ARIA tabs pattern with automatic activation: Left and Right move and open the previous or next tab and wrap, Home and End jump to the first and last, and the open tab follows focus. VoiceOver reads the tab name, "Tab 3 of 8" and any badge value, with the selected trait on the open tab. Each tab carries an identifier for the page's UI checks.
 
 **Usage.**
 
-- Use it for the Settings window's tab list, with its search counts and update dot.
+- Use it for the Settings page's section navigation, with its search counts and update dot.
 - Use `MuesliUnderlineTabs` for tabs directly over a document.
 - Use `MuesliSegmentedControl` for an inline mode switch inside a page.
 
@@ -1980,7 +1982,7 @@ The one update capsule of the app: a compact text badge that sits beside the sid
 
 **Anatomy.** One `label` slot, a single word in `MuesliTheme.onAccent` at 11 point bold inside a capsule filled with `MuesliTheme.accent`, padded 8 points horizontally and 4 points vertically. The capsule carries no glyph.
 
-**Variants and sizes.** Two axes: `state` with `available` reading Update and `ready` reading Ready, and `destination` with `about` for an app update and `models` for a cleanup model update. The optional `size` axis has `label` and `indicator`, where the indicator trims the horizontal padding from `spacing8` to `spacing6` so the row can give the badge less room before its label truncates. The badge stays fixed to its content so it never wraps or truncates. `MuesliUpdateBadge.Status` derives the state, destination, copy and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings window share one decision.
+**Variants and sizes.** Two axes: `state` with `available` reading Update and `ready` reading Ready, and `destination` with `about` for an app update and `models` for a cleanup model update. The optional `size` axis has `label` and `indicator`, where the indicator trims the horizontal padding from `spacing8` to `spacing6` so the row can give the badge less room before its label truncates. The badge stays fixed to its content so it never wraps or truncates. `MuesliUpdateBadge.Status` derives the state, destination, copy and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings page share one decision.
 
 **States.** Rest, hover, pressed and focused through the shared plain button style when an action is set. A badge without an action draws the same capsule as static content. It never shows a disabled state, because an update badge exists only while the update does.
 
@@ -2010,7 +2012,7 @@ The one renderer of a settings row's control, driven by the canonical setting de
 
 **Usage.**
 
-- Use it for every settings row in the Settings window, a settings search result, a shortcut row and a Models field.
+- Use it for every settings row in the Settings page, a settings search result, a shortcut row and a Models field.
 - Use `SettingsRow` with `MuesliSettingAvailability` when the reason belongs in the label column, and pass `showsUnavailableReason: false` so the slots are never drawn twice.
 - Use `MuesliPopUpButton` directly when a finite choice appears outside Settings.
 - Never build a per-screen switch or menu binding for a setting already in the definitions.

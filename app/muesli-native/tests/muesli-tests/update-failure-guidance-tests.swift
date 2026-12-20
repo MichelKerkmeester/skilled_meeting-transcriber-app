@@ -287,12 +287,15 @@ struct SidebarHitAreaTests {
             index(of: ".contentShape(Rectangle())", in: sidebarItem))
     }
 
-    @Test("the sidebar lists no folder rows, since the browser's first column holds the folder tree")
-    func sidebarLeavesTheFolderTreeToTheBrowser() throws {
+    @Test("the sidebar lists the nested folder tree under Meetings and opens a folder in the browser")
+    func sidebarRestoresFolderTree() throws {
         let sidebar = try source("design-system/organisms/sidebar-view.swift")
-        #expect(!sidebar.contains("private func meetingFilterRow("))
-        #expect(!sidebar.contains("private func folderRenameField"))
-        #expect(!sidebar.contains("ForEach(appState.folders"))
+        #expect(sidebar.contains("private func meetingFilterRow("))
+        #expect(sidebar.contains("private func folderRenameField"))
+        #expect(sidebar.contains("ForEach(folderTree.visibleFolders)"))
+        #expect(sidebar.contains("controller.openFolderBrowser(.folder(folder.id))"))
+        #expect(sidebar.contains("FolderDropDelegate("))
+        #expect(sidebar.contains(".dropDestination(for: String.self)"))
         let browser = try source("meetings-view.swift")
         #expect(browser.contains("func pinnedScopes("))
     }

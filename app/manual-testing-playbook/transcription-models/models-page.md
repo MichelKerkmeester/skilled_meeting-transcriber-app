@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Command-comma, then click the **Models** tab in the Settings window's toolbar.
+1. Press Command-comma, then click the **Models** tab in the Settings page's section navigation.
 2. Read the list, then type `whisper` in **Search models…**.
 3. Clear the search, open **All categories** and choose **Cleanup**, then choose **All categories** again.
 4. Read the **Dictation** rows: the status pill column before each logo, the model name, the Language, Precision or Output value chips after the name where the model exposes them and the size at the right edge.
@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the Settings window shows the **Models** tab, and the list shows **Dictation**, **Live meetings**, **Cleanup** and **Quill** headings. The **Parakeet** row reads **Active** in green and the **Whisper** row reads **Downloaded**.
+- Step 1: the Settings page shows the **Models** tab, and the list shows **Dictation**, **Live meetings**, **Cleanup** and **Quill** headings. The **Parakeet** row reads **Active** in green and the **Whisper** row reads **Downloaded**.
 - Step 2: only rows with Whisper in their name or description remain.
 - Step 3: only the **Cleanup** group shows, then every group again.
 - Step 4: every status pill shares one column before the logo, every logo and name starts at one x, the **Language**, **Precision** or **Output** chip follows the name where the model exposes one and the size sits at the right edge.

@@ -138,6 +138,9 @@ Before the change the page had a grouping switch and the browser defaulted to Ic
 | R7 | Rows show up to three avatars and +N, the preview shows chips, a hover opens the person card, a click opens People, the key opens the card, and the card's three actions work | P0 |
 | R8 | No new native dropdown, menu or context menu, and tokens only | P0 |
 | R9 | Design-system entries name their library references, docs and renders align, and two gates pass at or above 2928 tests | P0 |
+
+> **Note 2026-12-20:** R6 was reversed by operator decision in packet 117-operator-navigation-and-pages. The operator chose "Restore full tree (Recommended)" after testing the installed app, so the sidebar lists the nested, collapsible meeting folder tree under the Meetings row again while the browser's column 1 keeps its folders.
+
 <!-- /ANCHOR:requirements -->
 
 ---

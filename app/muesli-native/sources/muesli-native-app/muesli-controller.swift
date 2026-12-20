@@ -1177,11 +1177,12 @@ public final class MuesliController: NSObject {
                 self?.applyMeetingInputDevice(deviceID)
             }
         }
-        appState.settingsWindowPresenter = { [weak self] in self?.presentSettingsWindow() }
+        appState.settingsPagePresenter = { [weak self] in self?.presentSettingsPage() }
     }
 
     func start() {
         hasStarted = true
+        installPageHistoryMonitor()
         Task { await medASRTerms.refresh() }
         MuesliController.current = self
         // Cotypist (experimental): serve the embedded typeahead input method when the build has one.
@@ -6912,7 +6913,13 @@ public final class MuesliController: NSObject {
 
     /// Moves the folder browser to a place, keeping the place left behind for Back. Unfiled has no
     /// folder id, so the sidebar's selected folder clears there while the browser stays at Unfiled.
+    /// A sidebar folder click opens the browser on the Meetings page from wherever the person was.
     func openFolderBrowser(_ location: MeetingsFolderLocation) {
+        appState.meetingChatDocumentTarget = nil
+        appState.selectedTab = .meetings
+        appState.meetingsNavigationState = .browser
+        appState.selectedMeetingID = nil
+        appState.selectedMeetingRecord = nil
         appState.folderBrowserHistory.go(to: location)
         appState.selectedFolderID = location.folderID
         syncAppState()
@@ -6930,6 +6937,24 @@ public final class MuesliController: NSObject {
         appState.folderBrowserHistory.goForward()
         appState.selectedFolderID = appState.folderBrowserHistory.location.folderID
         syncAppState()
+    }
+
+    /// Returns from an open meeting document to where it was opened from, the same as the page's
+    /// header Back button: Chat or Time Turner when it came from a chat source, the search results
+    /// when it was opened from search, and the Meetings browser otherwise.
+    func backFromMeetingDocument() {
+        if appState.meetingChatDocumentTarget != nil {
+            returnToMeetingChat()
+            return
+        }
+        if appState.isSearchActive, case .document = appState.meetingsNavigationState {
+            appState.meetingsNavigationState = .browser
+            appState.selectedMeetingID = nil
+            appState.selectedMeetingRecord = nil
+            syncAppState()
+            return
+        }
+        showMeetingsHome(folderID: appState.selectedFolderID)
     }
 
     func showMeetingDocument(id: Int64) {
@@ -7028,38 +7053,36 @@ public final class MuesliController: NSObject {
         openSettings()
     }
 
-    /// Opens the Settings window on its last tab.
+    /// Opens the Settings page on its last section.
     @objc func openSettingsTab() {
         openSettings()
     }
 
-    // MARK: - SETTINGS WINDOW
-    private var settingsWindowController: SettingsWindowController?
+    // MARK: - SETTINGS PAGE
 
-    var isSettingsWindowShowing: Bool { settingsWindowController?.isShowing == true }
+    /// True while the Settings page is the main window's open page.
+    var isSettingsPageShowing: Bool { appState.selectedTab == .settings }
 
-    /// True while the Settings window shows one of the five Settings panes.
-    var isSettingsPaneShowing: Bool { isSettingsWindowShowing && appState.selectedSettingsTab.pane != nil }
+    /// True while the Settings page shows one of the five Settings panes.
+    var isSettingsPaneShowing: Bool { isSettingsPageShowing && appState.selectedSettingsTab.pane != nil }
 
-    /// The one route into the Settings window. With a destination it selects that tab, pane or
-    /// Models category and scrolls to `anchor`. Without one it reopens on the last tab. `source`
-    /// names the surface that asked, such as Chat, for the window's crumb.
+    /// The one route into the Settings page. With a destination it selects that section, pane or
+    /// Models category and scrolls to `anchor`. Without one it opens on the last section. `source`
+    /// names the surface that asked, such as Chat, for the page's crumb.
     func openSettings(_ destination: SettingsDestination? = nil, anchor: String? = nil, source: String? = nil) {
         if appState.isSearchActive { clearSearch() }
         guard let destination else {
-            let tab = settingsWindowController?.lastTab ?? SettingsWindowStore().lastTab
-            // A pane tab names its pane, so the page and the toolbar always agree.
-            if let pane = tab.pane { appState.selectedSettingsPane = pane }
-            appState.selectedSettingsTab = tab
+            let section = SettingsWindowStore().lastTab
+            appState.selectedSettingsTab = section
             appState.settingsOpenedFrom = source
-            presentSettingsWindow()
+            presentSettingsPage()
             return
         }
         SettingsSearchIndex.open(destination, anchor: anchor, source: source, appState: appState)
     }
 
-    /// Opens a destination that moved from the main window into the Settings window: Settings on
-    /// its last tab, Models, Shortcuts and About on their own.
+    /// Opens a destination that lives in the Settings page: Settings on its last section, Models,
+    /// Shortcuts and About on theirs.
     func openSettings(movedPage tab: DashboardTab) {
         if let settingsTab = SettingsTab(movedPage: tab) {
             switch settingsTab {
@@ -7072,26 +7095,93 @@ public final class MuesliController: NSObject {
         }
     }
 
-    /// Builds the window on first use and brings it forward. A controller that never started, as
-    /// in a test, keeps the selection and opens no window.
-    func presentSettingsWindow() {
+    /// Brings the main window forward on the Settings page. A controller that never started, as
+    /// in a test, keeps the selection and presents nothing.
+    func presentSettingsPage() {
         guard hasStarted else { return }
         guard config.hasCompletedOnboarding else {
             showOnboarding(resumeFrom: OnboardingProgress.load())
             return
         }
-        if settingsWindowController == nil {
-            settingsWindowController = SettingsWindowController(controller: self)
-        }
-        settingsWindowController?.show()
+        appState.selectedTab = .settings
+        SettingsWindowStore().lastTab = appState.selectedSettingsTab
+        presentHistoryWindow()
     }
 
-    func closeSettingsWindow() {
-        settingsWindowController?.close()
+    /// Steps the Settings page back to the previous section in its history. Does nothing at the
+    /// start of the history.
+    func settingsPageBack() {
+        guard appState.settingsPageBack() else { return }
+        SettingsWindowStore().lastTab = appState.selectedSettingsTab
+    }
+
+    /// Steps the Settings page forward to the next section in its history. Does nothing at the
+    /// end of the history.
+    func settingsPageForward() {
+        guard appState.settingsPageForward() else { return }
+        SettingsWindowStore().lastTab = appState.selectedSettingsTab
+    }
+
+    // MARK: - PAGE HISTORY NAVIGATION
+    private var pageHistoryMonitor: Any?
+
+    /// One app-level monitor for the mouse back and forward buttons and the trackpad swipe
+    /// gesture. It routes the event to the active page so no page installs a duplicate monitor.
+    func installPageHistoryMonitor() {
+        guard pageHistoryMonitor == nil else { return }
+        pageHistoryMonitor = NSEvent.addLocalMonitorForEvents(matching: [.otherMouseDown, .swipe]) { [weak self] event in
+            MainActor.assumeIsolated {
+                guard let self else { return event }
+                return self.handlePageHistoryEvent(event) ? nil : event
+            }
+        }
+    }
+
+    private func handlePageHistoryEvent(_ event: NSEvent) -> Bool {
+        let direction: PageHistoryDirection?
+        switch event.type {
+        case .otherMouseDown:
+            direction = PageHistoryEvent.direction(buttonNumber: event.buttonNumber)
+        case .swipe:
+            direction = PageHistoryEvent.direction(swipeDeltaX: event.deltaX)
+        default:
+            direction = nil
+        }
+        guard let direction else { return false }
+        guard event.window === historyWindowController?.presentationWindow else { return false }
+        let focus = PageHistoryFocus(
+            hasTextInput: Self.hasTextInputFocus(event.window?.firstResponder),
+            hasSheet: event.window?.attachedSheet != nil,
+            hasMenu: MuesliMenuPanelHost.shared.isOpen
+                || MuesliCustomPanelHost.shared.isOpen
+                || MuesliDatePanelHost.shared.isOpen
+                || MuesliContextMenuCoordinator.isAnyOpen
+        )
+        guard !PageHistoryRouter.blocks(focus) else { return false }
+        let page = PageHistoryPage.resolve(selectedTab: appState.selectedTab,
+                                          navigation: appState.meetingsNavigationState)
+        if let action = PageHistoryRouter.action(direction: direction, page: page, focus: focus) {
+            performPageHistoryAction(action)
+        }
+        return true
+    }
+
+    private static func hasTextInputFocus(_ responder: NSResponder?) -> Bool {
+        responder is NSTextView || responder is NSTextField
+    }
+
+    private func performPageHistoryAction(_ action: PageHistoryAction) {
+        switch action {
+        case .folderBack: folderBrowserBack()
+        case .folderForward: folderBrowserForward()
+        case .meetingBack: backFromMeetingDocument()
+        case .settingsBack: settingsPageBack()
+        case .settingsForward: settingsPageForward()
+        }
     }
 
     @objc func focusSearchField() {
-        if SettingsWindowFind.searchesSettings(keyWindow: NSApp.keyWindow) {
+        if appState.selectedTab == .settings, NSApp.keyWindow === historyWindowController?.presentationWindow {
             appState.settingsSearchFocusRequest &+= 1
             return
         }

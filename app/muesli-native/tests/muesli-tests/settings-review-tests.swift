@@ -117,7 +117,7 @@ struct SettingsReviewTests {
         #expect(model.destinationLabel == "View local models")
         #expect(model.destination == .models(.quill))
         #expect(SettingsSearchTopHit.modelValue(for: definitions[0], currentLabel: "Gemma 4 E2B") == nil)
-        let window = try Self.source("settings-window.swift")
+        let window = try Self.source("settings-page.swift")
         let list = try Self.source("settings-section-list.swift")
         let definitionsSource = try Self.source("muesli-settings-definitions.swift")
         #expect(list.contains("MuesliSearchHighlight(row.title"))
@@ -161,7 +161,7 @@ struct SettingsReviewTests {
         let config = AppConfig()
         let found = SettingsWindowSearch(query: "zzqx", shortcutEntries: shortcutEntries(config), config: config)
         #expect(found.isEmpty)
-        let window = try Self.source("settings-window.swift")
+        let window = try Self.source("settings-page.swift")
         let list = try Self.source("settings-section-list.swift")
         #expect(window.contains("Clear search"))
         #expect(list.contains("Clear search"))
@@ -184,8 +184,7 @@ struct SettingsReviewTests {
 
     @Test("General keyboard scrolling reaches Restart at the 125 percent zoom cap")
     func settingsViewReachesRestartAtZoomCap() throws {
-        let zoomed = SettingsWindowMetrics.contentSize(factor: 1.25, visible: CGSize(width: 1440, height: 900))
-        #expect(zoomed == CGSize(width: 1175, height: 800))
+        #expect(SettingsPageMetrics.navigationHeight == rem(64))
         let view = try Self.source("settings-view.swift")
         #expect(view.contains("Restart"))
         #expect(view.contains("SettingsGeneralCopy.restartExplanation"))
@@ -407,7 +406,7 @@ struct SettingsReviewTests {
 
     @Test("Shortcut and settings search use the shared highlight without private tinting")
     func shortcutSearchHighlightUsesSharedComponent() throws {
-        let window = try Self.source("settings-window.swift")
+        let window = try Self.source("settings-page.swift")
         let list = try Self.source("settings-section-list.swift")
         let layout = try Self.source("shortcuts-table-layout.swift")
         let view = try Self.source("shortcuts-view.swift")
@@ -794,7 +793,7 @@ struct SettingsReviewTests {
         #expect(view.contains("menuBarUpdateGuidance"))
         #expect(view.contains("block.showsUpdateFallback"))
         #expect(!view.contains("block.title == \"Update check failed\""))
-        let settings = try Self.source("settings-window.swift")
+        let settings = try Self.source("settings-page.swift")
         #expect(settings.contains("onOpenUpdater: { controller.checkForUpdates() }"))
         let dashboard = try Self.source("dashboard-root-view.swift")
         #expect(dashboard.contains("onOpenUpdater: { controller.checkForUpdates() }"))
@@ -823,7 +822,7 @@ struct SettingsReviewTests {
 
     @Test("Common actions stay always visible and clickable with Command-K as the power path")
     func commonActionsStayVisibleAndClickable() throws {
-        let files = ["settings-window.swift", "settings-section-list.swift", "settings-view.swift",
+        let files = ["settings-page.swift", "settings-section-list.swift", "settings-view.swift",
                      "shortcuts-view.swift", "shortcuts-table-layout.swift", "models-view.swift",
                      "models-list-layout.swift", "design-system/organisms/sidebar-view.swift", "about-view.swift",
                      "about-acknowledgements.swift"]
@@ -848,7 +847,7 @@ struct SettingsReviewTests {
         #expect(source["shortcuts-view.swift"]?.contains("MuesliActionBar(") == true)
         #expect(source["shortcuts-view.swift"]?.contains("onActions:") == true)
         #expect(source["shortcuts-view.swift"]?.contains("Review access") == true)
-        #expect(source["settings-window.swift"]?.contains("Rewrite selected text") == true
+        #expect(source["settings-page.swift"]?.contains("Rewrite selected text") == true
                 || source["settings-section-list.swift"]?.contains("Rewrite selected text") == true)
         let copy = try Self.source("muesli-settings-options.swift")
         #expect(copy.contains("Jump to section"))

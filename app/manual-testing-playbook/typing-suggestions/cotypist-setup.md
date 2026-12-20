@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Bring the System Settings window to the front, because the panel shows only while that window is in front.
+1. Bring the System Settings page to the front, because the panel shows only while that window is in front.
 2. Look in the input source list for the entry. If the list is empty, click another language and **English** again.
 3. If the entry is still missing, log out and back in, then turn **Typeahead suggestions** on again.
 

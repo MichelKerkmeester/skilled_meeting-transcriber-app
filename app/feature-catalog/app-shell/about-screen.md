@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The About screen shows the app name, tagline, version, update guidance, support links, app data folder, the app and upstream licenses, a full notices sheet and the libraries the app credits.
 
-It is the "About" tab of the Settings window. A user opens it from that tab, or from the sidebar's Settings row while it carries the "Update" badge, to read the version, to report a problem, to read the licenses and notices or to open the app data folder in Finder.
+It is the "About" tab of the Settings page. A user opens it from that tab, or from the sidebar's Settings row while it carries the "Update" badge, to read the version, to report a problem, to read the licenses and notices or to open the app data folder in Finder.
 
 ---
 

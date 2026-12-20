@@ -733,20 +733,8 @@ struct DashboardRootView: View {
                 PeopleView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .dictionary:
                 DictionaryView(appState: appState, controller: controller)
-            case .models:
-                ModelsView(appState: appState, controller: controller)
-            case .shortcuts:
-                ShortcutsView(appState: appState, controller: controller)
-            case .settings:
-                SettingsView(appState: appState, controller: controller)
-            case .about:
-                AboutView(
-                    appState: appState,
-                    onShare: { controller.openContributionSidebarShare($0) },
-                    onOpenManualDiagnosticReport: { controller.openManualDiagnosticReport() },
-                    onSetAutomaticDiagnosticIssuePrompts: { controller.setAutomaticDiagnosticIssuePrompts($0) },
-                    onOpenUpdater: { controller.checkForUpdates() }
-                )
+            case .models, .shortcuts, .settings, .about:
+                SettingsPageView(appState: appState, controller: controller)
             }
         }
     }

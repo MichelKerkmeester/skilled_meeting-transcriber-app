@@ -864,10 +864,11 @@ struct MuesliMenuButton: View {
     }
 
     private func open() {
+        let triggerFrame = anchorModel.screenFrame
         let request = MuesliMenuPanelRequest(title: title, sections: sections, variant: .list,
-                                             triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
+                                             triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: triggerFrame),
                                              keepsSectionTitles: keepsSectionTitles)
-        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
                                            parent: anchorModel.window)
     }
 }
@@ -934,17 +935,18 @@ struct MuesliMenuTrigger<Label: View>: View {
     private func open() {
         onOpen?()
         let variant = resolvedVariant
+        let triggerFrame = anchorModel.screenFrame
         var request = MuesliMenuPanelRequest(title: title, sections: sections, variant: variant,
                                              selectedID: selectedID,
                                              placeholder: placeholder, footer: footer, width: width,
-                                             triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
+                                             triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: triggerFrame),
                                              queryLabel: queryLabel, emptyMessage: emptyMessage,
                                              notice: notice, footerActions: footerActions,
                                              keepsSectionTitles: keepsSectionTitles,
                                              header: header,
                                              onClose: onClose)
         if let width { request.width = width }
-        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
                                            parent: anchorModel.window)
     }
 }

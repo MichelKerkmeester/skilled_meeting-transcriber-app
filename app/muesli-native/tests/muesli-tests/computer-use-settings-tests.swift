@@ -68,12 +68,12 @@ struct ComputerUseSettingsTests {
             controller.openHistoryWindow(tab: tab)
             #expect(controller.appState.selectedTab == tab)
         }
-        // Settings moved into its own window: the main window keeps its page.
+        // Settings is a regular page of the main window with its own section navigation.
         controller.openHistoryWindow(tab: .settings)
-        #expect(controller.appState.selectedTab == .meetings)
+        #expect(controller.appState.selectedTab == .settings)
         controller.appState.selectedSettingsPane = .experimental
         controller.showPermissionsSettings()
-        #expect(controller.appState.selectedTab == .meetings)
+        #expect(controller.appState.selectedTab == .settings)
         #expect(controller.appState.selectedSettingsTab == .general)
         #expect(controller.appState.selectedSettingsPane == .general)
         #expect(controller.appState.requestsPermissionsSettings)

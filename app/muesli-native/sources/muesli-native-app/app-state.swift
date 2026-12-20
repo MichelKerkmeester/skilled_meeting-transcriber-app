@@ -436,18 +436,43 @@ final class AppState {
     var selectedModelsCategory: ModelsCategory = .dictation
     /// A settings heading a search result opened; the Settings page scrolls to it, then clears it.
     var settingsSearchAnchor: String?
-    /// The tab the Settings window shows. The window controller reads it from and saves it to
-    /// `SettingsWindowStore`, so the window reopens on the last tab.
-    var selectedSettingsTab: SettingsTab = .general
-    /// The surface that opened the Settings window, such as Chat, read as a crumb, and nil for the
+    /// The section history of the Settings page, whose location is the section it shows. The
+    /// page saves the section to `SettingsWindowStore`, so reopening lands on the last one.
+    var settingsSectionHistory = SettingsSectionHistory()
+    /// The Settings page section. Every move goes through the section history so the page's
+    /// back and forward stacks stay in step with its section navigation and deep links.
+    var selectedSettingsTab: SettingsTab {
+        get { settingsSectionHistory.location }
+        set {
+            settingsSectionHistory.go(to: newValue)
+            if let pane = newValue.pane { selectedSettingsPane = pane }
+        }
+    }
+    /// The surface that opened the Settings page, such as Chat, read as a crumb, and nil for the
     /// menu, the key and the sidebar row.
     var settingsOpenedFrom: String?
-    /// Counts Command-F presses that land while the Settings window is key. The window's search
-    /// field takes focus on each change, so Find searches the window in front.
+    /// Counts Command-F presses that land while the Settings page is open. The page's search
+    /// field takes focus on each change, so Find searches Settings.
     var settingsSearchFocusRequest = 0
-    /// Brings the Settings window forward. The controller installs it. Without one, as in a test,
+    /// Brings the Settings page forward. The controller installs it. Without one, as in a test,
     /// opening a destination only selects it.
-    @ObservationIgnored var settingsWindowPresenter: (@MainActor () -> Void)?
+    @ObservationIgnored var settingsPagePresenter: (@MainActor () -> Void)?
+
+    /// Steps the Settings page back one section in its history.
+    @discardableResult
+    func settingsPageBack() -> Bool {
+        guard let previous = settingsSectionHistory.goBack() else { return false }
+        if let pane = previous.pane { selectedSettingsPane = pane }
+        return true
+    }
+
+    /// Steps the Settings page forward one section in its history.
+    @discardableResult
+    func settingsPageForward() -> Bool {
+        guard let next = settingsSectionHistory.goForward() else { return false }
+        if let pane = next.pane { selectedSettingsPane = pane }
+        return true
+    }
     var credentialStorageError: String?
     var pendingFeatureTourInvitation: FeatureTour?
     var activeFeatureTour: FeatureTour?

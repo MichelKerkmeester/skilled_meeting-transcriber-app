@@ -630,14 +630,22 @@ final class Fixture {
         CleanupModelCatalog.bundledLatest.keys.sorted().first ?? ""
     }
 
-    /// Opens one tab of the main window. Settings, Models, Shortcuts and About live in the
-    /// Settings window, so those open its tab instead and leave the main window's page alone.
+    /// Opens one tab of the main window. Settings, Models, Shortcuts and About are sections of
+    /// the Settings page, so those open that page on its section.
     func show(_ tab: DashboardTab) {
         switch tab {
-        case .settings: appState.selectedSettingsTab = SettingsTab(appState.selectedSettingsPane)
-        case .models: appState.selectedSettingsTab = .models
-        case .shortcuts: appState.selectedSettingsTab = .shortcuts
-        case .about: appState.selectedSettingsTab = .about
+        case .settings:
+            appState.selectedSettingsTab = SettingsTab(appState.selectedSettingsPane)
+            appState.selectedTab = .settings
+        case .models:
+            appState.selectedSettingsTab = .models
+            appState.selectedTab = .settings
+        case .shortcuts:
+            appState.selectedSettingsTab = .shortcuts
+            appState.selectedTab = .settings
+        case .about:
+            appState.selectedSettingsTab = .about
+            appState.selectedTab = .settings
         default: appState.selectedTab = tab
         }
         controller.syncAppState()
@@ -764,10 +772,10 @@ final class Fixture {
         controller.syncAppState()
     }
 
-    /// The Settings window as it draws its content, with the same render states as the dashboard.
+    /// The Settings page as it draws its content, with the same render states as the dashboard.
     var settingsWindow: AnyView {
         AnyView(
-            SettingsWindowContent(appState: appState, controller: controller)
+            SettingsPageView(appState: appState, controller: controller)
                 .environment(\.modelsListInitialSelection, modelsSelection)
                 .environment(\.shortcutsRenderPreview, shortcutsPreview)
                 .environment(\.muesliPresetSearch, listSearch)
@@ -1616,9 +1624,8 @@ enum ScreenCatalog {
         .init(name: name, state: state, size: size, zoom: zoom, prepare: prepare, view: { $0.dashboard })
     }
 
-    /// The Settings window's content at its 940 by 640 point size, or a size grown by a zoom step.
-    /// The traffic lights are the window's own, so the picture keeps their room empty.
-    static let settingsWindow = NSSize(width: SettingsWindowMetrics.baseSize.width, height: SettingsWindowMetrics.baseSize.height)
+    /// The Settings page's content at its former 940 by 640 point size, or a size grown by a zoom step.
+    static let settingsWindow = NSSize(width: 940, height: 640)
 
     private static func settings(_ name: String, _ state: String, size: NSSize = settingsWindow, zoom: MuesliZoomStep = .percent100, prepare: @escaping (Fixture) -> Void) -> ScreenshotReferenceRenderTests.Shot {
         .init(name: name, state: state, size: size, zoom: zoom, prepare: prepare, view: { $0.settingsWindow })
@@ -2291,14 +2298,18 @@ enum ScreenCatalog {
                 fixture.shortcutsPreview = ShortcutsRenderPreview(query: "meeting")
                 fixture.show(.shortcuts)
             },
-            settings("23-about", "Settings window, About tab") { $0.show(.about) },
+            settings("23-about", "Settings page, About section") { $0.show(.about) },
             page("23e-sidebar-settings-update", "Sidebar with an app update waiting: Chat and Terminal under App, then the Settings row on one line with the compact text-only Update badge beside it") { fixture in
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.showToday()
             },
-            settings("23f-settings-window-about-update", "Settings window opened from the sidebar Update badge: the About tab open with its dot in the toolbar, the pane header and the single version block naming Version 9.9.9 available and Open updater") { fixture in
+            settings("23f-settings-window-about-update", "Settings page opened from the sidebar Update badge: the About section open with its dot in the section navigation, the pane header and the single version block naming Version 9.9.9 available and Open updater") { fixture in
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.show(.about)
+            },
+            page("23g-settings-page", "Settings as a regular main window page: the sidebar Settings row selected, the in-page section navigation on General, the search field at the right and the General form in the content area") { fixture in
+                fixture.appState.selectedSettingsPane = .general
+                fixture.show(.settings)
             },
             // The notices sheet opens at its minimum size, as the About buttons present it.
             sheet("23b-about-notices", "All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices", width: 620,
@@ -2322,30 +2333,30 @@ enum ScreenCatalog {
         ]
         for (index, entry) in panes.enumerated() {
             let number = String(format: "%02d", 26 + index)
-            shots.append(settings("\(number)-settings-\(entry.0.rawValue)", "Settings window, \(entry.1) tab") { fixture in
+            shots.append(settings("\(number)-settings-\(entry.0.rawValue)", "Settings page, \(entry.1) section") { fixture in
                 fixture.appState.selectedSettingsPane = entry.0
                 fixture.show(.settings)
             })
         }
         // The Provider pop-up lists fixed choices. The Microphone pop-up would list the input
         // devices of the Mac that draws the picture, which must not appear in a published render.
-        shots.append(settings("27b-settings-dictation-provider-menu", "Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width") { fixture in
+        shots.append(settings("27b-settings-dictation-provider-menu", "Settings page, Dictations section, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width") { fixture in
             fixture.appState.selectedSettingsPane = .dictation
             fixture.show(.settings)
         }.opening { fixture, window in
             fixture.openItemContextMenu(in: window, where: { $0 == "setting-dictation_provider" })
         })
-        shots.append(settings("26d-settings-search-floating", "Settings window searched for \"floating\": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted") { fixture in
+        shots.append(settings("26d-settings-search-floating", "Settings page searched for \"floating\": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted") { fixture in
             fixture.appState.selectedSettingsPane = .general
             fixture.listSearch = "floating"
             fixture.show(.settings)
         })
-        shots.append(settings("26f-settings-search-shortcuts", "Settings window searched for \"quill\": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps") { fixture in
+        shots.append(settings("26f-settings-search-shortcuts", "Settings page searched for \"quill\": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps") { fixture in
             fixture.appState.selectedSettingsPane = .general
             fixture.listSearch = "quill"
             fixture.show(.settings)
         })
-        shots.append(settings("26e-settings-window-zoom", "Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom",
+        shots.append(settings("26e-settings-window-zoom", "Settings page at 125 percent zoom, its section navigation and content grown with the main window's zoom",
                               size: NSSize(width: settingsWindow.width * 1.25, height: settingsWindow.height * 1.25),
                               zoom: .percent125) { fixture in
             fixture.appState.selectedSettingsPane = .general

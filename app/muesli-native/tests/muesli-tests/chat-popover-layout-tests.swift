@@ -523,6 +523,17 @@ struct ChatWindowControllerTests {
         #expect(windowController.isShowing)
     }
 
+    @Test("the floating chat window drags from any non-interactive point and still remembers its frame")
+    func windowDragsFromAnywhere() throws {
+        let source = try ChatPopoverTestSources.source("chat-window-controller.swift")
+        #expect(source.contains(".background(WindowDragStrip().accessibilityHidden(true))"))
+        #expect(source.contains("window.isMovableByWindowBackground = true"))
+        #expect(source.contains("func windowDidMove(_ notification: Notification) { saveFrame() }"))
+        #expect(source.contains("ChatWindowFrameStore"))
+        let strip = try ChatPopoverTestSources.source("muesli-list-components.swift")
+        #expect(strip.contains("window.performDrag(with: event)"))
+    }
+
     @Test("sidebar Chat and Command-J open the same one window and keep the library page")
     func sidebarAndCommandJOpenOneWindow() throws {
         let (controller, directory) = try makeController()

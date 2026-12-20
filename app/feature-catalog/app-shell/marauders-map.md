@@ -67,4 +67,4 @@ The Appearance settings pane shows a "Meeting countdown audio" row once `maraude
 
 Related references:
 - [sound-effects.md](sound-effects.md) - Sound effects
-- [settings-window.md](settings-window.md) - Settings window and panes
+- [settings-window.md](settings-window.md) - Settings page and panes

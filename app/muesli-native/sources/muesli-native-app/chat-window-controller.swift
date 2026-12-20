@@ -177,6 +177,9 @@ struct ChatWindowContent: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
+        // The whole window drags from any point that is not an interactive control, as the
+        // header did: typing, text selection, controls and links keep their own mouse events.
+        .background(WindowDragStrip().accessibilityHidden(true))
         .background(MuesliTheme.backgroundBase)
         .clipShape(RoundedRectangle(cornerRadius: metrics.windowCorner))
         .overlay {

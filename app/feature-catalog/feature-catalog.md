@@ -4104,15 +4104,15 @@ See [`app-shell/sidebar-order.md`](app-shell/sidebar-order.md) for full implemen
 
 ---
 
-### Settings window and panes
+### Settings page and panes
 
 #### Description
 
-Settings, Models, Shortcuts and About open in one separate window with a toolbar of tabs and a search over every setting and shortcut, closed with Escape or Command-W.
+Settings, Models, Shortcuts and About are one regular page in the main window with its own section navigation, a search over every setting and shortcut, section back and forward history and deep links that land on the right section.
 
 #### Current Reality
 
-Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsWindowController` in `settings-window.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the window through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot.
+Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsPageView` in `settings-page.swift`, `SettingsSectionHistory` in `settings-page.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the page through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot, selected while the page is open.
 
 #### Source Files
 
@@ -4581,7 +4581,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `people-page` | [Forget stored voices](meetings-library/forget-voices.md) | fork-added |
 | `people-page` | [Voice match calibration](meetings-library/voice-match-calibration.md) | fork-added |
 | `speaker-identification` | [Clear history](app-shell/clear-history.md) | fork-changed |
-| `speaker-identification` | [Settings window and panes](app-shell/settings-window.md) | fork-changed |
+| `speaker-identification` | [Settings page and panes](app-shell/settings-window.md) | fork-changed |
 | `people-page` | [Sidebar navigation](app-shell/sidebar.md) | fork-changed |
 | `speaker-identification` | [Get a meeting](command-line/meetings-get.md) | fork-changed |
 | `speaker-identification` | [Update meeting notes](command-line/meetings-update-notes.md) | fork-changed |
@@ -4653,7 +4653,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-ui-inspection` | [Inspect and drive the running window](command-line/ui-inspection.md) | fork-added |
 | `item-context-menu` | [Item context menu](app-shell/item-context-menu.md) | fork-added |
 | `chat-skills-menu` | [Chat skills](meeting-chat/chat-skills.md) | fork-added |
-| `settings-modal` | [Settings window and panes](app-shell/settings-window.md) | fork-changed |
+| `settings-modal` | [Settings page and panes](app-shell/settings-window.md) | fork-changed |
 | `stop-and-discard` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |
 | `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |
 | `custom-menu-panel` | [Custom Menu panel](app-shell/custom-menu-panel.md) | fork-added |

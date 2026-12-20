@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings window's toolbar.
+1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings page's section navigation.
 2. Find the **Summary retries** row in **Meeting notes** and note the number in the field and the word at its right.
 3. Click the up arrow beside the field until the number stops rising.
 4. Click the down arrow beside the field until the number stops falling.

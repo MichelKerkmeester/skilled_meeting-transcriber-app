@@ -129,6 +129,8 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `sidebar-order.swift` | `SidebarOrder` with the saved order, `SidebarSection` with the Library, Capture and App headers, `SidebarShortcuts` with the View menu keys the rows show and the drag and drop reorder modifiers. |
 | `muesli-list-keyboard.swift` | `MuesliListSelection`, `MuesliKeyRouting` and `MuesliKeyMonitor`: moving a list selection, keeping it through a refresh and taking only the keys no menu item owns. A monitor stands aside while `muesliKeyMonitorsSuspended` is set under a floating panel. |
 | `settings-view.swift` | Defines `SettingsView` and the controls for each `SettingsPane`. |
+| `settings-page.swift` | Defines `SettingsPageView`, the in-page section navigation, `SettingsTab`, `SettingsSectionHistory` and the settings search. |
+| `page-history-routing.swift` | Defines `PageHistoryEvent`, `PageHistoryPage` and `PageHistoryRouter` for the mouse back and forward buttons and the trackpad swipe. |
 | `meeting-session.swift` | Defines `MeetingChunkCollector`, `MeetingSessionResult` and `MeetingSession`. |
 | `meeting-detail-view.swift` | Defines `MeetingDetailView`: the approved meeting page with the path bar, header, player card, Notes and Transcript tabs, context rail, speaker gutter transcript, live recording and processing pages, and the `MeetingPageMetrics` sizing shared with its design-system components like Time Link and Context Rail. |
 | `meeting-detail-chrome.swift` | The pure rules of the meeting page: its shortcuts, the Return action, the Command-K groups, the key routing and the header crumb and meta line. |

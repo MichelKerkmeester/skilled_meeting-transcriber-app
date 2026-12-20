@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar.
-2. Click the **Meetings** tab in the Settings window's toolbar.
+2. Click the **Meetings** tab in the Settings page's section navigation.
 3. Click the **Summary backend** pop-up and choose **Custom LLM**.
 4. Read the rows from **API Format** down to **Model**.
 5. Click **HTTPS setup** and read the note under it.

@@ -128,25 +128,30 @@ struct SettingsSectionListTests {
         }
     }
 
-    @Test("Opening a result selects its tab and heading in the Settings window, never the main window's page")
+    @Test("Opening a result lands on its section and heading of the Settings page and keeps section history")
     func openDestinations() {
         let state = AppState()
         state.selectedTab = .people
         var presented = 0
-        state.settingsWindowPresenter = { presented += 1 }
+        state.settingsPagePresenter = { presented += 1 }
         let anchor = SettingsSearchIndex.anchor("Recording")
         SettingsSearchIndex.open(.pane(.meetings), anchor: anchor, appState: state)
-        #expect(state.selectedTab == .people)
+        #expect(state.selectedTab == .settings)
         #expect(state.selectedSettingsTab == .meetings)
         #expect(state.selectedSettingsPane == .meetings)
         #expect(state.settingsSearchAnchor == anchor)
+        #expect(state.settingsSectionHistory.canGoBack)
 
         SettingsSearchIndex.open(.models(.quill), source: "Chat", appState: state)
         #expect(state.selectedSettingsTab == .models)
         #expect(state.selectedModelsCategory == .quill)
         #expect(state.settingsOpenedFrom == "Chat")
-        #expect(state.selectedTab == .people)
+        #expect(state.selectedTab == .settings)
         #expect(presented == 2)
+        #expect(state.settingsPageBack())
+        #expect(state.selectedSettingsTab == .meetings)
+        #expect(state.settingsPageForward())
+        #expect(state.selectedSettingsTab == .models)
     }
 
     /// The index is hand-written beside hand-written panes, so it is checked against the source:

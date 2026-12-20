@@ -23,7 +23,7 @@ Preconditions:
 - Microphone access is already granted to this muesli copy, so the permission step opens on **Accessibility**.
 - Accessibility access is not granted to this muesli copy, because the guide only appears while it is missing.
 - At least one transcription model is already on disk, and the model on the first card of the model step is that one, so the step offers **Continue**.
-- The System Settings window is at its normal size, because the guide places itself only over a large enough window.
+- The System Settings page is at its normal size, because the guide places itself only over a large enough window.
 
 - Feature ID: MUE-213
 - Feature Name: Permission drag guide
@@ -37,7 +37,7 @@ Preconditions:
 3. On **Choose your transcription model** click the button that reads **Continue**, then click **Continue** on the **Dictation Shortcut** step.
 4. On the **Accessibility** step click **Grant Permission**.
 5. In the macOS dialog click the button that opens System Settings. If no dialog appeared, click the app button that now reads **Open Settings**.
-6. Look at the System Settings window.
+6. Look at the System Settings page.
 7. Drag the row that carries the muesli icon from the floating panel into the list of apps in System Settings and let go inside that list.
 8. Look at the panel straight after the drop.
 
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Look at the panel within a few seconds of the drop, because the row comes back with the drag instruction while the access is still missing.
-2. Check that the System Settings window is still its normal size, because the guide places itself only over a large enough window.
+2. Check that the System Settings page is still its normal size, because the guide places itself only over a large enough window.
 3. Check that Accessibility is still off for muesli, because the guide closes as soon as the access exists.
 
 ---

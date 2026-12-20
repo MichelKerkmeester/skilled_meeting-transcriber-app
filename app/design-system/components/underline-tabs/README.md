@@ -13,7 +13,7 @@ The underlined tab row of a page header or pane. Tier 1, a single component. Fol
 **Usage.**
 
 - Use it for in-page tabs such as a Settings pane or the chat inspector.
-- Use `MuesliToolbarTabs` for the Settings window toolbar.
+- Use `MuesliToolbarTabs` for the Settings page section navigation.
 
 Swift: `MuesliUnderlineTabs(options:selection:title:shortcut:)` in `muesli-underline-tabs.swift`.
 

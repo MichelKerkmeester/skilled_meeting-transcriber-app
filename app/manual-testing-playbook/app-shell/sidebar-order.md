@@ -48,7 +48,7 @@ Preconditions:
 - Step 5: the dashboard window opens by itself.
 - Step 6: **Dictations** still sits above **Time Turner**.
 - Step 8: **Dictations** returns to the place it had before step 2.
-- Step 9: **Move up** is greyed, because a row moves only within its own section and **Time Turner** heads **Capture**.
+- Step 9: **Move up** is greyed, because a row moves only within its own section and **Time Turner** heads **Capture**. **Insights** sits beside **Time Turner** and the other Capture rows with its own numbered shortcut.
 
 ### Evidence
 

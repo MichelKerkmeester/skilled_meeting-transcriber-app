@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings window's toolbar.
+1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings page's section navigation.
 2. Under **Calendars**, read **Only show events with a meeting link** and note the value. It is on.
 3. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
 4. Click **Meetings** in the sidebar, open **All meetings** and look at the **Up next** line.
