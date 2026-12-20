@@ -137,4 +137,22 @@ struct DesignSystemMoleculeTests {
         #expect(setupPage.contains("Untitled UI"))
         #expect(setupPage.contains("195"))
     }
+
+    @Test("the progress clock reads an unusable duration as zero instead of trapping")
+    func progressClockGuardsUnusableInput() {
+        #expect(ProgressStatusRow.clock(0) == "00:00")
+        #expect(ProgressStatusRow.clock(252) == "04:12")
+        #expect(ProgressStatusRow.clock(1_920) == "32:00")
+        #expect(ProgressStatusRow.clock(3_725) == "1:02:05")
+        #expect(ProgressStatusRow.clock(-4) == "00:00")
+        #expect(ProgressStatusRow.clock(.nan) == "00:00")
+        #expect(ProgressStatusRow.clock(.infinity) == "00:00")
+        #expect(ProgressStatusRow.clock(-.infinity) == "00:00")
+        #expect(ProgressStatusRow.clock(Double.greatestFiniteMagnitude) == "00:00")
+        let infinite = ProgressStatusRow.transcription(processedSeconds: 5, totalSeconds: .infinity)
+        #expect(infinite.kind == .indeterminate)
+        #expect(infinite.fraction == nil)
+        let saved = ProgressStatusRow.recordingSaved(audioSeconds: .nan)
+        #expect(saved.detail == "00:00 of audio")
+    }
 }

@@ -47,7 +47,11 @@ struct ProgressStatusRow: Equatable, Identifiable {
     static let indeterminateTranscription = "Transcribing"
 
     static func clock(_ seconds: TimeInterval) -> String {
-        let total = max(Int(seconds.rounded()), 0)
+        // Stored and engine doubles reach this unvalidated, and the Int conversion traps on a
+        // non-finite or out-of-range value, so an unusable input reads as zero rather than
+        // crashing the processing page.
+        guard seconds.isFinite, seconds >= 0, seconds < Double(Int.max) else { return "00:00" }
+        let total = Int(seconds.rounded())
         let hours = total / 3600
         let minutes = (total % 3600) / 60
         let secs = total % 60
@@ -63,7 +67,7 @@ struct ProgressStatusRow: Equatable, Identifiable {
     }
 
     static func transcription(processedSeconds: TimeInterval?, totalSeconds: TimeInterval) -> ProgressStatusRow {
-        if let processedSeconds, totalSeconds > 0, processedSeconds.isFinite, processedSeconds >= 0 {
+        if let processedSeconds, totalSeconds > 0, totalSeconds.isFinite, processedSeconds.isFinite, processedSeconds >= 0 {
             let clamped = min(processedSeconds, totalSeconds)
             return ProgressStatusRow(
                 id: "transcription", label: transcriptionLabel,
