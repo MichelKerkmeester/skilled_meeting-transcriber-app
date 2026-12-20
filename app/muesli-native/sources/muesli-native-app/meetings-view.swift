@@ -2893,9 +2893,11 @@ private extension MeetingsView {
         // the compact rail defaults to one List level and still honors an explicit view pick.
         let settings = folderSettings(for: context.location)
         let resolved = MeetingsCompactRailLogic.resolvedView(picked: settings.pickedView)
-        let meetings = context.entries.meetings.compactMap { row in
-            appState.meetingRows.first { $0.id == row.id } ?? controller.meeting(id: row.id)
-        }
+        let meetings = MeetingsCompactRailLogic.listRows(location: context.location,
+                                                        entries: context.entries, rows: context.rows)
+            .compactMap { row in
+                appState.meetingRows.first { $0.id == row.id } ?? controller.meeting(id: row.id)
+            }
         let groups = MeetingBrowserLogic.dayGroups(meetings, now: context.now, calendar: .current)
         let selectedID: Int64? = {
             if let stored = folderSelection, case .meeting(let id) = stored,
@@ -2917,7 +2919,8 @@ private extension MeetingsView {
                 compactListArea(view: resolved, groups: groups, selectedID: selectedID,
                                 context: context, listWidth: listWidth)
                 if showsPreview {
-                    compactPreview(selectedMeeting: selectedMeeting)
+                    compactPreview(selectedMeeting: selectedMeeting,
+                                   searchTerms: MuesliSearchHighlightLogic.terms(in: titleQuery))
                         .frame(width: preview)
                         .overlay(alignment: .leading) {
                             Rectangle().fill(MuesliTheme.listHairline).frame(width: MuesliTheme.hairline)
@@ -3043,10 +3046,11 @@ private extension MeetingsView {
     }
 
     @ViewBuilder
-    func compactPreview(selectedMeeting: MeetingRecord?) -> some View {
+    func compactPreview(selectedMeeting: MeetingRecord?, searchTerms: [String]) -> some View {
         if let meeting = selectedMeeting {
             MeetingsDetailPane(meeting: meeting, event: nil, folders: appState.folders,
                                controller: controller, links: personLinks(meeting.id),
+                               searchTerms: searchTerms,
                                onCopySummary: { copySummary($0) })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {

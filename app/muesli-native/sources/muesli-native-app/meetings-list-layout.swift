@@ -2583,6 +2583,13 @@ enum MeetingsCompactRailLogic {
 
     static let footerCommands = ["Open meeting", "Ask", "Actions"]
 
+    /// The meetings the compact rail lists: the location's filtered entries inside a place, and
+    /// the library-wide rows at the root, where root entries carry only places and folders.
+    static func listRows(location: MeetingsFolderLocation, entries: FolderBrowserEntries,
+                         rows: [FolderMeetingRow]) -> [FolderMeetingRow] {
+        location == .library ? rows : entries.meetings
+    }
+
     static func totalDuration(of meetings: [MeetingRecord]) -> TimeInterval {
         meetings.reduce(0) { $0 + $1.durationSeconds }
     }

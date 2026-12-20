@@ -341,9 +341,24 @@ struct MeetingsAreaDesignTests {
         #expect(!item.runs.contains { $0.backgroundColor != nil })
     }
 
+    @Test func compactRailPreviewPassesSearchTerms() throws {
+        let view = try Self.source("app/muesli-native/sources/muesli-native-app/meetings-view.swift")
+        #expect(view.contains("compactPreview(selectedMeeting: selectedMeeting,\n                                   searchTerms: MuesliSearchHighlightLogic.terms(in: titleQuery))"))
+        let start = try #require(view.range(of: "func compactPreview"))
+        let end = try #require(view.range(of: "func compactBarContent", range: start.upperBound..<view.endIndex))
+        let preview = String(view[start.lowerBound..<end.lowerBound])
+        #expect(preview.contains("searchTerms: searchTerms"))
+        #expect(preview.contains("MeetingsDetailPane(meeting: meeting"))
+    }
+
     @Test func compactRailListUsesFilteredEntriesAndHighlights() throws {
         let view = try Self.source("app/muesli-native/sources/muesli-native-app/meetings-view.swift")
-        #expect(view.contains("let meetings = context.entries.meetings.compactMap"))
+        #expect(view.contains("MeetingsCompactRailLogic.listRows(location: context.location"))
+        let rootEntries = FolderBrowserEntries()
+        #expect(MeetingsCompactRailLogic.listRows(location: .library, entries: rootEntries, rows: Self.rows) == Self.rows)
+        let folderEntries = FolderBrowserEntries(meetings: [Self.rows[0]])
+        #expect(MeetingsCompactRailLogic.listRows(location: .folder(5), entries: folderEntries, rows: Self.rows)
+                == [Self.rows[0]])
         let start = try #require(view.range(of: "func compactMeetingRow"))
         let end = try #require(view.range(of: "func compactPreview", range: start.upperBound..<view.endIndex))
         let row = String(view[start.lowerBound..<end.lowerBound])
