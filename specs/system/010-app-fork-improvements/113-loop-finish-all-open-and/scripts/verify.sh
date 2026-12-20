@@ -217,6 +217,19 @@ case "${1:-}" in
     land after112 087 088 089 090 091 092 093 094 095 107 108 109 ;;
   land-110)  land after110 110 ;;
   land-111)  land after111 111 ;;
+  land-117)
+    d112=$(folder 112); [ -n "$d112" ] || fail "packet 112 missing"
+    # Keyword checks on free prose kept admitting hedged or contradicting notes, so the note is
+    # pinned verbatim and the rest of 112's spec must match the pre-reversal commit line for line
+    # (blank lines aside): adding this one sentence is the only change the reversal may make.
+    note='> **Note 2026-12-20:** R6 was reversed by operator decision in packet 117-operator-navigation-and-pages. The operator chose "Restore full tree (Recommended)" after testing the installed app, so the sidebar lists the nested, collapsible meeting folder tree under the Meetings row again while the browser'"'"'s column 1 keeps its folders.'
+    git cat-file -e "4f407c7c:$d112/spec.md" 2>/dev/null || fail "cannot read 112's spec at the pre-reversal commit 4f407c7c"
+    [ "$(grep -cxF -- "$note" "$d112/spec.md")" = 1 ] || fail "112 spec does not carry the pinned R6 reversal note exactly once"
+    diff -q <(git show "4f407c7c:$d112/spec.md" | grep -v '^[[:space:]]*$') \
+            <(grep -vxF -- "$note" "$d112/spec.md" | grep -v '^[[:space:]]*$') >/dev/null \
+      || fail "112 spec changed beyond the pinned R6 reversal note"
+    land after117 117 ;;
+  land-118)  land after118 118 ;;
   land-c061) closed 061/001; land afterc061 061/002 061/003 061/004 061/005 061/006; closed 061 ;;
   land-s075)
     land afters075 075
