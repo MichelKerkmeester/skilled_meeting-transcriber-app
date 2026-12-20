@@ -11,7 +11,10 @@
     "system/010-app-fork-improvements/116-identity-cleanup/005-move-input-method",
     "system/010-app-fork-improvements/116-identity-cleanup/006-rename-local-code-skill",
     "system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration",
-    "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs"
+    "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs",
+    "system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror",
+    "system/010-app-fork-improvements/116-identity-cleanup/010-specs-and-docs-scrub",
+    "system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan"
   ],
   "manual": {
     "depends_on": [],
@@ -26,11 +29,12 @@
       "drop muesli prefix",
       "identity migration",
       "first launch migration",
+      "own download mirror",
+      "specs and docs scrub",
+      "history rewrite plan",
       "identity cleanup plan",
       "identity cleanup build order",
-      "first launch migration plan",
-      "identity cleanup tasks",
-      "identity cleanup build order tasks"
+      "first launch migration plan"
     ],
     "key_topics": [
       "identity",
@@ -159,7 +163,7 @@
         "source": "derived"
       },
       {
-        "name": "Eight Level",
+        "name": "Eleven Level",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -215,7 +219,7 @@
     ],
     "causal_summary": "Skilled Transcriber still carries the inherited fork's naming everywhere",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T06:28:34.640Z",
+    "last_save_at": "2026-12-20T07:20:25.784Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,12 +227,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:e57d8a712a1a7b6caa66b38537959ee5ff4dda7cbe4b4e133ffacbdb8ad3e2a3",
+    "source_fingerprint": "sha256:861bc03a1767f98595581df7fc1cd676e3f6e5d611d35f92e346707c8e94d7b2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4facd6d8ef722921124b2049598b3a558ca6db9420faa4daf6eefcadd0bfd766",
-      "plan.md": "56c773de6203fd929628393c83c31cb258c016c8cf1cf22abe8252e87d4daca0",
-      "tasks.md": "8896172f5a8b33f81da2e1ddd6065e4def8aedf51efc5208249d65efb0a97b37"
+      "spec.md": "42efa8c6e2373fbbb06f4e4f1f899eb7d1ebd0cc1556fa1bbf1d99dbcf3650d1",
+      "plan.md": "ba1bcbaf5d2e238e4b426a6b87e408a5de972f4f268676d91c592726e2125dbd",
+      "tasks.md": "2a7b1efb4270107d450342162e44b8dc0eb824d59eeace254966ba0139cec256"
     },
     "last_active_child_id": null,
     "last_active_at": null

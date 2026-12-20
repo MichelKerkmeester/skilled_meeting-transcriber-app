@@ -241,5 +241,47 @@
     "rg -l '^import AIElementsSwift' app --glob '*.swift' -g '!ai-elements-swift/**' | wc -l -> 22",
     "find local-skills/local-skilled-transcriber -type f | wc -l -> 34",
     "rg -l 'local-skilled-transcriber' . -g '!specs/**' | wc -l -> 17"
+  ],
+  "a9_verified_at_head": "d0eb685aaefa5f139fa458d323d1e2622c016afc",
+  "a9_totals": {
+    "tracked_paths_marked_whole_tree": 1130,
+    "tracked_paths_marked_outside_specs": 1104,
+    "tracked_paths_marked_specs": 26,
+    "spec_folders_marked": 3,
+    "content_lines_marked_whole_tree": 34070,
+    "content_occurrences_marked_whole_tree": 50578,
+    "content_files_marked_whole_tree": 2911,
+    "content_lines_marked_outside_specs": 21321,
+    "content_occurrences_marked_outside_specs": 28089,
+    "content_files_marked_outside_specs": 1744,
+    "content_lines_marked_specs": 12749,
+    "content_occurrences_marked_specs": 22489,
+    "content_files_marked_specs": 1167,
+    "upstream_manifest_urls": 9,
+    "upstream_manifest_files": 166,
+    "upstream_manifest_bytes_total": 4843962785,
+    "upstream_manifest_bytes": 51958,
+    "upstream_hosts": [
+      "assets.muesli.works",
+      "muesli-hq.github.io",
+      "github.com/Muesli-HQ/muesli/releases",
+      "huggingface.co/Muesli-HQ"
+    ],
+    "huggingface_muesli_hq_model_repos": 21,
+    "appcast_stable_items": 12,
+    "appcast_preprod_items": 15,
+    "rename_map_rows": 39
+  },
+  "a9_verified_commands": [
+    "git grep -i muesli | wc -l -> 34070 lines",
+    "git grep -oi muesli | wc -l -> 50578 occurrences",
+    "git grep -il muesli | wc -l -> 2911 files",
+    "git grep -oi muesli -- . ':!specs' | wc -l -> 28089 occurrences in 1744 files",
+    "git grep -oi muesli -- specs | wc -l -> 22489 occurrences in 1167 files",
+    "git ls-files | grep -ic muesli -> 1130 paths (1104 outside specs, 26 in specs)",
+    "git ls-files specs | grep -ic muesli -> 26 paths in 3 folders",
+    "git grep -n 'assets.muesli.works' -- app/muesli-native/sources | wc -l -> 27 source and test lines, 9 distinct manifest URLs",
+    "git grep -n 'muesli-hq.github.io' -- app scripts references | wc -l -> 7 lines",
+    "git grep -n 'github.com/Muesli-HQ/muesli/releases' -- app/scripts | wc -l -> 9 lines"
   ]
 }
