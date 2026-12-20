@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: f16fc51dad5be8b560d287bcafef3753c61f1723
+Head: 0e0d5a592f6ea458461de69676081b0990c6c6b1
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-20, one full run at head f16fc51dad5be8b560d287bcafef3753c61f1723, all 328 pictures redrawn from the fixture home
+taken: 2026-12-20, one full run at head 0e0d5a592f6ea458461de69676081b0990c6c6b1, all 329 pictures redrawn from the fixture home
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
@@ -171,21 +171,21 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 22-shortcuts-full | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page | 940x3000 | - | [dark](./dark/22-shortcuts-full.png) |
 | 22b-shortcuts-recording | Shortcuts with the dictation shortcut recording, Control and Option held | 940x640 | - | [dark](./dark/22b-shortcuts-recording.png) |
 | 22c-shortcuts-conflict | Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar | 940x640 | - | [dark](./dark/22c-shortcuts-conflict.png) |
-| 22d-shortcuts-search | Shortcuts filtered by a search for "meeting" | 940x640 | - | [dark](./dark/22d-shortcuts-search.png) |
+| 22d-shortcuts-search | Shortcuts filtered by a search for "meeting": the filtered count, the matching rows with their availability column and no-results Clear search state | 940x640 | - | [dark](./dark/22d-shortcuts-search.png) |
 | 23-about | Settings window, About tab | 940x640 | - | [dark](./dark/23-about.png) |
 | 23-about-full | Settings window, About tab, the whole page | 940x3960 | - | [dark](./dark/23-about-full.png) |
 | 23b-about-notices | All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
-| 23c-about-notices-license-open | All notices sheet scrolled to the Inter entry with its full license text open | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
+| 23c-about-notices-license-open | All notices sheet with the Apache 2.0 license text first, scrolled to the Inter entry with its full license text open and the current section named in the pinned header | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
 | 23d-about-notices-model-terms | All notices sheet from View terms, opened at the model terms | 620x520 | - | [dark](./dark/23d-about-notices-model-terms.png) |
-| 23e-sidebar-settings-update | Sidebar with an app update waiting: the Settings row keeps its icon and whole label on one line with the compact Update capsule beside it, which drops to its indicator before the label could truncate | 1225x800 | - | [dark](./dark/23e-sidebar-settings-update.png) |
-| 23f-settings-window-about-update | Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page | 940x640 | - | [dark](./dark/23f-settings-window-about-update.png) |
+| 23e-sidebar-settings-update | Sidebar with an app update waiting: Chat and Terminal under App, then the Settings row on one line with the compact text-only Update badge beside it | 1225x800 | - | [dark](./dark/23e-sidebar-settings-update.png) |
+| 23f-settings-window-about-update | Settings window opened from the sidebar Update badge: the About tab open with its dot in the toolbar, the pane header and the single version block naming Version 9.9.9 available and Open updater | 940x640 | - | [dark](./dark/23f-settings-window-about-update.png) |
 | 24-time-turner | Time Turner with capture off and no history: the 55 point header with the Screen history off chip, the centered 564 point setup card explaining focused-window capture, local storage and exclusions before confirmation, and the footer with the privacy note, Ask and Actions | 1225x800 | - | [dark](./dark/24-time-turner.png) |
 | 25-vidshots | Vidshots with recording off: the centered Record a Vidshot title and subtitle above the 472 point blocker card with Open settings, and the footer with the privacy note, Ask and Actions | 1225x800 | - | [dark](./dark/25-vidshots.png) |
 | 26-settings-general | Settings window, General tab | 940x640 | - | [dark](./dark/26-settings-general.png) |
 | 26-settings-general-full | Settings window, General tab, the whole page | 940x830 | - | [dark](./dark/26-settings-general-full.png) |
 | 26d-settings-search-floating | Settings window searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
 | 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
-| 26f-settings-search-shortcuts | Settings window searched for "quill": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs | 940x640 | - | [dark](./dark/26f-settings-search-shortcuts.png) |
+| 26f-settings-search-shortcuts | Settings window searched for "quill": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps | 940x640 | - | [dark](./dark/26f-settings-search-shortcuts.png) |
 | 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
 | 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
 | 27b-settings-dictation-provider-menu | Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width | 940x640 | - | [dark](./dark/27b-settings-dictation-provider-menu.png) |
