@@ -384,7 +384,9 @@ struct MeetingStopAbandonGateTests {
     func abandonBeforeRecordingReady() async throws {
         try await withSession(abandonAt: 1) { session, probe in
             let chunkFiles = session.testingChunkFileURLs.filter { FileManager.default.fileExists(atPath: $0.path) }
-            #expect(!chunkFiles.isEmpty)
+            #expect(chunkFiles.count == 2)
+            #expect(chunkFiles.contains { $0.path.contains(MeetingSession.micChunkDirectoryName) })
+            #expect(chunkFiles.contains { $0.path.contains(MeetingSession.systemChunkDirectoryName) })
             await #expect(throws: MeetingLifecycleError.self) {
                 _ = try await session.stop { _, _ in probe.recordingReady() }
             }
@@ -446,6 +448,7 @@ struct MeetingStopAbandonGateTests {
         let producer = ContractProducer(useQueue: false, wrapped: false)
         let route = RouteAwareMeetingMicRecorder(systemDefaultRecorder:
             StreamingMeetingMicRecorderAdapter(recorder: producer, kind: .systemDefaultStreaming))
+        let systemAudio = ContractSystemAudio()
         let session = MeetingSession(
             title: "Synthetic meeting",
             calendarEventID: nil,
@@ -455,7 +458,7 @@ struct MeetingStopAbandonGateTests {
             templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
             transcriptionCoordinator: coordinator,
             meetingMicRecorder: route,
-            systemAudioCapture: ContractSystemAudio(),
+            systemAudioCapture: systemAudio,
             aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor())
         )
         session.liveTitleProvider = { "Synthetic title" }
@@ -464,6 +467,7 @@ struct MeetingStopAbandonGateTests {
         session.shouldAbandonStop = { probe.ask() }
         try await session.testingStartCapture()
         try producer.emit([1, 2, 3], at: 100)
+        systemAudio.onPCMSamples?([Int16](repeating: 0, count: 512))
         try await exercise(session, probe)
     }
 }
@@ -507,18 +511,25 @@ struct MeetingTemporaryAudioCleanupTests {
         }
     }
 
-    @Test("Launch cleanup sweeps the raw mic, system chunk, diarization and repair folders")
+    @Test("Launch cleanup sweeps every meeting audio folder and the launch path calls it")
     func launchCleanupSweepsMeetingAudioFolders() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("meeting-temp-cleanup-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        let names = [
+        let names = MuesliController.meetingTemporaryAudioDirectories.map(\.name)
+        let required = Set([
+            "muesli-system-audio",
+            "muesli-meeting-recordings",
             MeetingSession.micChunkDirectoryName,
             MeetingSession.systemChunkDirectoryName,
             MeetingSession.micRepairDirectoryName,
             MeetingSession.micDiarizationDirectoryName,
-        ]
+            MeetingSession.streamingMicDirectoryName,
+            MeetingSession.audioQueueMicDirectoryName,
+            MeetingSession.appScopedFallbackMicDirectoryName,
+        ])
+        #expect(required.isSubset(of: Set(names)))
         for name in names {
             let folder = root.appendingPathComponent(name, isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -531,5 +542,16 @@ struct MeetingTemporaryAudioCleanupTests {
             )
             #expect(contents.isEmpty)
         }
+        let repo = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let controller = try String(
+            contentsOf: repo.appendingPathComponent("muesli-native/sources/muesli-native-app/muesli-controller.swift"),
+            encoding: .utf8
+        )
+        let start = try #require(controller.range(of: "func start()"))
+        let call = try #require(controller.range(of: "Self.cleanupMeetingTemporaryAudio()"))
+        #expect(start.lowerBound < call.lowerBound)
+        #expect(controller.contains("Self.cleanupMeetingTemporaryAudio()\n        for name in FeedbackCaptureAttempt.temporaryDirectoryNames()"))
     }
 }
