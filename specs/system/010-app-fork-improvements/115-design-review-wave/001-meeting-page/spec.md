@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, the operator marked all five meeting boards Build on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the build lane at commit ce7a84bb, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-001` |
 | **Parent Spec** | `../spec.md` |

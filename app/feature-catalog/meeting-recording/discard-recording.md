@@ -51,7 +51,7 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 142: MeetingsMeetingActionLayout orders the Meetings panel sections |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 854: abandonStopIfRequested throws at each gate of a discarded stop |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 867: discard removes the temporary microphone and system audio files |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 854: meetingSections lists a meeting's actions in the shared order |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 708: meetingSections lists a meeting's actions in the shared order |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 234: dangerItems puts Stop and discard first in the meeting page's Delete group |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 586: StatusBarRecordingRow orders the status menu's recording rows |
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |

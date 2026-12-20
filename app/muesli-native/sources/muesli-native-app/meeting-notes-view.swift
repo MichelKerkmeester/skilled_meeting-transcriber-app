@@ -8,13 +8,20 @@ import MuesliCore
 
 struct MeetingNotesView: View {
     let markdown: String
-    var highlightedRange: NSRange? = nil
+    /// The cited passage, tinted on its block with the citation role. It never imitates a search match.
+    var citationRange: NSRange? = nil
+    /// The words a notes search landed on, drawn through the shared search highlight on the text.
+    var searchTerms: [String] = []
+    /// A search range that scrolls its block into view without tinting it as a citation.
+    var searchScrollRange: NSRange? = nil
     var footer: AnyView? = nil
     var onToggleCheckbox: ((Int) -> Void)? = nil
-    /// On a meeting page the notes run the page's full width from its left edge, as a Raycast
-    /// document does: 14 point semibold headings and 13 point body text in the secondary ink.
-    /// Elsewhere, such as inside a bordered box, they keep an inset, the reading measure and the
-    /// reading type, and center.
+    /// A source-time control in the notes asks the page to seek its transcript turn.
+    var onSeekTime: ((String) -> Void)? = nil
+    /// On a meeting page the notes run the page's reading surface: section headings at 15 point
+    /// semibold, body at 16 by 25, prose capped at 720 points, and decisions and action items
+    /// through their shared rows. Elsewhere, such as inside a bordered box, they keep an inset,
+    /// the reading measure and the reading type, and center.
     var alignsToPageEdge = false
     /// A narrow pane, such as the Meetings list detail pane, keeps the page type but pulls lists
     /// in to a small indent so they fit its width.
@@ -22,13 +29,32 @@ struct MeetingNotesView: View {
     /// The room above and below the document; nil keeps the 16 point default.
     var verticalInset: CGFloat? = nil
 
-    private var bodyFont: Font { alignsToPageEdge ? MuesliTheme.callout() : MuesliTheme.reading() }
-    private var strongBodyFont: Font { MuesliTheme.font(size: alignsToPageEdge ? 13 : 16, weight: .semibold) }
+    /// The reading surface of the meeting page, as opposed to a compact preview pane.
+    private var usesReadingSurface: Bool { alignsToPageEdge && !compact }
+
+    private var bodyFont: Font {
+        if usesReadingSurface { return MuesliTheme.font(size: MeetingPageMetrics.bodySize) }
+        return alignsToPageEdge ? MuesliTheme.callout() : MuesliTheme.reading()
+    }
+    private var strongBodyFont: Font {
+        if usesReadingSurface { return MuesliTheme.font(size: MeetingPageMetrics.bodySize, weight: .semibold) }
+        return MuesliTheme.font(size: alignsToPageEdge ? 13 : 16, weight: .semibold)
+    }
     /// Code keeps the system monospaced face one step under the body text.
-    private var codeFont: Font { MuesliTheme.font(size: alignsToPageEdge ? 12 : 14, design: .monospaced) }
-    private var bodyInk: Color { alignsToPageEdge ? MuesliTheme.textSecondary : MuesliTheme.textPrimary }
-    private var bodyLineSpacing: CGFloat { alignsToPageEdge ? rem(MeetingNotesRhythm.wrappedLineSpacing) : rem(5) }
-    private var stackSpacing: CGFloat { alignsToPageEdge ? rem(MeetingNotesRhythm.stackSpacing) : MuesliTheme.spacing4 }
+    private var codeFont: Font {
+        MuesliTheme.font(size: alignsToPageEdge && !usesReadingSurface ? 12 : 14, design: .monospaced)
+    }
+    private var bodyInk: Color {
+        if usesReadingSurface { return MuesliTheme.textSecondary }
+        return alignsToPageEdge ? MuesliTheme.textSecondary : MuesliTheme.textPrimary
+    }
+    private var bodyLineSpacing: CGFloat {
+        if usesReadingSurface { return rem(MeetingPageMetrics.bodyLineSpacing) }
+        return alignsToPageEdge ? rem(MeetingNotesRhythm.wrappedLineSpacing) : rem(5)
+    }
+    private var stackSpacing: CGFloat {
+        usesReadingSurface ? rem(MuesliTheme.spacing8) : (alignsToPageEdge ? rem(MeetingNotesRhythm.stackSpacing) : MuesliTheme.spacing4)
+    }
     /// Where a list row's text starts: 40 points in on a page, as a document's list does.
     private var listLeadingInset: CGFloat {
         guard alignsToPageEdge else { return 0 }
@@ -60,40 +86,52 @@ struct MeetingNotesView: View {
 
     var body: some View {
         let document = MeetingNotesDocument.cached(markdown)
-        let highlighted = highlightedBlock(in: document)
+        let structure = MeetingNotesStructure.parse(markdown)
+        let scrollBlock = scrollTargetBlock(in: document)
+        let citedBlock = citationBlock(in: document)
         ScrollViewReader { proxy in
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: stackSpacing) {
+            LazyVStack(alignment: .leading, spacing: usesReadingSurface ? 0 : stackSpacing) {
                 // Off the page edge the blank lines inside a loose item are left out, so an item's
                 // second paragraph sits as close to its item as two items sit. On a page the
                 // rhythm already gives blank lines no room.
                 ForEach(alignsToPageEdge ? document.allIndices : document.lists.drawnIndices(count: document.blocks.count),
                         id: \.self) { index in
-                    let located = document.blocks[index]
-                    block(located, quietBlank: document.quietBlanks.contains(index), widestNumber: document.lists.numberColumns[index])
-                        // A loose item that the next item follows straight after keeps a blank
-                        // line's room below it, so it ends before the next item starts.
-                        .padding(.bottom, !alignsToPageEdge && document.lists.heldEnds.contains(index)
-                                 ? MuesliTheme.spacing8 + stackSpacing : 0)
-                        .modifier(PageRhythm(isActive: alignsToPageEdge, spacing: document.spacings[index]))
-                        // The quote bar runs over the block's whole rhythm and on through the gap
-                        // to a quoted block below, so a quote of several blocks reads as one bar.
-                        .modifier(AIMarkdownQuoteBars(
-                            depth: located.quoteDepth, nextDepth: document.quoteDepth(after: index),
-                            barWidth: rem(MeetingNotesRhythm.quoteBarWidth), inset: rem(MeetingNotesRhythm.quoteTextInset),
-                            gap: stackSpacing, color: MuesliTheme.borderStrong))
-                        // A block an item holds, such as its second paragraph or its code, starts
-                        // at the item's text column, so the item reads as one piece.
-                        .modifier(HeldIndent(located: located, widestNumber: document.lists.numberColumns[index],
-                                             textColumn: listTextColumn, numberLeading: { numberedLeading(depth: $0) },
-                                             numberColumnWidth: numberColumnWidth, numberSpacing: numberedMarkerSpacing,
-                                             font: bodyFont))
-                        .background(index == highlighted ? MuesliTheme.surfaceSelected : Color.clear)
-                        .id(index)
+                    if document.chapterLines.contains(index) {
+                        EmptyView()
+                    } else {
+                        let located = document.blocks[index]
+                        let spacing = usesReadingSurface
+                            ? MeetingNotesRhythm.readingSpacing(at: index, kinds: document.kinds)
+                            : document.spacings[index]
+                        block(located, index: index, quietBlank: document.quietBlanks.contains(index),
+                              widestNumber: document.lists.numberColumns[index], structure: structure)
+                            // A loose item that the next item follows straight after keeps a blank
+                            // line's room below it, so it ends before the next item starts.
+                            .padding(.bottom, !alignsToPageEdge && document.lists.heldEnds.contains(index)
+                                     ? MuesliTheme.spacing8 + stackSpacing : 0)
+                            .modifier(PageRhythm(isActive: alignsToPageEdge, spacing: spacing))
+                            // The quote bar runs over the block's whole rhythm and on through the gap
+                            // to a quoted block below, so a quote of several blocks reads as one bar.
+                            .modifier(AIMarkdownQuoteBars(
+                                depth: located.quoteDepth, nextDepth: document.quoteDepth(after: index),
+                                barWidth: rem(MeetingNotesRhythm.quoteBarWidth), inset: rem(MeetingNotesRhythm.quoteTextInset),
+                                gap: stackSpacing, color: MuesliTheme.borderStrong))
+                            // A block an item holds, such as its second paragraph or its code, starts
+                            // at the item's text column, so the item reads as one piece.
+                            .modifier(HeldIndent(located: located, widestNumber: document.lists.numberColumns[index],
+                                                 textColumn: listTextColumn, numberLeading: { numberedLeading(depth: $0) },
+                                                 numberColumnWidth: numberColumnWidth, numberSpacing: numberedMarkerSpacing,
+                                                 font: bodyFont))
+                            // A citation keeps its own block tint, never a search match treatment.
+                            .background(index == citedBlock ? MuesliTheme.surfaceSelected : Color.clear)
+                            .id(index)
+                    }
                 }
                 if let footer { footer.padding(.top, MuesliTheme.spacing24) }
             }
-            .frame(maxWidth: alignsToPageEdge ? .infinity : MuesliTheme.readingWidth, alignment: .leading)
+            .frame(maxWidth: usesReadingSurface ? rem(MeetingPageMetrics.readingMaxWidth)
+                   : (alignsToPageEdge ? .infinity : MuesliTheme.readingWidth), alignment: .leading)
             .padding(.horizontal, alignsToPageEdge ? 0 : MuesliTheme.spacing24)
             .padding(.vertical, verticalInset.map { rem($0) } ?? MuesliTheme.spacing16)
             .frame(maxWidth: .infinity, alignment: alignsToPageEdge ? .leading : .center)
@@ -102,46 +140,68 @@ struct MeetingNotesView: View {
             .tint(MuesliTheme.accentText)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onAppear { if let highlighted { proxy.scrollTo(highlighted, anchor: .center) } }
-        .onChange(of: highlightedRange) { _, _ in
-            if let block = highlightedBlock(in: MeetingNotesDocument.cached(markdown)) { proxy.scrollTo(block, anchor: .center) }
+        .onAppear { if let scrollBlock { proxy.scrollTo(scrollBlock, anchor: .center) } }
+        .onChange(of: citationRange) { _, _ in
+            if let block = citationBlock(in: MeetingNotesDocument.cached(markdown)) { proxy.scrollTo(block, anchor: .center) }
+        }
+        .onChange(of: searchScrollRange) { _, _ in
+            if let block = searchBlock(in: MeetingNotesDocument.cached(markdown)) { proxy.scrollTo(block, anchor: .center) }
         }
         }
     }
 
-    /// The block that holds the start of the highlighted range.
-    private func highlightedBlock(in document: MeetingNotesDocument) -> Int? {
-        guard let range = highlightedRange, range.location >= 0, range.location <= (markdown as NSString).length else { return nil }
+    /// The block that holds the start of a text range, or nil when the range is absent or outside the text.
+    private func blockIndex(for range: NSRange?, in document: MeetingNotesDocument) -> Int? {
+        guard let range, range.location >= 0, range.location <= (markdown as NSString).length else { return nil }
         let line = (markdown as NSString).substring(to: range.location).components(separatedBy: "\n").count - 1
         return document.blockIndex(containing: line)
+    }
+
+    private func citationBlock(in document: MeetingNotesDocument) -> Int? {
+        blockIndex(for: citationRange, in: document)
+    }
+
+    private func searchBlock(in document: MeetingNotesDocument) -> Int? {
+        blockIndex(for: searchScrollRange, in: document)
+    }
+
+    private func scrollTargetBlock(in document: MeetingNotesDocument) -> Int? {
+        citationBlock(in: document) ?? searchBlock(in: document)
     }
 
     /// - Parameter quietBlank: Whether a blank line sits beside a rule, code or a table, which
     ///   keep their own margin, so the blank adds no height and every box keeps the same gap.
     @ViewBuilder
-    private func block(_ located: AIMarkdownLocatedBlock, quietBlank: Bool, widestNumber: String?) -> some View {
+    private func block(_ located: AIMarkdownLocatedBlock, index: Int, quietBlank: Bool, widestNumber: String?,
+                       structure: MeetingNotesStructure) -> some View {
         switch located.block {
         case .blank:
             Color.clear
                 .frame(height: alignsToPageEdge || quietBlank ? 0 : MuesliTheme.spacing8)
         case .heading(let level, let text):
-            heading(text, level: level)
+            heading(text, level: level, structure: structure)
         case .paragraph(let text):
-            Text(Self.inline(text))
+            Text(highlightedInline(text))
                 .font(bodyFont)
                 .foregroundStyle(bodyInk)
                 .lineSpacing(bodyLineSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .quote(let text):
-            Text(Self.inline(text))
+            Text(highlightedInline(text))
                 .font(bodyFont)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineSpacing(bodyLineSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):
-            // A checkbox inside a quote is quoted text, so it is drawn but not ticked.
-            listItem(item, lineIndex: located.quoteDepth == 0 ? located.lines.lowerBound : nil,
-                     ink: located.quoteDepth > 0 ? MuesliTheme.textSecondary : bodyInk, widestNumber: widestNumber)
+            if located.quoteDepth == 0, let decision = structure.decision(forLine: located.lines.lowerBound) {
+                decisionRow(decision)
+            } else if located.quoteDepth == 0, let action = structure.action(forLine: located.lines.lowerBound) {
+                actionRow(action)
+            } else {
+                // A checkbox inside a quote is quoted text, so it is drawn but not ticked.
+                listItem(item, lineIndex: located.quoteDepth == 0 ? located.lines.lowerBound : nil,
+                         ink: located.quoteDepth > 0 ? MuesliTheme.textSecondary : bodyInk, widestNumber: widestNumber)
+            }
         case .rule:
             Rectangle()
                 .fill(MuesliTheme.listHairline)
@@ -155,18 +215,89 @@ struct MeetingNotesView: View {
         }
     }
 
-    private func heading(_ text: String, level: Int) -> some View {
-        let step = MeetingNotesHeadingScale.step(level: level, onPage: alignsToPageEdge)
+    private func decisionRow(_ decision: MeetingNotesStructure.Decision) -> some View {
+        let time = decision.time
+        let seek: (() -> Void)? = time.flatMap { value in
+            guard let onSeekTime else { return nil }
+            return { onSeekTime(value) }
+        }
+        return MuesliDecisionRow(
+            index: decision.indexLabel,
+            text: decision.text,
+            time: time,
+            highlightTerms: searchTerms,
+            onSeek: seek
+        )
+    }
+
+    private func actionRow(_ action: MeetingNotesStructure.ActionItem) -> some View {
+        let line = action.line
+        let toggle: (() -> Void)? = onToggleCheckbox.map { toggle in { toggle(line) } }
+        return MuesliActionItemRow(
+            text: action.text,
+            isDone: action.isDone,
+            owner: action.owner,
+            due: action.due,
+            highlightTerms: searchTerms,
+            onToggle: toggle
+        )
+    }
+
+    @ViewBuilder
+    private func heading(_ text: String, level: Int, structure: MeetingNotesStructure) -> some View {
+        let parsed = MeetingNotesStructure.trailingTime(in: text)
+        let step = usesReadingSurface
+            ? MeetingNotesHeadingScale.readingStep(level: level)
+            : MeetingNotesHeadingScale.step(level: level, onPage: alignsToPageEdge)
         let topPadding = switch level {
         case 1: MuesliTheme.spacing8
         case 2: MuesliTheme.spacing12
         default: MuesliTheme.spacing4
         }
-        return Text(Self.inline(text))
-            .font(MuesliTheme.font(size: step.size, weight: step.weight))
-            .foregroundStyle(step.secondaryInk ? MuesliTheme.textSecondary : MuesliTheme.textPrimary)
-            .padding(.top, alignsToPageEdge ? 0 : topPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        let completion = usesReadingSurface
+            ? MeetingNotesStructure.actionItemsCompletionForHeading(parsed.text, in: structure)
+            : nil
+        HStack(alignment: .center, spacing: rem(MeetingPageMetrics.completionMeterGap)) {
+            Text(highlightedInline(parsed.text))
+                .font(MuesliTheme.font(size: step.size, weight: step.weight))
+                .foregroundStyle(step.secondaryInk ? MuesliTheme.textSecondary : MuesliTheme.textPrimary)
+            if let time = parsed.time {
+                MuesliTimeLink(time: time, verb: .seek, action: { onSeekTime?(time) })
+            }
+            Spacer(minLength: 0)
+            if let completion {
+                Text(completion)
+                    .font(MuesliTheme.font(size: MeetingPageMetrics.completionCountSize, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                completionMeter(structure.completionFraction)
+            }
+        }
+        .padding(.top, alignsToPageEdge ? 0 : topPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func completionMeter(_ fraction: Double) -> some View {
+        let width = MeetingPageMetrics.completionMeterWidth
+        let clamped = CGFloat(min(max(fraction, 0), 1))
+        let filled = clamped > 0 ? max(width * clamped, MeetingPageMetrics.completionMeterHeight) : 0
+        return ZStack(alignment: .leading) {
+            Capsule()
+                .fill(MuesliTheme.surfacePrimary)
+            Capsule()
+                .fill(MuesliTheme.success)
+                .frame(width: rem(filled))
+        }
+        .frame(width: rem(width), height: rem(MeetingPageMetrics.completionMeterHeight))
+        .accessibilityHidden(true)
+    }
+
+    /// Inline markdown rendered with the shared search highlight applied to the given terms.
+    private func highlightedInline(_ text: String) -> AttributedString {
+        let attributed = Self.inline(text)
+        guard !searchTerms.isEmpty else { return attributed }
+        return MuesliSearchHighlightLogic.highlighted(attributed, terms: searchTerms)
     }
 
     @ViewBuilder
@@ -190,7 +321,7 @@ struct MeetingNotesView: View {
                 AIMarkdownNumberMark(marker, widest: widestNumber, minWidth: numberColumnWidth)
                     .font(bodyFont)
                     .foregroundStyle(MuesliTheme.textSecondary)
-                Text(Self.inline(item.text))
+                Text(highlightedInline(item.text))
                     .font(bodyFont)
                     .foregroundStyle(ink)
                     .lineSpacing(bodyLineSpacing)
@@ -245,7 +376,7 @@ struct MeetingNotesView: View {
             }
             // An empty item keeps a line of its own, so its row is as tall as the rows beside it
             // and its marker finds the text baseline.
-            Text(Self.inline(text.isEmpty ? "\u{00A0}" : text))
+            Text(highlightedInline(text.isEmpty ? "\u{00A0}" : text))
                 .font(bodyFont)
                 .foregroundStyle(ink)
                 .lineSpacing(bodyLineSpacing)
@@ -312,7 +443,7 @@ struct MeetingNotesView: View {
     }
 
     private func tableCell(_ text: String, alignment: AIMarkdownTable.Alignment, isHeader: Bool) -> some View {
-        Text(Self.inline(text))
+        Text(highlightedInline(text))
             .font(isHeader ? strongBodyFont : bodyFont)
             .foregroundStyle(isHeader ? MuesliTheme.textPrimary : bodyInk)
             .lineSpacing(bodyLineSpacing)
@@ -379,6 +510,20 @@ enum MeetingNotesHeadingScale {
         var secondaryInk: Bool
     }
 
+    /// The reading surface scale of the approved meeting page: section headings at 15 point
+    /// semibold, then smaller steps that stay apart by size and ink.
+    static func readingStep(level: Int) -> Step {
+        let level = min(max(level, 1), 6)
+        switch level {
+        case 1: return Step(size: MeetingPageMetrics.readingHeading1Size, weight: .medium, secondaryInk: false)
+        case 2: return Step(size: MeetingPageMetrics.sectionHeadingSize, weight: .semibold, secondaryInk: false)
+        case 3: return Step(size: MeetingPageMetrics.readingHeading3Size, weight: .semibold, secondaryInk: false)
+        case 4: return Step(size: MeetingPageMetrics.readingHeading4Size, weight: .semibold, secondaryInk: true)
+        case 5: return Step(size: MeetingPageMetrics.readingHeading5Size, weight: .semibold, secondaryInk: true)
+        default: return Step(size: MeetingPageMetrics.readingHeading6Size, weight: .medium, secondaryInk: true)
+        }
+    }
+
     /// The step of heading `level`, one to six. A level past six reads as six.
     static func step(level: Int, onPage: Bool) -> Step {
         let level = min(max(level, 1), 6)
@@ -415,13 +560,32 @@ struct MeetingNotesDocument {
     let lists: AIMarkdownListLayout
     /// Every block index, in order, as a page draws them.
     let allIndices: [Int]
+    /// Each block's kind after chapter markers become blank, for the page rhythm.
+    let kinds: [MeetingNotesRhythm.Kind]
+    /// Blocks that are chapter marker lines from the notes: the rail reads them as the outline
+    /// and the reading surface hides them from the prose.
+    let chapterLines: Set<Int>
 
     init(markdown: String) {
         blocks = AIMarkdownBlock.parseLocated(markdown)
         lists = AIMarkdownListLayout(blocks)
         allIndices = Array(blocks.indices)
+        let markerSourceLines = Self.chapterSourceLines(in: markdown)
+        var chapterBlocks = Set<Int>()
+        for (index, located) in blocks.enumerated() where markerSourceLines.contains(located.lines.lowerBound) {
+            switch located.block {
+            case .paragraph, .heading:
+                chapterBlocks.insert(index)
+            default:
+                break
+            }
+        }
+        chapterLines = chapterBlocks
         let plain = blocks.map(\.block)
-        let kinds = blocks.map(MeetingNotesRhythm.kind)
+        let kinds = blocks.enumerated().map { index, located in
+            chapterBlocks.contains(index) ? MeetingNotesRhythm.Kind.blank : MeetingNotesRhythm.kind(located)
+        }
+        self.kinds = kinds
         var spacings = kinds.indices.map { MeetingNotesRhythm.spacing(at: $0, kinds: kinds) }
         let held = blocks.map { $0.listDepth != nil }
         for index in plain.indices where MeetingNotesRhythm.startsSeparateList(at: index, blocks: plain, held: held) {
@@ -429,6 +593,26 @@ struct MeetingNotesDocument {
         }
         self.spacings = spacings
         quietBlanks = Self.blanksBesideBoxes(kinds)
+    }
+
+    /// Source line indices that hold a chapter marker, skipping fenced code so a code sample is
+    /// never mistaken for the outline.
+    static func chapterSourceLines(in markdown: String) -> Set<Int> {
+        let normalized = markdown.replacingOccurrences(of: "\r\n", with: "\n")
+        var result = Set<Int>()
+        var inFence = false
+        for (index, rawLine) in normalized.components(separatedBy: "\n").enumerated() {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("```") || line.hasPrefix("~~~") {
+                inFence.toggle()
+                continue
+            }
+            guard !inFence, !line.isEmpty else { continue }
+            if ContextRailModel.chapter(inLine: line) != nil {
+                result.insert(index)
+            }
+        }
+        return result
     }
 
     /// One walk over each run of blank lines: the run is quiet when the block before it or the
@@ -626,6 +810,45 @@ enum MeetingNotesRhythm {
             position -= 1
         }
         return false
+    }
+
+    /// The spacing of the approved page reading surface: a flat list of 42 point rows with
+    /// hairlines, 24 point section gaps, 10 point heading-to-prose gaps and 8 point
+    /// heading-to-list gaps. Blank lines are already represented by the block rhythm.
+    static func readingSpacing(at index: Int, kinds: [Kind]) -> (top: CGFloat, bottom: CGFloat) {
+        guard kinds.indices.contains(index) else { return (0, 0) }
+        let kind = kinds[index]
+        let previous = kinds[..<index].last { $0 != .blank }
+        let next = kinds[(index + 1)...].first { $0 != .blank }
+        switch kind {
+        case .blank:
+            return (0, 0)
+        case .heading:
+            let top: CGFloat = previous == nil ? 0 : MeetingPageMetrics.readingHeadingTopGap
+            let bottom: CGFloat
+            switch next {
+            case .body: bottom = MeetingPageMetrics.readingHeadingBottomGap
+            case .list: bottom = MeetingPageMetrics.readingHeadingListGap
+            case .minorHeading: bottom = MeetingPageMetrics.readingHeadingListGap
+            case nil: bottom = 0
+            default: bottom = MeetingPageMetrics.readingHeadingBottomGap
+            }
+            return (top, bottom)
+        case .minorHeading:
+            return (previous == nil ? 0 : MeetingPageMetrics.readingMinorHeadingTopGap,
+                    MeetingPageMetrics.readingMinorHeadingBottomGap)
+        case .list:
+            let top: CGFloat = previous == nil || previous?.inList == true || previous == .heading
+                ? 0 : MeetingPageMetrics.readingListTopGap
+            return (top, 0)
+        case .body:
+            let top: CGFloat = previous == nil || previous == .heading || previous == .minorHeading
+                ? 0 : MeetingPageMetrics.readingBodyTopGap
+            return (top, 0)
+        case .box, .listBox:
+            return (previous == nil ? 0 : MeetingPageMetrics.readingBoxGap,
+                    next == nil ? 0 : MeetingPageMetrics.readingBoxGap)
+        }
     }
 
     /// The extra room above and below the block at `index`. Blank lines take none, so the

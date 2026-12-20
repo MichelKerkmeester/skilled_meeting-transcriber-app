@@ -369,7 +369,7 @@ enum MeetingsBottomEdge {
         chatPanelOpen: Bool,
         documentOpen: Bool = false
     ) -> (composer: Composer, showsActionBar: Bool) {
-        if documentOpen { return (chatPanelOpen ? .panel : .collapsed, true) }
+        if documentOpen { return (chatPanelOpen ? .panel : .collapsed, false) }
         guard [.dictations, .meetings, .people].contains(tab) else { return (.none, false) }
         guard !searchActive else { return (.docked, false) }
         if tab == .meetings, navigation != .browser || showsPeople { return (.docked, false) }

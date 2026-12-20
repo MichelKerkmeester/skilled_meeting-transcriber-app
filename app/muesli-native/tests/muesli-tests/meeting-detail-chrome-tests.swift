@@ -263,101 +263,9 @@ struct MeetingDetailKeyTests {
         #expect(MeetingDetailShortcuts.copy.label == "⇧⌘C")
     }
 
-    @Test("The meetings column keys are free in the app menu and on the page, and read as one cap each")
-    func columnKeysAvoidMenuAndPage() {
-        let menu = AppDelegate().standardMenus().mainMenu
-        for shortcut in MeetingsColumnLogic.shortcuts {
-            #expect(!shortcut.isOwned(by: menu), "\(shortcut.label) belongs to a menu item")
-            #expect(!MeetingDetailShortcuts.pageShortcuts.contains(shortcut), "\(shortcut.label) is a page key")
-        }
-        #expect(!MuesliShortcut("l", [.command, .option]).isOwned(by: menu))
-        #expect(MeetingsColumnLogic.previousShortcut.label == "⌥⌘↑")
-        #expect(MeetingsColumnLogic.toggleShortcut.label == "⌥⌘L")
-        // Held Command makes the arrows reach the page as shortcuts; plain arrows still scroll the document.
-        #expect(MuesliKeyRouting.command(for: MeetingsColumnLogic.nextShortcut, focus: .none, menuOwnsShortcut: false)
-            == .shortcut(MeetingsColumnLogic.nextShortcut))
-        #expect(MuesliKeyRouting.command(for: MeetingsColumnLogic.nextShortcut, focus: .multiLineEditor, menuOwnsShortcut: false) == nil)
-    }
-
-    @Test("The column steps to the meeting before or after, stays put at either end, and steps aside in a narrow page")
-    func columnStepsAndHides() {
-        let order: [Int64] = [5, 3, 9]
-        #expect(MeetingsColumnLogic.neighbour(of: 3, in: order, step: -1) == 5)
-        #expect(MeetingsColumnLogic.neighbour(of: 3, in: order, step: 1) == 9)
-        #expect(MeetingsColumnLogic.neighbour(of: 5, in: order, step: -1) == nil)
-        #expect(MeetingsColumnLogic.neighbour(of: 9, in: order, step: 1) == nil)
-        #expect(MeetingsColumnLogic.neighbour(of: 42, in: order, step: 1) == 5)
-        #expect(MeetingsColumnLogic.shows(width: rem(1028), hidden: false))
-        #expect(!MeetingsColumnLogic.shows(width: rem(1028), hidden: true))
-        #expect(!MeetingsColumnLogic.shows(width: rem(663), hidden: false))
-    }
-
-    @Test("The column key never hides the column unseen, stays off a chat citation, and offers a way back")
-    func columnToggleAndReturn() {
-        #expect(MeetingsColumnLogic.toggled(hidden: false, width: rem(1028)) == true)
-        #expect(MeetingsColumnLogic.toggled(hidden: true, width: rem(1028)) == false)
-        #expect(MeetingsColumnLogic.toggled(hidden: false, width: rem(663)) == nil)
-        #expect(!MeetingsColumnLogic.shows(width: rem(1028), hidden: false, allowed: false))
-        #expect(MeetingsColumnLogic.showsRevealButton(width: rem(1028), hidden: true, allowed: true))
-        #expect(!MeetingsColumnLogic.showsRevealButton(width: rem(663), hidden: true, allowed: true))
-        #expect(!MeetingsColumnLogic.showsRevealButton(width: rem(1028), hidden: true, allowed: false))
-        #expect(!MeetingsColumnLogic.showsRevealButton(width: rem(1028), hidden: false, allowed: true))
-        #expect(MeetingsColumnLogic.toggleTitle(hidden: true) == "Show meetings list")
-    }
-
-    @Test("The column walks the rows it draws, in the list's sort and its own search, and keeps a live chip")
-    func columnOrderAndChips() {
-        func meeting(_ id: Int64, _ title: String, _ start: String, _ status: MeetingStatus = .completed) -> MeetingRecord {
-            MeetingRecord(id: id, title: title, startTime: start, durationSeconds: 1_500, rawTranscript: "",
-                          formattedNotes: "", wordCount: 0, folderID: nil, status: status)
-        }
-        let meetings = [meeting(1, "Planning", "2026-12-09T09:00:00Z"), meeting(2, "Retro", "2026-12-10T09:00:00Z"),
-                        meeting(3, "Planning review", "2026-12-11T09:00:00Z", .recording)]
-        let now = ISO8601DateFormatter().date(from: "2026-12-11T12:00:00Z")!
-        let newest = MeetingsColumnLogic.groups(meetings, filter: .all, sort: .newestFirst, query: "", now: now)
-        #expect(MeetingsColumnLogic.order(newest) == [3, 2, 1])
-        let oldest = MeetingsColumnLogic.groups(meetings, filter: .all, sort: .oldestFirst, query: "", now: now)
-        #expect(MeetingsColumnLogic.order(oldest) == [1, 2, 3])
-        let searched = MeetingsColumnLogic.groups(meetings, filter: .all, sort: .newestFirst, query: "planning", now: now)
-        #expect(MeetingsColumnLogic.order(searched) == [3, 1])
-        #expect(MeetingsColumnLogic.neighbour(of: 3, in: MeetingsColumnLogic.order(searched), step: 1) == 1)
-        let live = MeetingsColumnLogic.accessories(for: meetings[2])
-        #expect(live.first == .dot(.destructive, label: "Recording"))
-        #expect(!live.contains { if case .tag = $0 { return true }; return false })
-        #expect(MeetingsColumnLogic.accessories(for: meetings[0]).count == 1)
-        #expect(MeetingsColumnLogic.escapeStep(query: "plan") == .clearQuery)
-        #expect(MeetingsColumnLogic.escapeStep(query: "") == .leaveField)
-    }
-
-    @Test("A failed row draws an open ring, so it never reads as the live dot it shares a hue with")
-    func columnFailedRing() {
-        func meeting(_ id: Int64, _ status: MeetingStatus) -> MeetingRecord {
-            MeetingRecord(id: id, title: "Planning", startTime: "2026-12-11T09:00:00Z", durationSeconds: 1_500,
-                          rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil, status: status)
-        }
-        let live = MeetingsColumnLogic.accessories(for: meeting(1, .recording)).first
-        let working = MeetingsColumnLogic.accessories(for: meeting(2, .processing)).first
-        let failed = MeetingsColumnLogic.accessories(for: meeting(3, .failed)).first
-        #expect(live == .dot(.destructive, label: "Recording"))
-        #expect(working == .dot(.warning, label: "Processing"))
-        #expect(failed == .ring(.destructive, label: "Failed"))
-        #expect(failed != live)
-        #expect(MeetingsColumnLogic.accessories(for: meeting(4, .completed)).allSatisfy {
-            if case .text = $0 { return true }; return false
-        })
-    }
-
-    @Test("Option-Command-F searches the column where it fits and opens the app's search where it does not")
-    func columnSearchInNarrowPage() {
-        #expect(MeetingsColumnLogic.searchTarget(width: rem(1028)) == .column)
-        #expect(MeetingsColumnLogic.searchTarget(width: rem(MeetingsColumnLogic.minimumPageWidth)) == .column)
-        #expect(MeetingsColumnLogic.searchTarget(width: rem(663)) == .appSearch)
-        #expect(MeetingsColumnLogic.searchTitle(width: rem(1028)) == "Search meetings list")
-        #expect(MeetingsColumnLogic.searchTitle(width: rem(663)) == "Search meetings")
-    }
 }
 
-// MARK: - 5. HEADER
+// MARK: - 8. HEADER
 @Suite("Meeting detail header")
 struct MeetingDetailHeaderTests {
     @Test("The crumb names where the back step goes")
@@ -423,15 +331,15 @@ struct MeetingDetailHeaderTests {
 // MARK: - 6. COMPOSER PANEL
 @Suite("Meetings composer panel")
 struct MeetingsComposerPanelTests {
-    @Test("A meeting page gives the bottom edge to the action bar from every screen that opens it")
+    @Test("A meeting page draws its own action bar, so the dashboard gives the bottom edge to the composer only")
     func documentOwnsTheBar() {
         for tab in [DashboardTab.meetings, .dictations, .settings] {
             let closed = MeetingsBottomEdge.layout(tab: tab, navigation: .document(1), searchActive: false,
                                                    showsPeople: false, chatPanelOpen: false, documentOpen: true)
-            #expect(closed == (.collapsed, true))
+            #expect(closed == (.collapsed, false))
             let open = MeetingsBottomEdge.layout(tab: tab, navigation: .document(1), searchActive: false,
                                                  showsPeople: false, chatPanelOpen: true, documentOpen: true)
-            #expect(open == (.panel, true))
+            #expect(open == (.panel, false))
         }
     }
 
@@ -571,66 +479,5 @@ struct MeetingsListGapTests {
         #expect(TodayEventPrimary.alternatives(hasMeetingURL: true, joinDefault: .joinAndRecord, isRecordingBusy: false)
                 == [.joinOnly, .recordOnly])
         #expect(TodayEventPrimary.alternatives(hasMeetingURL: false, joinDefault: .joinAndRecord, isRecordingBusy: false).isEmpty)
-    }
-}
-
-// MARK: - 9. MEETINGS COLUMN WIDTH
-@Suite("Meetings column width")
-struct MeetingsColumnWidthTests {
-    @Test("A drag holds the column between its narrowest and widest, and a narrow page caps it")
-    func dragIsClamped() {
-        #expect(MeetingsColumnLogic.dragged(from: 260, by: 60.4, pageWidth: 1225) == 320)
-        #expect(MeetingsColumnLogic.dragged(from: 260, by: -200, pageWidth: 1225) == MeetingsColumnLogic.minimumWidth)
-        #expect(MeetingsColumnLogic.dragged(from: 260, by: 900, pageWidth: 1600) == MeetingsColumnLogic.maximumWidth)
-        // The document keeps the room it has beside the default column at the narrowest page.
-        #expect(MeetingsColumnLogic.maximumWidth(pageWidth: 1000) == 360)
-        #expect(MeetingsColumnLogic.maximumWidth(pageWidth: MeetingsColumnLogic.minimumPageWidth) == MeetingsColumnLogic.width)
-        #expect(MeetingsColumnLogic.maximumWidth(pageWidth: 300) == MeetingsColumnLogic.minimumWidth)
-        #expect(MeetingsColumnLogic.clampedWidth(.nan) == MeetingsColumnLogic.width)
-    }
-
-    @Test("The stored width draws held to the page, and 0, a negative or a non-number draws the default")
-    func storedWidthReads() {
-        #expect(MeetingsColumnLogic.width(stored: 0) == MeetingsColumnLogic.width)
-        #expect(MeetingsColumnLogic.width(stored: -40) == MeetingsColumnLogic.width)
-        #expect(MeetingsColumnLogic.width(stored: .infinity) == MeetingsColumnLogic.width)
-        #expect(MeetingsColumnLogic.width(stored: 340) == 340)
-        #expect(MeetingsColumnLogic.width(stored: 900) == MeetingsColumnLogic.maximumWidth)
-        #expect(MeetingsColumnLogic.width(stored: 340, pageWidth: 950) == 310)
-    }
-
-    @Test("A dragged width survives a relaunch, and the default or a double-click forgets it")
-    func widthPersists() throws {
-        let suite = "meetings-column-width-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        #expect(defaults.double(forKey: MeetingsColumnLogic.widthKey) == 0)
-        defaults.set(MeetingsColumnLogic.storedValue(for: 333.6), forKey: MeetingsColumnLogic.widthKey)
-        let relaunched = try #require(UserDefaults(suiteName: suite))
-        #expect(MeetingsColumnLogic.width(stored: relaunched.double(forKey: MeetingsColumnLogic.widthKey)) == 334)
-        #expect(MeetingsColumnLogic.storedValue(for: MeetingsColumnLogic.width) == 0)
-        #expect(MeetingsColumnLogic.storedValue(for: 1_000) == Double(MeetingsColumnLogic.maximumWidth))
-        #expect(MeetingsColumnLogic.widthKey != MeetingsColumnLogic.hiddenKey)
-    }
-
-    @Test("A drag that ends, is cancelled or loses its edge leaves the stored width and pops its cursor once")
-    func cancelledDragLeavesNothingBehind() {
-        let drag = MeetingsColumnDrag(start: 260, translation: 120)
-        #expect(drag.width(pageWidth: 1600, zoom: 1) == 380)
-        #expect(drag.width(pageWidth: 1600, zoom: 2) == 320)
-        #expect(MeetingsColumnLogic.drawnWidth(live: drag.width(pageWidth: 1600, zoom: 1), stored: 300, pageWidth: 1600) == 380)
-        // A cleared gesture state reports no live width, so the stored width draws again.
-        #expect(MeetingsColumnLogic.drawnWidth(live: nil, stored: 300, pageWidth: 1600) == 300)
-        #expect(MeetingsColumnLogic.drawnWidth(live: nil, stored: 0, pageWidth: 1600) == MeetingsColumnLogic.width)
-
-        var hold = MeetingsColumnCursorHold()
-        #expect(hold.update(isDragging: true) == .push)
-        #expect(hold.update(isDragging: true) == .none)
-        #expect(hold.update(isDragging: false) == .pop)
-        #expect(hold.update(isDragging: false) == .none)
-        #expect(hold.release() == .none)
-        #expect(hold.update(isDragging: true) == .push)
-        #expect(hold.release() == .pop)
-        #expect(!hold.isPushed)
     }
 }

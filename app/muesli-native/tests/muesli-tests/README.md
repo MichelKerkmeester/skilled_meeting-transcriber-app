@@ -173,7 +173,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `meeting-chat-store-tests.swift` | Meeting chat storage. |
 | `meeting-contact-identity-tests.swift` | Meeting contact identity. |
 | `meeting-contact-resolver-tests.swift` | Contact resolution with a fake reader. |
-| `meeting-detail-chrome-tests.swift` | The meeting page chrome: the Return action, the action panel groups per state, the key routing against the menus, the meetings column keys, steps and toggle, the header meta line, the floating composer, the panel state, the list gaps and the meetings column width (`MeetingsColumnWidthTests`: drag limits, the stored width, a cancelled drag and the resize cursor). |
+| `meeting-detail-chrome-tests.swift` | The meeting page chrome: the Return action, the action panel groups per state, the key routing against the menus, the header meta line, the floating composer, the panel state and the list gaps. |
 | `meeting-detector-tests.swift` | Meeting detection. |
 | `meeting-exporter-tests.swift` | Meeting export. |
 | `meeting-follow-up-tests.swift` | Follow-up policy, threads and summary prompts. |

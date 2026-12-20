@@ -329,22 +329,31 @@ private extension Data {
 struct MeetingRecordingPlayerView: View {
     let recordingPath: String
     private let sharedPlayback: MeetingPlaybackModel?
+    private let showsChrome: Bool
+    private let showsControls: Bool
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
-    init(recordingPath: String, playback: MeetingPlaybackModel? = nil) {
+    init(recordingPath: String, playback: MeetingPlaybackModel? = nil, showsChrome: Bool = true,
+         showsControls: Bool = true) {
         self.recordingPath = recordingPath
         self.sharedPlayback = playback
+        self.showsChrome = showsChrome
+        self.showsControls = showsControls
     }
 
     var body: some View {
-        MeetingRecordingPlayerContent(recordingPath: recordingPath, playback: sharedPlayback ?? ownPlayback)
+        MeetingRecordingPlayerContent(recordingPath: recordingPath, playback: sharedPlayback ?? ownPlayback,
+                                      showsChrome: showsChrome, showsControls: showsControls)
     }
 }
 
 private struct MeetingRecordingPlayerContent: View {
     let recordingPath: String
     @ObservedObject var playback: MeetingPlaybackModel
+    let showsChrome: Bool
+    var showsControls = true
+    @Environment(\.meetingPlayerRenderPreview) private var preview: MeetingPlayerRenderPreview?
 
     @State private var waveform: RecordingWaveformData?
     @State private var loadFailed = false
@@ -352,22 +361,32 @@ private struct MeetingRecordingPlayerContent: View {
 
     private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
+    private var shownIsPlaying: Bool { preview?.isPlaying ?? playback.isPlaying }
+    private var shownIsEnabled: Bool { preview != nil || playback.isLoaded }
+    private var shownCurrentTime: TimeInterval { preview?.currentTime ?? playback.currentTime }
+    private var shownRate: Float { preview?.rate ?? playback.rate }
+    private var shownDuration: TimeInterval { preview?.duration ?? duration }
+    private var shownPeaks: [UInt8] { preview?.peaks ?? waveform?.peaks ?? [] }
+    private var showsWaveform: Bool { preview != nil || waveform != nil }
+
     var body: some View {
         HStack(spacing: MuesliTheme.spacing12) {
-            MuesliPlayerControls(
-                isPlaying: playback.isPlaying,
-                isEnabled: playback.isLoaded,
-                onTogglePlayback: { playback.toggle() },
-                onSkipBack: { playback.skip(by: -15) },
-                onSkipForward: { playback.skip(by: 15) }
-            )
+            if showsControls {
+                MuesliPlayerControls(
+                    isPlaying: shownIsPlaying,
+                    isEnabled: shownIsEnabled,
+                    onTogglePlayback: { playback.toggle() },
+                    onSkipBack: { playback.skip(by: -15) },
+                    onSkipForward: { playback.skip(by: 15) }
+                )
+            }
 
             Group {
-                if let waveform {
+                if showsWaveform {
                     RecordingWaveformView(
-                        peaks: waveform.peaks,
+                        peaks: shownPeaks,
                         progress: progress,
-                        duration: duration,
+                        duration: shownDuration,
                         onSeek: seek(to:)
                     )
                 } else if loadFailed {
@@ -392,15 +411,23 @@ private struct MeetingRecordingPlayerContent: View {
             // copy at the full length reserves the widest readout, so the waveform never shifts
             // when the current time gains a digit.
             ZStack(alignment: .trailing) {
-                Text("\(MeetingPlayerLayout.formatTime(duration)) / \(MeetingPlayerLayout.formatTime(duration))")
-                    .hidden()
-                    .accessibilityHidden(true)
-                (Text(MeetingPlayerLayout.formatTime(playback.currentTime))
-                    .foregroundColor(MuesliTheme.textPrimary)
-                 + Text(" / \(MeetingPlayerLayout.formatTime(duration))")
-                    .foregroundColor(MuesliTheme.textTertiary))
+                HStack(spacing: MuesliTheme.spacing4) {
+                    Text(MeetingPlayerLayout.paddedTime(shownDuration))
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
+                    Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
+                }
+                .hidden()
+                .accessibilityHidden(true)
+                HStack(spacing: MuesliTheme.spacing4) {
+                    Text(MeetingPlayerLayout.paddedTime(shownCurrentTime))
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                }
             }
-                .font(MuesliTheme.calloutMedium())
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
@@ -412,16 +439,9 @@ private struct MeetingRecordingPlayerContent: View {
                 .help("Space plays or pauses the recording")
                 .accessibilityHidden(true)
         }
-        .padding(.leading, MuesliTheme.spacing8)
-        .padding(.trailing, MuesliTheme.spacing12)
-        .padding(.vertical, MuesliTheme.spacing6)
-        .background(MuesliTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-        )
+        .playerChrome(showsChrome)
         .task(id: recordingPath) {
+            guard preview == nil else { return }
             await loadRecording()
         }
         .onReceive(timer) { _ in
@@ -442,13 +462,13 @@ private struct MeetingRecordingPlayerContent: View {
     private var speedMenu: some View {
         let sections = [MuesliActionSection(id: "playback-speed", actions: MeetingPlaybackModel.rates.map { value in
             MuesliAction(id: "rate-\(value)", title: MeetingPlaybackModel.rateLabel(value), symbol: "gauge",
-                         mark: value == playback.rate ? .on : .off) {
+                         mark: value == shownRate ? .on : .off) {
                 playback.setRate(value)
             }
         }, kind: .radio)]
         return MuesliMenuTrigger(itemID: "player.speed", title: "Playback speed", sections: sections,
                                  keepsSectionTitles: true, help: "Playback speed", variant: .list) {
-            MuesliScopeChipLabel(title: MeetingPlaybackModel.rateLabel(playback.rate))
+            MuesliScopeChipLabel(title: MeetingPlaybackModel.rateLabel(shownRate))
                 .monospacedDigit()
                 .muesliScopeChip()
         }
@@ -460,8 +480,8 @@ private struct MeetingRecordingPlayerContent: View {
     }
 
     private var progress: CGFloat {
-        guard duration > 0 else { return 0 }
-        return min(max(playback.currentTime / duration, 0), 1)
+        guard shownDuration > 0 else { return 0 }
+        return min(max(shownCurrentTime / shownDuration, 0), 1)
     }
 
     @MainActor
@@ -517,6 +537,27 @@ private struct MeetingRecordingPlayerContent: View {
     }
 }
 
+private extension View {
+    /// The card chrome the standalone player draws. The meeting page wraps the player in MuesliCard instead.
+    @ViewBuilder
+    func playerChrome(_ active: Bool) -> some View {
+        if active {
+            self
+                .padding(.leading, rem(8))
+                .padding(.trailing, rem(12))
+                .padding(.vertical, rem(6))
+                .background(MuesliTheme.backgroundRaised)
+                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                .overlay(
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                )
+        } else {
+            self
+        }
+    }
+}
+
 // MARK: - 7. PLAYER LAYOUT
 /// The numbers and colors of the player row, kept out of the view so the tests read them.
 enum MeetingPlayerLayout {
@@ -557,6 +598,18 @@ enum MeetingPlayerLayout {
             return String(format: "%d:%02d:%02d", hours, minutes, secs)
         }
         return String(format: "%d:%02d", minutes, secs)
+    }
+
+    /// The meeting page player readout, with the minutes padded to two digits: `08:27 / 32:00`.
+    static func paddedTime(_ seconds: TimeInterval) -> String {
+        let rounded = max(Int(seconds.isFinite ? seconds.rounded() : 0), 0)
+        let hours = rounded / 3600
+        let minutes = (rounded % 3600) / 60
+        let secs = rounded % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, secs)
+        }
+        return String(format: "%02d:%02d", minutes, secs)
     }
 }
 

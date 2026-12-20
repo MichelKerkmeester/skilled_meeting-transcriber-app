@@ -1,8 +1,9 @@
 ---
 title: "Related meetings"
-description: "The meeting detail lists the other meetings that share at least one participant with the open meeting."
+description: "The meeting context rail lists up to two other meetings in the open meeting's folder, or meetings that share a participant when the meeting is unfiled."
 trigger_phrases:
   - "related meetings"
+  - "in folder meetings"
   - "meetings with shared people"
   - "other meetings with the same people"
 version: 1.0.0.0
@@ -12,19 +13,15 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The meeting detail lists the other meetings that share at least one participant with the open meeting.
+The meeting context rail lists up to two other meetings in the open meeting's folder under the heading In folder name. An unfiled meeting falls back to meetings that share at least one participant.
 
-A user meets it under the notes of an open meeting, where the section titled "Meetings with shared people" appears.
+A user meets it in the right rail of the finished meeting page.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`RelatedMeetingsSection` sits below the notes and stays hidden while the list is empty. Each row shows the meeting title, the shared names and the start time.
-
-Choosing a row calls `showRelatedMeeting`, which reads the meeting again and opens it only while the origin meeting stays selected. "Show more" reveals the rest of the loaded rows or requests the next page.
-
-`relatedMeetings` in the store joins the participants of the open meeting against the participants of the other meetings. It skips suppressed participants and deleted meetings. It orders the meetings with the most shared people first.
+`ContextRailModel` derives the related rows read-only. `ContextRailModel.relatedRows` keeps at most two rows and fills the folder-relative day label and duration label. For a filed meeting `MeetingDetailView.loadContextRail` reads same-folder siblings from the loaded folder meeting rows and hides the section when there are none. For an unfiled meeting it reads `controller.relatedMeetings`, which joins participants and orders by shared people count, then maps the rows into the same model. Selecting a row calls `controller.showRelatedMeeting`, which opens the chosen meeting only while the origin meeting stays selected. The folder heading chevron returns to that folder in the meetings browser.
 
 ---
 
@@ -34,7 +31,9 @@ Choosing a row calls `showRelatedMeeting`, which reads the meeting again and ope
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3344: RelatedMeetingsSection renders the list, its "Show more" button and its navigation |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 13: ContextRailModel derives related rows, chapter markers and talk time |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 213: MuesliContextRail renders the In folder section and its 44 point list rows |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | loadContextRail reads same-folder siblings and the shared people fallback |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |
@@ -44,6 +43,7 @@ Choosing a row calls `showRelatedMeeting`, which reads the meeting again and ope
 | File | Type | Role |
 |---|---|---|
 | `muesli-native/tests/muesli-tests/meeting-participant-store-tests.swift` | Automated test | Checks that related meetings use stable identities and ignore removed participants |
+| `muesli-native/tests/muesli-tests/meeting-page-tests.swift` | Automated test | Checks the rail related rows, folder title and unfiled fallback |
 
 ---
 
@@ -56,4 +56,4 @@ Choosing a row calls `showRelatedMeeting`, which reads the meeting again and ope
 
 Related references:
 - [meeting-participants.md](meeting-participants.md) - The people that decide which meetings are related
-- [meeting-detail.md](meeting-detail.md) - The meeting detail view that shows the section
+- [meeting-detail.md](meeting-detail.md) - The meeting detail view that shows the rail
