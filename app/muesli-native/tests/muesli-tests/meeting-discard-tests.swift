@@ -471,6 +471,15 @@ struct MeetingStopAbandonGateTests {
 // MARK: - TEMP CLEANUP
 @Suite("Meeting temporary audio cleanup")
 struct MeetingTemporaryAudioCleanupTests {
+    @Test("Meeting chunk temp folders carry this app's bundle identity")
+    func meetingTempFoldersAreAppScoped() {
+        let suffix = "-\(Bundle.main.bundleIdentifier ?? "unknown")"
+        #expect(MeetingSession.micChunkDirectoryName.hasSuffix(suffix))
+        #expect(MeetingSession.systemChunkDirectoryName.hasSuffix(suffix))
+        #expect(MeetingSession.micRepairDirectoryName.hasSuffix(suffix))
+        #expect(MeetingSession.micDiarizationDirectoryName.hasSuffix(suffix))
+    }
+
     @Test("Launch cleanup sweeps the raw mic, system chunk, diarization and repair folders")
     func launchCleanupSweepsMeetingAudioFolders() throws {
         let root = FileManager.default.temporaryDirectory
