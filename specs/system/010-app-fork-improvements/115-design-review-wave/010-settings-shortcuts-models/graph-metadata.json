@@ -69,22 +69,22 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       "scripts/done-check.sh",
-      "app/design-system/tokens/tokens.json",
-      "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
-      "scripts/fork.sh",
-      "app/changelog/v0.1.1.0.md",
-      "app/ARCHITECTURE.md",
-      "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-window.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift",
-      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/models-view.swift",
-      "app/muesli-native/sources/muesli-native-app/about-view.swift",
-      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-      "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift"
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log",
+      "scratch/board-check.md",
+      "scratch/manual.md",
+      "scratch/review-component-architecture.md",
+      "scratch/review-code-style.md",
+      "scratch/review-comments.md",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+      "app/assets/screenshots/screens/dark/26f-settings-search-shortcuts.png",
+      "app/assets/screenshots/screens/dark/28-settings-meetings.png",
+      "app/assets/screenshots/screens/dark/22c-shortcuts-conflict.png",
+      "app/assets/screenshots/screens/dark/34-models-quill.png"
     ],
     "entities": [
       {
@@ -112,99 +112,99 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
-        "name": "tokens.json",
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "board-check.md",
+        "kind": "doc",
+        "path": "scratch/board-check.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-component-architecture.md",
+        "kind": "doc",
+        "path": "scratch/review-component-architecture.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-code-style.md",
+        "kind": "doc",
+        "path": "scratch/review-code-style.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-comments.md",
+        "kind": "doc",
+        "path": "scratch/review-comments.md",
+        "source": "derived"
+      },
+      {
+        "name": "board-ledger.json",
         "kind": "config",
-        "path": "app/design-system/tokens/tokens.json",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/design-system/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-design-system.html",
+        "name": "26f-settings-search-shortcuts.png",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "app/assets/screenshots/screens/dark/26f-settings-search-shortcuts.png",
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.1.0.md",
-        "kind": "doc",
-        "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "settings-section-list.swift",
+        "name": "28-settings-meetings.png",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+        "path": "app/assets/screenshots/screens/dark/28-settings-meetings.png",
         "source": "derived"
       },
       {
-        "name": "settings-window.swift",
+        "name": "22c-shortcuts-conflict.png",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-window.swift",
+        "path": "app/assets/screenshots/screens/dark/22c-shortcuts-conflict.png",
         "source": "derived"
       },
       {
-        "name": "settings-view.swift",
+        "name": "34-models-quill.png",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-settings-definitions.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift",
-        "source": "derived"
-      },
-      {
-        "name": "shortcuts-table-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
-        "source": "derived"
-      },
-      {
-        "name": "models-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/models-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "about-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/about-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "sidebar-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "search-excerpt-highlight-tests.swift",
-        "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
+        "path": "app/assets/screenshots/screens/dark/34-models-quill.png",
         "source": "derived"
       },
       {
@@ -234,7 +234,7 @@
     ],
     "causal_summary": "The settings review of 2026-12-19 read 38 dark renders and recorded 6 High, 23 Medium and 7 Low findings across Settings, Shortcuts, Models, About, notices and the sidebar",
     "created_at": "2026-12-19T07:05:10.797Z",
-    "last_save_at": "2026-12-19T22:44:38.784Z",
+    "last_save_at": "2026-12-19T23:58:36.697Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -244,13 +244,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2914e96e267984a082555a878c6632f4af1effab798aad85b01da659a47ff35f",
+    "source_fingerprint": "sha256:1d4348c631b5fbf52646cb8b5fe6dcac4637784aae9e28540bf27d9c8e082407",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "1bb508bff39a10a628dc650ec2f4522baaf56912296b06a8327e81a5864fef4e",
       "plan.md": "8b6a18dfcaafa4ef3bb9dd926211eeb146a8d57a684a8f7f53fa0418ad0f02fe",
       "tasks.md": "cfbb7d234758b8b3c6061e643fbcfbbc07c6a8eb67b51d2f4fe37c5358f64c2d",
-      "implementation-summary.md": "c2b8718b6d12c15254ceb5963dd9931e46a5f24f14b660f49bb84dee90362c9c"
+      "implementation-summary.md": "99b90485cd9346c79535396e9ea21fff8d83d148328d33767f15549ef1f6c671"
     },
     "last_active_child_id": null,
     "last_active_at": null
