@@ -36,7 +36,7 @@ A user sets the rules in the "App formatting" section of the "Dictations" settin
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/dictation-app-formatting.swift` | Shared | line 10: DictationAppFormatting defines the two styles and rewrites a text |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 14926: captureDictationFormatting freezes the active rules and the streaming mode at dictation start |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 14927: captureDictationFormatting freezes the active rules and the streaming mode at dictation start |
 | `muesli-native/sources/muesli-native-app/muesli-controller+dictation-formatting.swift` | Handler | line 10: updateDictationFormatting stores a change and drops a rule that returns to unchanged |
 
 ### Validation And Tests

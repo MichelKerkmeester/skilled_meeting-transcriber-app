@@ -26,7 +26,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator requests from testing the installed app on 2026-12-20 |
-| **Status** | Planned: assigned to the n117 lane on 2026-12-20 |
+| **Status** | Done: closed on 2026-12-20 in the land lane, built, gated twice, re-rendered and checked, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-20 |
 | **Branch** | `land`, clone of the integration head `4f407c7c` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

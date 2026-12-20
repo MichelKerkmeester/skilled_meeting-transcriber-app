@@ -50,11 +50,11 @@ _memory:
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Six changes built with tests for routing, sidebar tree, Insights migration, Settings page history, chat drag and dropdown placement math
-- [ ] Catalog, playbook, changelog, design-system and architecture docs aligned at zero violations
-- [ ] Build prints ok, two gates pass at or above 3772 tests, affected renders pass `check_set.py`, raw literal scan prints raw=0
-- [ ] Strict validation prints RESULT: PASSED with Status closed
-- [ ] git status is clean and the summary is written
+- [x] Six changes built with tests for routing, sidebar tree, Insights migration, Settings page history, chat drag and dropdown placement math
+- [x] Catalog, playbook, changelog, design-system and architecture docs aligned at zero violations
+- [x] Build prints ok, two gates pass at or above 3772 tests, affected renders pass `check_set.py`, raw literal scan prints raw=0
+- [x] Strict validation prints RESULT: PASSED with Status closed
+- [x] git status is clean and the summary is written
 <!-- /ANCHOR:completion -->
 
 ---
@@ -66,7 +66,7 @@ Everything below is volatile progress, not part of the directive.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Code and tests | In progress | Working tree on branch `land` |
-| Design system and docs | In progress | See `implementation-summary.md` |
-| Build, gates and renders | Pending | See `implementation-summary.md` |
+| Code and tests | Done | Commits cece8a66 and ec51e0e6 on branch `land` |
+| Design system and docs | Done | See `implementation-summary.md` |
+| Build, gates and renders | Done | Build ok, gate 1 3783 tests in 319 suites passed, gate 2 3783 tests in 319 suites passed, render 330 pictures |
 <!-- /ANCHOR:log -->

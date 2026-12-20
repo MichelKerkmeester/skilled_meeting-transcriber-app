@@ -40,7 +40,7 @@ _memory:
 | **Spec Folder** | 117-operator-navigation-and-pages |
 | **Completed** | 2026-12-20 |
 | **Level** | 2 |
-| **Status** | Pending: build, gates and renders in progress |
+| **Status** | Done: closed on 2026-12-20 in the land lane, built, gated twice, re-rendered and checked, manual checks in the running app deferred to the operator |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -97,15 +97,15 @@ Built in the n117 clone on branch `land` from the integration head `4f407c7c`. T
 
 | Check | Result |
 |-------|--------|
-| Build | Pending |
-| Gate 1 and gate 2 | Pending |
-| Raw literal scan | Pending |
-| Convention checker | Pending |
-| Catalog and playbook checkers | Pending |
-| README image check | Pending |
-| Screenshot render and `check_set.py` | Pending |
-| Strict validation | Pending |
-| `git status` | Pending |
+| Build | PASS: login shell lane-build exit 0, ok line for `Skilled Transcriber.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Gate 1 and gate 2 | PASS: gate 1 3783 tests in 319 suites passed, gate 2 3783 tests in 319 suites passed, both gate exit=0 with zero failures |
+| Raw literal scan | PASS: `raw=0` |
+| Convention checker | PASS: `violations=0` |
+| Catalog and playbook checkers | PASS: catalog anchors `violations=0`, playbook `violations=0` |
+| README image check | PASS: `readme_images=15 missing=0 unlisted=0 moving=0 stale=0` |
+| Screenshot render and `check_set.py` | PASS: render wrote 330 pictures, `check_set.py` `pngs=330 linked=330 missing_links=0 unlinked=0` `blank=0` `RESULT: PASS` |
+| Strict validation | PASS: `RESULT: PASSED` with Status closed |
+| `git status` | PASS: clean after the final commit |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -113,5 +113,9 @@ Built in the n117 clone on branch `land` from the integration head `4f407c7c`. T
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Manual checks in the running app** are the operator's after an install. The automated evidence covers unit and source tests, the build and the fixture renders.
+1. **Manual checks in the running app** are the operator's after an install. The automated evidence covers unit and source tests, the build and the fixture renders. Operator items: confirm the sidebar folder tree click, selection and drag/drop in the installed app, mouse buttons 3 and 4 and trackpad swipes on each page, the Insights sidebar row and saved-order migration, Settings as a page with section history, dragging the chat window from a non-interactive point, and dropdown placement near edges, after scroll, at 125 percent zoom, in floating panels and after resize.
+
+### Integrator Requests
+
+None. Files owned by the parallel n118 lane (People page, Templates page and the shared action bar component) were not changed.
 <!-- /ANCHOR:limitations -->
