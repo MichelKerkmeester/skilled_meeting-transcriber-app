@@ -663,10 +663,12 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 updatedBlocks.append(block)
                 continue
             }
-            if let run = runs.first(where: { $0.id == block.id }), NSMaxRange(run.range) <= storage.length {
-                let newDisplay = nsString.substring(with: run.range)
-                newRanges[block.id] = run.range
-                cursor = NSMaxRange(run.range) + 1
+            let matchingRuns = runs.filter { $0.id == block.id && NSMaxRange($0.range) <= storage.length }
+            if let first = matchingRuns.first, let last = matchingRuns.last {
+                let newDisplay = matchingRuns.map { nsString.substring(with: $0.range) }.joined()
+                newRanges[block.id] = NSRange(location: first.range.location,
+                                              length: NSMaxRange(last.range) - first.range.location)
+                cursor = NSMaxRange(last.range) + 1
                 if newDisplay == displayText(for: block) {
                     updatedBlocks.append(block)
                     continue

@@ -1055,6 +1055,23 @@ struct NotesBlockEditorTests {
         #expect(controller.document.serialized() == "Alpha!.\n\nBeta.\n")
     }
 
+    @Test("Split block runs with one block id keep every fragment in storage order")
+    func splitBlockRunsStayWhole() throws {
+        let harness = makeHarness(source: "Alpha one two.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let storage = try #require(textView.textStorage)
+        let whole = textView.string as NSString
+        let middle = whole.range(of: "one ")
+        #expect(middle.location != NSNotFound)
+        storage.addAttribute(.notesBlockID, value: UUID().uuidString, range: middle)
+        controller.handleTextChange()
+        #expect(controller.document.blocks[0].plainText == "Alpha two.")
+        #expect(controller.document.serialized() == "Alpha two.\n")
+    }
+
     @Test("Rendered edits shift inline marks with the edit delta")
     func renderedEditShiftsInlineMarks() throws {
         let harness = makeHarness(source: "hello **world**\n")
