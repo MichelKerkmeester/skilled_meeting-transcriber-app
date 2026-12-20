@@ -109,7 +109,7 @@ struct FeatureTourCalloutLayout {
 
     private static func preferredEdges(for target: FeatureTourTarget) -> [FeatureTourCalloutEdge] {
         switch target {
-        case .meetingsSidebar, .chatSidebar, .timeTurnerSidebar, .vidshotsSidebar, .searchSidebar:
+        case .meetingsSidebar, .chatSidebar, .searchSidebar:
             return [.trailing, .leading, .below, .above]
         case .granolaImport, .recordingIndicatorStyle, .computerUseShortcut, .meetingSummaryProvider, .meetingRetranscription, .dictationRecordingMode, .appleSpeechCard, .meetingPeople, .modelLibrary, .insightsEntry, .liveCaptionsSetting, .dictationProviderSetting, .parakeetFamilyCard, .bodhanFlexCard:
             return [.below, .above, .trailing, .leading]
@@ -373,7 +373,6 @@ private struct FeatureTourIconView: View {
 
     // Resolve bundled artwork once, outside geometry-driven body updates.
     private static let quill = QuillIcon.image()
-    private static let timeTurner = TimeTurnerIcon.image()
 
     var body: some View {
         switch icon {
@@ -381,10 +380,6 @@ private struct FeatureTourIconView: View {
             MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphLarge)
         case .quill:
             Image(nsImage: Self.quill).resizable().scaledToFit()
-        case .timeTurner:
-            Image(nsImage: Self.timeTurner).resizable().scaledToFit()
-        case .vidshot:
-            VidshotIcon()
         }
     }
 }

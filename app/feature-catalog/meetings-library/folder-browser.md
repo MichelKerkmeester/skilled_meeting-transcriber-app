@@ -48,7 +48,7 @@ At compact detail widths below 760 points the browser resolves to one List level
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the compact rail view resolution, preview hide order, path scope and footer commands |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1743: folderMeetingRows returns every live meeting as a light row for the summaries |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1720: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1204: browserParticipants reads each meeting's people through the People identity union |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 1060: FolderMeetingRow holds the date, length and folder a summary reads |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1033: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |

@@ -1,10 +1,10 @@
 ---
-title: "MUE-233 -- Speaker names in exports, summaries and chat"
-description: "This scenario checks Speaker names in exports, summaries and chat for MUE-233: a name applied to a speaker label of an imported meeting stands in for that label in the copied text, the exported transcript, the new summary and a chat source."
+title: "MUE-214 -- Speaker names in exports, summaries and chat"
+description: "This scenario checks Speaker names in exports, summaries and chat for MUE-214: a name applied to a speaker label of an imported meeting stands in for that label in the copied text, the exported transcript, the new summary and a chat source."
 version: 1.0.0.0
 ---
 
-# MUE-233 -- Speaker names in exports, summaries and chat
+# MUE-214 -- Speaker names in exports, summaries and chat
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - That meeting lists `Captain Teasel` and `Doctor Bramble`. Add a missing one with **Edit people…** (Shift-Command-P) on the meeting page, then **Add person** and **Enter a name…**, then click **Add** in the alert that opens.
 - **Summary backend** in **Settings** under **Meeting summaries** is set to a provider that answers and its key is saved. Meeting chat uses the same model.
 
-- Feature ID: MUE-233
+- Feature ID: MUE-214
 - Feature Name: Speaker names in exports, summaries and chat
 - Scenario Objective: A name applied to a speaker label stands in for that label in the copied text, the exported transcript, the summary and a chat source.
 - Exact Prompt: `I want the people in this meeting to show by name in everything I read, not as Speaker 1 and Speaker 2.`
@@ -95,6 +95,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-233
+- Playbook ID: MUE-214
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/speaker-names-in-outputs.md`

@@ -70,41 +70,6 @@ struct HotkeyCaptureSuspension {
     }
 }
 
-// MARK: - 5. FEEDBACK CAPTURE HOTKEY STATE
-/// Feedback's release-toggle is independent of the hold/double-tap policies.
-struct FeedbackCaptureHotkeyState {
-    enum Action: Equatable { case start, stop }
-    private(set) var active = false
-    private var pressed = false
-    var isPending: Bool { pressed }
-    private var keyDown = false
-    private var startOnRelease = false
-    private var lastStart = Date.distantPast
-
-    mutating func press(now: Date) -> Action? {
-        guard !pressed else { return nil }
-        pressed = true; keyDown = true
-        guard now.timeIntervalSince(lastStart) >= 0.4 else { startOnRelease = false; return nil }
-        if active { active = false; startOnRelease = false; return .stop }
-        startOnRelease = true
-        return nil
-    }
-    mutating func release(keyReleased: Bool, modifiersReleased: Bool, now: Date) -> Action? {
-        if keyReleased { keyDown = false }
-        guard pressed, !keyDown, modifiersReleased else { return nil }
-        pressed = false
-        guard startOnRelease else { return nil }
-        startOnRelease = false; active = true; lastStart = now
-        return .start
-    }
-    mutating func synchronize(startedAt: Date?) {
-        active = startedAt != nil; lastStart = startedAt ?? .distantPast
-        startOnRelease = false
-    }
-    mutating func cancel() { active = false; startOnRelease = false; lastStart = .distantPast }
-    mutating func reset() { self = Self() }
-}
-
 // MARK: - 6. HOTKEY MONITOR
 final class HotkeyMonitor {
     private var captureSuspension = HotkeyCaptureSuspension()
@@ -112,10 +77,6 @@ final class HotkeyMonitor {
         case toggle
         case pushToTalk = "push_to_talk"
     }
-
-    var feedbackReleaseToggle = false
-    var feedbackSessionStartedAt: (() -> Date?)?
-    private var feedbackToggle = FeedbackCaptureHotkeyState()
 
     var onArm: (() -> Void)?
     var onPrepare: (() -> Void)?
@@ -222,7 +183,6 @@ final class HotkeyMonitor {
     func start() {
         guard !captureSuspension.isSuspended else { return }
         guard !isRunning else { return }
-        synchronizeFeedbackCapture()
         if let registerEvents { unregisterEvents = registerEvents(); return }
 
         // Carbon registration itself does not require listen access, but the
@@ -324,11 +284,7 @@ final class HotkeyMonitor {
     }
 
     private func finishActiveSessionBeforeReconfigure() {
-        // The capture owner controls Finish; restarting its listener only resets
-        // the gesture. start() restores the admitted session and original guard.
-        if feedbackReleaseToggle, feedbackSessionStartedAt != nil { cancelCurrentSession(); return }
-        guard feedbackToggle.isPending
-            || targetKeyDown
+        guard targetKeyDown
             || armed
             || prepared
             || active
@@ -352,12 +308,6 @@ final class HotkeyMonitor {
         }
     }
 
-    func synchronizeFeedbackCapture() {
-        guard feedbackReleaseToggle, let feedbackSessionStartedAt else { return }
-        feedbackToggle.synchronize(startedAt: feedbackSessionStartedAt())
-        toggleActive = feedbackToggle.active
-    }
-
     /// UI and keyboard starts share ownership so the next shortcut submits either.
     func startToggleMode() {
         guard !hasPendingOrActiveSession else { return }
@@ -369,7 +319,6 @@ final class HotkeyMonitor {
 
     /// Call externally to stop toggle mode (e.g., from floating indicator click)
     func stopToggleMode() {
-        feedbackToggle.cancel()
         if toggleActive {
             toggleActive = false
             fputs("[hotkey] toggle stopped externally\n", stderr)
@@ -379,7 +328,6 @@ final class HotkeyMonitor {
 
     /// Cancel toggle mode without triggering onToggleStop (discard path)
     func cancelToggleMode() {
-        feedbackToggle.cancel()
         if toggleActive {
             toggleActive = false
             fputs("[hotkey] toggle cancelled externally\n", stderr)
@@ -391,7 +339,6 @@ final class HotkeyMonitor {
     /// cannot leave pending key work alive or stop an already-cancelled session.
     /// Used for both held keys and hands-free sessions; safe to call repeatedly.
     func cancelCurrentSession() {
-        feedbackToggle.reset()
         sessionGeneration &+= 1
         cancelTimers()
         targetKeyDown = false
@@ -411,7 +358,7 @@ final class HotkeyMonitor {
     }
 
     var hasPendingOrActiveSession: Bool {
-        feedbackToggle.isPending || targetKeyDown || armed || prepared || active || toggleActive || combinationKeyDown
+        targetKeyDown || armed || prepared || active || toggleActive || combinationKeyDown
     }
 
     func suspendForShortcutCapture() {
@@ -467,9 +414,6 @@ final class HotkeyMonitor {
         flags: NSEvent.ModifierFlags,
         isRepeat: Bool
     ) -> Bool {
-        if feedbackReleaseToggle {
-            return handleFeedbackToggle(type: type, keyCode: keyCode, flags: flags, isRepeat: isRepeat)
-        }
         if type == .keyDown && keyCode == 53 {
             if combinationActivation == .pushToTalk,
                combinationKeyDown || prepared || active {
@@ -531,26 +475,6 @@ final class HotkeyMonitor {
             beginCombinationPushToTalk()
         } else {
             armCombinationToggle()
-        }
-        return true
-    }
-
-    @discardableResult
-    private func handleFeedbackToggle(type: NSEvent.EventType, keyCode: UInt16,
-                                      flags: NSEvent.ModifierFlags, isRepeat: Bool = false) -> Bool {
-        let modifiers = combinationModifiers ?? []
-        let key = combinationKeyCode ?? targetKeyCode
-        var action: FeedbackCaptureHotkeyState.Action?
-        if type == .keyDown, keyCode == key, !isRepeat,
-           HotkeyConfig.supportedCombinationModifiers(from: flags) == modifiers {
-            action = feedbackToggle.press(now: now())
-        } else if feedbackToggle.isPending && (type == .flagsChanged || (type == .keyUp && keyCode == key)) {
-            action = feedbackToggle.release(keyReleased: type == .keyUp && keyCode == key,
-                modifiersReleased: flags.intersection(modifiers).isEmpty, now: now())
-        } else { return false }
-        toggleActive = feedbackToggle.active
-        if let action {
-            switch action { case .start: onToggleStart?(); case .stop: onToggleStop?() }
         }
         return true
     }
@@ -670,12 +594,12 @@ final class HotkeyMonitor {
     /// cancellable and a held chord ends when one of its modifiers is released.
     private func startRegisteredCombinationEscapeMonitors() {
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
-            guard event.type == .flagsChanged || event.keyCode == 53 || (self?.feedbackReleaseToggle == true && event.type == .keyUp) else { return }
+            guard event.type == .flagsChanged || event.keyCode == 53 else { return }
             _ = self?.handle(event)
         }
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
             guard let self else { return event }
-            if event.type == .flagsChanged || (self.feedbackReleaseToggle && event.type == .keyUp) {
+            if event.type == .flagsChanged {
                 _ = self.handle(event)
                 return event
             }
@@ -689,17 +613,6 @@ final class HotkeyMonitor {
     }
 
     fileprivate func handleRegisteredHotKey(kind: UInt32) {
-        if feedbackReleaseToggle {
-            let key = combinationKeyCode ?? targetKeyCode
-            if kind == UInt32(kEventHotKeyPressed) {
-                _ = handleFeedbackToggle(type: .keyDown, keyCode: key, flags: combinationModifiers ?? [])
-            } else if kind == UInt32(kEventHotKeyReleased) {
-                let down = CGEventSource.keyState(.combinedSessionState, key: CGKeyCode(key))
-                _ = handleFeedbackToggle(type: down ? .flagsChanged : .keyUp, keyCode: key,
-                    flags: NSEvent.ModifierFlags(rawValue: UInt(CGEventSource.flagsState(.combinedSessionState).rawValue)))
-            }
-            return
-        }
         switch kind {
         case UInt32(kEventHotKeyPressed):
             guard !registeredHotKeyIsDown else { return }
@@ -757,7 +670,6 @@ final class HotkeyMonitor {
     }
 
     func handleFlagsChanged(keyCode: UInt16, flags: NSEvent.ModifierFlags) {
-        guard !feedbackReleaseToggle else { return }
         if keyCode == targetKeyCode {
             let isDown = isModifierDown(keyCode: targetKeyCode, flags: flags)
             if isDown {
@@ -882,7 +794,6 @@ final class HotkeyMonitor {
     }
 
     func handleKeyDown(keyCode: UInt16) {
-        guard !feedbackReleaseToggle else { return }
         // Escape cancels any active recording
         if keyCode == 53 {
             if toggleActive || active || armed || prepared || armCancelWorkItem != nil {
@@ -1023,11 +934,8 @@ final class HotkeyMonitor {
         handleRegisteredHotKey(kind: UInt32(kEventHotKeyPressed))
     }
 
-    func handleRegisteredHotKeyReleaseForTests(flags: NSEvent.ModifierFlags? = nil, keyStillDown: Bool = false) {
-        if feedbackReleaseToggle, let flags {
-            _ = handleFeedbackToggle(type: keyStillDown ? .flagsChanged : .keyUp,
-                keyCode: combinationKeyCode ?? targetKeyCode, flags: flags)
-        } else { handleRegisteredHotKey(kind: UInt32(kEventHotKeyReleased)) }
+    func handleRegisteredHotKeyReleaseForTests() {
+        handleRegisteredHotKey(kind: UInt32(kEventHotKeyReleased))
     }
 
     var registeredHotKeyIDForTests: EventHotKeyID { registeredHotKeyID }

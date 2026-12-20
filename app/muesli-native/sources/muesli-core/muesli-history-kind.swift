@@ -5,8 +5,7 @@
 import Foundation
 
 public enum MuesliHistoryKind: String, CaseIterable, Codable, Sendable {
-    case meetings, dictations, commands, quill, cotypist, chat, vidshots
-    public var settingID: String { "recap_include_" + rawValue }
+    case meetings, dictations, commands, quill, cotypist, chat
     public var label: String {
         switch self {
         case .meetings: "Meetings"
@@ -15,7 +14,6 @@ public enum MuesliHistoryKind: String, CaseIterable, Codable, Sendable {
         case .quill: "Quill"
         case .cotypist: "Accepted Cotypist text"
         case .chat: "Saved chats"
-        case .vidshots: "Vidshots"
         }
     }
 }

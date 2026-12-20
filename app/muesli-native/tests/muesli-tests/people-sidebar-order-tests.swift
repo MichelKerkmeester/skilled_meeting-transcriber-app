@@ -25,7 +25,7 @@ struct PeopleSidebarOrderTests {
 
     @Test("An old saved order gains Templates, People and Insights once and keeps its own order")
     func oldSavedOrderGainsPeople() {
-        let saved = "meetingChat,timeTurner,dictations,vidshots,meetings,dictionary"
+        let saved = "meetingChat,dictations,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: saved)
         #expect(restored.filter { $0 == .people }.count == 1)
         #expect(restored.filter { $0 == .templates }.count == 1)
@@ -46,7 +46,7 @@ struct PeopleSidebarOrderTests {
 
     @Test("People can be moved like any other destination")
     func movesAndInserts() {
-        let moved = SidebarOrder.moving(.people, to: .timeTurner, in: "")
+        let moved = SidebarOrder.moving(.people, to: .dictations, in: "")
         #expect(SidebarOrder.tabs(from: moved).first == .people)
         let inserted = SidebarOrder.inserting(.people, relativeTo: .dictionary, after: true, in: "")
         #expect(SidebarOrder.tabs(from: inserted).last == .people)

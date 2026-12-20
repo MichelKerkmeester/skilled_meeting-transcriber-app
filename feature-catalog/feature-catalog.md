@@ -43,7 +43,7 @@ See [`operations/library-status-check.md`](operations/library-status-check.md) f
 
 #### Description
 
-Daily and weekly recaps built from the meetings' notes and written notes, without Muesli's Time Turner screen capture.
+Daily and weekly recaps built from the meetings' notes and written notes.
 
 #### Current Reality
 
@@ -229,7 +229,7 @@ The rules that keep API keys, meeting content and screen capture under the opera
 
 #### Current Reality
 
-The session reads named settings only and never prints `config.json` or a key. Meeting content, names and email addresses stay in the chat, Muesli and the private folder. Time Turner and iCloud sync stay off unless the operator says yes. The post-meeting hook may run `scripts/file_new_meeting.py` only, and notes may auto-export only to `meeting-notes/`. `status.sh` fails otherwise.
+The session reads named settings only and never prints `config.json` or a key. Meeting content, names and email addresses stay in the chat, Muesli and the private folder. iCloud sync stays off unless the operator says yes. The post-meeting hook may run `scripts/file_new_meeting.py` only, and notes may auto-export only to `meeting-notes/`. `status.sh` fails otherwise.
 
 #### Source Files
 
@@ -263,7 +263,7 @@ Every muesli-cli command, transcription model and dictionary format, with this s
 
 #### Current Reality
 
-`references/cli-capabilities.md` lists the commands the installed `muesli-cli spec` prints, the JSON envelope and error fields, the 24 models `transcribe --help` names and both dictionary formats. Each command is allowed, ask first or off by decision: `--save-meeting`, `--summarize` and `model-terms --accept` wait for the operator, and the Time Turner and captures commands never run. The `ui` commands check the running app itself: with UI inspection switched on by the operator, `ui tree`, `ui focus`, `ui windows` and a `ui snapshot` to `$TMPDIR` are allowed, and `ui key`, `ui click` and `ui navigate` ask first. The installed `spec` outranks the file.
+`references/cli-capabilities.md` lists the commands the installed `muesli-cli spec` prints, the JSON envelope and error fields, the 24 models `transcribe --help` names and both dictionary formats. Each command is allowed, ask first or off by decision: `--save-meeting`, `--summarize` and `model-terms --accept` wait for the operator, and no screen capture command remains. The `ui` commands check the running app itself: with UI inspection switched on by the operator, `ui tree`, `ui focus`, `ui windows` and a `ui snapshot` to `$TMPDIR` are allowed, and `ui key`, `ui click` and `ui navigate` ask first. The installed `spec` outranks the file.
 
 #### Source Files
 

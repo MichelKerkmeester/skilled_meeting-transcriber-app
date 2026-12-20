@@ -16,10 +16,7 @@ extension GlobalSearchKind {
         case .command: "Commands"
         case .quill: "Quill"
         case .cotypist: "Cotypist"
-        case .screenHistory: "Screen history"
         case .chat: "Chat"
-        case .recap: "Recaps"
-        case .vidshot: "Vidshots"
         }
     }
     /// The SF Symbol a one-line result row and the scope menu draw for this kind.
@@ -30,10 +27,7 @@ extension GlobalSearchKind {
         case .command: "cursorarrow"
         case .quill: "feather"
         case .cotypist: "text.cursor"
-        case .screenHistory: "clock.arrow.circlepath"
         case .chat: "bubble.left.and.bubble.right"
-        case .recap: "doc.text"
-        case .vidshot: "viewfinder"
         }
     }
 }
@@ -967,20 +961,6 @@ struct GlobalSearchPanel: View {
                     controller.clearSearch()
                     controller.showMeetingChat()
                     controller.meetingChatCoordinator.selectChat(id: id)
-                    hide()
-                case .capture(let capture):
-                    controller.clearSearch()
-                    appState.openTimeTurnerCapture(capture)
-                    hide()
-                case .vidshot(let id):
-                    controller.clearSearch()
-                    appState.vidshotDetailReturnsToMeetings = false
-                    appState.selectedVidshotID = id
-                    appState.selectedTab = .vidshots
-                    hide()
-                case .recap(let recap):
-                    controller.clearSearch()
-                    appState.openTimeTurnerRecap(recap)
                     hide()
                 }
             } catch {

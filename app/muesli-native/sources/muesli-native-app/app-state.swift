@@ -9,9 +9,7 @@ import MuesliCore
 
 // MARK: - 2. DASHBOARD TAB
 enum DashboardTab: String, CaseIterable {
-    case timeTurner
     case dictations
-    case vidshots
     case insights
     case meetings
     case templates
@@ -374,54 +372,9 @@ final class AppState {
     var isSearchActive: Bool { !searchQuery.isEmpty }
 
     // Navigation
-    var timeTurnerDay = Date() {
-        didSet {
-            if timeTurnerDay != oldValue { timeTurnerSelectedRecap = nil }
-        }
-    }
-    var timeTurnerSelectedRecap: TimeTurnerRecapSelection?
-    enum TimeTurnerSection { case history, recap, todos }
-    var timeTurnerSection: TimeTurnerSection = .history
-    var timeTurnerShowsRecap: Bool {
-        get { timeTurnerSection == .recap }
-        set { timeTurnerSection = newValue ? .recap : .history }
-    }
-    var timeTurnerFocusedTodo: String?
-    func openTimeTurnerTodo(_ id: String) {
-        timeTurnerFocusedTodo = id
-        timeTurnerSection = .todos
-        selectedTab = .timeTurner
-        timeTurnerNavigationID = UUID()
-    }
-    var timeTurnerSelectedCapture: VisualMemoryItem?
-    // Explicit source navigation must reset the explorer's local scrub position,
-    // even when it is already mounted or the same result is opened again.
-    var timeTurnerNavigationID = UUID()
-
-    func openTimeTurnerCapture(_ capture: VisualMemoryItem) {
-        timeTurnerDay = capture.capturedAt
-        timeTurnerSelectedCapture = capture
-        timeTurnerSelectedRecap = nil
-        timeTurnerShowsRecap = false
-        timeTurnerNavigationID = UUID()
-        selectedTab = .timeTurner
-    }
-
-    func openTimeTurnerRecap(_ recap: SavedTimeTurnerRecap, calendar: Calendar = .current) {
-        let selection = TimeTurnerRecapSelection(recap)
-        timeTurnerDay = selection.browsingDay(in: calendar)
-        timeTurnerSelectedRecap = selection
-        timeTurnerShowsRecap = true
-        timeTurnerNavigationID = UUID()
-        selectedTab = .timeTurner
-    }
-
     var selectedTab: DashboardTab = .meetings
     // The face of the separate chat window the operator left, so reopening the window finds it again.
     var chatPageMode: ChatPageMode = .chat
-    var selectedVidshotID: String?
-    var vidshotDetailReturnsToMeetings = false
-    var meetingSourceReturnsToTimeTurner = false
     var meetingChatDocumentTarget: MeetingChatDocumentTarget?
     /// Set when global search opens a meeting, so the meeting shows the match.
     var meetingSearchTarget: MeetingSearchTarget?
@@ -431,8 +384,6 @@ final class AppState {
     var insightsInitialSection: InsightsSection = .words
     var selectedSettingsPane: SettingsPane = .general
     var requestsPermissionsSettings = false
-    var requestsTimeTurnerSetup = false
-    var requestsTimeTurnerPermissionSetup = false
     var selectedModelsCategory: ModelsCategory = .dictation
     /// A settings heading a search result opened; the Settings page scrolls to it, then clears it.
     var settingsSearchAnchor: String?

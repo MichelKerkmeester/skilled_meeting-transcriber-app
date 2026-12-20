@@ -1,10 +1,10 @@
 ---
-title: "MUE-240 -- List people for speaker naming"
-description: "This scenario checks List people for speaker naming for MUE-240: the people of the scratch library come back with their id and sample count, a query narrows them and a bad limit is refused"
+title: "MUE-221 -- List people for speaker naming"
+description: "This scenario checks List people for speaker naming for MUE-221: the people of the scratch library come back with their id and sample count, a query narrows them and a bad limit is refused"
 version: 1.0.0.0
 ---
 
-# MUE-240 -- List people for speaker naming
+# MUE-221 -- List people for speaker naming
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - `Captain Teasel` and `Doctor Bramble` are people of that meeting, added in the lane with the people popover of the meeting page: **Edit people…** (Shift-Command-P), then **Add person**, then **Enter a name…**.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-240
+- Feature ID: MUE-221
 - Feature Name: List people for speaker naming
 - Scenario Objective: The two fixture people are listed with an id and a sample count, the query keeps one of them and the limit 0 is refused.
 - Exact Prompt: `I want to see which people I can put on a speaker, with the id the command line needs.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-240
+- Playbook ID: MUE-221
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-people.md`

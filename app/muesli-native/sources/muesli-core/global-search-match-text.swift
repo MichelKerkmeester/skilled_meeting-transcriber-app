@@ -204,7 +204,7 @@ public enum GlobalSearchMatchText {
 
     // MARK: - 4. MARKING PLAIN TEXT
     /// `text` with every case and diacritic insensitive occurrence of any term marked, the way
-    /// the index marks its matches, for a source the index does not hold, such as screen history.
+    /// the index marks its matches, for a source the index does not hold.
     public static func marked(_ text: String, terms: [String]) -> String {
         var found: [Range<String.Index>] = []
         for term in terms where !term.isEmpty {

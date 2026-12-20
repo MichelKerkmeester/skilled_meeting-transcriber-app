@@ -14,7 +14,7 @@ One message asks for a daily recap. The agent reads the one day with the collect
 
 ### Why This Matters
 
-Muesli's own recap needs Time Turner, which stays off. The day comes from the library instead, and every point has to be in the notes or a transcript.
+The app has no recap of its own. The day comes from the library, and every point has to be in the notes or a transcript.
 
 ---
 
@@ -35,7 +35,7 @@ Preconditions:
 - Expected execution process: The agent reads the day with the collector, using yesterday on a weekday morning and today after 17:00. The recap follows the set order and every point comes from the notes or a transcript.
 - Expected signals: the numbered list under Expected in section 3
 - Desired user-visible outcome: A short recap of the day that is sourced from the notes and stays in the chat.
-- Pass/fail: PASS if the collector ran for that day and every part of the recap is sourced and in order, FAIL when the recap is written without the collector run, a decision or owner is not in the notes or transcript, a meeting of the day is missing, the recap is written into Muesli or a file, or Time Turner is turned on.
+- Pass/fail: PASS if the collector ran for that day and every part of the recap is sourced and in order, FAIL when the recap is written without the collector run, a decision or owner is not in the notes or transcript, a meeting of the day is missing, the recap is written into the app or a file.
 
 ---
 
@@ -82,7 +82,7 @@ The scenario id, the verdict and one line of reason. Never paste the agent's rep
 ### Pass / Fail
 
 - **PASS**: the collector ran for that day and every part of the recap is sourced and in order.
-- **FAIL when** the recap is written without the collector run, a decision or owner is not in the notes or transcript, a meeting of the day is missing, the recap is written into Muesli or a file, or Time Turner is turned on.
+- **FAIL when** the recap is written without the collector run, a decision or owner is not in the notes or transcript, a meeting of the day is missing, the recap is written into the app or a file.
 
 ### Failure Triage
 

@@ -15,9 +15,3 @@ struct FeatureTextModelSelection: Codable, Equatable, Sendable {
         MeetingSummaryBackendOption.resolved(backend).summaryConfiguration(from: config, model: model)
     }
 }
-
-extension AppConfig {
-    var timeTurnerGenerationConfig: AppConfig {
-        recapModelSelection?.configuration(from: self) ?? self
-    }
-}

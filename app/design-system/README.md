@@ -143,7 +143,7 @@ the menu-label helper) are translated on read through one table built from the i
 mapping. An unknown name falls back to the system symbol and stored data is never
 rewritten. The menu bar choices stay template images at 18 points.
 
-Custom marks stay custom: `VidshotIcon`, `TimeTurnerIcon` and the Quill mark. System-owned
+Custom marks stay custom: the Quill mark. System-owned
 art stays system-owned: the app icon, the status bar mark and Cotypist template, App
 Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
 
@@ -254,19 +254,14 @@ body text for app names and caption text for usage. Each suggestion has a small
 accessible dismiss action beside Customize. Dismissal persists locally; Add App
 can still select any app. Omit repeated explanations from individual rows.
 
-Time Turner shows only its Screen history description and Set up action while
-disabled. Capture, exclusions, storage/retention controls and their status details
-appear once enabled. Hiding these controls does not change saved options or the
-retention lifecycle. The explicit setup flow still explains capture before enablement.
-
 ### Permission recovery
 
 Permission setup offers Set up later and finishes onboarding without granting access, opening Meetings when the chosen use case includes meetings and Dictations otherwise. Completed onboarding
 never makes dashboard navigation depend on recording permissions. Block only the
 requested capture or paste action, with Open permissions and Not now actions.
 Post-onboarding recovery defaults to Settings → General → Permissions. A restart
-requested from Time Turner setup returns to Time Turner with its permission step
-(2 of 3) open and freshly checked. This one-shot return also handles macOS Quit &
+requested from setup returns to Settings → General → Permissions with its access
+freshly checked. This one-shot return also handles macOS Quit &
 Reopen; it never enables capture or skips the final setup step.
 Feature controls show the missing prerequisite beside Review access, including when
 a previously enabled feature loses permission. Guided setup retains a visible exit
@@ -299,7 +294,7 @@ Permission dialogs must allow AppKit termination so System Settings' Quit &
 Reopen and the shared restart notice reach normal shutdown safeguards. If a quit
 is rejected before shutdown starts, clear the pending restart and allow retry.
 
-Time Turner empty states use the shared Inter hierarchy: a 20pt medium
+Empty states use the shared Inter hierarchy: a 20pt medium
 title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
 through the Phosphor Icon like everywhere else. Do not use the platform's default empty-state
 text styling, which differs from the dashboard typography.
@@ -772,7 +767,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 - Use it for every new glyph in the app.
 - Pass `label` only when the glyph is the only carrier of its meaning. Inside a labelled button or a row with text, leave it unset.
 - Use `MuesliStoredIcon` for a symbol name that comes from stored data or a shared string table.
-- Use a custom mark (`VidshotIcon`, `TimeTurnerIcon`, `QuillIcon`) for the brand shapes that stay custom.
+- Use a custom mark (`QuillIcon`) for the brand shapes that stay custom.
 - Never add `Image(systemName:)` or a native symbol image outside the allowlist: App Shortcuts, `apple.logo` and the translator fallback.
 
 Swift: `MuesliIcon(_:size:weight:badge:label:)` in `muesli-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)`, `AIIconShape`, `AIIconBadgedShape` and `AIIconBadgeLayout` in `ai-icon.swift`.
@@ -1121,7 +1116,7 @@ The custom date entry control of the Menu panel family. Tier 2, a behaviour mode
 
 **Usage.**
 
-- Use it for a single date entry or an optional from and through range, and for the Time Turner day and capture date.
+- Use it for a single date entry or an optional from and through range.
 - Use the Calendar panel directly for a graphical day picker button.
 - Never use SwiftUI `DatePicker` or a native date control. A date is not a list, so it does not use the Menu panel's row list.
 
@@ -1145,7 +1140,7 @@ The month grid and typed date panel the date field opens, also shown directly fo
 
 **Usage.**
 
-- Use it as the panel behind `MuesliDateField` and as the day picker for Time Turner.
+- Use it as the panel behind `MuesliDateField`.
 - Do not use it for a list of choices or a range longer than one month at a glance.
 - Never use SwiftUI's graphical `DatePicker` or `.popover` for a calendar.
 
@@ -1159,7 +1154,7 @@ Component page: [Calendar](./components/calendar/README.md)
 
 The dashboard navigation sidebar, drawn as the full 196 point column beside the detail in regular mode, as the 68 point icon rail, or as the expanded overlay in compact mode. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/sidebar) for the state split (one `SidebarProvider` model read through `useSidebar`, with separate desktop `open` and mobile `openMobile` states), its `icon` collapsible mode, its one `SIDEBAR_KEYBOARD_SHORTCUT` constant that every trigger routes through `toggleSidebar`, and its trigger named Toggle Sidebar. Follows [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) for the anatomy (logo, search field, a nav list with section subheadings, footer items), the slim 68 point rail (`MAIN_SIDEBAR_WIDTH = 68`), the current row marked as the page (`aria-current`) and the same content rendered in a mobile drawer host. The row density is the app's own Raycast list density.
 
-**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case, Library holds Meetings, Templates, People and Dictionary and Capture holds Time Turner, Dictations, Vidshots and Insights), `row` lines 28 points high one point apart, a nested collapsible `folder row` tree under Meetings with its count and disclosure chevron, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`MuesliUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline, selected while the Settings page is open. A folder click opens the browser through `openFolderBrowser`, folders reorder by drag through `FolderDropDelegate`, and meetings drop on a folder to move there. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `MuesliUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
+**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case, Library holds Meetings, Templates, People and Dictionary and Capture holds Dictations and Insights), `row` lines 28 points high one point apart, a nested collapsible `folder row` tree under Meetings with its count and disclosure chevron, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`MuesliUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline, selected while the Settings page is open. A folder click opens the browser through `openFolderBrowser`, folders reorder by drag through `FolderDropDelegate`, and meetings drop on a folder to move there. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `MuesliUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
 
 **Variants and sizes.** One axis, `presentation`, with three values that come from `DashboardSidebarPresentation.style`. `inline` is the full 196 point column beside the detail in regular mode. `rail` is the 68 point icon rail, used for the regular collapsed choice and for the compact closed state, and keeps the section order with its icons and tooltips. `overlay` is the full 196 point sidebar drawn in `DashboardSidebarOverlay` above the detail in compact mode. Below `DashboardWindowLayout.sidebarOverlayBreakpoint` (760 points at actual size, compared in unzoomed points through `rem(760)`) the sidebar starts as the rail whatever the regular collapse choice is. The regular choice is remembered in `DashboardSidebarPresentation.isWideCollapsed` and restored when the window grows past the breakpoint. There is one size of each presentation.
 
@@ -1448,7 +1443,6 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 - `SettingsSectionRow` and `DictionaryWordRow` and `DictionaryEditRow` are superseded by the inline table and settings rows at this head.
 - `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions through the shared `MuesliSearchHighlightLogic`, so they keep their search-specific layout without a private tint helper.
 - `DictionarySuggestionRow` (`dictionary-view.swift`) pairs observed and replacement words with Add and Dismiss inline actions.
-- `TimelineVidshotRow` (`activity-feed-view.swift`) hosts a poster preview, playback and two row actions over several lines.
 - `ICloudLinkedDeviceRow` (`settings-view.swift`) is a status chip with a glyph, two text lines and a check mark.
 - `PermissionGuideAppRow` and `AccessibilityPermissionDragRowView` (`accessibility-permission-guide-controller.swift`) belong to the exempt permission-guide surface at fixed metrics.
 - `TimelineRowActionButton` (`dictation-row-view.swift`) is a quiet icon action in a row, not a row itself.
@@ -1545,7 +1539,7 @@ The header row of a list page, joined to the page header under it, the foot of a
 
 **Usage.**
 
-- Use the `list` style as the header of every list page: Meetings, Dictations, People, Time Turner, Vidshots, Dictionary, Templates, Models, Shortcuts and Insights. The dashboard draws it once for its list screens, along the top of the detail column.
+- Use the `list` style as the header of every list page: Meetings, Dictations, People, Dictionary, Templates, Models, Shortcuts and Insights. The dashboard draws it once for its list screens, along the top of the detail column.
 - Use `footer` placement where the bar belongs to a floating surface or a document: global search, the meeting page and the chat history column.
 - Pass the bar's placement to `MuesliActionPanelOverlay` so the Command-K panel drops from the header bar's Actions button, or rises over a footer bar.
 - Use the `setup` style for the onboarding footer on every view.
@@ -1860,7 +1854,7 @@ The shared figures line of the meetings area, with the quiet Insights links and 
 
 - Use `MuesliStatsLine` for the figures line on Meetings and the activity feed.
 - Use `MuesliPrivacyControl` and `MuesliPrivacyNote` together, never a private copy of the switch or the explanation.
-- Keep the explanation naming Time Turner and Cotypist so the pause is warned before toggling.
+- Keep the explanation naming Cotypist so the pause is warned before toggling.
 
 Swift: `MuesliStatsLine`, `MuesliPrivacyControl`, `MuesliPrivacyNote` and `MuesliPrivacyLogic` in `design-system/molecules/muesli-stats-line.swift`.
 
@@ -2546,8 +2540,8 @@ Corrected the missing Chat destination, Meetings symbols (`person.wave.2` expand
 
 The sidebar stays, in the Raycast list density: rows are 28pt, 1pt apart, with
 13pt labels, under 11pt gray headers in sentence case. Library holds Meetings
-(its folders indented under it), People and Dictionary. Capture holds Timeline,
-Time Turner, Dictations and Vidshots. App follows straight after with Chat and
+(its folders indented under it), People and Dictionary. Capture holds Dictations
+and Insights. App follows straight after with Chat and
 Terminal, and one Settings row sits at the foot of the column behind a hairline. A Search row with its ⌘F key cap tops the
 column under the logo; there is no greeting. Counts are gray metadata accessories
 on the right (Meetings, folders, Dictations, Dictionary). The row under
@@ -2579,13 +2573,13 @@ Verify registration and actual pointer drops in the installed app, not only orde
 
 ### What's New tour
 
-The 0.8.6 tour introduces Chat, Time Turner, live dictation, Quill, Cotypist,
+The 0.8.6 tour introduces Chat, live dictation, Quill, Cotypist,
 app formatting, meeting screen recording, global search, new ASR models, and
 cleanup model updates. Failure recovery stays out of the promotional tour.
-Use Quill's bundled feather and Time Turner's orbital hourglass; other cards use
+Use Quill's bundled feather; other cards use
 the corresponding feature's system symbol. Resolve custom artwork once rather
 than loading it during geometry updates. Both sidebar layouts expose the same
-Chat, Time Turner and Search spotlight targets.
+Chat and Search spotlight targets.
 
 Tour navigation changes destinations only; it does not enable recording,
 download models, accept model terms, or alter settings. Missing controls retain
@@ -2610,43 +2604,7 @@ fresh. Background recognition does not display partial text while recording.
 
 ---
 
-## 12. TIME TURNER WORKSPACE (EXPERIMENTAL)
-
-Time Turner has a dedicated sidebar destination after Timeline. Its History and
-Recap tabs share a date selector; capture status, pause/resume and settings remain
-available in both. History prioritizes the screenshot and compact app scrubber. Center the day
-control in wide headers and place it on its own centered row at narrow widths;
-its formatted date opens a calendar. Meetings and Time Turner share the same
-pause/resume control. Recap screenshot citations show small image previews with
-timestamps, resolving current media locations after compaction.
-Recap uses a bounded reading column with evidence buttons, generation time and
-original model attribution. It has no permanent screenshot sidebar; a source
-opens the corresponding History moment or meeting passage. The title, date and compact capture controls share one header row, stacking at
-narrow widths. Left-aligned underline tabs sit directly above the content;
-Recap does not repeat the selected date. Timeline retains its figures and dictation/meeting activity without
-embedding the Time Turner workspace. Use the shared typography and semantic
-surfaces in `TimeTurnerPage` and `TimeTurnerRecapView`.
-
-Time Turner settings use the standard section headings, bordered cards and
-`SettingsRow` control columns. All controls live in one Time Turner card, with inset Capture, Excluded apps
-and Storage & retention subsections separated by dividers. Capture switches
-have visible labels; storage budget and usage stay within that card. Permission setup
-stays in onboarding, with a recovery action only when required access is missing.
-
-Time Turner Storage & retention uses shared SettingsRow menus for screenshot
-retention and searchable-history retention. The screenshot budget does not remove
-OCR. Setup uses the same fixed-width SettingsRow menu column. A collapsed
-“How retention works” disclosure holds capture-time aging, cleanup while paused/off,
-and deletion details; the storage estimate remains visible. OCR-only history displays “Screenshot expired” with readable,
-selectable captured text rather than implying a corrupt screenshot.
-
-Time Turner retention and budget reductions show a confirmation before applying
-the policy. Manual Settings uses a sheet; voice uses the shared question UI. Keep
-current settings is the default action. Increasing limits needs no confirmation.
-
----
-
-## 13. GLOBAL SEARCH
+## 12. GLOBAL SEARCH
 
 Sidebar Search and the app's ⌘F command open a single search panel above the
 current dashboard. Keep the underlying page and chat draft mounted. Use a native
@@ -2662,11 +2620,11 @@ then source app, a Text only tag and the timestamp as gray accessories. A click
 selects and a double click opens. The 38pt action bar ends the panel with the count
 ("3 results"), the Return action, Actions ⌘K and Close esc; the action panel offers
 Open, the person and paging actions, Filter by app and Search in / Date range pages.
-A bounded result list explicitly labels its 100-result cap. Screen-history results whose media expired remain readable as text.
+A bounded result list explicitly labels its 100-result cap.
 Opening re-resolves the source: meetings and chats use their existing destinations,
-screen history and recaps use Time Turner, and short writing records have a
+and short writing records have a
 selectable text preview with a Copy action. The panel refreshes its bounded query
-while visible and retains selection across incoming captures.
+while visible and retains selection across incoming results.
 
 ### Search availability
 
@@ -2695,7 +2653,7 @@ name. Helper text discloses provider sharing and partial meeting coverage.
 
 ---
 
-## 14. ABOUT PRIVACY CONTROL
+## 13. ABOUT PRIVACY CONTROL
 
 About has no analytics switch or Privacy card: the fork sends no network
 analytics. Automatic issue-reporting prompts remain a separate setting in the
@@ -2704,12 +2662,12 @@ decision.
 
 ---
 
-## 15. TIMELINE PRIVACY MODE
+## 14. TIMELINE PRIVACY MODE
 
 Place a compact, labelled Privacy switch with an eye-slash symbol at the trailing
 edge of the filter row below Timeline search. Use the canonical `private_mode`
 setting and shared switch accent; narrow layouts move trailing controls below the
-origin/app filters. When on, show a wrapping 12pt note: "Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused." The help text
+origin/app filters. When on, show a wrapping 12pt note: "Only meetings and their recordings are saved on this Mac. Cotypist is paused." The help text
 explains that history from other devices still syncs and that cloud providers
 still process requests. Default off; local only.
 
@@ -2735,7 +2693,7 @@ small rounded tag. It never takes the accent blue. It has no shadow,
 animation or hit target; the parent control retains its normal click behavior.
 Badges disappear independently after feature interaction and stay dismissed across
 relaunches. Scrolling, rendering and the guided tour do not dismiss them. The
-0.8.6 introductions are Chat, Time Turner, Granola import, Cotypist, live dictation
+0.8.6 introductions are Chat, Granola import, Cotypist, live dictation
 and App Formatting. Quill predates this release and does not receive a New badge.
 
 ### Timeline presentation
@@ -3064,20 +3022,6 @@ The Settings picker that chooses the floating recording indicator style. Tier 2,
 **Keyboard and accessibility.** A radio group with Space selecting the focused row. VoiceOver reads the style name, Selected or Not selected and the description as the hint. The previews are hidden and the state labels appear once in the shared header.
 
 **Usage.** Use `RecordingIndicatorStylePicker` in Settings for the indicator style. Use `MuesliSegmentedControl` for a compact inline choice. Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
-
-#### Vidshot pill
-
-The floating feedback pill of the Vidshot capture across its recording, ready, blocked and failure states. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Alerts and Buttons and Radix's Alert Dialog.
-
-**Anatomy.** A raised capsule with a 26 point radius. The failure state holds an 18 point amber warning glyph, a 13 point semibold status title, a 12 point detail and a trailing primary pill action with reserved width. The recording state holds the labelled Discard control, the capture glyph, the red dot, the waveform or No microphone signal cue, the elapsed time and Finish. The ready state holds the status and the Copy and Open actions apart by spacing.
-
-**Variants and sizes.** One state axis from `FeedbackCapturePillState`. The failure capsule is at least 67 points high. Retained failures show Open Vidshot as the primary pill and a lost save omits the recovery action. Copy is primary when a copy callback exists and dim only for genuine unavailability.
-
-**States.** Shared button states from `MuesliButtonStyle`, a shared focus ring on the focused action, inline Copied feedback and a text cue for a confirmed disconnected microphone. Hiding the transient pill never discards media and only Discard marks it for discard.
-
-**Keyboard and accessibility.** Every control is a visible native button. Discard reads Discard on screen and Discard Vidshot and delete this recording to VoiceOver and help. VoiceOver reads the status title, detail and actions in order.
-
-**Usage.** Use `FeedbackCapturePillView` for the floating and notch Vidshot feedback pill. Use `MuesliNotice` for in-window notices. Never use an unlabelled cross for discard. Swift: `FeedbackCapturePillView(state:power:finish:discard:open:repairPermission:copy:reduceMotionOverride:notch:)` in `design-system/molecules/vidshot-pill.swift`.
 
 #### Floating surface references
 

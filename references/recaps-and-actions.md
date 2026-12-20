@@ -1,6 +1,6 @@
 ---
 title: "Skilled Transcriber Recaps and Action Items"
-description: "How to write the daily and weekly recap, roll up open action items, and answer questions across meetings from Skilled Transcriber data, without Time Turner."
+description: "How to write the daily and weekly recap, roll up open action items, and answer questions across meetings from Skilled Transcriber data."
 trigger_phrases:
   - "daily recap"
   - "weekly recap"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Recaps and Action Items
 
-The recap the operator chose instead of Skilled Transcriber's Time Turner recap. It reads meeting data only; nothing captures the screen.
+The daily and weekly recap reads meeting data only; nothing captures the screen.
 
 ---
 

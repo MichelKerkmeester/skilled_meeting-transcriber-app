@@ -300,7 +300,6 @@ struct UIInspectionTests {
         #expect(UIWindowSelector.parse("#42") == .number(42))
         #expect(UIWindowSelector.parse("nowhere") == nil)
         #expect(UIInspectionScreen.parse("Meeting Chat") == .chat)
-        #expect(UIInspectionScreen.parse("time turner") == .timeTurner)
         #expect(UIInspectionScreen.parse("nowhere") == nil)
     }
 

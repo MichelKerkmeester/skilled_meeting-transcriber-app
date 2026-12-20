@@ -35,7 +35,7 @@ A built-in task returns the text of `loadInstructions` joined with `MuesliHistor
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/history-command.swift` | Handler | line 88: SkillsGet declares the id argument, the markdown flag and the instruction selection |
+| `muesli-native/sources/muesli-cli/history-command.swift` | Handler | line 84: SkillsGet declares the id argument, the markdown flag and the instruction selection |
 | `muesli-native/sources/muesli-core/muesli-history-skill.swift` | Shared | Loads the task instructions and holds the shared guide and the markdown export |
 
 ### Validation And Tests

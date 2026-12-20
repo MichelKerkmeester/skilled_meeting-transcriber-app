@@ -43,8 +43,6 @@ struct MarketingVersion: Comparable, Equatable {
 // MARK: - 3. FEATURE TOUR TARGET
 enum FeatureTourTarget: String, Hashable {
     case chatSidebar
-    case timeTurnerSidebar
-    case vidshotsSidebar
     case searchSidebar
     case liveDictation
     case cotypistSettings
@@ -79,10 +77,6 @@ enum FeatureTourTarget: String, Hashable {
             return .settings(.dictation)
         case .chatSidebar:
             return .tab(.meetingChat)
-        case .timeTurnerSidebar:
-            return .tab(.timeTurner)
-        case .vidshotsSidebar:
-            return .tab(.vidshots)
         case .searchSidebar:
             return .meetingsBrowser
         case .cleanupModels:
@@ -130,8 +124,6 @@ enum FeatureTourNavigationRoute: Equatable {
 enum FeatureTourIcon: Equatable {
     case symbol(String)
     case quill
-    case timeTurner
-    case vidshot
 }
 
 // MARK: - 6. FEATURE TOUR STEP
@@ -181,28 +173,12 @@ enum FeatureTourCatalog {
                 target: .granolaImport
             ),
             FeatureTourStep(
-                id: "vidshots",
-                eyebrow: "VIDSHOTS",
-                title: "Show it with a Vidshot",
-                message: "Record a window or screen region with spoken narration. Revisit the recording and transcript in Vidshots. Enable Vidshot in Settings → Experimental to get started.",
-                icon: .vidshot,
-                target: .vidshotsSidebar
-            ),
-            FeatureTourStep(
                 id: "ask-meetings",
                 eyebrow: "CHAT",
                 title: "Ask your meetings",
                 message: "Chat with saved meetings and referenced documents. Use on-device Gemma 4 or your preferred AI provider, attach meetings with @, and follow meeting citations to their source.",
                 icon: .symbol("bubble.left.and.bubble.right"),
                 target: .chatSidebar
-            ),
-            FeatureTourStep(
-                id: "time-turner",
-                eyebrow: "EXPERIMENTAL",
-                title: "Revisit your day with Time Turner",
-                message: "Browse and search captured screen text and screenshots in Time Turner. Capture is off by default; enable it in Settings → Experimental. Screen history stays on this Mac. Generating a recap sends sampled text to your selected Meetings provider.",
-                icon: .timeTurner,
-                target: .timeTurnerSidebar
             ),
             FeatureTourStep(
                 id: "live-dictation",
@@ -248,7 +224,7 @@ enum FeatureTourCatalog {
                 id: "global-search",
                 eyebrow: "SEARCH",
                 title: "One search across \(AppIdentity.displayName)",
-                message: "Use Search in the sidebar or press ⌘F to find saved dictations, meetings, chats, writing history and Time Turner screen text. Filter by type, date or app, then open a result at its source.",
+                message: "Use Search in the sidebar or press ⌘F to find saved dictations, meetings, chats and writing history. Filter by type, date or app, then open a result at its source.",
                 icon: .symbol("magnifyingglass"),
                 target: .searchSidebar
             ),
@@ -387,8 +363,6 @@ extension DashboardTab {
         switch self {
         case .meetings: .meetingsSidebar
         case .meetingChat: .chatSidebar
-        case .vidshots: .vidshotsSidebar
-        case .timeTurner: .timeTurnerSidebar
         default: nil
         }
     }

@@ -59,12 +59,6 @@ enum MuesliPalette {
     static let progressBlueHex = 0x3D8FFF
     /// The Claude brand coral of the Claude Code sign-in mark.
     static let claudeBrandHex = 0xD97757
-    /// The feedback export backdrop: the contact sheet and annotation strip ground.
-    static let feedbackBackdropHex = 0x1C1D22
-    /// The click marker blue drawn on feedback export annotations.
-    static let feedbackClickBlueHex = 0x0088FF
-    /// The ink red drawn on feedback export annotations.
-    static let feedbackInkRedHex = 0xFF3B30
     /// Dark ink on a coral or green fill.
     static let voidBlackHex = 0x000000
 
@@ -75,7 +69,7 @@ enum MuesliPalette {
         warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
         coralHex, amberHex, successGreenHex, infoBlueHex, progressBlueHex,
-        claudeBrandHex, feedbackBackdropHex, feedbackClickBlueHex, feedbackInkRedHex, voidBlackHex,
+        claudeBrandHex, voidBlackHex,
     ]
 }
 

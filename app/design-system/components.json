@@ -2530,32 +2530,6 @@
    "gallery": "recording-indicator-style-picker"
   },
   {
-   "name": "Vidshot pill",
-   "tier": 2,
-   "swiftType": "FeedbackCapturePillView",
-   "file": "design-system/molecules/vidshot-pill.swift",
-   "axes": [],
-   "slots": [
-    "capsule",
-    "warning glyph",
-    "status title",
-    "detail",
-    "action",
-    "discard control",
-    "microphone cue",
-    "waveform"
-   ],
-   "parts": [],
-   "model": [
-    "FeedbackCapturePillLogic",
-    "FeedbackCapturePillState"
-   ],
-   "readme": "README.md#vidshot-pill",
-   "html": "muesli-design-system.html#vidshot-pill",
-   "page": "components/vidshot-pill/README.md",
-   "gallery": "vidshot-pill"
-  },
-  {
    "name": "Update badge",
    "tier": 1,
    "swiftType": "MuesliUpdateBadge",

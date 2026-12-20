@@ -1,10 +1,10 @@
 ---
-title: "MUE-182 -- Show resolved paths"
-description: "This scenario checks Show resolved paths for MUE-182: the command reports the support folder and database file it resolved and an override moves both."
+title: "MUE-170 -- Show resolved paths"
+description: "This scenario checks Show resolved paths for MUE-170: the command reports the support folder and database file it resolved and an override moves both."
 version: 1.0.0.0
 ---
 
-# MUE-182 -- Show resolved paths
+# MUE-170 -- Show resolved paths
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - `muesli-cli` runs in Terminal.
 - No folder named `muesli-playbook-empty` exists on the Desktop.
 
-- Feature ID: MUE-182
+- Feature ID: MUE-170
 - Feature Name: Show resolved paths
 - Scenario Objective: The default call reports an existing database, and a call with `--support-dir` points at the chosen empty folder and reports no database there.
 - Exact Prompt: `I want to know which library the command line will use before I read anything from it.`
@@ -79,6 +79,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-182
+- Playbook ID: MUE-170
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/info.md`

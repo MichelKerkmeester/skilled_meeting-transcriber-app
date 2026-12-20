@@ -18,15 +18,15 @@ struct PermissionRestartRecoveryTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = PermissionRestartResumeStore(defaults: defaults)
         #expect(store.consume(fallbackToPermissions: false) == nil)
-        store.save(.timeTurnerPermissions)
+        store.save(.permissions)
         let reopened = PermissionRestartResumeStore(defaults: defaults)
         // macOS Quit & Reopen supplies no muesli-specific launch argument.
-        #expect(reopened.consume(fallbackToPermissions: false) == .timeTurnerPermissions)
+        #expect(reopened.consume(fallbackToPermissions: false) == .permissions)
         #expect(reopened.consume(fallbackToPermissions: false) == nil)
-        store.save(.timeTurnerPermissions)
-        #expect(reopened.consume(fallbackToPermissions: true) == .timeTurnerPermissions)
+        store.save(.permissions)
         #expect(reopened.consume(fallbackToPermissions: true) == .permissions)
-        store.save(.timeTurnerPermissions)
+        #expect(reopened.consume(fallbackToPermissions: true) == .permissions)
+        store.save(.permissions)
         // Explicitly leaving or finishing setup cancels restoration.
         store.clear()
         #expect(reopened.consume(fallbackToPermissions: false) == nil)
@@ -44,22 +44,22 @@ struct PermissionRestartRecoveryTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         var date = Date(timeIntervalSince1970: 1_000_000)
         let store = PermissionRestartResumeStore(defaults: defaults, now: { date })
-        store.save(.timeTurnerPermissions)
+        store.save(.permissions)
         // Includes the existing relaunch helper's bounded wait.
         date.addTimeInterval(120)
         let reopened = PermissionRestartResumeStore(defaults: defaults, now: { date })
-        #expect(reopened.consume(fallbackToPermissions: false) == .timeTurnerPermissions)
-        store.save(.timeTurnerPermissions)
+        #expect(reopened.consume(fallbackToPermissions: false) == .permissions)
+        store.save(.permissions)
         date.addTimeInterval(PermissionRecoveryIntentLifetime.maximumAge)
         #expect(reopened.consume(fallbackToPermissions: false) == nil)
         #expect(defaults.object(forKey: "permissionRestart.destination") == nil)
         #expect(defaults.object(forKey: "permissionRestart.requestedAt") == nil)
-        store.save(.timeTurnerPermissions)
+        store.save(.permissions)
         date.addTimeInterval(PermissionRecoveryIntentLifetime.maximumAge + 1)
         #expect(reopened.consume(fallbackToPermissions: true) == .permissions)
         // Explicitly starting setup again creates a fresh intent after expiration.
-        store.save(.timeTurnerPermissions)
-        #expect(reopened.consume(fallbackToPermissions: false) == .timeTurnerPermissions)
+        store.save(.permissions)
+        #expect(reopened.consume(fallbackToPermissions: false) == .permissions)
     }
 
     @Test("legacy, invalid and future setup timestamps never restore stale navigation")
@@ -72,7 +72,7 @@ struct PermissionRestartRecoveryTests {
         let store = PermissionRestartResumeStore(defaults: defaults, now: { date })
         let timestamps: [Any?] = [nil, "not-a-date", date.addingTimeInterval(1)]
         for timestamp in timestamps {
-            defaults.set("timeTurnerPermissions", forKey: "permissionRestart.destination")
+            defaults.set("permissions", forKey: "permissionRestart.destination")
             defaults.set(timestamp, forKey: "permissionRestart.requestedAt")
             #expect(store.consume(fallbackToPermissions: false) == nil)
             #expect(defaults.object(forKey: "permissionRestart.destination") == nil)

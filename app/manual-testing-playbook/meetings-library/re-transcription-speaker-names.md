@@ -1,10 +1,10 @@
 ---
-title: "MUE-234 -- Speaker names after a re-transcription"
-description: "This scenario checks Speaker names after a re-transcription for MUE-234: a re-transcription keeps a confirmed name on the voice that carries it and lists the confirmed person it cannot place, who is then handed a free label."
+title: "MUE-215 -- Speaker names after a re-transcription"
+description: "This scenario checks Speaker names after a re-transcription for MUE-215: a re-transcription keeps a confirmed name on the voice that carries it and lists the confirmed person it cannot place, who is then handed a free label."
 version: 1.0.0.0
 ---
 
-# MUE-234 -- Speaker names after a re-transcription
+# MUE-215 -- Speaker names after a re-transcription
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No meeting is recording and no model download is running.
 - **People** lists neither fixture person with a voice sample. The steps forget the voice of `Doctor Bramble`.
 
-- Feature ID: MUE-234
+- Feature ID: MUE-215
 - Feature Name: Speaker names after a re-transcription
 - Scenario Objective: A re-transcription keeps a confirmed name on the label that holds its voice and lists the confirmed person whose voice is gone so a reader can hand that person a free label.
 - Exact Prompt: `I renamed the speakers of a meeting and I want to run the audio again without losing those names.`
@@ -94,6 +94,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-234
+- Playbook ID: MUE-215
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/re-transcription-speaker-names.md`

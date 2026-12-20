@@ -88,24 +88,3 @@ struct DictationDetailView: View {
         }
     }
 }
-
-// MARK: - 3. ROW ACTION BUTTON
-/// The quiet copy and delete control of a Vidshot row on the Vidshots page.
-struct TimelineRowActionButton: View {
-    let symbol: String
-    let label: String
-    let help: String
-    let color: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
-                .foregroundStyle(color)
-                .frame(width: rem(28), height: rem(28))
-        }
-        .buttonStyle(.muesli(.quiet))
-        .help(help)
-        .accessibilityLabel(label)
-    }
-}

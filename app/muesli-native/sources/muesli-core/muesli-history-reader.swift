@@ -8,7 +8,7 @@ import CryptoKit
 import SQLite3
 
 // MARK: - 2. MUESLI HISTORY SOURCE
-/// A bounded, revisioned quote from an optional recap source. Raw CUA traces and
+/// A bounded, revisioned quote from an optional history source. Raw CUA traces and
 /// unaccepted Cotypist suggestions are never part of this contract.
 public struct MuesliHistorySource: Codable, Sendable, Equatable {
     public let kind: MuesliHistoryKind
@@ -42,8 +42,8 @@ public final class MuesliHistoryReader {
         sqlite3_busy_timeout(db, 5000)
     }
     deinit { sqlite3_close(db) }
-    private static var failure: NSError { .init(domain: "RecapHistory", code: 1,
-        userInfo: [NSLocalizedDescriptionKey: "A selected recap source could not be read. Try again or deselect it in Sources."]) }
+    private static var failure: NSError { .init(domain: "MuesliHistory", code: 1,
+        userInfo: [NSLocalizedDescriptionKey: "A selected history source could not be read. Try again or deselect it in Sources."]) }
     private func prepare(_ sql: String) throws -> OpaquePointer? {
         var s: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &s, nil) == SQLITE_OK else { throw Self.failure }
@@ -87,13 +87,6 @@ public final class MuesliHistoryReader {
                 FROM cotypist_suggestions e JOIN cotypist_sessions c ON c.id=e.session_id
                 WHERE c.deleted_at IS NULL AND e.accepted_text!=''
                 """
-        case .vidshots:
-            guard try exists("vidshots") else { return nil }
-            return """
-                SELECT id,id AS parent_id,created_at AS event_time,title,
-                    coalesce(CASE WHEN json_valid(body) THEN json_extract(body,'$.transcript') END,'') AS text
-                FROM vidshots WHERE state IN ('ready','recovered','failed')
-                """
         case .chat:
             guard try exists("meeting_chat_sessions"), try exists("meeting_chat_turns") else { return nil }
             // Chat has no per-turn wall-clock timestamp. Use the conversation's
@@ -112,7 +105,7 @@ public final class MuesliHistoryReader {
     }
 
     /// Sample across six equal portions of the day; at most twelve records per
-    /// optional class. Sparse sources cannot crowd out screen evidence.
+    /// optional class. Sparse sources cannot crowd out others.
     public func samples(kind: MuesliHistoryKind, interval: DateInterval, query text: String = "") throws -> [MuesliHistorySource] {
         guard let query = try query(kind) else { return [] }
         var output: [MuesliHistorySource] = []
@@ -133,38 +126,6 @@ public final class MuesliHistoryReader {
             guard status == SQLITE_DONE else { throw Self.failure }
         }
         return output.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
-    }
-
-    /// Streaming digest of the selected day's eligible content, including rows
-    /// outside the opening sample. Used only on explicit/scheduled recap checks.
-    public func recapRevision(kinds: Set<MuesliHistoryKind>, interval: DateInterval) throws -> String {
-        var digest = SHA256()
-        for kind in MuesliHistoryKind.allCases where kinds.contains(kind) {
-            let source: String?
-            if kind == .meetings {
-                source = try exists("meetings") ? """
-                    SELECT CAST(id AS TEXT) AS id,round((julianday(start_time)-2440587.5)*86400.0,3) AS event_time,
-                        title,coalesce(raw_transcript,'') || char(10) || coalesce(formatted_notes,'') || char(10) || coalesce(manual_notes,'') AS text
-                    FROM meetings WHERE deleted_at IS NULL
-                    """ : nil
-            } else { source = try query(kind) }
-            guard let source else { continue }
-            let s = try prepare("SELECT id,event_time,title,text FROM (\(source)) WHERE event_time>=? AND event_time<? ORDER BY event_time,id")
-            defer { sqlite3_finalize(s) }
-            sqlite3_bind_double(s, 1, interval.start.timeIntervalSince1970)
-            sqlite3_bind_double(s, 2, interval.end.timeIntervalSince1970)
-            var status = sqlite3_step(s)
-            while status == SQLITE_ROW {
-                try Task.checkCancellation()
-                let fields = [kind.rawValue] + (0..<4).map { column in
-                    sqlite3_column_text(s, Int32(column)).map { String(cString: $0) } ?? ""
-                }
-                digest.update(data: try JSONEncoder().encode(fields))
-                status = sqlite3_step(s)
-            }
-            guard status == SQLITE_DONE else { throw Self.failure }
-        }
-        return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     public func read(kind: MuesliHistoryKind, id: String, fullText: Bool = false) throws -> MuesliHistorySource? {

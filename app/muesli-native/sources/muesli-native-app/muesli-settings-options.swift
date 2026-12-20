@@ -79,10 +79,10 @@ struct SettingsPermissionExplanation: Equatable {
 /// removes and what survives it, and the sync row led by the data type.
 enum SettingsGeneralCopy {
     static let permissionExplanations: [SettingsPermissionExplanation] = [
-        .init(permission: "Microphone", usedBy: "Used by Dictation, meeting recording, Vidshot and Quill voice edits."),
+        .init(permission: "Microphone", usedBy: "Used by Dictation, meeting recording and Quill voice edits."),
         .init(permission: "Accessibility", usedBy: "Used by Quill rewrites, dictation shortcuts and Dictionary suggestions."),
         .init(permission: "Input Monitoring", usedBy: "Used by the global dictation and meeting shortcuts."),
-        .init(permission: "Screen Recording", usedBy: "Used by Screen OCR context and Time Turner snapshots."),
+        .init(permission: "Screen Recording", usedBy: "Used by Screen OCR context and meeting screen recording."),
         .init(permission: "System Audio", usedBy: "Used by live meeting capture."),
         .init(permission: "Calendars", usedBy: "Used to show upcoming meetings and reminders."),
     ]
@@ -181,19 +181,12 @@ enum SettingsAppearanceCopy {
     }
 }
 
-/// The Experimental page's Vidshot start grouping, backend readiness split and prerequisites.
+/// The Experimental page's readiness grouping and prerequisites.
 enum SettingsExperimentalCopy {
-    static let startTitle = "Start Vidshot"
-    static let startModifierTitle = "Draw modifier"
     static let readinessTitle = "Backend readiness"
     static let alternativeSetupTitle = "Alternative setup"
     static let quillPrerequisite = "Download the Quill writing model in Models to use Quill."
     static let cotypistPrerequisite = "Cotypist is available only when its input method is installed."
-
-    /// The modifier is disclosed after setup, never before the feature can run.
-    static func modifierDisclosure(afterSetup: Bool, modifier: String) -> String? {
-        afterSetup ? "Modifier: \(modifier)" : nil
-    }
 
     static func prerequisiteReason(feature: String, isAvailable: Bool) -> String? {
         guard !isAvailable else { return nil }

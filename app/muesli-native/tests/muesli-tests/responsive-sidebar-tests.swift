@@ -286,11 +286,6 @@ struct SidebarToggleShortcutTests {
         #expect(hiddenRow.title == shownRow.title)
         #expect(hiddenRow.id == shownRow.id)
 
-        var config = AppConfig()
-        config.enableFeedbackCapture = true
-        config.feedbackCaptureHotkey = .combination(modifiers: [.control, .command], keyCode: 1)
-        #expect(ShortcutConflictLogic.note(for: .feedbackCapture, config: config, menu: menu)
-                == "Conflicts with Show or hide sidebar in the menu")
     }
 
     @Test("the shortcut toggles the wide sidebar between expanded and the rail")
@@ -368,7 +363,7 @@ extension ResponsiveSidebarTests {
         #expect(!order.contains(.settings))
         #expect(SidebarOrder.footer.last == .settings)
         #expect(SidebarSection.of(.dictionary) == .library)
-        #expect(SidebarSection.of(.vidshots) == .capture)
+        #expect(SidebarSection.of(.insights) == .capture)
         #expect(DashboardWindowLayout.usesCompactSidebar(width: 740, factor: 2))
         #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: []) == nil)
     }

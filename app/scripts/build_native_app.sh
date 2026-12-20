@@ -387,7 +387,7 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key>
   <string>14.2</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>$APP_DISPLAY_NAME records microphone audio for dictation, meetings, and Vidshot narration.</string>
+  <string>$APP_DISPLAY_NAME records microphone audio for dictation and meetings.</string>
   <key>NSAppleEventsUsageDescription</key>
   <string>$APP_DISPLAY_NAME checks your browser's active tab to identify meeting links.</string>
   <key>NSInputMonitoringUsageDescription</key>
@@ -395,7 +395,7 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <key>NSAudioCaptureUsageDescription</key>
   <string>$APP_DISPLAY_NAME captures system audio from other applications during meeting recordings.</string>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>$APP_DISPLAY_NAME captures screen content for meetings and selected Vidshot recordings.</string>
+  <string>$APP_DISPLAY_NAME captures screen content for meeting screen recording and on-screen context.</string>
   <key>NSCalendarsFullAccessUsageDescription</key>
   <string>$APP_DISPLAY_NAME reads calendar events to help with meeting recordings.</string>
   <key>NSContactsUsageDescription</key>

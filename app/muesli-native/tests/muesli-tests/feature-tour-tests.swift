@@ -21,15 +21,14 @@ struct FeatureTourTests {
         store.markUsed(.chat)
         store.markUsed(.chat)
         #expect(!store.isNew(.chat))
-        #expect(store.isNew(.timeTurner))
+        #expect(store.isNew(.granolaImport))
         let reopened = NewFeatureDiscovery(defaults: try #require(UserDefaults(suiteName: suite)))
         #expect(!reopened.isNew(.chat))
         #expect(reopened.isNew(.granolaImport))
         #expect(defaults.stringArray(forKey: "featureDiscovery.0.8.6.seen") == ["chat"])
         #expect(NewFeatureDiscovery(defaults: defaults, release: "next").isNew(.chat))
         #expect(NewFeature.sidebar(.meetingChat) == .chat)
-        #expect(NewFeature.sidebar(.timeTurner) == .timeTurner)
-        #expect(NewFeature.sidebar(.vidshots) == .vidshots)
+        #expect(NewFeature.sidebar(.dictations) == nil)
         #expect(NewFeature.sidebar(.settings) == nil)
         #expect(NewFeature.setting("buffered_live_dictation") == .liveDictation)
         #expect(NewFeature.setting("cotypist_enabled") == .cotypist)
@@ -250,25 +249,19 @@ struct FeatureTourTests {
     @Test("0.8.6 highlights cover the agreed features without promoting failure recovery")
     func catalogShape() {
         #expect(tour.version == "0.8.6")
-        #expect(tour.steps.count == 12)
+        #expect(tour.steps.count == 10)
         #expect(Set(tour.steps.map(\.id)).count == tour.steps.count)
         #expect(tour.steps.map(\.target) == [
-            .granolaImport, .vidshotsSidebar, .chatSidebar, .timeTurnerSidebar, .liveDictation, .quillSettings,
+            .granolaImport, .chatSidebar, .liveDictation, .quillSettings,
             .cotypistSettings, .appFormatting, .meetingsSidebar, .searchSidebar,
             .modelLibrary, .cleanupModels,
         ])
         #expect(tour.steps.first?.id == "granola-import")
-        #expect(tour.steps.first(where: { $0.id == "vidshots" })?.icon == .vidshot)
-        #expect(tour.steps.first(where: { $0.id == "vidshots" })?.target == .vidshotsSidebar)
-        #expect(FeatureTourTarget.vidshotsSidebar.navigationRoute == .tab(.vidshots))
-        #expect(DashboardTab.vidshots.sidebarFeatureTourTarget == .vidshotsSidebar)
         #expect(tour.steps.first?.icon == .symbol("square.and.arrow.down"))
         #expect(FeatureTourTarget.granolaImport.navigationRoute == .meetingsBrowser)
-        #expect(tour.steps.first(where: { $0.id == "time-turner" })?.icon == .timeTurner)
         #expect(tour.steps.first(where: { $0.id == "quill-assistant" })?.icon == .quill)
         #expect(!tour.steps.contains { $0.id.contains("recovery") })
         #expect(FeatureTourTarget.chatSidebar.navigationRoute == .tab(.meetingChat))
-        #expect(FeatureTourTarget.timeTurnerSidebar.navigationRoute == .tab(.timeTurner))
         #expect(FeatureTourTarget.searchSidebar.navigationRoute == .meetingsBrowser)
         #expect(FeatureTourTarget.insightsEntry.navigationRoute == .meetingsBrowser)
         #expect(FeatureTourTarget.cleanupModels.navigationRoute == .models(.postProcessing))
@@ -289,7 +282,6 @@ struct FeatureTourTests {
     @Test("tour sidebar destinations keep targets in both sidebar layouts")
     func sidebarTargets() {
         #expect(DashboardTab.meetingChat.sidebarFeatureTourTarget == .chatSidebar)
-        #expect(DashboardTab.timeTurner.sidebarFeatureTourTarget == .timeTurnerSidebar)
         #expect(DashboardTab.meetings.sidebarFeatureTourTarget == .meetingsSidebar)
         #expect(DashboardTab.dictations.sidebarFeatureTourTarget == nil)
         #expect(DashboardTab.settings.sidebarFeatureTourTarget == nil)

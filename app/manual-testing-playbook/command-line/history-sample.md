@@ -1,16 +1,16 @@
 ---
-title: "MUE-198 -- Sample history"
-description: "This scenario checks Sample history for MUE-198: a fixed interval samples the selected source and refuses an unknown source name or a timestamp without a zone."
+title: "MUE-179 -- Sample history"
+description: "This scenario checks Sample history for MUE-179: a fixed interval samples the selected source and refuses an unknown source name or a timestamp without a zone."
 version: 1.0.0.0
 ---
 
-# MUE-198 -- Sample history
+# MUE-179 -- Sample history
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario checks that a chosen interval returns a bounded sample of the source the caller selects and that an empty source list returns screen history alone.
+This scenario checks that a chosen interval returns a bounded sample of the source the caller selects and that an empty source list returns an empty packet.
 It also checks the two refusals a caller meets first, an unknown source name and a timestamp without a timezone.
 
 ---
@@ -24,7 +24,7 @@ Preconditions:
 - Muesli holds the Microphone, Accessibility and Input Monitoring permissions.
 - Note the day of your dictation. In every command below, replace `2026-02-01` with the day before it and `2026-02-04` with the day after it.
 
-- Feature ID: MUE-198
+- Feature ID: MUE-179
 - Feature Name: Sample history
 - Scenario Objective: A dictation falls inside the sampled interval and is returned when its source is selected, while an unknown source and a timestamp without a zone are refused.
 - Exact Prompt: `I want to pull a bounded sample of my own saved history for a time range and see which source names the command accepts.`
@@ -41,7 +41,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the newest row shows the sentence you dictated.
-- Step 3: the JSON shows `ok` as `true` and `history` holds no dictation entry, since screen history is the only default source. The list is empty unless Time Turner captured something in that range. The output also has a `coverage` line that begins with `Partial samples`.
+- Step 3: the JSON shows `ok` as `true` and both `meetings` and `history` are empty, since no source is selected. The output also has a `coverage` line that begins with `Partial samples`.
 - Step 4: `history` holds one entry with a `kind` of `dictations` and a `text` that repeats the sentence you dictated.
 - Step 5: the command exits with status 4 and an error code of `invalid_input` with the message `Unknown history source: podcasts`.
 - Step 6: the command exits with status 4 and an error code of `invalid_input` with the message `Timestamp must include a timezone.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-198
+- Playbook ID: MUE-179
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/history-sample.md`

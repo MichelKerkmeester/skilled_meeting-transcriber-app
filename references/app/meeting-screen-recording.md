@@ -38,7 +38,7 @@ States the explicit screen-recording flow, the encoding limits and the local-onl
 ### Key Sources
 
 - [`screen-video-recorder.swift`](../../app/muesli-native/sources/muesli-native-app/screen-video-recorder.swift): `ScreenVideoRecorder`, the encoder settings and the 2 GB reserve check.
-- [`visual-memory-controller.swift`](../../app/muesli-native/sources/muesli-native-app/visual-memory-controller.swift): `requestRecording`, source picker, 2560-pixel cap, pause and announcement.
+- [`meeting-screen-recording-controller.swift`](../../app/muesli-native/sources/muesli-native-app/meeting-screen-recording-controller.swift): `MeetingScreenRecordingController`, `requestRecording`, the 2560-pixel cap, pause and announcement.
 - [`meeting-screen-source-picker.swift`](../../app/muesli-native/sources/muesli-native-app/meeting-screen-source-picker.swift): the source picker sheet and announcement toggle.
 - [`meeting-video-store.swift`](../../app/muesli-native/sources/muesli-core/meeting-video-store.swift) and [`database-schema.md`](../../app/database-schema.md): the `meeting_video_clips` table and recovery.
 

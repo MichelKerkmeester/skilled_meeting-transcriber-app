@@ -502,9 +502,7 @@ extension DashboardTab {
     /// open the Settings page on their section, through the same route as the sidebar.
     init(inspectionScreen screen: UIInspectionScreen) {
         switch screen {
-        case .timeTurner: self = .timeTurner
         case .dictations: self = .dictations
-        case .vidshots: self = .vidshots
         case .insights: self = .insights
         case .meetings: self = .meetings
         case .chat: self = .meetingChat

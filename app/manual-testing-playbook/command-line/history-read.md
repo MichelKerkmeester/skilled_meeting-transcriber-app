@@ -1,10 +1,10 @@
 ---
-title: "MUE-199 -- Read a history record"
-description: "This scenario checks Read a history record for MUE-199: one dictation comes back as a current record with its text and its revision and a meeting read is refused."
+title: "MUE-180 -- Read a history record"
+description: "This scenario checks Read a history record for MUE-180: one dictation comes back as a current record with its text and its revision and a meeting read is refused."
 version: 1.0.0.0
 ---
 
-# MUE-199 -- Read a history record
+# MUE-180 -- Read a history record
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - Muesli is open and dictation works in this install, with a local dictation model downloaded.
 - Muesli holds the Microphone, Accessibility and Input Monitoring permissions.
 
-- Feature ID: MUE-199
+- Feature ID: MUE-180
 - Feature Name: Read a history record
 - Scenario Objective: A dictation record is read with its text and its revision while the same command refuses a meeting source.
 - Exact Prompt: `I want to read back one of my dictations and check that the command will not hand me a meeting that way.`
@@ -40,7 +40,7 @@ Preconditions:
 
 - Step 3: the JSON shows the `id` of the newest dictation.
 - Step 4: the JSON shows `ok` as `true`, a `kind` of `dictations`, a `text` that repeats the sentence, a `parentID` and a long `revision` value.
-- Step 5: the command exits with status 4 and an error code of `invalid_input` with the message `Choose dictations, commands, quill, cotypist, chat or vidshots.`
+- Step 5: the command exits with status 4 and an error code of `invalid_input` with the message `Choose dictations, commands, quill, cotypist or chat.`
 
 ### Evidence
 
@@ -79,6 +79,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-199
+- Playbook ID: MUE-180
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/history-read.md`

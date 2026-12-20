@@ -37,9 +37,9 @@ The command parses the two dates and calls `MeetingsSearchCommand.rows(context:q
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 582: MeetingsSearchCommand declares the query options and prints the rows |
-| `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | line 56: GlobalSearchIndex opens the index read-only and runs the query |
-| `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | line 104: matchExpression makes each term a literal phrase |
+| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 567: MeetingsSearchCommand declares the query options and prints the rows |
+| `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | line 65: GlobalSearchIndex opens the index read-only and runs the query |
+| `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | line 113: matchExpression makes each term a literal phrase |
 
 ### Validation And Tests
 

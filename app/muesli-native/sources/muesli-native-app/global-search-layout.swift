@@ -124,7 +124,6 @@ enum GlobalSearchRowLogic {
     ) -> GlobalSearchRow {
         var accessories: [MuesliListAccessory] = []
         if !result.appName.isEmpty { accessories.append(.text(result.appName)) }
-        if result.kind == .screenHistory && !result.mediaAvailable { accessories.append(.tag("Text only", .neutral)) }
         if let count = MuesliMatchCount.accessory(result.matchCount) { accessories.append(count) }
         accessories.append(.column(shortDate(result.date, now: now, locale: locale, timeZone: timeZone)))
         let title = result.title.isEmpty ? result.kind.searchLabel : result.title
@@ -175,7 +174,7 @@ enum GlobalSearchRowLogic {
     }
 
     /// Copy shown before a query is typed, teaching that People can be browsed without one.
-    static let preSearchMessage = "Search your words, meetings, chats and screen history, or choose People to browse people without typing."
+    static let preSearchMessage = "Search your words, meetings, chats and writing history, or choose People to browse people without typing."
     /// Copy shown when a complete search returned nothing and no filter narrows it.
     static let noMatchUnfilteredMessage = "No matches. Try a shorter word."
     /// Copy shown when a complete search returned nothing while a filter narrows it.
@@ -220,10 +219,10 @@ enum GlobalSearchRowLogic {
         count == 1 ? "1 meeting" : "\(count) meetings"
     }
 
-    /// The fixed order of the kind sections: meetings, dictations and recaps first, as the
+    /// The fixed order of the kind sections: meetings and dictations first, as the
     /// mockup lists them, then the other kinds in their declared order.
     static let sectionOrder: [GlobalSearchKind] = {
-        let lead: [GlobalSearchKind] = [.meeting, .dictation, .recap]
+        let lead: [GlobalSearchKind] = [.meeting, .dictation]
         return lead + GlobalSearchKind.allCases.filter { !lead.contains($0) }
     }()
 

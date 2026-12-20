@@ -1,10 +1,10 @@
 ---
-title: "MUE-259 -- Export the dictionary"
-description: "This scenario checks Export the dictionary for MUE-259: the lane's words come back as the Dictionary screen's portable list, a new file is written only without the dry run, an existing file is never replaced, the dry run refuses each output the real run refuses, an unreadable dictionary writes no file and the dictionary stays as it was"
+title: "MUE-240 -- Export the dictionary"
+description: "This scenario checks Export the dictionary for MUE-240: the lane's words come back as the Dictionary screen's portable list, a new file is written only without the dry run, an existing file is never replaced, the dry run refuses each output the real run refuses, an unreadable dictionary writes no file and the dictionary stays as it was"
 version: 1.0.0.0
 ---
 
-# MUE-259 -- Export the dictionary
+# MUE-240 -- Export the dictionary
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In the lane app, the **Dictionary** page lists none of the words `Caivex` and `Plinthwick`, and no word carries the tag `lantern`.
 - Your Desktop holds no file named `lantern-export.json`.
 
-- Feature ID: MUE-259
+- Feature ID: MUE-240
 - Feature Name: Export the dictionary
 - Scenario Objective: The export returns the lane's words as portable entries without ids, the dry run names the new file without writing it, the write makes it, a second write to the same file is refused, the exported file imports back as all skipped, the dictionary keeps its words, the dry run refuses a missing or locked folder, a folder, a dangling link, a long name and a path ending in a slash as the real run does, and an unreadable dictionary refuses a file but returns the default word flagged.
 - Exact Prompt: `I want to export my muesli dictionary to a file from the command line without changing anything in muesli.`
@@ -115,6 +115,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-259
+- Playbook ID: MUE-240
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-export.md`

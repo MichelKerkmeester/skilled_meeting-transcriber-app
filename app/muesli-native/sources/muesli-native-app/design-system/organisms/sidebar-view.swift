@@ -168,14 +168,7 @@ struct SidebarView: View {
                 NewFeatureDiscovery.shared.markUsed(feature)
             }
             withAnimation(navigationAnimation) {
-                if tab == .timeTurner {
-                    appState.searchQuery = ""
-                    appState.selectedTab = .timeTurner
-                } else if tab == .vidshots {
-                    appState.searchQuery = ""
-                    appState.selectedVidshotID = nil
-                    appState.selectedTab = .vidshots
-                } else if tab == .meetings {
+                if tab == .meetings {
                     // Mirror the expanded Meetings action: returning to the
                     // rail must restore the browser, not leave a document open,
                     // unless a meeting is recording and the row leads back to it.
@@ -192,9 +185,7 @@ struct SidebarView: View {
             }
         } label: {
             Group {
-                if tab == .vidshots { VidshotIcon().frame(width: rem(16), height: rem(16)) }
-                else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: MuesliTheme.zoom.factor)) }
-                else { MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphLarge) }
+                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphLarge)
             }
                 .foregroundStyle(appState.selectedTab == tab ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                 .frame(width: rem(40), height: rem(36))
@@ -837,14 +828,7 @@ struct SidebarView: View {
                 NewFeatureDiscovery.shared.markUsed(feature)
             }
             withAnimation(navigationAnimation) {
-                if tab == .timeTurner {
-                    appState.searchQuery = ""
-                    appState.selectedTab = .timeTurner
-                } else if tab == .vidshots {
-                    appState.searchQuery = ""
-                    appState.selectedVidshotID = nil
-                    appState.selectedTab = .vidshots
-                } else if tab == .meetingChat {
+                if tab == .meetingChat {
                     controller.showMeetingChatIndex()
                 } else {
                     appState.selectedTab = tab
@@ -853,9 +837,7 @@ struct SidebarView: View {
         } label: {
             HStack(spacing: MuesliTheme.spacing8) {
                 Group {
-                    if tab == .vidshots { VidshotIcon().frame(width: rem(14), height: rem(14)) }
-                    else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: MuesliTheme.zoom.factor)) }
-                    else { MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium) }
+                    MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium)
                 }
                     .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)

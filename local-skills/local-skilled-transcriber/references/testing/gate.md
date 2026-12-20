@@ -43,7 +43,7 @@ Describe the filtered gate: the suite list in `scripts/fork.sh`, the lock and qu
 - `scripts/fork.sh` holds `readonly TEST_FILTERS=(...)` at lines 80-400.
 - A new suite is added in the same commit as its test file.
 - A filter matches a suite by its type name. A test file that holds several suites needs one line per suite, because a kebab-case file name never matches a suite name.
-- Four guard suites open source files by name and assert on their text: `ComputerUseSettingsTests`, `UpdateFailureGuidanceTests`, `FeedbackCaptureTranscriptTests` and `MeetingRecordingWriterTests`. A comment or file name change can break them.
+- Three guard suites open source files by name and assert on their text: `ComputerUseSettingsTests`, `UpdateFailureGuidanceTests` and `MeetingRecordingWriterTests`. A comment or file name change can break them.
 - `ModelsTests` is left out on purpose because two upstream tests print a decimal comma under some locales.
 
 ---

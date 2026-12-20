@@ -1,10 +1,10 @@
 ---
-title: "MUE-172 -- Quill instruction preview"
-description: "This scenario checks Quill instruction preview for MUE-172: the spoken instruction shows under the top indicator while the rewrite still runs and still lands in the selected text."
+title: "MUE-160 -- Quill instruction preview"
+description: "This scenario checks Quill instruction preview for MUE-160: the spoken instruction shows under the top indicator while the rewrite still runs and still lands in the selected text."
 version: 1.0.0.0
 ---
 
-# MUE-172 -- Quill instruction preview
+# MUE-160 -- Quill instruction preview
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Microphone** and **Accessibility** are granted for Muesli in System Settings.
 - TextEdit holds no document with unsaved work.
 
-- Feature ID: MUE-172
+- Feature ID: MUE-160
 - Feature Name: Quill instruction preview
 - Scenario Objective: The spoken instruction appears under the indicator before the result and the rewrite then lands in the highlighted sentence, so the display never blocks or replaces the edit.
 - Exact Prompt: `I want to see what muesli heard while it is still working on my spoken request.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-172
+- Playbook ID: MUE-160
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/quill-instruction-preview.md`

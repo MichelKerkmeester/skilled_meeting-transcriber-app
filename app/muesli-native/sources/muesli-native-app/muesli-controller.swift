@@ -105,7 +105,6 @@ private enum DictationAudioRouteTiming {
 }
 
 enum InteractiveAudioSessionOwner {
-    case feedbackCapture
     case dictation
     case computerUse
     case quil
@@ -115,35 +114,30 @@ struct InteractiveAudioSessionOwnership: Equatable {
     let dictationIsActive: Bool
     let computerUseIsActive: Bool
     var quilIsActive: Bool = false
-    var feedbackCaptureIsActive: Bool = false
 
     var hasActiveOwner: Bool {
-        dictationIsActive || computerUseIsActive || quilIsActive || feedbackCaptureIsActive
+        dictationIsActive || computerUseIsActive || quilIsActive
     }
 
     func canStart(_ owner: InteractiveAudioSessionOwner) -> Bool {
         switch owner {
         case .dictation:
-            return !computerUseIsActive && !quilIsActive && !feedbackCaptureIsActive
+            return !computerUseIsActive && !quilIsActive
         case .computerUse:
-            return !dictationIsActive && !quilIsActive && !feedbackCaptureIsActive
+            return !dictationIsActive && !quilIsActive
         case .quil:
-            return !dictationIsActive && !computerUseIsActive && !feedbackCaptureIsActive
-        case .feedbackCapture:
-            return !dictationIsActive && !computerUseIsActive && !quilIsActive
+            return !dictationIsActive && !computerUseIsActive
         }
     }
 
     func shouldIgnoreCleanup(for owner: InteractiveAudioSessionOwner) -> Bool {
         switch owner {
         case .dictation:
-            return !dictationIsActive && (computerUseIsActive || quilIsActive || feedbackCaptureIsActive)
+            return !dictationIsActive && (computerUseIsActive || quilIsActive)
         case .computerUse:
-            return !computerUseIsActive && (dictationIsActive || quilIsActive || feedbackCaptureIsActive)
+            return !computerUseIsActive && (dictationIsActive || quilIsActive)
         case .quil:
-            return !quilIsActive && (dictationIsActive || computerUseIsActive || feedbackCaptureIsActive)
-        case .feedbackCapture:
-            return !feedbackCaptureIsActive && (dictationIsActive || computerUseIsActive || quilIsActive)
+            return !quilIsActive && (dictationIsActive || computerUseIsActive)
         }
     }
 }
@@ -474,10 +468,7 @@ public final class MuesliController: NSObject {
             self?.indicator.hideLoading()
         }
     )
-    private let feedbackCaptureHotkeyMonitor: HotkeyMonitor
     private var hotkeyMonitor: HotkeyMonitor
-    private let makeFeedbackCapture: @MainActor (URL, URL) -> FeedbackCaptureController
-    private let feedbackMenuRefresh: (@MainActor () -> Void)?
     private let computerUseHotkeyMonitor = HotkeyMonitor()
     private let quilHotkeyMonitor = HotkeyMonitor()
     private let meetingRecordingHotkeyMonitor = HotkeyMonitor()
@@ -544,9 +535,6 @@ public final class MuesliController: NSObject {
     /// EventKit in the app; the screenshot harness sets invented calendars.
     var calendarReader = CalendarReader.eventKit
     private let meetingMonitor = MeetingMonitor()
-    private var recapClock: Task<Void, Never>?
-    private var scheduledRecapModel: TimeTurnerRecapModel?
-    private var recapClockConfig = ""
     private let meetingNotification = MeetingNotificationController()
     private let meetingSourceWindowLocator = MeetingSourceWindowLocator()
 
@@ -572,8 +560,7 @@ public final class MuesliController: NSObject {
         self?.applyInteractionPermissionSnapshot(snapshot)
     }
 
-    lazy var globalSearchWorker = GlobalSearchWorker(databaseURL: dictationStore.resolvedDatabaseURL,
-        screenRoot: configStore.supportDirectory().appendingPathComponent("visual-memory"))
+    lazy var globalSearchWorker = GlobalSearchWorker(databaseURL: dictationStore.resolvedDatabaseURL)
     private var searchTask: Task<Void, Never>?
     private var onboardingModelPreparationTask: Task<Void, Never>?
     private var maraudersMapCountdown: MaraudersMapCountdownController?
@@ -603,183 +590,7 @@ public final class MuesliController: NSObject {
     private(set) var selectedMeetingTranscriptionBackend: BackendOption
     private(set) var selectedMeetingSummaryBackend: MeetingSummaryBackendOption
     private(set) var selectedPostProcessorBackend: TranscriptCleanupBackendOption
-    // One retained capture owns phase and identity through native retirement.
-    private var storedFeedbackCapture: FeedbackCaptureController?
-    private var vidshotTimelineRequest: UInt64 = 0
-    var feedbackCaptureOwnsMicrophone: Bool { storedFeedbackCapture?.ownsMicrophone == true }
-    var feedbackCapture: FeedbackCaptureController {
-        if let storedFeedbackCapture { return storedFeedbackCapture }
-        let capture = makeFeedbackCapture(dictationStore.resolvedDatabaseURL, configStore.supportDirectory())
-        storedFeedbackCapture = capture
-        capture.onCatalogChanged = { [weak self] in self?.refreshVidshotTimeline() }
-        capture.finalizer.stages.append(.init(name: .transcribe) { [weak self] manifest, context in
-            guard let self else { throw CancellationError() }
-            let coordinator = self.transcriptionCoordinator
-            let preferred = self.selectedDictationProvider == .local ? self.selectedBackend : nil
-            let snapshot = self.config
-            let stage = FeedbackCaptureFinalizer.transcriptionStage { url in
-                try await coordinator.transcribeFeedbackCapture(at: url, preferred: preferred, config: snapshot)
-            }
-            try await stage.run(&manifest, context)
-        })
-        capture.finalizer.prepareThumbnails = { manifest, context in
-            try await FeedbackCaptureFinalizer.prepareContextThumbnails(manifest, context: context)
-        }
-        capture.finalizer.stages += FeedbackCaptureFinalizer.contextStages()
-        capture.finalizer.stages.append(FeedbackCaptureFinalizer.copyStage())
-        capture.onCompleted = { [weak self] id, state in
-            guard let self, !self.isShuttingDown else { return }
-            let partial: Bool
-            switch state {
-            case .readyToCopy(let detail), .copied(let detail): partial = detail != nil
-            case .failed: partial = true
-            default: partial = false
-            }
-            self.pendingVidshotNotifications.append((id: id, partial: partial))
-            self.showPendingMeetingCompletionNotificationIfPossible()
-        }
-        capture.onAdmissionReset = { [weak self] in self?.feedbackCaptureHotkeyMonitor.cancelToggleMode() }
-        capture.onMicrophoneReleased = { [weak self] in
-            guard let self else { return }
-            self.syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
-            self.refreshFeedbackCaptureMenu()
-        }
-        capture.onStateChanged = { [weak self, weak capture] state in
-            guard let self, let capture else { return }
-            let otherActivity = self.dictationState != .idle || self.isMeetingRecording() || self.isStartingMeetingRecording
-                || self.quilTask != nil || self.computerUseCommandTask != nil
-            if case .processing = state {
-                if otherActivity {
-                    self.indicator.dismissFeedbackCapturePreservingActivity()
-                } else {
-                    self.indicator.backgroundFeedbackCapture(config: self.config)
-                }
-                return
-            }
-            if otherActivity {
-                if state == nil { self.indicator.dismissFeedbackCapturePreservingActivity(); return }
-                guard case .busy = state else { return }
-            }
-            let presentation = capture.presentationID
-            let captureID = capture.presentedCaptureID
-            self.indicator.showFeedbackCapture(state, config: self.config,
-                power: { [weak capture] in capture?.powerLevel() ?? -160 },
-                finish: { [weak capture] in if capture?.presentationID == presentation { capture?.finish() } },
-                discard: { [weak capture] in if capture?.presentationID == presentation { capture?.discard() } },
-                open: { [weak capture] in if capture?.presentationID == presentation { capture?.open(id: captureID) } },
-                repairPermission: { [weak self, weak capture] in
-                    if capture?.presentationID == presentation { self?.repairFeedbackCapturePermission() }
-                }, copy: { [weak capture] in
-                    guard capture?.presentationID == presentation, let captureID else { return }
-                    Task { [weak capture] in _ = await capture?.copy(id: captureID, expectedPresentationID: presentation) }
-                })
-        }
-        return capture
-    }
-
-    private func refreshFeedbackCaptureMenu() {
-        if let feedbackMenuRefresh { feedbackMenuRefresh() }
-        else { statusBarController?.refresh() }
-    }
-
-    @objc func toggleFeedbackCapture() {
-        handleFeedbackCaptureToggle(permissions: { .captureSystemSnapshot() },
-            device: { [weak self] in self?.dictationAudioRoutingController.preferredInputDeviceIDForDictation() })
-    }
-    func handleFeedbackCaptureToggle(permissions: () -> InteractionPermissionSnapshot, device: @escaping () -> AudioObjectID?) {
-        if storedFeedbackCapture?.ownsMicrophone == true {
-            storedFeedbackCapture?.finish(); feedbackCaptureHotkeyMonitor.cancelToggleMode(); return
-        }
-        guard config.enableFeedbackCapture, !isShuttingDown, !isCapturingShortcut else {
-            feedbackCaptureHotkeyMonitor.cancelToggleMode(); return
-        }
-        let busy: String?
-        if isMeetingRecording() || isStartingMeetingRecording || isStoppingMeetingRecording { busy = "Stop the meeting" }
-        else if interactiveAudioSessionOwnership.quilIsActive { busy = "Finish Quill" }
-        else if interactiveAudioSessionOwnership.computerUseIsActive { busy = "Finish computer use" }
-        else if interactiveAudioSessionOwnership.dictationIsActive || isDictationTestMode { busy = "Finish dictation" }
-        else if isMeetingAudioProcessing { busy = "Finish meeting processing" }
-        else { busy = nil }
-        let accepted = feedbackCapture.start(permissions: permissions(), busyActivity: busy, device: device, drawModifier: config.feedbackCaptureDrawModifier)
-        if accepted {
-            feedbackCaptureHotkeyMonitor.synchronizeFeedbackCapture()
-            coolDownDictationRecorder(reason: "feedback-capture")
-            refreshFeedbackCaptureMenu()
-        }
-        else { feedbackCaptureHotkeyMonitor.cancelToggleMode() }
-    }
-    func setFeedbackCaptureDrawModifier(_ modifier: FeedbackCaptureDrawModifier) {
-        updateConfig { $0.feedbackCaptureDrawModifier = modifier }
-    }
-    @objc func finishFeedbackCapture() { storedFeedbackCapture?.finish() }
-
-    private func repairFeedbackCapturePermission() {
-        guard case .blocked(let permission) = storedFeedbackCapture?.state else { return }
-        let pane: String
-        switch permission {
-        case "Accessibility": pane = "Privacy_Accessibility"; beginSystemPermissionGuide(for: .accessibility)
-        case "Input Monitoring": pane = "Privacy_ListenEvent"; beginSystemPermissionGuide(for: .inputMonitoring)
-        case "Microphone": pane = "Privacy_Microphone"
-        default:
-            pane = "Privacy_ScreenCapture"
-            if !hasRequestedFeedbackScreenRecordingAccess {
-                hasRequestedFeedbackScreenRecordingAccess = true
-                // Let macOS present its own Settings action on the first request.
-                _ = CGRequestScreenCaptureAccess()
-                return
-            }
-        }
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") { NSWorkspace.shared.open(url) }
-    }
-
-    private func configureFeedbackCaptureHotkeyMonitor() {
-        guard hasStarted, config.hasCompletedOnboarding, config.enableFeedbackCapture,
-              validateFeedbackCaptureShortcut(config.feedbackCaptureHotkey).didUpdate else {
-            feedbackCaptureHotkeyMonitor.stop(); return
-        }
-        feedbackCaptureHotkeyMonitor.feedbackReleaseToggle = true
-        feedbackCaptureHotkeyMonitor.feedbackSessionStartedAt = { [weak self] in self?.storedFeedbackCapture?.admittedAt }
-        feedbackCaptureHotkeyMonitor.escapeCancelsToggleSession = false
-        feedbackCaptureHotkeyMonitor.registersCombinationGlobally = true
-        feedbackCaptureHotkeyMonitor.allowsStartsWhileEditingText = true
-        feedbackCaptureHotkeyMonitor.doubleTapEnabled = false
-        feedbackCaptureHotkeyMonitor.onToggleStart = { [weak self] in self?.toggleFeedbackCapture() }
-        feedbackCaptureHotkeyMonitor.onToggleStop = { [weak self] in self?.finishFeedbackCapture() }
-        feedbackCaptureHotkeyMonitor.configure(config.feedbackCaptureHotkey)
-        feedbackCaptureHotkeyMonitor.start()
-    }
-    private func feedbackCaptureConflict(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult? {
-        guard config.enableFeedbackCapture,
-              ShortcutHotkeyPolicy.feedbackCaptureHotkeysConflict(hotkey, config.feedbackCaptureHotkey) else { return nil }
-        return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Vidshot", hotkey: config.feedbackCaptureHotkey))
-    }
-    private func validateFeedbackCaptureShortcut(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        let result = ShortcutHotkeyPolicy.validateFeedbackCaptureHotkey(hotkey, config: config)
-        guard result.didUpdate else { return result }
-        if let chord = PasteKeyboardLayout.resolve(config.pasteShortcut),
-           ShortcutHotkeyPolicy.feedbackCaptureHotkeysConflict(hotkey, Self.hotkey(for: chord)) {
-            return .conflict(message: ShortcutHotkeyPolicy.pasteConflictMessage)
-        }
-        return result
-    }
-    @discardableResult
-    func updateFeedbackCaptureHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        let result = validateFeedbackCaptureShortcut(hotkey)
-        guard result.didUpdate else { return result }
-        updateConfig { $0.feedbackCaptureHotkey = hotkey }
-        return result
-    }
-    @discardableResult
-    func updateFeedbackCaptureEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
-        if enabled {
-            let result = validateFeedbackCaptureShortcut(config.feedbackCaptureHotkey)
-            guard result.didUpdate else { return result }
-        }
-        updateConfig { $0.enableFeedbackCapture = enabled }
-        return .updated
-    }
-
-    lazy var visualMemory = VisualMemoryController(databaseURL: dictationStore.resolvedDatabaseURL, supportDirectory: configStore.supportDirectory())
+    lazy var meetingScreenRecording = MeetingScreenRecordingController(databaseURL: dictationStore.resolvedDatabaseURL, supportDirectory: configStore.supportDirectory())
     private(set) var meetingCapture: (id: Int64, session: MeetingSession)?
     /// Modes picked on upcoming events, held until their recording starts.
     private(set) var meetingCaptureModeChoices = MeetingCaptureModeChoices()
@@ -908,7 +719,6 @@ public final class MuesliController: NSObject {
     private var computerUseCommandTask: Task<Void, Never>?
     private var computerUseCommandTaskID: UUID?
     private var hasRequestedComputerUseScreenRecordingAccess = false
-    private var hasRequestedFeedbackScreenRecordingAccess = false
     private var activeComputerUseTrace: ComputerUseRunTrace?
     private var activeQuilAudioSessionID: UUID?
     private var quilStartedAt: Date?
@@ -1021,7 +831,6 @@ public final class MuesliController: NSObject {
     private var modelFileMutationTokens: Set<UUID> = []
     private var meetingProcessingStages: [UUID: MeetingProcessingStage] = [:]
     private var pendingMeetingCompletionNotification: PendingMeetingCompletionNotification?
-    private var pendingVidshotNotifications: [(id: String, partial: Bool)] = []
     private var contributionMilestonePromptDismissedThisLaunch = false
     private var contributionMilestonePromptSeenIDsThisLaunch: Set<String> = []
     // Operation identity rejects a cancelled start's late UI work, including
@@ -1070,17 +879,9 @@ public final class MuesliController: NSObject {
         downloadedBackendOptions: @escaping () -> [BackendOption] = { BackendOption.downloaded },
         modelOSVersion: OperatingSystemVersion = BackendOption.currentOSVersion,
         hotkeyMonitor: HotkeyMonitor = HotkeyMonitor(),
-        feedbackCaptureHotkeyMonitor: HotkeyMonitor = HotkeyMonitor(),
-        makeFeedbackCapture: @escaping @MainActor (URL, URL) -> FeedbackCaptureController = {
-            FeedbackCaptureController(databaseURL: $0, supportDirectory: $1)
-        },
-        feedbackMenuRefresh: (@MainActor () -> Void)? = nil,
         indicator: FloatingIndicatorController? = nil
     ) {
         self.hotkeyMonitor = hotkeyMonitor
-        self.feedbackCaptureHotkeyMonitor = feedbackCaptureHotkeyMonitor
-        self.makeFeedbackCapture = makeFeedbackCapture
-        self.feedbackMenuRefresh = feedbackMenuRefresh
         self.configStore = configStore
         self.modelOSVersion = modelOSVersion
         self.downloadedBackendOptions = {
@@ -1182,6 +983,8 @@ public final class MuesliController: NSObject {
 
     func start() {
         hasStarted = true
+        RetiredFeatureCleanup.run(supportDirectory: configStore.supportDirectory(),
+                                  databaseURL: dictationStore.resolvedDatabaseURL)
         installPageHistoryMonitor()
         Task { await medASRTerms.refresh() }
         MuesliController.current = self
@@ -1208,12 +1011,9 @@ public final class MuesliController: NSObject {
             fputs("[muesli-native] startup error: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
         // Start recovery/cleanup even when no meeting detail is opened this run.
-        if FileManager.default.fileExists(atPath: AppIdentity.supportDirectoryURL.appendingPathComponent("meeting-recordings/videos").path)
-            || FileManager.default.fileExists(atPath: AppIdentity.supportDirectoryURL.appendingPathComponent("visual-memory/catalog.sqlite").path) {
-            _ = visualMemory
+        if FileManager.default.fileExists(atPath: AppIdentity.supportDirectoryURL.appendingPathComponent("meeting-recordings/videos").path) {
+            _ = meetingScreenRecording
         }
-        Task { await feedbackCapture.recover() }
-        configureFeedbackCaptureHotkeyMonitor()
         recoverRetainedMeetingRecordings()
         recoverStaleLiveMeetings()
         normalizeMeetingTranscriptionSelectionForAvailability()
@@ -1228,9 +1028,6 @@ public final class MuesliController: NSObject {
         // Clean up leftover audio temp files from previous sessions, including the chunk
         // folders a crash or a discard can leave behind.
         Self.cleanupMeetingTemporaryAudio()
-        for name in FeedbackCaptureAttempt.temporaryDirectoryNames() {
-            Self.cleanupTemporaryDirectory(named: name, logDescription: "leftover feedback microphone files")
-        }
         cleanupHistoricalMeetingWaveformCacheFilesIfNeeded()
 
         hotkeyMonitor.onArm = { [weak self] in self?.handleArm() }
@@ -1523,7 +1320,6 @@ public final class MuesliController: NSObject {
         }
 
         if canRunMainApp {
-            configureRecapClock()
             PostInstallChecker.check()
             if let automaticFeatureTour {
                 DispatchQueue.main.async { [weak self] in
@@ -1540,9 +1336,6 @@ public final class MuesliController: NSObject {
 
     func cancelMeetingRetranscriptionsForShutdown() async {
         isShuttingDown = true
-        shutdownStep = "Vidshot"
-        await storedFeedbackCapture?.shutdown()
-        feedbackCaptureHotkeyMonitor.stop()
         shutdownStep = "retranscription tasks"
 
         // Suspend asynchronously (never block the main thread) until retry
@@ -1563,13 +1356,11 @@ public final class MuesliController: NSObject {
         _ = dictationBackendPreparation.begin(isHosted: true)
         // AppDelegate's deadline must cover the entire discard, including video
         // finalization and database/file cleanup, not just the work after it.
-        recapClock?.cancel()
-        scheduledRecapModel?.cancel()
         shutdownStep = "screen recording discard"
         if let discardScreenRecording {
             await discardScreenRecording()
         } else {
-            await visualMemory.stopRecording(discard: true)
+            await meetingScreenRecording.stopRecording(discard: true)
         }
         discardMeetingStateForTermination()
         await cancelMeetingRetranscriptionsForShutdown()
@@ -1698,8 +1489,6 @@ public final class MuesliController: NSObject {
         analytics.finish(.success)
         return report
     }
-
-    var timeTurnerRecapDatabaseURL: URL { dictationStore.resolvedDatabaseURL }
 
     func meeting(id: Int64) -> MeetingRecord? {
         if let row = appState.meetingRows.first(where: { $0.id == id }) {
@@ -2131,8 +1920,6 @@ public final class MuesliController: NSObject {
         appState.selectedPostProcessorBackend = selectedPostProcessorBackend
         appState.activePostProcessor = PostProcessorOption.resolve(id: config.activePostProcessorId)
         publishConfig()
-        if hasStarted { configureRecapClock() }
-        visualMemory.configureAmbient(config, audioFallbackActive: isMeetingRecording() && !config.useCoreAudioTap)
         appState.isMeetingRecording = isMeetingRecording()
         appState.isMeetingRecordingPaused = isMeetingRecordingPaused()
         appState.isMeetingStarting = isStartingMeetingRecording
@@ -2305,8 +2092,6 @@ public final class MuesliController: NSObject {
         iCloudDisableCompletionStatus: String? = nil,
         _ mutate: (inout AppConfig) -> Void
     ) -> Bool {
-        let previousFeedbackCaptureEnabled = config.enableFeedbackCapture
-        let previousFeedbackCaptureHotkey = config.feedbackCaptureHotkey
         let wasICloudSyncEnabled = config.iCloudSyncEnabled
         let wasUsingAppleSpeech = selectedBackend.backend == "apple-speech"
             || selectedMeetingTranscriptionBackend.backend == "apple-speech"
@@ -2324,10 +2109,6 @@ public final class MuesliController: NSObject {
         let previousShowMeetingNowOverlay = config.showMeetingNowOverlay
         let previousMeetingNowLeadTime = config.meetingNowLeadTime
         mutate(&config)
-        if previousFeedbackCaptureEnabled && !config.enableFeedbackCapture { storedFeedbackCapture?.finish() }
-        if previousFeedbackCaptureEnabled != config.enableFeedbackCapture || previousFeedbackCaptureHotkey != config.feedbackCaptureHotkey {
-            configureFeedbackCaptureHotkeyMonitor()
-        }
         BackendOption.normalizeRestoredSelections(
             in: &config,
             downloadedOptions: downloadedBackendOptions(),
@@ -3684,9 +3465,6 @@ public final class MuesliController: NSObject {
         switch destination {
         case .permissions:
             showPermissionsSettings()
-        case .timeTurnerPermissions:
-            appState.requestsTimeTurnerPermissionSetup = true
-            openHistoryWindow(tab: .timeTurner)
         }
     }
 
@@ -5740,7 +5518,6 @@ public final class MuesliController: NSObject {
     }
 
     private func validateDictationHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if let conflict = feedbackCaptureConflict(hotkey) { return conflict }
         if config.enableQuilMode, ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config.quilHotkey) {
             return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
         }
@@ -5802,7 +5579,6 @@ public final class MuesliController: NSObject {
 
     @discardableResult
     func updateComputerUseHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if let conflict = feedbackCaptureConflict(hotkey) { return conflict }
         if config.enableQuilMode, ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config.quilHotkey) {
             return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
         }
@@ -5824,7 +5600,6 @@ public final class MuesliController: NSObject {
 
     @discardableResult
     func updateComputerUseHotkeyEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
-        if enabled, let conflict = feedbackCaptureConflict(config.computerUseHotkey) { return conflict }
         let wasEnabled = config.enableComputerUseHotkey
         if enabled {
             if config.enableQuilMode,
@@ -5878,7 +5653,6 @@ public final class MuesliController: NSObject {
 
     @discardableResult
     func updateMeetingRecordingHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if let conflict = feedbackCaptureConflict(hotkey) { return conflict }
         if config.enableQuilMode, ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config.quilHotkey) {
             return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
         }
@@ -5899,7 +5673,6 @@ public final class MuesliController: NSObject {
 
     @discardableResult
     func updateMeetingRecordingHotkeyEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
-        if enabled, let conflict = feedbackCaptureConflict(config.meetingRecordingHotkey) { return conflict }
         if enabled {
             if config.enableQuilMode,
                ShortcutHotkeyPolicy.hotkeysConflict(config.meetingRecordingHotkey, config.quilHotkey) {
@@ -5924,7 +5697,6 @@ public final class MuesliController: NSObject {
 
     @discardableResult
     func updateQuilHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if let conflict = feedbackCaptureConflict(hotkey) { return conflict }
         let result = ShortcutHotkeyPolicy.validateQuilHotkey(
             hotkey,
             dictationHotkey: config.dictationHotkey,
@@ -5941,7 +5713,6 @@ public final class MuesliController: NSObject {
 
     @discardableResult
     func updateQuilModeEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
-        if enabled, let conflict = feedbackCaptureConflict(config.quilHotkey) { return conflict }
         let wasEnabled = config.enableQuilMode
         var validationResult: ShortcutHotkeyUpdateResult = .updated
         if enabled {
@@ -5982,8 +5753,6 @@ public final class MuesliController: NSObject {
         updateConfig { config in
             config.dictationHotkey = .default
             config.dictationCombinationActivation = .pushToTalk
-            config.feedbackCaptureHotkey = .feedbackCaptureDefault
-            config.enableFeedbackCapture = false
             config.quilHotkey = .quilDefault
             config.enableQuilMode = false
             config.computerUseHotkey = .computerUseDefault
@@ -6270,11 +6039,9 @@ public final class MuesliController: NSObject {
         }
         hotkeyMonitor.start()
         startComputerUseHotkeyMonitorIfNeeded()
-        if !feedbackCaptureHotkeyMonitor.isRunning { configureFeedbackCaptureHotkeyMonitor() }
     }
 
     func stopHotkeyMonitor() {
-        feedbackCaptureHotkeyMonitor.stop()
         hotkeyMonitor.stop()
         computerUseHotkeyMonitor.stop()
         meetingRecordingHotkeyMonitor.stop()
@@ -6282,7 +6049,7 @@ public final class MuesliController: NSObject {
 
     /// Recorder owns a temporary pause, never changes feature enablement/config.
     func beginShortcutCapture() -> Bool {
-        let monitors = [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor, feedbackCaptureHotkeyMonitor]
+        let monitors = [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor]
         guard !isCapturingShortcut, dictationState == .idle,
               !isMeetingRecording(), !isStartingMeetingRecording, !isMeetingAudioProcessing,
               !isDictationTestMode, quilTask == nil, computerUseCommandTask == nil,
@@ -6296,7 +6063,7 @@ public final class MuesliController: NSObject {
     func endShortcutCapture() {
         guard isCapturingShortcut else { return }
         isCapturingShortcut = false
-        [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor, feedbackCaptureHotkeyMonitor]
+        [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor]
             .forEach { $0.resumeAfterShortcutCapture() }
     }
 
@@ -6308,7 +6075,7 @@ public final class MuesliController: NSObject {
     /// chord, and a registered chord would intercept Muesli's own paste.
     func pasteShortcutConflict(_ chord: PasteKeyChord) -> Bool {
         let candidate = Self.hotkey(for: chord)
-        return [config.dictationHotkey, config.computerUseHotkey, config.quilHotkey, config.meetingRecordingHotkey, config.feedbackCaptureHotkey]
+        return [config.dictationHotkey, config.computerUseHotkey, config.quilHotkey, config.meetingRecordingHotkey]
             .contains { $0.isCombination && ShortcutHotkeyPolicy.hotkeysConflict(candidate, $0) }
     }
 
@@ -6544,7 +6311,7 @@ public final class MuesliController: NSObject {
     }
 
     /// Opens a destination from its View menu key the way its sidebar row does: Chat lands on its
-    /// home, Time Turner and Vidshots drop a search and a selection.
+    /// home.
     func openSidebarDestination(_ tab: DashboardTab) {
         guard ensureOnboardingBeforeDashboard() else { return }
         if let feature = NewFeature.sidebar(tab) {
@@ -6557,13 +6324,6 @@ public final class MuesliController: NSObject {
         switch tab {
         case .meetingChat:
             showMeetingChatIndex()
-        case .timeTurner:
-            appState.searchQuery = ""
-            appState.selectedTab = .timeTurner
-        case .vidshots:
-            appState.searchQuery = ""
-            appState.selectedVidshotID = nil
-            appState.selectedTab = .vidshots
         default:
             appState.selectedTab = tab
         }
@@ -6940,7 +6700,7 @@ public final class MuesliController: NSObject {
     }
 
     /// Returns from an open meeting document to where it was opened from, the same as the page's
-    /// header Back button: Chat or Time Turner when it came from a chat source, the search results
+    /// header Back button: Chat when it came from a chat source, the search results
     /// when it was opened from search, and the Meetings browser otherwise.
     func backFromMeetingDocument() {
         if appState.meetingChatDocumentTarget != nil {
@@ -7013,14 +6773,12 @@ public final class MuesliController: NSObject {
         }
         return nil
     }
-    func showMeetingChatSource(_ target: MeetingChatDocumentTarget, fromTimeTurner: Bool = false) {
+    func showMeetingChatSource(_ target: MeetingChatDocumentTarget) {
         guard meeting(id: target.citation.meetingID) != nil else { meetingChatCoordinator.errorMessage = "This source meeting is no longer available."; return }
         showMeetingDocument(id: target.citation.meetingID); appState.meetingChatDocumentTarget = target
-        appState.meetingSourceReturnsToTimeTurner = fromTimeTurner
     }
     func returnToMeetingChat() {
-        if appState.meetingSourceReturnsToTimeTurner { appState.selectedTab = .timeTurner }
-        appState.meetingSourceReturnsToTimeTurner = false; appState.meetingChatDocumentTarget = nil
+        appState.meetingChatDocumentTarget = nil
         showMeetingChatWindow(mode: .chat)
     }
 
@@ -8375,27 +8133,6 @@ public final class MuesliController: NSObject {
         appState.hasMoreDictations = more.count >= appState.dictationPageSize
     }
 
-    private func refreshVidshotTimeline() {
-        vidshotTimelineRequest &+= 1
-        let request = vidshotTimelineRequest
-        let store = dictationStore
-        let from = appState.timelineFromDate, to = appState.timelineToDate
-        let origin = appState.timelineOriginFilter, application = appState.timelineApplicationFilter
-        let limit = max(appState.timelinePageSize, appState.timelineRows.count)
-        Task { [weak self] in
-            let rows = try? await Task.detached(priority: .utility) {
-                try store.timelineEntries(limit: limit, fromDate: from, toDate: to,
-                    origin: origin, targetApplication: application)
-            }.value
-            guard let self, self.vidshotTimelineRequest == request,
-                  self.appState.timelineFromDate == from, self.appState.timelineToDate == to,
-                  self.appState.timelineOriginFilter == origin, self.appState.timelineApplicationFilter == application,
-                  let rows else { return }
-            self.appState.timelineRows = rows
-            self.appState.hasMoreTimelineEntries = rows.count >= limit
-        }
-    }
-
     /// Activity whose text matches, with how many times it matches in each entry.
     func searchTimeline(text: String, activity: String, limit: Int) async throws -> TimelineSearchPage {
         let store = dictationStore
@@ -8768,22 +8505,22 @@ public final class MuesliController: NSObject {
     @objc func startMeetingScreenRecording() {
         guard let session = activeMeetingSession, let id = activeMeetingID, !session.isPaused else { return }
         guard let window = alertPresentationWindow(showHistoryIfNeeded: true) else {
-            visualMemory.messageMeetingID = id
-            visualMemory.message = "Open the meeting window, then try Record Screen again."
+            meetingScreenRecording.messageMeetingID = id
+            meetingScreenRecording.message = "Open the meeting window, then try Record Screen again."
             return
         }
-        visualMemory.flushRecordingAudio = { [weak session] in session?.flushScreenRecordingAudio() }
-        let router = visualMemory.audioRouter
+        meetingScreenRecording.flushRecordingAudio = { [weak session] in session?.flushScreenRecordingAudio() }
+        let router = meetingScreenRecording.audioRouter
         session.setScreenAudioSink { samples, microphone, startFrame in router.append(samples, microphone: microphone, startFrame: startFrame) }
-        visualMemory.requestRecording(meetingID: id, sessionID: session.screenRecordingSessionID, startedAt: session.startTime ?? Date(), presentationWindow: window) { [weak self] in
+        meetingScreenRecording.requestRecording(meetingID: id, sessionID: session.screenRecordingSessionID, startedAt: session.startTime ?? Date(), presentationWindow: window) { [weak self] in
             self?.activeMeetingID == id && self?.activeMeetingSession?.isPaused == false
         }
     }
 
-    @objc func toggleMeetingScreenPause() { visualMemory.toggleScreenPause() }
+    @objc func toggleMeetingScreenPause() { meetingScreenRecording.toggleScreenPause() }
     @objc func stopMeetingScreenRecording() {
         activeMeetingSession?.flushScreenRecordingAudio()
-        Task { await visualMemory.stopRecording() }
+        Task { await meetingScreenRecording.stopRecording() }
     }
 
     @objc func toggleMeetingRecordingPause() {
@@ -8799,7 +8536,7 @@ public final class MuesliController: NSObject {
               activeMeetingSession.isRecording,
               !activeMeetingSession.isPaused,
               !isStoppingMeetingRecording else { return }
-        visualMemory.setMeetingPaused(true)
+        meetingScreenRecording.setMeetingPaused(true)
         meetingAutoStopObserver?.resetObservation()
         activeMeetingSession.pause()
         meetingInactivityReminder?.invalidate()
@@ -8820,7 +8557,7 @@ public final class MuesliController: NSObject {
         if activeMeetingSignalLossResponse == .transcriptInactivity {
             noteMeetingTranscriptActivity()
         }
-        visualMemory.setMeetingPaused(false)
+        meetingScreenRecording.setMeetingPaused(false)
         indicator.setMeetingRecordingPaused(false, config: config)
         statusBarController?.setStatus("Meeting: \(activeMeetingDisplayTitle())")
         statusBarController?.refresh()
@@ -9597,13 +9334,6 @@ public final class MuesliController: NSObject {
         endDate: Date?,
         previousMeetingNotes: String? = nil
     ) async throws {
-        if let capture = storedFeedbackCapture {
-            let released = await capture.finishAndReleaseMicrophone()
-            try checkMeetingStartStillCurrent(owner)
-            guard released else {
-                throw ScreenVideoRecorder.error("Feedback microphone teardown is still pending. Try starting the meeting again after it finishes.")
-            }
-        }
         try checkMeetingStartStillCurrent(owner)
         statusBarController?.setStatus("Meeting transcription will start shortly.")
         statusBarController?.refresh()
@@ -10298,7 +10028,7 @@ public final class MuesliController: NSObject {
         meetingRecordingHotkeyMonitor.cancelToggleMode()
         clearLiveMeetingTranscript()
         beginMeetingCaptureShutdown(session: capture.session)
-        Task { await visualMemory.discardSession(capture.session.screenRecordingSessionID) }
+        Task { await meetingScreenRecording.discardSession(capture.session.screenRecordingSessionID) }
         capture.session.discard()
         disarmMeetingAutoStop()
         indicator.setMeetingRecording(false, config: config)
@@ -10441,7 +10171,7 @@ public final class MuesliController: NSObject {
         if let retainedRecordingPath { attachEarlyMeetingRecording(id: id, path: retainedRecordingPath) }
         let manualNotes = manualNotesForLiveMeeting(id: id)
         let hasRetainedAudio = meeting(id: id)?.savedRecordingPath?.isEmpty == false || retainedRecordingPath?.isEmpty == false
-        if manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !hasRetainedAudio && !visualMemory.hasMedia(meetingID: id) {
+        if manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !hasRetainedAudio && !meetingScreenRecording.hasMedia(meetingID: id) {
             deleteMeetingDraftAndScheduleSync(id: id)
             clearCachedMeetingManualNotes(id: id)
             clearCachedMeetingTitle(id: id)
@@ -10481,7 +10211,7 @@ public final class MuesliController: NSObject {
     /// so discarding a resume never deletes the meeting it continued.
     private func resolveProcessingMeetingAfterDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) {
         let keepNotes = processingDiscardKeepsNotes.removeValue(forKey: id) ?? false
-        Task { await visualMemory.discardSession(screenSessionID) }
+        Task { await meetingScreenRecording.discardSession(screenSessionID) }
         let restored = restoreResumedMeetingIfNeeded(id: id)
         var undeletedPath: String?
         if let path = earlyRecordingPath, !path.isEmpty, !(restored && meeting(id: id)?.savedRecordingPath == path) {
@@ -10626,7 +10356,7 @@ public final class MuesliController: NSObject {
         let analytics = liveMeetingID.flatMap { meetingAnalytics.removeValue(forKey: $0) }
         var selectedTemplate: MeetingTemplateSnapshot?
         // Only this capture session's explicit screen recording grants retention.
-        let hasScreenRecording = visualMemory.hasRecording(in: sessionToStop.screenRecordingSessionID)
+        let hasScreenRecording = meetingScreenRecording.hasRecording(in: sessionToStop.screenRecordingSessionID)
         let retentionPolicy = config.meetingRecordingSavePolicy
         if let liveMeetingID {
             flushCachedMeetingManualNotes(id: liveMeetingID, sync: false)
@@ -10689,7 +10419,7 @@ public final class MuesliController: NSObject {
             let recoveryMeeting = liveMeetingID.flatMap { self.meeting(id: $0) }
             do {
                 sessionToStop.flushScreenRecordingAudio()
-                await self.visualMemory.stopRecording()
+                await self.meetingScreenRecording.stopRecording()
                 if self.pendingCalendarRecordingSwitch?.owner == ObjectIdentifier(sessionToStop) {
                     self.pendingCalendarRecordingSwitch?.visualCaptureStopped = true
                     self.finishCalendarRecordingSwitch(owner: ObjectIdentifier(sessionToStop))
@@ -11777,7 +11507,7 @@ public final class MuesliController: NSObject {
     }
 
     private var isInteractiveAudioActivityInProgress: Bool {
-        storedFeedbackCapture?.ownsMicrophone == true || dictationState != .idle || dictationStartedAt != nil || computerUseCommandStartedAt != nil
+        dictationState != .idle || dictationStartedAt != nil || computerUseCommandStartedAt != nil
             || quilStartedAt != nil || quilTask != nil || isNemotron35Streaming
     }
 
@@ -11861,7 +11591,6 @@ public final class MuesliController: NSObject {
     func startIndependentDictationFeatureHotkeyMonitorsIfNeeded() {
         startComputerUseHotkeyMonitorIfNeeded()
         startQuilHotkeyMonitorIfNeeded()
-        if !feedbackCaptureHotkeyMonitor.isRunning { configureFeedbackCaptureHotkeyMonitor() }
     }
 
     private func startComputerUseHotkeyMonitorIfNeeded(
@@ -12002,139 +11731,6 @@ public final class MuesliController: NSObject {
         showPendingMeetingCompletionNotificationIfPossible()
     }
 
-    func configureRecapClock() {
-        let enabled = !isShuttingDown && config.hasCompletedOnboarding && !ContentPrivacy.shared.isEnabled
-        let signature = enabled ? [String(config.timeTurnerEnabled), config.recapSchedule, config.recapScheduleHour,
-            config.recapModelSelection?.backend ?? "inherit", config.recapModelSelection?.model ?? "",
-            TimeTurnerRecapInput.selected(config).map(\.rawValue).joined(separator: ",")].joined(separator: "|") : ""
-        guard signature != recapClockConfig else { return }
-        recapClockConfig = signature
-        if meetingNotification.currentPromptID?.hasPrefix("time-turner-") == true { meetingNotification.close() }
-        recapClock?.cancel()
-        scheduledRecapModel?.cancel()
-        recapClock = nil
-        guard enabled else { return }
-        recapClock = Task { [weak self] in
-            while !Task.isCancelled {
-                await self?.checkDailyRecap()
-                await self?.checkTodoReminders()
-                do { try await Task.sleep(for: .seconds(60)) } catch { return }
-            }
-        }
-    }
-
-    private func checkDailyRecap() async {
-        guard !Task.isCancelled, !isShuttingDown, !ContentPrivacy.shared.isEnabled,
-              let schedule = TimeTurnerDailySchedule(config: config, now: Date()),
-              !visualMemory.locked, !isMeetingRecording(), canShowMeetingCompletionNotification,
-              let root = visualMemory.store?.root else { return }
-        let defaults = UserDefaults.standard
-        let delivered = "timeTurner.lastRecapReminderSlot"
-        guard defaults.string(forKey: delivered) != schedule.slot else { return }
-        guard let interval = Calendar.current.dateInterval(of: .day, for: schedule.target) else { return }
-        let availability = try? await Task.detached(priority: .utility) {
-            try TimeTurnerRecapAvailability.read(root: root, interval: interval)
-        }.value
-        // A blocked attempt must not consume the scheduled slot; retry after warmup.
-        guard availability == .ready, !Task.isCancelled, !ContentPrivacy.shared.isEnabled else { return }
-        let attemptKey = "timeTurner.scheduledRecapAttempt"
-        func readAttempt() -> TimeTurnerDailyAttempt {
-            defaults.data(forKey: attemptKey).flatMap { try? JSONDecoder().decode(TimeTurnerDailyAttempt.self, from: $0) } ?? .init()
-        }
-        func writeAttempt(_ attempt: TimeTurnerDailyAttempt) {
-            if let data = try? JSONEncoder().encode(attempt) { defaults.set(data, forKey: attemptKey) }
-        }
-        let db = timeTurnerRecapDatabaseURL
-        let model = TimeTurnerRecapModel()
-        await model.load(day: schedule.target, root: root, databaseURL: db)
-        guard !Task.isCancelled, !ContentPrivacy.shared.isEnabled else { return }
-        var attempt = readAttempt()
-        if model.savedKey != nil, let generatedAt = model.generatedAt,
-           attempt.acceptPersisted(slot: schedule.slot, generatedAt: generatedAt) {
-            writeAttempt(attempt)
-        }
-        if attempt.slot != schedule.slot || !attempt.completed {
-            // A manual run owns this day's generation. Wait without spending a retry.
-            guard !TimeTurnerRecapModel.isGenerating(day: schedule.target, databaseURL: db),
-                  let lease = attempt.begin(slot: schedule.slot, now: Date()) else { return }
-            writeAttempt(attempt)
-            scheduledRecapModel = model
-            // The same reuse/reconciliation gate serves manual and scheduled runs.
-            model.generate(day: schedule.target, root: root, databaseURL: db, config: config)
-            let requestID = model.requestID
-            await model.waitForGeneration()
-            let succeeded = !Task.isCancelled && requestID == model.requestID && model.error == nil && model.savedKey != nil
-            var current = readAttempt()
-            current.finish(token: lease, succeeded: succeeded, now: Date())
-            writeAttempt(current)
-            if scheduledRecapModel === model { scheduledRecapModel = nil }
-            guard succeeded else { return }
-        }
-        guard !Task.isCancelled, !isShuttingDown, !ContentPrivacy.shared.isEnabled, !visualMemory.locked else { return }
-        let selectedVersionKey = model.savedKey
-        do {
-            let recap = try await Task.detached(priority: .utility) {
-                let store = try TimeTurnerRecapStore(databaseURL: db)
-                let key = selectedVersionKey ?? SavedTimeTurnerRecap.key(dayStart: schedule.target, timeZone: Calendar.current.timeZone.identifier)
-                let recap = try store.load(key: key)
-                let valid = try recap.map { try TimeTurnerRecap.sourcesAreCurrent($0.sources, root: root, databaseURL: db) } ?? false
-                return valid ? recap : nil
-            }.value
-            guard !Task.isCancelled, !ContentPrivacy.shared.isEnabled, !visualMemory.locked, canShowMeetingCompletionNotification else { return }
-            guard let recap else { return }
-            let shown = meetingNotification.show(promptID: "time-turner-daily", title: "Daily recap ready",
-                subtitle: schedule.target.formatted(date: .abbreviated, time: .omitted),
-                actionLabel: "View recap", opensFromBody: true,
-                onStartRecording: { [weak self] in
-                    guard let self, !ContentPrivacy.shared.isEnabled else { return }
-                    self.appState.openTimeTurnerRecap(recap)
-                    self.openHistoryWindow(tab: .timeTurner)
-                }, onClose: { [weak self] in self?.showPendingMeetingCompletionNotificationIfPossible() })
-            if shown { defaults.set(schedule.slot, forKey: delivered) }
-        // Transient storage errors can be retried on the next clock tick.
-        } catch { return }
-    }
-
-    private func checkTodoReminders() async {
-        guard !Task.isCancelled, !isShuttingDown, !ContentPrivacy.shared.isEnabled,
-              !visualMemory.locked, !isMeetingRecording(), canShowMeetingCompletionNotification else { return }
-        let db = timeTurnerRecapDatabaseURL
-        let root = visualMemory.store?.root
-        let now = Date()
-        do {
-            let item = try await Task.detached(priority: .utility) {
-                // Empty ticks use an indexed read, without migrating or scanning the catalog.
-                guard try TimeTurnerRecapStore(databaseURL: db, readOnly: true).hasDueTodos(now: now) else {
-                    return Optional<TimeTurnerRecapStore.Todo>.none
-                }
-                return try TimeTurnerRecapStore(databaseURL: db).todos(root: root, databaseURL: db)
-                    .filter { !$0.completed && ($0.remindAt ?? .distantFuture) <= now }
-                    .min { ($0.remindAt ?? .distantFuture) < ($1.remindAt ?? .distantFuture) }
-            }.value
-            guard let item, !Task.isCancelled, !isShuttingDown, !ContentPrivacy.shared.isEnabled,
-                  !visualMemory.locked, !isMeetingRecording(), canShowMeetingCompletionNotification else { return }
-            let shown = showTodoReminder(item)
-            if shown {
-                try await Task.detached(priority: .utility) {
-                    try TimeTurnerRecapStore(databaseURL: db).deliveredTodo(item, now: now)
-                }.value
-                NotificationCenter.default.post(name: .timeTurnerTodosChanged, object: nil)
-            }
-        } catch { return }
-    }
-
-    private func showTodoReminder(_ item: TimeTurnerRecapStore.Todo) -> Bool {
-        guard !isShuttingDown, !ContentPrivacy.shared.isEnabled,
-              !visualMemory.locked, !isMeetingRecording(), canShowMeetingCompletionNotification else { return false }
-        return meetingNotification.show(promptID: "time-turner-todo", title: "To-do reminder",
-                subtitle: item.title, actionLabel: "View to-do", opensFromBody: true,
-                onStartRecording: { [weak self] in
-                    guard let self, !ContentPrivacy.shared.isEnabled else { return }
-                    self.appState.openTimeTurnerTodo(item.id)
-                    self.openHistoryWindow(tab: .timeTurner)
-                }, onClose: { [weak self] in self?.showPendingMeetingCompletionNotificationIfPossible() })
-    }
-
     private func enqueueOrShowMeetingCompletionNotification(meetingID: Int64?, title: String) {
         let notification = PendingMeetingCompletionNotification(meetingID: meetingID, title: title)
         guard canShowMeetingCompletionNotification else {
@@ -12151,21 +11747,6 @@ public final class MuesliController: NSObject {
             showMeetingCompletionNotification(notification)
             return
         }
-        guard !pendingVidshotNotifications.isEmpty else { return }
-        let notification = pendingVidshotNotifications.removeFirst()
-        let shown = meetingNotification.show(promptID: "vidshot-" + notification.id,
-            title: notification.partial ? "Vidshot needs attention" : "Vidshot ready",
-            subtitle: notification.partial ? "Some processing did not complete" : "Recording and context are ready",
-            actionLabel: "Open Vidshot", opensFromBody: true, icon: VidshotIcon.image(),
-            onStartRecording: { [weak self] in
-                guard let self, self.feedbackCapture.records.contains(where: { $0.id == notification.id }) else { return }
-                self.appState.vidshotDetailReturnsToMeetings = false
-                self.appState.selectedVidshotID = notification.id
-                self.openHistoryWindow(tab: .vidshots)
-            }, onClose: { [weak self] in
-                Task { @MainActor [weak self] in self?.showPendingMeetingCompletionNotificationIfPossible() }
-            })
-        if !shown { pendingVidshotNotifications.insert(notification, at: 0) }
     }
 
     private var canShowMeetingCompletionNotification: Bool {
@@ -13522,8 +13103,7 @@ public final class MuesliController: NSObject {
         return InteractiveAudioSessionOwnership(
             dictationIsActive: dictationIsActive,
             computerUseIsActive: computerUseIsActive,
-            quilIsActive: quilIsActive,
-            feedbackCaptureIsActive: storedFeedbackCapture?.ownsMicrophone == true
+            quilIsActive: quilIsActive
         )
     }
 
@@ -14129,7 +13709,7 @@ public final class MuesliController: NSObject {
     }
 
     private var canPrimeDictationRecorder: Bool {
-        storedFeedbackCapture?.ownsMicrophone != true && config.hasCompletedOnboarding
+        config.hasCompletedOnboarding
             && hasStarted
             && config.enablePushToTalk
             && AVCaptureDevice.authorizationStatus(for: .audio) == .authorized

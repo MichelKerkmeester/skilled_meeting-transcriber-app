@@ -1,10 +1,10 @@
 ---
-title: "MUE-263 -- Automatic full pass after a meeting"
-description: "This scenario checks the automatic full pass for MUE-263: a meeting that ends with a saved recording is transcribed again in full, and the meeting cannot be edited while the pass runs."
+title: "MUE-244 -- Automatic full pass after a meeting"
+description: "This scenario checks the automatic full pass for MUE-244: a meeting that ends with a saved recording is transcribed again in full, and the meeting cannot be edited while the pass runs."
 version: 1.0.0.0
 ---
 
-# MUE-263 -- Automatic full pass after a meeting
+# MUE-244 -- Automatic full pass after a meeting
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - A meeting transcription model is downloaded in **Models**.
 - No meeting is recording and no meeting is being re-transcribed.
 
-- Feature ID: MUE-263
+- Feature ID: MUE-244
 - Feature Name: Automatic full pass after a meeting
 - Scenario Objective: After a short meeting ends, the meeting shows Re-transcribing and then the transcript is replaced. The edit button stays greyed while the pass runs.
 - Exact Prompt: `I want each meeting transcribed again in full as soon as it ends, without asking for it.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-263
+- Playbook ID: MUE-244
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/automatic-full-pass.md`

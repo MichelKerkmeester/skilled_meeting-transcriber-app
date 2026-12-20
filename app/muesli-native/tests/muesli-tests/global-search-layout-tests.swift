@@ -115,13 +115,12 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchPanelLayout.height(withActionPanel: 900, over: short) == GlobalSearchPanelLayout.maximumHeight)
     }
 
-    @Test("An untitled result shows its kind, and text-only screen history says so")
-    func untitledAndTextOnly() {
-        let row = GlobalSearchRowLogic.row(for: SearchFixture.result(.screenHistory, title: "", media: false),
+    @Test("An untitled result shows its kind")
+    func untitledResult() {
+        let row = GlobalSearchRowLogic.row(for: SearchFixture.result(.meeting, title: "", media: true),
                                            locale: SearchFixture.gb, timeZone: SearchFixture.utc)
-        #expect(row.title == "Screen history")
-        #expect(row.icon == .symbol("clock.arrow.circlepath"))
-        #expect(row.accessories.contains(.tag("Text only", .neutral)))
+        #expect(row.title == "Meetings")
+        #expect(row.icon == .symbol("person.2"))
         #expect(!row.accessories.contains { if case .text(let text) = $0 { return text.isEmpty } else { return false } })
     }
 
@@ -155,20 +154,20 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchActionLogic.hasActiveFilters(.init(scope: .all, period: .week, appFilter: "")) == true)
     }
 
-    @Test("Results group by kind in a fixed order, meetings, dictations and recaps first, keeping their order inside")
+    @Test("Results group by kind in a fixed order, meetings and dictations first, keeping their order inside")
     func groupedByKind() {
         let results = [
             SearchFixture.result(.dictation, title: "D1"),
             SearchFixture.result(.meeting, title: "M1"),
             SearchFixture.result(.meeting, title: "M2"),
-            SearchFixture.result(.recap, title: "R1"),
+            SearchFixture.result(.chat, title: "C1"),
             SearchFixture.result(.dictation, title: "D2"),
         ]
-        #expect(GlobalSearchRowLogic.groupedByKind(results).map(\.title) == ["M1", "M2", "D1", "D2", "R1"])
-        #expect(GlobalSearchRowLogic.sections(results).map(\.kind) == [.meeting, .dictation, .recap])
+        #expect(GlobalSearchRowLogic.groupedByKind(results).map(\.title) == ["M1", "M2", "D1", "D2", "C1"])
+        #expect(GlobalSearchRowLogic.sections(results).map(\.kind) == [.meeting, .dictation, .chat])
         #expect(GlobalSearchRowLogic.sections([]).isEmpty)
-        let chatFirst = [SearchFixture.result(.chat, title: "C1"), SearchFixture.result(.recap, title: "R1")]
-        #expect(GlobalSearchRowLogic.sections(chatFirst).map(\.kind) == [.recap, .chat])
+        let chatFirst = [SearchFixture.result(.chat, title: "C1"), SearchFixture.result(.quill, title: "Q1")]
+        #expect(GlobalSearchRowLogic.sections(chatFirst).map(\.kind) == [.quill, .chat])
     }
 }
 

@@ -19,9 +19,6 @@ struct StatusPanelMenuContent {
     var dictationModelSections: [MuesliActionSection] = []
     var cleanupModelSections: [MuesliActionSection] = []
     var meetingBackendSections: [MuesliActionSection] = []
-    var timeTurnerSections: [MuesliActionSection] = []
-    var vidshotTitle: String? = nil
-    var vidshot: () -> Void = {}
     var settings: () -> Void = {}
     var whatsNew: () -> Void = {}
     var checkForUpdates: (() -> Void)? = nil
@@ -30,14 +27,13 @@ struct StatusPanelMenuContent {
 
 // MARK: - 3. ROOT SECTIONS
 /// The one order of the status panel: upcoming events, Open, the recording block, the choice
-/// pages, Time Turner, the app rows and Quit, with a hairline between sections.
+/// pages, the app rows and Quit, with a hairline between sections.
 enum StatusPanelMenu {
     static let openTitle = "Open \(AppIdentity.displayName)"
     static let recentTitle = "Recent dictations"
     static let dictationModelTitle = "Dictation model"
     static let cleanupModelTitle = "Cleanup model"
     static let meetingBackendTitle = "Meeting summary backend"
-    static let timeTurnerTitle = "Time Turner"
     static let settingsTitle = "Settings…"
     static let whatsNewTitle = "What's New in \(AppIdentity.displayName)"
     static let checkForUpdatesTitle = "Check for updates…"
@@ -54,13 +50,7 @@ enum StatusPanelMenu {
                          perform: content.open),
         ]))
 
-        var recordingSections = recordingBlockSections(content)
-        if content.vidshotTitle != nil, !content.recordingRows.contains(.start) {
-            recordingSections.append(MuesliActionSection(id: "vidshot", actions: [
-                MuesliAction(id: "vidshot-row", title: content.vidshotTitle ?? "Vidshot", symbol: "record.circle",
-                             perform: content.vidshot),
-            ]))
-        }
+        let recordingSections = recordingBlockSections(content)
         root.append(contentsOf: recordingSections)
 
         let recentList = content.recentActions.isEmpty
@@ -81,10 +71,6 @@ enum StatusPanelMenu {
             MuesliAction(id: "meeting-backend-page", title: meetingBackendTitle, symbol: "cloud",
                          children: content.meetingBackendSections),
         ]))
-        root.append(MuesliActionSection(id: "time-turner", actions: [
-            MuesliAction(id: "time-turner-page", title: timeTurnerTitle, symbol: "clock.counterclockwise",
-                         children: content.timeTurnerSections),
-        ]))
 
         root.append(MuesliActionSection(id: "app", actions: [
             MuesliAction(id: "settings", title: settingsTitle, symbol: "gearshape", perform: content.settings),
@@ -98,8 +84,7 @@ enum StatusPanelMenu {
         return root
     }
 
-    /// Splits the recording rows at their separators into untitled sections, putting Vidshot
-    /// beside Start meeting recording when idle.
+    /// Splits the recording rows at their separators into untitled sections.
     static func recordingBlockSections(_ content: StatusPanelMenuContent) -> [MuesliActionSection] {
         var sections: [MuesliActionSection] = []
         var current: [MuesliAction] = []
@@ -118,10 +103,6 @@ enum StatusPanelMenu {
                 continue
             }
             current.append(action(for: row, content: content))
-            if row == .start, let vidshotTitle = content.vidshotTitle {
-                current.append(MuesliAction(id: "vidshot-row", title: vidshotTitle, symbol: "record.circle",
-                                            perform: content.vidshot))
-            }
         }
         flush()
         return sections

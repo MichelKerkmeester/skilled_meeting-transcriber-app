@@ -102,7 +102,6 @@ print("|".join([
     ",".join(names),
     str(default_name),
     str(len(cfg.get("custom_words") or [])),
-    str(cfg.get("time_turner_enabled")),
     str(cfg.get("icloud_sync_enabled")),
     str(cfg.get("meeting_summary_backend")),
     str(cfg.get("meeting_hook_enabled")),
@@ -112,17 +111,17 @@ print("|".join([
 ]))
 PY
 )"
-    IFS='|' read -r templates default words time_turner icloud backend hook hook_path export_on export_path <<<"${summary}"
+    IFS='|' read -r templates default words icloud backend hook hook_path export_on export_path <<<"${summary}"
     if [[ ",${templates}," == *",Meeting,"* && ",${templates}," == *",Daily,"* ]]; then
         ok "templates: ${templates}; default ${default}; summaries via ${backend}"
     else
         bad "templates: meeting templates missing (found: ${templates:-none}); restore from assets/"
     fi
     ok "vocabulary: ${words} custom words"
-    if [[ "${time_turner}" == "False" && "${icloud}" == "False" ]]; then
-        ok "privacy: Time Turner and iCloud sync are off"
+    if [[ "${icloud}" == "False" ]]; then
+        ok "privacy: iCloud sync is off"
     else
-        bad "privacy: Time Turner ${time_turner}, iCloud sync ${icloud}; both stay off unless the operator said yes"
+        bad "privacy: iCloud sync ${icloud}; it stays off unless the operator said yes"
     fi
     if [[ "${hook}" == "False" ]]; then
         ok "hook: off"

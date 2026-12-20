@@ -10,33 +10,6 @@ import SQLite3
 
 @Suite("Shared muesli task execution")
 struct MuesliTaskRunnerTests {
-    @Test func vidshotSQLHistoryInvalidatesChatWhenDeleted() async throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let db = dir.appendingPathComponent("muesli.db")
-        try DictationStore(databaseURL: db).migrateIfNeeded()
-        let captures = try FeedbackCaptureStore(databaseURL: db, support: dir)
-        var capture = try captures.begin(target: feedbackTarget())
-        capture.state = .ready
-        capture.transcript = .init(source: "fixture", text: "Synthetic chart detail", words: [], segments: [], estimated: false)
-        try captures.publish(capture)
-        captures.release(id: capture.id)
-        let chats = MeetingChatStore(databaseURL: db)
-        let scope = MeetingChatScope(selection: .meetings([]))
-        let session = try chats.createSession(scope: scope, title: "Fixture", allowsRequestedMeetingDiscovery: true)
-        let turn = try chats.beginTurn(sessionID: session.id, question: "Find it", scope: scope, provider: "test", model: "test")
-        let library = ChatLibraryTools(turn: turn, databaseURL: db)
-        let evidence = MeetingChatEvidence(scope: scope, passages: [], dependencies: [],
-            coverage: .init(eligibleMeetingCount: 0, evidenceMeetingCount: 0, isPartialRecap: false))
-        let result = try await library.execute(.sql("SELECT text FROM vidshots"), evidence: evidence)
-        #expect(result.documentOutput?.contains("Synthetic chart detail") == true)
-        #expect(try chats.finishTurn(turnID: turn.id, answer: "Synthetic chart detail", citations: [], dependencies: []))
-        try captures.save(capture)
-        #expect(try chats.turns(sessionID: session.id).first?.state == .completed)
-        try captures.delete(id: capture.id)
-        #expect(try chats.turns(sessionID: session.id).first?.state == .sourceDeleted)
-    }
-
     @Test func dependencyMigrationFailurePreservesExistingTrigger() throws {
         var db: OpaquePointer?
         #expect(sqlite3_open(":memory:", &db) == SQLITE_OK)
@@ -162,54 +135,6 @@ struct MuesliTaskRunnerTests {
         }
     }
 
-    @MainActor @Test func taskReconciliationBatchesAllHistoryAndUsesTheRecapModel() async throws {
-        var config = AppConfig(); config.meetingSummaryBackend = "ollama"
-        let budget = MeetingChatContextBudget(config: config, contextWindowTokens: 4096)
-        let tasks = (0..<150).map { TimeTurnerTaskContext(id: "task-\($0)", title: String(repeating: "Synthetic task ", count: 8) + String($0), completed: $0 % 2 == 0) }
-        let batches = try TimeTurnerTaskReconciliation.batches(action: "Verify dispatch", tasks: tasks, budget: budget)
-        #expect(batches.count > 1)
-        #expect(batches.flatMap { $0 }.map(\.id) == tasks.map(\.id))
-        let responses = batches.map { batch in
-            "{\"matches\":[\"" + batch.last!.id + "\"]}"
-        }
-        let generator = TaskPlainProbe(responses: responses)
-        let result = try await TimeTurnerTaskReconciliation.reconcile([
-            .init(section: .followUps, text: "Verify dispatch", sources: ["C1"])
-        ], tasks: tasks, config: config, runtime: .init(generator: generator, budget: budget), validate: {})
-        #expect(result.first?.taskID == batches.first?.last?.id)
-        #expect(result.first?.duplicateTaskIDs == batches.dropFirst().compactMap { $0.last?.id })
-        for request in await generator.requests {
-            #expect(request.config.meetingSummaryBackend == config.meetingSummaryBackend)
-            #expect(MeetingChatContextBudget.estimateTokens(request.system + request.user) <= budget.maximumInputTokens)
-        }
-        let invalid = TaskPlainProbe(responses: ["{\"matches\":[\"invented\"]}", "{\"matches\":[\"invented\"]}"])
-        await #expect(throws: MeetingChatHarnessError.self) {
-            try await TimeTurnerTaskReconciliation.reconcile([.init(section: .followUps, text: "Task", sources: ["C1"])],
-                tasks: [tasks[0]], config: config, runtime: .init(generator: invalid, budget: budget), validate: {})
-        }
-    }
-
-    @MainActor @Test func reconciliationNormalizesNewProposalAliasesBeforePersistence() async throws {
-        actor Probe: MeetingTextGenerating {
-            var calls = 0
-            func generate(_ request: MeetingTextGenerationRequest) async throws -> String {
-                calls += 1
-                if calls == 1 { return #"{"matches":[]}"# }
-                let input = try JSONSerialization.jsonObject(with: Data(request.user.utf8)) as! [String: Any]
-                let tasks = input["tasks"] as! [[String: Any]]
-                return String(decoding: try JSONSerialization.data(withJSONObject: ["matches": tasks.map { $0["id"] as! String }]), as: UTF8.self)
-            }
-        }
-        let config = AppConfig(), probe = Probe()
-        let result = try await TimeTurnerTaskReconciliation.reconcile([
-            .init(section: .followUps, text: "Check dispatch", sources: ["C1"]),
-            .init(section: .followUps, text: "Verify dispatcher", sources: ["C1"])
-        ], tasks: [.init(id: "persisted", title: "Verify CI", completed: false)], config: config,
-            runtime: .init(generator: probe, budget: .init(config: config)), validate: {})
-        #expect(result.map(\.taskID) == ["persisted", "persisted"])
-        #expect(result.allSatisfy { $0.duplicateTaskIDs?.isEmpty == true })
-    }
-
     @Test func unrelatedDeletionPreservesRebuiltSummaryAndItsDependents() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -303,63 +228,6 @@ struct MuesliTaskRunnerTests {
             #expect(Set(attached.compactMap { $0["name"] as? String }) == expected.union(["read_document", "search_document", "render_document_page"]))
             #expect(attached.count == 7)
         }
-    }
-
-    private let final = #"{"insights":[{"section":"work","text":"Reviewed the checklist.","sources":["C1"]}]}"#
-    private func packet(text: String = "Reviewed the release checklist") throws -> TimeTurnerRecapPacket {
-        let date = Date(timeIntervalSince1970: 1_700_000_000)
-        let capture = VisualMemoryItem(id: "capture-one", kind: .moment, capturedAt: date,
-            source: "Editor", bundleID: "test.editor", text: text, path: "one.png")
-        return try TimeTurnerRecap.packet(captures: [capture], passages: [],
-            interval: .init(start: date, duration: 3600), config: AppConfig())
-    }
-
-    @MainActor @Test func templatesUseSharedRuntimeAndKeepTopicOutOfInstructions() async throws {
-        for template in MuesliHistoryTask.allCases {
-            let probe = TaskPlainProbe(responses: [final])
-            let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-            _ = try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime,
-                template: template, query: "UNTRUSTED_TOPIC", validateSources: {})
-            let request = try #require(await probe.requests.first)
-            let instructions = try template.loadInstructions()
-            #expect(request.system.contains(instructions))
-            #expect(request.system.contains(MuesliHistorySkill.evidenceInstructions))
-            #expect(!request.system.contains("UNTRUSTED_TOPIC"))
-            #expect(request.user.contains("UNTRUSTED_TOPIC"))
-        }
-    }
-
-    @MainActor @Test func deletingDayEvidenceRemovesTheSkillAnswerAndItsRewrite() async throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let db = directory.appendingPathComponent("muesli.db")
-        let store = DictationStore(databaseURL: db)
-        try store.migrateIfNeeded()
-        let source = try store.insertDictation(text: "Review the synthetic launch checklist.", durationSeconds: 2, startedAt: Date(), endedAt: Date())
-        var config = AppConfig()
-        config.recapIncludeDictations = true
-        let probe = TaskPlainProbe(responses: [
-            #"{"tool":"read_skill","id":"resume-work"}"#,
-            #"{"tool":"search_history","kind":"dictation","query":null}"#,
-            #"{"status":"conversation","markdown":"Review the launch checklist."}"#
-        ])
-        let chats = MeetingChatStore(databaseURL: db)
-        // Manual title keeps title generation out of this scripted provider exchange.
-        let session = try chats.createSession(scope: .init(selection: .meetings([])), title: "Fixture", allowsRequestedMeetingDiscovery: true)
-        try chats.updateSession(id: session.id, title: "Fixture chat", scope: nil)
-        let coordinator = MeetingChatCoordinator(databaseURL: db, generator: probe)
-        coordinator.selectChat(id: session.id)
-        await coordinator.send(question: "$resume-work What was I dictating?", config: config)
-        let deadline = Date().addingTimeInterval(10)
-        while coordinator.isBusy && Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
-        let first = try #require(try chats.turns(sessionID: session.id).first)
-        #expect(first.state == .completed)
-        let rewrite = try chats.beginTurn(sessionID: session.id, question: "Shorter?", scope: first.scope, provider: "test", model: "test")
-        #expect(try chats.finishTurn(turnID: rewrite.id, answer: "Review checklist.", citations: [], dependencies: []))
-        try store.deleteDictation(id: source)
-        let invalidated = try chats.turns(sessionID: session.id)
-        #expect(invalidated.count == 2)
-        #expect(invalidated.allSatisfy { $0.originalAnswer == nil && $0.state == .sourceDeleted })
     }
 
     @MainActor @Test(arguments: [false,true])
@@ -504,7 +372,7 @@ struct MuesliTaskRunnerTests {
         await #expect(throws: MeetingChatError.self) { _ = try await tools.execute(.read("H1",0),evidence:evidence) }
     }
 
-    @Test func generalHistoryReadsVerifiedWritingScreenChatAndRecap() async throws {
+    @Test func generalHistoryReadsVerifiedWritingAndChat() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let db = root.appendingPathComponent("muesli.db")
@@ -513,11 +381,6 @@ struct MuesliTaskRunnerTests {
         let now = Date()
         try store.appendQuillTurn(sessionID:UUID(),turn:.init(id:UUID(),question:"orchid input",answer:"quill answer",timestamp:now.ISO8601Format(),backend:"fixture",model:"fixture"))
         _ = try store.recordCotypistSuggestion(.init(date:now,appBundleID:"fixture.editor",appName:"Editor",trigger:"boundary",suggestionText:"private rejected suffix",acceptedText:"orchid accepted",outcome:.partial,firstWordLogProb:nil,firstMs:nil,fullMs:nil,contextSource:"field",model:"fixture"))
-        let capture = VisualMemoryItem(id:"capture",kind:.moment,capturedAt:now,source:"Editor",bundleID:"fixture.editor",text:"orchid OCR",path:"missing.png")
-        try VisualMemoryStore(root:root.appendingPathComponent("visual-memory")).save([capture])
-        let recaps = try TimeTurnerRecapStore(databaseURL:db)
-        let recap = SavedTimeTurnerRecap(version:1,dayStart:now,dayEnd:now.addingTimeInterval(3600),timeZone:"UTC",generatedAt:now,provider:"fixture",model:"test",insights:[.init(section:.work,text:"orchid recap",sources:["C1"])],sources:[.init(id:"C1",title:"Editor",date:now,excerpt:capture.text,capture:capture,meeting:nil)])
-        try recaps.save(recap)
         let chats = MeetingChatStore(databaseURL:db)
         let other = try chats.createSession(scope:.init(),title:"other")
         let old = try chats.beginTurn(sessionID:other.id,question:"orchid question",scope:.init(),provider:"fixture",model:"test")
@@ -527,7 +390,7 @@ struct MuesliTaskRunnerTests {
         let turn = try chats.beginTurn(sessionID:chat.id,question:"search history",scope:empty,provider:"fixture",model:"test")
         let tools = ChatLibraryTools(turn:turn,databaseURL:db)
         let evidence = MeetingChatEvidence(scope:empty,passages:[],dependencies:[],coverage:.init(eligibleMeetingCount:0,evidenceMeetingCount:0,isPartialRecap:false))
-        for (kind,expected): (GlobalSearchKind,String) in [(.quill,"quill answer"),(.cotypist,"orchid accepted"),(.screenHistory,"orchid OCR"),(.chat,"orchid saved answer"),(.recap,"orchid recap")] {
+        for (kind,expected): (GlobalSearchKind,String) in [(.quill,"quill answer"),(.cotypist,"orchid accepted"),(.chat,"orchid saved answer")] {
             let result = try await tools.execute(.search(.init(kind:kind,phrase:"orchid",app:nil,from:.distantPast,until:.distantFuture)),evidence:evidence)
             let data = Data((result.documentOutput ?? "").utf8)
             let rows = try #require((JSONSerialization.jsonObject(with:data) as? [String:Any])?["results"] as? [[String:Any]])
@@ -536,8 +399,6 @@ struct MuesliTaskRunnerTests {
             #expect(read.documentOutput?.contains(expected) == true)
             #expect(read.documentOutput?.contains("private rejected suffix") == false)
         }
-        try recaps.save(recap)
-        #expect(try chats.turns(sessionID:chat.id).first?.state == .sourceDeleted)
     }
 
     @Test func modelDateArgumentsIntersectScopeAcrossDST() throws {
@@ -691,209 +552,6 @@ struct MuesliTaskRunnerTests {
         let input = String(decoding: last.inputItems, as: UTF8.self)
         #expect(input.contains("Send the project update"))
         #expect(String(decoding: last.tools, as: UTF8.self).contains("read_skill"))
-    }
-
-    @MainActor @Test func personalTemplateReturnsItsOwnFormatWithVerifiedSources() async throws {
-        let custom = CustomMeetingTemplate(name: "Handoff", prompt: "Use the heading Handoff.")
-        let skill = try #require(MuesliHistoryTask.catalog(custom: [custom]).first { $0.personal })
-        let response = ###"{"answer":"## Handoff\nReview the checklist.","sources":["C1"]}"###
-        let probe = TaskPlainProbe(responses: [response])
-        let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-        let result = try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime,
-            template: skill, validateSources: {})
-        #expect(result.first?.text == "## Handoff\nReview the checklist.")
-        #expect(result.first?.sources == ["C1"])
-        let request = try #require(await probe.requests.first)
-        #expect(request.user.contains(custom.prompt))
-        #expect(!request.system.contains(custom.prompt))
-    }
-
-    @MainActor @Test(arguments: [true, false])
-    func recapFindsAndPersistsMeetingOutsideOpeningSample(native: Bool) async throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let db = directory.appendingPathComponent("muesli.db")
-        let store = DictationStore(databaseURL: db)
-        try store.migrateIfNeeded()
-        let interval = try #require(Calendar.current.dateInterval(of: .day, for: Date(timeIntervalSince1970: 1_700_000_000)))
-        func insert(_ text: String, at offset: Int) throws -> Int64 {
-            let date = interval.start.addingTimeInterval(Double(offset))
-            return try store.insertMeeting(title: "Planning", calendarEventID: nil, startTime: date,
-                endTime: date.addingTimeInterval(5), rawTranscript: text, formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
-        }
-        let decision = try insert("Bluejay ships on Friday.", at: 1)
-        for n in 1...32 { _ = try insert("Reviewed checklist number \(n).", at: 60 * n) }
-        _ = try insert("Bluejay was cancelled outside this day.", at: -100)
-        var config = AppConfig()
-        config.recapIncludeMeetings = true
-        config.recapIncludeDictations = false
-        let screenRoot = directory.appendingPathComponent("visual-memory")
-        let memory = try VisualMemoryStore(root: screenRoot)
-        let capture = VisualMemoryItem(kind: .moment, capturedAt: interval.start.addingTimeInterval(30),
-            source: "Synthetic editor", text: "Reviewed release checklist", path: "sample.png")
-        try Data([1]).write(to: screenRoot.appendingPathComponent(capture.path))
-        try memory.save([capture])
-        let access = MuesliHistoryAccess(databaseURL: db, screenRoot: screenRoot)
-        let scoped = TimeTurnerRecapSearch(access: access, interval: interval, config: config, meetingScope: nil)
-        #expect(throws: MeetingChatHarnessError.self) { try scoped.parse(#"{"kind":"dictation","query":"Bluejay"}"#) }
-        #expect(throws: MeetingChatHarnessError.self) { try scoped.parse(#"{"kind":"meeting","query":"Bluejay","from":"2000-01-01"}"#) }
-        let initial = try access.sample(interval: interval, kinds: [.meetings])
-        let opening = try TimeTurnerRecap.packet(captures: [capture], passages: initial.meetings, interval: interval, config: config)
-        #expect(!opening.sources.contains { $0.meeting?.meetingID == decision })
-        let handle = "R" + String(opening.sources.count + 1)
-        let args = #"{"kind":"meeting","query":"Bluejay"}"#
-        let final = #"{"insights":[{"section":"decisions","text":"Bluejay ships Friday.","sources":["\#(handle)"]}]}"#
-        let generator: any MeetingTextGenerating
-        if native {
-            let item = ["type":"function_call", "call_id":"search-1", "name":"search_history", "arguments":args]
-            let lookup = MeetingNativeToolResponse(outputItems: try JSONSerialization.data(withJSONObject: [item]),
-                calls: [.init(id: "search-1", name: "search_history", arguments: args)], text: "")
-            generator = TaskNativeProbe(responses: [lookup, try call("read-1", source: handle), answer(final)])
-        } else {
-            generator = TaskPlainProbe(responses: [#"{"tool":"search_history","kind":"meeting","query":"Bluejay"}"#,
-                #"{"tool":"read_history","handle":"\#(handle)","offset":0}"#, final])
-        }
-        let model = TimeTurnerRecapModel()
-        model.generate(day: interval.start, root: screenRoot, databaseURL: db, config: config, generator: generator)
-        await model.waitForGeneration()
-        #expect(model.error == nil)
-        let disk = try TimeTurnerRecapStore(databaseURL: db)
-        let key = SavedTimeTurnerRecap.key(dayStart: interval.start, timeZone: Calendar.current.timeZone.identifier)
-        let saved = try #require(try disk.load(key: key))
-        #expect(saved.insights.first?.sources == [handle])
-        #expect(saved.sources.first { $0.id == handle }?.meeting?.meetingID == decision)
-        #expect(saved.sources.allSatisfy { $0.date >= interval.start && $0.date < interval.end })
-        try store.deleteMeeting(id: decision)
-        #expect(try !TimeTurnerRecap.sourcesAreCurrent(saved.sources, root: screenRoot, databaseURL: db))
-    }
-
-    @MainActor @Test func recapUsesNativeCallsAndCorrelatedReplay() async throws {
-        let probe = TaskNativeProbe(responses: [try call("read-1"), answer(final)])
-        let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-        var checks = 0
-        let insights = try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime) { checks += 1 }
-        #expect(insights.count == 1)
-        let requests = await probe.requests
-        #expect(requests.count == 2)
-        #expect(requests.allSatisfy { !$0.requiresMeetingAnswerFormat })
-        let replay = try #require(JSONSerialization.jsonObject(with: requests[1].inputItems) as? [[String: Any]])
-        #expect(replay.contains { $0["type"] as? String == "function_call_output" && $0["call_id"] as? String == "read-1" })
-        #expect(String(decoding: requests[1].inputItems, as: UTF8.self).contains("release checklist"))
-        // Before/after inference, plus source read.
-        #expect(checks >= 5)
-        #expect(await probe.plainCalls == 0)
-    }
-
-    @MainActor @Test func recapCompatibilityReadsThenRepairsOnceWithoutTools() async throws {
-        let probe = TaskPlainProbe(responses: [#"{"tool":"read_history","handle":"C1","offset":0}"#, "malformed", final])
-        let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-        let insights = try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime, validateSources: {})
-        #expect(insights.count == 1)
-        let requests = await probe.requests
-        #expect(requests.count == 3)
-        #expect(requests[1].user.contains("next_offset"))
-        #expect(requests[2].system.contains("Retrieval is finished"))
-    }
-
-    @MainActor @Test func unknownSourceNeverReachesExecutor() async throws {
-        let probe = TaskNativeProbe(responses: [try call("bad", source: "C999"), answer(final)])
-        let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-        _ = try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime, validateSources: {})
-        let requests = await probe.requests
-        let replay = String(decoding: requests[1].inputItems, as: UTF8.self)
-        #expect(replay.contains("Invalid function or arguments"))
-        #expect(!replay.contains("next_offset"))
-    }
-
-    @MainActor @Test func duplicateNativeCallIDIsRejected() async throws {
-        let probe = TaskNativeProbe(responses: [try call("same"), try call("same")])
-        let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-        await #expect(throws: MeetingChatHarnessError.self) {
-            try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime, validateSources: {})
-        }
-        #expect(await probe.requests.count == 2)
-    }
-
-    @MainActor @Test func staleSourcesAbortBeforeToolExecutionOrFinalPublication() async throws {
-        let probe = TaskNativeProbe(responses: [try call("read-1")])
-        let runtime = try await MuesliTaskRunner.prepare(config: AppConfig(), generator: probe)
-        var checks = 0
-        await #expect(throws: TimeTurnerRecapError.self) {
-            try await TimeTurnerRecapTask.run(packet: packet(), config: AppConfig(), runtime: runtime) {
-                checks += 1
-                if checks == 2 { throw TimeTurnerRecapError.changedSources }
-            }
-        }
-        #expect(await probe.requests.count == 1)
-    }
-
-    @MainActor @Test func cancellationIsNotRetriedAsAFormatFailure() async throws {
-        var calls = 0
-        await #expect(throws: CancellationError.self) {
-            let _: String = try await MuesliTaskRunner.runCompatibility(maximumToolCalls: 3) { _, _, _ in
-                calls += 1
-                throw CancellationError()
-            }
-        }
-        #expect(calls == 1)
-    }
-
-    @MainActor @Test func exhaustedNativeBudgetWithholdsOutputAndFinalizes() async throws {
-        let probe = TaskNativeProbe(responses: [try call("large"), answer("done")])
-        var accepted: Bool?
-        var exhausted = false
-        let task = MuesliNativeTask<String, String>(instructions: "Read source then finish.", user: "Synthetic",
-            tools: [TimeTurnerRecapTask.tool], requiresMeetingAnswerFormat: false,
-            parse: { _, _ in "source" }, execute: { _ in .init(text: String(repeating: "x", count: 30_000)) },
-            accept: { _, value in accepted = value }, exhausted: { exhausted = true }, validate: { $0 })
-        var config = AppConfig(); config.meetingSummaryBackend = "ollama"
-        let output = try await MuesliTaskRunner.runNative(task, config: config, sessionID: UUID(), generator: probe,
-            budget: .init(config: config, contextWindowTokens: 8192))
-        #expect(output == "done")
-        #expect(accepted == false && exhausted)
-        let requests = await probe.requests
-        #expect(requests.last?.allowTools == false)
-        #expect(String(decoding: requests.last!.inputItems, as: UTF8.self).contains("budget_exhausted"))
-        #expect(requests.last!.inputItems.count < 3000)
-    }
-
-    @MainActor @Test func readsAreScopedAndUnicodePaginationIsLossless() throws {
-        let text = String(repeating: "你好🙂", count: 700)
-        let p = try packet(text: text)
-        var offset = 0, reconstructed = ""
-        while true {
-            let output = try TimeTurnerRecapTask.read(.init(source: "C1", offset: offset), packet: p)
-            let object = try #require(JSONSerialization.jsonObject(with: Data(output.text.utf8)) as? [String: Any])
-            let chunk = try #require(object["text"] as? String)
-            #expect(chunk.utf8.count <= 4000)
-            reconstructed += chunk
-            guard let next = object["next_offset"] as? Int else { break }
-            #expect(next > offset)
-            offset = next
-        }
-        #expect(reconstructed == text)
-        for args in [#"{"source":"C99","offset":0}"#, #"{"handle":"C1","offset":true}"#,
-                     #"{"handle":"C1","offset":-1}"#, #"{"handle":"C1","offset":1.5}"#,
-                     #"{"handle":"C1","offset":0,"path":"/private"}"#] {
-            #expect(throws: MeetingChatHarnessError.self) { try TimeTurnerRecapTask.parse(name: "read_history", arguments: args, packet: p) }
-        }
-    }
-
-    @MainActor @Test func discoveredSmallLocalContextStillSupportsARecap() async throws {
-        var config = AppConfig(); config.meetingSummaryBackend = "ollama"
-        let probe = TaskNativeProbe(responses: [answer(final)])
-        let budget = MeetingChatContextBudget(config: config, contextWindowTokens: 4096)
-        let original = try packet()
-        let capture = try #require(original.sources.first?.capture)
-        let p = try TimeTurnerRecap.packet(captures: [capture], passages: [],
-            interval: .init(start: capture.capturedAt, duration: 3600), config: config, contextBudget: budget)
-        let output = try await TimeTurnerRecapTask.run(packet: p, config: config,
-            runtime: .init(generator: probe, budget: budget), validateSources: {})
-        #expect(output.count == 1)
-        let request = try #require(await probe.requests.first)
-        let actual = request.base.system + String(decoding: request.inputItems, as: UTF8.self)
-            + String(decoding: request.tools, as: UTF8.self)
-        #expect(MeetingChatContextBudget.estimateTokens(actual) <= budget.maximumInputTokens)
     }
 
     private func answer(_ text: String) -> MeetingNativeToolResponse {

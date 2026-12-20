@@ -36,7 +36,6 @@ plain	dictionary-browser-views.swift	3
 plain	dictionary-view.swift	1
 plain	failed-dictations-view.swift	1
 plain	feature-tour-view.swift	2
-plain	feedback-capture-view.swift	1
 plain	iphone-bridge-card.swift	2
 plain	live-transcript-view.swift	1
 plain	local-storage-usage-view.swift	2
@@ -82,7 +81,6 @@ radiusArgument	shortcuts-view.swift	1
 shorthandColor	activity-feed-view.swift	1
 shorthandColor	cotypist-setup-guide-controller.swift	1
 shorthandColor	dashboard-root-view.swift	1
-shorthandColor	design-system/molecules/vidshot-pill.swift	1
 shorthandColor	design-system/organisms/meetings-folder-browser.swift	1
 shorthandColor	design-system/organisms/muesli-date-field.swift	1
 shorthandColor	design-system/organisms/muesli-selection-bubble.swift	1
@@ -94,4 +92,3 @@ shorthandColor	meeting-screen-source-picker.swift	1
 shorthandColor	muesli-custom-panel.swift	1
 shorthandColor	notes-ai-suggestions.swift	1
 shorthandColor	notes-block-editor.swift	1
-shorthandColor	vidshot-icon.swift	1

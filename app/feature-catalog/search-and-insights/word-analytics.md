@@ -34,8 +34,8 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
 | `muesli-native/sources/muesli-native-app/telemetry-privacy.swift` | Shared | line 16: MuesliTelemetry is a local-only no-op |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3481: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3481: insightsSnapshot reads the local totals for Insights |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
 
 ### Validation And Tests
 

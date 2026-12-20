@@ -1,10 +1,10 @@
 ---
-title: "MUE-273 -- Call-end detection for every call source"
+title: "MUE-254 -- Call-end detection for every call source"
 description: "This scenario checks that call-end detection reads each source's own signal, stops a reliable source at once with Undo, counts down an unreliable source and prints the diagnostic signal row"
 version: 1.0.0.0
 ---
 
-# MUE-273 -- Call-end detection for every call source
+# MUE-254 -- Call-end detection for every call source
 
 ---
 
@@ -13,7 +13,7 @@ version: 1.0.0.0
 This scenario checks **Call-end detection**: a call source is classified from the signals it actually emits, a reliable end stops at once with **Undo**, an unreliable end shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and `muesli-cli meetings signals` prints the diagnostic row before and after the call ends without meeting content.
 
 
-Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -28,7 +28,7 @@ Preconditions:
 - No meeting is recording.
 - No calendar event in muesli carries the fixture meeting link.
 
-- Feature ID: MUE-273
+- Feature ID: MUE-254
 - Feature Name: Call-end detection for every call source
 - Scenario Objective: A reliable source stops at once with Undo, an unreliable source counts down with Keep recording and Stop now, and the diagnostic command prints the signals before and after the call ends.
 - Exact Prompt: `I want muesli to stop each call when its own source says the call ended and show me the signals it read.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name, URL tex
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-273
+- Playbook ID: MUE-254
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/call-end-detection.md`

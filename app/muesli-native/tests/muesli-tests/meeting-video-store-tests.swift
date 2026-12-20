@@ -11,16 +11,14 @@ import Testing
 struct MeetingVideoStoreTests {
     @Test func meetingOwnedVideoRoundTripsAndRejectsInvalidOwners() throws {
         try withStore { videos, _, _ in
-            let video = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "clip.mp4", duration: 12, meetingOffset: 5)
+            let video = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "clip.mp4", duration: 12, meetingOffset: 5)
             let bytes = Data([1, 2, 3, 4])
             try bytes.write(to: videos.url(for: video.path))
             try videos.save([video])
             #expect(try videos.items() == [video])
             #expect(try Data(contentsOf: videos.url(for: video.path)) == bytes)
-            let orphan = VisualMemoryItem(kind: .meetingVideo, meetingID: 999, source: "Display", path: "orphan.mp4")
-            let moment = VisualMemoryItem(kind: .moment, source: "Editor", path: "still.heic")
+            let orphan = MeetingVideoClip(kind: .meetingVideo, meetingID: 999, source: "Display", path: "orphan.mp4")
             #expect(throws: (any Error).self) { try videos.save([orphan]) }
-            #expect(throws: (any Error).self) { try videos.save([moment]) }
             try videos.delete(ids: [video.id])
             #expect(try videos.items().isEmpty)
             #expect(!FileManager.default.fileExists(atPath: try videos.url(for: video.path).path))
@@ -28,7 +26,7 @@ struct MeetingVideoStoreTests {
     }
     @Test func completedVideoSurvivesDatabaseFailureAndRecovers() throws {
         try withStore { store, db, _ in
-            let item = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "recover.mp4")
+            let item = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "recover.mp4")
             let bytes = Data([5, 6, 7])
             try bytes.write(to: store.url(for: item.path))
             #expect(sqlite3_exec(db, "CREATE TRIGGER reject_video BEFORE INSERT ON meeting_video_clips BEGIN SELECT RAISE(ABORT,'injected failure'); END", nil, nil, nil) == SQLITE_OK)
@@ -44,7 +42,7 @@ struct MeetingVideoStoreTests {
 
     @Test func deletionJournalSurvivesRollbackAndHardPurge() throws {
         try withStore { store, db, _ in
-            let item = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "delete.mp4")
+            let item = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "delete.mp4")
             try Data([1]).write(to: store.url(for: item.path))
             try store.save([item])
             #expect(sqlite3_exec(db, "BEGIN; UPDATE meetings SET deleted_at=1 WHERE id=42; ROLLBACK", nil, nil, nil) == SQLITE_OK)
@@ -60,8 +58,8 @@ struct MeetingVideoStoreTests {
 
     @Test func discardOnlyRemovesCurrentSessionAndPendingJournal() throws {
         try withStore { store, db, _ in
-            let old = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "old.mp4")
-            let new = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "new.mp4")
+            let old = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "old.mp4")
+            let new = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "new.mp4")
             for item in [old, new] { try Data([1]).write(to: store.url(for: item.path)) }
             try store.save([old])
             #expect(sqlite3_exec(db, "CREATE TRIGGER reject_video BEFORE INSERT ON meeting_video_clips BEGIN SELECT RAISE(ABORT,'injected failure'); END", nil, nil, nil) == SQLITE_OK)
@@ -78,7 +76,7 @@ struct MeetingVideoStoreTests {
 
     @Test func interruptedCaptureIsOwnedAndRecoveredOnlyAfterFinalization() throws {
         try withStore { store, _, _ in
-            let item = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "interrupted.mp4")
+            let item = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "interrupted.mp4")
             try store.beginRecording(item)
             try Data([1]).write(to: store.url(for: item.path))
             try store.maintain(recoverRecording: { _ in 12 })
@@ -96,7 +94,7 @@ struct MeetingVideoStoreTests {
 
     @Test func discardUnfinishedVideoRetriesRemovalDespiteCorruptJournal() throws {
         try withStore { store, _, _ in
-            let item = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "discard.mp4")
+            let item = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "discard.mp4")
             try store.beginRecording(item)
             try Data([1]).write(to: store.url(for: item.path))
             store.endRecording(item)
@@ -116,7 +114,7 @@ struct MeetingVideoStoreTests {
 
     @Test func deletedOwnerCleansUnfinalizedVideo() throws {
         try withStore { store, db, _ in
-            let item = VisualMemoryItem(kind: .meetingVideo, meetingID: 42, source: "Display", path: "unfinished.mp4")
+            let item = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "unfinished.mp4")
             try store.beginRecording(item)
             try Data([1]).write(to: store.url(for: item.path))
             store.endRecording(item)
@@ -124,6 +122,15 @@ struct MeetingVideoStoreTests {
             try store.maintain()
             #expect(!FileManager.default.fileExists(atPath: try store.url(for: item.path).path))
         }
+    }
+
+    @Test func meetingResumeDoesNotOverrideExplicitVideoPause() {
+        var state = ScreenRecordingPauseState()
+        state.userPaused = true; state.meetingPaused = true
+        state.meetingPaused = false
+        #expect(state.isPaused)
+        state.userPaused = false
+        #expect(!state.isPaused)
     }
 
     private func withStore(_ body: (MeetingVideoStore, OpaquePointer?, URL) throws -> Void) throws {

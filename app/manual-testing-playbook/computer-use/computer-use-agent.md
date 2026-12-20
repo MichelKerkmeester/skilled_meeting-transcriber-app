@@ -1,10 +1,10 @@
 ---
-title: "MUE-164 -- Computer use agent"
-description: "This scenario checks Computer use agent for MUE-164: holding the Computer Use Command key records a spoken command, the floating indicator shows the words and a stop control while the run reports its final state on screen and on Dictations."
+title: "MUE-152 -- Computer use agent"
+description: "This scenario checks Computer use agent for MUE-152: holding the Computer Use Command key records a spoken command, the floating indicator shows the words and a stop control while the run reports its final state on screen and on Dictations."
 version: 1.0.0.0
 ---
 
-# MUE-164 -- Computer use agent
+# MUE-152 -- Computer use agent
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - On **Settings**, then **Experimental**, the **Computer Use** section shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
 - A new TextEdit document is open with an empty body and you clicked in it so the insertion point blinks.
 
-- Feature ID: MUE-164
+- Feature ID: MUE-152
 - Feature Name: Computer use agent
 - Scenario Objective: A spoken two-line typing command reaches TextEdit and ends on Done while a second run ends as soon as the stop control is clicked.
 - Exact Prompt: `I want to tell muesli to type two words into a new document, watch each action and stop the next command part way.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-164
+- Playbook ID: MUE-152
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-agent.md`

@@ -224,7 +224,7 @@ struct ActivityDetailsView: View {
             }
         case .quill(let record):
             QuillConversationDetail(record: record, loadConversation: { await controller.loadQuillConversation(id: record.id) })
-        case .meeting, .vidshot:
+        case .meeting:
             EmptyView()
         }
     }
@@ -279,7 +279,7 @@ struct QuillConversationDetail: View {
 
 // MARK: - 6. ROW ACTIONS
 extension ActivityListModel {
-    /// The panel actions of one row with what each does. `onOpen` opens a meeting or a Vidshot;
+    /// The panel actions of one row with what each does. `onOpen` opens a meeting;
     /// a delete waits for the confirmation of `activityDeleteConfirmation`.
     func actions(
         for row: ActivityRow,
@@ -313,15 +313,7 @@ extension ActivityListModel {
         case .open:
             onOpen()
         case .copy:
-            if case .vidshot(let record) = entry {
-                Task { @MainActor [weak self] in
-                    switch await controller.feedbackCapture.copy(id: record.id) {
-                    case .copied: self?.showToast("Copied")
-                    case .failed: self?.showToast("Couldn’t copy Vidshot")
-                    case .skipped: break
-                    }
-                }
-            } else if let text = row.text, !text.isEmpty {
+            if let text = row.text, !text.isEmpty {
                 controller.copyToClipboard(text)
                 showToast("Copied")
             }
@@ -361,15 +353,6 @@ extension ActivityListModel {
         case .quill(let record):
             controller.deleteQuillConversation(record)
             showToast("Conversation deleted")
-        case .vidshot(let record):
-            Task { @MainActor [weak self] in
-                do {
-                    try await controller.feedbackCapture.delete(id: record.id)
-                    self?.showToast("Vidshot deleted")
-                } catch {
-                    self?.showToast("Couldn’t delete Vidshot")
-                }
-            }
         case .meeting:
             break
         }

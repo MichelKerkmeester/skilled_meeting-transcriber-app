@@ -20,7 +20,7 @@ struct HotkeyShortcutCaptureState {
 
     init(target: ShortcutAssignment, requiresCombination: Bool = false) {
         self.target = target
-        self.requiresCombination = requiresCombination || target == .feedbackCapture
+        self.requiresCombination = requiresCombination
     }
 
     private static let heldModifierFlags: NSEvent.ModifierFlags = [.command, .control, .option, .shift, .function]

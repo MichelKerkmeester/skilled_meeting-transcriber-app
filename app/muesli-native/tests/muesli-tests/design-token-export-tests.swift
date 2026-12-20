@@ -81,8 +81,7 @@ struct DesignTokenExportTests {
         ("joinSecondary", MuesliPalette.joinSecondaryHex), ("coral", MuesliPalette.coralHex),
         ("amber", MuesliPalette.amberHex), ("successGreen", MuesliPalette.successGreenHex),
         ("infoBlue", MuesliPalette.infoBlueHex), ("progressBlue", MuesliPalette.progressBlueHex),
-        ("claudeBrand", MuesliPalette.claudeBrandHex), ("feedbackBackdrop", MuesliPalette.feedbackBackdropHex),
-        ("feedbackClickBlue", MuesliPalette.feedbackClickBlueHex), ("feedbackInkRed", MuesliPalette.feedbackInkRedHex),
+        ("claudeBrand", MuesliPalette.claudeBrandHex),
         ("voidBlack", MuesliPalette.voidBlackHex),
     ]
 

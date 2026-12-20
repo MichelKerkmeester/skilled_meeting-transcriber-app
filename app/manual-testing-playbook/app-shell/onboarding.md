@@ -1,10 +1,10 @@
 ---
-title: "MUE-210 -- Onboarding"
-description: "This scenario checks Onboarding for MUE-210: the 800 by 560 setup window shows seven steps in six views with the Setup rail, the model compare cards, the shortcut keyboard preview, the shared Permissions and Meetings view, the live practice and Finish."
+title: "MUE-191 -- Onboarding"
+description: "This scenario checks Onboarding for MUE-191: the 800 by 560 setup window shows seven steps in six views with the Setup rail, the model compare cards, the shortcut keyboard preview, the shared Permissions and Meetings view, the live practice and Finish."
 version: 1.1.0.0
 ---
 
-# MUE-210 -- Onboarding
+# MUE-191 -- Onboarding
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - No system permission is granted to this Skilled Transcriber copy yet, so the shared Permissions and Meetings view shows missing rows and keeps **Set up later** on screen.
 - No meeting is recording and no dictation is running.
 
-- Feature ID: MUE-210
+- Feature ID: MUE-191
 - Feature Name: Onboarding
 - Scenario Objective: The setup window opens at 800 by 560 with the Setup rail, shows the seven steps in six views, keeps **Continue** disabled until the name is entered, and ends on the **Meetings** page of the dashboard.
 - Exact Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes and dictation without granting every permission now.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-210
+- Playbook ID: MUE-191
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/onboarding.md`

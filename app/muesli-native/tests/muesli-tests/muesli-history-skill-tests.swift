@@ -117,19 +117,12 @@ struct MuesliHistorySkillTests {
 
     @Test func samplingIsBoundedAndDoesNotWidenEmptySelection() throws {
         let (root, db, store) = try fixture(); defer { try? FileManager.default.removeItem(at: root) }
-        let visualRoot = root.appendingPathComponent("visual-memory")
-        let visual = try VisualMemoryStore(root: visualRoot)
-        try visual.save((0..<150).map { n in
-            VisualMemoryItem(id: String(n), kind: .moment, capturedAt: day.addingTimeInterval(Double(n) * 500),
-                source: "Editor", bundleID: "test", text: "Orion work \(n)", path: "\(n).png")
-        })
         for n in 0..<150 {
             _ = try store.insertDictation(text: "Orion dictation \(n)", durationSeconds: 1,
                 startedAt: day.addingTimeInterval(Double(n) * 500), endedAt: day.addingTimeInterval(Double(n) * 500))
         }
-        let service = MuesliHistoryAccess(databaseURL: db, screenRoot: visualRoot)
+        let service = MuesliHistoryAccess(databaseURL: db)
         let empty = try service.sample(interval: .init(start: day, duration: 86400), kinds: [])
-        #expect(!empty.captures.isEmpty && empty.captures.count <= 36)
         #expect(empty.history.isEmpty && empty.meetings.isEmpty)
         let selected = try service.sample(interval: .init(start: day, duration: 86400), kinds: [.dictations], query: "Orion")
         #expect(!selected.history.isEmpty && selected.history.count <= 12)
@@ -142,12 +135,12 @@ struct MuesliHistorySkillTests {
     @Test func sharedValidationRejectsDeletedOrChangedSources() throws {
         let (root, db, store) = try fixture(); defer { try? FileManager.default.removeItem(at: root) }
         let id = try store.insertDictation(text: "Orion", durationSeconds: 1, startedAt: day, endedAt: day)
-        let access = MuesliHistoryAccess(databaseURL: db, screenRoot: nil)
+        let access = MuesliHistoryAccess(databaseURL: db)
         let packet = try access.sample(interval: .init(start: day, duration: 86400), kinds: [.dictations])
         #expect(packet.history.count == 1)
-        #expect(try access.areCurrent(captures: [], meetings: [], history: packet.history))
+        #expect(try access.areCurrent(meetings: [], history: packet.history))
         try store.deleteDictation(id: id)
-        #expect(try !access.areCurrent(captures: [], meetings: [], history: packet.history))
+        #expect(try !access.areCurrent(meetings: [], history: packet.history))
         #expect(try MuesliHistoryReader(databaseURL: db).read(kind: .dictations, id: String(id)) == nil)
     }
 

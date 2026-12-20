@@ -8,8 +8,8 @@ import Testing
 @testable import MuesliCore
 @testable import MuesliNativeApp
 
-/// The pure behaviour and board copy of the sidebar, Time Turner, Vidshots, the empty states and
-/// the compact Meetings rail, proven headless without opening a window.
+/// The pure behaviour and board copy of the sidebar, the empty states and the compact Meetings
+/// rail, proven headless without opening a window.
 @MainActor
 @Suite("Design review experimental")
 struct DesignReviewExperimentalTests {
@@ -80,16 +80,15 @@ struct DesignReviewExperimentalTests {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let discovery = NewFeatureDiscovery(defaults: defaults, release: "test")
-        #expect(NewFeature.sidebar(.timeTurner) == .timeTurner)
-        #expect(NewFeature.sidebar(.vidshots) == .vidshots)
+        #expect(NewFeature.sidebar(.meetingChat) == .chat)
         #expect(NewFeature.sidebar(.meetings) == nil)
-        #expect(discovery.isNew(.timeTurner))
-        discovery.markUsed(.timeTurner)
-        #expect(!discovery.isNew(.timeTurner))
-        #expect(discovery.isNew(.vidshots))
+        #expect(discovery.isNew(.chat))
+        discovery.markUsed(.chat)
+        #expect(!discovery.isNew(.chat))
+        #expect(discovery.isNew(.granolaImport))
         let reloaded = NewFeatureDiscovery(defaults: defaults, release: "test")
-        #expect(!reloaded.isNew(.timeTurner))
-        #expect(reloaded.isNew(.vidshots))
+        #expect(!reloaded.isNew(.chat))
+        #expect(reloaded.isNew(.granolaImport))
         defaults.removePersistentDomain(forName: suite)
     }
 
@@ -139,156 +138,6 @@ struct DesignReviewExperimentalTests {
         #expect(DashboardSidebarCommand.shortcut == MuesliShortcut("s", [.control, .command]))
         #expect(SidebarToggleButton.targetSize == 26)
         #expect(MuesliTheme.focusRingWidth == rem(2))
-    }
-
-    // MARK: - Time Turner
-
-    @Test("Time Turner with capture off and an empty history shows the 564 point setup card")
-    func timeTurnerSetupCardForEmptyHistory() {
-        #expect(TimeTurnerPageLogic.isPristine(enabled: false, hasSavedHistory: false))
-        #expect(TimeTurnerPageLogic.setupTitle == "Find something you saw earlier")
-        #expect(TimeTurnerPageLogic.setupDetail == "Search your screen history by the words you remember.")
-        #expect(TimeTurnerPageLogic.setupFooter == "Capture starts only when you confirm.")
-        #expect(TimeTurnerPageLogic.setupAction == "Set up Time Turner")
-        #expect(TimeTurnerPageLogic.offChip == "Screen history off")
-        #expect(TimeTurnerPageLogic.privacyNote == "Screen history stays on this Mac")
-        #expect(TimeTurnerPageLogic.setupCardWidth == 564)
-        #expect(TimeTurnerPageLogic.setupRows.map(\.title) == ["Focused window only", "Storage on this Mac", "Pause or exclude apps"])
-        #expect(TimeTurnerPageLogic.setupRows.map(\.detail) == [
-            "Time Turner takes regular screenshots and makes the text searchable.",
-            "Choose how often to capture and how long to keep your history.",
-            "Pause at any time or leave specific apps out of your history.",
-        ])
-        #expect(MuesliPaneHeaderMetrics.pageHeight == 55)
-    }
-
-    @Test("saved Time Turner history keeps browsing instead of showing setup only")
-    func timeTurnerHistoryKeepsBrowsing() {
-        #expect(!TimeTurnerPageLogic.isPristine(enabled: false, hasSavedHistory: true))
-        #expect(!TimeTurnerPageLogic.isPristine(enabled: true, hasSavedHistory: true))
-        #expect(!TimeTurnerPageLogic.isPristine(enabled: true, hasSavedHistory: false))
-        #expect(TimeTurnerPageLogic.isPristine(enabled: false, hasSavedHistory: false))
-    }
-
-    @Test("the populated Time Turner header keeps one row when wide, stacks when narrow and hides inspection when empty")
-    func timeTurnerPopulatedHeaderAlignment() throws {
-        #expect(TimeTurnerPageLogic.singleRowMinimumWidth == 1050)
-        let page = try Self.source("time-turner-page.swift")
-        #expect(page.contains("ViewThatFits(in: .horizontal)"))
-        #expect(page.contains(".frame(minWidth: rem(TimeTurnerPageLogic.singleRowMinimumWidth))"))
-        #expect(!TimeTurnerPageLogic.showsInspectionControls(hasContent: false))
-        #expect(TimeTurnerPageLogic.showsInspectionControls(hasContent: true))
-    }
-
-    @Test("Time Turner keeps the action bar and setup returns focus to Set up Time Turner")
-    func timeTurnerActionBarAndFocusReturn() {
-        let bar = MeetingsBottomEdge.layout(tab: .timeTurner, navigation: .browser, searchActive: false,
-                                            showsPeople: false, chatPanelOpen: false)
-        #expect(bar.composer == .none)
-        #expect(bar.showsActionBar)
-        let hidden = MeetingsBottomEdge.layout(tab: .timeTurner, navigation: .browser, searchActive: true,
-                                               showsPeople: false, chatPanelOpen: false)
-        #expect(!hidden.showsActionBar)
-        #expect(TimeTurnerPageLogic.setupAction == "Set up Time Turner")
-        #expect(TimeTurnerPageLogic.privacyNote == "Screen history stays on this Mac")
-        #expect(MeetingsBottomEdge.askShortcut == MuesliShortcut("j", .command))
-        #expect(MeetingsBottomEdge.actionsShortcut == MuesliShortcut("k", .command))
-    }
-
-    @Test("returning from permissions rechecks access without enabling capture")
-    func timeTurnerPermissionRecheckDoesNotEnable() {
-        var config = AppConfig()
-        #expect(!config.timeTurnerEnabled)
-        #expect(TimeTurnerPageLogic.isPristine(enabled: config.timeTurnerEnabled, hasSavedHistory: false))
-        config.timeTurnerEnabled = false
-        #expect(TimeTurnerPageLogic.isPristine(enabled: config.timeTurnerEnabled, hasSavedHistory: false))
-        #expect(MeetingsBottomEdge.layout(tab: .vidshots, navigation: .browser, searchActive: false,
-                                          showsPeople: false, chatPanelOpen: false).showsActionBar)
-    }
-
-    // MARK: - Vidshots
-
-    @Test("disabled Vidshots shows the blocker card with Open settings to Experimental")
-    func vidshotsBlockedOpensExperimental() {
-        let state = VidshotsPageLogic.presentation(enabled: false, isRecording: false, hasRecords: false, state: nil)
-        #expect(state == .off)
-        let copy = VidshotsPageLogic.copy(for: state)
-        #expect(copy.title == "Record a Vidshot")
-        #expect(copy.detail == "Narrate a window or a selected screen region.")
-        #expect(copy.blockerTitle == "Vidshot is off")
-        #expect(copy.blockerMessage == "Turn it on in Settings under Experimental.")
-        #expect(copy.actionTitle == "Open settings")
-        #expect(copy.action == .openExperimentalSettings)
-        #expect(VidshotsPageLogic.noticeStyle(for: .off) == .info)
-        #expect(SettingsSearchIndex.anchor("Vidshot") == "settings.section.Vidshot")
-    }
-
-    @Test("the Vidshots action bar keeps the privacy note, Ask and Actions")
-    func vidshotsActionBarShowsPrivacyAskActions() {
-        let bar = MeetingsBottomEdge.layout(tab: .vidshots, navigation: .browser, searchActive: false,
-                                            showsPeople: false, chatPanelOpen: false)
-        #expect(bar.composer == .none)
-        #expect(bar.showsActionBar)
-        #expect(VidshotsPageLogic.privacyNote == "Recordings and transcripts stay on this Mac")
-        #expect(VidshotsPageLogic.pageTitle == "Vidshots")
-    }
-
-    @Test("enabled Vidshots with no recording keeps Start Vidshot in the central position")
-    func vidshotsReadyStartIsCentral() {
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false, state: nil) == .ready)
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: true, state: nil) == .list)
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: true, hasRecords: false, state: .preparing) == .recording)
-        let copy = VidshotsPageLogic.copy(for: .ready)
-        #expect(copy.title == "Record a Vidshot")
-        #expect(copy.blockerTitle == nil)
-        #expect(copy.actionTitle == "Start Vidshot")
-        #expect(copy.action == .startVidshot)
-        #expect(VidshotsPageLogic.copy(for: .list).title == "Vidshots")
-    }
-
-    @Test("missing permission and a busy microphone give different recovery messages")
-    func vidshotsBlockersDifferByCause() {
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false,
-                                               state: .blocked(permission: "Microphone")) == .permission("Microphone"))
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false,
-                                               state: .busy(activity: "Zoom")) == .busy("Zoom"))
-        let off = VidshotsPageLogic.copy(for: .off)
-        let permission = VidshotsPageLogic.copy(for: .permission("Microphone"))
-        let busy = VidshotsPageLogic.copy(for: .busy("Zoom"))
-        #expect(permission.blockerTitle != off.blockerTitle)
-        #expect(busy.blockerTitle != off.blockerTitle)
-        #expect(permission.blockerTitle != busy.blockerTitle)
-        #expect(permission.blockerMessage != busy.blockerMessage)
-        #expect(permission.action == .openSystemSettings("Microphone"))
-        #expect(busy.action == .startVidshot)
-        #expect(permission.blockerTitle?.contains("Microphone") == true)
-        #expect(busy.blockerTitle?.contains("Zoom") == true)
-        #expect(VidshotsPageLogic.noticeStyle(for: .permission("Microphone")) == .warning)
-    }
-
-    @Test("the Vidshots action panel offers only the currently valid command")
-    func vidshotsActionPanelValidCommand() {
-        let off = VidshotsPageLogic.copy(for: .off)
-        #expect(off.actionTitle == "Open settings")
-        #expect(off.action == .openExperimentalSettings)
-        #expect(off.actionTitle != "Start Vidshot")
-        #expect(VidshotsPageLogic.copy(for: .ready).actionTitle == "Start Vidshot")
-        #expect(VidshotsPageLogic.copy(for: .ready).action == .startVidshot)
-        #expect(VidshotsPageLogic.copy(for: .recording).actionTitle == "Stop Vidshot")
-        #expect(VidshotsPageLogic.copy(for: .permission("Microphone")).actionTitle == "Open System Settings")
-        #expect(VidshotsPageLogic.copy(for: .busy("Zoom")).actionTitle == "Try again")
-        #expect(VidshotsPageLogic.copy(for: .list).actionTitle == "Start Vidshot")
-        #expect(VidshotsPageLogic.copy(for: .list).action == .startVidshot)
-    }
-
-    @Test("Escape in the Vidshots picker returns to Start")
-    func vidshotsPickerEscapeReturnsToStart() {
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false, state: nil) == .ready)
-        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: true, state: nil) == .list)
-        #expect(VidshotsPageLogic.presentation(enabled: false, isRecording: false, hasRecords: false, state: nil) == .off)
-        let copy = VidshotsPageLogic.copy(for: .ready)
-        #expect(copy.action == .startVidshot)
-        #expect(copy.actionTitle == "Start Vidshot")
     }
 
     // MARK: - Empty Meetings and compact rail
@@ -666,16 +515,7 @@ struct DesignReviewExperimentalTests {
         #expect(feed.contains("MuesliActionPanelState.overlay(root: actionSections, panel: $panel)"))
         #expect(!feed.contains("private var actionPanelOverlay"))
         #expect(!feed.contains("private func togglePanel"))
-        #expect(feed.contains("MuesliPaneHeader(title: VidshotsPageLogic.pageTitle"))
         #expect(feed.contains("MuesliPaneHeaderMetrics.pageHeight"))
-        let turner = try Self.source("time-turner-page.swift")
-        #expect(turner.contains("MuesliActionPanelState.overlay(root: actionSections, panel: $panel)"))
-        #expect(!turner.contains("MuesliActionPanelOverlay("))
-        #expect(!turner.contains("MuesliActionPanel("))
-        #expect(!turner.contains("private var actionPanelOverlay"))
-        #expect(!turner.contains("private func togglePanel"))
-        #expect(turner.contains("MuesliPaneHeader(title: \"Time Turner\""))
-        #expect(!turner.contains("font(size: 15"))
         let meetings = try Self.source("meetings-view.swift")
         #expect(meetings.contains("MuesliActionPanelState.overlay(root: pristineActionSections, panel: $panel)"))
         #expect(!meetings.contains("simpleActionPanelOverlay"))

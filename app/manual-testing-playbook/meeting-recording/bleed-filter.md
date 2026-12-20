@@ -1,10 +1,10 @@
 ---
-title: "MUE-269 -- Microphone bleed filter"
+title: "MUE-250 -- Microphone bleed filter"
 description: "This scenario checks the microphone bleed filter, the transcript line cap and the guarded repair command with invented fixture text."
 version: 1.0.0.0
 ---
 
-# MUE-269 -- Microphone bleed filter
+# MUE-250 -- Microphone bleed filter
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The fixture recordings and audio files below are ready and contain invented sentences only.
 - No meeting is recording.
 
-- Feature ID: MUE-269
+- Feature ID: MUE-250
 - Feature Name: Microphone bleed filter
 - Scenario Objective: A transcript keeps the local words, drops the repeated call words from the microphone route, caps every line at 600 characters and 90 seconds, and repairs a stored transcript only after a dry run and a backup.
 - Exact Prompt: `The far side of my call shows up twice under You and one You line is minutes long. Fix the transcript and let me repair older meetings safely.`
@@ -94,6 +94,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-269
+- Playbook ID: MUE-250
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/bleed-filter.md`

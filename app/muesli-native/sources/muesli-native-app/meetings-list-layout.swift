@@ -399,11 +399,6 @@ enum MeetingsBottomEdge {
         documentOpen: Bool = false
     ) -> (composer: Composer, showsActionBar: Bool) {
         if documentOpen { return (chatPanelOpen ? .panel : .collapsed, false) }
-        // Time Turner and Vidshots own the bottom action bar without a docked composer: Ask
-        // opens the chat window and Actions opens the page's own action panel.
-        if tab == .timeTurner || tab == .vidshots {
-            return searchActive ? (.none, false) : (.none, true)
-        }
         guard [.dictations, .meetings, .people].contains(tab) else { return (.none, false) }
         guard !searchActive else { return (.docked, false) }
         if tab == .meetings, navigation != .browser || showsPeople { return (.docked, false) }
@@ -926,13 +921,13 @@ struct MeetingsDetailPane: View {
 
 // MARK: - 7. ACTIVITY SCOPE
 /// What the Meetings page lists. Meetings is its own list; every other scope shows the activity
-/// feed, one day-grouped list of meetings, dictations, Cotypist runs, Quill conversations and
-/// Vidshots, or of one of those kinds.
+/// feed, one day-grouped list of meetings, dictations, Cotypist runs and Quill conversations,
+/// or of one of those kinds.
 enum MeetingsActivityScope: String, CaseIterable, Equatable, Sendable {
-    case meetings, all, dictations, cotypist, quill, vidshots
+    case meetings, all, dictations, cotypist, quill
 
     /// The scopes of the feed, in the order the scope menu lists them.
-    static let activities: [MeetingsActivityScope] = [.all, .dictations, .cotypist, .quill, .vidshots]
+    static let activities: [MeetingsActivityScope] = [.all, .dictations, .cotypist, .quill]
 
     var label: String {
         switch self {
@@ -941,7 +936,6 @@ enum MeetingsActivityScope: String, CaseIterable, Equatable, Sendable {
         case .dictations: return "Dictations"
         case .cotypist: return "Cotypist"
         case .quill: return "Quill"
-        case .vidshots: return "Vidshots"
         }
     }
 
@@ -955,7 +949,6 @@ enum MeetingsActivityScope: String, CaseIterable, Equatable, Sendable {
         case .dictations: return "mic"
         case .cotypist: return "text.cursor"
         case .quill: return "quote.bubble"
-        case .vidshots: return "video"
         }
     }
 

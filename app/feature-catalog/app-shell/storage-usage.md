@@ -21,7 +21,7 @@ The user meets the section on the General pane of Settings, between the "Permiss
 
 ## 2. HOW IT WORKS
 
-`LocalStorageUsageView` scans the support directory and known model roots on a detached utility task. It shows the total, a bar of the categories and a row for each category. The bar takes the four rationed status hues for the first four categories and three grays for the rest, as the color ledger in `design-system/styles/mapping.md` sets. The rows are "Downloaded models", "Meeting audio", "Meeting video", "Vidshot captures", "Notes, transcripts & app database", "Audio waveform cache" and "Other app data".
+`LocalStorageUsageView` scans the support directory and known model roots on a detached utility task. It shows the total, a bar of the categories and a row for each category. The bar takes the three rationed status hues for the first three categories and three grays for the rest, as the color ledger in `design-system/styles/mapping.md` sets. The rows are "Downloaded models", "Meeting audio", "Meeting video", "Notes, transcripts & app database", "Audio waveform cache" and "Other app data".
 
 The user can rescan with the "Refresh storage usage" button. When models are present, the "Downloaded models" row expands to list each model and its size.
 

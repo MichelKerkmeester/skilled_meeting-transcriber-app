@@ -1,10 +1,10 @@
 ---
-title: "MUE-260 -- Try the dictionary on a text"
-description: "This scenario checks Try the dictionary on a text for MUE-260: each replacement of a typed text and of the lane's fixture meeting comes back with its line, the words heard, the entry and whether it changes the text, a piped text with Windows line breaks keeps its lines, bad input is refused with its own exit status, and nothing is saved"
+title: "MUE-241 -- Try the dictionary on a text"
+description: "This scenario checks Try the dictionary on a text for MUE-241: each replacement of a typed text and of the lane's fixture meeting comes back with its line, the words heard, the entry and whether it changes the text, a piped text with Windows line breaks keeps its lines, bad input is refused with its own exit status, and nothing is saved"
 version: 1.0.0.0
 ---
 
-# MUE-260 -- Try the dictionary on a text
+# MUE-241 -- Try the dictionary on a text
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - In the lane, the library holds one completed meeting imported from the fixture audio file: press Command-K and choose **Import audio file…**. Its transcript holds the word `budget`.
 - The fixture meeting is open in the lane app with **Transcript** selected.
 
-- Feature ID: MUE-260
+- Feature ID: MUE-241
 - Feature Name: Try the dictionary on a text
 - Scenario Objective: The typed text turns `zentrabax` into `Zentrabox` as a fuzzy match, the changed-only list drops the exact match, two sources are refused, the fixture meeting shows `budget` turned into `Caivex` with its timestamps and speaker labels kept, a piped text with a byte order mark and Windows line breaks keeps its two lines and labels, bytes that are not UTF-8 and a file that is not a library are refused with status 4 and 6, and the meeting in the lane app still reads `budget`.
 - Exact Prompt: `I want to see what my muesli dictionary would change in a piece of text before I rely on it in a meeting.`
@@ -108,6 +108,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-260
+- Playbook ID: MUE-241
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-apply.md`

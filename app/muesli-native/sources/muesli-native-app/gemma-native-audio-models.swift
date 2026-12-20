@@ -49,7 +49,7 @@ enum GemmaNativeAudioModels {
             config.computeUnits = VadConfig.default.computeUnits
             return try await VadManager(vadModel: MLModel.load(contentsOf: modelURL, configuration: config))
         } catch {
-            throw NSError(domain: "FeedbackCapture", code: 1,
+            throw NSError(domain: "GemmaAudio", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: "Installed Gemma VAD unavailable: \(error.localizedDescription)"])
         }
     }

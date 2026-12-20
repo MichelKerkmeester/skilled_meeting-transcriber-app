@@ -20,11 +20,11 @@ struct HistoryCommand: ParsableCommand {
 }
 
 struct HistorySample: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "sample", abstract: "Sample a fixed interval across screen OCR and explicitly selected sources. Partial coverage; no model call.")
+    static let configuration = CommandConfiguration(commandName: "sample", abstract: "Sample a fixed interval across explicitly selected sources. Partial coverage; no model call.")
     @OptionGroup var global: GlobalOptions
     @Option(name: .long, help: "Inclusive ISO-8601 timestamp with timezone.") var from: String
     @Option(name: .long, help: "Exclusive ISO-8601 timestamp with timezone (at most 31 days).") var until: String
-    @Option(name: .long, help: "Comma-separated meetings,dictations,commands,quill,cotypist,chat,vidshots. Omit for screen history only.") var sources = ""
+    @Option(name: .long, help: "Comma-separated meetings,dictations,commands,quill,cotypist,chat.") var sources = ""
     @Option(name: .long, help: "Optional topic; at most 300 UTF-8 bytes. Applied before sampling.") var query = ""
     func run() throws {
         do { try execute() }
@@ -41,11 +41,7 @@ struct HistorySample: ParsableCommand {
             guard let kind = MuesliHistoryKind(rawValue: String(name)) else { throw CLIError.invalidInput("Unknown history source: \(name)") }
             return kind
         })
-        let root = context.supportDirectory.appendingPathComponent("visual-memory")
-        // A never-created catalog is empty history. An existing unreadable catalog
-        // remains an error; don't turn a permission/corruption failure into absence.
-        let screen = FileManager.default.fileExists(atPath: root.appendingPathComponent("catalog.sqlite").path) ? root : nil
-        let packet = try MuesliHistoryAccess(databaseURL: context.databaseURL, screenRoot: screen)
+        let packet = try MuesliHistoryAccess(databaseURL: context.databaseURL)
             .sample(interval: .init(start: start, end: end), kinds: kinds, query: query)
         emitSuccess(command: "muesli-cli history sample", data: packet, dbPath: context.databaseURL, dateEncodingStrategy: historyDateEncoding)
     }
@@ -63,7 +59,7 @@ struct HistorySample: ParsableCommand {
 }
 
 struct HistoryRead: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "read", abstract: "Read a current, revisioned text record. For meetings/screens use meetings get or time-turner get.")
+    static let configuration = CommandConfiguration(commandName: "read", abstract: "Read a current, revisioned text record. For meetings use meetings get.")
     @OptionGroup var global: GlobalOptions
     @Argument var kind: String
     @Argument var id: String
@@ -74,7 +70,7 @@ struct HistoryRead: ParsableCommand {
     }
     private func execute() throws {
         guard let kind = MuesliHistoryKind(rawValue: kind), kind != .meetings else {
-            throw CLIError.invalidInput("Choose dictations, commands, quill, cotypist, chat or vidshots.")
+            throw CLIError.invalidInput("Choose dictations, commands, quill, cotypist or chat.")
         }
         let context = CLIContext(options: global)
         guard let source = try MuesliHistoryReader(databaseURL: context.databaseURL).read(kind: kind, id: id) else {

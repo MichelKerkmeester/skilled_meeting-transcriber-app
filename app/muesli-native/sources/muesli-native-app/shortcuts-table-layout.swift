@@ -69,7 +69,6 @@ extension ShortcutAssignment {
     func tableTitle(dictationToggles: Bool) -> String {
         switch self {
         case .meetingRecording: "Start or stop meeting recording"
-        case .feedbackCapture: "Record a Vidshot"
         case .dictation: dictationToggles ? "Start or stop dictation" : "Hold to dictate"
         case .quil: "Hold to edit with Quill"
         case .computerUse: "Hold for a computer use command"
@@ -78,7 +77,7 @@ extension ShortcutAssignment {
 
     var tableArea: ShortcutsArea {
         switch self {
-        case .meetingRecording, .feedbackCapture: .recording
+        case .meetingRecording: .recording
         case .dictation: .dictation
         case .quil, .computerUse: .quillAndComputerUse
         }
@@ -88,7 +87,6 @@ extension ShortcutAssignment {
     var switchTitle: String {
         switch self {
         case .meetingRecording: "Meeting recording shortcut"
-        case .feedbackCapture: "Vidshot shortcut"
         case .dictation: "Push to talk dictation"
         case .quil: "Quill shortcut"
         case .computerUse: "Computer use shortcut"
@@ -102,7 +100,6 @@ extension ShortcutAssignment {
         case .computerUse: "cua_shortcut"
         case .quil: "quill"
         case .meetingRecording: "meeting_shortcut"
-        case .feedbackCapture: "feedback_capture"
         }
     }
 
@@ -112,7 +109,6 @@ extension ShortcutAssignment {
         case .computerUse: \.enableComputerUseHotkey
         case .quil: \.enableQuilMode
         case .meetingRecording: \.enableMeetingRecordingHotkey
-        case .feedbackCapture: \.enableFeedbackCapture
         }
     }
 
@@ -123,12 +119,11 @@ extension ShortcutAssignment {
         case .computerUse: .computerUseDefault
         case .quil: .quilDefault
         case .meetingRecording: .meetingRecordingDefault
-        case .feedbackCapture: .feedbackCaptureDefault
         }
     }
 
-    /// The page's table order of the five global shortcuts.
-    static let tableOrder: [ShortcutAssignment] = [.meetingRecording, .feedbackCapture, .dictation, .quil, .computerUse]
+    /// The page's table order of the four global shortcuts.
+    static let tableOrder: [ShortcutAssignment] = [.meetingRecording, .dictation, .quil, .computerUse]
 }
 
 // MARK: - 5. KEY CAP TEXT
@@ -272,15 +267,11 @@ enum ShortcutsTableLogic {
         return rowTitle(menuTitle: item.title.replacingOccurrences(of: "…", with: ""))
     }
 
-    /// Names that keep their capitals inside a row title, because they name a page or feature.
-    private static let properNames: Set<String> = ["Time Turner"]
-
     /// A menu item's title as a table row: the menu bar keeps the macOS title case ("Zoom In"),
     /// while every row of the table reads in sentence case ("Zoom in"), like the screen's own rows.
     /// The app's own name keeps its spelling, even when it spans several words, so
     /// "Hide Skilled Transcriber" and a dev lane's "Hide muesli" both read as the menu shows them.
     static func rowTitle(menuTitle: String) -> String {
-        guard !properNames.contains(menuTitle) else { return menuTitle }
         let words = menuTitle.split(separator: " ", omittingEmptySubsequences: false)
         guard let first = words.first, words.count > 1 else { return menuTitle }
         let appName = AppIdentity.displayName
@@ -386,10 +377,7 @@ enum ShortcutConflictLogic {
         let hotkey = config[keyPath: assignment.keyPath]
         for other in ShortcutAssignment.tableOrder where other != assignment && config[keyPath: other.enableKeyPath] {
             let otherKey = config[keyPath: other.keyPath]
-            let overlaps = assignment == .feedbackCapture || other == .feedbackCapture
-                ? ShortcutHotkeyPolicy.feedbackCaptureHotkeysConflict(hotkey, otherKey)
-                : ShortcutHotkeyPolicy.hotkeysConflict(hotkey, otherKey)
-            if overlaps {
+            if ShortcutHotkeyPolicy.hotkeysConflict(hotkey, otherKey) {
                 return "Conflicts with \(other.tableTitle(dictationToggles: config.isDictationCombinationToggle))"
             }
         }

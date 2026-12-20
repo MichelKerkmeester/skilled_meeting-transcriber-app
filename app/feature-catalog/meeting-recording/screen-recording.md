@@ -36,8 +36,8 @@ A user chooses "Record Screen…" in the meeting view or the status bar menu and
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/screen-video-recorder.swift` | Shared | line 15: ScreenVideoRecorder writes the screen video and the meeting audio |
-| `muesli-native/sources/muesli-native-app/visual-memory-controller.swift` | Handler | line 262: requestRecording runs the permission check and the source picker |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8768: startMeetingScreenRecording connects the meeting audio sink |
+| `muesli-native/sources/muesli-native-app/meeting-screen-recording-controller.swift` | Handler | line 152: requestRecording runs the permission check and the source picker |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8505: startMeetingScreenRecording connects the meeting audio sink |
 | `muesli-native/sources/muesli-native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the clips and the "Record Screen…" control |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 282: setScreenAudioSink forwards meeting samples to the video recorder |
 | `muesli-native/sources/muesli-core/meeting-video-audio.swift` | Shared | line 27: MeetingVideoAudioBuffer mixes microphone and system samples |
@@ -46,7 +46,6 @@ A user chooses "Record Screen…" in the meeting view or the status bar menu and
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift` | Automated test | Drives `ScreenVideoRecorder` with synthetic frames and audio |
 | `muesli-native/tests/muesli-tests/meeting-video-audio-tests.swift` | Automated test | Checks the timestamped mix in `MeetingVideoAudioBuffer` |
 
 ---

@@ -1,10 +1,10 @@
 ---
-title: "MUE-184 -- Transcribe an audio file"
-description: "This scenario checks Transcribe an audio file for MUE-184: a local audio file becomes plain text, JSON and a Markdown file and can be saved as a meeting."
+title: "MUE-172 -- Transcribe an audio file"
+description: "This scenario checks Transcribe an audio file for MUE-172: a local audio file becomes plain text, JSON and a Markdown file and can be saved as a meeting."
 version: 1.0.0.0
 ---
 
-# MUE-184 -- Transcribe an audio file
+# MUE-172 -- Transcribe an audio file
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - **Parakeet Unified** is downloaded on the **Models** page.
 - No meeting titled `Lantern Orchard CLI import` is in the library.
 
-- Feature ID: MUE-184
+- Feature ID: MUE-172
 - Feature Name: Transcribe an audio file
 - Scenario Objective: The default call prints the transcript, while the JSON call reports the model and a saved meeting id and the Markdown call writes a file with the transcript.
 - Exact Prompt: `I want to turn a recording I already made into text without opening the app.`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-184
+- Playbook ID: MUE-172
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/transcribe.md`

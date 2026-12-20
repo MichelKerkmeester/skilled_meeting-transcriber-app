@@ -13,7 +13,7 @@ version: 1.0.0.0
 This scenario checks the three cards of the recording indicator style and the rows each choice shows. Every card carries a preview at rest and while recording, so the choice can be judged without starting a dictation. The rows under the cards decide whether the indicator stays visible, where it sits and whether it shows the shortcut.
 
 
-Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
 ---
 
 ## 2. SCENARIO CONTRACT

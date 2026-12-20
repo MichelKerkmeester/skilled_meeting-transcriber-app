@@ -1,10 +1,10 @@
 ---
-title: "MUE-219 -- Live meeting or In person"
-description: "This scenario checks Live meeting or In person for MUE-219: the Up next line's menu switches an upcoming event's mode, the meeting starts in it, and a live switch moves to the other mode or reads the old one back."
+title: "MUE-200 -- Live meeting or In person"
+description: "This scenario checks Live meeting or In person for MUE-200: the Up next line's menu switches an upcoming event's mode, the meeting starts in it, and a live switch moves to the other mode or reads the old one back."
 version: 1.0.0.0
 ---
 
-# MUE-219 -- Live meeting or In person
+# MUE-200 -- Live meeting or In person
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - **Settings > Meetings > Recording > Capture mode** is **Automatic**.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-219
+- Feature ID: MUE-200
 - Feature Name: Live meeting or In person
 - Scenario Objective: The Up next line's menu switches the event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
 - Exact Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-219
+- Playbook ID: MUE-200
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/capture-mode.md`

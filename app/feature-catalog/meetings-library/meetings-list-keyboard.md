@@ -59,7 +59,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` | Shared | `MuesliSearchBar` draws the search line, and `MuesliSearchFieldLogic` decides what Escape does |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel and draws the action bar under it |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 438: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 433: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
 
 ### Validation And Tests
 

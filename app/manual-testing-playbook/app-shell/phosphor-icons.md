@@ -1,10 +1,10 @@
 ---
-title: "MUE-277 -- Phosphor icons"
-description: "This scenario checks Phosphor icons for MUE-277: every changeable glyph is a Phosphor vector in the right weight and size, composed badges keep the weak matches meaningful, stored template and menu bar names translate on read, the custom marks stay custom, and About credits Phosphor Icons."
+title: "MUE-258 -- Phosphor icons"
+description: "This scenario checks Phosphor icons for MUE-258: every changeable glyph is a Phosphor vector in the right weight and size, composed badges keep the weak matches meaningful, stored template and menu bar names translate on read, the custom marks stay custom, and About credits Phosphor Icons."
 version: 1.0.0.0
 ---
 
-# MUE-277 -- Phosphor icons
+# MUE-258 -- Phosphor icons
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The library has at least one meeting, or the empty state of a page is visible.
 - A meeting template exists in Templates (the built-in templates count).
 
-- Feature ID: MUE-277
+- Feature ID: MUE-258
 - Feature Name: Phosphor icons
 - Scenario Title: Phosphor icons across the app
 - Scenario Objective: Confirm that line glyphs draw in the Bold weight, state glyphs in Fill, display glyphs in Regular, weak matches carry their composed badge, stored symbol names translate on read, the custom marks stay custom and About credits Phosphor Icons under MIT.
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Look at the sidebar: the Search row, Meetings, People, Dictionary, Timeline, Dictations, Chat, Models, Settings and About rows.
+1. Look at the sidebar: the Search row, Meetings, People, Dictionary, Dictations, Chat, Models, Settings and About rows.
 2. Press Command-K on the Meetings page and read the icon column of the actions panel.
 3. Open Settings and read the toolbar tab icons, then open About and press View notices.
 4. In About, scroll the third-party notices list to the Phosphor Icons row.
@@ -40,7 +40,7 @@ Preconditions:
 7. Open an empty page, for example Search with no query result or an empty folder in the meetings browser.
 8. Start a dictation from the menu bar and read the recording control, then stop it.
 9. Open the Meetings list and click the folder action, then look at the new-folder row.
-10. Look at the Time Turner sidebar row and the Vidshot sidebar row, then open Quill from Settings and read the Quill header.
+10. Open Quill from Settings and read the Quill header and its mark.
 11. Press Command-K and read the first row's icon on a row with a microphone action such as Attach a meeting.
 12. Close the panel and look at the date filter glyph at the right end of the gray line under the Meetings search.
 
@@ -55,7 +55,7 @@ Preconditions:
 - Step 7: the empty state glyph is 32 points in the Regular weight, lighter than the Bold line glyphs beside it.
 - Step 8: the recording control shows the filled play and pause state glyphs, and the stop control is the filled stop square.
 - Step 9: the new-folder action shows a folder with a small plus badge at its lower trailing corner, with a clear gap between the plus and the folder.
-- Step 10: the Time Turner, Vidshot and Quill marks are unchanged custom artwork, not Phosphor glyphs.
+- Step 10: the Quill mark is unchanged custom artwork, not a Phosphor glyph.
 - Step 11: a weak match such as the microphone with a plus badge draws the microphone with a small plus at its lower trailing corner, set off by a clear gap so the plus does not cross the microphone.
 - Step 12: the filter glyph reads clearly in the gray line's ink, as bright as the chevron beside it, not as a near-black mark.
 
@@ -98,6 +98,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-277
+- Playbook ID: MUE-258
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/phosphor-icons.md`

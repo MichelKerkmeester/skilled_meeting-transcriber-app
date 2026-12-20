@@ -12,7 +12,7 @@ import MuesliCore
 
 // MARK: - 2. SHORTCUTS
 enum ActivityShortcuts {
-    /// Return copies a row's text, or opens a meeting or a Vidshot.
+    /// Return copies a row's text, or opens a meeting.
     static let primary = MuesliShortcut.returnKey
     static let paste = MuesliShortcut(key: .returnKey, .command)
     static let details = MuesliShortcut("y", .command)
@@ -26,10 +26,10 @@ enum ActivityShortcuts {
 
 // MARK: - 3. ROWS
 enum ActivityKind: Equatable {
-    case dictation, meeting, cotypist, quill, vidshot
+    case dictation, meeting, cotypist, quill
 }
 
-/// What Return does on a row: text is copied, a meeting or a Vidshot opens.
+/// What Return does on a row: text is copied, a meeting opens.
 enum ActivityPrimary: Equatable {
     case copy(String)
     case open(String)
@@ -143,12 +143,6 @@ enum ActivityListLogic {
                                icon: .symbol("quote.bubble"), accessories: [.text(turns)] + tail(),
                                primary: .copy("Copy answer"), text: record.turns.last?.answer,
                                hasDetails: true)
-        case .vidshot(let record):
-            let seconds = Int(max(0, record.durationMs / 1000))
-            return ActivityRow(id: entry.id, kind: .vidshot, time: time, title: "Vidshot",
-                               icon: .symbol("video"),
-                               accessories: tail(.text(String(format: "%d:%02d", seconds / 60, seconds % 60))),
-                               primary: .open("Open Vidshot"), text: nil, hasDetails: false)
         }
     }
 
@@ -279,7 +273,6 @@ enum ActivityPanelLogic {
         case .meeting: return "Meeting"
         case .cotypist: return "Cotypist"
         case .quill: return "Quill"
-        case .vidshot: return "Vidshot"
         }
     }
 
@@ -353,11 +346,6 @@ enum ActivityActionLogic {
                                             symbol: isExpanded ? "chevron.up" : "chevron.down",
                                             shortcut: ActivityShortcuts.details))
         }
-        if case .vidshot(let record) = entry {
-            let busy = record.state == .recording || record.state == .processing
-            items.append(ActivityActionItem(id: .copy, title: "Copy summary and transcript", symbol: "doc.on.doc",
-                                            isEnabled: !busy))
-        }
         if case .dictation(let record) = entry, record.computerUseTrace != nil, record.source != "quil" {
             items.append(ActivityActionItem(id: .copyTrace, title: "Copy CUA trace", symbol: "list.bullet.clipboard"))
         }
@@ -375,9 +363,6 @@ enum ActivityActionLogic {
         case .dictation: title = "Delete dictation…"
         case .cotypist: title = "Remove from activity…"
         case .quill: title = "Delete Quill conversation…"
-        case .vidshot(let record):
-            title = "Delete Vidshot…"
-            enabled = record.state != .recording && record.state != .processing
         }
         return ActivityActionItem(id: .delete, title: title, symbol: "trash", shortcut: ActivityShortcuts.delete,
                                   isDestructive: true, isEnabled: enabled)
@@ -392,9 +377,6 @@ enum ActivityActionLogic {
             return ("Remove from activity", "Remove", "The accepted Cotypist suggestions of this run leave the activity feed.")
         case .quill:
             return ("Delete Quill Conversation", "Delete", "Every question and answer of this conversation will be deleted.")
-        case .vidshot:
-            return ("Delete this Vidshot and all its files?", "Delete Vidshot",
-                    "The video, narration, transcript, frames, and capture data will be deleted.")
         case .meeting:
             return ("Delete Meeting", "Delete", "")
         }

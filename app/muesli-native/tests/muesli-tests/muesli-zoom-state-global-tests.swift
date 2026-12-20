@@ -639,19 +639,6 @@ extension MuesliZoomGlobalTests {
         setGlobalZoom(.actualSize)
         defer { setGlobalZoom(.actualSize) }
 
-        let pill = FeedbackCapturePillView(state: .readyToCopy(partial: "frames failed"), copy: {}, reduceMotionOverride: true)
-        let (pillWindow, pillHost) = host(pill)
-        defer { pillWindow.contentView = nil }
-        await expectIgnoresZoom(pillHost, "feedback-capture-pill")
-        // A fresh pill built at 200% also matches, so no untracked read hides a zoom.
-        let pillActual = await stableCapture(pillHost)
-        setGlobalZoom(.percent200)
-        let (freshPillWindow, freshPill) = host(FeedbackCapturePillView(state: .readyToCopy(partial: "frames failed"), copy: {}, reduceMotionOverride: true))
-        defer { freshPillWindow.contentView = nil }
-        let pillFresh = await stableCapture(freshPill)
-        expectSamePixels(pillActual, pillFresh, "feedback-capture-pill-fresh")
-        setGlobalZoom(.actualSize)
-
         let instruction = NotchLiveInstructionView(
             instruction: "Open the synthetic report", status: "Reading the page", appName: "Notes",
             appIcon: nil, accent: .blue, requiresReview: true, onCollapse: {}, onCancel: {}

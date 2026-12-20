@@ -11,7 +11,7 @@ The header row of a list page, joined to the page header under it, the foot of a
 
 **Usage.**
 
-- Use the `list` style as the header of every list page: Meetings, Dictations, People, Time Turner, Vidshots, Dictionary, Templates, Models, Shortcuts and Insights. The dashboard draws it once for its list screens, along the top of the detail column.
+- Use the `list` style as the header of every list page: Meetings, Dictations, People, Dictionary, Templates, Models, Shortcuts and Insights. The dashboard draws it once for its list screens, along the top of the detail column.
 - Use `footer` placement where the bar belongs to a floating surface or a document: global search, the meeting page and the chat history column.
 - Pass the bar's placement to `MuesliActionPanelOverlay` so the Command-K panel drops from the header bar's Actions button, or rises over a footer bar.
 - Use the `setup` style for the onboarding footer on every view.

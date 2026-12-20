@@ -1,10 +1,10 @@
 ---
-title: "MUE-224 -- Feature tour"
-description: "This scenario checks Feature tour for MUE-224: a tour started from the menu bar dims the dashboard, points at one control per step and moves on with the step buttons"
+title: "MUE-205 -- Feature tour"
+description: "This scenario checks Feature tour for MUE-205: a tour started from the menu bar dims the dashboard, points at one control per step and moves on with the step buttons"
 version: 1.0.0.0
 ---
 
-# MUE-224 -- Feature tour
+# MUE-205 -- Feature tour
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is open and has finished onboarding, so the dashboard opens.
 - No tour overlay and no tour invitation is on screen.
 
-- Feature ID: MUE-224
+- Feature ID: MUE-205
 - Feature Name: Feature tour
 - Scenario Objective: The menu bar item starts the tour, the callout counts its steps and the skip and close buttons end it.
 - Exact Prompt: `I want to replay the walkthrough and move through its steps.`
@@ -40,11 +40,11 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the menu bar menu opens with **What's New in muesli** among its items.
-- Step 2: the dashboard window comes forward on the **Meetings** page, dimmed, with a callout that reads **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 12`.
-- Step 3: the callout reads **VIDSHOTS** and `2 of 12`, a **Back** button shows and the **Vidshots** row is selected in the sidebar.
-- Step 4: the callout reads `1 of 12` again and **Back** is gone.
+- Step 2: the dashboard window comes forward on the **Meetings** page, dimmed, with a callout that reads **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 10`.
+- Step 3: the callout reads **CHAT**, **Ask your meetings** and `2 of 10`, a **Back** button shows and the **Chat** row is selected in the sidebar.
+- Step 4: the callout reads `1 of 10` again and **Back** is gone.
 - Step 5: the dimming and the callout disappear and the dashboard responds to a click.
-- Step 6: the same first callout shows `1 of 12` again.
+- Step 6: the same first callout shows `1 of 10` again.
 - Step 7: the overlay closes and the dashboard responds to a click.
 
 ### Evidence
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-224
+- Playbook ID: MUE-205
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/feature-tour.md`

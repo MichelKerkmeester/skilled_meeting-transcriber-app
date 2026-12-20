@@ -189,8 +189,6 @@ final class Fixture {
     var peopleExpanded: String?
     /// A search, selection or recording row the Shortcuts page draws itself in.
     var shortcutsPreview: ShortcutsRenderPreview?
-    /// Set while the conflict shot has given Vidshot a taken key, so reset puts the default back.
-    var seededShortcutConflict = false
     /// Set while the open meeting sits in the folder for the folder shot, so reset files it back.
     var movedOpenMeeting = false
     /// The nested folder and the meeting moved into it for the folder grouping pictures, put
@@ -488,13 +486,6 @@ final class Fixture {
                 $0.customMeetingTemplates = []
                 $0.defaultMeetingTemplateID = MeetingTemplates.autoID
             }
-        }
-        if seededShortcutConflict {
-            _ = controller.updateConfig {
-                $0.enableFeedbackCapture = false
-                $0.feedbackCaptureHotkey = .feedbackCaptureDefault
-            }
-            seededShortcutConflict = false
         }
         meetingPlayerPreview = nil
         meetingRecordingElapsedText = nil
@@ -2318,15 +2309,6 @@ enum ScreenCatalog {
                 fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation", recording: .dictation, held: [.control, .option])
                 fixture.show(.shortcuts)
             },
-            settings("22c-shortcuts-conflict", "Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar") { fixture in
-                _ = fixture.controller.updateConfig {
-                    $0.enableFeedbackCapture = true
-                    $0.feedbackCaptureHotkey = .combination(modifiers: [.command], keyCode: 38)
-                }
-                fixture.seededShortcutConflict = true
-                fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-feedbackCapture")
-                fixture.show(.shortcuts)
-            },
             settings("22d-shortcuts-search", "Shortcuts filtered by a search for \"meeting\": the filtered count, the matching rows with their availability column and no-results Clear search state") { fixture in
                 fixture.shortcutsPreview = ShortcutsRenderPreview(query: "meeting")
                 fixture.show(.shortcuts)
@@ -2357,8 +2339,6 @@ enum ScreenCatalog {
                   size: NSSize(width: 620, height: 520)) { _ in
                 AnyView(AboutNoticesView(focus: .modelTerms))
             },
-            page("24-time-turner", "Time Turner with capture off and no history: the 55 point header with the Screen history off chip, the centered 564 point setup card explaining focused-window capture, local storage and exclusions before confirmation, and the action bar heading the page with the privacy note, Ask and Actions") { $0.show(.timeTurner) },
-            page("25-vidshots", "Vidshots with recording off: the centered Record a Vidshot title and subtitle above the 472 point blocker card with Open settings, and the action bar heading the page with the privacy note, Ask and Actions") { $0.show(.vidshots) },
         ]
         let panes: [(SettingsPane, String)] = [
             (.general, "General"), (.dictation, "Dictations"), (.meetings, "Meetings"),
@@ -2849,26 +2829,6 @@ enum NotchCatalog {
                         .frame(width: 460)
                     }
                     .frame(width: 460, height: 242)
-                    .environment(\.muesliZoomExempt, true)
-                )
-            }),
-            surface("53-feedback-pill-recording", "Feedback capture pill, recording: the labelled Discard control with its consequence, the red dot, the quiet waveform, the elapsed time and Finish") {
-                AnyView(FeedbackCapturePillView(state: .recording(seconds: 42, deadMicrophone: false)))
-            },
-            surface("54-feedback-pill-ready", "Feedback capture pill, ready to copy: Ready beside the enabled Copy main action and Open next, with spacing between status and actions") {
-                AnyView(FeedbackCapturePillView(state: .readyToCopy(partial: nil), copy: {}))
-            },
-            .init(name: "55-feedback-pill-failed",
-                  state: "Feedback capture pill, failed at 420 by 67: the amber warning glyph, Vidshot saved without transcript over Transcription model isn't loaded. and the trailing Open Vidshot primary pill",
-                  size: NSSize(width: 420, height: 67),
-                  view: { _ in
-                AnyView(
-                    ZStack {
-                        MuesliTheme.backgroundBase
-                        FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true))
-                            .frame(width: 404, height: 67)
-                    }
-                    .frame(width: 420, height: 67)
                     .environment(\.muesliZoomExempt, true)
                 )
             }),
@@ -4044,7 +4004,7 @@ enum ComponentCatalog {
                         horizontalInset: MuesliPaneHeaderMetrics.pageInset,
                         showsBottomHairline: true,
                         trailing: AnyView(
-                            MuesliBadge(text: "Screen history off", tone: .neutral,
+                            MuesliBadge(text: "Experimental", tone: .neutral,
                                         neutralInk: MuesliTheme.textSecondary)
                         ),
                         leading: {
@@ -4075,7 +4035,7 @@ enum ComponentCatalog {
                         actionTitle: ProgressStatusRow.backToMeetingsTitle,
                         action: {}
                     )
-                    MuesliNotice(style: .info, presentation: .blocker, title: "Vidshot is off", message: "Turn it on in Settings under Experimental.", actionTitle: "Open settings", action: {})
+                    MuesliNotice(style: .info, presentation: .blocker, title: "Feature is off", message: "Turn it on in Settings under Experimental.", actionTitle: "Open settings", action: {})
                     MuesliNotice(style: .warning, presentation: .blocker, title: "Microphone is busy", message: "Finish the other recording first.", actionTitle: "Try again", action: {})
                     MuesliNotice(style: .info, presentation: .bar, title: "Tip:", message: "format words per app", actionTitle: "Set up", action: {}, dismissHelp: "Skip app formatting", onDismiss: {})
                     MuesliNotice(style: .info, presentation: .toast, message: "Moved to Client projects", actionTitle: "Undo", action: {})
@@ -4576,16 +4536,6 @@ enum ComponentCatalog {
             },
             gallery("recording-indicator-style-picker", "Recording indicator style picker: the Recording indicator title, the shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected", width: 592) { _ in
                 AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in }))
-            },
-            gallery("vidshot-pill", "Vidshot pill: the recording state with its labelled Discard control, the quiet and disconnected microphone cues, ready with enabled Copy and Open, ready with Copy dim without a callback, the retained failure with Open Vidshot and the lost failure without a recovery action", width: 520) { _ in
-                AnyView(VStack(alignment: .leading, spacing: 14) {
-                    row("recording") { FeedbackCapturePillView(state: .recording(seconds: 42, deadMicrophone: false)) }
-                    row("dead microphone") { FeedbackCapturePillView(state: .recording(seconds: 5, deadMicrophone: true)) }
-                    row("ready enabled") { FeedbackCapturePillView(state: .readyToCopy(partial: nil), copy: {}) }
-                    row("ready dim") { FeedbackCapturePillView(state: .readyToCopy(partial: nil)) }
-                    row("failed retained") { FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true)) }
-                    row("failed lost") { FeedbackCapturePillView(state: .failed(stage: "Save", message: "The disk was unavailable.", retainedMedia: false)) }
-                })
             },
             gallery("model-uses", "Model use list for one shared download: an active feature and two downloaded features, and a not downloaded use", width: 520) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {

@@ -150,9 +150,6 @@ struct ShortcutsView: View {
             reconcileIndependentShortcutState()
             if !enabled, recordingTarget == .quil { stopRecording() }
         }
-        .onChange(of: appState.config.enableFeedbackCapture) { _, enabled in
-            if !enabled, recordingTarget == .feedbackCapture { stopRecording() }
-        }
         .onChange(of: appState.config.enableMeetingRecordingHotkey) { _, enabled in
             reconcileIndependentShortcutState()
             if !enabled, recordingTarget == .meetingRecording { stopRecording() }
@@ -406,9 +403,6 @@ struct ShortcutsView: View {
             }
             if assignment == .dictation, recorder.rejectedChord {
                 return .init(text: ShortcutHotkeyPolicy.dictationShortcutMessage, isWarning: true)
-            }
-            if assignment == .feedbackCapture, recorder.rejectedChord {
-                return .init(text: "Choose a modifier and letter chord.", isWarning: true)
             }
             return .init(text: recordingPrompt(for: assignment), isWarning: false)
         }
@@ -841,7 +835,6 @@ struct ShortcutsView: View {
     private func recordingPrompt(for target: ShortcutAssignment) -> String {
         switch target {
         case .meetingRecording: "Press a key or modifier. Escape cancels, Delete clears."
-        case .feedbackCapture: "Press a modifier and a letter. Escape cancels, Delete clears."
         case .quil: "Press one key or a two-key shortcut. Escape cancels, Delete clears."
         case .dictation: "Press a modifier for Hold to talk, or a modifier and a key for Toggle. Escape cancels, Delete clears."
         case .computerUse: "Press a modifier key. Escape cancels, Delete clears."
@@ -943,8 +936,6 @@ struct ShortcutsView: View {
                 && !config.enableComputerUseHotkey
                 && config.quilHotkey == .quilDefault
                 && !config.enableQuilMode
-                && config.feedbackCaptureHotkey == .feedbackCaptureDefault
-                && !config.enableFeedbackCapture
                 && config.meetingRecordingHotkey == .meetingRecordingDefault
                 && !config.enableMeetingRecordingHotkey
                 && config.hotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds

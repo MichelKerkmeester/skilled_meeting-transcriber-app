@@ -14,7 +14,7 @@ The shared Stats line family of the meetings area: the quiet figures line and th
 
 - Use `MuesliStatsLine` for the figures line on Meetings and the activity feed, passing the same `ActivityStatsLogic.stats` values so both surfaces count alike.
 - Use `MuesliPrivacyControl` with `MuesliPrivacyNote` on the figures line, never a private copy of the switch or the explanation.
-- Keep `MuesliPrivacyLogic.explanation` as the one warning that names Time Turner and Cotypist before toggling.
+- Keep `MuesliPrivacyLogic.explanation` as the one warning that names Cotypist before toggling.
 - Never hide the Privacy explanation behind a native tooltip.
 
 Swift: `MuesliStatsLine`, `MuesliPrivacyControl`, `MuesliPrivacyNote` and `MuesliPrivacyLogic` in `design-system/molecules/muesli-stats-line.swift`.

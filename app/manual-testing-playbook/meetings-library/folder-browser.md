@@ -1,10 +1,10 @@
 ---
-title: "MUE-276 -- Folder browser"
-description: "This scenario checks Folder browser for MUE-276: the merged meetings browser with column 1, the width-driven default view, the one-row path header, date-grouped rows, the avatar stack and person card, back and forward returning to the same folder and selection, the retired meeting column, the view keys, the icon-size slider and per-place memory."
+title: "MUE-257 -- Folder browser"
+description: "This scenario checks Folder browser for MUE-257: the merged meetings browser with column 1, the width-driven default view, the one-row path header, date-grouped rows, the avatar stack and person card, back and forward returning to the same folder and selection, the retired meeting column, the view keys, the icon-size slider and per-place memory."
 version: 1.0.0.0
 ---
 
-# MUE-276 -- Folder browser
+# MUE-257 -- Folder browser
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - The fixture meetings have people attached, at least one meeting with four or more people.
 - The window is at least 1200 points wide at the start.
 
-- Feature ID: MUE-276
+- Feature ID: MUE-257
 - Feature Name: Folder browser
 - Scenario Title: Merged meetings browser in column, list and icon views with people
 - Scenario Objective: The browser opens in Columns on a wide window and List on a narrow one, column 1 lists All meetings, Unfiled and the folders, places open as date-grouped rows, the one header row carries the path with app-owned menus, and the person card opens from an avatar or a chip with working Open in People, Meetings with the person and Rename speaker.
@@ -106,6 +106,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-276
+- Playbook ID: MUE-257
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/folder-browser.md`

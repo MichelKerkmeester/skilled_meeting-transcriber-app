@@ -32,17 +32,19 @@ final class ConfigStore {
         var config = data.flatMap { try? decoder.decode(AppConfig.self, from: $0) } ?? AppConfig()
         deleteRemovedOpenRouterCredential()
         let legacy = credentials(in: config)
-        let hadRemovedOpenRouterState = data.map(Self.containsRemovedOpenRouterState) ?? false
+        let hadRemovedState = data.map {
+            Self.containsRemovedOpenRouterState($0) || RetiredFeatureCleanup.containsRemovedConfigKeys($0)
+        } ?? false
         do {
             if let data = try credentialVault.read(ConfigCredentials.account) {
                 let stored = try decoder.decode(ConfigCredentials.self, from: data)
                 apply(stored, to: &config)
                 savedCredentials = stored
-                if !legacy.isEmpty || hadRemovedOpenRouterState { try writeSanitized(config) }
+                if !legacy.isEmpty || hadRemovedState { try writeSanitized(config) }
             } else if !legacy.isEmpty {
                 try storeCredentials(legacy)
                 try writeSanitized(config)
-            } else if hadRemovedOpenRouterState {
+            } else if hadRemovedState {
                 try writeSanitized(config)
             }
             credentialStorageError = nil
@@ -147,8 +149,6 @@ final class ConfigStore {
         }
         if let chatDefault = object["chat_default"] as? [String: Any],
            let backend = chatDefault["backend"] as? String, backend.lowercased() == "openrouter" { return true }
-        if let recap = object["recap_model_selection"] as? [String: Any],
-           let backend = recap["backend"] as? String, backend.lowercased() == "openrouter" { return true }
         return false
     }
 

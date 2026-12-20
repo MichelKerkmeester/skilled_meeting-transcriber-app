@@ -135,7 +135,7 @@ The interface is achromatic. Color marks meaning and nothing else: live and reco
 
 | Color | Value | Source | Role in muesli | Never used for |
 | --- | --- | --- | --- | --- |
-| Coral Pulse | `#FF6363` | Raycast | Recording and live state: the recording dot, waveform, badge and stop button (dark ink label), the notch and floating indicator while live, the Vidshot capture dot, the top word of the Insights word cloud. Destructive labels and error text, and the open ring of a failed meeting in the meetings column, drawn as a ring so it never reads as the live dot | Links, focus, selection, plain buttons |
+| Coral Pulse | `#FF6363` | Raycast | Recording and live state: the recording dot, waveform, badge and stop button (dark ink label), the notch and floating indicator while live, the top word of the Insights word cloud. Destructive labels and error text, and the open ring of a failed meeting in the meetings column, drawn as a ring so it never reads as the live dot | Links, focus, selection, plain buttons |
 | Signal Amber | `#FFC531` | Muesli extension | Transcribing and processing, warnings and "needs input" notices | Decoration |
 | Success Green | `#59D499` | Raycast wash, status role by the Muesli extension | Done, connected, installed and granted states, their badges and dots, the screen capture menu bar dot, the track of a switch that is on (`MuesliSwitchStyle`) | Any action button: the old green Join and support buttons are neutral now |
 | Info Blue | `#56C2FF` | Raycast wash, status role by the Muesli extension | The computer-use cursor highlight and the edge of its pill, the "Computer use" notch title, the "Update" chip and update notice of the Models page | Links, selection, focus, any button, the recording player |

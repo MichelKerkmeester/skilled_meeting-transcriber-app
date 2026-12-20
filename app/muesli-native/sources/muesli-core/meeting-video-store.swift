@@ -6,7 +6,53 @@
 import Foundation
 import SQLite3
 
-// MARK: - 2. MEETING VIDEO STORE
+// MARK: - 2. MEETING VIDEO CLIP
+/// Device-local screen recording owned by a meeting. Codable keys stay stable so existing
+/// stored clips decode after the catalog that once wrote them is gone.
+public struct MeetingVideoClip: Codable, Identifiable, Sendable, Equatable {
+    public enum Kind: String, Codable, Sendable { case meetingVideo }
+    public var id: String
+    public var kind: Kind
+    public var meetingID: Int64?
+    public var capturedAt: Date
+    public var source: String
+    public var bundleID: String
+    public var text: String
+    public var appName: String?
+    public var windowTitle: String?
+    public var path: String
+    public var duration: Double
+    public var meetingOffset: Double
+    public var frameIndex: Int?
+    public var captureCompletedAt: Date?
+    public var pixelWidth: Int?
+    public var pixelHeight: Int?
+    /// Non-nil after media expiry; the clip identity remains readable.
+    public var mediaDeletedAt: Date?
+    public var bytes: Int64
+
+    public init(id: String = UUID().uuidString, kind: Kind, meetingID: Int64? = nil,
+                capturedAt: Date = Date(), source: String, bundleID: String = "", text: String = "",
+                path: String, duration: Double = 0, meetingOffset: Double = 0, frameIndex: Int? = nil, bytes: Int64 = 0,
+                captureCompletedAt: Date? = nil, pixelWidth: Int? = nil, pixelHeight: Int? = nil, appName: String? = nil, windowTitle: String? = nil) {
+        self.appName = appName; self.windowTitle = windowTitle
+        self.id = id; self.kind = kind; self.meetingID = meetingID; self.capturedAt = capturedAt
+        self.source = source; self.bundleID = bundleID; self.text = text; self.path = path
+        self.captureCompletedAt = captureCompletedAt; self.pixelWidth = pixelWidth; self.pixelHeight = pixelHeight
+        self.duration = duration; self.meetingOffset = meetingOffset; self.frameIndex = frameIndex; self.bytes = bytes
+    }
+}
+
+// MARK: - 3. SCREEN RECORDING PAUSE STATE
+/// The user's pause and the meeting lifecycle pause act independently.
+public struct ScreenRecordingPauseState: Equatable, Sendable {
+    public var userPaused = false
+    public var meetingPaused = false
+    public var isPaused: Bool { userPaused || meetingPaused }
+    public init() {}
+}
+
+// MARK: - 4. MEETING VIDEO STORE
 public final class MeetingVideoStore: @unchecked Sendable {
     public let root: URL
     private var db: OpaquePointer?
@@ -60,7 +106,7 @@ public final class MeetingVideoStore: @unchecked Sendable {
         }
         return resolved
     }
-    public func save(_ items: [VisualMemoryItem]) throws {
+    public func save(_ items: [MeetingVideoClip]) throws {
         lock.lock(); defer { lock.unlock() }
         try execute("BEGIN IMMEDIATE")
         do {
@@ -85,30 +131,30 @@ public final class MeetingVideoStore: @unchecked Sendable {
             try execute("COMMIT")
         } catch { try? execute("ROLLBACK"); throw error }
     }
-    public func items() throws -> [VisualMemoryItem] {
+    public func items() throws -> [MeetingVideoClip] {
         lock.lock(); defer { lock.unlock() }
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, "SELECT body FROM meeting_video_clips ORDER BY captured DESC", -1, &stmt, nil) == SQLITE_OK else { throw failure() }
         defer { sqlite3_finalize(stmt) }
-        var result: [VisualMemoryItem] = []
+        var result: [MeetingVideoClip] = []
         var status = sqlite3_step(stmt)
         while status == SQLITE_ROW {
             let body = String(cString: sqlite3_column_text(stmt, 0))
-            result.append(try JSONDecoder().decode(VisualMemoryItem.self, from: Data(body.utf8)))
+            result.append(try JSONDecoder().decode(MeetingVideoClip.self, from: Data(body.utf8)))
             status = sqlite3_step(stmt)
         }
         guard status == SQLITE_DONE else { throw failure() }
         return result
     }
     /// Persist ownership before capture/finalization; active files are never recovered mid-write.
-    public func beginRecording(_ item: VisualMemoryItem) throws {
+    public func beginRecording(_ item: MeetingVideoClip) throws {
         lock.lock(); defer { lock.unlock() }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try JSONEncoder().encode(item).write(to: url(for: item.path + ".recording.json"), options: .atomic)
         activeRecordings.insert(item.id)
     }
 
-    public func endRecording(_ item: VisualMemoryItem) {
+    public func endRecording(_ item: MeetingVideoClip) {
         lock.lock(); defer { lock.unlock() }
         activeRecordings.remove(item.id)
     }
@@ -124,15 +170,15 @@ public final class MeetingVideoStore: @unchecked Sendable {
         catch CocoaError.fileReadNoSuchFile { return [] }
     }
 
-    private func journals() throws -> [VisualMemoryItem] {
+    private func journals() throws -> [MeetingVideoClip] {
         try mediaFiles()
             .filter { $0.lastPathComponent.hasSuffix(".pending.json") || $0.lastPathComponent.hasSuffix(".recording.json") }
-            .compactMap { try? JSONDecoder().decode(VisualMemoryItem.self, from: Data(contentsOf: $0)) }
+            .compactMap { try? JSONDecoder().decode(MeetingVideoClip.self, from: Data(contentsOf: $0)) }
     }
 
     /// Journal completed recordings before attempting the database write. A busy DB
     /// leaves both the MP4 and its owner metadata available for recovery on next launch.
-    public func persistCompleted(_ item: VisualMemoryItem) throws {
+    public func persistCompleted(_ item: MeetingVideoClip) throws {
         lock.lock(); defer { lock.unlock() }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let pending = try url(for: item.path + ".pending.json")
@@ -149,7 +195,7 @@ public final class MeetingVideoStore: @unchecked Sendable {
         for file in try mediaFiles()
             where file.lastPathComponent.hasSuffix(".pending.json") || file.lastPathComponent.hasSuffix(".recording.json") {
             do {
-                guard var item = try? JSONDecoder().decode(VisualMemoryItem.self, from: Data(contentsOf: file)) else { continue }
+                guard var item = try? JSONDecoder().decode(MeetingVideoClip.self, from: Data(contentsOf: file)) else { continue }
                 if activeRecordings.contains(item.id) { continue }
                 var stmt: OpaquePointer?
                 guard sqlite3_prepare_v2(db, "SELECT 1 FROM meetings WHERE id=? AND deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM meeting_video_cleanup WHERE id=?)", -1, &stmt, nil) == SQLITE_OK else { throw failure() }
@@ -176,10 +222,10 @@ public final class MeetingVideoStore: @unchecked Sendable {
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, "SELECT body FROM meeting_video_cleanup", -1, &stmt, nil) == SQLITE_OK else { throw failure() }
         defer { sqlite3_finalize(stmt) }
-        var pending: [VisualMemoryItem] = []
+        var pending: [MeetingVideoClip] = []
         var status = sqlite3_step(stmt)
         while status == SQLITE_ROW {
-            pending.append(try JSONDecoder().decode(VisualMemoryItem.self, from: Data(String(cString: sqlite3_column_text(stmt, 0)).utf8)))
+            pending.append(try JSONDecoder().decode(MeetingVideoClip.self, from: Data(String(cString: sqlite3_column_text(stmt, 0)).utf8)))
             status = sqlite3_step(stmt)
         }
         guard status == SQLITE_DONE else { throw failure() }

@@ -27,7 +27,7 @@ struct MeetingTemplatesPageTests {
         #expect(sections[0].tabs == [.meetings, .templates, .people, .dictionary])
 
         // A saved order from before Templates existed gains it once and keeps the rest.
-        let restored = SidebarOrder.tabs(from: "meetingChat,timeTurner,dictations,vidshots,meetings,dictionary")
+        let restored = SidebarOrder.tabs(from: "meetingChat,dictations,meetings,dictionary")
         #expect(restored.filter { $0 == .templates }.count == 1)
         #expect(restored.count == SidebarOrder.defaults.count)
         #expect(Array(restored.suffix(2)) == [.templates, .people])

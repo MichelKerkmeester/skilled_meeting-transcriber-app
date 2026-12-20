@@ -1,10 +1,10 @@
 ---
-title: "MUE-163 -- Suggestion length and frequency"
-description: "This scenario checks Suggestion length and frequency for MUE-163: the length and frequency settings shape the ghost and the pause switch stops mid-word suggestions."
+title: "MUE-151 -- Suggestion length and frequency"
+description: "This scenario checks Suggestion length and frequency for MUE-151: the length and frequency settings shape the ghost and the pause switch stops mid-word suggestions."
 version: 1.0.0.0
 ---
 
-# MUE-163 -- Suggestion length and frequency
+# MUE-151 -- Suggestion length and frequency
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-163
+- Feature ID: MUE-151
 - Feature Name: Suggestion length and frequency
 - Scenario Objective: The length setting caps the ghost at one word or lets it grow past it and the pause switch stops suggestions inside a word.
 - Exact Prompt: `I want to choose how long the suggestions are and how often they appear.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Typing suggestions
-- Playbook ID: MUE-163
+- Playbook ID: MUE-151
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `typing-suggestions/cotypist-shaping.md`

@@ -1,16 +1,16 @@
 ---
-title: "MUE-220 -- Privacy mode"
-description: "This scenario checks Privacy mode for MUE-220: the Meetings switch shows its notice, pauses Time Turner and survives a page change."
+title: "MUE-201 -- Privacy mode"
+description: "This scenario checks Privacy mode for MUE-201: the Meetings switch shows its notice and survives a page change."
 version: 1.0.0.0
 ---
 
-# MUE-220 -- Privacy mode
+# MUE-201 -- Privacy mode
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Privacy** switch in the gray line of the Meetings page turns on the notice about saved activity and pauses Time Turner. Dictations and other captured activity are refused while the switch is on, so the visible effects are the notice and the paused status.
+This scenario checks that the **Privacy** switch in the gray line of the Meetings page turns on the notice about saved activity. Dictations and other captured activity are refused while the switch is on, so the visible effect is the notice under the gray line.
 
 ---
 
@@ -22,9 +22,9 @@ Preconditions:
 - Muesli is installed and open.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-220
+- Feature ID: MUE-201
 - Feature Name: Privacy mode
-- Scenario Objective: Confirm that the **Privacy** switch shows the notice about saved activity and pauses Time Turner.
+- Scenario Objective: Confirm that the **Privacy** switch shows the notice about saved activity and that it survives a page change.
 - Exact Prompt: `I want to turn on privacy mode and see what it says it will save.`
 
 ### Exact Command Sequence
@@ -32,15 +32,15 @@ Preconditions:
 1. Click **Meetings** in the sidebar.
 2. Find the **Privacy** label in the gray line under the search field and note the position of its switch.
 3. Turn the switch on.
-4. Click **Time Turner** in the sidebar.
+4. Click **Dictations** in the sidebar.
 5. Click **Meetings** in the sidebar.
 6. Turn the **Privacy** switch off.
 
 ### Expected Signals
 
 - Step 2: the gray line shows **Privacy** with a switch in the off position.
-- Step 3: the switch moves to the on position and a line appears under the gray line reading **Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused.**
-- Step 4: the status beside the **Time Turner** heading names privacy mode as the reason capture is paused.
+- Step 3: the switch moves to the on position and a line appears under the gray line reading **Only meetings and their recordings are saved on this Mac. Cotypist is paused.**
+- Step 4: the Dictations page opens normally.
 - Step 5: the switch is still on and the line about saved activity is still shown.
 - Step 6: the switch moves to the off position and the line disappears.
 
@@ -50,14 +50,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the notice and the paused Time Turner status appear while the switch is on, survive a page change and clear when it is off.
-- FAIL when the notice never appears or Time Turner still reports capture running or the switch returns to off after leaving the page.
+- PASS when the notice appears while the switch is on, survives a page change and clears when it is off.
+- FAIL when the notice never appears or the switch returns to off after leaving the page.
 
 ### Failure Triage
 
 1. Click **Meetings** again and check the gray line, because the notice is drawn only from the saved switch state.
-2. Check the **Time Turner** status again after a few seconds, since it is refreshed when the page opens.
-3. Turn the switch off and on again and compare the two pages.
+2. Turn the switch off and on again and compare the notice under the gray line.
+3. Quit and reopen muesli and check that the switch keeps its saved state.
 
 ---
 
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-220
+- Playbook ID: MUE-201
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/privacy-mode.md`

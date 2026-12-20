@@ -1,10 +1,10 @@
 ---
-title: "MUE-209 -- Application menus"
-description: "This scenario checks Application menus for MUE-209: the menu bar commands select the Dictations, Meetings and Settings pages and present the search field, and keep the meeting commands greyed while no meeting records."
+title: "MUE-190 -- Application menus"
+description: "This scenario checks Application menus for MUE-190: the menu bar commands select the Dictations, Meetings and Settings pages and present the search field, and keep the meeting commands greyed while no meeting records."
 version: 1.0.0.0
 ---
 
-# MUE-209 -- Application menus
+# MUE-190 -- Application menus
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - No meeting is recording.
 - Note the sidebar page that is selected now, so that Undo can return to it.
 
-- Feature ID: MUE-209
+- Feature ID: MUE-190
 - Feature Name: Application menus
 - Scenario Objective: The **View** and **Edit** commands select the named dashboard pages and present the search field, and the meeting commands stay greyed while no meeting records.
 - Exact Prompt: `I want to move between the main pages from the menu bar and find the search field there.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-209
+- Playbook ID: MUE-190
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/app-menus.md`

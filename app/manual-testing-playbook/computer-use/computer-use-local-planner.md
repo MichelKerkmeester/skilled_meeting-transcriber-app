@@ -1,10 +1,10 @@
 ---
-title: "MUE-169 -- On-device planner"
-description: "This scenario checks On-device planner for MUE-169: switching the planner backend to a local Gemma model hides the ChatGPT account row and lets one spoken command run with no sign-in."
+title: "MUE-157 -- On-device planner"
+description: "This scenario checks On-device planner for MUE-157: switching the planner backend to a local Gemma model hides the ChatGPT account row and lets one spoken command run with no sign-in."
 version: 1.0.0.0
 ---
 
-# MUE-169 -- On-device planner
+# MUE-157 -- On-device planner
 
 ---
 
@@ -29,7 +29,7 @@ Preconditions:
 - **Planner backend** is **ChatGPT** and its **Account** row shows **Sign in with ChatGPT**.
 - **Planner model** holds a hosted name.
 
-- Feature ID: MUE-169
+- Feature ID: MUE-157
 - Feature Name: On-device planner
 - Scenario Objective: The **On-device** backend hides the **Account** row, leaves only Gemma 4 names in **Planner model**, keeps that state after leaving the pane and lets one spoken command finish on this Mac with no ChatGPT sign-in.
 - Exact Prompt: `I want my spoken commands to be planned on this Mac instead of through ChatGPT.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-169
+- Playbook ID: MUE-157
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-local-planner.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-204 -- Dashboard window"
-description: "This scenario checks Dashboard window for MUE-204: the main window opens in front, closes without quitting the app, reopens on the same screen and stops at a minimum size."
+title: "MUE-185 -- Dashboard window"
+description: "This scenario checks Dashboard window for MUE-185: the main window opens in front, closes without quitting the app, reopens on the same screen and stops at a minimum size."
 version: 1.0.0.0
 ---
 
-# MUE-204 -- Dashboard window
+# MUE-185 -- Dashboard window
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The dashboard window is closed.
 - The window is not in full screen.
 
-- Feature ID: MUE-204
+- Feature ID: MUE-185
 - Feature Name: Dashboard window
 - Scenario Objective: The dashboard window opens in front, closes and reopens on the same screen, resizes down to a stop and opens search on Command-F.
 - Exact Prompt: `I want to open the muesli window, close it, open it again and make it smaller.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-204
+- Playbook ID: MUE-185
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/dashboard-window.md`

@@ -402,8 +402,8 @@ struct CommandSpecPayload: Encodable {
 struct MuesliCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "muesli-cli",
-        abstract: "Agent-friendly CLI for local muesli meetings, dictations, screen history, and captures.",
-        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, DictationsCommand.self, TimeTurnerCommand.self, HistoryCommand.self, SkillsCommand.self, CapturesCommand.self, UICommand.self]
+        abstract: "Agent-friendly CLI for local muesli meetings and dictations.",
+        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self]
     )
 
     static func main() async {
@@ -411,9 +411,9 @@ struct MuesliCLI: AsyncParsableCommand {
         // the app's LSEnvironment Info.plist entry does not apply.
         setenv("MLX_ENABLE_TF32", "0", 1)
         // ArgumentParser's async extension driver uses its own error exit.
-        // Route Vidshot, speakers and dictionary explicitly so parser and runtime errors share our envelope.
+        // Route speakers and dictionary explicitly so parser and runtime errors share our envelope.
         let group = CommandLine.arguments.dropFirst().first
-        if group == "captures" || group == "speakers" || group == "dictionary" {
+        if group == "speakers" || group == "dictionary" {
             do {
                 var command = try parseAsRoot()
                 if var asyncCommand = command as? AsyncParsableCommand { try await asyncCommand.run() }
@@ -421,8 +421,7 @@ struct MuesliCLI: AsyncParsableCommand {
             } catch {
                 if Self.exitCode(for: error).rawValue == 0 {
                     if group == "speakers" { SpeakersCommand.exit(withError: error) }
-                    if group == "dictionary" { DictionaryCommand.exit(withError: error) }
-                    CapturesCommand.exit(withError: error)
+                    DictionaryCommand.exit(withError: error)
                 }
                 exit(withError: error)
             }
@@ -434,13 +433,6 @@ struct MuesliCLI: AsyncParsableCommand {
     static func exit(withError error: Error? = nil) -> Never {
         guard let error else {
             Foundation.exit(0)
-        }
-
-        if let failure = CapturesCommand.failureContext(arguments: Array(CommandLine.arguments.dropFirst())),
-           Self.exitCode(for: error).rawValue != 0 {
-            let error = CapturesCommand.inputError(error)
-            emitFailure(command: failure.command, error: error.errorBody, dbPath: failure.context.databaseURL)
-            Foundation.exit(error.exitCode)
         }
 
         let arguments = Array(CommandLine.arguments.dropFirst())
@@ -491,11 +483,8 @@ struct MuesliCLI: AsyncParsableCommand {
         CommandSpecPayload(commands: [
             .init(name: "skills list", usage: "muesli-cli skills list", summary: "List history skills and meeting templates available in Chat.", examples: ["muesli-cli skills list"]),
             .init(name: "skills get", usage: "muesli-cli skills get <id> [--markdown] [--support-dir PATH]", summary: "Load full retrieval instructions and a task template; no execution or installation.", examples: ["muesli-cli skills get muesli-history --markdown", "muesli-cli skills get resume-work"]),
-            .init(name: "history sample", usage: "muesli-cli history sample --from <ISO8601> --until <ISO8601> [--sources <meetings,dictations,commands,quill,cotypist,chat>] [--query <topic>] [--support-dir <dir>]", summary: "Bounded cross-source evidence using the same retrieval and validation as app tasks. Screen history always included; partial coverage.", examples: ["muesli-cli history sample --from 2026-11-04T00:00:00Z --until 2026-11-05T00:00:00Z --sources meetings,dictations"]),
+            .init(name: "history sample", usage: "muesli-cli history sample --from <ISO8601> --until <ISO8601> --sources <meetings,dictations,commands,quill,cotypist,chat> [--query <topic>] [--support-dir <dir>]", summary: "Bounded cross-source evidence using the same retrieval and validation as app tasks. Partial coverage.", examples: ["muesli-cli history sample --from 2026-11-04T00:00:00Z --until 2026-11-05T00:00:00Z --sources meetings,dictations"]),
             .init(name: "history read", usage: "muesli-cli history read <dictations|commands|quill|cotypist|chat> <id> [--support-dir <dir>]", summary: "Read current source text and revision, excluding stale/deleted evidence.", examples: ["muesli-cli history read dictations 42"]),
-            .init(name: "time-turner history", usage: "muesli-cli time-turner history (--last <6h> | --from <ISO8601> --until <ISO8601> | --cursor <token>) [--app <bundle-id-or-name>] [--limit <1-1000>] [--support-dir <dir>]", summary: "Read chronological app/window observations and OCR with a fixed time range and paginated JSON; no model invocation.", examples: ["muesli-cli time-turner history --last 6h", "muesli-cli time-turner history --cursor TOKEN"]),
-            .init(name: "time-turner search", usage: "muesli-cli time-turner search [--query <phrase>] [--from <ISO8601>] [--until <ISO8601>] [--app <bundle-id-or-name>] [--limit <1-1000>] [--cursor <token>] [--support-dir <dir>]", summary: "Search local screen OCR and source titles by capture time and app.", examples: ["muesli-cli time-turner search --query roadmap --app ChatGPT"]),
-            .init(name: "time-turner get", usage: "muesli-cli time-turner get <id> [--output <new.png>] [--support-dir <dir>]", summary: "Read OCR and metadata; export the original still or exact archived frame as PNG for visual inspection.", examples: ["muesli-cli time-turner get CAPTURE_ID --output /tmp/capture.png"]),
             .init(name: "spec", usage: "muesli-cli spec", summary: "Show all commands, usage, and examples as JSON.", examples: ["muesli-cli spec"]),
             .init(name: "info", usage: "muesli-cli info [--db-path <path>] [--support-dir <dir>]", summary: "Show resolved support and database paths.", examples: ["muesli-cli info", "muesli-cli info --support-dir ~/Library/Application\\ Support/Muesli"]),
             .init(name: "model-terms", usage: "muesli-cli model-terms medasr [--accept]", summary: "Read MedASR's terms and optionally record acceptance on this Mac.", examples: ["muesli-cli model-terms medasr", "muesli-cli model-terms medasr --accept"]),
@@ -529,10 +518,6 @@ struct MuesliCLI: AsyncParsableCommand {
             .init(name: "dictionary import", usage: "muesli-cli dictionary import <file> [--dry-run] [--support-dir <dir>]", summary: "Merge a portable dictionary file or a Muesli config.json as the Dictionary screen's import does, with added, updated, skipped and adjusted counts.", examples: ["muesli-cli dictionary import words.json --dry-run"]),
             .init(name: "dictionary export", usage: "muesli-cli dictionary export [--output <new-file>] [--dry-run] [--support-dir <dir>]", summary: "Write the Dictionary screen's portable JSON file to a new path, or return its words in data.words. Never changes config.json.", examples: ["muesli-cli dictionary export", "muesli-cli dictionary export --output words.json"]),
             .init(name: "dictionary apply", usage: "muesli-cli dictionary apply (--text <text> | --stdin | --meeting <id>) [--only-changed] [--db-path <path>] [--support-dir <dir>]", summary: "List what the dictionary would replace in a text or a meeting transcript, line by line. Saves nothing.", examples: ["muesli-cli dictionary apply --text \"we deployed kubernetes\"", "muesli-cli dictionary apply --meeting 42 --only-changed"]),
-            .init(name: "captures list", usage: "muesli-cli captures list [--limit N] [--db-path <path>] [--support-dir <dir>]", summary: "List recent Vidshot captures.", examples: ["muesli-cli captures list --limit 10"]),
-            .init(name: "captures get", usage: "muesli-cli captures get <id|latest> [--manifest] [--db-path <path>] [--support-dir <dir>]", summary: "Read a Vidshot summary, paths, and failures.", examples: ["muesli-cli captures get latest --manifest"]),
-            .init(name: "captures frames", usage: "muesli-cli captures frames <id|latest> [--db-path <path>] [--support-dir <dir>]", summary: "Read available Vidshot screenshots.", examples: ["muesli-cli captures frames latest"]),
-            .init(name: "captures zoom", usage: "muesli-cli captures zoom <id|latest> (--at M:SS | --mark N) [--db-path <path>] [--support-dir <dir>]", summary: "Render a bounded Vidshot span and overlapping narration.", examples: ["muesli-cli captures zoom latest --at 0:12", "muesli-cli captures zoom latest --mark 1"]),
         ] + UICommand.specEntries + MeetingsEndCommandSpec.entries)
     }
 }

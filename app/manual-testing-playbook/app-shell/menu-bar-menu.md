@@ -1,10 +1,10 @@
 ---
-title: "MUE-202 -- Menu bar menu"
-description: "This scenario checks Menu bar menu for MUE-202: the menu lists the recording row, the recent dictations, the model submenus and the item that opens settings."
+title: "MUE-183 -- Menu bar menu"
+description: "This scenario checks Menu bar menu for MUE-183: the menu lists the recording row, the recent dictations, the model submenus and the item that opens settings."
 version: 1.0.0.0
 ---
 
-# MUE-202 -- Menu bar menu
+# MUE-183 -- Menu bar menu
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The dashboard window is closed.
 - No meeting is recording.
 
-- Feature ID: MUE-202
+- Feature ID: MUE-183
 - Feature Name: Menu bar menu
 - Scenario Objective: The menu bar menu lists the recording, dictation and model rows and its Settings item opens the Settings screen.
 - Exact Prompt: `I want to see what the menu bar icon offers and open the muesli settings from it.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-202
+- Playbook ID: MUE-183
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/menu-bar-menu.md`

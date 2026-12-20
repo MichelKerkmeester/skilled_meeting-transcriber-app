@@ -46,7 +46,7 @@ other than `DEFAULT_RESOURCE` loads before an intent selects it.
 - **`IMPROVE`**: improve, improvement, better transcript, transcript quality, fix the transcript, speaker, who said, reading copy, compare models, best model, model is best, review the summary, check the notes. Loads `references/improving-meetings.md`.
 - **`RESUMMARIZE`**: resummarize, re-summarize, regenerate summaries, regenerate all summaries, resummarize meetings, re-summarize meetings, resummarize all meetings, re-summarize all meetings, updated template, updated templates, refresh summaries, rebuild summaries, batch summaries, batch resummarize. Loads `references/batch-resummarize.md`.
 - **`CLI`**: muesli-cli, Skilled Transcriber cli, the cli, cli command, cli help, transcription model, which model, transcribe, dictation, Skilled Transcriber templates, model terms. Loads `references/cli-capabilities.md`.
-- **`HISTORY`**: setup to-do, open items of the setup, to-do list, todo list, what changed, history, decided, biscotti, minutes app, trash, time turner, automatic, automatically, turn on. Loads `references/history-and-open-items.md`.
+- **`HISTORY`**: setup to-do, open items of the setup, to-do list, todo list, what changed, history, decided, biscotti, minutes app, trash, automatic, automatically, turn on. Loads `references/history-and-open-items.md`.
 - **`APP`**: app reference, `Skilled Transcriber app`, fork, keychain, where are my api keys, chat architecture, ask meetings, history skills, slash skills, typography, font, medasr, phonon, cleanup model, cleanup models, screen recording. Loads `references/app/README.md`, whose table picks the one app reference a request needs.
 
 Every route loads `references/system-map.md` first as `DEFAULT_RESOURCE`.
@@ -77,7 +77,7 @@ INTENT_SIGNALS = {
     "IMPROVE": {"weight": 4, "keywords": ["improve", "improvement", "better transcript", "transcript quality", "fix the transcript", "speaker", "who said", "reading copy", "compare models", "best model", "model is best", "review the summary", "check the notes"]},
     "RESUMMARIZE": {"weight": 5, "keywords": ["resummarize", "re-summarize", "regenerate summaries", "regenerate all summaries", "resummarize meetings", "re-summarize meetings", "resummarize all meetings", "re-summarize all meetings", "updated template", "updated templates", "refresh summaries", "rebuild summaries", "batch summaries", "batch resummarize"]},
     "CLI": {"weight": 3, "keywords": ["muesli-cli", "Skilled Transcriber cli", "the cli", "cli command", "cli help", "transcription model", "which model", "transcribe", "dictation", "Skilled Transcriber templates", "model terms"]},
-    "HISTORY": {"weight": 3, "keywords": ["setup to-do", "open items of the setup", "to-do list", "todo list", "what changed", "history", "decided", "biscotti", "minutes app", "trash", "time turner", "automatic", "automatically", "turn on"]},
+    "HISTORY": {"weight": 3, "keywords": ["setup to-do", "open items of the setup", "to-do list", "todo list", "what changed", "history", "decided", "biscotti", "minutes app", "trash", "automatic", "automatically", "turn on"]},
     "APP": {"weight": 4, "keywords": ["app reference", "Skilled Transcriber app", "fork", "keychain", "where are my api keys", "chat architecture", "ask meetings", "history skills", "slash skills", "typography", "font", "medasr", "phonon", "cleanup model", "cleanup models", "screen recording"]},
 }
 

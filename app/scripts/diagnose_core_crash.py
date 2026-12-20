@@ -15,7 +15,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-GROUP_NAMES = ("vidshot", "other-1", "other-2", "other-3")
+GROUP_NAMES = ("store", "other-1", "other-2", "other-3")
 
 
 def groups():
@@ -26,8 +26,8 @@ def groups():
     result = {name: [] for name in GROUP_NAMES}
     other_index = 0
     for name in output.splitlines():
-        if name.startswith("FeedbackCapture") or name == "CapturesCLITests":
-            result["vidshot"].append(name)
+        if "Store" in name:
+            result["store"].append(name)
         else:
             result[GROUP_NAMES[1 + other_index % 3]].append(name)
             other_index += 1
@@ -96,11 +96,11 @@ def main():
 
     crashed = [(group, names) for group, names in assigned.items() if run_group(group, names)]
     if not crashed:
-        print("No isolated group reproduced the crash; checking Vidshot interactions.", flush=True)
+        print("No isolated group reproduced the crash; checking store interactions.", flush=True)
         for group in GROUP_NAMES[1:]:
-            names = assigned["vidshot"] + assigned[group]
-            if run_group(f"vidshot+{group}", names):
-                crashed.append((f"vidshot+{group}", names))
+            names = assigned["store"] + assigned[group]
+            if run_group(f"store+{group}", names):
+                crashed.append((f"store+{group}", names))
 
     while crashed and time.monotonic() < deadline:
         group, names = crashed.pop(0)

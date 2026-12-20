@@ -17,7 +17,7 @@ version: 1.0.0.0
 
 This folder holds the source files of the SwiftPM test target that the package manifest declares. The target depends on `MuesliCore`, `MuesliNativeApp`, `MuesliCLI`, `MuesliLLM`, `GemmaAudioEvaluation`, `AudioGraphExceptionBridge`, `AudioGraphTestSupport`, `HeadlessPresentationTestSupport`, `LocalVQEBridge`, `ZIPFoundation` and `MLXNN`. Suites use the Swift Testing framework with `@Suite`, `@Test` and `#expect`.
 
-Files group by feature area. The areas include dictation capture and storage, meeting recording and chat, model backends and downloads, computer use, dictionaries, feedback capture, CloudKit sync and window or settings behavior. `test-credential-vault.swift` supplies shared test vaults and store factories for other suites. Section 3 of the [fork README](../../../fork/README.md) holds the test gate command.
+Files group by feature area. The areas include dictation capture and storage, meeting recording and chat, model backends and downloads, computer use, dictionaries, CloudKit sync and window or settings behavior. `test-credential-vault.swift` supplies shared test vaults and store factories for other suites. Section 3 of the [fork README](../../../fork/README.md) holds the test gate command.
 
 No test puts a window or panel on the real screen. `HeadlessPresentationTestSupport` takes over `NSWindow` ordering when the bundle loads, with no opt-in, so a controller that orders a notification, an indicator pill or an app window in leaves it off screen while `isVisible` still reports it shown. A test can render a window through `cacheDisplay(in:to:)` but must not rely on it being on screen. A test whose SwiftUI view only answers clicks in a window the WindowServer holds calls `MuesliHeadlessPresentationOrderInTransparent(window)`, which orders it in with an alpha of 0, as the speaker picker click test does. The [support target README](../headless-presentation-test-support/README.md) holds the details.
 
@@ -57,7 +57,6 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `calendar-monitor-lifecycle-tests.swift` | Calendar monitor lifecycle. |
 | `calendar-permission-state-tests.swift` | Calendar permission state. |
 | `camera-activity-monitor-tests.swift` | Camera activity monitoring with a fake observer. |
-| `captures-cli-tests.swift` | Captures CLI reads, legacy table migration and command output. |
 | `chat-attachment-tests.swift` | Chat attachments and reply probes. |
 | `chat-pdf-processing-tests.swift` | Chat PDF processing and document loop probes. |
 | `chatgpt-auth-tests.swift` | ChatGPT authentication. |
@@ -116,17 +115,6 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `disabled-calendar-filter-tests.swift` | Disabled calendar filtering. |
 | `fallback-streaming-dictation-recorder-tests.swift` | Fallback streaming dictation capture with a fake recorder. |
 | `feature-tour-tests.swift` | Feature discovery, tour scrolling, version comparison and frame tracking. |
-| `feedback-capture-context-tests.swift` | Feedback capture context. |
-| `feedback-capture-events-tests.swift` | Feedback capture events. |
-| `feedback-capture-finalizer-tests.swift` | Feedback capture and context finalization. |
-| `feedback-capture-ink-export-tests.swift` | Feedback ink export and input. |
-| `feedback-capture-ink-tests.swift` | Feedback ink strokes, overlay and persistence. |
-| `feedback-capture-input-tests.swift` | Feedback input with a blocking audio writer and microphone origin race. |
-| `feedback-capture-lifecycle-tests.swift` | Feedback capture lifecycle with microphone and picker fixtures. |
-| `feedback-capture-pill-tests.swift` | Feedback capture pill. |
-| `feedback-capture-renderer-tests.swift` | Feedback capture rendering. |
-| `feedback-capture-store-tests.swift` | Feedback capture storage with shared fixtures. |
-| `feedback-capture-transcript-tests.swift` | Feedback transcript capture, speech detection and model gates. |
 | `filler-word-filter-tests.swift` | Filler word filtering. |
 | `fluid-audio-model-load-tests.swift` | FluidAudio model loading. |
 | `fork-query-plan-tests.swift` | Folder meeting list query plan and chronological index. |
@@ -263,16 +251,12 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `streaming-vad-controller-tests.swift` | Streaming VAD boundaries and event scripts. |
 | `system-turn-normalizer-tests.swift` | System turn normalization. |
 | `test-credential-vault.swift` | Shared test vault and config and ChatGPT factories. |
-| `time-turner-pause-state-tests.swift` | Time Turner pause state. |
-| `time-turner-recap-source-tests.swift` | Time Turner recap sources. |
-| `time-turner-recap-tests.swift` | Time Turner recaps with immediate and reconciliation generators. |
 | `transcript-chat-message-tests.swift` | Transcript chat messages. |
 | `transcript-formatter-tests.swift` | Transcript formatting. |
 | `transcript-reconciler-tests.swift` | Transcript reconciliation. |
 | `transcription-runtime-tests.swift` | Speech segments, inference gating, coordination, language and artifact filtering. |
 | `upcoming-meetings-window-tests.swift` | Upcoming meetings window. |
 | `update-failure-guidance-tests.swift` | Update failure guidance, action routing and sidebar hit areas. |
-| `visual-memory-store-tests.swift` | Visual memory snapshots, storage and compaction batches. |
 | `whisper-preview-presentation-tests.swift` | Whisper preview presentation. |
 | `whisper-preview-segment-seeker-tests.swift` | Whisper preview segment seeking. |
 | `window-appearance-tests.swift` | Window appearance, sidebar order, layouts and settings editor identity. |

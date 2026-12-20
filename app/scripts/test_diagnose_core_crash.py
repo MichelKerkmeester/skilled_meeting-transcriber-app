@@ -27,7 +27,7 @@ if [[ "$1" == build ]]; then
 fi
 if [[ "$1" == test ]]; then
   printf '%s\\n' "$*" >> "$FAKE_SWIFT_LOG"
-  if [[ "$*" == *FeedbackCaptureInkTests* ]]; then
+  if [[ "$*" == *DictationStoreTests* ]]; then
     echo 'error: Exited with unexpected signal code 11'
     exit 1
   fi
@@ -41,10 +41,10 @@ exit 2
         env.pop("MUESLI_SWIFTPM_SCRATCH_PATH", None)
         result = subprocess.run(["python3", "scripts/diagnose_core_crash.py"], cwd=ROOT,
                                 env=env, capture_output=True, text=True, check=True)
-        assert "Diagnostic vidshot: exit status 1" in result.stdout, result.stdout
+        assert "Diagnostic store: exit status 1" in result.stdout, result.stdout
         for name in ("other-1", "other-2", "other-3"):
             assert f"Diagnostic {name}: exit status 0" in result.stdout, result.stdout
-        assert "Crash reproduced in suite FeedbackCaptureInkTests" in result.stdout, result.stdout
+        assert "Crash reproduced in suite DictationStoreTests" in result.stdout, result.stdout
         invocations = log.read_text().splitlines()
         assert len(invocations) > 4, invocations
         assert all("--skip-build" in line for line in invocations), invocations

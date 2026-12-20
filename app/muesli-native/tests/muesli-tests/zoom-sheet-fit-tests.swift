@@ -46,11 +46,7 @@ struct ZoomSheetFitTests {
         Sheet(name: "meeting template editor", base: CGSize(width: 480, height: 420)),
         Sheet(name: "people review minimum", base: CGSize(width: 480, height: 420)),
         Sheet(name: "people review ideal", base: CGSize(width: 560, height: 520)),
-        Sheet(name: "time turner setup", base: CGSize(width: 560, height: 490)),
-        Sheet(name: "time turner settings", base: CGSize(width: 680, height: 650)),
-        Sheet(name: "time turner search", base: CGSize(width: 580, height: 460)),
-        Sheet(name: "transcript cleanup presets", base: CGSize(width: 760, height: 560)),
-        Sheet(name: "visual memory screen picker", base: CGSize(width: 748, height: 588))
+        Sheet(name: "transcript cleanup presets", base: CGSize(width: 760, height: 560))
     ]
 
     /// The smallest content size the dashboard window may have at a factor.

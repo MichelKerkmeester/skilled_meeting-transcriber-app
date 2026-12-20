@@ -511,15 +511,6 @@ struct BackendOption: Equatable {
         return changed
     }
 
-    /// Check if this model's files exist on disk.
-    static func feedbackCaptureBackend(preferred: BackendOption?, installed: [BackendOption]) -> BackendOption? {
-        // Measured families first, then the remaining local catalog in catalog order.
-        let ordered = parakeetFamily.filter { $0.backend == "fluidaudio" } + whisperFamily + [appleSpeechAnalyzer] + all
-        let candidates = ordered.filter { installed.contains($0) }
-        return resolveDownloaded(backend: preferred?.backend ?? "", model: preferred?.model ?? "",
-            fallback: nil, downloadedOptions: candidates)
-    }
-
     var isDownloaded: Bool {
         let fm = FileManager.default
         switch backend {
@@ -1959,7 +1950,6 @@ struct HotkeyConfig: Codable, Equatable {
     static let `default` = HotkeyConfig()
     static let quilDefault = HotkeyConfig(keyCode: 63, label: "Fn")
     static let computerUseDefault = HotkeyConfig(keyCode: 54, label: "Right Cmd")
-    static let feedbackCaptureDefault = HotkeyConfig.combination(modifiers: [.option, .shift], keyCode: 1)
     static let meetingRecordingDefault = HotkeyConfig(
         keyCode: UInt16.max,
         label: "⌘⇧R",
@@ -2140,9 +2130,6 @@ struct AppConfig: Codable, Equatable {
     var enableComputerUseHotkey: Bool = false
     var meetingRecordingHotkey: HotkeyConfig = .meetingRecordingDefault
     var enableMeetingRecordingHotkey: Bool = false
-    var feedbackCaptureHotkey: HotkeyConfig = .feedbackCaptureDefault
-    var enableFeedbackCapture: Bool = false
-    var feedbackCaptureDrawModifier: FeedbackCaptureDrawModifier = .shift
     var computerUseHotkeyDefaultDisabledMigrationApplied: Bool = true
     var enableComputerUsePlanner: Bool = true
     var computerUsePlannerModel: String = ""
@@ -2323,23 +2310,6 @@ struct AppConfig: Codable, Equatable {
     var dictationFormattingTemplates: [DictationFormattingTemplate] = []
     var dictationFormattingSetupDismissed: Bool = false
     var postProcessorSystemPrompt: String = PostProcessorOption.defaultSystemPrompt
-    var timeTurnerEnabled: Bool = false
-    var timeTurnerPauseOnInactivity: Bool = true
-    var timeTurnerInterval: String = "10"
-    var timeTurnerBudget: String = "10"
-    var timeTurnerScreenshotRetention: String = "7"
-    var timeTurnerHistoryRetention: String = "30"
-    var recapModelSelection: FeatureTextModelSelection? = nil
-    var recapSchedule: String = "off"
-    var recapScheduleHour: String = "8"
-    var recapIncludeMeetings: Bool = true
-    var recapIncludeDictations: Bool = false
-    var recapIncludeCommands: Bool = false
-    var recapIncludeQuill: Bool = false
-    var recapIncludeCotypist: Bool = false
-    var recapIncludeChat: Bool = false
-    var recapIncludeVidshots: Bool = false
-    var timeTurnerExcludedApps: String = ""
     var enableScreenContext: Bool = false
     var enableDictationOCRContext: Bool = false
     var cotypistSuggestionLength: CotypistSuggestionLength = .sentence
@@ -2395,9 +2365,6 @@ struct AppConfig: Codable, Equatable {
         case enableComputerUseHotkey = "enable_computer_use_hotkey"
         case meetingRecordingHotkey = "meeting_recording_hotkey"
         case enableMeetingRecordingHotkey = "enable_meeting_recording_hotkey"
-        case feedbackCaptureHotkey = "feedback_capture_hotkey"
-        case enableFeedbackCapture = "feedback_capture"
-        case feedbackCaptureDrawModifier = "feedback_capture_draw_modifier"
         case computerUseHotkeyDefaultDisabledMigrationApplied = "computer_use_hotkey_default_disabled_migration_applied"
         case enableComputerUsePlanner = "enable_computer_use_planner"
         case computerUsePlannerModel = "computer_use_planner_model"
@@ -2543,23 +2510,6 @@ struct AppConfig: Codable, Equatable {
         case dictationFormattingTemplates = "dictation_formatting_templates"
         case dictationFormattingSetupDismissed = "dictation_formatting_setup_dismissed"
         case postProcessorSystemPrompt = "post_processor_system_prompt"
-        case timeTurnerEnabled = "time_turner_enabled"
-        case timeTurnerPauseOnInactivity = "time_turner_pause_on_inactivity"
-        case timeTurnerInterval = "time_turner_interval"
-        case timeTurnerBudget = "time_turner_budget"
-        case timeTurnerScreenshotRetention = "time_turner_screenshot_retention"
-        case timeTurnerHistoryRetention = "time_turner_history_retention"
-        case recapModelSelection = "recap_model_selection"
-        case recapSchedule = "recap_schedule"
-        case recapScheduleHour = "recap_schedule_hour"
-        case recapIncludeMeetings = "recap_include_meetings"
-        case recapIncludeDictations = "recap_include_dictations"
-        case recapIncludeCommands = "recap_include_commands"
-        case recapIncludeQuill = "recap_include_quill"
-        case recapIncludeCotypist = "recap_include_cotypist"
-        case recapIncludeChat = "recap_include_chat"
-        case recapIncludeVidshots = "recap_include_vidshots"
-        case timeTurnerExcludedApps = "time_turner_excluded_apps"
         case enableScreenContext = "enable_screen_context"
         case enableDictationOCRContext = "enable_dictation_ocr_context"
         case cotypistSuggestionLength = "cotypist_suggestion_length"
@@ -2610,9 +2560,6 @@ struct AppConfig: Codable, Equatable {
         dictationHotkey = (try? c.decode(HotkeyConfig.self, forKey: .dictationHotkey))
             .flatMap { $0.isValidDictationShortcut ? $0 : nil } ?? defaults.dictationHotkey
         let decodedEnablePushToTalk = try? c.decode(Bool.self, forKey: .enablePushToTalk)
-        feedbackCaptureHotkey = (try? c.decode(HotkeyConfig.self, forKey: .feedbackCaptureHotkey)) ?? defaults.feedbackCaptureHotkey
-        feedbackCaptureDrawModifier = (try? c.decode(FeedbackCaptureDrawModifier.self, forKey: .feedbackCaptureDrawModifier)) ?? .shift
-        enableFeedbackCapture = (try? c.decode(Bool.self, forKey: .enableFeedbackCapture)) ?? defaults.enableFeedbackCapture
         quilHotkey = (try? c.decode(HotkeyConfig.self, forKey: .quilHotkey)) ?? defaults.quilHotkey
         enableQuilMode = (try? c.decode(Bool.self, forKey: .enableQuilMode)) ?? defaults.enableQuilMode
         computerUseHotkey = (try? c.decode(HotkeyConfig.self, forKey: .computerUseHotkey))
@@ -2899,25 +2846,6 @@ struct AppConfig: Codable, Equatable {
             activeTranscriptCleanupPromptId = defaults.activeTranscriptCleanupPromptId
             postProcessorSystemPrompt = defaults.postProcessorSystemPrompt
         }
-        timeTurnerPauseOnInactivity = (try? c.decode(Bool.self, forKey: .timeTurnerPauseOnInactivity)) ?? true
-        timeTurnerEnabled = (try? c.decode(Bool.self, forKey: .timeTurnerEnabled)) ?? false
-        timeTurnerInterval = (try? c.decode(String.self, forKey: .timeTurnerInterval)) ?? "10"
-        timeTurnerBudget = (try? c.decode(String.self, forKey: .timeTurnerBudget)) ?? "10"
-        timeTurnerScreenshotRetention = (try? c.decode(String.self, forKey: .timeTurnerScreenshotRetention)) ?? "7"
-        timeTurnerHistoryRetention = (try? c.decode(String.self, forKey: .timeTurnerHistoryRetention)) ?? "30"
-        recapModelSelection = (try? c.decode(FeatureTextModelSelection.self, forKey: .recapModelSelection)).flatMap { selection in
-            MeetingSummaryBackendOption.all.contains(where: { $0.backend == selection.backend }) ? selection : nil
-        }
-        recapSchedule = (try? c.decode(String.self, forKey: .recapSchedule)) ?? "off"
-        recapScheduleHour = (try? c.decode(String.self, forKey: .recapScheduleHour)) ?? "8"
-        recapIncludeMeetings = (try? c.decode(Bool.self, forKey: .recapIncludeMeetings)) ?? true
-        recapIncludeDictations = (try? c.decode(Bool.self, forKey: .recapIncludeDictations)) ?? false
-        recapIncludeCommands = (try? c.decode(Bool.self, forKey: .recapIncludeCommands)) ?? false
-        recapIncludeQuill = (try? c.decode(Bool.self, forKey: .recapIncludeQuill)) ?? false
-        recapIncludeCotypist = (try? c.decode(Bool.self, forKey: .recapIncludeCotypist)) ?? false
-        recapIncludeChat = (try? c.decode(Bool.self, forKey: .recapIncludeChat)) ?? false
-        recapIncludeVidshots = (try? c.decode(Bool.self, forKey: .recapIncludeVidshots)) ?? false
-        timeTurnerExcludedApps = (try? c.decode(String.self, forKey: .timeTurnerExcludedApps)) ?? ""
         enableScreenContext = (try? c.decode(Bool.self, forKey: .enableScreenContext)) ?? defaults.enableScreenContext
         enableDictationOCRContext = (try? c.decode(Bool.self, forKey: .enableDictationOCRContext)) ?? defaults.enableDictationOCRContext
         cotypistSuggestionLength = (try? c.decode(CotypistSuggestionLength.self, forKey: .cotypistSuggestionLength)) ?? defaults.cotypistSuggestionLength
@@ -3073,13 +3001,4 @@ enum DictationState: String {
     case preparing
     case recording
     case transcribing
-}
-
-// MARK: - 32. APP CONFIG EXTENSION
-extension AppConfig {
-    var timeTurnerRetentionPolicy: VisualMemoryRetentionPolicy {
-        VisualMemoryRetentionPolicy(screenshotDays: timeTurnerScreenshotRetention == "forever" ? nil : (Int(timeTurnerScreenshotRetention) ?? 7),
-            historyDays: timeTurnerHistoryRetention == "forever" ? nil : (Int(timeTurnerHistoryRetention) ?? 30),
-            mediaBudgetBytes: min(max(Int64(timeTurnerBudget) ?? 10, 0), Int64.max / 1_000_000_000) * 1_000_000_000)
-    }
 }

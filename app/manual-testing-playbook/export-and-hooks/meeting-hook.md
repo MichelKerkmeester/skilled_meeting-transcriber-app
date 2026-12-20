@@ -1,10 +1,10 @@
 ---
-title: "MUE-176 -- Post-meeting hook"
-description: "This scenario checks Post-meeting hook for MUE-176: a completed meeting runs the chosen hook with a payload that names the meeting, its start and its duration."
+title: "MUE-164 -- Post-meeting hook"
+description: "This scenario checks Post-meeting hook for MUE-164: a completed meeting runs the chosen hook with a payload that names the meeting, its start and its duration."
 version: 1.0.0.0
 ---
 
-# MUE-176 -- Post-meeting hook
+# MUE-164 -- Post-meeting hook
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - A transcription model is downloaded.
 - **Enable post-meeting hook** is off and the **Hook script** row reads **Choose a script…**.
 
-- Feature ID: MUE-176
+- Feature ID: MUE-164
 - Feature Name: Post-meeting hook
 - Scenario Objective: A completed meeting runs the chosen hook and the payload it receives carries the meeting title and its recording details.
 - Exact Prompt: `I want a script of my own to run after each meeting and to receive the meeting details, so I can check what it is given.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-176
+- Playbook ID: MUE-164
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/meeting-hook.md`

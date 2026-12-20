@@ -46,11 +46,7 @@ final class StatusBarController: NSObject {
     private let runtime: RuntimePaths
     private let statusItem: NSStatusItem
     private var countdownOverride: String?
-    private let captureDot = NSView(frame: .zero)
-    private var captureIndicatorTimer: Timer?
     private var panelRequestID: UUID?
-
-    deinit { captureIndicatorTimer?.invalidate() }
 
     init(controller: MuesliController, runtime: RuntimePaths) {
         self.controller = controller
@@ -58,7 +54,6 @@ final class StatusBarController: NSObject {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         build()
-        installCaptureIndicator()
     }
 
     func setStatus(_ text: String) {}
@@ -127,47 +122,6 @@ final class StatusBarController: NSObject {
         updateMenuBarTitle()
     }
 
-    private func installCaptureIndicator() {
-        guard let button = statusItem.button else { return }
-        captureDot.wantsLayer = true
-        captureDot.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.successTextHex).cgColor
-        captureDot.layer?.cornerRadius = 4
-        captureDot.layer?.borderWidth = 1
-        captureDot.layer?.borderColor = MuesliTheme.appKitBlack.withAlphaComponent(0.65).cgColor
-        captureDot.translatesAutoresizingMaskIntoConstraints = false
-        captureDot.isHidden = true
-        button.addSubview(captureDot)
-        NSLayoutConstraint.activate([
-            captureDot.widthAnchor.constraint(equalToConstant: 8),
-            captureDot.heightAnchor.constraint(equalToConstant: 8),
-            captureDot.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 24),
-            captureDot.topAnchor.constraint(equalTo: button.topAnchor, constant: 2)
-        ])
-        controller.visualMemory.onAmbientCaptureActivity = { [weak self] captured in
-            guard let self else { return }
-            self.updateCaptureIndicator()
-            guard captured, !self.captureDot.isHidden,
-                  !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-            let pulse = CABasicAnimation(keyPath: "opacity")
-            pulse.fromValue = 0.3
-            pulse.toValue = 1
-            pulse.duration = 0.7
-            self.captureDot.layer?.add(pulse, forKey: "capturePulse")
-        }
-        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.updateCaptureIndicator() }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        captureIndicatorTimer = timer
-        updateCaptureIndicator()
-    }
-
-    private func updateCaptureIndicator() {
-        let active = controller.visualMemory.ambientIndicatorActive
-        captureDot.isHidden = !active
-        if !active { captureDot.layer?.removeAnimation(forKey: "capturePulse") }
-    }
-
     // MARK: - 5. STATUS PANEL
     @objc private func toggleStatusPanel(_ sender: Any?) {
         if let id = panelRequestID, MuesliMenuPanelHost.shared.isOpen,
@@ -207,19 +161,18 @@ final class StatusBarController: NSObject {
             isRecording: controller.isMeetingRecording(),
             isPaused: controller.isMeetingRecordingPaused(),
             isCallEndCountdownActive: controller.isCallEndCountdownActive,
-            screen: controller.visualMemory.recordingMeetingID == nil ? .idle(preparing: controller.visualMemory.isPreparing)
-                : .recording(paused: controller.visualMemory.pauseState.userPaused),
+            screen: controller.meetingScreenRecording.recordingMeetingID == nil ? .idle(preparing: controller.meetingScreenRecording.isPreparing)
+                : .recording(paused: controller.meetingScreenRecording.pauseState.userPaused),
             canDiscardProcessing: controller.latestDiscardableStopMeetingID != nil
         )
-        let vidshotActive = controller.feedbackCaptureOwnsMicrophone
         var content = StatusPanelMenuContent()
         content.upcomingSections = upcomingSections(controller.appState.visibleUpcomingCalendarEvents)
         content.recordingRows = rows
         content.isRecordingRowEnabled = { [weak self] row in
             guard let self else { return true }
             if row == .recordScreen || row == .preparingScreen {
-                return !self.controller.isMeetingRecordingPaused() && !self.controller.visualMemory.isPreparing
-                    && !self.controller.visualMemory.isFinalizing
+                return !self.controller.isMeetingRecordingPaused() && !self.controller.meetingScreenRecording.isPreparing
+                    && !self.controller.meetingScreenRecording.isFinalizing
             }
             return true
         }
@@ -235,14 +188,6 @@ final class StatusBarController: NSObject {
         content.dictationModelSections = dictationModelSections()
         content.cleanupModelSections = makeCleanupModelSections()
         content.meetingBackendSections = meetingBackendSections()
-        content.timeTurnerSections = timeTurnerSections()
-        content.vidshotTitle = controller.config.enableFeedbackCapture
-            ? (vidshotActive ? "Finish Vidshot" : "Start Vidshot") : nil
-        content.vidshot = { [weak self] in
-            guard let self else { return }
-            self.performMenuItem(vidshotActive ? #selector(MuesliController.finishFeedbackCapture)
-                                               : #selector(MuesliController.toggleFeedbackCapture))
-        }
         content.settings = { [weak self] in
             self?.performMenuItem(#selector(MuesliController.openSettingsTab))
         }
@@ -448,52 +393,6 @@ final class StatusBarController: NSObject {
         }, kind: .radio)]
     }
 
-    private func timeTurnerSections() -> [MuesliActionSection] {
-        var sections: [MuesliActionSection] = []
-        if controller.config.timeTurnerEnabled {
-            let paused = controller.visualMemory.ambientPaused
-            var recording = [MuesliAction(id: "tt-pause", title: paused ? "Resume capture" : "Pause capture",
-                                          symbol: paused ? "play.fill" : "pause.fill") { [weak self] in
-                self?.toggleTimeTurnerPause()
-            }]
-            if let app = NSWorkspace.shared.frontmostApplication,
-               let bundle = app.bundleIdentifier, bundle != Bundle.main.bundleIdentifier {
-                let excluded = controller.config.timeTurnerExcludedApps.split(separator: ",").contains {
-                    $0.trimmingCharacters(in: .whitespacesAndNewlines) == bundle
-                }
-                if !excluded {
-                    recording.append(MuesliAction(id: "tt-exclude", title: "Exclude “\(app.localizedName ?? bundle)”",
-                                                  symbol: "minus.circle") { [weak self] in
-                        self?.excludeTimeTurnerApp(bundle)
-                    })
-                }
-            }
-            sections.append(MuesliActionSection(id: "tt-recording", actions: recording))
-            sections.append(MuesliActionSection(id: "tt-settings", actions: [
-                MuesliAction(id: "tt-settings-row", title: "Time Turner settings…", symbol: "gearshape") { [weak self] in
-                    self?.openTimeTurnerSettings()
-                },
-            ]))
-            sections.append(MuesliActionSection(id: "tt-off", actions: [
-                MuesliAction(id: "tt-off-row", title: "Turn off Time Turner", symbol: "power") { [weak self] in
-                    self?.disableTimeTurner()
-                },
-            ]))
-        } else {
-            sections.append(MuesliActionSection(id: "tt-enable", actions: [
-                MuesliAction(id: "tt-enable-row", title: "Enable Time Turner…", symbol: "play.circle") { [weak self] in
-                    self?.setupTimeTurner()
-                },
-            ]))
-            sections.append(MuesliActionSection(id: "tt-settings", actions: [
-                MuesliAction(id: "tt-settings-row", title: "Time Turner settings…", symbol: "gearshape") { [weak self] in
-                    self?.openTimeTurnerSettings()
-                },
-            ]))
-        }
-        return sections
-    }
-
     private func upcomingSections(_ events: [UnifiedCalendarEvent]) -> [MuesliActionSection] {
         let now = Date()
         let calendar = Calendar.current
@@ -558,23 +457,6 @@ final class StatusBarController: NSObject {
         return "\(hours)h \(remainingMinutes)m"
     }
 
-    private func toggleTimeTurnerPause() { controller.visualMemory.toggleAmbientPause(); refresh() }
-    private func disableTimeTurner() { controller.setSettingFromUI("time_turner_enabled", value: "off") }
-    private func setupTimeTurner() {
-        controller.appState.requestsTimeTurnerSetup = true
-        openTimeTurnerSettings()
-    }
-    private func openTimeTurnerSettings() {
-        controller.openSettings(.pane(.experimental), anchor: SettingsSearchIndex.anchor("Time Turner"))
-    }
-    private func excludeTimeTurnerApp(_ bundle: String) {
-        controller.updateConfig { config in
-            var bundles = Set(config.timeTurnerExcludedApps.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
-            bundles.insert(bundle)
-            config.timeTurnerExcludedApps = bundles.sorted().joined(separator: ",")
-        }
-        refresh()
-    }
 }
 
 // MARK: - RECORDING BLOCK

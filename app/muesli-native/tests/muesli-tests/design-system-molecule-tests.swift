@@ -93,9 +93,9 @@ struct DesignSystemMoleculeTests {
         let page = try Self.source("design-system/components/list-row/README.md")
         for name in [
             "ActivityRowView", "ModelsListRow", "SettingsSectionRow", "SearchMeetingRow", "SearchDictationRow",
-            "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow", "TimelineVidshotRow",
+            "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow",
             "ICloudLinkedDeviceRow", "PermissionGuideAppRow", "AccessibilityPermissionDragRowView",
-            "TimelineRowActionButton", "SidebarRowFeedback",
+            "SidebarRowFeedback",
         ] {
             #expect(page.contains(name), "\(name) is not accounted for in the row page")
         }

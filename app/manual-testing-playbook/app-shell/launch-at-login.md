@@ -1,10 +1,10 @@
 ---
-title: "MUE-208 -- Launch at login"
-description: "This scenario checks Launch at login for MUE-208: the switch adds muesli to the macOS login items and removes it again."
+title: "MUE-189 -- Launch at login"
+description: "This scenario checks Launch at login for MUE-189: the switch adds muesli to the macOS login items and removes it again."
 version: 1.0.0.0
 ---
 
-# MUE-208 -- Launch at login
+# MUE-189 -- Launch at login
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The **Launch at login** switch is off, so the run starts from the same state.
 - System Settings is closed.
 
-- Feature ID: MUE-208
+- Feature ID: MUE-189
 - Feature Name: Launch at login
 - Scenario Objective: Turning **Launch at login** on adds muesli to the login items and turning it off removes it.
 - Exact Prompt: `I want muesli to start by itself when I log in to my Mac and to be able to turn that off again.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-208
+- Playbook ID: MUE-189
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/launch-at-login.md`

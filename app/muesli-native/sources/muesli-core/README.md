@@ -35,8 +35,6 @@ muesli-core/
 +-- model-download-coordinator.swift  # Resumable model downloads
 +-- managed-asr-model-downloads.swift # ASR model plans and downloads
 +-- credential-vault.swift            # Keychain credential storage
-+-- visual-memory-store.swift         # Screen capture catalog
-+-- feedback-capture-store.swift      # Vidshot capture bundles
 +-- qwen3-asr/                        # Qwen3-ASR CoreML runtime
 `-- resources/                        # Licenses and skill instructions
 ```
@@ -59,14 +57,12 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `meeting-chat-passages.swift` | `MeetingChatPassages` splits a transcript, manual notes and generated notes into `MeetingChatPassage` values. |
 | `meeting-chat-history-dependencies.swift` | Adds `meeting_chat_history_dependencies` so a turn records the sources it read and marks dependent turns when a source changes. |
 | `global-search-index.swift` | `GlobalSearchIndex` keeps `global_search_documents` and its full-text index `global_search_fts` over saved records. |
-| `global-search-service.swift` | `GlobalSearchService` merges index hits with screen history and collects `unavailableKinds`. A search page returns before its counts, and `summarized` adds each result's match count and excerpt sentence from one index read in a second pass. |
+| `global-search-service.swift` | `GlobalSearchService` searches the index over saved records and collects `unavailableKinds`. A search page returns before its counts, and `summarized` adds each result's match count and excerpt sentence from one index read in a second pass. |
 | `global-search-match-text.swift` | `GlobalSearchMatchText` reads the match marks of FTS5 `highlight` into a `GlobalSearchMatchSummary`: how often a search matches in one item, without its attendee lines, and the notes or transcript sentence that holds the match. `GlobalSearchIndex.matchSummaries` runs that read for one page of results. |
 | `model-download-coordinator.swift` | `ModelDownloadCoordinator` installs the files of a `ModelDownloadManifest` and reports `ModelDownloadProgress`. |
 | `managed-asr-model-downloads.swift` | `ManagedASRModelPlan` checks local artifacts and `ManagedASRModelDownloader` fetches a plan. |
 | `hugging-face-model-manifest-resolver.swift` | `HuggingFaceModelManifestResolver` turns a repository tree into a `ModelDownloadManifest`. |
 | `credential-vault.swift` | `CredentialVault` and `KeychainCredentialVault` store provider credentials in Keychain. |
-| `visual-memory-store.swift` | `VisualMemoryStore` keeps screen captures in `catalog.sqlite` under its root and searches their text. |
-| `feedback-capture-store.swift` | `FeedbackCaptureStore` writes Vidshot bundles and their `vidshots` rows. |
 | `qwen3-asr/` | Holds `MuesliQwen3AsrModels`, `MuesliQwen3AsrConfig` and `MuesliQwen3AsrManager` for the CoreML speech path. |
 
 ---

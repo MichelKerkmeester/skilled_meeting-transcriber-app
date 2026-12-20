@@ -58,7 +58,6 @@ struct SettingsReviewTests {
             toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk) { config in
                 .pushToTalk(feature: "Push to Talk", profile: .resolved(for: config.resolvedOnboardingUseCase))
             },
-            toggle("feedback_capture", "Vidshot", \.enableFeedbackCapture) { _ in nil },
             toggle("quill", "Quill rewrite selected text", \.enableQuilMode) { _ in
                 .standard(feature: "Quill", purpose: "for voice edits")
             },
@@ -299,13 +298,6 @@ struct SettingsReviewTests {
         #expect(control.contains("state.unavailable[\"on\"] ?? state.unavailable[\"off\"]"))
     }
 
-    @Test("Start Vidshot groups with enablement and discloses its modifier after setup")
-    func experimentalStartGroupsEnablement() {
-        #expect(SettingsExperimentalCopy.modifierDisclosure(afterSetup: false, modifier: "Option") == nil)
-        #expect(SettingsExperimentalCopy.modifierDisclosure(afterSetup: true, modifier: "Option") == "Modifier: Option")
-        #expect(SettingsExperimentalCopy.startTitle == "Start Vidshot")
-    }
-
     @Test("Experimental separates backend readiness from alternative setup")
     func experimentalBackendReadinessSeparatedFromSetup() throws {
         #expect(SettingsExperimentalCopy.readinessTitle == "Backend readiness")
@@ -384,13 +376,13 @@ struct SettingsReviewTests {
     @Test("The conflict count jumps to the conflicted row and offers replacement")
     func shortcutConflictJumpsAndOffersReplacement() throws {
         var config = AppConfig()
-        config.enableFeedbackCapture = true
-        config.feedbackCaptureHotkey = HotkeyConfig.combination(modifiers: [.command], keyCode: 38)
+        config.enableQuilMode = true
+        config.quilHotkey = HotkeyConfig.combination(modifiers: [.command], keyCode: 38)
         let summary = ShortcutConflictLogic.summary(config: config, menu: nil)
         #expect(summary.count == 1)
         #expect(summary.label == "1 conflict")
-        #expect(summary.firstAssignment == .feedbackCapture)
-        #expect(summary.firstRowID == "global-feedbackCapture")
+        #expect(summary.firstAssignment == .quil)
+        #expect(summary.firstRowID == "global-quil")
         let competitor = try #require(summary.competitor)
         #expect(competitor.sentence == "⌘J is fixed for “Ask about meetings” in Chat.")
         #expect(summary.replacementTitle == "Replace shortcut")

@@ -35,7 +35,7 @@ The rows come from `MuesliHistoryTask.catalog`, which holds the built-in tasks p
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/history-command.swift` | Handler | line 88: SkillsList declares the command and the preference lookup |
+| `muesli-native/sources/muesli-cli/history-command.swift` | Handler | line 84: SkillsList declares the command and the preference lookup |
 | `muesli-native/sources/muesli-core/muesli-history-skill.swift` | Shared | Declares the built-in tasks and builds the catalog that adds the meeting templates |
 
 ### Validation And Tests

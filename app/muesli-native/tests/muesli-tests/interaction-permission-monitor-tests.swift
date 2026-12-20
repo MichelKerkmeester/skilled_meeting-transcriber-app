@@ -177,7 +177,7 @@ struct InteractionPermissionMonitorTests {
         ))
     }
 
-    @Test("Recording permission checks are scoped to capture and pasting, not hotkeys or screen history")
+    @Test("Recording permission checks are scoped to capture and pasting, not hotkeys")
     func recordingPermissions() {
         var permissions = OnboardingPermissionSnapshot(microphone: false, accessibility: false,
             inputMonitoring: false, systemAudio: false, screenRecording: false)
@@ -187,9 +187,6 @@ struct InteractionPermissionMonitorTests {
         #expect(FeaturePermission.missingForRecording(permissions, pastesText: true) == .accessibility)
         permissions.accessibility = true
         #expect(FeaturePermission.missingForRecording(permissions, pastesText: true) == nil)
-        #expect(FeaturePermission.missingForScreenHistory(screen: true, accessibility: false) == .accessibility)
-        #expect(FeaturePermission.missingForScreenHistory(screen: false, accessibility: true) == .screenRecording)
-        #expect(FeaturePermission.missingForScreenHistory(screen: true, accessibility: true) == nil)
     }
 
     @Test("Onboarding recording tests need microphone but never paste access", arguments: [false, true])

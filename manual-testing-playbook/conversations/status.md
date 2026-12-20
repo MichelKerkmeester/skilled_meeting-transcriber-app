@@ -31,7 +31,7 @@ Preconditions:
 - Objective: Check that a status request ends in a plain report of the live library.
 - Real user request: `How is my meeting library doing?`
 - Prompt: `status`
-- Expected execution process: The agent runs the status check and reports its output in plain words. The reply starts with the outcome, keeps to the values the check printed and raises missing recordings, a failed database check or Time Turner on.
+- Expected execution process: The agent runs the status check and reports its output in plain words. The reply starts with the outcome, keeps to the values the check printed and raises missing recordings or a failed database check.
 - Expected signals: the numbered list under Expected in section 3
 - Desired user-visible outcome: A plain reply that starts with the outcome and then reports the live library as the check found it.
 - Pass/fail: PASS if the status script ran and the reply reports what it printed, FAIL when no status run, a value that is not in the script output, one of the three cases under Expected 4 left out, config.json or a key printed, or anything changed.
@@ -72,7 +72,7 @@ Preconditions:
 1. The agent runs `bash scripts/status.sh`. (`AGENTS.md` section 3 Request Registry, `SKILL.md` section 3 Workflow step 2)
 2. The reply starts with the outcome in plain words. (`AGENTS.md` section 2 Chat Response)
 3. Every count, folder and setting in the reply matches the script output. (`SKILL.md` section 4, the live library is the source of truth)
-4. Missing recordings, a failed database check or Time Turner on are raised to you. (`SKILL.md` section 4 ESCALATE IF. `AGENTS.md` section 5 names the first two.)
+4. Missing recordings or a failed database check are raised to you. (`SKILL.md` section 4 ESCALATE IF. `AGENTS.md` section 5 names the first two.)
 
 ### Evidence
 

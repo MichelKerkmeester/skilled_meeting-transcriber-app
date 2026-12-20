@@ -1,10 +1,10 @@
 ---
-title: "MUE-218 -- What's New in muesli"
-description: "This scenario checks What's New in muesli for MUE-218: the menu item opens the latest tour on its first step and moves through it."
+title: "MUE-199 -- What's New in muesli"
+description: "This scenario checks What's New in muesli for MUE-199: the menu item opens the latest tour on its first step and moves through it."
 version: 1.0.0.0
 ---
 
-# MUE-218 -- What's New in muesli
+# MUE-199 -- What's New in muesli
 
 ---
 
@@ -23,9 +23,9 @@ Preconditions:
 - Onboarding is finished, because the tour waits for a finished onboarding.
 - No feature tour is open.
 
-- Feature ID: MUE-218
+- Feature ID: MUE-199
 - Feature Name: What's New in muesli
-- Scenario Objective: Confirm that the menu command opens the tour at `1 of 12` and that **Next** and **Skip** work.
+- Scenario Objective: Confirm that the menu command opens the tour at `1 of 10` and that **Next** and **Skip** work.
 - Exact Prompt: `I want to open the what's new tour from the menu and step through it.`
 
 ### Exact Command Sequence
@@ -40,9 +40,9 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the dashboard window comes forward with **Meetings** selected in the sidebar.
-- Step 2: a dimmed overlay shows a callout with **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 12`, above the buttons **Skip** and **Next**.
-- Step 3: the callout shows **VIDSHOTS**, **Show it with a Vidshot** and `2 of 12`, with a **Back** button beside **Skip** and **Next**.
-- Step 4: the callout returns to `1 of 12` and the **Back** button disappears.
+- Step 2: a dimmed overlay shows a callout with **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 10`, above the buttons **Skip** and **Next**.
+- Step 3: the callout shows **CHAT**, **Ask your meetings** and `2 of 10`, with a **Back** button beside **Skip** and **Next**.
+- Step 4: the callout returns to `1 of 10` and the **Back** button disappears.
 - Step 5: the overlay disappears.
 - Step 6: the Dictations page opens normally.
 
@@ -52,14 +52,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the callout opens on `1 of 12` and **Next** moves it to `2 of 12` with a **Back** button and **Skip** closes the overlay.
+- PASS when the callout opens on `1 of 10` and **Next** moves it to `2 of 10` with a **Back** button and **Skip** closes the overlay.
 - FAIL when the menu item leaves the dashboard unchanged or the callout never shows a numbered step or **Skip** leaves the overlay on screen.
 
 ### Failure Triage
 
 1. Check that onboarding is finished, because an unfinished onboarding takes the command to the onboarding screen instead.
 2. Quit and reopen Muesli, then choose **What's New in muesli** again.
-3. Click **Next** until the counter reaches `12 of 12`, where the button reads **Done**.
+3. Click **Next** until the counter reaches `10 of 10`, where the button reads **Done**.
 
 ---
 
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-218
+- Playbook ID: MUE-199
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/whats-new.md`

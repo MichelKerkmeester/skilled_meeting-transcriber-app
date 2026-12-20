@@ -1,10 +1,10 @@
 ---
-title: "MUE-159 -- Inline typing suggestions"
-description: "This scenario checks Inline typing suggestions for MUE-159: grey text offers the next words after the caret and a Tab press takes all of it."
+title: "MUE-147 -- Inline typing suggestions"
+description: "This scenario checks Inline typing suggestions for MUE-147: grey text offers the next words after the caret and a Tab press takes all of it."
 version: 1.0.0.0
 ---
 
-# MUE-159 -- Inline typing suggestions
+# MUE-147 -- Inline typing suggestions
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-159
+- Feature ID: MUE-147
 - Feature Name: Inline typing suggestions
 - Scenario Objective: A suggestion shows as grey text after the caret, Tab inserts all of it and Option-Right inserts one word.
 - Exact Prompt: `I want the app to offer the rest of my sentence while I type and take it with one key.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Typing suggestions
-- Playbook ID: MUE-159
+- Playbook ID: MUE-147
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `typing-suggestions/cotypist-suggestions.md`

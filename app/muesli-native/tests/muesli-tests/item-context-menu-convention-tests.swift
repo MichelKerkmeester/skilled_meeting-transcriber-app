@@ -22,7 +22,6 @@ struct ItemContextMenuConventionTests {
         .init(name: "Today band card", files: ["meetings-today-overview.swift"], hasItemActions: true, reason: nil),
         .init(name: "Activity feed row", files: ["activity-list-components.swift"], hasItemActions: true, reason: nil),
         .init(name: "Dictations row", files: ["activity-list-components.swift"], hasItemActions: true, reason: nil),
-        .init(name: "Vidshot row", files: ["activity-list-components.swift"], hasItemActions: true, reason: nil),
         .init(name: "People row", files: ["people-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Person voice sample", files: ["person-voice-detail-view.swift"], hasItemActions: false,
               reason: "No item actions: a sample plays from its person's row, and the row's menu deletes it."),
@@ -42,9 +41,6 @@ struct ItemContextMenuConventionTests {
               reason: "No item actions: refresh and share are page buttons only."),
         .init(name: "Meeting template row", files: ["meeting-templates-manager-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Templates page row", files: ["meeting-templates-view.swift"], hasItemActions: true, reason: nil),
-        .init(name: "Time Turner rows", files: ["time-turner-view.swift", "time-turner-todos-view.swift", "time-turner-recap-view.swift"],
-              hasItemActions: false,
-              reason: "No item actions: Time Turner is off by design and its rows carry only filter and mode controls."),
     ]
 
     /// No native context menu is allowed in the app target. A text range keeps the AppKit
@@ -148,9 +144,8 @@ struct ItemContextMenuConventionTests {
         let findings = Self.surfaceFindings(in: try Self.sources(), table: Self.surfaces)
         for finding in findings { Issue.record(Comment(rawValue: finding)) }
         #expect(findings.isEmpty)
-        #expect(Self.surfaces.count == 23)
+        #expect(Self.surfaces.count == 21)
         let passive = Self.surfaces.filter { !$0.hasItemActions }
         #expect(passive.contains { $0.name == "Insights" && ($0.reason ?? "").lowercased().contains("no item actions") })
-        #expect(passive.contains { $0.name == "Time Turner rows" && ($0.reason ?? "").lowercased().contains("no item actions") })
     }
 }

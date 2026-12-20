@@ -13,40 +13,6 @@ import Testing
 @Suite("Computer use settings")
 @MainActor
 struct ComputerUseSettingsTests {
-    @Test("Feedback checks chord conflicts without changing the shared bare modifier rule")
-    func feedbackChordConflicts() async throws {
-        let feedback = HotkeyConfig.feedbackCaptureDefault
-        let bareOption = HotkeyConfig(keyCode: 61, label: "Right Option")
-        #expect(ShortcutHotkeyPolicy.hotkeysConflict(feedback, bareOption))
-        #expect(!ShortcutHotkeyPolicy.feedbackCaptureHotkeysConflict(feedback, bareOption))
-        #expect(ShortcutHotkeyPolicy.validateFeedbackCaptureHotkey(feedback, config: AppConfig()).didUpdate)
-        for modifiers: NSEvent.ModifierFlags in [[.option], [.option, .shift], [.option, .shift, .command]] {
-            let chord = HotkeyConfig.combination(modifiers: modifiers, keyCode: 1)
-            #expect(ShortcutHotkeyPolicy.feedbackCaptureHotkeysConflict(feedback, chord))
-            var config = AppConfig(); config.dictationHotkey = chord
-            #expect(!ShortcutHotkeyPolicy.validateFeedbackCaptureHotkey(feedback, config: config).didUpdate)
-        }
-        try await withShortcutSettings { controller, config in
-            #expect(!controller.updateFeedbackCaptureHotkey(bareOption).didUpdate)
-            await #expect(throws: MuesliSettings.Failure.self) {
-                try await controller.applySetting("feedback_capture_hotkey", value: "key:61")
-            }
-            let definition = try #require(controller.settingsDefinitions().first { $0.id == "feedback_capture_hotkey" })
-            #expect(!definition.choices.contains { $0.id.hasPrefix("key:") })
-            try await controller.applySetting("feedback_capture", value: "on")
-            #expect(config.load().enableFeedbackCapture)
-            #expect(controller.updateDictationHotkey(feedback).didUpdate == false)
-            #expect(controller.updateMeetingRecordingHotkey(feedback).didUpdate == false)
-            #expect(controller.updateQuilHotkey(.combination(modifiers: [.option], keyCode: 1)).didUpdate == false)
-            #expect(controller.updateFeedbackCaptureHotkey(.combination(modifiers: [.control], keyCode: 9)).didUpdate)
-            #expect(config.load().feedbackCaptureHotkey == .combination(modifiers: [.control], keyCode: 9))
-            #expect(controller.settingsDefinitions().contains { $0.id == "feedback_capture_hotkey" })
-            controller.resetShortcutDefaults()
-            #expect(config.load().feedbackCaptureHotkey == .feedbackCaptureDefault)
-            #expect(!config.load().enableFeedbackCapture)
-        }
-    }
-
     @Test("Completed onboarding keeps dashboard destinations accessible without recording setup")
     func dashboardAfterDeferredPermissions() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -83,63 +49,15 @@ struct ComputerUseSettingsTests {
         }
     }
 
-    @Test("Recap sources use canonical settings with mandatory screen history")
-    func recapSourceDefinitions() async throws {
-        try await withShortcutSettings { controller, _ in
-            let definitions = controller.settingsDefinitions()
-            for kind in TimeTurnerRecapInput.allCases {
-                let setting = try #require(definitions.first { $0.id == kind.settingID })
-                #expect(setting.read(controller.config) == (kind == .meetings ? "on" : "off"))
-            }
-            #expect(!definitions.contains { $0.id == "recap_include_time_turner" })
-        }
-    }
-
-    @Test("Time Turner reductions require confirmation but remain voice discoverable")
-    func timeTurnerDeletionPolicy() async throws {
-        try await withShortcutSettings { controller, _ in
-            let definitions = controller.settingsDefinitions()
-            for (id, lower, higher) in [
-                ("time_turner_budget", "2", "20"),
-                ("time_turner_screenshot_retention", "1", "30"),
-                ("time_turner_history_retention", "7", "forever")
-            ] {
-                let setting = try #require(definitions.first { $0.id == id })
-                #expect(setting.voiceRestriction == nil)
-                #expect(setting.deletionConfirmation(controller.config, lower) != nil)
-                #expect(setting.deletionConfirmation(controller.config, higher) == nil)
-                #expect(setting.deletionConfirmation(controller.config, setting.read(controller.config)) == nil)
-            }
-            var unlimited = controller.config
-            unlimited.timeTurnerHistoryRetention = "forever"
-            unlimited.timeTurnerScreenshotRetention = "forever"
-            let screenshots = try #require(definitions.first { $0.id == "time_turner_screenshot_retention" })
-            #expect(screenshots.deletionConfirmation(unlimited, "90") != nil)
-            #expect(screenshots.deletionConfirmation(controller.config, "forever") == nil)
-            #expect(unlimited.timeTurnerRetentionPolicy.screenshotDays == nil)
-            var malformed = controller.config
-            malformed.timeTurnerHistoryRetention = "invalid"
-            malformed.timeTurnerScreenshotRetention = "invalid"
-            malformed.timeTurnerBudget = "invalid"
-            for (id, value) in [("time_turner_history_retention", "7"), ("time_turner_screenshot_retention", "1"), ("time_turner_budget", "2")] {
-                let definition = try #require(definitions.first { $0.id == id })
-                #expect(definition.deletionConfirmation(malformed, value) != nil)
-            }
-            malformed.timeTurnerBudget = String(Int64.max)
-            #expect(malformed.timeTurnerRetentionPolicy.mediaBudgetBytes > 0)
-            let history = try #require(definitions.first { $0.id == "time_turner_history_retention" })
-            #expect(history.deletionConfirmation(unlimited, "365") != nil)
-        }
-    }
-
     @Test("deletion confirmation is enforced for every mutation source and revalidates after waiting")
     func deletionConfirmationExecutor() async throws {
         for source in [MuesliSettings.ApplySource.voice, .manualUI, .confirmedPreference] {
             var config = AppConfig()
+            var retention = "7"
             var writes = 0
             var setting = MuesliSetting(id: "history", label: "History", choices: [.init(id: "7", label: "7 days")],
-                read: { $0.timeTurnerHistoryRetention }, unavailable: { _ in nil }, apply: { value in
-                    writes += 1; config.timeTurnerHistoryRetention = value
+                read: { _ in retention }, unavailable: { _ in nil }, apply: { value in
+                    writes += 1; retention = value
                 })
             setting.deletionConfirmation = { _, _ in "Delete older history?" }
             let snapshots = [setting.snapshot(config: config)]
@@ -155,7 +73,7 @@ struct ComputerUseSettingsTests {
             await #expect(throws: MuesliSettings.Failure.self) {
                 try await MuesliSettings.apply(selection, settings: [setting], snapshots: snapshots, source: source,
                     config: { config }, persistedConfig: { config }, confirmDeletion: { _ in
-                        config.timeTurnerHistoryRetention = "90"; return true
+                        retention = "90"; return true
                     })
             }
             #expect(writes == 0)
@@ -169,10 +87,11 @@ struct ComputerUseSettingsTests {
     func voiceDeletionConfirmation() async throws {
         for answer in ["Keep current settings", "Change and allow deletion", "yes", "ambiguous"] {
             var config = AppConfig()
+            var retention = "7"
             var writes = 0, calls = 0, questions = 0
             var setting = MuesliSetting(id: "history", label: "History", choices: [.init(id: "7", label: "7 days")],
-                read: { $0.timeTurnerHistoryRetention }, unavailable: { _ in nil }, apply: { value in
-                    writes += 1; config.timeTurnerHistoryRetention = value
+                read: { _ in retention }, unavailable: { _ in nil }, apply: { value in
+                    writes += 1; retention = value
                 })
             setting.deletionConfirmation = { _, _ in "Delete older history?" }
             let result = await ComputerUseSettings.run(command: "Keep seven days", settings: [setting],
@@ -456,15 +375,6 @@ struct ComputerUseSettingsTests {
                 .snapshot(config: controller.config).choices.contains { $0.id == "de-DE" } == true)
             for _ in 0..<20 { _ = catalog.definitions(for: controller) }
             #expect(catalog.rebuildCount == 3)
-        }
-    }
-
-    @Test func canonicalSettingPersistsThroughSharedExecutor() async throws {
-        try await withShortcutSettings { controller, config in
-            let definition = try #require(controller.settingsDefinitions().first { $0.id == "feedback_capture_draw_modifier" })
-            #expect(definition.choices.map(\.id) == ["shift", "option", "control", "fn"])
-            try await controller.applySetting("feedback_capture_draw_modifier", value: "option")
-            #expect(config.load().feedbackCaptureDrawModifier == .option)
         }
     }
 

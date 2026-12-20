@@ -27,12 +27,9 @@ case "${shard}" in
   core)
     filters=(
       ConfigStoreTests
+      RetiredFeatureCleanupTests
       CredentialMigrationTests
-      TimeTurnerPauseStateTests
-      TimeTurnerRecapTests
-      TimeTurnerRecapSourceTests
       MuesliHistorySkillTests
-      VisualMemoryStoreTests
       InsightsTests
       DictationStoreTests
       GlobalSearchTests
@@ -54,7 +51,6 @@ case "${shard}" in
       ComputerUseTraceFormatterTests
       MuesliCKSyncEngineTests
       MuesliCLITests
-      CapturesCLITests
       ChatGPTAuthTests
       ChatGPTResponsesTransportTests
       ChatGPTTokenStorageTests
@@ -81,32 +77,16 @@ case "${shard}" in
       MuesliActionPanelTests
       ZoomMenuTests
       ZoomDashboardWindowTests
-      FeedbackWindowZoomTests
       GranolaGuideZoomTests
       AIBubbleZoomTests
       ZoomSheetFitTests
-      TimeTurnerFocusZoomTests
       SpeakerPickerKeyboardTests
       SpeakerPickerAddPersonTests
       MuesliZoomStepTests
       MuesliZoomPersistenceTests
-      ZoomPreviewBudgetTests
       MuesliMetricsTests
       MarkdownEditorZoomTests
       MuesliZoomGlobalTests
-      FeedbackCaptureInkTests
-      FeedbackCaptureInkOverlayTests
-      FeedbackCaptureInkPersistenceTests
-      FeedbackCaptureInkExportTests
-      FeedbackCaptureInkInputTests
-      FeedbackCaptureEventsTests
-      FeedbackCaptureContextTests
-      FeedbackCaptureInputTests
-      FeedbackCaptureRendererTests
-      FeedbackCaptureStoreTests
-      FeedbackCaptureLifecycleTests
-      FeedbackCaptureFinalizerTests
-      FeedbackCapturePillTests
       LocalStorageUsageTests
       MeetingVideoStoreTests
       MeetingVideoAudioTests
@@ -145,8 +125,6 @@ case "${shard}" in
   dictation-transcription)
     filters=(
       NotchIndicatorTests
-      FeedbackCaptureTranscriptTests
-      FeedbackCaptureContextFinalizerTests
       MedASRTests
       MedASRPreparationTests
       MedASRIntegrationTests

@@ -1,10 +1,10 @@
 ---
-title: "MUE-165 -- Computer use actions"
-description: "This scenario checks Computer use actions for MUE-165: a spoken command types text and starts a new line in a document while a command that would quit the app stops for confirmation instead of acting."
+title: "MUE-153 -- Computer use actions"
+description: "This scenario checks Computer use actions for MUE-153: a spoken command types text and starts a new line in a document while a command that would quit the app stops for confirmation instead of acting."
 version: 1.0.0.0
 ---
 
-# MUE-165 -- Computer use actions
+# MUE-153 -- Computer use actions
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
 - A new TextEdit document is open and you clicked in its body so the insertion point blinks.
 
-- Feature ID: MUE-165
+- Feature ID: MUE-153
 - Feature Name: Computer use actions
 - Scenario Objective: A typed word and a Return reach the document while a Command Q request stops on Confirm without quitting TextEdit.
 - Exact Prompt: `I want muesli to type a word and start a new line in my document, with a quit request that asks me before it acts.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-165
+- Playbook ID: MUE-153
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-tools.md`

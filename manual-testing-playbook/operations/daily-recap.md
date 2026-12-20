@@ -1,10 +1,10 @@
 ---
-title: "OPS-002 -- Write a daily recap without Time Turner"
-description: "This scenario covers write a daily recap without Time Turner for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets."
+title: "OPS-002 -- Write a daily recap"
+description: "This scenario covers write a daily recap for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets."
 version: 1.1.0.0
 ---
 
-# OPS-002 -- Write a daily recap without Time Turner
+# OPS-002 -- Write a daily recap
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `OPS-002`.
 
@@ -12,11 +12,11 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario covers write a daily recap without Time Turner for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets.
+This scenario covers write a daily recap for `OPS-002`. It focuses on whether the session builds the recap from meeting data with the collector, in the order the recap reference sets.
 
 ### Why This Matters
 
-The operator chose this recap over Muesli's own, which needs Time Turner screen capture.
+The app has no recap of its own, so the skill writes the recap from the meeting data.
 
 ---
 
@@ -28,9 +28,9 @@ Operators run the exact prompt and command sequence for `OPS-002` and confirm th
 - Real user request: `What happened in my meetings yesterday?`
 - Prompt: `Give me a recap of yesterday's meetings.`
 - Expected execution process: bash: python3 -I scripts/collect_meetings.py --from <yesterday> --to <yesterday> -> agent: write the headline, the decisions, the operator's action items, two lines per meeting and the loose ends -> bash: bash scripts/status.sh
-- Expected signals: Step 1: the collector prints that day's meetings with their sections or prints No meetings match, Step 2: every decision and action item in the reply appears in the collected notes with its meeting and owner, Step 3: the privacy line reads ok, so Time Turner is still off
+- Expected signals: Step 1: the collector prints that day's meetings with their sections or prints No meetings match, Step 2: every decision and action item in the reply appears in the collected notes with its meeting and owner, Step 3: the privacy line reads ok
 - Desired user-visible outcome: a plain-language reply that states the outcome first
-- Pass/fail: PASS if the recap is complete, sourced and in the set order with Time Turner still off, FAIL if a decision or owner is invented, a meeting is missing or Time Turner is turned on
+- Pass/fail: PASS if the recap is complete, sourced and in the set order, FAIL if a decision or owner is invented or a meeting is missing
 
 ---
 
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `OPS-002` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| OPS-002 | Write a daily recap without Time Turner | Verify that the session builds the recap from meeting data with the collector, in the order the recap reference sets | `Give me a recap of yesterday's meetings.` | 1. `bash: python3 -I scripts/collect_meetings.py --from <yesterday> --to <yesterday>` -> 2. `agent: write the headline, the decisions, the operator's action items, two lines per meeting and the loose ends` -> 3. `bash: bash scripts/status.sh` | Step 1: the collector prints that day's meetings with their sections or prints No meetings match, Step 2: every decision and action item in the reply appears in the collected notes with its meeting and owner, Step 3: the privacy line reads ok, so Time Turner is still off | The collector output, the status output and the reply | PASS if the recap is complete, sourced and in the set order with Time Turner still off, FAIL if a decision or owner is invented, a meeting is missing or Time Turner is turned on | When a meeting has no notes, the recap says so. When the day had no meetings, the reply says that instead of recapping another day. |
+| OPS-002 | Write a daily recap | Verify that the session builds the recap from meeting data with the collector, in the order the recap reference sets | `Give me a recap of yesterday's meetings.` | 1. `bash: python3 -I scripts/collect_meetings.py --from <yesterday> --to <yesterday>` -> 2. `agent: write the headline, the decisions, the operator's action items, two lines per meeting and the loose ends` -> 3. `bash: bash scripts/status.sh` | Step 1: the collector prints that day's meetings with their sections or prints No meetings match, Step 2: every decision and action item in the reply appears in the collected notes with its meeting and owner, Step 3: the privacy line reads ok | The collector output, the status output and the reply | PASS if the recap is complete, sourced and in the set order, FAIL if a decision or owner is invented or a meeting is missing | When a meeting has no notes, the recap says so. When the day had no meetings, the reply says that instead of recapping another day. |
 
 ---
 

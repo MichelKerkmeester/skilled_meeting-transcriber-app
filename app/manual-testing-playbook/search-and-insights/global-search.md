@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the global search panel finds the fixture meeting from two words that sit far apart in its transcript, and that the same two words inside quote marks find nothing. It also checks that the command line search returns the same meeting for those two words. The panel is the one place that searches dictations, meetings, chats, recaps and screen history together.
+This scenario checks that the global search panel finds the fixture meeting from two words that sit far apart in its transcript, and that the same two words inside quote marks find nothing. It also checks that the command line search returns the same meeting for those two words. The panel is the one place that searches dictations, meetings, commands, Quill, Cotypist and chats together.
 
 ---
 

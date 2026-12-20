@@ -12,7 +12,16 @@ public enum GlobalSearchError: Error { case changedSources, unavailableSources(S
 // MARK: - 3. GLOBAL SEARCH KIND
 /// Source identities remain owned by their stores. Search never becomes a second history store.
 public enum GlobalSearchKind: String, CaseIterable, Codable, Sendable {
-    case dictation, meeting, command, quill, cotypist, screenHistory, chat, recap, vidshot
+    case dictation, meeting, command, quill, cotypist, chat
+}
+
+/// Stable keyset position for paged history reads; the referenced item may already be gone.
+public struct GlobalSearchHistoryCursor: Codable, Sendable {
+    public let capturedAtUnix: Double
+    public let id: String
+    public init(capturedAtUnix: Double, id: String) {
+        self.capturedAtUnix = capturedAtUnix; self.id = id
+    }
 }
 
 // MARK: - 4. GLOBAL SEARCH QUERY
@@ -52,7 +61,7 @@ public struct GlobalSearchResult: Identifiable, Sendable, Equatable {
 
 // MARK: - 6. GLOBAL SEARCH INDEX
 /// Incremental lexical index for muesli.db. Construct and query on a worker, never in a view body.
-/// Time Turner continues to own its OCR index. The application combines these typed results.
+/// The application combines these typed results.
 public final class GlobalSearchIndex: @unchecked Sendable {
     private var db: OpaquePointer?
     private let lock = NSRecursiveLock()
@@ -192,7 +201,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         }
     }
 
-    /// Idempotent lazy installation handles Chat/Recap tables created after first search.
+    /// Idempotent lazy installation handles Chat tables created after first search.
     /// Each source backfills once. Subsequent source writes update affected documents in their transaction.
     public func installAvailableSources() throws {
         lock.lock(); defer { lock.unlock() }
@@ -269,7 +278,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
     /// Stable newest-first pages for one permitted class. Only identities leave this boundary;
     /// Chat re-reads and validates each source before exposing text or metadata.
     package func historyIDs(kind: GlobalSearchKind, phrase: String, from: Date, until: Date,
-                            app: String?, after: VisualMemoryCursor?, limit: Int, refreshSchema: Bool = true) throws -> [(id: String, date: Date)] {
+                            app: String?, after: GlobalSearchHistoryCursor?, limit: Int, refreshSchema: Bool = true) throws -> [(id: String, date: Date)] {
         lock.lock(); defer { lock.unlock() }
         guard (1...20).contains(limit), from < until, phrase.utf8.count <= 512 else { throw Self.error }
         if refreshSchema && !readOnly { try installAvailableSources() }
@@ -302,7 +311,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
     }
 
     /// Bounded, literal phrase search. An empty kind set means no results, never all content.
-    /// Chat and recaps require the application's current-source validator before any derived text is exposed.
+    /// Chat requires the application's current-source validator before any derived text is exposed.
     public func search(_ query: GlobalSearchQuery, validateDerived: ((GlobalSearchKind, String) throws -> Bool)? = nil) throws -> [GlobalSearchResult] {
         lock.lock(); defer { lock.unlock() }
         do {
@@ -346,7 +355,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
             try Task.checkCancellation()
             func string(_ column: Int32) -> String { sqlite3_column_text(s, column).map { String(cString: $0) } ?? "" }
             let kind = string(0)
-            let countsTitle = [GlobalSearchKind.meeting, .chat, .vidshot].map(\.rawValue).contains(kind)
+            let countsTitle = [GlobalSearchKind.meeting, .chat].map(\.rawValue).contains(kind)
             summaries[kind + ":" + string(1)] = GlobalSearchMatchText.summary(
                 title: countsTitle ? string(2) : nil, text: string(3), attendeeLines: Int(sqlite3_column_int(s, 4)))
             status = sqlite3_step(s)
@@ -361,7 +370,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         if !readOnly { try installAvailableSources() }
         let text = query.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard (!text.isEmpty || query.person != nil), text.utf8.count <= 4096 else { return [] }
-        let excluded: Set<GlobalSearchKind> = validateDerived == nil ? [.screenHistory, .chat, .recap] : [.screenHistory]
+        let excluded: Set<GlobalSearchKind> = validateDerived == nil ? [.chat] : []
         let kinds = query.kinds.subtracting(excluded).filter { query.person == nil || $0 == .meeting }.map(\.rawValue).sorted()
         guard !kinds.isEmpty else { return [] }
         let appClause = query.app == nil ? "" : " AND (d.bundle_id=? COLLATE NOCASE OR d.app_name=? COLLATE NOCASE)"
@@ -414,7 +423,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
             // Finalize each read before source validation. Rejected derived hits do
             // not spend result slots: continue in rank order until full or exhausted.
             for item in batch {
-                if try (![GlobalSearchKind.chat, .recap].contains(item.kind) ||
+                if try (item.kind != .chat ||
                         (validateDerived?(item.kind, item.sourceID) ?? false)) {
                     result.append(item)
                     if result.count == limit { break }
@@ -434,12 +443,12 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         let tables: [String]
         let watches: [(String, String)]
         let select: String
-        var version: Int { ["meeting", "quill", "chat", "recap"].contains(prefix) ? 2 : 1 }
+        var version: Int { ["meeting", "quill", "chat"].contains(prefix) ? 2 : 1 }
         var view: String { "global_search_\(prefix)_v\(version)" }
         var triggerNames: [String] {
             watches.flatMap { table, _ in ["INSERT", "UPDATE", "DELETE"].map { "\(view)_\(table)_\($0)" } }
         }
-        var primaryKey: String { prefix == "recap" ? "day_key" : prefix == "meeting" ? "m.id" : ["quill", "cotypist", "chat"].contains(prefix) ? "c.id" : "id" }
+        var primaryKey: String { prefix == "meeting" ? "m.id" : ["quill", "cotypist", "chat"].contains(prefix) ? "c.id" : "id" }
     }
     private static func sourceTrigger(_ source: Source, table: String, key: String, event: String) -> String {
         let rows = event == "INSERT" ? ["NEW"] : event == "DELETE" ? ["OLD"] : ["OLD", "NEW"]
@@ -457,12 +466,6 @@ public final class GlobalSearchIndex: @unchecked Sendable {
     }
     private static func unix(_ expression: String) -> String { "coalesce((julianday(\(expression))-2440587.5)*86400.0,0)" }
     private static let sources: [Source] = [
-        .init(prefix: "vidshot", tables: ["vidshots"], watches: [("vidshots", "id")], select: """
-            SELECT 'vidshot:' || id AS identity,'vidshot' AS kind,id AS source_id,created_at AS timestamp,
-                title,coalesce(CASE WHEN json_valid(body) THEN json_extract(body,'$.transcript') END,'') AS text,
-                coalesce(CASE WHEN json_valid(body) THEN json_extract(body,'$.targetApp') END,'') AS app_name,'' AS bundle_id
-            FROM vidshots WHERE state IN ('ready','recovered','failed')
-            """),
         .init(prefix: "dictation", tables: ["dictations"], watches: [("dictations", "id")], select: """
             SELECT 'dictation:' || id AS identity, CASE WHEN source='cua' THEN 'command' ELSE 'dictation' END AS kind,
                 CAST(id AS TEXT) AS source_id, \(unix("timestamp")) AS timestamp,
@@ -501,12 +504,6 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                     CASE WHEN state='completed' THEN coalesce(CASE WHEN json_valid(body) THEN json_extract(body,'$.originalAnswer') END,'') ELSE '' END,char(10))
                     FROM meeting_chat_turns WHERE session_id=c.id AND state!='sourceDeleted'),'') AS text,
                 '' AS app_name,'' AS bundle_id FROM meeting_chat_sessions c WHERE 1
-            """),
-        .init(prefix: "recap", tables: ["time_turner_recaps"], watches: [("time_turner_recaps","day_key")], select: """
-            SELECT 'recap:' || day_key AS identity,'recap' AS kind,day_key AS source_id,day_start AS timestamp,
-                'Daily recap' AS title,coalesce((SELECT group_concat(CASE WHEN json_valid(value) THEN json_extract(value,'$.text') END,char(10))
-                    FROM json_each(body,'$.insights')),'') AS text,'' AS app_name,'' AS bundle_id
-            FROM time_turner_recaps WHERE CASE WHEN json_valid(body) THEN json_extract(body,'$.version') END=1
             """)
     ]
 }

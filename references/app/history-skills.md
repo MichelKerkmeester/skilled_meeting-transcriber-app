@@ -97,7 +97,6 @@ CLI requests run retrieval only. The external agent uses its own model to execut
 ### Rules for this skill
 
 - **Read-only commands only:** `skills list`, `skills get`, `history sample` and `history read` are allowed under [`cli-capabilities.md`](../cli-capabilities.md) §3.
-- **Never run screen commands:** A session never runs a `time-turner` or `captures` command; both are off by decision.
 - **Operator yes:** `transcribe --save-meeting`, `transcribe --summarize` and `model-terms --accept` wait for the operator's yes.
 
 ---

@@ -87,7 +87,7 @@ struct MeetingRecordingStopResult {
 }
 
 // MARK: - 5. MEETING RECORDING WRITER
-final class MeetingRecordingWriter: FeedbackCaptureAudioWriting {
+final class MeetingRecordingWriter {
     private final class ExportSessionBox: @unchecked Sendable {
         let session: AVAssetExportSession
 
@@ -133,48 +133,6 @@ final class MeetingRecordingWriter: FeedbackCaptureAudioWriting {
         try fileHandle.write(contentsOf: WavWriter.header(dataSize: 0, channels: channels))
         lock.withLock {
             $0 = State(fileHandle: fileHandle, fileURL: fileURL)
-        }
-    }
-
-    /// Sets sample zero before feedback capture's first microphone block arrives.
-    func setMicrophoneOrigin(at frame: Int64) {
-        lock.withLock { state in
-            guard state.firstFrame == nil, state.bytesWritten == 0 else { return }
-            state.firstFrame = frame
-        }
-    }
-
-    /// Incremental microphone-only path for feedback capture; retained meeting audio uses its own layout.
-    func appendMicrophone(_ samples: [Int16], startFrame: Int64) throws {
-        try lock.withLock { state in
-            guard let handle = state.fileHandle else { throw ScreenVideoRecorder.error("Narration writer is closed") }
-            if let failure = state.writeFailure { throw failure }
-            guard !samples.isEmpty else { return }
-            if state.firstFrame == nil { state.firstFrame = startFrame }
-            let position = startFrame - state.firstFrame!
-            let written = Int64(state.bytesWritten / 2)
-            let overlap = Int(max(0, written - position))
-            guard overlap < samples.count else { return }
-            do {
-                var gap = max(0, position - written)
-                guard gap <= 16_000 * 600 else { throw ScreenVideoRecorder.error("Invalid narration clock gap") }
-                while gap > 0 {
-                    let count = Int(min(gap, 16_000))
-                    try handle.write(contentsOf: Data(count: count * 2))
-                    state.bytesWritten += count * 2; gap -= Int64(count)
-                }
-                let block = Array(samples.dropFirst(overlap))
-                try block.withUnsafeBufferPointer { try handle.write(contentsOf: Data(buffer: $0)) }
-                state.bytesWritten += block.count * 2
-            } catch { state.writeFailure = error; throw error }
-        }
-    }
-
-    func finishMicrophone() throws -> URL? {
-        try lock.withLock { state in
-            guard let result = closeFile(state: &state) else { return nil }
-            if let failure = result.failure { throw failure }
-            return result.bytes > 0 ? result.url : nil
         }
     }
 

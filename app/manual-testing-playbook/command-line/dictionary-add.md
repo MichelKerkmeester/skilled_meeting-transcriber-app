@@ -1,10 +1,10 @@
 ---
-title: "MUE-255 -- Add dictionary words"
-description: "This scenario checks Add dictionary words for MUE-255: a dry run predicts two new words, the write adds them with a dated backup and the open lane app shows them without a reload, four bad adds are refused with status 4, the words survive a save of another setting, and a temporary folder with no dictionary shows how an add over the built-in default is named and stored"
+title: "MUE-236 -- Add dictionary words"
+description: "This scenario checks Add dictionary words for MUE-236: a dry run predicts two new words, the write adds them with a dated backup and the open lane app shows them without a reload, four bad adds are refused with status 4, the words survive a save of another setting, and a temporary folder with no dictionary shows how an add over the built-in default is named and stored"
 version: 1.0.0.0
 ---
 
-# MUE-255 -- Add dictionary words
+# MUE-236 -- Add dictionary words
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick` and `Quillmere`, and no word carries the tag `lantern`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
-- Feature ID: MUE-255
+- Feature ID: MUE-236
 - Feature Name: Add dictionary words
 - Scenario Objective: The dry run predicts `Caivex` and `Plinthwick` and writes nothing, the write adds them with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, four bad adds are refused with status 4, `Caivex` is still found after the lane app saved another setting, and in a temporary folder with no dictionary the add of the default word names `muesli` in its fix and a write stores the list.
 - Exact Prompt: `I want to add words to my muesli dictionary from the command line, even while muesli is open, without losing my other settings.`
@@ -109,6 +109,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-255
+- Playbook ID: MUE-236
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-add.md`

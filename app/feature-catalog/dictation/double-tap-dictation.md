@@ -35,7 +35,7 @@ The "Hands-Free Mode" section holds the `double_tap_dictation` switch. The setti
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2208: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2195: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
 | `muesli-native/sources/muesli-native-app/hotkey-monitor.swift` | Handler | Detects the second tap inside doubleTapWindow and runs the hands-free start and stop |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Applies enableDoubleTapDictation to the dictation, Quill and computer use monitors |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the `double_tap_dictation` switch with the label "Double tap dictation" |

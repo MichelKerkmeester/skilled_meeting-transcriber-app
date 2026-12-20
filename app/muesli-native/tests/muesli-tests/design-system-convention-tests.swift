@@ -14,7 +14,7 @@ import Testing
 struct DesignSystemConventionTests {
     /// The same exempt prefixes the UI polish suite uses, plus the design-system files themselves.
     static let exemptPrefixes: [String] = [
-        "notch-", "time-turner-", "accessibility-permission-guide", "computer-use-question.swift",
+        "notch-", "accessibility-permission-guide", "computer-use-question.swift",
         "models-view.swift", "muesli-control-styles.swift", "muesli-theme.swift",
         "muesli-accent-palette.swift", "muesli-segmented-switch.swift", "floating-",
         "dictation-indicator", "recording-indicator", "insights-share-view.swift",
@@ -134,7 +134,6 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "dictionary-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "failed-dictations-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "feature-tour-view.swift", reason: "chromeless hit area on a custom page control"),
-        AllowlistEntry(rule: "plain", file: "feedback-capture-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "granola-import-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "iphone-bridge-card.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "live-transcript-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),

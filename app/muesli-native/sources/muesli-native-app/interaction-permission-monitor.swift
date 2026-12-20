@@ -145,12 +145,6 @@ enum FeaturePermission: String, Equatable, Sendable {
         return nil
     }
 
-    static func missingForScreenHistory(screen: Bool, accessibility: Bool) -> Self? {
-        if !screen { return .screenRecording }
-        if !accessibility { return .accessibility }
-        return nil
-    }
-
     @MainActor private static var requested = Set<FeaturePermission>()
 
     var guidePermission: PermissionDragGuidePermission? {

@@ -1,10 +1,10 @@
 ---
-title: "MUE-179 -- Sync with iPhone or iPad"
-description: "This scenario checks Sync with iPhone or iPad for MUE-179: the QR window opens with its three lines and copies its setup link without waiting for a device in this build."
+title: "MUE-167 -- Sync with iPhone or iPad"
+description: "This scenario checks Sync with iPhone or iPad for MUE-167: the QR window opens with its three lines and copies its setup link without waiting for a device in this build."
 version: 1.0.0.0
 ---
 
-# MUE-179 -- Sync with iPhone or iPad
+# MUE-167 -- Sync with iPhone or iPad
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is open.
 - No iPhone or iPad is linked to this Mac.
 
-- Feature ID: MUE-179
+- Feature ID: MUE-167
 - Feature Name: Sync with iPhone or iPad
 - Scenario Objective: The setup window shows the QR code and the three lines, copies the setup link and does not wait for a device.
 - Exact Prompt: `I want to open the phone setup window and copy the setup link to see what it offers.`
@@ -80,6 +80,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-179
+- Playbook ID: MUE-167
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/iphone-bridge.md`

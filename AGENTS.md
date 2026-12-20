@@ -14,7 +14,7 @@ The operator wants recaps, action items and a tidy library without doing it by h
 - `config.json` holds API keys. You read named settings only, and never print the file or a key.
 - A database write other than `muesli-cli meetings update-notes` waits until Skilled Transcriber is closed and a dated backup exists. A settings change likewise. The one exception is the post-meeting filing hook, which sets the folder of an unfiled meeting while the app runs and logs each decision (`references/filing.md` §5).
 - You never edit a transcript, delete a meeting or a recording, or create, rename or delete a folder.
-- Time Turner and iCloud sync stay off unless the operator says yes. The post-meeting hook is on by the operator's yes of 2026-12-01 and runs `scripts/file_new_meeting.py` only, which starts `scripts/export_notes.py` to move the meeting's notes export into its folder (operator, 2026-12-02).
+- iCloud sync stays off unless the operator says yes. The post-meeting hook is on by the operator's yes of 2026-12-01 and runs `scripts/file_new_meeting.py` only, which starts `scripts/export_notes.py` to move the meeting's notes export into its folder (operator, 2026-12-02).
 
 ## Authority Level
 

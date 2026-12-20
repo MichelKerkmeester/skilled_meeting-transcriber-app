@@ -1111,7 +1111,7 @@ final class MeetingChatCoordinator {
 
     static func failureMessage(_ error: Error) -> String {
         if error is ChatFileError || error is ChatPDFProcessingError || error is GemmaMeetingChatError { return error.localizedDescription }
-        if error is ChatSkillError || error is TimeTurnerRecapError { return error.localizedDescription }
+        if error is ChatSkillError { return error.localizedDescription }
         if error is MeetingChatError || error is MeetingChatHarnessError || error is MeetingTextGenerationError || error is MeetingNativeToolTransportError { return error.localizedDescription }
         if error is MeetingChatContextBudget.SummaryError { return "Could not fit conversation memory into this model’s context budget. Try again or choose a model with a larger context window. Your conversation is still saved." }
         if error is ChatGPTAuthError { return "Your ChatGPT connection needs attention. Sign in again in AI Settings, then retry." }

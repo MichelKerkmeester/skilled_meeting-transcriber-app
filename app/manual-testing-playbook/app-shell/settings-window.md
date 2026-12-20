@@ -1,10 +1,10 @@
 ---
-title: "MUE-207 -- Settings page and panes"
-description: "This scenario checks Settings page and panes for MUE-207: Command-comma opens the Settings page in the main window with an in-page section navigation of eight sections, the sidebar Settings row selects it, section back and forward history works with the mouse buttons, it reopens on the last section, a search finds settings and shortcuts, and links from other screens open it on their section."
+title: "MUE-188 -- Settings page and panes"
+description: "This scenario checks Settings page and panes for MUE-188: Command-comma opens the Settings page in the main window with an in-page section navigation of eight sections, the sidebar Settings row selects it, section back and forward history works with the mouse buttons, it reopens on the last section, a search finds settings and shortcuts, and links from other screens open it on their section."
 version: 1.1.0.0
 ---
 
-# MUE-207 -- Settings page and panes
+# MUE-188 -- Settings page and panes
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is open and onboarding is finished.
 - The main window shows the Meetings page.
 
-- Feature ID: MUE-207
+- Feature ID: MUE-188
 - Feature Name: Settings page and panes
 - Scenario Objective: Command-comma opens the Settings page in the main window content area, its in-page section navigation switches sections in place, section back and forward history works, it reopens on the section chosen last, a search lists matching settings and shortcuts, and Chat's **Connect a provider…** link opens it on Meetings.
 - Exact Prompt: `settings should not be a modal just make that a normal page view`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-207
+- Playbook ID: MUE-188
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/settings-window.md`

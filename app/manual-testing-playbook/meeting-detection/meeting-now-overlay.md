@@ -1,10 +1,10 @@
 ---
-title: "MUE-271 -- Meeting now overlay"
-description: "This scenario checks Meeting now overlay for MUE-271: a full-window prompt inside Skilled Transcriber shows a due calendar meeting before it starts, offers its join or transcribe action, and yields to Dismiss, Snooze and an established recording."
+title: "MUE-252 -- Meeting now overlay"
+description: "This scenario checks Meeting now overlay for MUE-252: a full-window prompt inside Skilled Transcriber shows a due calendar meeting before it starts, offers its join or transcribe action, and yields to Dismiss, Snooze and an established recording."
 version: 1.0.0.0
 ---
 
-# MUE-271 -- Meeting now overlay
+# MUE-252 -- Meeting now overlay
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - On the **Meetings** pane under **Meeting notifications**, **Meeting overlay** is on and **Overlay lead time** reads **1 minute before**.
 - **Auto-record calendar meetings** is off and no meeting recording is running.
 
-- Feature ID: MUE-271
+- Feature ID: MUE-252
 - Feature Name: Meeting now overlay
 - Scenario Objective: The overlay covers the Skilled Transcriber window one minute before the fixture event starts, shows the title, time, people, countdown, split action, capture switch, **Snooze 1 min** and **Dismiss**, and Escape closes it without stopping a recording.
 - Exact Prompt: `I want Skilled Transcriber to stop me with a full window prompt when my meeting is about to start, without taking over the rest of my Mac.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-271
+- Playbook ID: MUE-252
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/meeting-now-overlay.md`

@@ -16,7 +16,7 @@ This scenario covers roll up open action items for a week for `OPS-003`. It focu
 
 ### Why This Matters
 
-Muesli has no roll-up of meeting action items. Its only list is the Time Turner To-dos tab, which needs Time Turner, and Time Turner stays off. This roll-up is how the operator sees what is still open across the week.
+The app has no roll-up of meeting action items. This roll-up is how the operator sees what is still open across the week.
 
 ---
 

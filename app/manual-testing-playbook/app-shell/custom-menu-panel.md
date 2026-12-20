@@ -1,10 +1,10 @@
 ---
-title: "MUE-278 -- Custom Menu panel"
-description: "This scenario checks the custom Menu panel family for MUE-278: every dropdown, chip, context menu, status panel and date field opens a custom panel with marks, pages, type-to-select and keys, and no native dropdown remains outside the menu bar exceptions."
+title: "MUE-259 -- Custom Menu panel"
+description: "This scenario checks the custom Menu panel family for MUE-259: every dropdown, chip, context menu, status panel and date field opens a custom panel with marks, pages, type-to-select and keys, and no native dropdown remains outside the menu bar exceptions."
 version: 1.0.0.0
 ---
 
-# MUE-278 -- Custom Menu panel
+# MUE-259 -- Custom Menu panel
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The library has at least one meeting and one folder.
 - Nothing is recording.
 
-- Feature ID: MUE-278
+- Feature ID: MUE-259
 - Feature Name: Custom Menu panel
 - Scenario Title: Custom Menu panel across the app
 - Scenario Objective: Confirm that every dropdown, picker, chip, context menu, the status panel and the date field use the custom Menu panel family with the mark column, drill-in pages, type-to-select, the full keyboard table and a VoiceOver menu role.
@@ -36,7 +36,7 @@ Preconditions:
 3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick that folder's row with Return.
 4. Right-click a meeting row and move the pointer over a row.
 5. Open Settings and click a finite setting pop-up, then press Down and Return.
-6. Open a meeting, open the Export page and read its rows, then open Edit people and click the date field or Time Turner day button.
+6. Open a meeting, open the Export page and read its rows, then open Edit people and click the date field.
 7. In the calendar press Right, Page Down and then Return.
 8. Narrow the window until the meeting header becomes compact and look for the Actions button.
 9. Open the notification card chevron if a prompt is visible, or open a Models row chip, and read its choices.
@@ -105,6 +105,6 @@ The verdict and one line of reason. Copy no meeting content, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-278
+- Playbook ID: MUE-259
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/custom-menu-panel.md`

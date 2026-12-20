@@ -166,8 +166,7 @@ struct SettingsSectionListTests {
             try String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
         }
         let settings = try source("settings-view.swift")
-        let timeTurner = try source("time-turner-settings-view.swift")
-        let pages = [settings, timeTurner, try source("models-view.swift"), try source("local-storage-usage-view.swift")]
+        let pages = [settings, try source("models-view.swift"), try source("local-storage-usage-view.swift")]
         func strings(_ pattern: String, in texts: [String]) throws -> Set<String> {
             let regex = try NSRegularExpression(pattern: pattern)
             var found = Set<String>()
@@ -179,7 +178,7 @@ struct SettingsSectionListTests {
             return found
         }
 
-        var headings = try strings(#"(?:settingsSection|\bsection)\("([^"]+)""#, in: [settings, timeTurner])
+        var headings = try strings(#"(?:settingsSection|\bsection)\("([^"]+)""#, in: [settings])
         // The Marauder's Map section is a hidden extra, unlocked rather than looked up.
         headings.remove("Marauder\\u{2019}s Map")
         #expect(headings.count >= 20)
@@ -195,7 +194,7 @@ struct SettingsSectionListTests {
             "Thinking", "Model preset", "Meeting countdown audio",
         ]
         let rowPattern = #"(?:settings(?:Compact)?Row|SettingsRow|screenContextRow|cotypistSubRow)\(\s*(?:label:\s*)?"([^"]*)""#
-        let labels = try strings(rowPattern, in: [settings, timeTurner]).subtracting(providerOnly)
+        let labels = try strings(rowPattern, in: [settings]).subtracting(providerOnly)
         let offered = Set(paneEntries.flatMap(\.keywords).map { $0.lowercased() })
         let missing = labels.filter { !offered.contains($0.lowercased()) }
         #expect(labels.count >= 80)

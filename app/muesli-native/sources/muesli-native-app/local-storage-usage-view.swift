@@ -18,7 +18,6 @@ struct LocalStorageUsageView: View {
         (.models, "Downloaded models", "cpu", MuesliTheme.info),
         (.meetingAudio, "Meeting audio", "waveform", MuesliTheme.success),
         (.meetingVideo, "Meeting video", "video", MuesliTheme.transcribing),
-        (.feedbackCaptures, "Vidshot captures", "camera.viewfinder", MuesliTheme.recording),
         (.database, "Notes, transcripts & app database", "externaldrive", MuesliTheme.storageDatabase),
         (.waveformCache, "Audio waveform cache", "waveform.path", MuesliTheme.storageWaveformCache),
         (.other, "Other app data", "folder", MuesliTheme.storageOther)
@@ -72,11 +71,7 @@ struct LocalStorageUsageView: View {
                 ForEach(categories, id: \.0) { category, title, icon, color in
                     VStack(spacing: MuesliTheme.spacing12) {
                         HStack(spacing: MuesliTheme.spacing12) {
-                            if category == .feedbackCaptures {
-                                VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(color).frame(width: rem(20))
-                            } else {
-                                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
-                            }
+                            MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
                             if category == .models && !usage.models.isEmpty {
                                 Button { showModels.toggle() } label: {
                                     HStack(spacing: MuesliTheme.spacing6) {

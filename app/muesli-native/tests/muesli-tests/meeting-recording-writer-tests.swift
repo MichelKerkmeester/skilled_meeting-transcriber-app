@@ -10,31 +10,14 @@ import Testing
 @Suite("MeetingRecordingWriter")
 struct MeetingRecordingWriterTests {
 
-    @Test("feedback narration is incremental, fills clock gaps and trims overlap")
-    func incrementalNarration() throws {
+    @Test("meeting stop deletes an empty recording")
+    func stopDeletesEmptyRecording() throws {
         let root = makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let url = root.appendingPathComponent("narration.wav")
-        let writer = try MeetingRecordingWriter(destination: url)
-        try writer.appendMicrophone([100, 200, 300], startFrame: 1000)
-        #expect(try Data(contentsOf: url).count == 50)
-        try writer.appendMicrophone([400, 500], startFrame: 1005)
-        try writer.appendMicrophone([600, 700, 800], startFrame: 1006)
-        try writer.appendMicrophone([900], startFrame: 1000)
-        #expect(try writer.finishMicrophone() == url)
-        #expect(try readMonoPCM16WAVSamples(from: url) == [100, 200, 300, 0, 0, 400, 500, 700, 800])
-        #expect(throws: (any Error).self) { try writer.appendMicrophone([1], startFrame: 1009) }
-        let empty = try MeetingRecordingWriter(destination: url)
-        #expect(try empty.finishMicrophone() == nil)
-        #expect(try Data(contentsOf: url).count == 44, "Feedback keeps the empty header for recovery")
-        let failed = try MeetingRecordingWriter(destination: url)
-        try failed.appendMicrophone([100], startFrame: 0)
-        #expect(throws: (any Error).self) { try failed.appendMicrophone([200], startFrame: 16_000 * 601) }
-        #expect(throws: (any Error).self) { try failed.finishMicrophone() }
-        #expect(try readMonoPCM16WAVSamples(from: url) == [100])
+        let url = root.appendingPathComponent("meeting.wav")
         let meeting = try MeetingRecordingWriter(destination: url)
         #expect(meeting.stop() == nil)
-        #expect(!FileManager.default.fileExists(atPath: url.path), "Meeting stop deletes an empty recording")
+        #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 
     @Test("meeting stop preserves audio and reports a final synchronization error")

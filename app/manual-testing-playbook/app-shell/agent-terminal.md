@@ -1,10 +1,10 @@
 ---
-title: "MUE-280 -- Agent terminal"
-description: "This scenario checks the agent terminal for MUE-280: the permanent notice on every face, a shell that starts only on an explicit click, and private mode ending a running shell and hiding the Terminal row."
+title: "MUE-261 -- Agent terminal"
+description: "This scenario checks the agent terminal for MUE-261: the permanent notice on every face, a shell that starts only on an explicit click, and private mode ending a running shell and hiding the Terminal row."
 version: 1.0.0.0
 ---
 
-# MUE-280 -- Agent terminal
+# MUE-261 -- Agent terminal
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Private mode is off. The Privacy switch in the gray line of the Meetings activity page is not lit.
 - A temporary folder exists to use as the agent folder. Create it with `mktemp -d` as the global rules allow.
 
-- Feature ID: MUE-280
+- Feature ID: MUE-261
 - Feature Name: Agent terminal
 - Scenario Title: Agent terminal
 - Scenario Objective: Confirm that the notice stays visible on every face, no shell starts before Start, and private mode ends a running shell, shows the disabled message and hides the Terminal row until private mode is switched off.
@@ -93,6 +93,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-280
+- Playbook ID: MUE-261
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/agent-terminal.md`

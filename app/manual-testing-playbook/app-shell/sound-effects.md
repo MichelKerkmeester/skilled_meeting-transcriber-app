@@ -1,10 +1,10 @@
 ---
-title: "MUE-216 -- Sound effects"
-description: "This scenario checks Sound effects for MUE-216: a dictation start cue plays only while sound effects are switched on."
+title: "MUE-197 -- Sound effects"
+description: "This scenario checks Sound effects for MUE-197: a dictation start cue plays only while sound effects are switched on."
 version: 1.0.0.0
 ---
 
-# MUE-216 -- Sound effects
+# MUE-197 -- Sound effects
 
 ---
 
@@ -29,7 +29,7 @@ Preconditions:
 - No meeting is recording.
 - The **Play sound effects** switch in the **Appearance** pane of **Settings** is on.
 
-- Feature ID: MUE-216
+- Feature ID: MUE-197
 - Feature Name: Sound effects
 - Scenario Objective: Confirm that the dictation start cue plays only while **Play sound effects** is on.
 - Exact Prompt: `I want to switch the dictation sounds off and on and hear the difference when I start dictating.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-216
+- Playbook ID: MUE-197
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/sound-effects.md`

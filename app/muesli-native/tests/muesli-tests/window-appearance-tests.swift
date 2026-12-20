@@ -17,27 +17,27 @@ struct WindowAppearanceTests {
     func sidebarOrderRecovery() {
         #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
         let restored = SidebarOrder.tabs(from: "settings,retired,meetingChat,meetingChat")
-        #expect(Array(restored.prefix(2)) == [.meetingChat, .timeTurner])
+        #expect(Array(restored.prefix(2)) == [.meetingChat, .dictations])
         #expect(restored.count == SidebarOrder.defaults.count)
         #expect(Set(restored.map(\.rawValue)).count == restored.count)
         #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
     }
 
-    @Test("Time Turner joins saved sidebar orders without losing existing positions, and the Timeline drops out")
-    func timeTurnerSidebarRestoration() {
+    @Test("Missing defaults join saved sidebar orders without losing existing positions, and Timeline drops out")
+    func insightsSidebarRestoration() {
         let legacy = "meetingChat,timeline,dictations,meetings,dictionary"
         let restored = SidebarOrder.tabs(from: legacy)
-        #expect(Array(restored.suffix(5)) == [.timeTurner, .vidshots, .insights, .templates, .people])
-        #expect(SidebarOrder.encode(Array(restored.dropLast(5))) == "meetingChat,dictations,meetings,dictionary")
+        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
+        #expect(SidebarOrder.encode(Array(restored.dropLast(3))) == "meetingChat,dictations,meetings,dictionary")
         #expect(restored.contains(.insights))
-        let moved = SidebarOrder.inserting(.timeTurner, relativeTo: .dictations, after: false, in: legacy)
-        #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .timeTurner, .dictations])
-        #expect(DashboardTab.timeTurner.sidebarLabel == "Time Turner")
+        let moved = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: false, in: legacy)
+        #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .insights, .dictations])
+        #expect(DashboardTab.insights.sidebarLabel == "Insights")
     }
 
     @Test("Sidebar moves work in both directions while excluding fixed utility tabs")
     func sidebarOrderMoves() {
-        let first = SidebarOrder.moving(.dictionary, to: .timeTurner, in: "")
+        let first = SidebarOrder.moving(.dictionary, to: .dictations, in: "")
         #expect(SidebarOrder.tabs(from: first).first == .dictionary)
         let last = SidebarOrder.moving(.dictionary, to: .meetingChat, in: first)
         #expect(SidebarOrder.tabs(from: last).last == .dictionary)
@@ -48,11 +48,11 @@ struct WindowAppearanceTests {
     @Test("Sidebar insertion matches the displayed before or after boundary")
     func sidebarInsertionBoundaries() {
         let before = SidebarOrder.inserting(.dictionary, relativeTo: .dictations, after: false, in: "")
-        #expect(Array(SidebarOrder.tabs(from: before).prefix(3)) == [.timeTurner, .dictionary, .dictations])
-        let after = SidebarOrder.inserting(.timeTurner, relativeTo: .dictations, after: true, in: "")
-        #expect(Array(SidebarOrder.tabs(from: after).prefix(3)) == [.dictations, .timeTurner, .vidshots])
-        #expect(SidebarOrder.inserting(.settings, relativeTo: .timeTurner, after: false, in: "") == "")
-        #expect(SidebarOrder.inserting(.timeTurner, relativeTo: .about, after: true, in: "") == "")
+        #expect(Array(SidebarOrder.tabs(from: before).prefix(3)) == [.dictionary, .dictations, .insights])
+        let after = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: true, in: "")
+        #expect(Array(SidebarOrder.tabs(from: after).prefix(3)) == [.dictations, .insights, .meetings])
+        #expect(SidebarOrder.inserting(.settings, relativeTo: .dictations, after: false, in: "") == "")
+        #expect(SidebarOrder.inserting(.dictations, relativeTo: .about, after: true, in: "") == "")
     }
 
     @Test("Sidebar ordering persists in an isolated local preference domain")
@@ -60,7 +60,7 @@ struct WindowAppearanceTests {
         let suite = "muesli.sidebar.tests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let saved = SidebarOrder.moving(.meetingChat, to: .timeTurner, in: "")
+        let saved = SidebarOrder.moving(.meetingChat, to: .dictations, in: "")
         defaults.set(saved, forKey: SidebarOrder.preferenceKey)
         let reopened = try #require(UserDefaults(suiteName: suite))
         #expect(SidebarOrder.tabs(from: reopened.string(forKey: SidebarOrder.preferenceKey) ?? "").first == .meetingChat)
@@ -108,10 +108,9 @@ struct WindowAppearanceTests {
                 return (channel(c.redComponent) << 16) | (channel(c.greenComponent) << 8) | channel(c.blueComponent)
             }
             #expect(resolved(ComputerUseQuestionView.surface(notch: false)) == MuesliTheme.backgroundRaisedHex)
-            #expect(resolved(FeedbackCapturePillView.surface(notch: false)) == MuesliTheme.backgroundRaisedHex)
-            // Under the notch both stay neutral and darker than the page, so they merge with the
+            // Under the notch it stays neutral and darker than the page, so it merges with the
             // hardware cutout instead of showing a warm edge.
-            for notch in [ComputerUseQuestionView.surface(notch: true), FeedbackCapturePillView.surface(notch: true)] {
+            for notch in [ComputerUseQuestionView.surface(notch: true)] {
                 let hex = resolved(notch)
                 let red = (hex >> 16) & 0xFF, green = (hex >> 8) & 0xFF, blue = hex & 0xFF
                 #expect(red == green && green == blue, "notch surface \(String(format: "%06X", hex)) is tinted")

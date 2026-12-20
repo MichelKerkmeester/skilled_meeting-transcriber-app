@@ -25,7 +25,7 @@ The control sits in the floating transcript panel and in the compact quick notes
 
 The button calls `toggleMeetingRecordingPause`. `pauseMeetingRecording` requires a session that records, is not paused and is not stopping. It calls `pause` on `activeMeetingSession`, sets the indicator to paused and reports "Meeting paused" in the status bar. Inside `MeetingSession`, `pause` sets `captureLifecycle` to paused with a boundary. At the boundary the session flushes the streaming microphone, rotates the microphone and system chunks, marks a pause boundary in the retained recording, resets the AEC and suspends the streaming partial sessions. Resume restores the partial sessions.
 
-A pause also calls `setMeetingPaused` on the visual memory controller with true, which closes the current screen clip when a screen recording runs. Resume starts a new clip in that case.
+A pause also calls `setMeetingPaused` on the meeting screen recording controller with true, which closes the current screen clip when a screen recording runs. Resume starts a new clip in that case.
 
 ---
 
@@ -39,7 +39,7 @@ A pause also calls `setMeetingPaused` on the visual memory controller with true,
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2256: recordingBar wires the Pause control of MuesliRecordingBar to the controller |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8789: toggleMeetingRecordingPause picks pause or resume |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 836: pause runs the capture boundary and suspends partials |
-| `muesli-native/sources/muesli-native-app/visual-memory-controller.swift` | Handler | line 450: setMeetingPaused closes or reopens the screen clip |
+| `muesli-native/sources/muesli-native-app/meeting-screen-recording-controller.swift` | Handler | line 340: setMeetingPaused closes or reopens the screen clip |
 
 ### Validation And Tests
 

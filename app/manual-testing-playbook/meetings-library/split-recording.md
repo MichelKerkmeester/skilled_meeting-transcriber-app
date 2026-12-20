@@ -1,10 +1,10 @@
 ---
-title: "MUE-272 -- Split a stored long recording"
+title: "MUE-253 -- Split a stored long recording"
 description: "This scenario checks that meetings split prints a dry run, applies one backup and one transaction, refuses unsafe input with a fix sentence and can be undone"
 version: 1.0.0.0
 ---
 
-# MUE-272 -- Split a stored long recording
+# MUE-253 -- Split a stored long recording
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Note the fixture recording path shown by `muesli-cli meetings get ID`.
 - No meeting is recording.
 
-- Feature ID: MUE-272
+- Feature ID: MUE-253
 - Feature Name: Split a stored long recording
 - Scenario Objective: Dry run writes nothing and matches the apply plan, apply writes one backup, keeps the original audio and moves transcript lines by clock time, and each refusal names its fix sentence.
 - Exact Prompt: `I want muesli to split one long recording into the separate meetings it holds.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-272
+- Playbook ID: MUE-253
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/split-recording.md`

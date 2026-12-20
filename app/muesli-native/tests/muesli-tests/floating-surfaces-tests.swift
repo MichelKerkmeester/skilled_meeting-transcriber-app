@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Cross-surface copy, state, sizing, focus and boundary rules for the floating surfaces:
 // Call notices, the Meeting now overlay, the notch instruction and preview, the recording
-// indicator style picker, the Quill answer panel and the Vidshot pill.
+// indicator style picker and the Quill answer panel.
 import Foundation
 import Testing
 import MuesliCore
@@ -24,7 +24,6 @@ struct FloatingSurfacesTests {
         "recording-indicator-style-picker.swift",
         "design-system/organisms/muesli-recording-indicator-picker.swift",
         "design-system/organisms/quill-answer-panel.swift",
-        "design-system/molecules/vidshot-pill.swift",
     ]
 
     private func source(_ relative: String) throws -> String {
@@ -312,100 +311,6 @@ struct FloatingSurfacesTests {
         #expect(QuillAssistantLayout.footerActionGap == 12)
         #expect(QuillAssistantLayout.height(contentHeight: 500, maximumHeight: 200) == 200)
         #expect(QuillAssistantLayout.height(contentHeight: 20, maximumHeight: 50) == 96)
-    }
-
-    // MARK: - Vidshot pill
-
-    @Test("a retained failure says what survived and opens Vidshot, a lost one reports the loss")
-    func vidshotFailureCopyAndActions() {
-        let missing = FeedbackCapturePillLogic.presentation(
-            for: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true),
-            copyAvailable: false
-        )
-        #expect(missing.title == "Vidshot saved without transcript")
-        #expect(missing.detail == "Transcription model isn't loaded.")
-        #expect(missing.actions.map(\.label) == ["Open Vidshot"])
-        #expect(missing.actions.first?.kind == .primary)
-        #expect(missing.actions.first?.role == .openVidshot)
-        #expect(missing.showsWarningGlyph)
-        let otherRetained = FeedbackCapturePillLogic.presentation(
-            for: .failed(stage: "Video", message: "The encoder stopped.", retainedMedia: true),
-            copyAvailable: false
-        )
-        #expect(otherRetained.title == "Vidshot saved without transcript")
-        #expect(otherRetained.detail == "The encoder stopped.")
-        #expect(otherRetained.actions.map(\.label) == ["Open Vidshot"])
-        let lost = FeedbackCapturePillLogic.presentation(
-            for: .failed(stage: "Save", message: "The disk was unavailable.", retainedMedia: false),
-            copyAvailable: false
-        )
-        #expect(lost.title == "Vidshot not saved")
-        #expect(lost.detail?.hasPrefix("The recording was not saved.") == true)
-        #expect(lost.actions.isEmpty)
-        #expect(lost.detail?.lowercased().contains("recover") != true)
-        #expect(FeedbackCapturePillLogic.isMissingModel("The model is not loaded."))
-        #expect(FeedbackCapturePillLogic.isMissingModel("Transcription model isn't loaded."))
-        #expect(!FeedbackCapturePillLogic.isMissingModel("The encoder stopped."))
-        #expect(FeedbackCapturePillLogic.openVidshotLabel == "Open Vidshot")
-        #expect(FeedbackCapturePillMetrics.capsuleRadius == 26)
-        #expect(FeedbackCapturePillMetrics.warningGlyph == 18)
-        #expect(FeedbackCapturePillMetrics.titleSize == 13)
-        #expect(FeedbackCapturePillMetrics.detailSize == 12)
-        #expect(FeedbackCapturePillMetrics.actionReservedWidth == 108)
-        #expect(FeedbackCapturePillMetrics.actionSpacing == 10)
-        #expect(FeedbackCapturePillMetrics.failureMinHeight == 67)
-    }
-
-    @Test("ready Copy is the main action when a callback exists and dim only without one")
-    func vidshotReadyCopyEnabled() {
-        let enabled = FeedbackCapturePillLogic.readyActions(copyAvailable: true)
-        #expect(enabled.map(\.label) == ["Copy", "Open"])
-        #expect(enabled[0].kind == .primary && enabled[0].isEnabled)
-        #expect(enabled[1].kind == .secondary && enabled[1].isEnabled)
-        let disabled = FeedbackCapturePillLogic.readyActions(copyAvailable: false)
-        #expect(disabled[0].kind == .primary && !disabled[0].isEnabled)
-        #expect(disabled[1].isEnabled)
-        let ready = FeedbackCapturePillLogic.presentation(for: .ready, copyAvailable: true)
-        #expect(ready.actions.map(\.role) == [.copy, .open])
-        #expect(ready.tone == .neutral)
-        let unavailable = FeedbackCapturePillLogic.presentation(for: .ready, copyAvailable: false)
-        #expect(unavailable.actions.map(\.role) == [.copy, .open])
-        #expect(unavailable.actions.first?.isEnabled == false)
-        #expect(unavailable.actions.last?.isEnabled == true)
-    }
-
-    @Test("the recording pill labels Discard explicitly and hiding the transient pill never discards media")
-    func vidshotDiscardLabelAndPreserveMedia() {
-        #expect(FeedbackCapturePillLogic.discardLabel == "Discard")
-        #expect(FeedbackCapturePillLogic.discardHelp == "Discard Vidshot and delete this recording")
-        let recording = FeedbackCapturePillLogic.presentation(for: .recording(seconds: 10, deadMicrophone: false), copyAvailable: false)
-        #expect(recording.actions.map(\.role) == [.discard, .finish])
-        #expect(recording.actions.first?.label == "Discard")
-        let otherStates: [FeedbackCapturePillState] = [
-            .preparing, .processing, .ready, .recovered, .copied(partial: nil),
-            .readyToCopy(partial: nil), .blocked(permission: "Microphone"),
-            .busy(activity: "Wait for feedback processing"),
-            .failed(stage: "Save", message: "The disk was unavailable.", retainedMedia: false),
-        ]
-        for state in otherStates {
-            let actions = FeedbackCapturePillLogic.presentation(for: state, copyAvailable: true).actions
-            #expect(!actions.contains { $0.role == .discard })
-        }
-        #expect(recording.actions.filter { $0.role == .discard }.count == 1)
-        #expect(recording.actions.last?.role == .finish)
-    }
-
-    @Test("a confirmed disconnected microphone shows a text cue while a quiet microphone keeps the waveform")
-    func vidshotMicDeadCue() {
-        #expect(FeedbackCapturePillLogic.deadMicrophoneCue == "No microphone signal")
-        #expect(FeedbackCapturePillLogic.microphoneCue(dead: true) == "No microphone signal")
-        #expect(FeedbackCapturePillLogic.microphoneCue(dead: false) == nil)
-        let dead = FeedbackCapturePillLogic.presentation(for: .recording(seconds: 5, deadMicrophone: true), copyAvailable: false)
-        #expect(dead.showsMicrophoneCue)
-        let quiet = FeedbackCapturePillLogic.presentation(for: .recording(seconds: 5, deadMicrophone: false), copyAvailable: false)
-        #expect(!quiet.showsMicrophoneCue)
-        #expect(FeedbackCapturePillState.recording(seconds: 5, deadMicrophone: true).isMicrophoneDead)
-        #expect(!FeedbackCapturePillState.recording(seconds: 5, deadMicrophone: false).isMicrophoneDead)
     }
 
     // MARK: - Cross-cutting

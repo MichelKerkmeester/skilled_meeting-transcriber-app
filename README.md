@@ -107,7 +107,7 @@ Models opens on one searchable list grouped as Dictation, Live meetings, Cleanup
 
 ### People and search
 
-People is a sortable table of everyone with a stored voice, with each name, email, source, meeting count and voice on its row. Names edit in place, Space plays a voice, the meetings fold out under a row and the voices nobody has named yet stay pinned on top. Global search with Command F looks across dictations, meetings, chats and screen history, with a scope menu, match counts and cited excerpts.
+People is a sortable table of everyone with a stored voice, with each name, email, source, meeting count and voice on its row. Names edit in place, Space plays a voice, the meetings fold out under a row and the voices nobody has named yet stay pinned on top. Global search with Command F looks across dictations, meetings and chats, with a scope menu, match counts and cited excerpts.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/12-people.png" alt="The People table with an unnamed voice pinned on top and two named voices with their fields" width="900" />
@@ -133,7 +133,7 @@ Every list screen shares the same keyboard model. Command K opens a filterable a
 
 ## 3. PRIVACY AND ON-DEVICE PROCESSING
 
-Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac. Screen capture for Time Turner is off by default and never starts unless you turn it on.
+Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac.
 
 Hosted providers are optional. If you choose a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Anthropic, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch and its note under the Meetings figures line describe what is stored.
 

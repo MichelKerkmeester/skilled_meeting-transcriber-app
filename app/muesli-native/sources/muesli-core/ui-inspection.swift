@@ -375,14 +375,13 @@ public enum UIWindowSelector: Equatable, Sendable {
 // MARK: - 8. SCREENS
 /// The sidebar destinations `ui navigate` opens, by the name a person reads in the sidebar.
 public enum UIInspectionScreen: String, CaseIterable, Sendable {
-    case timeTurner = "time-turner", dictations, vidshots, insights, meetings, chat, people
+    case dictations, insights, meetings, chat, people
     case dictionary, models, shortcuts, settings, about
 
     public static func parse(_ text: String) -> UIInspectionScreen? {
         let key = text.trimmingCharacters(in: .whitespaces).lowercased()
             .replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "_", with: "-")
         switch key {
-        case "timeturner": return .timeTurner
         // The Timeline folded into Meetings; scripts that name it land there.
         case "timeline": return .meetings
         case "meeting-chat": return .chat

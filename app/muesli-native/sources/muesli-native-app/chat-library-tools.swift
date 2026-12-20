@@ -9,7 +9,7 @@ import MuesliCore
 import SQLite3
 
 // MARK: - 2. HISTORY TEXT PAGE
-/// Both Chat and Recap express offsets in Unicode scalars. Advance only by
+/// History text pages express offsets in Unicode scalars. Advance only by
 /// what actually fit so the next page never skips or repeats part of a source.
 struct HistoryTextPage {
     let text: String
@@ -158,10 +158,9 @@ actor ChatLibraryTools {
     }
     private let turn: MeetingChatTurn
     private let store: MeetingChatStore
-    private let root: URL
     private var index: GlobalSearchIndex?
     private var handles: [String: Hit] = [:]
-    private var cursors: [String: (ChatLibraryCall.Search, VisualMemoryCursor)] = [:]
+    private var cursors: [String: (ChatLibraryCall.Search, GlobalSearchHistoryCursor)] = [:]
 
     private struct QuerySnapshotChanged: Error {}
     private let observeQueryVersion: (URL) throws -> (() throws -> Bool)
@@ -174,7 +173,6 @@ actor ChatLibraryTools {
         self.observeQueryVersion = observeQueryVersion
         self.turn = turn
         store = MeetingChatStore(databaseURL: databaseURL)
-        root = databaseURL.deletingLastPathComponent().appendingPathComponent("visual-memory")
     }
 
     func execute(_ call: ChatLibraryCall, evidence: MeetingChatEvidence) throws -> MeetingChatToolResult {
@@ -219,7 +217,7 @@ actor ChatLibraryTools {
         }
     }
 
-    private func page(_ search: ChatLibraryCall.Search, after: VisualMemoryCursor?, evidence: MeetingChatEvidence) throws
+    private func page(_ search: ChatLibraryCall.Search, after: GlobalSearchHistoryCursor?, evidence: MeetingChatEvidence) throws
         -> MeetingChatToolResult
     {
         let size = 5
@@ -263,27 +261,15 @@ actor ChatLibraryTools {
         return result
     }
 
-    private func candidates(_ search: ChatLibraryCall.Search, after: VisualMemoryCursor?, refreshSchema: Bool = true) throws -> [(
+    private func candidates(_ search: ChatLibraryCall.Search, after: GlobalSearchHistoryCursor?, refreshSchema: Bool = true) throws -> [(
         id: String, date: Date
     )] {
         let size = 5
-        let rows: [(id: String, date: Date)]
-        if search.kind == .screenHistory {
-            if FileManager.default.fileExists(atPath: root.appendingPathComponent("catalog.sqlite").path) {
-                rows = try VisualMemoryStore(root: root, readOnly: true).searchMoments(
-                    text: search.phrase, from: search.from, until: search.until, app: search.app, limit: size + 1, after: after
-                ).map { ($0.id, $0.capturedAt) }
-            } else {
-                rows = []
-            }
-        } else {
-            let db = try index ?? GlobalSearchIndex(databaseURL: store.databaseURL)
-            index = db
-            rows = try db.historyIDs(
-                kind: search.kind, phrase: search.phrase, from: search.from, until: search.until,
-                app: search.app, after: after, limit: size + 1, refreshSchema: refreshSchema)
-        }
-        return rows
+        let db = try index ?? GlobalSearchIndex(databaseURL: store.databaseURL)
+        index = db
+        return try db.historyIDs(
+            kind: search.kind, phrase: search.phrase, from: search.from, until: search.until,
+            app: search.app, after: after, limit: size + 1, refreshSchema: refreshSchema)
     }
 
     private func output(
@@ -314,31 +300,13 @@ actor ChatLibraryTools {
             let tables = try sql.plan(query)
             let db = store.databaseURL
             let version = try observeQueryVersion(db)
-            let catalog = root.appendingPathComponent("catalog.sqlite")
-            let usesScreen = !tables.isDisjoint(with: ["screens","recaps"])
-            let screenVersion = usesScreen && FileManager.default.fileExists(atPath:catalog.path) ? try observeQueryVersion(catalog) : nil
             var extra: [ChatHistoryDependency] = []
             var retained = evidence
             try sql.populate(tables,databaseURL:db,currentSession:turn.sessionID) { table,id,date in
-                let kind: GlobalSearchKind = table == "recaps" ? .recap : .chat
-                guard let doc = try self.document(.init(kind:kind,id:id,date:date)) else { return }
+                guard let doc = try self.document(.init(kind:.chat,id:id,date:date)) else { return }
                 try sql.add(table,id:id,date:date,title:doc.title,text:doc.text)
                 extra += doc.dependencies
                 retained.dependencies += doc.meetings
-            }
-            if tables.contains("screens"), screenVersion != nil {
-                let screen = try VisualMemoryStore(root:root,readOnly:true)
-                var cursor: VisualMemoryCursor?
-                while true {
-                    try Task.checkCancellation()
-                    let page = try screen.searchMoments(limit:128,after:cursor, includeText: sql.needsText(in: "screens"))
-                    for record in page {
-                        try sql.add("screens",id:record.id,date:record.capturedAt,app:record.appName ?? record.bundleID,
-                                    title:record.windowTitle ?? record.source,text:record.text)
-                    }
-                    guard page.count == 128, let last = page.last else { break }
-                    cursor = .init(capturedAtUnix:last.capturedAt.timeIntervalSince1970,id:last.id)
-                }
             }
             let output = try sql.run(query)
             try Task.checkCancellation()
@@ -346,7 +314,7 @@ actor ChatLibraryTools {
             try store.recordHistory(refs,turn:turn, work: work) {
                 guard try store.permitsLibrary(sessionID:turn.sessionID) else { return false }
                 // Snapshot drift is retryable; attempt ownership and scope failures are not.
-                guard try version(), try screenVersion?() ?? (!usesScreen || !FileManager.default.fileExists(atPath:catalog.path)) else {
+                guard try version() else {
                     throw QuerySnapshotChanged()
                 }
                 return true
@@ -372,9 +340,9 @@ actor ChatLibraryTools {
         let rows = DictationStore(databaseURL: db, readOnly: true)
         func ref(_ kind: String) -> [ChatHistoryDependency] { [.init(kind: kind, id: hit.id, parent: hit.id)] }
         switch hit.kind {
-        case .dictation, .command, .chat, .vidshot:
+        case .dictation, .command, .chat:
             if hit.kind == .chat && hit.id == turn.sessionID.uuidString { return nil }
-            let kind: MuesliHistoryKind = hit.kind == .vidshot ? .vidshots : (hit.kind == .chat ? .chat : (hit.kind == .command ? .commands : .dictations))
+            let kind: MuesliHistoryKind = hit.kind == .chat ? .chat : (hit.kind == .command ? .commands : .dictations)
             guard let row = try MuesliHistoryReader(databaseURL: db).read(kind: kind, id: hit.id, fullText: true) else { return nil }
             return .init(title: row.title, text: row.text, dependencies: ref(kind.rawValue))
         case .quill:
@@ -388,21 +356,6 @@ actor ChatLibraryTools {
             return .init(
                 title: row.targetAppName, text: row.acceptances.map(\.text).joined(separator: "\n"),
                 dependencies: ref("cotypistSession"))
-        case .screenHistory:
-            guard let row = try VisualMemoryStore(root: root, readOnly: true).moment(id: hit.id) else { return nil }
-            return .init(title: row.source, text: row.text, dependencies: ref("capture"))
-        case .recap:
-            guard let row = try TimeTurnerRecapStore(databaseURL: db, readOnly: true).load(key: hit.id),
-                try TimeTurnerRecap.sourcesAreCurrent(row.sources, root: root, databaseURL: db)
-            else { return nil }
-            let dependencies: [ChatHistoryDependency] = row.sources.compactMap { source in
-                if let c = source.capture { return .init(kind: "capture", id: c.id, parent: c.id) }
-                if let h = source.history { return .init(kind: h.kind.rawValue, id: h.id, parent: h.parentID) }
-                return nil
-            }
-            return .init(
-                title: "Daily recap", text: TimeTurnerRecap.plainText(row.insights), dependencies: ref("recap") + dependencies,
-                meetings: row.sources.compactMap { $0.meeting.map { .init(meetingID: $0.meetingID, revision: $0.revision) } })
         case .meeting: throw MeetingChatHarnessError.toolProtocol
         }
     }

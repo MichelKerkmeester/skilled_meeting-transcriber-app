@@ -14,7 +14,7 @@ enum SidebarOrder {
     /// The saved order. Chat keeps its place here so saved orders stay valid, and draws in the
     /// App section, which the saved order does not arrange.
     static let defaults: [DashboardTab] = [
-        .timeTurner, .dictations, .vidshots, .insights, .meetings, .templates, .people, .meetingChat, .dictionary
+        .dictations, .insights, .meetings, .templates, .people, .meetingChat, .dictionary
     ]
 
     /// A saved order may name a destination that is gone, such as the Timeline that folded into
@@ -104,7 +104,7 @@ enum SidebarSection: String, CaseIterable {
     static func of(_ tab: DashboardTab) -> SidebarSection {
         switch tab {
         case .meetings, .templates, .people, .dictionary: return .library
-        case .timeTurner, .dictations, .vidshots, .insights: return .capture
+        case .dictations, .insights: return .capture
         case .meetingChat, .models, .shortcuts, .settings, .about: return .app
         }
     }
@@ -386,9 +386,7 @@ private struct SidebarTabDropDelegate: DropDelegate {
 extension DashboardTab {
     var sidebarLabel: String {
         switch self {
-        case .timeTurner: "Time Turner"
         case .dictations: "Dictations"
-        case .vidshots: "Vidshots"
         case .meetings: "Meetings"
         case .templates: "Templates"
         case .meetingChat: "Chat"
@@ -404,9 +402,7 @@ extension DashboardTab {
 
     var sidebarIcon: String {
         switch self {
-        case .timeTurner: "clock.arrow.circlepath"
         case .dictations: "waveform"
-        case .vidshots: "viewfinder"
         case .meetings: "person.2"
         case .templates: "doc.text"
         case .meetingChat: "bubble.left.and.bubble.right"

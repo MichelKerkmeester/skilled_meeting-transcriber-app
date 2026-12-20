@@ -43,7 +43,6 @@ Every session. When this file and the live library disagree, trust the library (
 | Feature catalog | `app/feature-catalog/feature-catalog.md` lists what the forked app does, one entry per feature in 16 category folders. Each entry names its source files, at least one line and symbol as an anchor and whether the feature is upstream's or the fork's. `app/fork/conversion/check_catalog_anchors.py` checks the anchors, and it must run after a change to the source tree, because a changed file moves lines |
 | Item actions | Right-click, Control-click or Shift-F10 on an item opens the shared action panel anchored below it (flipped above near the bottom edge) with only that item's actions; Command K labels the item group with the item's title and the global group with the page name. The action panel's anchored context menu lives in `app/muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` |
 | Sync | iCloud sync **off**. Nothing leaves the Mac except Skilled Transcriber's own summary call to the chosen backend, the one exception the boundary in `AGENTS.md` names, and the signed cleanup model catalog fetched over HTTPS at launch and when the Models page opens ([`app/cleanup-model-updates.md`](./app/cleanup-model-updates.md)) |
-| Time Turner | **Off**. The operator chose not to have the screen captured (history-and-open-items.md §3) |
 
 The app was installed 2026-11-28, replacing Minutes and Biscotti, both removed.
 
@@ -57,7 +56,6 @@ The app was installed 2026-11-28, replacing Minutes and Biscotti, both removed.
 | `config.json` | Settings, templates, custom words. Secrets live in the login Keychain ([`app/credential-storage.md`](./app/credential-storage.md)), and the saved file holds settings only: read named settings only, never print the file |
 | `meeting-recordings/` | One `.m4a` per meeting; the 127 imported meetings use `<local start>_<title>_<id8>.m4a` |
 | `muesli-backup-*.db`, `config-backup-*.json` | Dated backups taken before each change; keep the newest few |
-| `visual-memory/` | Time Turner data; empty while Time Turner is off |
 | `meeting-hook-filing.jsonl`, `meeting-hook-export.log` | The filing hook's decisions, and the output of the export move it starts |
 | `notes-backup-ID-YYYY-MM-DD.md`, `transcript-backup-ID-YYYY-MM-DD.txt` | A meeting's summary or transcript as it was before a change |
 

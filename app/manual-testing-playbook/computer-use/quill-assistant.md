@@ -1,10 +1,10 @@
 ---
-title: "MUE-171 -- Quill assistant window"
-description: "This scenario checks Quill assistant window for MUE-171: a spoken question opens the Quill panel at the top of the screen with the answer, a Copy button and a Follow up button."
+title: "MUE-159 -- Quill assistant window"
+description: "This scenario checks Quill assistant window for MUE-159: a spoken question opens the Quill panel at the top of the screen with the answer, a Copy button and a Follow up button."
 version: 1.0.0.0
 ---
 
-# MUE-171 -- Quill assistant window
+# MUE-159 -- Quill assistant window
 
 ---
 
@@ -13,7 +13,7 @@ version: 1.0.0.0
 This scenario checks the Quill panel that opens at the top of the screen after a spoken question together with the three controls at its foot. It runs with no text field focused, so the only thing Quill can do with the request is answer it, which keeps the panel the whole subject. The spoken question appears above the answer only when the instruction preview finished in time, so a missing caption alone is not a failure here.
 
 
-Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
 ---
 
 ## 2. SCENARIO CONTRACT
@@ -27,7 +27,7 @@ Preconditions:
 - **Microphone** and **Accessibility** are granted for Muesli in System Settings.
 - Muesli is not recording a meeting or a dictation.
 
-- Feature ID: MUE-171
+- Feature ID: MUE-159
 - Feature Name: Quill assistant window
 - Scenario Objective: One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn that keeps the earlier answer in view and the pen button closes the panel.
 - Exact Prompt: `I want to ask my Mac a question out loud and read the answer in a small window on screen.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-171
+- Playbook ID: MUE-159
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/quill-assistant.md`

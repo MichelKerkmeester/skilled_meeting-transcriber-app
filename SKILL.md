@@ -35,7 +35,6 @@ Representative phrases: "daily recap", "weekly recap", "what's open for me", "fi
 
 - Recording, joining or stopping a meeting live: the operator does that in the app.
 - Creating, renaming or nesting folders: the operator does that in the app; this skill files into the folders that exist.
-- Time Turner, screen history or Vidshot captures: off by the operator's decision.
 
 ---
 
@@ -88,15 +87,15 @@ A recap is decision-first and short, with owners and the meeting each point came
 - Never print `config.json` or any API key in it. Read named keys only.
 - Never edit `raw_transcript`, delete a meeting or delete a recording.
 - Never create, rename or delete a folder.
-- Never turn on Time Turner or iCloud sync without the operator's yes, and never point the post-meeting hook at anything but `scripts/file_new_meeting.py`.
+- Never turn on iCloud sync without the operator's yes, and never point the post-meeting hook at anything but `scripts/file_new_meeting.py`.
 - Never re-transcribe or re-summarize a meeting unasked: re-transcribing replaces the transcript and regenerates the summary (written notes are kept), and re-summarizing replaces the summary.
-- Never run `transcribe --save-meeting` or `--summarize`, or `model-terms --accept`, without the operator's yes, and never run a `time-turner` or `captures` command.
+- Never run `transcribe --save-meeting` or `--summarize`, or `model-terms --accept`, without the operator's yes.
 
 ### ⚠️ ESCALATE IF
 
 - A folder a rule names no longer exists, or a meeting matches two rules.
 - `move_meetings.py` reports a schema change, or a read-back does not match.
-- `status.sh` shows missing recordings, a failed `quick_check` or Time Turner on.
+- `status.sh` shows missing recordings or a failed `quick_check`.
 - The same symptom survives three fixes.
 
 ---

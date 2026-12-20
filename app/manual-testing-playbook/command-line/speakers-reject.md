@@ -1,10 +1,10 @@
 ---
-title: "MUE-246 -- Reject a speaker suggestion"
-description: "This scenario checks Reject a speaker suggestion for MUE-246: the waiting suggestion on one label goes and stays rejected, and an assign to the same person names the label and clears the rejection"
+title: "MUE-227 -- Reject a speaker suggestion"
+description: "This scenario checks Reject a speaker suggestion for MUE-227: the waiting suggestion on one label goes and stays rejected, and an assign to the same person names the label and clears the rejection"
 version: 1.0.0.0
 ---
 
-# MUE-246 -- Reject a speaker suggestion
+# MUE-227 -- Reject a speaker suggestion
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The second meeting shows a suggestion chip that names `Captain Teasel` above its transcript, and you did not click it.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-246
+- Feature ID: MUE-227
 - Feature Name: Reject a speaker suggestion
 - Scenario Objective: The dry run changes nothing, the reject removes the suggestion, lists `Captain Teasel` as rejected and prints no undo, and an assign to the same person names the label and clears the rejection.
 - Exact Prompt: `I want to tell muesli that a suggested speaker is not that person, from the command line.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-246
+- Playbook ID: MUE-227
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-reject.md`

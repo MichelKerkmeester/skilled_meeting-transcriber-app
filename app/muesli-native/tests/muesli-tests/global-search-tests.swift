@@ -126,30 +126,25 @@ struct GlobalSearchTests {
         #expect(Set((Array(preview.prefix(100)) + more).map(\.sourceID)).count == 105)
     }
 
-    @Test("Evidence failures withhold only unverifiable candidates and report partial completeness", arguments: [GlobalSearchKind.chat, .recap])
-    func partialEvidence(kind: GlobalSearchKind) throws {
+    @Test("Evidence failures withhold only unverifiable candidates and report partial completeness")
+    func partialEvidence() throws {
         let f = try Fixture()
         try f.sql("""
             INSERT INTO dictations VALUES(1,'2026-11-01T10:00:00Z','orchid','dictation','Editor','editor',NULL);
-            CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT);
             """)
         for id in ["unavailable", "valid"] {
-            if kind == .chat {
-                try f.sql("INSERT INTO meeting_chat_sessions VALUES('\(id)','{\"title\":\"orchid\"}',1793527200)")
-            } else {
-                try f.sql("INSERT INTO time_turner_recaps VALUES('\(id)',1793527200,'{\"version\":1,\"insights\":[{\"text\":\"orchid\"}]}')")
-            }
+            try f.sql("INSERT INTO meeting_chat_sessions VALUES('\(id)','{\"title\":\"orchid\"}',1793527200)")
         }
         let service = try GlobalSearchService(databaseURL: f.url)
-        let query = GlobalSearchQuery(text: "orchid", kinds: [.dictation, kind])
+        let query = GlobalSearchQuery(text: "orchid", kinds: [.dictation, .chat])
         let partial = try service.searchResponse(query) { _, id in
             if id == "unavailable" { throw CocoaError(.fileReadUnknown) }
             return true
         }
-        #expect(partial.unavailableKinds == [kind])
-        #expect(Set(partial.results.map(\.sourceID)) == ["1", "valid"])
-        let scoped = try service.searchResponse(.init(text: "orchid", kinds: [kind])) { _, _ in throw CocoaError(.fileReadUnknown) }
-        #expect(scoped.results.isEmpty && scoped.unavailableKinds == [kind])
+        #expect(partial.unavailableKinds == [.chat])
+        #expect(Set(partial.results.map(\.sourceID)) == ["1", "unavailable", "valid"])
+        let scoped = try service.searchResponse(.init(text: "orchid", kinds: [.chat])) { _, _ in throw CocoaError(.fileReadUnknown) }
+        #expect(scoped.results.isEmpty && scoped.unavailableKinds == [.chat])
         #expect(throws: GlobalSearchError.self) { try scoped.matches() }
         let recovered = try service.searchResponse(query, validateDerived: { _, _ in true })
         #expect(recovered.results.count == 3 && recovered.unavailableKinds.isEmpty)
@@ -159,27 +154,6 @@ struct GlobalSearchTests {
         #expect(throws: GlobalSearchError.self) {
             try service.searchResponse(query) { _, _ in throw GlobalSearchError.changedSources }
         }
-    }
-
-    @Test("Failure querying an already-open screen catalog preserves main matches")
-    func attachedCatalogQueryFailure() throws {
-        let f = try Fixture()
-        try f.sql("INSERT INTO dictations VALUES(1,'2026-11-01T10:00:00Z','orchid','dictation','Editor','editor',NULL)")
-        let root = f.root.appendingPathComponent("screens")
-        let writer = try VisualMemoryStore(root: root)
-        try writer.save([.init(id: "screen", kind: .moment, source: "Editor", text: "orchid", path: "image.png")])
-        let reader = try VisualMemoryStore(root: root, readOnly: true)
-        let service = try GlobalSearchService(databaseURL: f.url, screenHistory: reader)
-        #expect(try service.search(.init(text: "orchid")).count == 2)
-        var db: OpaquePointer?
-        #expect(sqlite3_open(root.appendingPathComponent("catalog.sqlite").path, &db) == SQLITE_OK)
-        defer { sqlite3_close(db) }
-        #expect(sqlite3_exec(db, "DROP TABLE evidence_search", nil, nil, nil) == SQLITE_OK)
-        let response = try service.searchResponse(.init(text: "orchid"))
-        #expect(response.results.map(\.sourceID) == ["1"])
-        #expect(response.unavailableKinds == [.screenHistory])
-        let unrelated = try service.searchResponse(.init(text: "orchid", kinds: [.dictation]))
-        #expect(unrelated.unavailableKinds.isEmpty && unrelated.results.count == 1)
     }
 
     @Test("FTS corruption is repaired without blocking dictation, meeting, or Chat writes")
@@ -266,41 +240,32 @@ struct GlobalSearchTests {
             INSERT INTO dictations VALUES(1,'2026-11-01T10:00:00Z','Some longer ordinary orchid dictation with additional words','dictation','Editor','com.test.editor',NULL);
             INSERT INTO meeting_chat_sessions VALUES('chat','{"title":"orchid"}',1793527200);
             INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{"question":"orchid","originalAnswer":"orchid"}');
-            CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT);
-            INSERT INTO time_turner_recaps VALUES('day',1793527200,'{"version":1,"insights":[{"text":"orchid"}]}');
             """)
         let index = try GlobalSearchIndex(databaseURL: f.url)
         let query = GlobalSearchQuery(text: "orchid", limit: 1)
         #expect(try index.search(query, validateDerived: { _, _ in true }).first?.kind == .chat)
         #expect(try index.search(query).map(\.sourceID) == ["1"])
-        #expect(try index.search(.init(text: "orchid", kinds: [.chat, .recap], limit: 1)).isEmpty)
+        #expect(try index.search(.init(text: "orchid", kinds: [.chat], limit: 1)).isEmpty)
     }
 
-    @Test("Stale derived hits cannot hide matches beyond the first candidate batch", arguments: [GlobalSearchKind.chat, .recap])
-    func refillStaleCandidates(kind: GlobalSearchKind) throws {
+    @Test("Stale derived hits cannot hide matches beyond the first candidate batch")
+    func refillStaleCandidates() throws {
         let f = try Fixture()
-        try f.sql("CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT)")
         for i in 0..<245 {
             let id = i < 240 ? "stale-\(i)" : "valid-\(i)"
             let timestamp = 1793527200 - i
-            if kind == .chat {
-                try f.sql("""
-                    INSERT INTO meeting_chat_sessions VALUES('\(id)','{"title":"orchid"}',\(timestamp));
-                    INSERT INTO meeting_chat_turns VALUES('\(id)','\(id)','completed','{"question":"orchid","originalAnswer":"orchid"}');
-                    """)
-            } else {
-                try f.sql("""
-                    INSERT INTO time_turner_recaps VALUES('\(id)',\(timestamp),'{"version":1,"insights":[{"text":"orchid"}]}');
-                    """)
-            }
+            try f.sql("""
+                INSERT INTO meeting_chat_sessions VALUES('\(id)','{"title":"orchid"}',\(timestamp));
+                INSERT INTO meeting_chat_turns VALUES('\(id)','\(id)','completed','{"question":"orchid","originalAnswer":"orchid"}');
+                """)
         }
         let index = try GlobalSearchIndex(databaseURL: f.url)
         let validator: (GlobalSearchKind, String) throws -> Bool = { _, id in id.hasPrefix("valid-") }
-        #expect(try index.search(.init(text: "orchid", kinds: [kind], limit: 1), validateDerived: validator).map(\.sourceID) == ["valid-240"])
+        #expect(try index.search(.init(text: "orchid", kinds: [.chat], limit: 1), validateDerived: validator).map(\.sourceID) == ["valid-240"])
         let service = try GlobalSearchService(databaseURL: f.url)
-        #expect(try service.search(.init(text: "orchid", kinds: [kind], limit: 3), validateDerived: validator).map(\.sourceID) == ["valid-240", "valid-241", "valid-242"])
-        #expect(try index.search(.init(text: "orchid", kinds: [kind], limit: 200), validateDerived: validator).count == 5)
-        #expect(try index.search(.init(text: "orchid", kinds: [kind]), validateDerived: { _, _ in false }).isEmpty)
+        #expect(try service.search(.init(text: "orchid", kinds: [.chat], limit: 3), validateDerived: validator).map(\.sourceID) == ["valid-240", "valid-241", "valid-242"])
+        #expect(try index.search(.init(text: "orchid", kinds: [.chat], limit: 200), validateDerived: validator).count == 5)
+        #expect(try index.search(.init(text: "orchid", kinds: [.chat]), validateDerived: { _, _ in false }).isEmpty)
     }
 
     @Test("Refilling after a stale candidate restarts all accepted hits on concurrent deletion")
@@ -333,13 +298,10 @@ struct GlobalSearchTests {
             INSERT INTO quill_conversation_turns VALUES(1,1,'{bad');
             INSERT INTO meeting_chat_sessions VALUES('chat','{bad',1793527200);
             INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{bad');
-            CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT);
-            INSERT INTO time_turner_recaps VALUES('bad',1793527200,'{bad');
-            INSERT INTO time_turner_recaps VALUES('shape',1793527200,'{"version":1,"insights":["plain text",{"text":"violet"}]}');
             """)
         let index = try GlobalSearchIndex(databaseURL: f.url)
         #expect(try index.search(.init(text: "orchid")).map(\.sourceID) == ["1"])
-        #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).count == 1)
+        #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).isEmpty)
         // Triggers must not turn a malformed sibling into a failure of a valid write.
         try f.sql("""
             INSERT INTO quill_conversation_turns VALUES(2,1,'{"question":"lily","answer":"answer"}');
@@ -347,8 +309,6 @@ struct GlobalSearchTests {
             UPDATE quill_conversation_turns SET body='{still bad' WHERE id=1;
             UPDATE meeting_chat_sessions SET body='{still bad' WHERE id='chat';
             UPDATE meeting_chat_turns SET body='{still bad' WHERE id='turn';
-            UPDATE time_turner_recaps SET body='{still bad' WHERE day_key='bad';
-            INSERT INTO time_turner_recaps VALUES('anotherbad',1793527200,'{bad');
             """)
         #expect(Set(try index.search(.init(text: "lily"), validateDerived: { _, _ in true }).map(\.kind)) == [.quill, .chat])
         try f.sql("DELETE FROM quill_conversation_turns WHERE id=2; DELETE FROM meeting_chat_turns WHERE id='good';")
@@ -361,13 +321,11 @@ struct GlobalSearchTests {
         try f.sql("""
             INSERT INTO quill_conversations VALUES(1,'2026-11-01T10:00:00Z',NULL);
             INSERT INTO quill_conversation_turns VALUES(1,1,'{"question":"orchid","answer":"answer"}');
-            CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT);
             """)
         _ = try GlobalSearchIndex(databaseURL: f.url)
         let sources = [
             ("quill", ["quill_conversations", "quill_conversation_turns"], "quill_conversation_turns"),
-            ("chat", ["meeting_chat_sessions", "meeting_chat_turns"], "meeting_chat_turns"),
-            ("recap", ["time_turner_recaps"], "time_turner_recaps")
+            ("chat", ["meeting_chat_sessions", "meeting_chat_turns"], "meeting_chat_turns")
         ]
         for (prefix, tables, bodyTable) in sources {
             for table in tables {
@@ -390,12 +348,11 @@ struct GlobalSearchTests {
             UPDATE quill_conversation_turns SET body='{bad' WHERE id=1;
             INSERT INTO meeting_chat_sessions VALUES('chat','{bad',1793527200);
             INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{bad');
-            INSERT INTO time_turner_recaps VALUES('bad',1793527200,'{bad');
             """)
         #expect(try upgraded.search(.init(text: "orchid")).isEmpty)
         var statement: OpaquePointer?
         defer { sqlite3_finalize(statement) }
-        #expect(sqlite3_prepare_v2(f.db, "SELECT count(*) FROM sqlite_master WHERE name GLOB 'global_search_quill_v1*' OR name GLOB 'global_search_chat_v1*' OR name GLOB 'global_search_recap_v1*'", -1, &statement, nil) == SQLITE_OK)
+        #expect(sqlite3_prepare_v2(f.db, "SELECT count(*) FROM sqlite_master WHERE name GLOB 'global_search_quill_v1*' OR name GLOB 'global_search_chat_v1*'", -1, &statement, nil) == SQLITE_OK)
         #expect(sqlite3_step(statement) == SQLITE_ROW)
         #expect(sqlite3_column_int(statement, 0) == 0)
     }
@@ -473,34 +430,16 @@ struct GlobalSearchTests {
         #expect(try index.search(.init(text: "Planning")).isEmpty)
     }
 
-    @Test("Lazy recap discovery, required source validation, replacement and deletion")
-    func recaps() throws {
-        let f = try Fixture()
-        let index = try GlobalSearchIndex(databaseURL: f.url)
-        try f.sql("""
-            CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT);
-            INSERT INTO time_turner_recaps VALUES('day',1793527200,'{"version":1,"insights":[{"text":"orchid insight"}],"sources":[{"excerpt":"private source snapshot"}]}');
-            """)
-        #expect(try index.search(.init(text: "orchid")).isEmpty)
-        #expect(try index.search(.init(text: "orchid"), validateDerived: { $0 == .recap && $1 == "day" }).count == 1)
-        #expect(try index.search(.init(text: "private"), validateDerived: { _, _ in true }).isEmpty)
-        try f.sql("INSERT OR REPLACE INTO time_turner_recaps VALUES('day',1793527200,'{\"version\":1,\"insights\":[{\"text\":\"violet insight\"}]}')")
-        #expect(try index.search(.init(text: "orchid"), validateDerived: { _, _ in true }).isEmpty)
-        #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).count == 1)
-        try f.sql("DELETE FROM time_turner_recaps")
-        #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).isEmpty)
-    }
-
     @Test("A mutation during source validation cannot publish an old excerpt")
     func mutationDuringValidation() throws {
         let f = try Fixture()
         let index = try GlobalSearchIndex(databaseURL: f.url)
         try f.sql("""
-            CREATE TABLE time_turner_recaps(day_key TEXT PRIMARY KEY,day_start REAL,body TEXT);
-            INSERT INTO time_turner_recaps VALUES('day',1793527200,'{"version":1,"insights":[{"text":"orchid insight"}]}');
+            INSERT INTO meeting_chat_sessions VALUES('chat','{"title":"Orchid"}',1793527200);
+            INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{"question":"orchid question","originalAnswer":"orchid answer"}');
             """)
-        let hits = try index.search(.init(text: "orchid"), validateDerived: { _, _ in
-            try f.sql("DELETE FROM time_turner_recaps")
+        let hits = try index.search(.init(text: "orchid", kinds: [.chat]), validateDerived: { _, _ in
+            try f.sql("DELETE FROM meeting_chat_sessions")
             return true
         })
         #expect(hits.isEmpty)
@@ -593,20 +532,6 @@ struct GlobalSearchTests {
             })
         }
         #expect(validations == 2)
-    }
-
-    @Test("Federated OCR remains searchable after media expiry and disappears after history deletion")
-    func screenHistory() throws {
-        let f = try Fixture()
-        let memory = try VisualMemoryStore(root: f.root.appendingPathComponent("visual-memory"))
-        let capture = VisualMemoryItem(id: "capture", kind: .moment, capturedAt: Date(), source: "Editor · Project", bundleID: "com.test.editor", text: "orchid screen", path: "capture.png", bytes: 1)
-        try memory.save([capture])
-        let service = try GlobalSearchService(databaseURL: f.url, screenHistory: memory)
-        #expect(try service.search(.init(text: "orchid", kinds: [.screenHistory])).first?.sourceID == "capture")
-        try memory.applyRetention(.init(screenshotDays: 1, historyDays: 30, mediaBudgetBytes: 100), now: Date().addingTimeInterval(2 * 86400))
-        #expect(try service.search(.init(text: "orchid")).first?.mediaAvailable == false)
-        try memory.delete(ids: ["capture"])
-        #expect(try service.search(.init(text: "orchid")).isEmpty)
     }
 
     @Test("A multi word query matches a meeting holding every term out of order")

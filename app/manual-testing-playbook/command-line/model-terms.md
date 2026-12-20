@@ -1,10 +1,10 @@
 ---
-title: "MUE-183 -- Read model terms"
-description: "This scenario checks Read model terms for MUE-183: the MedASR terms and the prohibited use policy print and the last line gives the command that records acceptance."
+title: "MUE-171 -- Read model terms"
+description: "This scenario checks Read model terms for MUE-171: the MedASR terms and the prohibited use policy print and the last line gives the command that records acceptance."
 version: 1.0.0.0
 ---
 
-# MUE-183 -- Read model terms
+# MUE-171 -- Read model terms
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed.
 - `muesli-cli` runs in Terminal.
 
-- Feature ID: MUE-183
+- Feature ID: MUE-171
 - Feature Name: Read model terms
 - Scenario Objective: The read call prints the terms and the policy and ends with the accept hint, and a model name other than medasr is refused.
 - Exact Prompt: `I want to read the MedASR terms in my terminal before I decide whether to use that model.`
@@ -77,6 +77,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-183
+- Playbook ID: MUE-171
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/model-terms.md`

@@ -50,19 +50,17 @@ public final class GlobalSearchService: @unchecked Sendable {
     private let databaseURL: URL
     private var index: GlobalSearchIndex?
     private let lock = NSRecursiveLock()
-    private let screenHistory: VisualMemoryStore?
-    public init(databaseURL: URL, screenHistory: VisualMemoryStore? = nil) throws {
+    public init(databaseURL: URL) throws {
         self.databaseURL = databaseURL
-        self.screenHistory = screenHistory
     }
 
-    public func search(_ query: GlobalSearchQuery, screenHistoryStore: VisualMemoryStore? = nil, validateDerived: ((GlobalSearchKind, String) throws -> Bool)? = nil) throws -> [GlobalSearchResult] {
-        try searchResponse(query, screenHistoryStore: screenHistoryStore, validateDerived: validateDerived).matches()
+    public func search(_ query: GlobalSearchQuery, validateDerived: ((GlobalSearchKind, String) throws -> Bool)? = nil) throws -> [GlobalSearchResult] {
+        try searchResponse(query, validateDerived: validateDerived).matches()
     }
 
     /// Source queries and evidence reads share the same failure boundary. Only
     /// cancellation and repeated concurrent-source mutations abort federation.
-    public func searchResponse(_ query: GlobalSearchQuery, screenHistoryStore: VisualMemoryStore? = nil,
+    public func searchResponse(_ query: GlobalSearchQuery,
                                validateDerived: ((GlobalSearchKind, String) throws -> Bool)? = nil) throws -> GlobalSearchResponse {
         lock.lock(); defer { lock.unlock() }
         guard !query.kinds.isEmpty, query.from < query.until else { return .init() }
@@ -72,7 +70,7 @@ public final class GlobalSearchService: @unchecked Sendable {
         candidateQuery.limit = query.person == nil ? 200 : query.limit
         var results: [GlobalSearchResult] = []
         var unavailable: Set<GlobalSearchKind> = []
-        let mainKinds = query.person == nil ? query.kinds.subtracting([.screenHistory]) : query.kinds.intersection([.meeting])
+        let mainKinds = query.person == nil ? query.kinds : query.kinds.intersection([.meeting])
         if !mainKinds.isEmpty {
             let mainRead = try GlobalSearchRead<[GlobalSearchResult]>.perform {
                 if index == nil { index = try GlobalSearchIndex(databaseURL: databaseURL) }
@@ -93,30 +91,9 @@ public final class GlobalSearchService: @unchecked Sendable {
             case .unavailable: unavailable.formUnion(mainKinds); index = nil
             }
         }
-        if query.person == nil, query.kinds.contains(.screenHistory), let screenHistory = screenHistoryStore ?? screenHistory {
-            let screenRead = try GlobalSearchRead<[VisualMemoryItem]>.perform {
-                try screenHistory.searchMoments(text: text, from: query.from, until: query.until, app: query.app, limit: 200)
-            }
-            if case .unavailable = screenRead { unavailable.insert(.screenHistory) }
-            if case .available(let captures) = screenRead {
-                // Screen history keeps its own OCR store, so its matches are marked in the OCR
-                // text with the index's literal terms and counted the same way.
-                let terms = GlobalSearchIndex.searchTerms(for: text)
-                results += captures.map { item in
-                    let summary = GlobalSearchMatchText.summary(title: nil, text: GlobalSearchMatchText.marked(item.text, terms: terms))
-                    var hit = GlobalSearchResult(kind: .screenHistory, sourceID: item.id, date: item.capturedAt,
-                        title: item.source, excerpt: summary.excerpt.isEmpty ? Self.excerpt(item.text, matching: text) : summary.excerpt,
-                        appName: item.appName ?? item.source.components(separatedBy: " · ").first ?? "",
-                        bundleID: item.bundleID, mediaAvailable: item.mediaDeletedAt == nil && (try? screenHistory.url(for: item.path)).map { FileManager.default.fileExists(atPath: $0.path) } == true)
-                    hit.matchCount = summary.count
-                    return hit
-                }
-            }
-        }
         // The page shows the index snippet until the count pass brings the match sentence, so a
         // snippet line that lists attendees or email addresses is left out from the start.
         results = results.map { result in
-            guard result.kind != .screenHistory else { return result }
             var result = result
             result.excerpt = GlobalSearchMatchText.withoutListLines(result.excerpt)
             return result
@@ -155,7 +132,7 @@ public final class GlobalSearchService: @unchecked Sendable {
     public func summarized(_ results: [GlobalSearchResult], text: String) throws -> [GlobalSearchResult] {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !results.isEmpty else { return results }
-        let indexed = results.filter { $0.kind != .screenHistory }.map(\.id)
+        let indexed = results.map(\.id)
         guard !indexed.isEmpty else { return results }
         let summaries: [String: GlobalSearchMatchSummary]
         do {
@@ -168,11 +145,11 @@ public final class GlobalSearchService: @unchecked Sendable {
         return Self.applying(summaries, to: results)
     }
 
-    /// Puts each summary's count and sentence on its result; screen history keeps its own.
+    /// Puts each summary's count and sentence on its result.
     public static func applying(_ summaries: [String: GlobalSearchMatchSummary],
                                 to results: [GlobalSearchResult]) -> [GlobalSearchResult] {
         results.map { result in
-            guard result.kind != .screenHistory, let summary = summaries[result.id] else { return result }
+            guard let summary = summaries[result.id] else { return result }
             var result = result
             result.matchCount = summary.count
             result.excerpt = summary.excerpt

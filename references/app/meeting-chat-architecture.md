@@ -46,29 +46,17 @@ Taken from `app/docs/meeting-chat-architecture.md` on 2026-12-04.
 
 ## 2. SHARED TASK EXECUTION
 
-`MuesliTaskRunner` owns the native function-call and replay loop and the bounded compatibility loop used by both Chat and the Generate recap action. Provider
+`MuesliTaskRunner` owns the native function-call and replay loop and the bounded compatibility loop used by Chat. Provider
 preparation, capability detection and context-budget selection are shared. Native execution enforces registered tools, unique call IDs, input and replay
 budgets, cancellation, final-only repair and explicit budget exhaustion. It does not own SQLite writes or UI navigation.
 
 Task adapters supply instructions, scoped tool implementations, source validation and a typed final result. Chat retains its meeting and document permissions,
-current citation validation, dependency tracking and conversation persistence. Daily recap retains its sampled day scope, source IDs and existing local recap
-storage. Registered history tasks load their own bundled `skills/<id>/SKILL.md` on invocation. Chat gives the model the available skill catalog and a scoped
+current citation validation, dependency tracking and conversation persistence. Registered history tasks load their own bundled `skills/<id>/SKILL.md` on invocation. Chat gives the model the available skill catalog and a scoped
 `read_skill` tool. A tag restricts the reader to the chosen skill. The tool supplies the selected instructions on demand. Tagged skills use the same retrieval
-tools and captured permissions as ordinary Chat. The Recap button starts with the selected day's sample. It registers `search_history(kind, query)` for the
-enabled classes and `read_history(handle, offset)` for issued sources. Search intersects the saved day with the current generation's permitted meeting scope.
-Accepted results join the citation registry and are revalidated and saved alongside the opening sources. Unicode-scalar offsets and 4 KB pages bound reads;
-these reads never imply complete day or meeting coverage. Both native and compatibility providers use this capability. Recap source validity is checked before
-and after inference and before persistence. No screenshots are uploaded.
+tools and captured permissions as ordinary Chat.
 
-The Recap page's Sources menu persists optional Meetings, Dictations, Computer Use commands, Quill, accepted Cotypist text, saved Chat and Vidshot preferences.
-Newly supported inputs require opt-in. Generation snapshots preferences, queries only enabled classes in the selected half-open day interval and preserves typed
-source references. Changing preferences does not rewrite an existing recap. Chat is dated by conversation update time, not message time (the schema has no
-message timestamps), and excludes file-derived or stale-evidence conversations. Optional source links open revalidated text previews. The local daily-recap
-store is separate from the meeting database and is described in the app's database guide.
-
-Recaps keep their `insights` JSON output contract; they do not masquerade as chat turns or use the meeting-answer schema. Native recap output is validated by
-the same recap parser, with one final-only repair, rather than the meeting-specific constrained decoding format. Provider failures never trigger a protocol
-fallback.
+Chat is dated by conversation update time, not message time (the schema has no message timestamps), and excludes file-derived or stale-evidence
+conversations. Provider failures never trigger a protocol fallback.
 
 ---
 
@@ -82,14 +70,13 @@ questions, Markdown answers and consulted dependencies as conversation turns. Re
 for rolling memory.
 
 `MuesliHistoryAccess` in MuesliCore is the shared retrieval and validation boundary for app tasks and `muesli-cli history sample`. It takes an explicit
-half-open interval (up to 31 days) and selected optional source classes. Screen history is always included. It samples six equal intervals (up to six captures
-per interval and two records per optional class per interval); meetings use the existing scoped, revisioned passage retriever. Topic filtering happens before
+half-open interval (up to 31 days) and selected optional source classes. It samples six equal intervals (up to two records per optional class per
+interval); meetings use the existing scoped, revisioned passage retriever. Topic filtering happens before
 sampling. This is bounded partial evidence, not exhaustive history or a new search index.
 
 `MuesliHistoryReader` provides read-only current text and content revisions for optional sources. The app and CLI share exclusion of deleted records, stale chat
 evidence, file-derived chats and unaccepted Cotypist suggestions. Selected-source read failures stop task generation with an error; they are not reported as an
-empty day. Shared validation checks OCR identity and content, full optional-text revisions, and meeting dependencies before publishing; individual media expiry
-does not invalidate surviving OCR. No general filesystem, shell or network tool is granted.
+empty day. Shared validation checks full optional-text revisions and meeting dependencies before publishing. No general filesystem, shell or network tool is granted.
 
 External agents discover compact task IDs with `muesli-cli skills list`, then load instructions with `skills get <id>`. `skills get muesli-history --markdown`
 exports an installable SKILL.md without installing it. The CLI returns evidence and task instructions; the external agent supplies its own inference. The app
@@ -104,25 +91,24 @@ scope or inject new source types into persisted conversation memory.
 
 ## 4. SEARCHING SAVED USER HISTORY
 
-Fresh general chats can search all nine classes of saved user content. Meetings use their existing citation and passage tools. For dictations, Computer Use
-command inputs, Quill conversations, accepted Cotypist text, saved Chat, Time Turner OCR, daily recaps and Vidshot narration, the model uses three shared
-operations on native and compatibility transports:
+Fresh general chats can search all six classes of saved user content. Meetings use their existing citation and passage tools. For dictations, Computer Use
+command inputs, Quill conversations, accepted Cotypist text and saved Chat, the model uses three shared operations on native and compatibility transports:
 
 - `search_history(kind, query, from, until, app, cursor)` returns up to five recent, verified text previews. Null query browses the chosen class. The date
   interval uses inclusive start and exclusive end in local civil time. App filtering applies where app metadata exists. A continuation uses the same tool with
   the issued cursor. Consecutive pages share one activity row. An empty page with a cursor can occur when derived records fail validation.
 - `query_history_sql(sql)` executes model-authored SELECTs in an isolated in-memory SQLite database. SQLite identifies the public tables referenced during
   preparation. The host loads eligible rows, detaches the read-only source database, and executes with a default-deny authorizer, cancellation, and work and
-  output limits. Tables cover all nine content classes; rows carry stable IDs, parents, UTC dates and text. SQL can join sources, group, filter and aggregate.
+  output limits. Tables cover all six content classes; rows carry stable IDs, parents, UTC dates and text. SQL can join sources, group, filter and aggregate.
   `json_each(tokens(text))` and optional `stop_words(language,word)` support lexical queries. The 50-row result cap applies after aggregation; a truncated
   output is labeled. Dependencies conservatively cover all eligible rows of referenced tables, including rows that may affect an aggregate without appearing in
   the result. One ten-second deadline spans materialization, SQL execution and dependency publication, with SQLite progress cancellation and a 100,000-row
   materialization limit. Dependency writes reuse a prepared statement and have a two-second transactional sub-budget. Limit and cancellation failures return no
-  partial analysis; dependency writes roll back. Metadata-only screen queries omit OCR from their projection.
+  partial analysis; dependency writes roll back.
 - `read_history(handle, offset)` loads the current original and returns up to 900 Unicode scalars. Follow `next_offset` until null. Both cursor and handle
   belong to the active turn. The model can refine or combine searches within its tool and context budget.
 
-The main database uses its existing FTS index; OCR uses the Time Turner catalog. The selected model receives returned text. The current chat and conversations
+The main database uses its existing FTS index. The selected model receives returned text. The current chat and conversations
 with file-dependent completed answers are excluded from saved-chat retrieval. Source dependencies follow search previews as well as full reads. Scoped meeting
 chats keep their meeting tools; selecting All saved meetings is distinct from starting a general Chat.
 

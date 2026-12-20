@@ -15,13 +15,13 @@ import MuesliCore
 /// explanation warns before a toggle and what VoiceOver hears when the switch changes.
 enum MuesliPrivacyLogic {
     /// The 12 point explanation shown on focus and hover before Privacy is toggled and kept
-    /// under the line while it is on. It names both tools that pause, so the warning arrives
+    /// under the line while it is on. It names the tool that pauses, so the warning arrives
     /// before the toggle even while Privacy is off.
-    static let explanation = "Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused."
+    static let explanation = "Only meetings and their recordings are saved on this Mac. Cotypist is paused."
 
     /// What VoiceOver hears after the Privacy switch changes.
     static func announcement(isOn: Bool) -> String {
-        isOn ? "Privacy on. \(explanation)" : "Privacy off. New activity is saved again and Time Turner and Cotypist resume."
+        isOn ? "Privacy on. \(explanation)" : "Privacy off. New activity is saved again and Cotypist resumes."
     }
 }
 

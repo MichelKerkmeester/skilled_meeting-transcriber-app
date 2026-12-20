@@ -24,9 +24,6 @@ struct StatusPanelMenuTests {
         content.meetingBackendSections = [MuesliActionSection(id: "meeting-backend", actions: [
             MuesliAction(id: "meeting-backend-a", title: "Anthropic", symbol: "cloud", mark: .on),
         ], kind: .radio)]
-        content.timeTurnerSections = [MuesliActionSection(id: "tt-enable", actions: [
-            MuesliAction(id: "tt-enable-row", title: "Enable Time Turner…", symbol: "play.circle"),
-        ])]
         return content
     }
 
@@ -34,7 +31,7 @@ struct StatusPanelMenuTests {
     func rootOrder() {
         let sections = StatusPanelMenu.sections(idleContent())
         #expect(sections.map(\.id) == ["open", "recording-1", "recent", "dictation-model", "cleanup-and-backend",
-                                       "time-turner", "app", "quit"])
+                                       "app", "quit"])
         let titles = sections.flatMap(\.actions).map(\.title)
         #expect(titles == [
             "Open Skilled Transcriber",
@@ -43,7 +40,6 @@ struct StatusPanelMenuTests {
             "Dictation model",
             "Cleanup model",
             "Meeting summary backend",
-            "Time Turner",
             "Settings…",
             "What's New in Skilled Transcriber",
             "Check for updates…",
@@ -76,21 +72,6 @@ struct StatusPanelMenuTests {
         content.isRecordingRowEnabled = { $0 == .recordScreen ? false : true }
         let disabled = StatusPanelMenu.sections(content).flatMap(\.actions).first { $0.title == "Record screen…" }
         #expect(disabled?.isEnabled == false)
-    }
-
-    @Test("Vidshot moves up beside Start meeting recording when idle and appears as its own row while recording")
-    func vidshotPlacement() {
-        var content = idleContent()
-        content.vidshotTitle = "Start Vidshot"
-        let idle = StatusPanelMenu.sections(content).flatMap(\.actions).map(\.title)
-        let start = idle.firstIndex(of: "Start meeting recording") ?? -1
-        #expect(idle.indices.contains(start + 1) && idle[start + 1] == "Start Vidshot")
-        content.recordingRows = StatusBarRecordingRow.rows(isRecording: true, isPaused: false,
-                                                          isCallEndCountdownActive: false,
-                                                          screen: .idle(preparing: false),
-                                                          canDiscardProcessing: false)
-        let recording = StatusPanelMenu.sections(content)
-        #expect(recording.contains { $0.id == "vidshot" && $0.actions.first?.title == "Start Vidshot" })
     }
 
     @Test("An empty recent dictations page shows one dimmed row and a discardable processing stop sits apart after Start")

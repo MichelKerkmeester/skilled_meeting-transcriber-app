@@ -1,6 +1,6 @@
 ---
 title: "Meeting recaps"
-description: "Daily and weekly recaps built from the meetings' notes and written notes, without Muesli's Time Turner screen capture."
+description: "Daily and weekly recaps built from the meetings' notes and written notes."
 trigger_phrases:
   - "meeting recaps"
   - "daily recap"
@@ -13,9 +13,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Daily and weekly recaps built from the meetings' notes and written notes, without Muesli's Time Turner screen capture.
+Daily and weekly recaps built from the meetings' notes and written notes.
 
-Muesli's own scheduled recap runs only when Time Turner is on. The operator chose to keep screen capture off. The skill writes the recap instead, from the same meeting data.
+The app has no scheduled recap of its own. The skill writes the recap from the meeting data.
 
 ---
 

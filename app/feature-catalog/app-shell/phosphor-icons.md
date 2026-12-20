@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 Skilled Transcriber draws its UI glyphs as Phosphor Icons (the pinned `@phosphor-icons/core` 2.1.1 subset) in the form of generated SwiftUI vectors inside `ai-elements-swift`. There are 200 names in three weights: Bold is the default line weight, Fill marks a state glyph and Regular is kept for display sizes of 24 points and up. Each icon frame is 1.2 times the SF point size it replaces.
 
-A person meets the icons in every menu, list row, toolbar, sidebar row, meeting page, chat surface, settings form, floating indicator and About notice. A stored SF Symbol name in a meeting template, chat skill or the `menu_bar_icon` setting is translated on read and never rewritten. Custom marks that stay custom are Vidshot, Time Turner and Quill. System-owned art stays on the system: the app icon, status bar mark and Cotypist template, App Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
+A person meets the icons in every menu, list row, toolbar, sidebar row, meeting page, chat surface, settings form, floating indicator and About notice. A stored SF Symbol name in a meeting template, chat skill or the `menu_bar_icon` setting is translated on read and never rewritten. The Quill mark (`QuillIcon`) is the one custom mark that stays custom. System-owned art stays on the system: the app icon, status bar mark and Cotypist template, App Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
 
 ---
 
@@ -59,7 +59,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 677: MuesliActionRow routes MuesliAction.symbol through MuesliStoredIcon |
 | `muesli-native/sources/muesli-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `muesli-native/sources/muesli-native-app/about-acknowledgements.swift` | Shared | line 28: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 197: MuesliStoredIcon draws the sidebar row glyph for its icon string |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 188: MuesliStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

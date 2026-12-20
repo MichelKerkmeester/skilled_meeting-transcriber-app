@@ -37,7 +37,7 @@ A two-channel recording takes the fork's per-channel pass of `two-channel-record
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 312: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
+| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 293: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7589: StereoRecordingFullPass runs when the saved recording has two channels |

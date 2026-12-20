@@ -446,7 +446,7 @@ struct MeetingsView: View {
                     controller: controller,
                     appState: appState,
                     onBack: onBack,
-                    backLabel: appState.meetingChatDocumentTarget != nil ? (appState.meetingSourceReturnsToTimeTurner ? "Back to Time Turner" : "Back to Chat") : "Back to Meetings",
+                    backLabel: appState.meetingChatDocumentTarget != nil ? "Back to Chat" : "Back to Meetings",
                     chrome: chrome,
                     onFilterPerson: { person in
                         personFilter = person

@@ -1,10 +1,10 @@
 ---
-title: "MUE-200 -- List skills"
-description: "This scenario checks List skills for MUE-200: the built-in history tasks and the meeting templates are listed with the ids that the skill read command expects, including a template added in the app."
+title: "MUE-181 -- List skills"
+description: "This scenario checks List skills for MUE-181: the built-in history tasks and the meeting templates are listed with the ids that the skill read command expects, including a template added in the app."
 version: 1.0.0.0
 ---
 
-# MUE-200 -- List skills
+# MUE-181 -- List skills
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - Muesli is open.
 - No meeting template is named `Lantern Orchard`.
 
-- Feature ID: MUE-200
+- Feature ID: MUE-181
 - Feature Name: List skills
 - Scenario Objective: The list holds the five built-in task ids, a row for the automatic template and a row for the template created in this run.
 - Exact Prompt: `I want to see which history tasks and meeting templates I can read, including one I just added in the app.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-200
+- Playbook ID: MUE-181
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/skills-list.md`

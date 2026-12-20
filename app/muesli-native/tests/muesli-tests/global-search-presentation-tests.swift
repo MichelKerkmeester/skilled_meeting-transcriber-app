@@ -26,7 +26,7 @@ struct GlobalSearchPresentationTests {
                 endTime: date, rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
             try store.attachMeetingParticipant(meetingID: id, participant: person)
         }
-        let worker = GlobalSearchWorker(databaseURL: url, screenRoot: nil)
+        let worker = GlobalSearchWorker(databaseURL: url)
         let model = GlobalSearchPresentation()
         let request = GlobalSearchRequest(person: person)
         await model.refresh(request, using: worker, debounce: false)
@@ -123,7 +123,7 @@ struct GlobalSearchPresentationTests {
         let hit = GlobalSearchResult(kind: .meeting, sourceID: "1", date: Date(), title: "Meeting", excerpt: "Text", appName: "", bundleID: "", mediaAvailable: false)
         let request = GlobalSearchRequest(text: "text")
         await model.refreshResponse(request, debounce: false) { _ in
-            .init(results: [hit], unavailableKinds: [.recap, .screenHistory])
+            .init(results: [hit], unavailableKinds: [.chat])
         }
         #expect(model.results == [hit] && model.selection == hit.id)
         #expect(model.error == nil && model.availabilityMessage != nil)
@@ -134,36 +134,6 @@ struct GlobalSearchPresentationTests {
         #expect(model.unavailableKinds == [.meeting])
         await model.refreshResponse(.init(), debounce: false) { _ in .init() }
         #expect(model.unavailableKinds.isEmpty)
-    }
-
-    @Test("Opening a capture replaces retained navigation, including repeated and same-day results")
-    @MainActor func captureNavigation() {
-        let state = AppState()
-        let first = VisualMemoryItem(id: "first", kind: .moment, source: "Editor", text: "One", path: "one.png")
-        var second = first
-        second.id = "second"
-        second.capturedAt = first.capturedAt.addingTimeInterval(60)
-        state.timeTurnerShowsRecap = true
-        state.openTimeTurnerCapture(first)
-        let firstNavigation = state.timeTurnerNavigationID
-        state.openTimeTurnerCapture(second)
-        #expect(state.timeTurnerDay == second.capturedAt)
-        #expect(state.timeTurnerSelectedCapture?.id == second.id)
-        #expect(!state.timeTurnerShowsRecap)
-        #expect(state.selectedTab == .timeTurner)
-        #expect(state.timeTurnerNavigationID != firstNavigation)
-        let secondNavigation = state.timeTurnerNavigationID
-        // Scrubbing writes selection without resetting the viewer. Reopening the
-        // same result must nevertheless create a fresh navigation request.
-        state.timeTurnerSelectedCapture = first
-        #expect(state.timeTurnerNavigationID == secondNavigation)
-        state.openTimeTurnerCapture(second)
-        #expect(state.timeTurnerSelectedCapture?.id == second.id)
-        #expect(state.timeTurnerNavigationID != secondNavigation)
-        second.capturedAt = first.capturedAt.addingTimeInterval(-86400)
-        state.openTimeTurnerCapture(second)
-        #expect(state.timeTurnerDay == second.capturedAt)
-        #expect(state.timeTurnerSelectedCapture?.capturedAt == second.capturedAt)
     }
 
     @Test("Filters preserve typed text and apply calendar-day and source scope")
@@ -214,7 +184,7 @@ struct GlobalSearchPresentationTests {
                 startTime: Date().addingTimeInterval(-60), endTime: Date(),
                 rawTranscript: "Notes", formattedNotes: "Notes", micAudioPath: nil, systemAudioPath: nil)
         }
-        let worker = GlobalSearchWorker(databaseURL: url, screenRoot: nil)
+        let worker = GlobalSearchWorker(databaseURL: url)
         let model = GlobalSearchPresentation()
         let request = GlobalSearchRequest(text: "orchid")
         await model.refresh(request, using: worker, debounce: false)

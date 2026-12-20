@@ -1,10 +1,10 @@
 ---
-title: "MUE-231 -- Name a speaker"
-description: "This scenario checks Name a speaker for MUE-231: a numbered speaker chip of a transcript opens the picker that names the person who spoke and takes the name back again."
+title: "MUE-212 -- Name a speaker"
+description: "This scenario checks Name a speaker for MUE-212: a numbered speaker chip of a transcript opens the picker that names the person who spoke and takes the name back again."
 version: 1.0.0.0
 ---
 
-# MUE-231 -- Name a speaker
+# MUE-212 -- Name a speaker
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The label **Speaker 1** of that meeting holds no name. Click it, then **Clear name**, if it already reads a name.
 - No meeting is recording and no model download is running.
 
-- Feature ID: MUE-231
+- Feature ID: MUE-212
 - Feature Name: Name a speaker
 - Scenario Objective: A numbered transcript label takes the fixture person's name from the picker and returns to **Speaker 1** after **Clear name**.
 - Exact Prompt: `I want to name the speaker on a transcript line so I can read who said it, then take the name back.`
@@ -108,6 +108,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-231
+- Playbook ID: MUE-212
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/name-a-speaker.md`

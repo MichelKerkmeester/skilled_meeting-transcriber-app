@@ -1,10 +1,10 @@
 ---
-title: "MUE-174 -- Export a meeting"
-description: "This scenario checks Export a meeting for MUE-174: the notes and the whole meeting leave the app as a Markdown file and as a PDF that open by themselves."
+title: "MUE-162 -- Export a meeting"
+description: "This scenario checks Export a meeting for MUE-162: the notes and the whole meeting leave the app as a Markdown file and as a PDF that open by themselves."
 version: 1.0.0.0
 ---
 
-# MUE-174 -- Export a meeting
+# MUE-162 -- Export a meeting
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - A fixture recording of the fixture script is in the library.
 - That recording is finished and nothing is being recorded.
 
-- Feature ID: MUE-174
+- Feature ID: MUE-162
 - Feature Name: Export a meeting
 - Scenario Objective: **Export…** in the action panel writes the notes as a Markdown file and the whole meeting as a PDF and each saved file opens by itself.
 - Exact Prompt: `I want to save my meeting notes as a Markdown file and the whole meeting as a PDF that I can send on.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-174
+- Playbook ID: MUE-162
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/meeting-export.md`

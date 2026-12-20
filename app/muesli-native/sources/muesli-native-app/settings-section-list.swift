@@ -309,22 +309,6 @@ enum SettingsSearchIndex {
             .init("Play sound effects", setting: "sound"),
             .init("Show next meeting in menu bar", setting: "show_next_meeting"),
         ]),
-        .init(heading: "Vidshot", destination: .pane(.experimental), rows: [
-            .init("Enable Vidshot", detail: "Record a window or screen region with microphone narration. Captures stay on this Mac.", setting: "feedback_capture"),
-            .init("Draw modifier", setting: "feedback_capture_draw_modifier"),
-        ]),
-        .init(heading: "Time Turner", destination: .pane(.experimental), rows: [
-            .init("Screen history", detail: "Searchable snapshots stored on this Mac.", setting: "time_turner_enabled"),
-            .init("Capture needs permission"),
-            .init("Pause on inactivity", detail: "Pause after 1 minute without keyboard or mouse input. Resume when you return.", setting: "time_turner_pause_on_inactivity"),
-            .init("Check screen every", setting: "time_turner_interval"),
-            .init("App exclusions"),
-            .init("Keep screenshots for", setting: "time_turner_screenshot_retention"),
-            .init("Keep searchable history for", setting: "time_turner_history_retention"),
-            .init("Screenshot storage budget", setting: "time_turner_budget"),
-            .init("Screenshot storage"),
-            .init("Available disk space"),
-        ]),
         .init(heading: "Computer Use", destination: .pane(.experimental), rows: [
             .init("Enable planner", setting: "cua_planner"),
             .init("Planner backend", setting: "cua_backend"),

@@ -8,13 +8,12 @@ import Testing
 @Suite("UI polish conventions")
 struct UIPolishConventionTests {
     /// The views that keep a look of their own or that the shared roles do not govern. The notch,
-    /// the floating panels and the permission guides draw a fixed surface, Time Turner stays off,
+    /// the floating panels and the permission guides draw a fixed surface,
     /// the Models page is owned by work in flight, the recording and dictation indicators scale
     /// with their own surface, and the style files are where the roles live. The share card is an
     /// exported image, so it keeps the type ramp of the card it draws.
     private static let exempt: Set<String> = [
         "notch-",
-        "time-turner-",
         "accessibility-permission-guide",
         "computer-use-question.swift",
         "models-view.swift",

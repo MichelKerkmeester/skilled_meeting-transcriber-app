@@ -28,7 +28,7 @@ struct ShortcutsTableTests {
         let area = { (title: String) in entries.first { $0.title == title }?.area }
         #expect(area("Undo") == .editing && area("Find") == .navigation && area("Settings") == .navigation)
         #expect(area("Stop recording") == .recording && area("Minimize") == .appAndWindow && area("Zoom in") == .navigation)
-        #expect(area("Time Turner") == .navigation && area("Select all") == .editing && area("Close window") == .appAndWindow)
+        #expect(area("Select all") == .editing && area("Close window") == .appAndWindow)
         // The hidden plain Command = of Zoom In repeats the visible Command + item.
         #expect(!entries.contains { $0.binding == .fixed(MuesliShortcut("=", .command)) })
     }
@@ -48,7 +48,6 @@ struct ShortcutsTableTests {
     @Test("A global shortcut's key cap lists modifiers in the macOS order")
     func capText() {
         #expect(HotkeyConfig.meetingRecordingDefault.capText == "⇧⌘R")
-        #expect(HotkeyConfig.feedbackCaptureDefault.capText == "⌥⇧S")
         #expect(HotkeyConfig.quilDefault.capText == "fn")
         #expect(HotkeyConfig.combination(modifiers: [.command], keyCode: 49).capText == "⌘Space")
         #expect(HotkeyConfig.meetingRecordingDefault.listShortcut == MuesliShortcut("r", [.command, .shift]))
@@ -97,7 +96,7 @@ struct ShortcutsTableTests {
 
     @Test("A row the screen reveals keeps its selection when the search clears; a typed edit drops it")
     func selectionAfterSearchEdit() {
-        let held = "global-feedbackCapture"
+        let held = "global-quil"
         #expect(ShortcutsTableLogic.selectionAfterSearchEdit(current: "global-dictation", held: held, capturing: false) == held)
         #expect(ShortcutsTableLogic.selectionAfterSearchEdit(current: "global-dictation", held: nil, capturing: true) == "global-dictation")
         #expect(ShortcutsTableLogic.selectionAfterSearchEdit(current: "global-dictation", held: nil, capturing: false) == nil)
@@ -108,11 +107,11 @@ struct ShortcutsTableTests {
     @Test("A chord a menu item owns gets a note naming that item")
     func menuConflict() {
         var config = AppConfig()
-        config.enableFeedbackCapture = true
-        config.feedbackCaptureHotkey = .combination(modifiers: [.command], keyCode: 4)
-        #expect(ShortcutConflictLogic.note(for: .feedbackCapture, config: config, menu: menu)
+        config.enableQuilMode = true
+        config.quilHotkey = .combination(modifiers: [.command], keyCode: 4)
+        #expect(ShortcutConflictLogic.note(for: .quil, config: config, menu: menu)
                 == "Conflicts with Hide \(AppIdentity.displayName) in the menu")
-        #expect(ShortcutConflictLogic.conflicting(config: config, menu: menu) == [.feedbackCapture])
+        #expect(ShortcutConflictLogic.conflicting(config: config, menu: menu) == [.quil])
     }
 
     @Test("Overlapping global shortcuts and list keys conflict; a shortcut that is off never does")

@@ -125,7 +125,6 @@ struct ConfigStoreTests {
         #expect(loaded.chatDefault?.backend == nil)
         #expect(loaded.chatDefault?.model == nil)
         #expect(loaded.chatDefault?.instructions == "Keep it brief")
-        #expect(loaded.recapModelSelection == nil)
 
         let persisted = try #require(
             JSONSerialization.jsonObject(with: Data(contentsOf: configURL)) as? [String: Any]
@@ -165,6 +164,77 @@ struct ConfigStoreTests {
         #expect(loaded.openAIAPIKey == "synthetic-openai")
         #expect(try vault.read(ConfigCredentials.account) != nil)
         #expect(store.credentialStorageError == nil)
+    }
+
+
+    @Test("removed Time Turner and Vidshot keys drop on load and unrelated settings survive")
+    func removedTimeTurnerAndVidshotKeysDropOnLoad() throws {
+        let supportDirectory = makeSupportDirectory(label: "retired-keys")
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        func removedKey(_ parts: String...) -> String { parts.joined(separator: "_") }
+        var raw: [String: Any] = [
+            "openai_api_key": "sk-test-retired-keys",
+            "openai_model": "gpt-6.1-sol",
+            "anthropic_model": "claude-opus-5-5",
+            "meeting_summary_backend": "anthropic",
+            "meeting_auto_stop_enabled": true,
+            "cohere_language": CohereTranscribeLanguage.german.rawValue,
+            "custom_words": [["word": "Kubernetes", "replacement": "Kubernetes", "matching_threshold": 0.85]],
+            "custom_meeting_templates": [["id": "t1", "name": "Brief", "prompt": "Summarize", "icon": "star"]],
+            "recap_model_selection": ["backend": "gemma-mlx", "model": "gemma"],
+        ]
+        for key in [
+            removedKey("time", "turner", "enabled"),
+            removedKey("time", "turner", "pause_on_inactivity"),
+            removedKey("time", "turner", "interval"),
+            removedKey("time", "turner", "budget"),
+            removedKey("time", "turner", "screenshot_retention"),
+            removedKey("time", "turner", "history_retention"),
+            removedKey("time", "turner", "excluded_apps"),
+            removedKey("recap", "schedule"),
+            removedKey("recap", "schedule_hour"),
+            removedKey("recap", "include_meetings"),
+            removedKey("recap", "include", "vidshots"),
+            removedKey("feedback", "capture"),
+            removedKey("feedback", "capture", "hotkey"),
+            removedKey("feedback", "capture", "draw_modifier"),
+        ] {
+            raw[key] = key.hasSuffix("enabled") ? true : key.hasSuffix("interval") ? "10" : key.hasSuffix("budget") ? "10" : "fixture"
+        }
+        let configURL = supportDirectory.appendingPathComponent("config.json")
+        try JSONSerialization.data(withJSONObject: raw).write(to: configURL)
+
+        let store = makeTestConfigStore(supportDirectory: supportDirectory)
+        let loaded = store.load()
+
+        #expect(loaded.openAIModel == "gpt-6.1-sol")
+        #expect(loaded.anthropicModel == "claude-opus-5-5")
+        #expect(loaded.meetingSummaryBackend == "anthropic")
+        #expect(loaded.meetingAutoStopEnabled)
+        #expect(loaded.cohereLanguage == CohereTranscribeLanguage.german.rawValue)
+        #expect(loaded.customWords.map(\.word) == ["Kubernetes"])
+        #expect(loaded.customMeetingTemplates.map(\.name) == ["Brief"])
+        #expect(loaded.openAIAPIKey == "sk-test-retired-keys")
+        #expect(store.credentialStorageError == nil)
+
+        let persisted = try #require(
+            JSONSerialization.jsonObject(with: Data(contentsOf: configURL)) as? [String: Any]
+        )
+        for key in raw.keys {
+            if key == "openai_api_key" || key == "custom_words" || key == "custom_meeting_templates" { continue }
+            if key == "openai_model" || key == "anthropic_model" || key == "meeting_summary_backend" || key == "meeting_auto_stop_enabled" || key == "cohere_language" { continue }
+            #expect(persisted[key] == nil, "removed key \(key) survived sanitization")
+        }
+        #expect(persisted["openai_model"] as? String == "gpt-6.1-sol")
+        #expect(persisted["anthropic_model"] as? String == "claude-opus-5-5")
+        #expect(persisted["meeting_summary_backend"] as? String == "anthropic")
+        #expect(persisted["meeting_auto_stop_enabled"] as? Bool == true)
+        #expect(persisted["openai_api_key"] == nil)
+        let words = try #require(persisted["custom_words"] as? [[String: Any]])
+        #expect(words.first?["word"] as? String == "Kubernetes")
+        let templates = try #require(persisted["custom_meeting_templates"] as? [[String: Any]])
+        #expect(templates.first?["name"] as? String == "Brief")
     }
 
     private func makeSupportDirectory(label: String) -> URL {

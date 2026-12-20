@@ -27,7 +27,7 @@ Each file covers one part of running the library. `ROUTER.md` picks which ones a
 | --- | --- |
 | [`system-map.md`](./system-map.md) | Where Skilled Transcriber keeps meetings, notes, audio and settings, what the CLI can do and which changes need the app closed |
 | [`filing.md`](./filing.md) | Which folder each kind of meeting belongs in, the standing rules, the safe move and the post-meeting hook |
-| [`recaps-and-actions.md`](./recaps-and-actions.md) | The daily and weekly recap, the open action items and questions across meetings, without Time Turner |
+| [`recaps-and-actions.md`](./recaps-and-actions.md) | The daily and weekly recap, the open action items and questions across meetings |
 | [`templates-and-vocabulary.md`](./templates-and-vocabulary.md) | Rewriting a meeting's notes, the two meeting templates and the custom vocabulary |
 | [`improving-meetings.md`](./improving-meetings.md) | Checking a meeting, a corrected reading, model comparisons, speaker names on evidence and a summary review |
 | [`batch-resummarize.md`](./batch-resummarize.md) | Bulk re-summarization from updated Meeting/Daily templates: targets, approvals, backups, validation, template metadata, render, export and rollback |

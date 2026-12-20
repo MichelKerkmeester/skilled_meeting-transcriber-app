@@ -2311,24 +2311,6 @@ struct SettingsView: View {
 
     private var experimentalSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection("Vidshot", icon: VidshotIcon.image()) {
-                settingsRow("Enable Vidshot", description: "Record a window or screen region with microphone narration. Captures stay on this Mac.") {
-                    settingsControl("feedback_capture")
-                }
-                if let modifier = SettingsExperimentalCopy.modifierDisclosure(
-                    afterSetup: appState.config.enableFeedbackCapture,
-                    modifier: appState.config.feedbackCaptureDrawModifier.label) {
-                    settingsCompactRow("Draw modifier", description: modifier) {
-                        settingsControl("feedback_capture_draw_modifier")
-                    }
-                }
-                compactActionButton(controller.feedbackCaptureOwnsMicrophone ? "Finish Vidshot" : SettingsExperimentalCopy.startTitle) { controller.toggleFeedbackCapture() }
-                    .disabled(!appState.config.enableFeedbackCapture)
-                    .help(SettingsExperimentalCopy.modifierDisclosure(afterSetup: appState.config.enableFeedbackCapture,
-                                                                      modifier: appState.config.feedbackCaptureDrawModifier.label)
-                        ?? "Enable Vidshot to choose the draw modifier.")
-            }
-            TimeTurnerSettingsView(controller: controller, appState: appState)
             computerUseSettingsPane
             quilSettingsSection
             if appState.settingsModelAvailability.cotypistAvailable {
@@ -2748,7 +2730,6 @@ struct SettingsView: View {
                     accent: Color(nsColor: RecordingIndicatorPalette.accent)) { style in
                     controller.setSettingFromUI("indicator_style", value: style.rawValue)
                 }
-                .disabled(controller.feedbackCaptureOwnsMicrophone)
                 .id(FeatureTourTarget.recordingIndicatorStyle.rawValue)
                 .padding(.bottom, MuesliTheme.spacing8)
                 if appState.config.recordingIndicatorStyle == .notch {

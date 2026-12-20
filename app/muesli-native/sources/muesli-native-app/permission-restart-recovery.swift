@@ -8,7 +8,6 @@ import Foundation
 
 enum PermissionRestartDestination: String {
     case permissions
-    case timeTurnerPermissions
 }
 
 enum PermissionRecoveryIntentLifetime {

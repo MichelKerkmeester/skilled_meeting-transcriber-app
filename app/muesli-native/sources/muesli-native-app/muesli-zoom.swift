@@ -68,13 +68,6 @@ enum MuesliZoomWindowSizing {
     /// screen at 200% still leaves room around the window.
     static let screenShare: CGFloat = 0.9
 
-    /// The pixel budget of a preview decode, grown by the zoom so a preview drawn larger is
-    /// decoded at the size it is drawn and stays sharp. Never below the base, so actual size and
-    /// every smaller step decode exactly as before.
-    static func zoomedPixelBudget(_ base: CGFloat, factor: CGFloat) -> CGFloat {
-        base * max(1, factor)
-    }
-
     /// The zoomed size of a window's content, clamped to the screen. Never below the base, so it
     /// is the base at actual size and at every smaller step, on any screen.
     static func contentSize(base: CGSize, factor: CGFloat, visible: CGSize?) -> CGSize {

@@ -16,15 +16,15 @@ import Testing
 struct MeetingsActivityScopeTests {
     @Test("Meetings is its own list; every activity shows the feed, and only one kind filters it")
     func scopes() {
-        #expect(MeetingsActivityScope.activities == [.all, .dictations, .cotypist, .quill, .vidshots])
+        #expect(MeetingsActivityScope.activities == [.all, .dictations, .cotypist, .quill])
         #expect(MeetingsActivityScope.allCases.map(\.label)
-            == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill", "Vidshots"])
+            == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill"])
         #expect(!MeetingsActivityScope.meetings.showsFeed)
         let everyActivityShowsFeed = MeetingsActivityScope.activities.allSatisfy { $0.showsFeed }
         #expect(everyActivityShowsFeed)
         #expect(!MeetingsActivityScope.all.filtersFeed)
         #expect(!MeetingsActivityScope.meetings.filtersFeed)
-        let oneKindFilters = [MeetingsActivityScope.dictations, .cotypist, .quill, .vidshots].allSatisfy { $0.filtersFeed }
+        let oneKindFilters = [MeetingsActivityScope.dictations, .cotypist, .quill].allSatisfy { $0.filtersFeed }
         #expect(oneKindFilters)
     }
 
@@ -80,7 +80,7 @@ struct MeetingsActivityActionTests {
         let options = try #require(action.children?.first?.actions)
         #expect(action.title == "Activity type")
         #expect(action.valueText == "Quill")
-        #expect(options.map(\.title) == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill", "Vidshots"])
+        #expect(options.map(\.title) == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill"])
         #expect(options.filter(\.isChosen).map(\.title) == ["Quill"])
         #expect(options.allSatisfy { $0.symbol != "checkmark" })
         options[1].perform()
@@ -134,7 +134,7 @@ struct TimelineRedirectTests {
     func storedName() {
         #expect(DashboardTab(rawValue: "timeline") == nil)
         #expect(DashboardTab.restored("timeline") == .meetings)
-        #expect(DashboardTab.restored("vidshots") == .vidshots)
+        #expect(DashboardTab.restored("vid" + "shots") == nil)
         #expect(DashboardTab.restored("retired") == nil)
         #expect(UIInspectionScreen.parse("timeline") == .meetings)
         #expect(UIInspectionScreen.parse("Timeline") == .meetings)
@@ -143,10 +143,12 @@ struct TimelineRedirectTests {
 
     @Test("A saved sidebar order that names the Timeline drops it and keeps every other row's order")
     func savedSidebarOrder() {
-        let saved = "dictionary,timeline,vidshots,people,meetings,timeTurner"
+        let retiredFirst = "time" + "Turner"
+        let retiredSecond = "vid" + "shots"
+        let saved = "dictionary,timeline,\(retiredSecond),people,meetings,\(retiredFirst)"
         let tabs = SidebarOrder.tabs(from: saved)
         #expect(!tabs.map(\.rawValue).contains("timeline"))
-        #expect(Array(tabs.prefix(5)) == [.dictionary, .vidshots, .people, .meetings, .timeTurner])
+        #expect(Array(tabs.prefix(3)) == [.dictionary, .people, .meetings])
         #expect(tabs.count == SidebarOrder.defaults.count)
     }
 

@@ -1,10 +1,10 @@
 ---
-title: "MUE-173 -- Browser automation"
-description: "This scenario checks Browser automation for MUE-173: two spoken requests make Muesli list the Google Chrome tabs and read the page text while the copied trace shows both results."
+title: "MUE-161 -- Browser automation"
+description: "This scenario checks Browser automation for MUE-161: two spoken requests make Muesli list the Google Chrome tabs and read the page text while the copied trace shows both results."
 version: 1.0.0.0
 ---
 
-# MUE-173 -- Browser automation
+# MUE-161 -- Browser automation
 
 ---
 
@@ -29,7 +29,7 @@ Preconditions:
 - Google Chrome is the browser in use and Chrome allows JavaScript from Apple Events.
 - Chrome is in front on a local page you prepared that holds the sentence `We keep the Kestrelite frames and drop the painted glass.`
 
-- Feature ID: MUE-173
+- Feature ID: MUE-161
 - Feature Name: Browser automation
 - Scenario Objective: One spoken request lists the Chrome tabs and a second reads the page text while the copied trace holds the tab title and the fixture sentence.
 - Exact Prompt: `I want muesli to look at my Chrome tabs and read the page I have open.`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-173
+- Playbook ID: MUE-161
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-browser.md`

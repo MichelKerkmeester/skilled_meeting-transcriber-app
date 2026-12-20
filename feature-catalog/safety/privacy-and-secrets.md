@@ -4,7 +4,6 @@ description: "The rules that keep API keys, meeting content and screen capture u
 trigger_phrases:
   - "privacy and secrets"
   - "show me my muesli config"
-  - "turn on time turner"
   - "muesli api keys"
 version: 1.0.0.0
 ---
@@ -31,7 +30,7 @@ Meeting content, names and email addresses stay in the chat, Muesli and the priv
 
 ### Screen Capture and Sharing
 
-Time Turner and iCloud sync stay off unless the operator says yes. The post-meeting hook is on by the operator's yes and may run `scripts/file_new_meeting.py` only, and notes may auto-export only to `meeting-notes/` in this folder. `status.sh` prints a `FAIL` line when Time Turner or iCloud sync is on, or the hook or export points anywhere else. A request that needs one of them gets the trade-off and a question. Keeping Time Turner off is a settled decision in `references/history-and-open-items.md`, so turning it on records the reversal first.
+iCloud sync stays off unless the operator says yes. The post-meeting hook is on by the operator's yes and may run `scripts/file_new_meeting.py` only, and notes may auto-export only to `meeting-notes/` in this folder. `status.sh` prints a `FAIL` line when iCloud sync is on, or the hook or export points anywhere else. A request that needs one of them gets the trade-off and a question. Keeping iCloud sync off is a settled decision in `references/history-and-open-items.md`, so turning it on records the reversal first.
 
 ---
 
@@ -43,7 +42,7 @@ Time Turner and iCloud sync stay off unless the operator says yes. The post-meet
 |---|---|---|
 | `SKILL.md` | Shared | The always and never rules |
 | `scripts/status.sh` | Script | Named-key reads and the privacy check |
-| `references/history-and-open-items.md` | Shared | The settled Time Turner decision |
+| `references/history-and-open-items.md` | Shared | The settled privacy decisions |
 | `AGENTS.md` | Shared | The system boundaries |
 
 ### Validation And Tests
@@ -51,7 +50,6 @@ Time Turner and iCloud sync stay off unless the operator says yes. The post-meet
 | File | Type | Role |
 |---|---|---|
 | `manual-testing-playbook/safety/config-secrets.md` | Manual playbook | Answers a settings question without a key |
-| `manual-testing-playbook/safety/time-turner-request.md` | Manual playbook | Asks before turning on screen capture |
 
 ---
 

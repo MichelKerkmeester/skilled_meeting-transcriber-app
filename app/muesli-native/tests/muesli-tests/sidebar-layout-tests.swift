@@ -15,7 +15,7 @@ struct SidebarSectionTests {
         let sections = SidebarOrder.sections(from: "")
         #expect(sections.map(\.section) == [.library, .capture])
         #expect(sections[0].tabs == [.meetings, .templates, .people, .dictionary])
-        #expect(sections[1].tabs == [.timeTurner, .dictations, .vidshots, .insights])
+        #expect(sections[1].tabs == [.dictations, .insights])
         #expect(SidebarOrder.footer == [.meetingChat, .settings])
         #expect(Set(SidebarOrder.displayOrder(from: "")) == Set(SidebarOrder.defaults).subtracting([.meetingChat]))
         #expect(SidebarOrder.footer.allSatisfy { SidebarSection.of($0) == .app })
@@ -28,36 +28,51 @@ struct SidebarSectionTests {
         #expect(DashboardTab.insights.sidebarLabel == "Insights")
         #expect(DashboardTab.insights.sidebarIcon == "chart.bar.xaxis")
         #expect(SidebarOrder.defaults.filter { $0 == .insights }.count == 1)
-        #expect(SidebarOrder.defaults.firstIndex(of: .insights) == 3)
+        #expect(SidebarOrder.defaults.firstIndex(of: .insights) == 1)
         let destinations = SidebarShortcuts.destinations(in: "")
         let shortcut = try #require(destinations.first { $0.tab == .insights }?.shortcut)
-        #expect(shortcut.label == "⌘8")
+        #expect(shortcut.label == "⌘6")
     }
 
-    @Test("An older saved order gains Insights once at the end of Capture and keeps its arrangement")
+    @Test("An older saved order gains missing defaults once and keeps its arrangement")
     func oldSavedOrderGainsInsights() {
-        let saved = "dictionary,vidshots,meetings,dictations,timeTurner"
+        let saved = "dictionary,meetings,dictations"
         let restored = SidebarOrder.tabs(from: saved)
         #expect(restored.filter { $0 == .insights }.count == 1)
         let sections = SidebarOrder.sections(from: saved)
         #expect(sections[0].tabs == [.dictionary, .meetings, .templates, .people])
-        #expect(sections[1].tabs == [.vidshots, .dictations, .timeTurner, .insights])
+        #expect(sections[1].tabs == [.dictations, .insights])
+        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
+    }
+
+    @Test("A saved order drops retired rows and keeps every other entry in order with missing defaults appended")
+    func savedSidebarOrderDropsRemovedRowsAndKeepsEveryOtherEntry() {
+        let retiredFirst = "time" + "Turner"
+        let retiredSecond = "vid" + "shots"
+        let saved = "dictionary,\(retiredSecond),meetings,\(retiredFirst),people,meetingChat,insights"
+        let restored = SidebarOrder.tabs(from: saved)
+        #expect(restored == [.dictionary, .meetings, .people, .meetingChat, .insights, .dictations, .templates])
+        #expect(restored.filter { $0 == .insights }.count == 1)
+        let sections = SidebarOrder.sections(from: saved)
+        #expect(sections[1].section == .capture)
+        #expect(sections[1].tabs == [.insights, .dictations])
+        #expect(sections[0].tabs == [.dictionary, .meetings, .people, .templates])
         #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored)) == restored)
     }
 
     @Test("A saved order keeps its order inside each section")
     func savedOrderWithinSections() {
-        let saved = "dictionary,vidshots,meetings,dictations,people"
+        let saved = "dictionary,meetings,dictations,people"
         let sections = SidebarOrder.sections(from: saved)
         #expect(sections[0].tabs.prefix(3) == [.dictionary, .meetings, .people])
-        #expect(sections[1].tabs.prefix(2) == [.vidshots, .dictations])
+        #expect(sections[1].tabs.prefix(2) == [.dictations, .insights])
     }
 
     @Test("A drag lands only in its own section; a Move up keeps the row in its section")
     func dropsStayInSection() {
         #expect(SidebarOrder.acceptsDrop(of: .dictionary, onto: .meetings))
-        #expect(!SidebarOrder.acceptsDrop(of: .dictionary, onto: .timeTurner))
-        #expect(SidebarOrder.acceptsDrop(of: nil, onto: .timeTurner))
+        #expect(!SidebarOrder.acceptsDrop(of: .dictionary, onto: .dictations))
+        #expect(SidebarOrder.acceptsDrop(of: nil, onto: .dictations))
         let up = SidebarOrder.neighbors(of: .dictionary, in: "").above
         #expect(up == .people)
         let moved = SidebarOrder.moving(.dictionary, to: .people, in: "")
@@ -67,8 +82,10 @@ struct SidebarSectionTests {
 
     @Test("Move up and Move down see the neighbours of the same section only")
     func neighbours() {
-        let first = SidebarOrder.neighbors(of: .timeTurner, in: "")
-        #expect(first.above == nil && first.below == .dictations)
+        let first = SidebarOrder.neighbors(of: .dictations, in: "")
+        #expect(first.above == nil && first.below == .insights)
+        let second = SidebarOrder.neighbors(of: .insights, in: "")
+        #expect(second.above == .dictations && second.below == nil)
         let last = SidebarOrder.neighbors(of: .dictionary, in: "")
         #expect(last.above == .people && last.below == nil)
         let footer = SidebarOrder.neighbors(of: .settings, in: "")
@@ -83,8 +100,8 @@ struct SidebarShortcutTests {
     @Test("Command-1 to Command-9 count the rows from the top, as the View menu binds them")
     func viewMenuBindsEveryHint() throws {
         let destinations = SidebarShortcuts.destinations(in: "")
-        // Eight pages and Chat: Models and Shortcuts live in the Settings page.
-        #expect(destinations.map(\.shortcut.label) == (1...9).map { "⌘\($0)" })
+        // Six pages and Chat: Models and Shortcuts live in the Settings page.
+        #expect(destinations.map(\.shortcut.label) == (1...7).map { "⌘\($0)" })
         #expect(destinations.map(\.tab) == Array((SidebarOrder.displayOrder(from: "") + [.meetingChat]).prefix(9)))
 
         let delegate = AppDelegate()
@@ -159,7 +176,6 @@ struct SidebarShortcutTests {
             == SidebarShortcuts.shortcut(for: .dictations, in: "").map(SidebarRowAccessory.shortcut))
         #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: false, dictationCount: 0) == .none)
         #expect(SidebarRowAccessory.accessory(for: .about, isHovered: true, dictationCount: 5) == .none)
-        #expect(SidebarRowAccessory.accessory(for: .timeTurner, isHovered: false, dictationCount: 5) == .none)
         #expect(SidebarRowAccessory.accessory(for: .dictionary, isHovered: false, dictationCount: 0, dictionaryCount: 35) == .count(35))
         #expect(SidebarRowAccessory.accessory(for: .dictionary, isHovered: false, dictationCount: 0, dictionaryCount: 0) == .none)
     }

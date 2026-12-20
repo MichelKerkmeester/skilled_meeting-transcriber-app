@@ -17,8 +17,6 @@ extension MuesliController {
         UserDefaults.standard.set(enabled, forKey: ContentPrivacy.preferenceKey)
         resetChatForPrivacyTransition()
         appState.privateMode = enabled
-        configureRecapClock()
-        visualMemory.configureAmbient(config, audioFallbackActive: isMeetingRecording() && !config.useCoreAudioTap)
         CotypistService.shared.privacyChanged()
     }
 
@@ -257,75 +255,6 @@ extension MuesliController {
                 }
         }
 
-        add("time_turner_enabled", "Time Turner", [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
-            read: { $0.timeTurnerEnabled ? "on" : "off" },
-            voiceRestriction: "Enable continuous screen history manually in Time Turner.") { value in
-                if value == "on" {
-                    guard CGPreflightScreenCaptureAccess(), AXIsProcessTrusted() else {
-                        throw MuesliSettings.Failure.rejected("Complete Time Turner setup: Screen Recording and Accessibility are required.")
-                    }
-                }
-                self.updateConfig { $0.timeTurnerEnabled = value == "on" }
-            }
-        toggle("time_turner_pause_on_inactivity", "Pause when inactive", \.timeTurnerPauseOnInactivity)
-        let recapConfig = config.timeTurnerGenerationConfig
-        let recapProvider = MeetingSummaryBackendOption.resolved(recapConfig.meetingSummaryBackend)
-        let recapProviders = MeetingSummaryBackendOption.selectable(config: config, selected: recapProvider,
-            claudeCodeAvailable: (availability ?? appState.settingsModelAvailability).claudeCodeAvailable)
-        add("recap_provider", "Time Turner backend",
-            [Choice(id: "inherit", label: "Use meeting settings")] + recapProviders.map { Choice(id: $0.backend, label: $0.label) },
-            read: { $0.recapModelSelection?.backend ?? "inherit" }, unavailable: { value in
-                if value == MeetingSummaryBackendOption.gemmaMLX.backend {
-                    if #available(macOS 15, *) { return nil }
-                    return "On-device Gemma requires macOS 15 or later."
-                }
-                return nil
-            }) { value in
-                self.updateConfig { config in
-                    config.recapModelSelection = value == "inherit" ? nil : FeatureTextModelSelection(
-                        backend: value, model: config[keyPath: MeetingSummaryBackendOption.resolved(value).modelKeyPath])
-                }
-            }
-        add("recap_model", "Time Turner model",
-            recapProvider.summaryModels(config: recapConfig).map { Choice(id: $0.id, label: $0.label) },
-            read: { MeetingTextGenerationClient.model($0.timeTurnerGenerationConfig) }, unavailable: { value in
-                guard self.config.recapModelSelection != nil else { return "Choose a Time Turner backend first." }
-                if self.config.recapModelSelection?.backend == MeetingSummaryBackendOption.gemmaMLX.backend {
-                    let ids = (availability ?? self.appState.settingsModelAvailability).gemmaIDs
-                    return Gemma4LiteRTModel.generalPurpose.first { $0.nativeChatModelID == value }.map { ids.contains($0.repoID) } == true
-                        ? nil : "Download this Gemma model from Models first."
-                }
-                return nil
-            }) { value in self.updateConfig { $0.recapModelSelection?.model = value } }
-        add("recap_schedule", "Automatic recap", [.init(id: "off", label: "Off"),
-            .init(id: "previous", label: "Previous day"), .init(id: "today", label: "Current day")],
-            read: { $0.recapSchedule }, voiceRestriction: "Configure scheduled generation manually in Time Turner.") { value in
-                self.updateConfig {
-                    if $0.recapSchedule == "off" { $0.recapScheduleHour = value == "today" ? "18" : "8" }
-                    $0.recapSchedule = value
-                }
-            }
-        textMenu("recap_schedule_hour", "Generate at", (0..<24).map {
-            Choice(id: String($0), label: String(format: "%02d:00", $0))
-        }, \.recapScheduleHour)
-        for source in TimeTurnerRecapInput.allCases {
-            toggle(source.settingID, "Daily recap: " + source.label, source.configKey)
-        }
-
-        textMenu("time_turner_interval", "Check screen every", ["2", "5", "10", "30", "60"].map {
-            Choice(id: $0, label: "\($0) seconds")
-        }, \.timeTurnerInterval)
-        textMenu("time_turner_budget", "Screen history storage", ["2", "5", "10", "20"].map {
-            Choice(id: $0, label: "\($0) GB")
-        }, \.timeTurnerBudget, deletionWarning: "A smaller budget may delete older screenshots. Searchable history is kept separately.")
-
-        textMenu("time_turner_screenshot_retention", "Keep screenshots for", ["1", "7", "14", "30", "90", "forever"].map {
-            Choice(id: $0, label: $0 == "forever" ? "Until storage budget fills" : ($0 == "1" ? "1 day" : "\($0) days"))
-        }, \.timeTurnerScreenshotRetention, deletionWarning: "Screenshots older than this limit will be deleted. Searchable history is kept separately.")
-        textMenu("time_turner_history_retention", "Keep searchable history for", ["7", "30", "90", "365", "forever"].map {
-            Choice(id: $0, label: $0 == "forever" ? "Until I delete it" : "\($0) days")
-        }, \.timeTurnerHistoryRetention, deletionWarning: "Older OCR and app history, associated screenshots and recaps will be deleted.")
-
         settings.append(privateModeDefinition())
 
         toggle("launch_at_login", "Launch at login", \.launchAtLogin, apply: setLaunchAtLogin)
@@ -345,9 +274,7 @@ extension MuesliController {
                    floatingIndicatorOn: self.config.showFloatingIndicator).reason })
         add("indicator_style", "Recording indicator style", RecordingIndicatorStyle.allCases.map {
             Choice(id: $0.rawValue, label: $0 == .classic ? "Classic floating pill" : $0.title)
-        }, read: { $0.recordingIndicatorStyle.rawValue }, unavailable: { _ in
-            self.feedbackCaptureOwnsMicrophone ? "Finish the capture before changing the recording indicator." : nil
-        }) { value in
+        }, read: { $0.recordingIndicatorStyle.rawValue }) { value in
             guard let style = RecordingIndicatorStyle(rawValue: value) else { return }
             self.updateConfig { $0.selectRecordingIndicatorStyle(style) }
             self.refreshIndicatorVisibility()
@@ -624,11 +551,6 @@ extension MuesliController {
         }
 
         toggle("transcript_cleanup", "AI transcript cleanup", \.enablePostProcessor, apply: setPostProcessorEnabled)
-        toggle("feedback_capture", "Vidshot", \.enableFeedbackCapture) { try checkShortcut(self.updateFeedbackCaptureEnabled($0)) }
-        add("feedback_capture_draw_modifier", "Draw modifier", FeedbackCaptureDrawModifier.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-            read: { $0.feedbackCaptureDrawModifier.rawValue }) { value in
-                if let modifier = FeedbackCaptureDrawModifier(rawValue: value) { self.setFeedbackCaptureDrawModifier(modifier) }
-            }
         toggle("quill", "Quill rewrite selected text", \.enableQuilMode,
                requestPermission: self.requestSettingsPermissions,
                permissionGate: { _ in .standard(feature: "Quill", purpose: "for voice edits") },

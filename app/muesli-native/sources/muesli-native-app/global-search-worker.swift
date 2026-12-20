@@ -8,45 +8,22 @@ import SQLite3
 import MuesliCore
 
 // MARK: - 2. WORKER
-/// App-owned validation keeps derived answers/recaps out of search after their evidence changes.
+/// App-owned validation keeps derived chat answers out of search after their evidence changes.
 /// UI integration must discard superseded requests and refresh on source mutation before publication.
 actor GlobalSearchWorker {
     private let databaseURL: URL
-    private let screenRoot: URL?
     private var service: GlobalSearchService?
     private var peopleIndex: GlobalSearchIndex?
     private let mainMonitor: GlobalSearchDatabaseMonitor
-    private let screenMonitor: GlobalSearchDatabaseMonitor?
-    private var screenStore: VisualMemoryStore?
-    private var screenRevision: Int64?
-    private var screenIdentity: String?
-    private var hasSeenScreenCatalog = false
     private var mainIdentity: String?
-    private var screenRetryAt: Date?
-    private var screenRetryDelay: TimeInterval = 5
-    private var retryRevision: Int64 = 0
-    private let now: @Sendable () -> Date
-    private let openScreen: @Sendable (URL) throws -> VisualMemoryStore
 
-    init(databaseURL: URL, screenRoot: URL?, now: @escaping @Sendable () -> Date = { Date() },
-         openScreen: @escaping @Sendable (URL) throws -> VisualMemoryStore = { try VisualMemoryStore(root: $0, readOnly: true) }) {
+    init(databaseURL: URL) {
         self.databaseURL = databaseURL
-        self.screenRoot = screenRoot
         mainMonitor = GlobalSearchDatabaseMonitor(url: databaseURL, required: true)
-        screenMonitor = screenRoot.map { GlobalSearchDatabaseMonitor(url: $0.appendingPathComponent("catalog.sqlite"), required: false) }
-        self.openScreen = openScreen
-        self.now = now
-    }
-
-    private func scheduleRetryIfDue() {
-        if let screenRetryAt, screenRetryAt <= now() {
-            screenRevision = nil; self.screenRetryAt = nil; retryRevision += 1
-        }
     }
 
     func changeToken() throws -> [Int64] {
-        scheduleRetryIfDue()
-        return try [mainMonitor.revision()] + (screenMonitor.map { [try $0.revision()] } ?? []) + [retryRevision]
+        try [mainMonitor.revision()]
     }
 
     func search(_ query: GlobalSearchQuery) throws -> [GlobalSearchResult] {
@@ -129,46 +106,17 @@ actor GlobalSearchWorker {
             service = try GlobalSearchService(databaseURL: databaseURL)
             mainIdentity = mainMonitor.fileIdentity
         }
-        if query.person == nil, query.kinds.contains(.screenHistory), let screenMonitor, let screenRoot {
-            scheduleRetryIfDue()
-            let revision = try screenMonitor.revision()
-            hasSeenScreenCatalog = hasSeenScreenCatalog || screenMonitor.isPresent
-            if screenRevision != revision {
-                if !screenMonitor.isAvailable || screenIdentity != screenMonitor.fileIdentity { screenStore = nil }
-                if screenStore == nil, screenMonitor.isAvailable {
-                    switch try GlobalSearchRead<VisualMemoryStore>.perform({ try openScreen(screenRoot) }) {
-                    case .available(let store):
-                        screenStore = store; screenRetryAt = nil; screenRetryDelay = 5
-                    case .missing, .unavailable:
-                        screenRetryAt = now().addingTimeInterval(screenRetryDelay)
-                        screenRetryDelay = min(60, screenRetryDelay * 2)
-                    }
-                } else if !screenMonitor.isAvailable { screenRetryAt = nil }
-                screenIdentity = screenMonitor.fileIdentity
-                screenRevision = revision
-            }
-        }
-        let databaseURL = databaseURL, screenRoot = screenRoot
         let chat = MeetingChatStore(databaseURL: databaseURL, readOnly: true)
-        var recaps: TimeTurnerRecapStore?
         guard let service else { return .init(unavailableKinds: query.kinds) }
-        var response = try service.searchResponse(query, screenHistoryStore: screenStore) { kind, id in
+        return try service.searchResponse(query) { kind, id in
             switch kind {
             case .chat:
                 guard let sessionID = UUID(uuidString: id) else { return false }
                 return try Self.searchableChatIsCurrent(sessionID, store: chat)
-            case .recap:
-                if recaps == nil { recaps = try TimeTurnerRecapStore(databaseURL: databaseURL, readOnly: true) }
-                guard let saved = try recaps!.load(key: id) else { return false }
-                return try TimeTurnerRecap.sourcesAreCurrent(saved.sources, root: screenRoot, databaseURL: databaseURL)
             default:
                 return false
             }
         }
-        if query.person == nil, query.kinds.contains(.screenHistory), hasSeenScreenCatalog, screenStore == nil {
-            response.unavailableKinds.insert(.screenHistory)
-        }
-        return response
     }
 }
 
@@ -178,9 +126,6 @@ enum GlobalSearchDestination: Sendable {
     case text(String)
     case meeting(MeetingRecord)
     case chat(UUID)
-    case capture(VisualMemoryItem)
-    case recap(SavedTimeTurnerRecap)
-    case vidshot(String)
 }
 
 // MARK: - 4. DESTINATION RESOLUTION
@@ -224,17 +169,6 @@ extension GlobalSearchWorker {
             let chat = MeetingChatStore(databaseURL: databaseURL, readOnly: true)
             guard try Self.searchableChatIsCurrent(id, store: chat) else { return nil }
             return .chat(id)
-        case .screenHistory:
-            guard let screenRoot,
-                  let capture = try VisualMemoryStore(root: screenRoot, readOnly: true).moment(id: result.sourceID) else { return nil }
-            return .capture(capture)
-        case .vidshot:
-            guard try MuesliHistoryReader(databaseURL: databaseURL).read(kind: .vidshots, id: result.sourceID) != nil else { return nil }
-            return .vidshot(result.sourceID)
-        case .recap:
-            guard let recap = try TimeTurnerRecapStore(databaseURL: databaseURL, readOnly: true).load(key: result.sourceID),
-                  try TimeTurnerRecap.sourcesAreCurrent(recap.sources, root: screenRoot, databaseURL: databaseURL) else { return nil }
-            return .recap(recap)
         }
     }
 }

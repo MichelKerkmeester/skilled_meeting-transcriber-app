@@ -1,10 +1,10 @@
 ---
-title: "MUE-181 -- Show the command spec"
-description: "This scenario checks Show the command spec for MUE-181: the command list prints as JSON and names the meetings search command."
+title: "MUE-169 -- Show the command spec"
+description: "This scenario checks Show the command spec for MUE-169: the command list prints as JSON and names the meetings search command."
 version: 1.0.0.0
 ---
 
-# MUE-181 -- Show the command spec
+# MUE-169 -- Show the command spec
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed.
 - `muesli-cli` runs in Terminal.
 
-- Feature ID: MUE-181
+- Feature ID: MUE-169
 - Feature Name: Show the command spec
 - Scenario Objective: The printed JSON lists every command and carries a `meetings search` entry with its usage line, summary and example.
 - Exact Prompt: `I want to see the whole command list and what each command is for before I run one.`
@@ -53,7 +53,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Run `muesli-cli spec` again and confirm the output holds an `"ok"` field set to `true` and a `data` object.
 2. Confirm Terminal runs the binary from the folder named in the root playbook, not an older copy.
-3. Search the output for `search` and confirm the entry is `meetings search`, not `time-turner search`.
+3. Search the output for `search` and confirm the entry is `meetings search`.
 
 ---
 
@@ -77,6 +77,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-181
+- Playbook ID: MUE-169
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/spec.md`

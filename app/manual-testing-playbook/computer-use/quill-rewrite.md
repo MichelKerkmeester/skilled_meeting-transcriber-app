@@ -1,10 +1,10 @@
 ---
-title: "MUE-170 -- Quill rewrites selected text"
-description: "This scenario checks Quill rewrites selected text for MUE-170: one spoken instruction replaces the highlighted fixture sentence in place and a new history row records the result."
+title: "MUE-158 -- Quill rewrites selected text"
+description: "This scenario checks Quill rewrites selected text for MUE-158: one spoken instruction replaces the highlighted fixture sentence in place and a new history row records the result."
 version: 1.0.0.0
 ---
 
-# MUE-170 -- Quill rewrites selected text
+# MUE-158 -- Quill rewrites selected text
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - TextEdit holds no document with unsaved work.
 - The **Dictations** page shows no row with the text `We keep the Kestrelite frames and drop the painted glass.`
 
-- Feature ID: MUE-170
+- Feature ID: MUE-158
 - Feature Name: Quill rewrites selected text
 - Scenario Objective: A spoken instruction replaces one highlighted fixture sentence with a version that holds `varnished` while the untouched words `Kestrelite` and `glass` survive and a new row with the **Quill** tag records the rewrite.
 - Exact Prompt: `I want to select a sentence in my document and tell muesli to swap one word in it.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-170
+- Playbook ID: MUE-158
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/quill-rewrite.md`

@@ -1252,7 +1252,7 @@ extension MeetingDetailView {
     // MARK: - PAGE STATE
 
     private func chromeState(for meeting: MeetingRecord) -> MeetingDetailChromeState {
-        let memory = controller.visualMemory
+        let memory = controller.meetingScreenRecording
         let retranscribable = meeting.savedRecordingPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
             && meeting.status != .recording && meeting.status != .noteOnly
         return MeetingDetailChromeState(

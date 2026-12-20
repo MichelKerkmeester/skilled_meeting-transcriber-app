@@ -1,10 +1,10 @@
 ---
-title: "MUE-205 -- Sidebar navigation"
-description: "This scenario checks Sidebar navigation for MUE-205: every sidebar row opens its screen, the Meetings folder tree folds and opens folders, Insights sits in Capture, Settings opens the page, and the toggle collapses the sidebar to an icon rail."
+title: "MUE-186 -- Sidebar navigation"
+description: "This scenario checks Sidebar navigation for MUE-186: every sidebar row opens its screen, the Meetings folder tree folds and opens folders, Insights sits in Capture, Settings opens the page, and the toggle collapses the sidebar to an icon rail."
 version: 1.0.0.0
 ---
 
-# MUE-205 -- Sidebar navigation
+# MUE-186 -- Sidebar navigation
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - muesli is open and the dashboard window is in front.
 - The sidebar is expanded, not the narrow icon rail.
 
-- Feature ID: MUE-205
+- Feature ID: MUE-186
 - Feature Name: Sidebar navigation
 - Scenario Objective: The sidebar rows open their screens, the Meetings tree folds and unfolds and the toggle collapses the sidebar to a rail and restores it.
 - Exact Prompt: `I want to move between the muesli screens from the sidebar and fold the sidebar away when I need the space.`
@@ -44,7 +44,7 @@ Preconditions:
 11. Click the sidebar toggle to collapse the sidebar and read the **Meetings** icon.
 12. Click the **Dictations** icon in the rail, then click the **Meetings** icon.
 13. Click **Stop** in the meeting header.
-14. Expand the sidebar again and hold the pointer over **Time Turner**, then over **Dictations**.
+14. Expand the sidebar again and hold the pointer over **Dictations**, then over **Insights**.
 15. Press Command-3.
 16. Drag **Dictionary** above **Meetings**, hold the pointer over **Dictionary**, then press Command-1.
 17. Click a folder under **Meetings**, then press mouse button 3 or swipe right on the trackpad to step back to the parent place.
@@ -52,7 +52,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: there is no greeting under **muesli**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Time Turner**, **Dictations**, **Vidshots** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
+- Step 1: there is no greeting under **muesli**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
 - Step 2: the Dictations screen fills the right side and the row stays highlighted.
 - Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it.
 - Step 4: the indented rows fold away and the chevron points right.
@@ -65,7 +65,7 @@ Preconditions:
 - Step 11: the rail shows the dot at the top right of the **Meetings** icon and no time.
 - Step 12: the live meeting page comes back instead of the meeting list.
 - Step 13: the dot leaves the row and the rail.
-- Step 14: **Time Turner** shows **⌘** **5** key caps on its right, and **Dictations** shows **⌘** **6** in place of its count: the keys count the rows from the top, Insights takes **⌘** **8**.
+- Step 14: **Dictations** shows **⌘** **5** in place of its count, and **Insights** shows **⌘** **6** key caps on its right: the keys count the rows from the top, and **Chat** takes **⌘** **7**.
 - Step 15: the **People** page opens and its row is highlighted.
 - Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
 - Step 17: clicking a folder under Meetings opens that folder in the browser with the folder highlighted in the sidebar, and mouse button 3 or a swipe right steps back to the parent place.
@@ -108,6 +108,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-205
+- Playbook ID: MUE-186
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/sidebar.md`

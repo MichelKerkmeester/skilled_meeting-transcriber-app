@@ -71,9 +71,8 @@ if [[ -s "$tmp_dir/stale-baseline" ]]; then
   failed=true
 fi
 
-# UI timing and deadline-bound Vidshot media processing need the serial shard,
-# not competition with the concurrent core run.
-for suite in NotchIndicatorTests FeedbackCaptureTranscriptTests FeedbackCaptureContextFinalizerTests; do
+# UI timing needs the serial shard, not competition with the concurrent core run.
+for suite in NotchIndicatorTests; do
   if ! bash "$runner" --list-filters dictation-transcription | grep -Fx "$suite" > /dev/null; then
     echo "$suite must run in the serialized dictation-transcription shard" >&2
     failed=true

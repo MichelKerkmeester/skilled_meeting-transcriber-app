@@ -60,7 +60,7 @@ Read at the start of a session that will change something. Send the open items w
 
 | Decision | Date | Reason |
 |---|---|---|
-| Time Turner and Muesli's scheduled recap stay off; recaps come from this skill | 2026-11-28 | No screen capture; the recap only needs meeting data |
+| The screen capture and screen recording features are removed from the app; their data folders are permanently deleted on first launch with no backup, and recaps come from this skill | 2026-12-20, replacing the 2026-11-28 decision that kept them off | The operator chose permanent deletion without a backup; the recap only needs meeting data |
 | The system folder is its own public repository, git-ignored in AI Systems. Its tracked files carry no meeting content, email addresses or colleague names, and rules read names from `local-settings.json` | 2026-12-04, replacing the 2026-11-28 rule of a local repository with no remote | The operator chose to publish the skill and the fork. Meeting data still stays on this Mac |
 | Meetings where the strategy person took part go to the operator's planning folder, except meetings of the folder rule 1 names | 2026-11-28 | The operator's rule |
 | Imported transcripts label the operator by name, not Muesli's "You" | 2026-11-28 | Matches the names used in the summaries |

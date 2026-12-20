@@ -1,10 +1,10 @@
 ---
-title: "MUE-268 -- Inspect and drive the running window"
-description: "This scenario checks Inspect and drive the running window for MUE-268: with UI inspection off the lane app refuses, and with it on the lane app draws its main window into a PNG, prints its tree and focus, presses Command-K, clicks and opens a sidebar destination, with no window picker shown"
+title: "MUE-249 -- Inspect and drive the running window"
+description: "This scenario checks Inspect and drive the running window for MUE-249: with UI inspection off the lane app refuses, and with it on the lane app draws its main window into a PNG, prints its tree and focus, presses Command-K, clicks and opens a sidebar destination, with no window picker shown"
 version: 1.0.0.0
 ---
 
-# MUE-268 -- Inspect and drive the running window
+# MUE-249 -- Inspect and drive the running window
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - `muesli-cli ui --help` lists `snapshot`, `tree`, `focus`, `key`, `click`, `navigate` and `windows`.
 - `O` holds the path of an empty folder outside any repository: run `O=$(mktemp -d)`.
 
-- Feature ID: MUE-268
+- Feature ID: MUE-249
 - Feature Name: Inspect and drive the running window
 - Scenario Objective: With inspection off the command exits 10 and the window does not change. With it on, the PNG has the reported size and shows the title bar, the tree lists the selected Chat row with a frame, Command-K opens the actions and `focus` names its filter field without a drawn ring, a press by label works, and no window picker or permission prompt appears.
 - Exact Prompt: `I want an agent to check the real Muesli window and its focus without screen recording prompts.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no chat text, meeting title or name, an
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-268
+- Playbook ID: MUE-249
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/ui-inspection.md`

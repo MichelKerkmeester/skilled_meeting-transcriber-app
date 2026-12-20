@@ -21,7 +21,7 @@ A caller uses it to confirm the current text of a sampled record before quoting 
 
 ## 2. HOW IT WORKS
 
-`muesli-cli history read` takes a source name and a record id. The accepted names are `dictations`, `commands`, `quill`, `cotypist`, `chat` and `vidshots`. A request for `meetings` is refused with the message "Choose dictations, commands, quill, cotypist, chat or vidshots."
+`muesli-cli history read` takes a source name and a record id. The accepted names are `dictations`, `commands`, `quill`, `cotypist` and `chat`. A request for `meetings` is refused with the message "Choose dictations, commands, quill, cotypist or chat."
 
 `MuesliHistoryReader` opens the database read-only and its `read` method returns `kind`, `id`, `parentID`, `date`, `title`, `text`, `revision` and `textIsTruncated`. The text stops at 16_000 bytes and `textIsTruncated` marks a shortened body. `revision` is a SHA256 digest of the record fields.
 
@@ -43,7 +43,7 @@ A chat record needs completed turns with current dependencies, and a chat turn t
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/time-turner-recap-source-tests.swift` | Automated test | Reads dictation records through the reader and checks the returned source |
+| `muesli-native/tests/muesli-tests/muesli-history-skill-tests.swift` | Automated test | Reads dictation records through the reader and checks the returned source |
 
 ---
 

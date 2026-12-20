@@ -105,7 +105,6 @@ The test scripts below each drive one script, build artifact or runtime path.
 - `test_localvqe_runtime_validation.sh` stubs `otool` and checks complete and incomplete runtime sets.
 - `test_sample_core_test_hang.sh` stubs `pgrep` and `sample` and checks the sampler output.
 - `test_meeting_video_encoding.py` compiles the production recorder sources and checks the AAC settings with synthetic audio.
-- `test_time_turner_cli.py` drives a built `muesli-cli` against an isolated visual catalog.
 - `test_verify_cloud_entitlements.py`, `test_merge_appcast_item.py` and `test_diagnose_core_crash.py` test `verify_cloud_entitlements.py`, `merge_appcast_item.py` and `diagnose_core_crash.py`.
 
 ---

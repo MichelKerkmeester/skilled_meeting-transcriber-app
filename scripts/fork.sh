@@ -111,7 +111,6 @@ readonly TEST_FILTERS=(
   MeetingNowOverlayTimerTests
   FloatingSurfacesTests
   NotchIndicatorTests
-  FeedbackCapturePillTests
   RecordingIndicatorStyleTests
   QuillAssistantTests
   GoogleCalendarTests
@@ -146,7 +145,6 @@ readonly TEST_FILTERS=(
   MeetingVocabularyCorpusTests
   ComputerUseSettingsTests
   UpdateFailureGuidanceTests
-  FeedbackCaptureTranscriptTests
   MeetingRecordingWriterTests
   MeetingCaptureModeTests
   MeetingCaptureModeTraceTests
@@ -248,9 +246,7 @@ readonly TEST_FILTERS=(
   DictionaryCLIBinaryTests
   MuesliZoomStepTests
   MuesliZoomPersistenceTests
-  ZoomPreviewBudgetTests
   ZoomMenuTests
-  FeedbackWindowZoomTests
   AIBubbleZoomTests
   MuesliMetricsTests
   MuesliColorRolesTests
@@ -276,7 +272,6 @@ readonly TEST_FILTERS=(
   NotesMarkdownCorpusTests
   ZoomDashboardWindowTests
   ZoomSheetFitTests
-  TimeTurnerFocusZoomTests
   SpeakerPickerKeyboardTests
   SpeakerPickerAddPersonTests
   WavWriterChannelTests
@@ -399,6 +394,7 @@ readonly TEST_FILTERS=(
   PasteShortcutTests
   SidebarToggleShortcutTests
   SettingsReviewTests
+  RetiredFeatureCleanupTests
 )
 
 run_checkers() {

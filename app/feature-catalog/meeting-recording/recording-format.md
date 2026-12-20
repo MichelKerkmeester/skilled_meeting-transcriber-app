@@ -25,7 +25,7 @@ The person sets it in the "Meetings" pane of Settings, under the "Recording" gro
 
 The choice is stored in `meetingRecordingFileFormat` and read back as `resolvedMeetingRecordingFileFormat`. A new config saves `wav`, and an unknown stored value falls back to `wav`. A config that stores `m4a` keeps it.
 
-While a meeting runs, `MeetingRecordingWriter(channels: 2)` in `meeting-session.swift` writes the microphone to channel 0 and the system audio to channel 1. `writeMixedSamples` interleaves the two sides instead of averaging them. The feedback-capture narration writer keeps one channel, because it calls the default init.
+While a meeting runs, `MeetingRecordingWriter(channels: 2)` in `meeting-session.swift` writes the microphone to channel 0 and the system audio to channel 1. `writeMixedSamples` interleaves the two sides instead of averaging them.
 
 `WavWriter.header(dataSize:channels:)` writes the channel count into the format chunk. `repairIncrementalWAV` reads that count, cuts the file to whole frames of two bytes per channel and rewrites the header.
 

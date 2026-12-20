@@ -305,7 +305,6 @@ final class FloatingIndicatorController: NSObject {
     private var hoverExitWorkItem: DispatchWorkItem?
     private let configStore: ConfigStore
     fileprivate let pointerLocation: () -> NSPoint
-    private let makeFeedbackCapturePanel: @MainActor () -> NSPanel
     private let makePanel: @MainActor (NSRect) -> InteractiveFloatingPanel
     private var isMeetingRecording = false
     private var isMeetingRecordingPaused = false
@@ -381,9 +380,6 @@ final class FloatingIndicatorController: NSObject {
          makePanel: @escaping @MainActor (NSRect) -> InteractiveFloatingPanel = {
              InteractiveFloatingPanel(contentRect: $0, styleMask: .borderless, backing: .buffered, defer: false)
          },
-         makeFeedbackCapturePanel: @escaping @MainActor () -> NSPanel = {
-             InteractiveFloatingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-         },
          scheduleMeetingFeedbackDismissal: @escaping (TimeInterval, DispatchWorkItem) -> Void = { duration, item in
              DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: item)
          }) {
@@ -392,7 +388,6 @@ final class FloatingIndicatorController: NSObject {
         self.configStore = configStore
         self.loadFeedbackConfiguration = loadFeedbackConfiguration ?? { configStore.loadForReading() }
         self.pointerLocation = pointerLocation
-        self.makeFeedbackCapturePanel = makeFeedbackCapturePanel
         self.makePanel = makePanel
         super.init()
         notchIndicator.onOpenMeetingNotes = { [weak self] in self?.onOpenMeetingNotes?() }
@@ -592,75 +587,6 @@ final class FloatingIndicatorController: NSObject {
         } else if state == .recording {
             onStopToggleDictation?()
         }
-    }
-
-    private var feedbackCapturePanel: NSPanel?
-    private var feedbackCaptureIsPresented = false
-
-    func dismissFeedbackCapturePreservingActivity() {
-        feedbackCapturePanel?.orderOut(nil); feedbackCapturePanel?.contentView = nil
-        notchIndicator.dismissFeedbackCapturePreservingActivity()
-        feedbackCaptureIsPresented = false
-    }
-
-    /// Return to the idle indicator only if no other presentation owns it.
-    func backgroundFeedbackCapture(config: AppConfig) {
-        let shouldRestore = feedbackCaptureIsPresented && state == .idle && !isShowingLoading
-            && !isComputerUseCursorMode && notchIndicator.status == nil
-        dismissFeedbackCapturePreservingActivity()
-        if shouldRestore { setState(.idle, config: config) }
-    }
-
-    func showFeedbackCapture(_ state: FeedbackCapturePillState?, config: AppConfig,
-                             power: @escaping () -> Float, finish: @escaping () -> Void,
-                             discard: @escaping () -> Void, open: @escaping () -> Void,
-                             repairPermission: @escaping () -> Void, copy: (() -> Void)? = nil) {
-        guard let state else {
-            feedbackCapturePanel?.orderOut(nil); feedbackCapturePanel?.contentView = nil
-            if feedbackCaptureIsPresented {
-                notchIndicator.hide(); feedbackCaptureIsPresented = false
-                setState(self.state, config: config)
-            }
-            return
-        }
-        let preservesActivity: Bool
-        if case .busy = state { preservesActivity = true } else { preservesActivity = false }
-        if !preservesActivity { feedbackCaptureIsPresented = true }
-        let view = FeedbackCapturePillView(state: state, power: power, finish: finish,
-            discard: discard, open: open, repairPermission: repairPermission, copy: copy)
-        if !preservesActivity, config.indicatorAnchor == .notch, let screen = NSScreen.main,
-           notchIndicator.showFeedbackCapture(on: screen, view: view) {
-            feedbackCapturePanel?.orderOut(nil)
-            return
-        }
-        if !preservesActivity { notchIndicator.dismissFeedbackCapturePreservingActivity() }
-        let screen = NSScreen.screens.first { NSMouseInRect(pointerLocation(), $0.frame, false) } ?? NSScreen.main
-        guard let screen else { return }
-        let capturePanel = feedbackCapturePanel ?? makeFeedbackCapturePanel()
-        let hosting: NSHostingView<FeedbackCapturePillView>
-        if let current = capturePanel.contentView as? NSHostingView<FeedbackCapturePillView> {
-            hosting = current; hosting.rootView = view
-        } else {
-            hosting = NSHostingView(rootView: view)
-            capturePanel.contentView = hosting
-        }
-        let size = hosting.fittingSize
-        capturePanel.level = .statusBar; capturePanel.backgroundColor = .clear; capturePanel.isOpaque = false
-        capturePanel.hasShadow = true; capturePanel.hidesOnDeactivate = false; capturePanel.isReleasedWhenClosed = false
-        capturePanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-        let anchor = panel?.frame
-        let proposedFrame = NSRect(x: anchor.map { $0.midX - size.width / 2 } ?? (screen.visibleFrame.midX - size.width / 2),
-            y: preservesActivity ? (anchor?.maxY ?? screen.visibleFrame.minY + 40) + 8 : (anchor?.minY ?? screen.visibleFrame.minY + 40),
-            width: size.width, height: size.height)
-        let visibleFrame = screen.visibleFrame
-        let maximumOrigin = CGPoint(x: max(visibleFrame.minX, visibleFrame.maxX - proposedFrame.width),
-            y: max(visibleFrame.minY, visibleFrame.maxY - proposedFrame.height))
-        let frame = NSRect(x: min(max(proposedFrame.minX, visibleFrame.minX), maximumOrigin.x),
-            y: min(max(proposedFrame.minY, visibleFrame.minY), maximumOrigin.y),
-            width: proposedFrame.width, height: proposedFrame.height)
-        capturePanel.setFrame(frame, display: true)
-        if !preservesActivity { panel?.orderOut(nil) }
-        capturePanel.orderFrontRegardless(); feedbackCapturePanel = capturePanel
     }
 
     func showDictationCompletion() {
@@ -1018,10 +944,6 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func setState(_ requestedState: DictationState, config: AppConfig) {
-        if feedbackCaptureIsPresented && requestedState == .idle { return }
-        if requestedState != .idle {
-            feedbackCapturePanel?.orderOut(nil); feedbackCapturePanel?.contentView = nil; feedbackCaptureIsPresented = false
-        }
         // The shared indicator also receives dictation completion/failure and
         // warmup updates. They must not retire a still-active meeting's controls.
         if requestedState == .idle, self.state == .idle, !isMeetingRecording, notchIndicator.quillAnswer != nil {
@@ -1470,7 +1392,6 @@ final class FloatingIndicatorController: NSObject {
     }
 
     private func showNotice(_ message: String, icon: String, duration: TimeInterval, background: NSColor, preferNotch: Bool = false) {
-        guard !feedbackCaptureIsPresented else { return }
         if showMeetingFeedback(message, loading: false, duration: duration) { return }
         guard state == .idle else { return }
         guard presentsWindows else { return }
@@ -1559,7 +1480,6 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func showLoading(_ message: String, preferNotch: Bool = false) {
-        guard !feedbackCaptureIsPresented else { return }
         if showMeetingFeedback(message, loading: true) { return }
         guard state == .idle, !isMeetingRecording, notchIndicator.quillAnswer == nil else { return }
         guard presentsWindows else { isShowingLoading = true; return }
@@ -1809,7 +1729,6 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func close() {
-        feedbackCapturePanel?.close(); feedbackCapturePanel = nil; feedbackCaptureIsPresented = false
         let pendingQuestion = question
         question = nil
         questionHostingView = nil

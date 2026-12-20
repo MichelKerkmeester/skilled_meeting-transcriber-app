@@ -38,8 +38,6 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
     var onFinalized: (@Sendable () -> Void)?
     var onFinalizationResult: (@Sendable (Result<Double, Error>) -> Void)?
     var onFirstVideoFrame: (@Sendable (Int64) -> Void)?
-    private let feedbackCapture: Bool
-    private let audioDrainInactivityLimit: TimeInterval
     private var lastSpaceCheck = Date.distantPast
     var onFailure: (@Sendable (String) -> Void)?
 
@@ -49,16 +47,12 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
         AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 32_000
     ]
 
-    init(url: URL, feedbackCapture: Bool = false, audioDrainInactivityLimit: TimeInterval = 30) {
-        self.url = url; self.feedbackCapture = feedbackCapture
-        self.audioDrainInactivityLimit = audioDrainInactivityLimit; super.init()
-        if feedbackCapture { audio.withLock { $0 = MeetingVideoAudioBuffer(start: 0) } }
+    init(url: URL) {
+        self.url = url; super.init()
     }
 
     private func makeWriter() throws -> AVAssetWriter {
-        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
-        if feedbackCapture { writer.movieFragmentInterval = CMTime(seconds: 2, preferredTimescale: 600) }
-        return writer
+        try AVAssetWriter(outputURL: url, fileType: .mp4)
     }
 
     func start(filter: SCContentFilter, width: Int, height: Int, sourceRect: CGRect? = nil) async throws {
@@ -113,15 +107,7 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
     }
 
     func appendAudio(_ samples: [Int16], microphone: Bool, startFrame: Int64) {
-        let overflow = audio.withLock { mix in
-            if feedbackCapture && microphone {
-                if mix?.appendFeedbackMicrophone(samples, start: startFrame) == false {
-                    mix = nil; return true
-                }
-            } else { mix?.append(samples, start: startFrame, microphone: microphone) }
-            return false
-        }
-        if overflow { queue.async { self.fail(Self.error("Audio encoding fell behind.")) } }
+        audio.withLock { $0?.append(samples, start: startFrame, microphone: microphone) }
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
@@ -147,8 +133,7 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
             firstTime = time
             audio.withLock {
                 let frame = Int64((CMTimeGetSeconds(time) * 16_000).rounded())
-                if feedbackCapture { $0?.discard(before: frame) }
-                else { $0 = MeetingVideoAudioBuffer(start: frame) }
+                $0 = MeetingVideoAudioBuffer(start: frame)
             }
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100))
@@ -172,18 +157,10 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
         }
         let admittedTime = collection.withLock { $0.cutoff.map { CMTimeMinimum(hostTime, $0) } ?? hostTime }
         let elapsed = max(0, CMTimeGetSeconds(admittedTime - start))
-        // Meeting AEC can retain three seconds. Feedback has serial mic delivery:
-        // Consume only through received input, so queue latency cannot erase PCM.
-        // Feedback bounds actual queued PCM at admission, rather than silent time.
-        let clockTarget = targetOverride ?? Int64(max(0, elapsed - (flush || feedbackCapture ? 0 : 3.5)) * 16_000)
-        guard feedbackCapture || clockTarget - audioSamples <= 160_000 else { fail(Self.error("Audio encoding fell behind.")); return }
-        let target: Int64
-        if feedbackCapture && !flush {
-            let delivered = audio.withLock { mix in
-                mix.map { max(0, ($0.microphoneEndFrame ?? $0.cursor) - $0.cursor) } ?? 0
-            }
-            target = min(clockTarget, audioSamples + delivered)
-        } else { target = clockTarget }
+        // Meeting AEC can retain three seconds.
+        let clockTarget = targetOverride ?? Int64(max(0, elapsed - (flush ? 0 : 3.5)) * 16_000)
+        guard clockTarget - audioSamples <= 160_000 else { fail(Self.error("Audio encoding fell behind.")); return }
+        let target = clockTarget
         while (flush ? target > audioSamples : target - audioSamples >= 1600) && input.isReadyForMoreMediaData {
             let count = Int(min(1600, target - audioSamples))
             let mixed = audio.withLock { $0?.take(count: count) ?? [Int16](repeating: 0, count: count) }
@@ -263,9 +240,7 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
         writeAudio(flush: true, targetOverride: target)
         let now = DispatchTime.now()
         let progress = audioSamples > previousSamples ? now : lastProgress
-        let inactive = Double(now.uptimeNanoseconds - progress.uptimeNanoseconds) / 1_000_000_000
-        if failure == nil, target > audioSamples,
-           (feedbackCapture ? inactive < audioDrainInactivityLimit : now < deadline) {
+        if failure == nil, target > audioSamples, now < deadline {
             queue.asyncAfter(deadline: .now() + .milliseconds(10)) {
                 self.drainAndFinish(target: target, start: start, deadline: deadline, lastProgress: progress, complete: complete)
             }
@@ -275,20 +250,15 @@ final class ScreenVideoRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @un
         // draining indefinitely as long as the encoder continues making progress.
         // If it stalls, finish the playable portion and retain the complete WAV.
         let incompleteAudio = failure == nil && target > audioSamples
-        let finalizationError = failure ?? (feedbackCapture && incompleteAudio
-            ? Self.error("Narration encoding stalled. The complete WAV narration is retained.") : nil)
+        let finalizationError = failure
         if incompleteAudio {
             Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.muesli", category: "MeetingVideo")
                 .warning("Audio drain timed out; finalizing encoded media without the remaining audio tail.")
         }
         finished = true
         audio.withLock { $0 = nil }
-        if feedbackCapture, let cutoff = collection.withLock({ $0.cutoff }), cutoff > start {
-            writer.endSession(atSourceTime: cutoff)
-        }
         videoInput?.markAsFinished(); audioInput?.markAsFinished()
-        let duration = feedbackCapture ? Double(target) / 16_000
-            : max(Double(audioSamples) / 16_000, CMTimeGetSeconds((lastTime ?? start) - start))
+        let duration = max(Double(audioSamples) / 16_000, CMTimeGetSeconds((lastTime ?? start) - start))
         writer.finishWriting {
             if writer.status == .completed {
                 if let finalizationError { complete(.failure(finalizationError)) }

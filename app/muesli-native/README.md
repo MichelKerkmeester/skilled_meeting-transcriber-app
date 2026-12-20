@@ -146,7 +146,7 @@ muesli-native/
 | `MuesliMain` | `@main` enum | `sources/muesli-native-app-shell/main.swift`, calls `MuesliAppEntry.run()`. |
 | `MuesliAppEntry` | public enum | `sources/muesli-native-app/app-entry.swift`, holds `run()`. |
 | `MuesliCLI` | `AsyncParsableCommand` | `sources/muesli-cli/muesli-cli.swift`, `commandName` is `muesli-cli`. |
-| `SpecCommand`, `InfoCommand`, `ModelTermsCommand`, `TranscribeCommand`, `MeetingsCommand`, `DictationsCommand`, `TimeTurnerCommand`, `HistoryCommand`, `SkillsCommand` and `CapturesCommand` | subcommands | Listed in the `configuration` of `MuesliCLI`. |
+| `SpecCommand`, `InfoCommand`, `ModelTermsCommand`, `TranscribeCommand`, `MeetingsCommand`, `SpeakersCommand`, `DictionaryCommand`, `DictationsCommand`, `HistoryCommand`, `SkillsCommand` and `UICommand` | subcommands | Listed in the `configuration` of `MuesliCLI`. |
 | `GemmaAudioEncoder` | public struct | `sources/gemma-audio-evaluation/gemma-audio-encoder.swift`. |
 | `muesli_localvqe_create` | C function | `sources/local-vqe-bridge/LocalVQEBridge.c`. |
 

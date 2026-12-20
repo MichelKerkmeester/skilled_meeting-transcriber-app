@@ -552,6 +552,6 @@ struct MeetingTemporaryAudioCleanupTests {
         let start = try #require(controller.range(of: "func start()"))
         let call = try #require(controller.range(of: "Self.cleanupMeetingTemporaryAudio()"))
         #expect(start.lowerBound < call.lowerBound)
-        #expect(controller.contains("Self.cleanupMeetingTemporaryAudio()\n        for name in FeedbackCaptureAttempt.temporaryDirectoryNames()"))
+        #expect(controller.contains("Self.cleanupMeetingTemporaryAudio()"))
     }
 }

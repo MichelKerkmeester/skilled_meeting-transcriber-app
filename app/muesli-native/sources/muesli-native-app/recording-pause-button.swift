@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// Shared recording control for meetings and ambient screen history.
+/// Shared recording control for meetings and their screen recording.
 struct RecordingPauseButton: View {
     let isPaused: Bool
     let action: () -> Void

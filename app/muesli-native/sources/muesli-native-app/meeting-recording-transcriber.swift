@@ -26,15 +26,13 @@ final class RecordingAudioWindowReader {
     private let capacity: AVAudioFrameCount
     private let overlap: AVAudioFramePosition
     private var finished = false
-    private let quietCuts: Bool
     private let minimumSeconds: Double
     private let channel: Int?
     private let mono: AVAudioFormat
 
-    init(url: URL, seconds: Double, overlapSeconds: Double, quietCuts: Bool = false,
+    init(url: URL, seconds: Double, overlapSeconds: Double,
          minimumSeconds: Double = 0, channel: Int? = nil) throws {
         self.minimumSeconds = minimumSeconds
-        self.quietCuts = quietCuts
         self.channel = channel
         file = try AVAudioFile(forReading: url)
         let rate = file.processingFormat.sampleRate
@@ -89,23 +87,6 @@ final class RecordingAudioWindowReader {
         let start = file.framePosition
         let rate = file.processingFormat.sampleRate
         var count = AVAudioFrameCount(min(AVAudioFramePosition(capacity), file.length - start))
-        if quietCuts, count == capacity, start + Int64(count) < file.length {
-            guard let probe = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else {
-                throw CocoaError(.fileReadTooLarge)
-            }
-            var samples: [Float] = []
-            while samples.count < Int(count) {
-                try Task.checkCancellation()
-                try file.read(into: probe, frameCount: count - AVAudioFrameCount(samples.count))
-                let probeMono = try monoBuffer(from: probe)
-                guard let sample = probeMono.floatChannelData?[0] else {
-                    throw CocoaError(.fileReadCorruptFile)
-                }
-                samples.append(contentsOf: UnsafeBufferPointer(start: sample, count: Int(probeMono.frameLength)))
-            }
-            count = AVAudioFrameCount(FeedbackCaptureTranscript.quietCut(samples: samples, sampleRate: rate))
-            file.framePosition = start
-        }
         let url = directory.appendingPathComponent("chunk.wav")
         if FileManager.default.fileExists(atPath: url.path) {
             try FileManager.default.removeItem(at: url)

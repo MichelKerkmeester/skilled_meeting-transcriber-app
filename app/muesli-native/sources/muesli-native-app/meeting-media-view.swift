@@ -19,14 +19,14 @@ struct MeetingMediaView: View {
     @State private var player: AVPlayer?
     @State private var loadError: String?
 
-    private var memory: VisualMemoryController { controller.visualMemory }
-    private var clips: [VisualMemoryItem] {
+    private var memory: MeetingScreenRecordingController { controller.meetingScreenRecording }
+    private var clips: [MeetingVideoClip] {
         memory.items.filter { $0.meetingID == meeting.id && $0.kind == .meetingVideo }.sorted { $0.capturedAt < $1.capturedAt }
     }
     private var hasSeparateAudio: Bool {
         meeting.savedRecordingPath.map { FileManager.default.fileExists(atPath: $0) } ?? false
     }
-    private var selected: VisualMemoryItem? { clips.first { $0.id == selectedID } ?? clips.first }
+    private var selected: MeetingVideoClip? { clips.first { $0.id == selectedID } ?? clips.first }
     private var isActive: Bool { controller.activeLiveMeetingRecord()?.id == meeting.id }
 
     var body: some View {

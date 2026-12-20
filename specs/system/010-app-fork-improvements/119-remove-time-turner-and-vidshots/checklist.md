@@ -18,15 +18,15 @@ One line per thing that has to be true before this phase is called done. Plannin
 - [x] CHK-001 Packet docs authored: `spec.md`, `plan.md`, `tasks.md`, `inventory.md`, `acceptance-criteria.md`, `implementation-summary.md`, `checklist.md`, `description.json`, `graph-metadata.json`, scaffolded from the repository Level 2 spec templates and verified on disk.
 - [x] CHK-002 Inventory accounts for every matched tracked file at head 67286003: 298 product files, 181 historical spec files and 7 deleted render files, with delete, edit or keep and a one-line reason.
 - [x] CHK-003 Shared code boundary named with proving call sites for kept screen capture, OCR, accessibility, permission, meeting video, audio, writer, transcriber, search, history, theme, storage and privacy helpers.
-- [x] CHK-004 User data handling stated: leave `visual-memory/` and `feedback-captures/` untouched on disk, stop reading them, drop removed settings keys on launch, keep old tables untouched and unread, and name both folders in the pending app changelog.
+- [x] CHK-004 User data handling stated per the operator decision of 2026-12-20 ("for features were deprecating dont backup but permandelete"): on first launch permanently delete `visual-memory/` and `feedback-captures/` with everything in them using FileManager removeItem, never the Trash and never a copy or backup first, drop every database table and index that only Time Turner or Vidshots used, run the purge once and idempotently from one encoded table, record that it ran, log what it removed, never touch another path or table and never fail the launch, drop removed settings keys on launch, and state the permanent deletion with no backup in the pending app changelog.
 - [x] CHK-005 117 and 118 overlap files named for the builder, including Insights row, Settings page, sidebar, controller, state, search, shortcuts, templates tests, docs and renders.
 - [x] CHK-006 Ordered build tasks with a verify clause per task, expected test count change, acceptance criteria and strict validation recorded.
 
 ## Build
 
-- [ ] CHK-101 T001 to T005 setup and base counts recorded, 117 and 118 overlap files read, inventory reconciled.
+- [ ] CHK-101 T001 to T005 setup and base counts recorded, 117 and 118 overlap files read, inventory reconciled, and the operator decision of 2026-12-20 is recorded in the packet.
 - [ ] CHK-102 T010 to T014 feature source files deleted, shared meeting video boundary moved and renamed, shared audio, writer and transcriber code trimmed.
-- [ ] CHK-103 T020 to T028 app integration cleaned across models, config, state, controller, sidebar, settings, shortcuts, menus, tour, analytics, permissions, activity, search, chat, history, storage, CLI and UI inspection.
+- [ ] CHK-103 T020 to T028 app integration cleaned across models, config, state, controller, sidebar, settings, shortcuts, menus, tour, analytics, permissions, activity, search, chat, history, storage, CLI and UI inspection, and the encoded-table first-launch purge runs once, is idempotent, logs what it removed and never fails the launch.
 - [ ] CHK-104 T030 to T034 feature suites deleted, mixed suites edited, migration tests added, test filters, CI shards, scripts, guard lists and usage strings updated.
 - [ ] CHK-105 T040 to T046 catalog entries and scenarios deleted, MUE ids contiguous, anchors re-pointed, docs, design system, root skill docs and pending changelog edited, fixture renders re-taken and `check_set.py` PASS.
 - [ ] CHK-106 T050 zero-term and type-name sweeps clean outside pending changelog removal note, this packet, historical specs and released changelogs.
