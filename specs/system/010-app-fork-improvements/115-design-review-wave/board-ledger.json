@@ -178,7 +178,7 @@
       "test": "OnboardingRedesignTests, OnboardingFlowTests, DesignSystemAtomTests",
       "render": "app/assets/screenshots/screens/dark/37-onboarding-model.png",
       "renderHash": "1e17c0cf66948f058868d30e363834ffae1e4fe0cdafdd57e94ac8b3c9141eb5",
-      "codeSha": "2682c0022b7fc762f06f946802dee9080f4be94e",
+      "codeSha": "b39d27e7815fdf65b65b78097cbd16578bc48732",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     },

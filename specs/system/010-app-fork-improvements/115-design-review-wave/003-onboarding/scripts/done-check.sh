@@ -128,9 +128,11 @@ for term in 'case finish' 'case meetings' 'case dictationTest'; do
   grep -Fq "$term" "$SRC/onboarding-flow.swift" 2>/dev/null || leg_tests=0
 done
 for term in 'Meeting Summaries' 'Bring your meetings into' 'Change Shortcut' 'Other models' 'Permission \(displayIndex' 'ForEach(Array(orderedSteps'; do
-  grep -Rqs "$term" "$SRC/onboarding-view.swift" "$SRC/onboarding-flow.swift" && leg_tests=0
+  grep -Fqs "$term" "$SRC/onboarding-view.swift" "$SRC/onboarding-flow.swift" && leg_tests=0
 done
-for term in 'Turn conversations into notes and dictate into any app on your Mac.' 'What will you use it for?' 'Select all that apply' 'Choose a speech model' 'The download will continue while you finish setup.' 'Set your dictation shortcut' 'Recording shortcut' 'Release to set this key' 'Supported keys' 'Set up access on your Mac' 'You can change these permissions later in System Settings.' 'Meeting setup' 'When a call starts' 'Choose when to start taking notes.' 'Try dictation' 'Finish test' 'Open Meetings' 'Quick reference'; do
+grep -Fq 'The download will continue while you finish setup.' "$SRC/onboarding-setup-state.swift" || leg_tests=0
+grep -Fq 'Text(presentation.detailLine' "$SRC/onboarding-view.swift" || leg_tests=0
+for term in 'Turn conversations into notes and dictate into any app on your Mac.' 'What will you use it for?' 'Select all that apply' 'Choose a speech model' 'Set your dictation shortcut' 'Recording shortcut' 'Release to set this key' 'Supported keys' 'Set up access on your Mac' 'You can change these permissions later in System Settings.' 'Meeting setup' 'When a call starts' 'Choose when to start taking notes.' 'Try dictation' 'Finish test' 'Open Meetings' 'Quick reference'; do
   grep -Fq "$term" "$SRC/onboarding-view.swift" 2>/dev/null || leg_tests=0
 done
 report "$leg_tests" "the three onboarding suites are registered, their named tests exist, the board copy and shared types are present, and the retired UI strings are gone"
