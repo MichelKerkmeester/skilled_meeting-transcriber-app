@@ -258,16 +258,47 @@ struct MeetingSpeakerAssignmentView: View {
     let onCancel: () -> Void
     /// Names the label after a new person with this name. Nil leaves the Add row out.
     var onAddPerson: ((String) async throws -> Void)?
+    /// A person already chosen explicitly when the picker opens, for a deterministic reference picture.
+    var initialExplicitPersonID: String?
+
+    init(label: String, currentPersonID: String?, databaseURL: URL,
+         onChoose: @escaping (String) -> Void, onCancel: @escaping () -> Void,
+         onAddPerson: ((String) async throws -> Void)? = nil, initialExplicitPersonID: String? = nil) {
+        self.label = label
+        self.currentPersonID = currentPersonID
+        self.databaseURL = databaseURL
+        self.onChoose = onChoose
+        self.onCancel = onCancel
+        self.onAddPerson = onAddPerson
+        self.initialExplicitPersonID = initialExplicitPersonID
+        _explicitID = State(initialValue: initialExplicitPersonID)
+    }
 
     /// A person row of plain strings, because the store read happens off the main actor.
-    private struct Row: Identifiable, Sendable {
+    private struct Row: Identifiable, Sendable, Equatable {
         let personID: String
         let displayName: String
+        let cue: MeetingPersonCue?
+        let meetingCount: Int
         var id: String { personID }
+
+        var cueText: String {
+            guard let cue else { return "" }
+            let date = MeetingSpeakerAssignmentView.cueDateText(cue.startTime)
+            return cue.title.isEmpty ? date : cue.title + " · " + date
+        }
+
+        /// The fuller context read by VoiceOver and shown when the pointer rests on a row.
+        var contextText: String {
+            var parts = [displayName]
+            if !cueText.isEmpty { parts.append(cueText) }
+            parts.append(meetingCount == 1 ? "1 meeting" : "\(meetingCount) meetings")
+            return parts.joined(separator: " · ")
+        }
     }
 
     static var width: CGFloat { rem(300) }
-    static var rowHeight: CGFloat { rem(32) }
+    static var rowHeight: CGFloat { rem(44) }
     /// Rows shown before the list scrolls, so a long list keeps the popover about one screen tall.
     static let visibleRowLimit = 8
     /// The height a message takes in place of rows, so a state change barely moves the popover.
@@ -280,59 +311,105 @@ struct MeetingSpeakerAssignmentView: View {
     @State private var loadedQuery: String?
     @State private var loadFailed = false
     @State private var hasLoaded = false
+    /// The keyboard or pointer highlight, distinct from the confirmed choice below.
     @State private var highlightedID: String?
+    /// The person the operator chose explicitly, marked with the checkmark.
+    @State private var explicitID: String?
     @State private var addError: String?
     @State private var isAdding = false
+    @FocusState private var queryFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            Text("Who is \(label)?")
-                .font(MuesliTheme.headline())
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .accessibilityAddTraits(.isHeader)
-            SpeakerPickerSearchField(
-                text: $query,
-                onMove: { delta in
-                    highlightedID = Self.movedHighlight(
-                        highlightedID, by: delta, in: Self.rowIDs(personIDs: rows.map(\.personID), addName: addName)
-                    )
-                },
-                onSubmit: chooseHighlighted,
-                onEscape: onCancel
-            )
-            .frame(maxWidth: .infinity)
-            list
-            if let addError {
-                PeopleErrorLine(message: addError)
-            }
-            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
-                if Self.isReadCapped(rowCount: rows.count) {
-                    Text("Showing \(Self.readLimit). Type to narrow.")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .lineLimit(1)
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Who is \(label)?")
+                    .font(MuesliTheme.paneTitle())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .accessibilityAddTraits(.isHeader)
+                MuesliSearchField(
+                    "Search or add a name",
+                    text: $query,
+                    isFocused: $queryFocused,
+                    accessibilityLabel: "Search or add a name",
+                    keys: MuesliSearchFieldKeys(
+                        onMove: { delta in
+                            highlightedID = Self.movedHighlight(
+                                highlightedID, by: delta, in: Self.rowIDs(personIDs: rows.map(\.personID), addName: addName)
+                            )
+                        },
+                        onSubmit: chooseHighlighted,
+                        onEscape: onCancel
+                    ),
+                    chrome: .boxed,
+                    font: .callout
+                )
+                .frame(maxWidth: .infinity)
+                .padding(.top, MuesliTheme.spacing12)
+                .padding(.bottom, MuesliTheme.spacing8)
+                list
+                if let addError {
+                    PeopleErrorLine(message: addError)
                 }
-                Spacer(minLength: 0)
-                Button(action: onCancel) {
-                    Text("Cancel")
-                        .font(MuesliTheme.captionMedium())
-                        .padding(.horizontal, MuesliTheme.spacing12)
-                        .frame(minHeight: rem(28))
-                }
-                .buttonStyle(.muesli(.secondary))
+                Text("↑ ↓  Choose a person")
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .padding(.vertical, MuesliTheme.spacing8)
             }
+            .padding(.horizontal, MuesliTheme.spacing16)
+            .padding(.top, MuesliTheme.spacing16)
+            Spacer(minLength: 0)
+            footer
         }
-        .padding(MuesliTheme.spacing16)
         .frame(width: Self.width)
+        .background(MuesliTheme.backgroundBase)
         .task(id: query) { await loadRows() }
         .onChange(of: query) { _, _ in addError = nil }
+        .onAppear { queryFocused = true }
+    }
+
+    private var footer: some View {
+        MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing16) {
+            Spacer(minLength: 0)
+            Button { onCancel() } label: { footerLabel("Cancel") }
+                .buttonStyle(.muesli(.secondary))
+            Button {
+                if let target = assignTargetID { onChoose(target) }
+            } label: {
+                HStack(spacing: MuesliTheme.spacing6) {
+                    Text("Assign")
+                        .font(MuesliTheme.headline())
+                    MuesliShortcutHint(shortcut: .returnKey)
+                }
+                .padding(.horizontal, MuesliTheme.spacing12)
+                .frame(minHeight: rem(28))
+            }
+            .buttonStyle(.muesli(.primary))
+            .disabled(assignTargetID == nil)
+        }
+    }
+
+    private func footerLabel(_ title: String) -> some View {
+        Text(title)
+            .font(MuesliTheme.headline())
+            .lineLimit(1)
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .frame(minHeight: rem(28))
     }
 
     /// The name the Add row offers right now, or nil when the row is hidden.
     private var addName: String? {
         Self.offeredAddName(canAdd: onAddPerson != nil, query: query, loadedQuery: loadedQuery, names: rows.map(\.displayName))
+    }
+
+    /// The person identity table used by the pure ambiguity rules.
+    private var namesByID: [String: String] {
+        Dictionary(uniqueKeysWithValues: rows.map { ($0.personID, $0.displayName) })
+    }
+
+    private var assignTargetID: String? {
+        Self.assignTarget(highlighted: highlightedID, explicit: explicitID, names: namesByID)
     }
 
     @ViewBuilder
@@ -367,7 +444,7 @@ struct MeetingSpeakerAssignmentView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
-                                personButton(row)
+                                personRow(row)
                                     .id(row.personID)
                             }
                             if let addName {
@@ -487,15 +564,39 @@ struct MeetingSpeakerAssignmentView: View {
         return keptHighlight(kept, in: rowIDs(personIDs: personIDs, addName: addName))
     }
 
+    /// Whether two listed people share one display name, compared without case or accents.
+    static func isAmbiguous(name: String, names: [String: String]) -> Bool {
+        let wanted = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        return names.values.filter {
+            $0.trimmingCharacters(in: .whitespacesAndNewlines)
+                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) == wanted
+        }.count > 1
+    }
+
+    /// The person Assign commits: an explicit choice always wins; otherwise only an unambiguous
+    /// highlighted name may be assigned.
+    static func assignTarget(highlighted: String?, explicit: String?, names: [String: String]) -> String? {
+        if let explicit, names[explicit] != nil { return explicit }
+        guard let highlighted, let name = names[highlighted], !isAmbiguous(name: name, names: names) else { return nil }
+        return highlighted
+    }
+
     /// What Return picks: a person as `returnChoice` decides, or the Add row once the rows answer the text.
+    /// A display name shared by two people needs an explicit selection before Return commits it.
     static func returnSelection(
-        highlighted: String?, ids: [String], addName: String?, loadedQuery: String?, query: String
+        highlighted: String?, explicit: String? = nil, names: [String: String] = [:], ids: [String],
+        addName: String?, loadedQuery: String?, query: String
     ) -> Choice? {
         if highlighted == addRowID {
             guard let addName, loadedQuery == query else { return nil }
             return .addPerson(addName)
         }
-        return returnChoice(highlighted: highlighted, ids: ids, loadedQuery: loadedQuery, query: query).map(Choice.person)
+        guard let id = returnChoice(highlighted: highlighted, ids: ids, loadedQuery: loadedQuery, query: query) else {
+            return nil
+        }
+        if let name = names[id], isAmbiguous(name: name, names: names), explicit != id { return nil }
+        return .person(id)
     }
 
     /// The error line when an add fails.
@@ -516,6 +617,14 @@ struct MeetingSpeakerAssignmentView: View {
         }
     }
 
+    /// The short meeting date on a person cue, day and short month without a year.
+    static func cueDateText(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        var style = Date.FormatStyle().day().month(.abbreviated)
+        style.locale = locale
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+
     private func chooseAdd(_ name: String) {
         guard let onAddPerson, !isAdding else { return }
         isAdding = true
@@ -530,6 +639,8 @@ struct MeetingSpeakerAssignmentView: View {
     private func chooseHighlighted() {
         guard let choice = Self.returnSelection(
             highlighted: highlightedID,
+            explicit: explicitID,
+            names: namesByID,
             ids: rows.map(\.personID),
             addName: addName,
             loadedQuery: loadedQuery,
@@ -541,92 +652,54 @@ struct MeetingSpeakerAssignmentView: View {
         }
     }
 
-    private func personButton(_ row: Row) -> some View {
-        let isCurrent = row.personID == currentPersonID
+    private func personRow(_ row: Row) -> some View {
         let isHighlighted = row.personID == highlightedID
-        // The checkmark column exists only while the current person is listed, so a list without
-        // one starts its names on the search text edge.
-        let showsCheckColumn = currentPersonID.map { id in rows.contains { $0.personID == id } } ?? false
-        return Button {
-            onChoose(row.personID)
-        } label: {
-            HStack(spacing: MuesliTheme.spacing8) {
-                if showsCheckColumn {
-                    // A fixed slot keeps every name on one edge whether or not its row is current.
-                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
-                        .foregroundStyle(MuesliTheme.accentText)
-                        .opacity(isCurrent ? 1 : 0)
-                        .frame(width: rem(12))
-                        .accessibilityHidden(true)
-                }
-                Text(row.displayName)
-                    .font(MuesliTheme.body())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: MuesliTheme.spacing8)
-                if isHighlighted {
-                    MuesliIcon(.arrowElbowDownLeft, size: MuesliTheme.glyphSmall)
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, MuesliTheme.spacing8)
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .leading)
-            .background(
-                isHighlighted ? MuesliTheme.surfaceSelected : Color.clear,
-                in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-            )
-            .contentShape(Rectangle())
+        let isExplicit = row.personID == explicitID
+        var accessories: [MuesliListAccessory] = []
+        if isExplicit {
+            accessories.append(.symbol("checkmark", label: "Selected"))
         }
-        // One highlight follows both the pointer and the arrow keys, so two rows never look chosen.
-        .buttonStyle(.plain)
+        return MuesliListRow(
+            icon: .avatar(row.displayName),
+            title: row.displayName,
+            subtitle: row.cueText.isEmpty ? nil : row.cueText,
+            stacksSubtitle: true,
+            accessories: accessories,
+            rowHeight: MuesliListMetrics.avatarRowHeight,
+            isSelected: isHighlighted,
+            accessibilityHint: row.contextText,
+            onSelect: {
+                highlightedID = row.personID
+                if Self.isAmbiguous(name: row.displayName, names: namesByID) {
+                    explicitID = row.personID
+                } else {
+                    onChoose(row.personID)
+                }
+            },
+            onActivate: { onChoose(row.personID) }
+        )
+        .help(row.contextText)
         .onHover { inside in
             if inside { highlightedID = row.personID }
         }
-        .accessibilityLabel(row.displayName)
-        .accessibilityValue(isCurrent ? "Current name" : "")
-        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }
 
     /// The row that adds the typed name as a new person, drawn as a person row so the list reads as one.
     private func addButton(_ name: String) -> some View {
         let isHighlighted = highlightedID == Self.addRowID
-        let showsCheckColumn = currentPersonID.map { id in rows.contains { $0.personID == id } } ?? false
-        return Button {
-            chooseAdd(name)
-        } label: {
-            HStack(spacing: MuesliTheme.spacing8) {
-                if showsCheckColumn {
-                    Color.clear.frame(width: rem(12))
-                        .accessibilityHidden(true)
-                }
-                Text("Add \"\(name)\"")
-                    .font(MuesliTheme.body())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: MuesliTheme.spacing8)
-                if isHighlighted {
-                    MuesliIcon(.arrowElbowDownLeft, size: MuesliTheme.glyphSmall)
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, MuesliTheme.spacing8)
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .leading)
-            .background(
-                isHighlighted ? MuesliTheme.surfaceSelected : Color.clear,
-                in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        return MuesliListRow(
+            icon: .avatar(name),
+            title: "Add \"\(name)\"",
+            rowHeight: MuesliListMetrics.avatarRowHeight,
+            isSelected: isHighlighted,
+            accessibilityHint: "Add \(name) as a new person",
+            onSelect: { chooseAdd(name) },
+            onActivate: { chooseAdd(name) }
+        )
+        .accessibilityLabel("Add \(name) as a new person")
         .onHover { inside in
             if inside { highlightedID = Self.addRowID }
         }
-        .accessibilityLabel("Add \(name) as a new person")
-        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }
 
     /// A pause after the last keystroke keeps typing from starting one query per key.
@@ -641,9 +714,12 @@ struct MeetingSpeakerAssignmentView: View {
         let limit = Self.readLimit
         let found = try? await Task.detached(priority: .userInitiated) { () -> [Row] in
             let store = DictationStore(databaseURL: url)
-            return try store.searchMeetingPeople(query: text, limit: limit).compactMap { draft -> Row? in
-                guard let personID = draft.personID else { return nil }
-                return Row(personID: personID, displayName: draft.displayName)
+            let hits = try store.searchMeetingPeopleWithMeetingCounts(query: text, limit: limit)
+            let cues = try store.meetingPersonCues(forPersonIDs: hits.compactMap(\.person.personID))
+            return hits.compactMap { hit -> Row? in
+                guard let personID = hit.person.personID else { return nil }
+                return Row(personID: personID, displayName: hit.person.displayName,
+                           cue: cues[personID], meetingCount: hit.meetingCount)
             }
         }.value
         // A newer keystroke owns the list now, so this stale answer is dropped.
@@ -653,6 +729,7 @@ struct MeetingSpeakerAssignmentView: View {
             rows = []
             loadedQuery = nil
             highlightedID = nil
+            explicitID = nil
             return
         }
         loadFailed = false
@@ -660,77 +737,10 @@ struct MeetingSpeakerAssignmentView: View {
         loadedQuery = text
         let add = Self.offeredAddName(canAdd: onAddPerson != nil, query: text, loadedQuery: text, names: found.map(\.displayName))
         highlightedID = Self.highlightAfterRead(highlightedID, personIDs: found.map(\.personID), addName: add)
+        if let explicitID, !found.contains(where: { $0.personID == explicitID }) {
+            self.explicitID = nil
+        }
         hasLoaded = true
-    }
-}
-
-/// The picker's search field. A native field keeps editing, undo and input methods; Up, Down,
-/// Return and Escape drive the list only once no input method is composing text.
-struct SpeakerPickerSearchField: NSViewRepresentable {
-    @Binding var text: String
-    let onMove: (Int) -> Void
-    let onSubmit: () -> Void
-    let onEscape: () -> Void
-    // A stored property, read when the parent builds this value, so a zoom change rebuilds it and
-    // reaches updateNSView. Reading the zoom only inside updateNSView would not be tracked.
-    var zoom: CGFloat = MuesliTheme.zoom.factor
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    func makeNSView(context: Context) -> NSTextField {
-        let field = NSTextField()
-        field.bezelStyle = .roundedBezel
-        field.font = AppFonts.regular(14 * zoom)
-        context.coordinator.appliedZoom = zoom
-        field.placeholderString = "Search people"
-        field.setAccessibilityLabel("Search people")
-        field.lineBreakMode = .byTruncatingTail
-        field.cell?.usesSingleLineMode = true
-        field.delegate = context.coordinator
-        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        // Typing goes straight into the search, so the field takes focus once the popover is up.
-        DispatchQueue.main.async { [weak field] in
-            guard let field, let window = field.window else { return }
-            window.makeFirstResponder(field)
-        }
-        return field
-    }
-
-    func updateNSView(_ field: NSTextField, context: Context) {
-        context.coordinator.parent = self
-        if context.coordinator.appliedZoom != zoom {
-            field.font = AppFonts.regular(14 * zoom)
-            context.coordinator.appliedZoom = zoom
-        }
-        if field.stringValue != text, (field.currentEditor() as? NSTextView)?.hasMarkedText() != true {
-            field.stringValue = text
-        }
-    }
-
-    final class Coordinator: NSObject, NSTextFieldDelegate {
-        var parent: SpeakerPickerSearchField
-        var appliedZoom: CGFloat?
-
-        init(_ parent: SpeakerPickerSearchField) {
-            self.parent = parent
-        }
-
-        func controlTextDidChange(_ notification: Notification) {
-            guard let field = notification.object as? NSTextField else { return }
-            parent.text = field.stringValue
-        }
-
-        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            guard !textView.hasMarkedText() else { return false }
-            switch selector {
-            case #selector(NSResponder.moveDown(_:)): parent.onMove(1)
-            case #selector(NSResponder.moveUp(_:)): parent.onMove(-1)
-            case #selector(NSResponder.insertNewline(_:)): parent.onSubmit()
-            case #selector(NSResponder.cancelOperation(_:)): parent.onEscape()
-            default: return false
-            }
-            return true
-        }
     }
 }
 

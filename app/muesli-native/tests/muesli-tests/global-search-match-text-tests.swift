@@ -47,10 +47,31 @@ struct GlobalSearchMatchTextTests {
         #expect(GlobalSearchMatchText.summary(title: nil, text: text).excerpt == "The beta build is on my machine.")
     }
 
-    @Test("A sentence that starts far before the match is cut a few words before it, so a one-line row shows the match")
-    func excerptLeadsToTheMatch() {
-        let text = Self.marked("[00:00:05] You: Thanks for joining, the goal today is to agree on the [[beta]] date.")
-        #expect(GlobalSearchMatchText.summary(title: nil, text: text).excerpt == "… joining, the goal today is to agree on the beta date.")
+    @Test("A long sentence is centred on the match, removing opening words first so details after the match survive")
+    func excerptCentresOnTheMatch() {
+        let text = Self.marked("The planning notes from the launch team say the partners should confirm the budget and then ship the [[beta]] on Friday, 10 Oct.")
+        let excerpt = GlobalSearchMatchText.summary(title: nil, text: text).excerpt
+        #expect(excerpt.hasPrefix("… "))
+        #expect(excerpt.contains("beta on Friday, 10 Oct."))
+        #expect(excerpt.hasSuffix("."))
+    }
+
+    @Test("A hit near the start keeps as much text after it as the window holds")
+    func excerptHitNearTheStart() {
+        let after = Array(repeating: "detail", count: 40).joined(separator: " ")
+        let text = Self.marked("[[beta]] opens the " + after + ".")
+        let excerpt = GlobalSearchMatchText.summary(title: nil, text: text).excerpt
+        #expect(excerpt.hasPrefix("beta opens the detail"))
+        #expect(excerpt.hasSuffix(" …"))
+    }
+
+    @Test("A hit near the end still shows the match and the words before it")
+    func excerptHitNearTheEnd() {
+        let before = Array(repeating: "context", count: 40).joined(separator: " ")
+        let text = Self.marked(before + " closes the [[beta]].")
+        let excerpt = GlobalSearchMatchText.summary(title: nil, text: text).excerpt
+        #expect(excerpt.hasPrefix("… "))
+        #expect(excerpt.hasSuffix("closes the beta."))
     }
 
     @Test("Attendee, recipient and email lines never give the excerpt")
@@ -77,10 +98,24 @@ struct GlobalSearchMatchTextTests {
         let words = Array(repeating: "planning", count: 30).joined(separator: " ")
         let text = Self.marked(words + " then the [[beta]] ships " + words + ".")
         let excerpt = GlobalSearchMatchText.summary(title: nil, text: text).excerpt
-        #expect(excerpt.hasPrefix("… planning"))
+        #expect(excerpt.hasPrefix("… "))
         #expect(excerpt.hasSuffix("planning …"))
-        #expect(excerpt.contains("then the beta ships"))
+        #expect(excerpt.contains("beta ships planning"))
         #expect(excerpt.count <= 185)
+    }
+
+    @Test("An excerpt window keeps a hit deep in a long text visible and leaves a no-match text whole")
+    func excerptWindowCentresOnTheHit() {
+        let before = Array(repeating: "context", count: 60).joined(separator: " ")
+        let after = Array(repeating: "detail", count: 60).joined(separator: " ")
+        let text = before + " ships the Beta on Friday " + after
+        let window = GlobalSearchMatchText.excerptWindow(text, terms: ["beta"])
+        #expect(window.hasPrefix("… "))
+        #expect(window.hasSuffix(" …"))
+        #expect(window.lowercased().contains("beta"))
+        #expect(window.count < text.count)
+        #expect(GlobalSearchMatchText.excerptWindow("No match here", terms: ["beta"]) == "No match here")
+        #expect(GlobalSearchMatchText.excerptWindow("Ship the beta", terms: []) == "Ship the beta")
     }
 
     @Test("Plain text is marked case and diacritic insensitively")

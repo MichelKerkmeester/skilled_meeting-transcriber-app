@@ -844,5 +844,365 @@
         "REQ-037"
       ]
     }
+  ],
+  "rows": [
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "board",
+      "board": "Import",
+      "source_id": "builds/audit-sheets/project/Import.dc.html",
+      "source_hash": "57c1bd0763681c1072a571910c8d410b7099580d25cc97c5b8550a6cbd8cb552",
+      "viewport": "620x360",
+      "proposed_region": "Granola import sheet 620x360: Import from Granola title, preview subtitle, three numbered export steps in a bordered card, lock assurance and Cancel and Choose ZIP or CSV footer actions",
+      "fixture": "GranolaImportView at 620x360 over the invented sample library with no files chosen",
+      "state": "Dark, empty import sheet with the three scalable-text steps and footer actions",
+      "production_route": "GranolaImportView, GranolaImportView.exportSteps, MuesliCard, MuesliDivider, MuesliButtonStyle",
+      "owner": "005-sheets-and-global-search",
+      "test": "GranolaImportTests, ScreenshotReferenceRenderTests, check_set.py",
+      "render_path": "app/assets/screenshots/screens/dark/44-sheet-granola-import.png",
+      "render_hash": "9b7baa643ac84c8c0a72272d2415e4ad96b9f8ec1f577addf35cdaaf06e87b12",
+      "code_sha": "8f56c935d1781a38f2f30c3768a702835b11c58d",
+      "side_by_side": "Pass: re-rendered screen checked against the approved board in scratch/side-by-side.md",
+      "fixes": [
+        "REQ-001",
+        "REQ-008",
+        "REQ-017"
+      ]
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "board",
+      "board": "Actions",
+      "source_id": "builds/audit-sheets/project/Actions.dc.html",
+      "source_hash": "1fce41cb0a12e465c03149d2ca1802a59b7211dd9a213514ee591d02f8c57b41",
+      "viewport": "620x283",
+      "proposed_region": "Global search actions sheet 620x283: query review, shared title highlight on the selected meeting row, bounded 330 point action panel with heading, Open with Return, Copy text, Search filters and visible lower edge and 38 point footer",
+      "fixture": "GlobalSearchPanel with initialText review and the action panel opened on appear over the invented sample library",
+      "state": "Dark, results for review with the action panel open on the selected Vantor budget review row and the Search filters root row",
+      "production_route": "GlobalSearchPanel, GlobalSearchActionLogic, MuesliActionPanel, MuesliActionBar, MuesliMatchCount",
+      "owner": "005-sheets-and-global-search",
+      "test": "GlobalSearchActionTests, GlobalSearchLayoutTests, MuesliActionPanelLogic.listHeight, ScreenshotReferenceRenderTests",
+      "render_path": "app/assets/screenshots/screens/dark/46c-panel-global-search-actions.png",
+      "render_hash": "627ce15f8c1a643f76a8084ec464ba922b7fa99c79e0866f96b88ef900565d4f",
+      "code_sha": "8f56c935d1781a38f2f30c3768a702835b11c58d",
+      "side_by_side": "Pass: re-rendered screen checked against the approved board in scratch/side-by-side.md",
+      "fixes": [
+        "REQ-002",
+        "REQ-009"
+      ]
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "board",
+      "board": "Speaker",
+      "source_id": "builds/audit-sheets/project/Speaker.dc.html",
+      "source_hash": "e49afe4e2dfdfc5b703571248900bcbdd590892f30b57e5ae0239477fd1bf328",
+      "viewport": "300x300",
+      "proposed_region": "Speaker assignment popover 300x300: Who is Speaker 3?, focused Search or add a name field with focus ring, 44 point person rows with avatar, name and meeting cue, checkmark on the explicit namesake choice, arrow hint and fixed Cancel and Assign footer",
+      "fixture": "MeetingSpeakerAssignmentView over a seeded three-person database with two Avery Quinn namesakes and one Sam Ortega, each attached to a dated meeting cue",
+      "state": "Dark, first namesake explicitly selected with checkmark and focus ring on the shared search field",
+      "production_route": "MeetingSpeakerAssignmentView, MuesliSearchField, MuesliListRow, MuesliAvatar, MuesliSelectionPlate",
+      "owner": "005-sheets-and-global-search",
+      "test": "SpeakerPickerKeyboardTests, SpeakerPickerAddPersonTests, ScreenshotReferenceRenderTests",
+      "render_path": "app/assets/screenshots/screens/dark/43-sheet-speaker-assignment.png",
+      "render_hash": "995c347a512c2c7976ae42e9b8a36fed3c53cb30d73dc6304eadf6585cf7dd49",
+      "code_sha": "8f56c935d1781a38f2f30c3768a702835b11c58d",
+      "side_by_side": "Pass: re-rendered screen checked against the approved board in scratch/side-by-side.md",
+      "fixes": [
+        "REQ-003",
+        "REQ-007",
+        "REQ-016"
+      ]
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "board",
+      "board": "Results",
+      "source_id": "builds/audit-sheets/project/Results.dc.html",
+      "source_hash": "9dac7df2c05f7f1a8498ca1ad14a7a574748c2b8810cb49ac467ca094ca12e8b",
+      "viewport": "620x409",
+      "proposed_region": "Global search results sheet 620x409: query beta, All kinds \u00b7 By date trigger, Meetings header, eight 36 point chronological rows with shared title and excerpt highlights, fixed trailing match count and date columns and 8 results footer",
+      "fixture": "GlobalSearchPanel with initialText beta over the invented sample library whose eight meetings carry seeded beta notes and neutral transcripts",
+      "state": "Dark, eight results for beta in chronological order with 3 and 1 match counts and centred excerpts",
+      "production_route": "GlobalSearchPanel, GlobalSearchRowLogic, MuesliListRow column accessory, MuesliSearchHighlightLogic, MuesliMatchCount",
+      "owner": "005-sheets-and-global-search",
+      "test": "GlobalSearchRowTests, GlobalSearchMatchTextTests, GlobalSearchPresentationTests, ScreenshotReferenceRenderTests",
+      "render_path": "app/assets/screenshots/screens/dark/46d-panel-global-search-counts.png",
+      "render_hash": "97ff220323cf342e0f3505b06a5302d3d129bea3dbe43cc59faa1d51315ef596",
+      "code_sha": "8f56c935d1781a38f2f30c3768a702835b11c58d",
+      "side_by_side": "Pass: re-rendered screen checked against the approved board in scratch/side-by-side.md",
+      "fixes": [
+        "REQ-004",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012"
+      ]
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "board",
+      "board": "Review",
+      "source_id": "builds/audit-sheets/project/Review.dc.html",
+      "source_hash": "04f838b144753b059725391a241de925a092a3b9f7f34698bd8d3bcc2c7e1288",
+      "viewport": "748x156",
+      "proposed_region": "Older meeting review sheet 748x156: Review older meetings title with 1 meeting to review count, plain-language description, Quillet design review row with waveform icon and 8 Oct 2026 \u00b7 32 min and 50 point Cancel and Start review footer",
+      "fixture": "SpeakerBackfillReviewView over a seeded completed meeting Quillet design review with a saved synthetic recording, a transcript and a 32 minute length",
+      "state": "Dark, idle review sheet with one eligible recording identity row and Cancel quiet and Start review primary footer",
+      "production_route": "SpeakerBackfillReviewView, SpeakerBackfillReviewModel.idleMeetings, MuesliListRow, MuesliButtonStyle, PeopleView",
+      "owner": "005-sheets-and-global-search",
+      "test": "SpeakerBackfillReviewStartTests, SpeakerBackfillReviewBusyTests, SpeakerBackfillLastReviewTests, ScreenshotReferenceRenderTests",
+      "render_path": "app/assets/screenshots/screens/dark/47-sheet-speaker-backfill.png",
+      "render_hash": "84b510f24a37b9eaad72e7abd5f22b71f6b13f18ed2cae1b1dde846815364b4d",
+      "code_sha": "8f56c935d1781a38f2f30c3768a702835b11c58d",
+      "side_by_side": "Pass: re-rendered screen checked against the approved board in scratch/side-by-side.md",
+      "fixes": [
+        "REQ-005",
+        "REQ-018",
+        "REQ-019"
+      ]
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "board",
+      "board": "Templates",
+      "source_id": "builds/audit-sheets/project/Templates.dc.html",
+      "source_hash": "56b58728adccecaf75c956eea6d50b516e89cece5cde882def254b7f8bb6b788",
+      "viewport": "760x520",
+      "proposed_region": "Meeting templates sheet 760x520: 68 point header with Meeting templates title and separate Done, centered unbordered MuesliEmptyState with page icon, Create your first template, approved copy and Import\u2026 secondary and New template primary actions",
+      "fixture": "MeetingTemplatesManagerView over the invented sample library with no custom templates",
+      "state": "Dark, empty meeting templates sheet with creation first keyboard order and Export deferred",
+      "production_route": "MeetingTemplatesManagerView, MeetingTemplatesManagerLogic, MuesliEmptyState, MuesliButtonStyle",
+      "owner": "005-sheets-and-global-search",
+      "test": "MeetingTemplatesPageTests, ScreenshotReferenceRenderTests",
+      "render_path": "app/assets/screenshots/screens/dark/40-sheet-meeting-templates.png",
+      "render_hash": "ac8479449258c051738b26e74e67f9adf6e898f8e7ec92bd1ed99145a19c55bd",
+      "code_sha": "8f56c935d1781a38f2f30c3768a702835b11c58d",
+      "side_by_side": "Pass: re-rendered screen checked against the approved board in scratch/side-by-side.md",
+      "fixes": [
+        "REQ-006",
+        "REQ-014",
+        "REQ-015"
+      ]
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "High S1",
+      "severity": "High",
+      "surface": "Speaker assignment namesakes need a meeting cue and explicit selection",
+      "requirement": "REQ-007",
+      "test": "SpeakerPickerKeyboardTests namesake cases, render 43-sheet-speaker-assignment",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "High G1",
+      "severity": "High",
+      "surface": "Granola import readable export steps and second Generate CSV confirmation",
+      "requirement": "REQ-008",
+      "test": "GranolaImportTests exportStepsAreScalableTextWithTheConfirmedSecondClick, render 44-sheet-granola-import, source scan",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "High Q3",
+      "severity": "High",
+      "surface": "Global search actions keep the short panel lower edge, Search filters row and footer visible, bound the menu, scroll and back out on Escape",
+      "requirement": "REQ-009",
+      "test": "GlobalSearchActionTests, MuesliActionPanelLogic.listHeight, GlobalSearchFocusLogic, render 46c-panel-global-search-actions",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium T1",
+      "severity": "Medium",
+      "surface": "Meeting templates replace the disabled-looking empty pill with the unbordered MuesliEmptyState",
+      "requirement": "REQ-014",
+      "test": "MeetingTemplatesPageTests managerEmptyStateAndExportAvailability, render 40-sheet-meeting-templates",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium T2",
+      "severity": "Medium",
+      "surface": "Meeting templates New template leads, Import sits beside it, Export deferred and Done separate",
+      "requirement": "REQ-015",
+      "test": "MeetingTemplatesPageTests managerEmptyStateAndExportAvailability, render 40-sheet-meeting-templates",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium P1",
+      "severity": "Medium",
+      "surface": "Cleanup presets keep Active, Use on inactive only and Duplicate first enabled on built-in",
+      "requirement": "REQ-013",
+      "test": "CleanupPresetRowTests activePresetDropsUse, render 41-sheet-cleanup-prompts",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium C1",
+      "severity": "Medium",
+      "surface": "New contact explains that either name enables Save and marks email optional",
+      "requirement": "REQ-020",
+      "test": "MeetingContactIdentityTests newContactSheetCopy, render 42-sheet-new-contact",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium S2",
+      "severity": "Medium",
+      "surface": "Speaker assignment signals search and add, fixes Cancel and Assign footer and preserves marked text",
+      "requirement": "REQ-016",
+      "test": "SpeakerPickerKeyboardTests, SpeakerPickerAddPersonTests, render 43-sheet-speaker-assignment",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium G2",
+      "severity": "Medium",
+      "surface": "Granola import groups Cancel and Choose ZIP or CSV in the footer, states the preview and wires Return and Escape",
+      "requirement": "REQ-017",
+      "test": "GranolaImportTests, GranolaImportView footer buttons, render 44-sheet-granola-import",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium I1",
+      "severity": "Medium",
+      "surface": "Device pairing names the camera, explains the copied link and shows waiting-area Copied feedback",
+      "requirement": "REQ-021",
+      "test": "MuesliBridgeDeviceIdentityTests pairingWaitingStatus, render 45-sheet-iphone-pairing",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium Q2",
+      "severity": "Medium",
+      "surface": "Global search highlights titles with the shared searchMatch look, keeps the hit when shortening and exposes full text in preview",
+      "requirement": "REQ-010",
+      "test": "GlobalSearchLayoutTests resultRow, GlobalSearchPanel resultRow titleHighlights, MuesliSearchHighlightTests, renders 46b and 46d",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium Q4",
+      "severity": "Medium",
+      "surface": "Global search counts and excerpts centre the excerpt on the hit, trim the beginning first, keep count and date fixed columns and 36 point rows",
+      "requirement": "REQ-011",
+      "test": "GlobalSearchMatchTextTests excerpt cases, GlobalSearchRowTests, MuesliSearchBarTests globalRowCount, render 46d-panel-global-search-counts",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium Q5",
+      "severity": "Medium",
+      "surface": "Global search sort shows All kinds \u00b7 By date and All kinds \u00b7 By matches, groups choices and preserves selection by record ID",
+      "requirement": "REQ-012",
+      "test": "GlobalSearchScopeTests, GlobalSearchPresentationTests selectionFollowsRecordID, MuesliSearchBarTests sortByMatches, renders 46d and 46e",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium B1",
+      "severity": "Medium",
+      "surface": "Older meetings review uses plain language and names the recording by title, date and duration before review",
+      "requirement": "REQ-018",
+      "test": "SpeakerBackfillReviewStartTests idleIdentityAndCopy, render 47-sheet-speaker-backfill, source scan for kept recording removal",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Medium B2",
+      "severity": "Medium",
+      "surface": "Older meetings review consolidates idle controls into Cancel and Start review and removes the duplicate host Done",
+      "requirement": "REQ-019",
+      "test": "SpeakerBackfillReviewStartTests, SpeakerBackfillReviewBusyTests, SpeakerBackfillReviewCopy.showsHostDone, render 47-sheet-speaker-backfill",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low P2",
+      "severity": "Low",
+      "surface": "Cleanup presets wrap long prompts at the 720 point reading limit and let the card grow",
+      "requirement": "REQ-029",
+      "test": "CleanupPresetRowTests presetCopyAndWrap, render 41-sheet-cleanup-prompts",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low P3",
+      "severity": "Low",
+      "surface": "Cleanup presets plain custom guidance, sentence case and New preset as sole primary",
+      "requirement": "REQ-030",
+      "test": "CleanupPresetRowTests presetCopyAndWrap, render 41-sheet-cleanup-prompts",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low C2",
+      "severity": "Low",
+      "surface": "New contact and Save contact sentence case copy",
+      "requirement": "REQ-031",
+      "test": "MeetingContactIdentityTests newContactSheetCopy, render 42-sheet-new-contact",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low I2",
+      "severity": "Low",
+      "surface": "Device pairing timed waiting status with retry and labelled Close reachable by Escape",
+      "requirement": "REQ-032",
+      "test": "MuesliBridgeDeviceIdentityTests pairingWaitingStatus, render 45-sheet-iphone-pairing",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low Q1",
+      "severity": "Low",
+      "surface": "Global search before typing reads All history, teaches People browsing and focuses the query",
+      "requirement": "REQ-033",
+      "test": "GlobalSearchRowTests countLine and triggerAndNoMatchCopy, GlobalSearchPresentationTests allHistoryUntilFirstSearch, render 46-panel-global-search",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low Q6",
+      "severity": "Low",
+      "surface": "Global search no matches suggests a shorter term, offers Clear filters when narrowed and keeps partial notice and Retry",
+      "requirement": "REQ-034",
+      "test": "GlobalSearchRowTests triggerAndNoMatchCopy, GlobalSearchPanel noMatchesView, render 46f-panel-global-search-no-matches",
+      "status": "Met"
+    },
+    {
+      "child": "005-sheets-and-global-search",
+      "kind": "finding",
+      "findingId": "Low Q7",
+      "severity": "Low",
+      "surface": "Global search overlay proves foreground-only Command-K, arrow selection without focus steal and responder and meeting selection restore",
+      "requirement": "REQ-035",
+      "test": "GlobalSearchPresentationTests overlayFocusAndSelection, GlobalSearchFocusLogic, MuesliSearchBarTests keyMonitorsStandAside, render 46g-panel-global-search-overlay",
+      "status": "Met"
+    }
   ]
 }

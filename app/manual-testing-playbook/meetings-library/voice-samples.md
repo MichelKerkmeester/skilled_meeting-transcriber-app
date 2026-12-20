@@ -48,7 +48,7 @@ Preconditions:
 - Step 2: the **Meetings** page shows **Preparing transcription**, then the new meeting opens with **Notes** selected. Click **Transcript** to see lines that carry `Speaker 1` and `Speaker 2`.
 - Step 3: Shift-Command-P opens a popover headed **People**. Choosing **Enter a name…** opens an alert titled **Add person** with a **Name** field. After **Add**, the header shows `Captain Teasel`.
 - Step 4: the header shows `Captain Teasel +1`.
-- Step 5: the speaker chip opens the picker straight away. The picker is headed **Who is Speaker 1?** with a **Search people** field that lists both names. After the choice, the label reads `Captain Teasel` with no waveform mark.
+- Step 5: the speaker chip opens the picker straight away. The picker is headed **Who is Speaker 1?** with a **Search or add a name** field that lists both names. After the choice, the label reads `Captain Teasel` with no waveform mark.
 - Step 6: every `Speaker 2` line reads `Doctor Bramble`.
 - Step 7: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each with **1** under **Meetings**, a day under **Last met** and a play button, the sample drawn as bars and **1 sample** under **Voice**. The `Captain Teasel` row is selected.
 - Step 8: the play button turns into a stop button, the Mac plays the stored part of that meeting, then the sound stops and the play button returns.

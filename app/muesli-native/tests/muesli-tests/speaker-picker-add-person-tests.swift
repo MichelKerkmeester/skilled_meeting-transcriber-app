@@ -71,7 +71,7 @@ struct SpeakerPickerAddPersonTests {
         let window: NSWindow
         let host: NSHostingView<Picker>
         let field: NSTextField
-        let coordinator: SpeakerPickerSearchField.Coordinator
+        let coordinator: MuesliSearchFieldPickerCoordinator
 
         func type(_ text: String) {
             field.stringValue = text
@@ -132,7 +132,7 @@ struct SpeakerPickerAddPersonTests {
         window.contentView = host
         host.layoutSubtreeIfNeeded()
         let field = try #require(find(NSTextField.self, in: host))
-        let coordinator = try #require(field.delegate as? SpeakerPickerSearchField.Coordinator)
+        let coordinator = try #require(field.delegate as? MuesliSearchFieldPickerCoordinator)
         return Hosted(window: window, host: host, field: field, coordinator: coordinator)
     }
 

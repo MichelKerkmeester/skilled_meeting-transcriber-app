@@ -39,7 +39,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 3: a window titled **Connect iPhone or iPad** opens and it carries a square QR code.
-- Step 4: the window's subtitle reads **Scan once. This window closes when your device connects.**
+- Step 4: the window's subtitle reads **Scan the code with the iPhone or iPad camera. This window closes when your device connects.**
 - Step 4: the window lists **Same iCloud account**, **Text sync only** and **Audio stays local**. The line **Waiting for iPhone or iPad…** never appears.
 - Step 5: the button changes to **Copied!** and then back to **Copy setup link**.
 
@@ -49,13 +49,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the window shows the QR code and the three lines, the button copies the setup link and no waiting line appears at any point.
+- PASS when the window shows the QR code and the three lines, the button copies the setup link, the note says where the copied link opens and no waiting line appears at any point.
 - FAIL when the window waits for a device or reports that no device was found or the button never shows **Copied!**.
 
 ### Failure Triage
 
 1. Check that **Settings** opens on **General** with the **iCloud sync** section in view.
-2. Check that the subtitle reads **Scan once. This window closes when your device connects.**, because that line marks the setup window.
+2. Check that the subtitle reads **Scan the code with the iPhone or iPad camera. This window closes when your device connects.**, because that line marks the setup window.
 3. Check that no phone with muesli open sits near the Mac, because a linked phone closes the window.
 
 ---

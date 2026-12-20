@@ -62,20 +62,20 @@ struct SearchResultsView: View {
         Button {
             MuesliMotion.perform { selectedTab = tab }
         } label: {
-            HStack(spacing: MuesliTheme.spacing6) {
+            HStack(spacing: rem(6)) {
                 Text(tab.rawValue)
-                    .font(MuesliTheme.callout())
+                    .font(MuesliTheme.font(size: 13, weight: .regular))
                     .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textTertiary)
                 Text("\(count)")
-                    .font(MuesliTheme.metadata())
+                    .font(MuesliTheme.font(size: 11, weight: .medium))
                     .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textTertiary)
-                    .padding(.horizontal, MuesliTheme.spacing6)
-                    .padding(.vertical, SearchResultsViewMetrics.countBadgeVerticalInset)
+                    .padding(.horizontal, rem(6))
+                    .padding(.vertical, rem(2))
                     .background(isSelected ? MuesliTheme.accentSubtle : MuesliTheme.backgroundRaised)
                     .clipShape(Capsule())
             }
-            .padding(.horizontal, MuesliTheme.spacing12)
-            .padding(.vertical, MuesliTheme.spacing8)
+            .padding(.horizontal, rem(12))
+            .padding(.vertical, rem(8))
             .background(isSelected ? MuesliTheme.backgroundHover : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             // An unselected tab has a clear fill, which would leave its padding unclickable.
@@ -164,12 +164,16 @@ private struct SearchDictationRow: View {
     @State private var isHovered = false
 
     var body: some View {
+        let terms = MuesliSearchHighlightLogic.terms(in: query)
         HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+            VStack(alignment: .leading, spacing: rem(4)) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
-                snippetText(from: record.rawText, highlighting: query)
+                Text(MuesliSearchHighlightLogic.attributed(
+                    GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms),
+                    terms: terms, font: MuesliTheme.callout()))
+                    .foregroundStyle(MuesliTheme.textSecondary)
                     .font(MuesliTheme.callout())
                     .lineLimit(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,7 +187,7 @@ private struct SearchDictationRow: View {
                 )
             }
 
-            HStack(spacing: SearchResultsViewMetrics.rowActionSpacing) {
+            HStack(spacing: rem(2)) {
                 if record.computerUseTrace != nil, let onCopyTrace {
                     Button(action: onCopyTrace) {
                         MuesliIcon(.clipboardText, size: MuesliTheme.glyphSmall)
@@ -227,8 +231,9 @@ private struct SearchMeetingRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-            Text(record.title)
+        let terms = MuesliSearchHighlightLogic.terms(in: query)
+        VStack(alignment: .leading, spacing: rem(4)) {
+            Text(MuesliSearchHighlightLogic.attributed(record.title, terms: terms, font: MuesliTheme.headline()))
                 .font(MuesliTheme.headline())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .lineLimit(1)
@@ -245,7 +250,9 @@ private struct SearchMeetingRow: View {
             }
             let matchField = bestMatchField()
             if !matchField.isEmpty {
-                snippetText(from: matchField, highlighting: query)
+                Text(MuesliSearchHighlightLogic.attributed(
+                    GlobalSearchMatchText.excerptWindow(matchField, terms: terms),
+                    terms: terms, font: MuesliTheme.callout()))
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(2)
@@ -290,45 +297,6 @@ private struct SearchMeetingRow: View {
     }
 }
 
-// MARK: - 6. SNIPPET HIGHLIGHTING
-
-private func snippetText(from text: String, highlighting query: String) -> Text {
-    guard !query.isEmpty else { return Text(text) }
-
-    guard let matchRange = text.range(of: query, options: .caseInsensitive) else {
-        let truncated = text.count > 120 ? String(text.prefix(120)) + "..." : text
-        return Text(truncated).foregroundStyle(MuesliTheme.textSecondary)
-    }
-
-    let matchStart = text.distance(from: text.startIndex, to: matchRange.lowerBound)
-    let contextChars = 60
-    let snippetStart = max(0, matchStart - contextChars)
-    let snippetStartIndex = text.index(text.startIndex, offsetBy: snippetStart)
-    let matchEnd = text.distance(from: text.startIndex, to: matchRange.upperBound)
-    let snippetEnd = min(text.count, matchEnd + contextChars)
-    let snippetEndIndex = text.index(text.startIndex, offsetBy: snippetEnd)
-    let snippet = String(text[snippetStartIndex..<snippetEndIndex])
-
-    let prefix = snippetStart > 0 ? "..." : ""
-    let suffix = snippetEnd < text.count ? "..." : ""
-
-    guard let localRange = snippet.range(of: query, options: .caseInsensitive) else {
-        return Text(prefix + snippet + suffix).foregroundStyle(MuesliTheme.textSecondary)
-    }
-
-    let before = String(snippet[snippet.startIndex..<localRange.lowerBound])
-    let match = String(snippet[localRange])
-    let after = String(snippet[localRange.upperBound..<snippet.endIndex])
-
-    return Text(prefix + before).foregroundStyle(MuesliTheme.textSecondary)
-        + Text(match).bold().foregroundStyle(MuesliTheme.accentText)
-        + Text(after + suffix).foregroundStyle(MuesliTheme.textSecondary)
-}
-
-// MARK: - 7. SEARCH RESULTS VIEW METRICS
-/// The count badge vertical inset and action row spacing beside the shared theme roles. The
-/// theme applies the window zoom when it reads a length.
-private enum SearchResultsViewMetrics {
-    static var countBadgeVerticalInset: CGFloat { rem(2) }
-    static var rowActionSpacing: CGFloat { rem(2) }
-}
+// MARK: - 6. SHARED HIGHLIGHT
+// Search results draw their matches through the shared MuesliSearchHighlight logic, so a match
+// reads the same here as in global search and every other list.

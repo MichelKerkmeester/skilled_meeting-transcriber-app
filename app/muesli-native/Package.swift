@@ -93,7 +93,7 @@ let package = Package(
             ],
             path: "sources/muesli-native-app",
             exclude: ["README.md"],
-            resources: [.copy("resources/fonts"), .copy("resources/licenses"), .copy("resources/muesli-export-logo.png"), .copy("resources/granola-export-guide.png"), .copy("resources/recording-announcement.aiff")],
+            resources: [.copy("resources/fonts"), .copy("resources/licenses"), .copy("resources/muesli-export-logo.png"), .copy("resources/recording-announcement.aiff")],
             linkerSettings: [
                 .linkedLibrary("sqlite3"),
                 .linkedFramework("Contacts"),

@@ -44,6 +44,16 @@ struct MuesliSearchBarTests {
         #expect(MuesliSearchFieldLogic.escape(text: "alex") == .clear)
     }
 
+    @Test("The picker field and the shared chrome keep one type role size at every zoom")
+    func pickerFieldFontMatchesSharedField() {
+        #expect(MuesliTextFont.body.size == 14)
+        #expect(MuesliTextFont.callout.size == 13)
+        #expect(MuesliTextFont.body.nativeFont(scale: 1).pointSize == 14)
+        #expect(MuesliTextFont.callout.nativeFont(scale: 1).pointSize == 13)
+        #expect(abs(MuesliTextFont.callout.nativeFont(scale: 1.25).pointSize - 16.25) < 0.01)
+        #expect(MuesliTextFont.body.nativeFont(scale: 1).fontName == AppFonts.regular(14).fontName)
+    }
+
     @Test("Only a boxed form field strokes a focus ring; a search field keeps its resting edge or none")
     func searchChromeDrawsNoFocusRing() {
         #expect(MuesliFieldStyle.edge(chrome: .bare, isFocused: true, isInvalid: false) == nil)
@@ -65,16 +75,43 @@ struct MuesliSearchBarTests {
         #expect(MuesliMatchCount.total([Int]()) == nil)
     }
 
+    @Test("Picker keys route to the list through the shared field and a composing input method keeps them")
+    func pickerKeysThroughSharedField() {
+        var moves: [Int] = []
+        var submits = 0
+        var escapes = 0
+        let coordinator = MuesliSearchFieldPickerCoordinator(keys: MuesliSearchFieldKeys(
+            onMove: { moves.append($0) }, onSubmit: { submits += 1 }, onEscape: { escapes += 1 }))
+        let field = NSTextField()
+        let textView = NSTextView()
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.moveDown(_:))))
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.moveUp(_:))))
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.cancelOperation(_:))))
+        #expect(moves == [1, -1] && submits == 1 && escapes == 1)
+
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 30),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = textView
+        defer { window.contentView = nil }
+        textView.setMarkedText("ka", selectedRange: NSRange(location: 2, length: 0),
+                               replacementRange: NSRange(location: 0, length: 0))
+        #expect(textView.hasMarkedText())
+        #expect(!coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+        #expect(moves == [1, -1] && submits == 1 && escapes == 1)
+    }
+
     // MARK: - Rows
 
     @Test("A global result shows its count before the date, and an uncounted one shows none")
     func globalRowCount() {
         let counted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "1", count: 50), now: Self.morning,
                                                locale: Self.gb, timeZone: Self.utc)
-        #expect(counted.accessories == [.text("50 matches"), .text("9 Oct")])
+        #expect(counted.accessories == [.text("50 matches"), .column("9 Oct")])
         let uncounted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "2", count: nil), now: Self.morning,
                                                  locale: Self.gb, timeZone: Self.utc)
-        #expect(uncounted.accessories == [.text("9 Oct")])
+        #expect(uncounted.accessories == [.column("9 Oct")])
     }
 
     @Test("A meeting row and an activity row end their gray text with the count")
@@ -105,7 +142,7 @@ struct MuesliSearchBarTests {
         ]
         #expect(GlobalSearchRowLogic.grouped(results, sort: .date).map(\.sourceID) == ["a", "b", "c", "e", "d"])
         #expect(GlobalSearchRowLogic.grouped(results, sort: .matches).map(\.sourceID) == ["b", "c", "a", "e", "d"])
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .date) == "All kinds")
+        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .date) == "All kinds · By date")
         #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .matches) == "All kinds · By matches")
     }
 

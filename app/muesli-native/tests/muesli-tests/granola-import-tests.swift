@@ -7,6 +7,7 @@ import Testing
 import SQLite3
 import ZIPFoundation
 @testable import MuesliCore
+@testable import MuesliNativeApp
 
 @Suite("Granola import")
 struct GranolaImportTests {
@@ -21,6 +22,15 @@ struct GranolaImportTests {
         let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
         try store.migrateIfNeeded()
         try body(store)
+    }
+
+    @Test @MainActor func exportStepsAreScalableTextWithTheConfirmedSecondClick() {
+        let steps = GranolaImportView.exportSteps
+        #expect(steps.count == 3)
+        #expect(steps.map(\.title) == ["Open your workspace in Granola", "Request an export", "Select your workspaces"])
+        #expect(steps[0].detail.contains("Settings → Profile"))
+        #expect(steps[1].detail.contains("Export historical data"))
+        #expect(steps[2].detail == "Choose Generate CSV again to confirm, then wait for the export.")
     }
 
     @Test func multilineBOMAndUnicode() throws {

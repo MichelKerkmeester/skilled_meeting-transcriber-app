@@ -120,6 +120,19 @@ enum MuesliActionPanelLogic {
     /// Centers the selected row in the panel's scroll view, so keyboard movement always brings
     /// a whole row into view and never leaves the next command as a sliver at the edge.
     static let selectedRowScrollAnchor: UnitPoint = .center
+    /// The list viewport height in unzoomed points. Without a cap it keeps the shared 340 point
+    /// scroll cap, less any footer reserve. A host that bounds the whole panel passes its height so
+    /// the filter field, back row, preview and footer stay visible while only the list scrolls.
+    static func listHeight(maximumHeight: CGFloat?, showsFilterField: Bool, hasBackRow: Bool,
+                           hasPreview: Bool, footerReserved: CGFloat) -> CGFloat {
+        let sharedCap = MuesliListMetrics.actionPanelScrollCap - footerReserved
+        guard let maximumHeight else { return sharedCap }
+        var chrome = footerReserved
+        if showsFilterField { chrome += MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline }
+        if hasBackRow { chrome += MuesliListMetrics.actionPanelBackRowHeight }
+        if hasPreview { chrome += MuesliListMetrics.actionPanelPreviewHeight }
+        return max(MuesliListMetrics.minimumActionPanelListHeight, maximumHeight - chrome)
+    }
 
     /// The sections whose actions match every word of the query, in their own order. An empty
     /// query keeps everything; a section left with no match is dropped.
@@ -385,6 +398,9 @@ struct MuesliActionPanel: View {
     /// A two-column page, such as the slash inserter, whose sections are split either side of a
     /// central hairline. Nil draws the standard single-column list.
     var columnSections: [[MuesliActionSection]]? = nil
+    /// The most height the whole panel may take in unzoomed points, or nil for the shared list cap.
+    /// A bounded panel keeps its filter field and footer and scrolls only its command list.
+    var maximumHeight: CGFloat? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
     let onRun: (MuesliAction) -> Void
@@ -402,7 +418,9 @@ struct MuesliActionPanel: View {
     // Reserve the footer inside the same height the anchored presenter uses for placement.
     private var listHeight: CGFloat {
         let reserved = footer == nil ? 0 : MuesliListMetrics.actionPanelFooterHeight + MuesliListMetrics.actionPanelHairline
-        return rem(MuesliListMetrics.actionPanelScrollCap - reserved)
+        return rem(MuesliActionPanelLogic.listHeight(
+            maximumHeight: maximumHeight, showsFilterField: showsFilterField,
+            hasBackRow: pageTitle != nil, hasPreview: preview != nil, footerReserved: reserved))
     }
 
     private func keyHint(_ footer: String) -> String {

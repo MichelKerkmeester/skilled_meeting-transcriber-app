@@ -226,11 +226,14 @@ struct UIPolishConventionTests {
     @Test("A search field never draws a focus ring: one with a magnifying glass is bare or search chrome")
     func searchFieldsDrawNoFocusRing() throws {
         // A field that searches shows focus with its caret alone. The boxed chrome strokes a
-        // focus ring, so a field behind a magnifying glass must pass bare or search chrome.
+        // focus ring, so a field behind a magnifying glass must pass bare or search chrome. The
+        // shared search field is the one place that forwards its caller's chrome choice, which
+        // defaults to bare, so it draws the picked style for both plain and picker fields.
         for (name, lines) in try Self.sources() {
             for (offset, text) in lines.enumerated() where text.contains(".muesliField(") {
                 let call = lines[offset..<min(lines.count, offset + 3)].joined(separator: " ")
                 guard call.contains(#"leadingSymbol: "magnifyingglass""#) else { continue }
+                if name == "design-system/molecules/muesli-search-bar.swift", call.contains("chrome: chrome") { continue }
                 if !call.contains("chrome: .bare") && !call.contains("chrome: .search") {
                     Issue.record("\(name):\(offset + 1): a search field keeps the boxed focus ring")
                 }

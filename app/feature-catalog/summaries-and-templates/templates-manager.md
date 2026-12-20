@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The Templates page is the dedicated management page for meeting templates. It lists the read-only starters and the custom templates and lets the user create, duplicate, edit, delete, reorder, export and import them, with a preview against invented fixtures.
 
-In this fork the page replaces the old Manage Templates modal as the template management surface. A name match on import replaces the prompt, skeleton or icon of an existing template. The old modal remains only for the Chat skill editor sheet.
+In this fork the page replaces the old Manage Templates modal as the template management surface. A name match on import replaces the prompt, skeleton or icon of an existing template. The old modal remains only for the Chat skill editor sheet. Opened without an initial draft, that manager view now shows the Meeting templates heading with Done separate, the centered Create your first template empty state with Import and New template, and Export only once a custom template exists.
 
 A user opens the Templates page from the Templates row under Library in the sidebar, from "Manage Templates…" in the "Meeting notes" section of the "Meetings" pane of Settings, from the Meetings action panel, or from the template menu of a meeting.
 
@@ -67,7 +67,7 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7024: showMeetingTemplatesManager selects the Templates destination |
 | `muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
-| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView remains the Chat skill editor sheet |
+| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |
 
 ### Validation And Tests
 

@@ -2180,6 +2180,51 @@ public final class DictationStore {
         try searchMeetingPeopleWithMeetingCounts(query: query, limit: limit).map(\.person)
     }
 
+    /// The newest meeting a person took part in, shown as a cue when two people share a name. The
+    /// cues for every requested person come from one read, so a picker list does not query once
+    /// per row.
+    public func meetingPersonCues(forPersonIDs personIDs: [String]) throws -> [String: MeetingPersonCue] {
+        let ids = Array(Set(personIDs)).sorted()
+        guard !ids.isEmpty else { return [:] }
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
+        let sql = """
+        SELECT person_id, title, start_time FROM (
+            SELECT p.person_id AS person_id, m.title AS title, m.start_time AS start_time,
+                   ROW_NUMBER() OVER (PARTITION BY p.person_id ORDER BY julianday(m.start_time) DESC, m.id DESC) AS cue_rank
+            FROM meeting_participants p
+            JOIN meetings m ON m.id = p.meeting_id
+            WHERE p.person_id IN (\(placeholders)) AND p.is_suppressed = 0 AND m.deleted_at IS NULL
+        ) WHERE cue_rank = 1
+        """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
+        defer { sqlite3_finalize(statement) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        for (offset, id) in ids.enumerated() {
+            sqlite3_bind_text(statement, Int32(offset + 1), id, -1, transient)
+        }
+        let standard = ISO8601DateFormatter()
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        var cues: [String: MeetingPersonCue] = [:]
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW:
+                let id = stringColumn(statement, index: 0)
+                let title = stringColumn(statement, index: 1)
+                let raw = stringColumn(statement, index: 2)
+                guard let date = standard.date(from: raw) ?? fractional.date(from: raw) else { continue }
+                cues[id] = MeetingPersonCue(title: title, startTime: date)
+            case SQLITE_DONE:
+                return cues
+            default:
+                throw lastError(db)
+            }
+        }
+    }
+
     /// The people `searchMeetingPeople` finds, each with the number of meetings they are in, read
     /// in the same query so a search list can show the count without a read per row.
     public func searchMeetingPeopleWithMeetingCounts(query: String, limit: Int = 50) throws -> [MeetingPersonSearchHit] {

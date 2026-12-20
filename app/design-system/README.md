@@ -985,6 +985,30 @@ Swift: `MuesliPersonTrigger(link:triggerID:style:)` presents `MuesliPersonCard(n
 
 Component page: [Person card](./components/person-card/README.md)
 
+#### Action panel
+
+The searchable command list a screen opens from its action bar or Command-K: grouped actions, a filter field, optional child pages, a notice, a preview and a key footer over the shared Menu panel surface. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Raycast's ActionPanel and React Aria's Menu collection model.
+
+**Anatomy.** Slots in drawing order: the optional `page title` back row, the optional `filter` field, the optional `notice`, the scrolling `section` list, the optional `preview` and the optional `footer`. Each section holds an optional `label` and rows carrying a mark, icon, title, badges, subtitle, value and trailing key cap or chevron. `MuesliActionPanelOverlay` places the panel over the bottom trailing corner with a click-away layer.
+
+**Variants and sizes.** The state model `MuesliActionPanelState` holds the page stack, filter text and selection. The default list viewport keeps the shared 340 point scroll cap. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `MuesliActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `MuesliListMetrics.minimumActionPanelListHeight`.
+
+**States.** Rest, hover, selected, pressed, focused, disabled and child page. The highlighted row takes the selection plate, hover fills the row, disabled rows use tertiary ink once and destructive rows use coral. A bounded list scrolls the highlighted action into view as the arrows move.
+
+**Keyboard and accessibility.** Up and Down move and wrap, Return runs, Right opens a child page, Left and Escape go back one level and close at the root, and Command-K toggles the panel. VoiceOver reads the menu roles, row title, value and state. A child page keeps its back row and Escape returns one page at a time before closing.
+
+**Usage.**
+
+- Use it for every menu, pop-up list, context menu and Command-K command list.
+- Use `maximumHeight` when the panel floats inside a short surface, so its lower edge and footer stay visible.
+- Use `MuesliActionPanelOverlay` for the floating placement over a screen.
+
+References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the parts and states, [Base UI Menu](https://base-ui.com/react/components/menu) for the anatomy, [React Aria Menu](https://react-aria.adobe.com/Menu) for the keyboard model and [Radix Primitives Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu) for the part names.
+
+Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `MuesliActionPanelOverlay(...)`, `MuesliActionPanelState` and `MuesliActionPanelLogic` in `design-system/organisms/muesli-action-panel.swift`.
+
+Component page: [Action panel](./components/action-panel/README.md)
+
 #### Menu panel
 
 The app's custom menu list for every dropdown, context menu, pop-up button list, picker list and the status panel. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Untitled UI's Dropdown and Select compound parts, Base UI's Menu anatomy, React Aria's Menu keyboard and typeahead model and Radix Primitive's part names, rendered in the app's own tokens.
@@ -1382,13 +1406,13 @@ Component page: [Pane header](./components/pane-header/README.md)
 
 The one-line keyboard list item and the taller setup row: leading text, icon, title, optional subtitle and trailing accessories or a custom trailing slot. Tier 1, a single component with two layouts. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, symbol, shortcut, dot, ring, status, action, hint or chip key cap. The list layout sits on the selection plate, the setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. A `column` accessory draws a metadata value such as a result date in a fixed right-aligned trailing column, `MuesliListMetrics.trailingDateWidth`, so dates line up across rows. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
 
-**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `MuesliListMetrics.rowHeight` and the setup layout is 64 points high from `MuesliListMetrics.setupRowHeight`.
+**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `column`, `symbol`, `shortcut`, `dot`, `ring`, `meter`, `stat`, `percent`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `subtitleBelowTitle` draws the subtitle on its own line under the title, such as a template's Default for new meetings metadata or Custom layout line, and `stacksSubtitle` draws the subtitle on a second line under the title for a 44 point row with a meeting cue. `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `MuesliListMetrics.rowHeight`, with an optional `rowHeight` override for a taller density such as the 44 point speaker picker row, the setup layout is 64 points high from `MuesliListMetrics.setupRowHeight` and a setup row with an inline control is 68 points high from `MuesliListMetrics.setupControlRowHeight`. A caller may set `isInteractive` to false for a display-only row, which drops click, double-tap, hover and button actions and reads as static text.
 
-**States.** The list layout has rest, hover, selected and focused states, with hover filling the plate and selected using `surfaceSelected` plus the inset white top highlight. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
+**States.** The list layout has rest, hover, selected and focused states: hover fills the plate with `backgroundHover` and selected fills it with `surfaceSelected` plus the inset white top highlight. Focus is owned by the enclosing keyboard list. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
 
-**Keyboard and accessibility.** The list layout is one combined accessibility element with the button trait and the selected trait while selected. A double click or Return activates, a single click selects, and the hint names the primary action. The setup layout combines its text and trailing hints into one reading unless it carries an inline action button, in which case the button stays its own focusable element. A row with nested controls uses a custom view with the same selection plate and layout.
+**Keyboard and accessibility.** The list layout is one combined accessibility element with the button trait and the selected trait while selected. A double click or Return activates, a single click selects, and the hint names the primary action. A static `isInteractive: false` row carries no button trait, hint or activation and reads its title and subtitle as plain text. A row with nested controls uses a custom view with the same selection plate and layout. The setup layout combines its text and trailing hints into one reading unless it carries an inline action button or a custom trailing control, in which case the children stay their own focusable elements.
 
 **Custom rows.** The rows the audit named stay custom or are superseded, and the reason is recorded here so a look-alike is not added by accident:
 
@@ -1396,7 +1420,7 @@ The one-line keyboard list item and the taller setup row: leading text, icon, ti
 - `ModelsListRow` (`models-list-layout.swift`) keeps a fixed status column, a model glyph and adaptive chips that step down under `ViewThatFits`, which the accessory enum does not express.
 - Onboarding permission rows and quick-reference rows use `MuesliListRow` with `layout: .setup`, the status and action accessories and the `trailing` slot instead of a local row recipe.
 - `SettingsSectionRow` and `DictionaryWordRow` and `DictionaryEditRow` are superseded by the inline table and settings rows at this head.
-- `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions, so they keep their search-specific layout.
+- `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions through the shared `MuesliSearchHighlightLogic`, so they keep their search-specific layout without a private tint helper.
 - `DictionarySuggestionRow` (`dictionary-view.swift`) pairs observed and replacement words with Add and Dismiss inline actions.
 - `TimelineVidshotRow` (`activity-feed-view.swift`) hosts a poster preview, playback and two row actions over several lines.
 - `ICloudLinkedDeviceRow` (`settings-view.swift`) is a status chip with a glyph, two text lines and a check mark.
@@ -1411,7 +1435,7 @@ The one-line keyboard list item and the taller setup row: leading text, icon, ti
 - Use `MuesliActionRow` inside a Menu panel and `MuesliSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `MuesliListRow(icon:title:subtitle:subtitleHighlights:leadingText:accessories:titleInk:isSelected:accessibilityHint:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
+Swift: `MuesliListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1503,6 +1527,28 @@ The bottom edge of a list screen or an onboarding window: a count, toast or noti
 Swift: `MuesliActionBar(title:detail:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:)` in `design-system/organisms/muesli-action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
+
+#### Sheet footer
+
+The fixed footer bar at the bottom of a sheet, with leading status or trailing actions on a raised surface. Tier 1, a single component with a content slot. Follows the app's action bar and dialog footer pattern.
+
+**Anatomy.** Slots in drawing order: the `content` row, holding optional leading status text or an icon, a flexible spacer and trailing actions, the `height` in unzoomed points, and the `horizontal inset` in unzoomed points. The bar paints `backgroundRaised` with a one point `MuesliDivider` in the `list` tone along its top edge. Its height and inset scale with the window zoom through `rem`.
+
+**Variants and sizes.** No enum axis. Callers choose the height and inset in unzoomed points: 60 points with a 24 point inset for an import sheet with status text, and 50 points with a 16 or 20 point inset for a picker or review sheet. The bar otherwise fills the sheet width.
+
+**States.** Rest only. The bar is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Muesli button states.
+
+**Keyboard and accessibility.** No widget pattern of its own. The bar is a plain container, and its buttons keep their native button roles, key equivalents and Tab order. VoiceOver reads the leading status as static text and each action by its label.
+
+**Usage.**
+
+- Use it as the fixed bottom bar of a sheet that holds a row of status text or actions.
+- Use `MuesliActionBar` for the top bar of a library page and `MuesliListRow` for a list row inside the sheet body.
+- Pass the height and horizontal inset in unzoomed points so each sheet keeps its density at every zoom.
+
+Swift: `MuesliSheetFooter(height:horizontalPadding:content:)` in `muesli-sheet-footer.swift`.
+
+Component page: [Sheet footer](./components/sheet-footer/README.md)
 
 #### Form section header
 
@@ -1666,11 +1712,11 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 
 **Anatomy.** Slots: the `placeholder` in `textPlaceholder`, the typed `query`, and the clear `clear` button while text is present. The field draws bare at the list's 14 point size behind a `magnifyingglass` glyph with no border of any color, and focus shows only the caret. The clear button is a circled cross at the trailing edge.
 
-**Variants and sizes.** One size at the list's body size. The field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. It is the field part of `MuesliSearchBar`, and a Menu panel or sheet may use it alone.
+**Variants and sizes.** One size at the list's body size, with a `chrome` choice: `bare` for a list bar or floating panel, and `boxed` for a sheet or popover field that draws the raised fill, medium radius and shared 2 point focus ring. The plain field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. The picker field takes only `keys`, so the list answers Up, Down, Return and Escape through the shared AppKit-backed field while an input method keeps composing keys, and the plain callbacks cannot be passed where the picker branch would drop them. It is the field part of `MuesliSearchBar`, and a Menu panel, sheet or picker may use it alone.
 
-**States.** Empty, typing, focused with a caret, and filled with the clear button. The clear button brightens under the pointer and never takes focus. There is no disabled or invalid state here, because a search field has no invalid query. Focus never draws a ring or border around a search field in a list.
+**States.** Empty, typing, focused with a caret or the boxed focus ring, and filled with the clear button. The clear button brightens under the pointer and never takes focus. There is no disabled or invalid state here, because a search field has no invalid query. A bare field never draws a ring or border in a list.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA searchbox pattern. Typing edits the query, Return submits when a callback is set, Escape clears a non-empty field and a second Escape gives the keyboard back to the list or closes the window through `onEmptyEscape`. Tab is passed to the page when `onTab` is set, and an input method composing marked text keeps its candidate keys. VoiceOver reads the field label and the clear button's "Clear search" label. The clear button is not a tab stop.
+**Keyboard and accessibility.** Maps to the WAI-ARIA searchbox pattern. Typing edits the query, Return submits when a callback is set, Escape clears a non-empty field and a second Escape gives the keyboard back to the list or closes the window through `onEmptyEscape`. Tab is passed to the page when `onTab` is set, and an input method composing marked text keeps its candidate keys. With `keys`, Up, Down, Return and Escape call the picker handlers only while no marked text is composing. VoiceOver reads the field label and the clear button's "Clear search" label. The clear button is not a tab stop.
 
 **Usage.**
 
@@ -1678,7 +1724,7 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 - Use `MuesliSearchBar` when the count and scope chip sit beside the field.
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
-Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:)` in `muesli-search-bar.swift`, with the model `MuesliSearchFieldLogic`.
+Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, `MuesliSearchFieldLogic` and `MuesliSearchFieldPickerCoordinator` in `muesli-search-bar.swift`.
 
 Component page: [Search field](./components/search-field/README.md)
 
@@ -2099,6 +2145,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Segmented control](./components/segmented-control/README.md)
 - [Selection plate](./components/selection-plate/README.md)
 - [Setting control](./components/setting-control/README.md)
+- [Sheet footer](./components/sheet-footer/README.md)
 - [Shortcut hint](./components/shortcut-hint/README.md)
 - [Side panel](./components/side-panel/README.md)
 - [Slider](./components/slider/README.md)

@@ -717,6 +717,17 @@ public struct MeetingParticipantDraft: Equatable, Sendable {
     }
 }
 
+/// The newest shared meeting of a person, used to tell two people with one display name apart.
+public struct MeetingPersonCue: Equatable, Sendable {
+    public let title: String
+    public let startTime: Date
+
+    public init(title: String, startTime: Date) {
+        self.title = title
+        self.startTime = startTime
+    }
+}
+
 /// A person a search found and the number of meetings they are in.
 public struct MeetingPersonSearchHit: Equatable, Sendable {
     public let person: MeetingParticipantDraft

@@ -39,12 +39,12 @@ Preconditions:
 2. Click **Transcript** and read the chips above the bubbles.
 3. Click the **Speaker 1** chip above one of those bubbles.
 4. Read the popover.
-5. Type `Teasel` in **Search people**.
+5. Type `Teasel` in **Search or add a name**.
 6. Click `Captain Teasel`.
 7. Read the chip above that bubble.
 8. Click the chip again.
 9. Click **Clear name**.
-10. Click the **Speaker 1** chip again and type `Quillan Voss` in **Search people**.
+10. Click the **Speaker 1** chip again and type `Quillan Voss` in **Search or add a name**.
 11. Read the list, then press Return.
 12. Read the chip above that bubble.
 13. Click the chip, then **Clear name**.
@@ -55,7 +55,7 @@ Preconditions:
 
 - Step 2: every bubble shows a time beside it, and a speaker chip sits above the first bubble of each speaker's run. The chips include **Speaker 1** and **Speaker 2**, each with a small chevron.
 - Step 3: a popover opens straight away.
-- Step 4: the popover is headed **Who is Speaker 1?** and holds a **Search people** field, a list that includes the fixture people and a **Cancel** button.
+- Step 4: the popover is headed **Who is Speaker 1?** and holds a **Search or add a name** field, a list that includes the fixture people and a **Cancel** button.
 - Step 5: the list narrows to `Captain Teasel`.
 - Step 6: the popover closes and the chip reads `Captain Teasel` on every run of that voice.
 - Step 7: the bubble still holds the words of the fixture script and no name inside them.

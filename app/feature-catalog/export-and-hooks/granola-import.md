@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Granola import reads a Granola CSV or ZIP export and adds each document as a meeting with its summary, notes and transcript.
 
-The user meets it on the "Meetings" list through "Import from Granola…" in the action panel (Command-K). A sheet titled "Import from Granola" then shows an export guide, a file picker and a preview.
+The user meets it on the "Meetings" list through "Import from Granola…" in the action panel (Command-K). A sheet titled "Import from Granola" then shows a three-step numbered export card in scalable text, a footer with the local-storage assurance and the Cancel and Choose ZIP or CSV actions, and a preview after files are chosen.
 
 ---
 

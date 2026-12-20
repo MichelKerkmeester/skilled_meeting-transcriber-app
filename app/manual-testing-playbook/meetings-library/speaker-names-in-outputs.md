@@ -48,7 +48,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: **Transcript** is the selected segment and the pane holds a stack of bubbles. Each bubble carries a small line above it with a speaker label and a time, and those labels read **Speaker 1** and **Speaker 2**.
-- Step 2: the label opens a menu. The popover it opens is headed **Who is Speaker 1?**, its field reads **Search people** and the list under it holds `Captain Teasel`. After the click the popover closes and the line above that bubble reads `Captain Teasel`.
+- Step 2: the label opens a menu. The popover it opens is headed **Who is Speaker 1?**, its field reads **Search or add a name** and the list under it holds `Captain Teasel`. After the click the popover closes and the line above that bubble reads `Captain Teasel`.
 - Step 3: the same happens for **Who is Speaker 2?**. Every named bubble shows `Captain Teasel` or `Doctor Bramble` and no named bubble shows a numbered label. A bubble whose label is **Multiple speakers** or **Unknown speaker** keeps that label.
 - Step 4: the new document holds the meeting title as a heading, then a line for the date, the duration and the word count, then the transcript. Every spoken line replaces its numbered label with `Captain Teasel:` or `Doctor Bramble:`, after the time when the line carries one, and no line still reads **Speaker 1** or **Speaker 2** there.
 - Step 5: a save panel opens with a name built from the meeting title and the word `transcript`. Its **Format:** menu offers **PDF** and **Markdown**. After Save the file opens in a window of its own with the heading `## Raw Transcript` and the two names where the spoken lines carried a label.

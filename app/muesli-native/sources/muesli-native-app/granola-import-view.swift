@@ -10,73 +10,48 @@ struct GranolaImportView: View {
     let controller: MuesliController
     @Environment(\.dismiss) private var dismiss
     @Environment(\.zoomPresentingContentSize) private var presentingContentSize
-    @State private var showsExportGuide = true
-    @State private var showsLargeGuide = false
     @State private var choosingFiles = false
     @State private var records: [GranolaImportRecord] = []
     @State private var busy = false
     @State private var errorMessage: String?
     @State private var report: GranolaImportReport?
 
+    /// The export path in scalable text, so a reader who cannot read the old bitmap guide gets
+    /// the same steps at their own text size.
+    static let exportSteps: [(title: String, detail: String)] = [
+        ("Open your workspace in Granola", "From the workspace menu, go to Settings → Profile."),
+        ("Request an export", "Under Export historical data, choose Generate CSV."),
+        ("Select your workspaces", "Choose Generate CSV again to confirm, then wait for the export."),
+    ]
+
     var body: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            HStack {
-                Text("Import from Granola").font(MuesliTheme.title2())
-                Spacer()
-                Button(report == nil ? "Cancel" : "Done") { dismiss() }.disabled(busy)
+        VStack(spacing: 0) {
+            header
+            if let report {
+                reportContent(report)
+            } else if records.isEmpty {
+                exportStepsCard
+                    .padding(.horizontal, MuesliTheme.spacing24)
+                    .padding(.top, MuesliTheme.spacing16)
+                Spacer(minLength: 0)
+            } else {
+                previewList
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-                    if let report {
-                        Label { Text(report.imported > 0 ? "Your meetings have been imported." : "These meetings are already in \(AppIdentity.displayName).") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium) }
-                            .font(MuesliTheme.font(.headline))
-                    } else {
-                        if showsExportGuide {
-                            Button { showsLargeGuide = true } label: {
-                                GranolaExportGuideImage()
-                                    .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Expand illustrated Granola export guide")
-                        }
-                        Button(records.isEmpty ? "Choose ZIP or CSV…" : "Choose different files…") { choosingFiles = true }
-                            .disabled(busy)
-                        if !records.isEmpty {
-                            ForEach(Array(records.prefix(50).enumerated()), id: \.offset) { _, record in
-                                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-                                    Text(record.title.isEmpty ? "Untitled document" : record.title).fontWeight(.medium)
-                                    Text("Created \(record.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(record.workspace)")
-                                        .font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
-                                }.frame(maxWidth: .infinity, alignment: .leading)
-                                Divider()
-                            }
-                            if records.count > 50 { Text("Previewing the first 50 meetings").font(MuesliTheme.font(.caption)) }
-                        }
-                    }
-                    if let errorMessage { Text(errorMessage).foregroundStyle(MuesliTheme.destructiveText).textSelection(.enabled) }
-                }.frame(maxWidth: .infinity, alignment: .leading)
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.destructiveText)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, MuesliTheme.spacing24)
+                    .padding(.vertical, MuesliTheme.spacing8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack {
-                if busy { ProgressView().controlSize(MuesliTheme.controlSize(.small)); Text("Processing export…") }
-                Spacer()
-                if report == nil && !records.isEmpty {
-                    Button { importRecords() } label: {
-                        Text("Import \(records.count) meetings")
-                            .font(MuesliTheme.captionSemibold())
-                            .padding(.horizontal, MuesliTheme.spacing12)
-                            .frame(minHeight: rem(28))
-                    }
-                    .buttonStyle(.muesli(.primary))
-                    .disabled(records.isEmpty || busy)
-                }
-            }
+            footer
         }
-        .padding(MuesliTheme.spacing24)
-        .frame(width: sheetSize.width, height: sheetSize.height)
+        .frame(width: sheetSize.width, height: sheetSize.height, alignment: .top)
         .foregroundStyle(MuesliTheme.textPrimary)
         .background(MuesliTheme.backgroundBase)
         .interactiveDismissDisabled(busy)
-        .sheet(isPresented: $showsLargeGuide) { GranolaExportGuideView() }
         .fileImporter(isPresented: $choosingFiles, allowedContentTypes: [.commaSeparatedText, .zip], allowsMultipleSelection: true) { result in
             switch result {
             case .failure(let error): errorMessage = error.localizedDescription
@@ -86,18 +61,174 @@ struct GranolaImportView: View {
                     defer { busy = false }
                     do {
                         records = try await Task.detached(priority: .userInitiated) { try GranolaImport.read(files: urls) }.value
-                        showsExportGuide = false
                     } catch { errorMessage = error.localizedDescription }
                 }
             }
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+            Text("Import from Granola")
+                .font(MuesliTheme.title2())
+                .foregroundStyle(MuesliTheme.textPrimary)
+            Text("Already have an export? Choose your files below to preview the meetings.")
+                .font(MuesliTheme.callout())
+                .foregroundStyle(MuesliTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, MuesliTheme.spacing24)
+        .padding(.top, MuesliTheme.spacing20)
+    }
+
+    private var exportStepsCard: some View {
+        MuesliCard(style: .inset, inset: 0) {
+            VStack(spacing: 0) {
+                ForEach(Array(Self.exportSteps.enumerated()), id: \.offset) { index, step in
+                    if index > 0 {
+                        MuesliDivider(tone: .surface)
+                    }
+                    HStack(alignment: .center, spacing: rem(14)) {
+                        Text("\(index + 1)")
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                            .frame(width: rem(24), height: rem(24))
+                            .background(MuesliTheme.surfaceSelected, in: Circle())
+                            .overlay {
+                                Circle().strokeBorder(MuesliTheme.listIron, lineWidth: 1)
+                            }
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: rem(3)) {
+                            Text(step.title)
+                                .font(MuesliTheme.headline())
+                                .foregroundStyle(MuesliTheme.textPrimary)
+                            Text(step.detail)
+                                .font(MuesliTheme.callout())
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing16)
+                    .frame(height: rem(62))
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("How to export from Granola in three steps")
+    }
+
+    private var previewList: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                Text("Preview")
+                    .font(MuesliTheme.sectionHeading())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(records.prefix(50).enumerated()), id: \.offset) { _, record in
+                    VStack(alignment: .leading, spacing: rem(4)) {
+                        Text(record.title.isEmpty ? "Untitled document" : record.title)
+                            .font(MuesliTheme.headline())
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                        Text("Created \(record.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(record.workspace)")
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    MuesliDivider(tone: .surface)
+                }
+                if records.count > 50 {
+                    Text("Previewing the first 50 meetings")
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+            }
+            .padding(MuesliTheme.spacing20)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func reportContent(_ report: GranolaImportReport) -> some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
+            Label {
+                Text(report.imported > 0
+                     ? "Your meetings have been imported."
+                     : "These meetings are already in \(AppIdentity.displayName).")
+            } icon: {
+                MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium)
+            }
+            .font(MuesliTheme.font(.headline))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, MuesliTheme.spacing24)
+        .padding(.top, MuesliTheme.spacing16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var footer: some View {
+        MuesliSheetFooter(height: 60) {
+            if busy {
+                ProgressView().controlSize(MuesliTheme.controlSize(.small))
+                Text("Processing export…")
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+            }
+            MuesliIcon(.lockSimple, size: MuesliTheme.glyphSmall)
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .accessibilityHidden(true)
+            Text("Imported meetings stay on this Mac")
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+            Spacer(minLength: MuesliTheme.spacing8)
+            if report != nil {
+                Button { dismiss() } label: { footerButton("Done") }
+                    .buttonStyle(.muesli(.primary))
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(busy)
+            } else if !records.isEmpty {
+                Button { choosingFiles = true } label: {
+                    footerButton("Choose different files…", systemImage: "folder")
+                }
+                .buttonStyle(.muesli(.secondary))
+                .keyboardShortcut(.defaultAction)
+                .disabled(busy)
+                Button { importRecords() } label: {
+                    footerButton("Import \(records.count) meetings")
+                }
+                .buttonStyle(.muesli(.primary))
+                .disabled(records.isEmpty || busy)
+            } else {
+                Button { dismiss() } label: { footerButton("Cancel") }
+                    .buttonStyle(.muesli(.secondary))
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(busy)
+                Button { choosingFiles = true } label: {
+                    footerButton("Choose ZIP or CSV…", systemImage: "folder")
+                }
+                .buttonStyle(.muesli(.primary))
+                .keyboardShortcut(.defaultAction)
+                .disabled(busy)
+            }
+        }
+    }
+
+    private func footerButton(_ title: String, systemImage: String? = nil) -> some View {
+        HStack(spacing: MuesliTheme.spacing6) {
+            if let systemImage {
+                MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
+            }
+            Text(title)
+                .font(MuesliTheme.headline())
+                .lineLimit(1)
+        }
+        .padding(.horizontal, MuesliTheme.spacing12)
+        .frame(minHeight: rem(28))
+    }
+
     /// The zoomed sheet, capped to the window that presents it and to the screen. The base is the
     /// size at actual size and below, so those steps lay out exactly as before.
     private var sheetSize: CGSize {
         MuesliZoomWindowSizing.sheetContentSize(
-            base: CGSize(width: 620, height: report != nil ? 160 : (records.isEmpty ? 360 : 620)),
+            base: CGSize(width: 620, height: report != nil ? 200 : (records.isEmpty ? 360 : 620)),
             factor: MuesliTheme.zoom.factor, screen: NSScreen.main?.visibleFrame.size,
             presenting: presentingContentSize
         )
@@ -109,91 +240,6 @@ struct GranolaImportView: View {
             defer { busy = false }
             do { report = try await controller.importGranolaMeetings(records) }
             catch { errorMessage = "Nothing was imported. \(error.localizedDescription)" }
-        }
-    }
-}
-
-struct GranolaExportGuideView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
-
-    /// The guide bitmap's own width, which the sheet lays out at actual size.
-    private static let baseGuideWidth: CGFloat = 1048
-
-    var body: some View {
-        Group {
-            if layout.scrolls {
-                ScrollView([.horizontal, .vertical]) {
-                    guide(width: layout.fullWidth)
-                }
-                .frame(width: layout.frameWidth)
-                .frame(maxHeight: scrollHeightLimit)
-            } else {
-                guide(width: layout.frameWidth)
-            }
-        }
-        .background(MuesliTheme.backgroundBase)
-        .overlay(alignment: .topTrailing) {
-            Button { dismiss() } label: {
-                MuesliIcon(.x, size: MuesliTheme.glyphMedium)
-                    .padding(MuesliTheme.spacing8)
-                    .background(.regularMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close guide")
-            .keyboardShortcut(.cancelAction)
-            .padding(MuesliTheme.spacing8)
-        }
-    }
-
-    /// The guide is a bitmap of fixed proportions, so it can only follow the zoom by growing. The
-    /// sheet keeps the width the screen and the presenting window allow, and the guide scrolls
-    /// inside it, which holds the picture at the same scale as the text around it instead of
-    /// showing two scales in one sheet.
-    static func guideLayout(
-        factor: CGFloat, visible: CGSize?, presenting: CGSize? = nil
-    ) -> (fullWidth: CGFloat, frameWidth: CGFloat, scrolls: Bool) {
-        let fullWidth = baseGuideWidth * max(1, factor)
-        let frameWidth = MuesliZoomWindowSizing.sheetContentSize(
-            base: CGSize(width: baseGuideWidth, height: 0), factor: factor,
-            screen: visible, presenting: presenting
-        ).width
-        return (fullWidth: fullWidth, frameWidth: frameWidth, scrolls: fullWidth > frameWidth)
-    }
-
-    private var layout: (fullWidth: CGFloat, frameWidth: CGFloat, scrolls: Bool) {
-        Self.guideLayout(factor: MuesliTheme.zoom.factor, visible: NSScreen.main?.visibleFrame.size,
-                         presenting: presentingContentSize)
-    }
-
-    /// Scrolling stops at the share of the screen the zoomed window sizing already caps at and at
-    /// the presenting window, so the sheet stays inside both. A bound that is missing reads as no
-    /// limit rather than a guessed height.
-    private var scrollHeightLimit: CGFloat {
-        let screen = (NSScreen.main?.visibleFrame.size.height).map { $0 * MuesliZoomWindowSizing.screenShare }
-        return min(screen ?? .infinity, presentingContentSize?.height ?? .infinity)
-    }
-
-    private func guide(width: CGFloat) -> some View {
-        GranolaExportGuideImage()
-            .padding(MuesliTheme.spacing16)
-            .frame(width: width)
-    }
-}
-
-private struct GranolaExportGuideImage: View {
-    private static let image: NSImage? = {
-        guard let url = Bundle.module.url(forResource: "granola-export-guide", withExtension: "png") else { return nil }
-        return NSImage(contentsOf: url)
-    }()
-
-    var body: some View {
-        if let image = Self.image {
-            Image(nsImage: image).resizable().scaledToFit()
-                .accessibilityLabel("Illustrated guide: open Granola’s workspace menu, choose Settings, then Profile. Under Export historical data, choose Generate CSV, select your workspaces, and confirm.")
-        } else {
-            Text("In Granola: Settings → Profile → Export historical data → Generate CSV.")
-                .foregroundStyle(MuesliTheme.textSecondary)
         }
     }
 }

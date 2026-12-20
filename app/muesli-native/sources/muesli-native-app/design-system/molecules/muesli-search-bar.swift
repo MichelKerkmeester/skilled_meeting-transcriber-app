@@ -86,10 +86,20 @@ extension EnvironmentValues {
 }
 
 // MARK: - 4. SEARCH FIELD
-/// A search field drawn bare at the list's 14 point size behind a magnifying glass, with a clear
-/// button at its trailing edge while it holds text. Focus shows only the caret: no focus ring and
-/// no border of any color. Escape empties the field, then gives the keyboard back. A screen that
-/// must keep the keyboard, such as a floating panel, takes Tab with `onTab`.
+/// Keys a picker-style search field hands to the list it filters instead of the field editor.
+/// The field leaves keys to an input method that is still composing marked text.
+struct MuesliSearchFieldKeys {
+    var onMove: (Int) -> Void = { _ in }
+    var onSubmit: () -> Void = {}
+    var onEscape: () -> Void = {}
+}
+
+/// A search field drawn behind a magnifying glass, with a clear button at its trailing edge while
+/// it holds text. A bare field sits at the list's 14 point size and shows focus with its caret
+/// alone. A boxed field fills a sheet or popover and strokes the shared focus ring. Escape empties
+/// the field, then gives the keyboard back. A picker field takes the `keys` form, whose Up, Down,
+/// Return and Escape drive its list while an input method keeps its own keys. A screen that must
+/// keep the keyboard, such as a floating panel, takes Tab with `onTab`.
 struct MuesliSearchField: View {
     let placeholder: String
     @Binding var text: String
@@ -101,7 +111,15 @@ struct MuesliSearchField: View {
     /// Runs in place of letting go of the caret when Escape reaches an empty field, for a field
     /// whose second Escape closes its window, as the Settings window's search does.
     var onEmptyEscape: (() -> Void)?
+    /// Picker keys the list answers, or nil for a plain field whose keys stay in the editor.
+    var keys: MuesliSearchFieldKeys?
+    var chrome: MuesliFieldStyle.Chrome
+    /// The shared field's type role, carrying both its SwiftUI font and its AppKit face so the
+    /// resting text and the editing field stay one point size at every zoom.
+    var font: MuesliTextFont
 
+    /// A plain field whose keys stay in the editor, with optional submit, tab and empty-Escape
+    /// callbacks. The picker callbacks belong to the `keys` initializer instead.
     init(
         _ placeholder: String,
         text: Binding<String>,
@@ -110,7 +128,9 @@ struct MuesliSearchField: View {
         accessibilityIdentifier: String? = nil,
         onSubmit: (() -> Void)? = nil,
         onTab: (() -> Void)? = nil,
-        onEmptyEscape: (() -> Void)? = nil
+        onEmptyEscape: (() -> Void)? = nil,
+        chrome: MuesliFieldStyle.Chrome = .bare,
+        font: MuesliTextFont = .body
     ) {
         self.placeholder = placeholder
         _text = text
@@ -120,32 +140,71 @@ struct MuesliSearchField: View {
         self.onSubmit = onSubmit
         self.onTab = onTab
         self.onEmptyEscape = onEmptyEscape
+        self.keys = nil
+        self.chrome = chrome
+        self.font = font
     }
 
+    /// A picker field whose Up, Down, Return and Escape drive `keys` instead of the editor. The
+    /// picker callbacks live only in `keys`, so this form takes none of the plain field callbacks
+    /// and cannot pass one the picker branch would silently drop.
+    init(
+        _ placeholder: String,
+        text: Binding<String>,
+        isFocused: FocusState<Bool>.Binding,
+        accessibilityLabel: String? = nil,
+        accessibilityIdentifier: String? = nil,
+        keys: MuesliSearchFieldKeys,
+        chrome: MuesliFieldStyle.Chrome = .bare,
+        font: MuesliTextFont = .body
+    ) {
+        self.placeholder = placeholder
+        _text = text
+        self.isFocused = isFocused
+        self.accessibilityLabel = accessibilityLabel
+        self.accessibilityIdentifier = accessibilityIdentifier
+        self.onSubmit = nil
+        self.onTab = nil
+        self.onEmptyEscape = nil
+        self.keys = keys
+        self.chrome = chrome
+        self.font = font
+    }
+
+    @ViewBuilder
     var body: some View {
         HStack(spacing: rem(6)) {
-            TextField("", text: $text)
-                .textFieldStyle(.plain)
-                .focused(isFocused)
-                .focusEffectDisabled()
-                .accessibilityIdentifier(accessibilityIdentifier ?? "")
-                .muesliField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                             leadingSymbol: "magnifyingglass", font: MuesliTheme.font(size: 14),
-                             accessibilityLabel: accessibilityLabel, chrome: .bare)
-                .background(MuesliCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
-                .onSubmit { onSubmit?() }
-                .onExitCommand {
-                    switch MuesliSearchFieldLogic.escape(text: text) {
-                    case .clear: text = ""
-                    case .release:
-                        if let onEmptyEscape { onEmptyEscape() } else { isFocused.wrappedValue = false }
+            if let keys {
+                PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys,
+                                  font: font, zoom: MuesliTheme.zoom.factor)
+                    .muesliPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
+                                       leadingSymbol: "magnifyingglass", font: font.font,
+                                       accessibilityLabel: accessibilityLabel, chrome: chrome)
+                    .accessibilityIdentifier(accessibilityIdentifier ?? "")
+            } else {
+                TextField("", text: $text)
+                    .textFieldStyle(.plain)
+                    .focused(isFocused)
+                    .focusEffectDisabled()
+                    .accessibilityIdentifier(accessibilityIdentifier ?? "")
+                    .muesliField(placeholder, value: text, isFocused: isFocused.wrappedValue,
+                                 leadingSymbol: "magnifyingglass", font: font.font,
+                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
+                    .background(MuesliCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
+                    .onSubmit { onSubmit?() }
+                    .onExitCommand {
+                        switch MuesliSearchFieldLogic.escape(text: text) {
+                        case .clear: text = ""
+                        case .release:
+                            if let onEmptyEscape { onEmptyEscape() } else { isFocused.wrappedValue = false }
+                        }
                     }
-                }
-                .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { _ in
-                    guard let onTab else { return .ignored }
-                    onTab()
-                    return .handled
-                }
+                    .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { _ in
+                        guard let onTab else { return .ignored }
+                        onTab()
+                        return .handled
+                    }
+            }
             if MuesliSearchFieldLogic.showsClearButton(text: text) {
                 MuesliSearchClearButton(action: clear)
             }
@@ -156,6 +215,115 @@ struct MuesliSearchField: View {
         let cleared = MuesliSearchFieldLogic.cleared()
         text = cleared.text
         if cleared.keepsFocus { isFocused.wrappedValue = true }
+    }
+}
+
+/// The native field behind a picker-style shared search field. The AppKit field keeps editing,
+/// undo and input methods, and hands the list keys to `keys` only once no input method is
+/// composing marked text.
+struct PickerFieldBridge: NSViewRepresentable {
+    @Binding var text: String
+    var isFocused: FocusState<Bool>.Binding
+    let keys: MuesliSearchFieldKeys
+    /// The shared field's type role, which supplies the AppKit face at the field's zoom.
+    var font: MuesliTextFont = .body
+    /// A stored zoom value read when the parent builds this field, so a zoom change reaches update.
+    var zoom: CGFloat = MuesliTheme.zoom.factor
+
+    private var nativeFont: NSFont {
+        font.nativeFont(scale: zoom)
+    }
+
+    func makeCoordinator() -> MuesliSearchFieldPickerCoordinator {
+        MuesliSearchFieldPickerCoordinator(keys: keys)
+    }
+
+    func makeNSView(context: Context) -> NSTextField {
+        let field = NSTextField()
+        field.isBordered = false
+        field.drawsBackground = false
+        field.isBezeled = false
+        field.focusRingType = .none
+        field.lineBreakMode = .byTruncatingTail
+        field.cell?.usesSingleLineMode = true
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.delegate = context.coordinator
+        field.font = nativeFont
+        context.coordinator.appliedFont = nativeFont
+        DispatchQueue.main.async { [weak field] in
+            guard let field, let window = field.window, isFocused.wrappedValue else { return }
+            window.makeFirstResponder(field)
+        }
+        return field
+    }
+
+    func updateNSView(_ field: NSTextField, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.keys = keys
+        let binding = _text
+        coordinator.onTextChange = { newValue in
+            if binding.wrappedValue != newValue { binding.wrappedValue = newValue }
+        }
+        let focus = isFocused
+        coordinator.onFocusChange = { focused in
+            if focus.wrappedValue != focused { focus.wrappedValue = focused }
+        }
+        if coordinator.appliedFont != nativeFont {
+            field.font = nativeFont
+            coordinator.appliedFont = nativeFont
+        }
+        if field.stringValue != text, (field.currentEditor() as? NSTextView)?.hasMarkedText() != true {
+            field.stringValue = text
+        }
+        // The shared field style draws the resting text and placeholder itself, so the native
+        // field shows its own text only while it edits.
+        let showingNative = isFocused.wrappedValue && !text.isEmpty
+        field.textColor = showingNative ? NSColor(MuesliFieldStyle.valueColor) : .clear
+        if isFocused.wrappedValue, field.window?.firstResponder !== field.currentEditor(),
+           field.window?.firstResponder !== field {
+            DispatchQueue.main.async { [weak field] in
+                guard let field, let window = field.window, isFocused.wrappedValue else { return }
+                window.makeFirstResponder(field)
+            }
+        }
+    }
+}
+
+/// The delegate of the picker-style shared field. Tests drive the same delegate the window uses,
+/// so keys route to the list exactly once.
+final class MuesliSearchFieldPickerCoordinator: NSObject, NSTextFieldDelegate {
+    var keys: MuesliSearchFieldKeys
+    var onTextChange: ((String) -> Void)?
+    var onFocusChange: ((Bool) -> Void)?
+    var appliedFont: NSFont?
+
+    init(keys: MuesliSearchFieldKeys = MuesliSearchFieldKeys()) {
+        self.keys = keys
+    }
+
+    func controlTextDidBeginEditing(_ notification: Notification) {
+        onFocusChange?(true)
+    }
+
+    func controlTextDidEndEditing(_ notification: Notification) {
+        onFocusChange?(false)
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        guard let field = notification.object as? NSTextField else { return }
+        onTextChange?(field.stringValue)
+    }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        guard !textView.hasMarkedText() else { return false }
+        switch selector {
+        case #selector(NSResponder.moveDown(_:)): keys.onMove(1)
+        case #selector(NSResponder.moveUp(_:)): keys.onMove(-1)
+        case #selector(NSResponder.insertNewline(_:)): keys.onSubmit()
+        case #selector(NSResponder.cancelOperation(_:)): keys.onEscape()
+        default: return false
+        }
+        return true
     }
 }
 

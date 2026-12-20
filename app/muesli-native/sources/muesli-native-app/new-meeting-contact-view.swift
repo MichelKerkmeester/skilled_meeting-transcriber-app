@@ -6,6 +6,16 @@ import AppKit
 import MuesliCore
 import SwiftUI
 
+/// The sheet's copy, pinned so the enablement hint, title and action stay sentence case.
+enum NewMeetingContactCopy {
+    static let title = "New contact"
+    static let detail = "Save this person to Apple Contacts and add them to the meeting."
+    static let nameHint = "Enter a first or last name"
+    static let emailLabel = "Email (optional)"
+    static let save = "Save contact"
+    static let cancel = "Cancel"
+}
+
 struct NewMeetingContactView: View {
     let onCreated: (MeetingParticipantDraft) -> Void
 
@@ -24,10 +34,10 @@ struct NewMeetingContactView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-                Text("Create New Contact")
+            VStack(alignment: .leading, spacing: rem(4)) {
+                Text(NewMeetingContactCopy.title)
                     .font(MuesliTheme.title2())
-                Text("Save this person to Apple Contacts and add them to the meeting.")
+                Text(NewMeetingContactCopy.detail)
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
@@ -35,7 +45,7 @@ struct NewMeetingContactView: View {
             Grid(alignment: .leading, horizontalSpacing: MuesliTheme.spacing12, verticalSpacing: MuesliTheme.spacing12) {
                 contactField("First name", text: $draft.givenName, field: .firstName)
                 contactField("Last name", text: $draft.familyName, field: .lastName)
-                contactField("Email", text: $draft.emailAddress, field: .email)
+                contactField(NewMeetingContactCopy.emailLabel, text: $draft.emailAddress, field: .email)
             }
 
             HStack(spacing: MuesliTheme.spacing12) {
@@ -45,11 +55,15 @@ struct NewMeetingContactView: View {
                     Text("Saving to Contacts…")
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
+                } else if !draft.canSave {
+                    Text(NewMeetingContactCopy.nameHint)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
                 }
 
                 Spacer()
 
-                Button("Cancel") {
+                Button(NewMeetingContactCopy.cancel) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -57,8 +71,8 @@ struct NewMeetingContactView: View {
                 Button {
                     save()
                 } label: {
-                    Text("Save Contact")
-                        .font(MuesliTheme.captionSemibold())
+                    Text(NewMeetingContactCopy.save)
+                        .font(MuesliTheme.font(size: 12, weight: .semibold))
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
@@ -94,12 +108,12 @@ struct NewMeetingContactView: View {
             Text(label)
                 .font(MuesliTheme.callout())
                 .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(78), alignment: .trailing)
+                .frame(width: rem(96), alignment: .trailing)
             TextField("", text: text)
                 .textFieldStyle(.plain)
                 .focused($focusedField, equals: field)
                 .muesliField(label, value: text.wrappedValue, isFocused: focusedField == field)
-                .frame(minWidth: rem(270))
+                .frame(minWidth: rem(252))
         }
     }
 

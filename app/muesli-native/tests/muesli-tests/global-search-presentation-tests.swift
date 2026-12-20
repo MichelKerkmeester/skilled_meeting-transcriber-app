@@ -2,7 +2,9 @@
 // MODULE: Global Search Presentation Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import MuesliCore
 @testable import MuesliNativeApp
@@ -243,5 +245,61 @@ struct GlobalSearchPresentationTests {
         #expect(!model.isLoading)
         model.move(1)
         #expect(model.selection == nil)
+    }
+
+    @Test("The panel reads All history until the first search completes")
+    @MainActor func allHistoryUntilFirstSearch() async {
+        let model = GlobalSearchPresentation()
+        #expect(!model.hasCompletedSearch)
+        #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
+                                               hasCompleted: model.hasCompletedSearch) == "All history")
+        await model.refresh(.init(text: "orchid"), debounce: false) { _ in [] }
+        #expect(model.hasCompletedSearch)
+        #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
+                                               hasCompleted: model.hasCompletedSearch) == "0 results")
+        await model.refresh(.init(text: " "), debounce: false) { _ in [] }
+        #expect(!model.hasCompletedSearch)
+    }
+
+    @Test("Selection follows the record ID when results reorder by sort")
+    @MainActor func selectionFollowsRecordID() async {
+        let model = GlobalSearchPresentation()
+        let first = GlobalSearchResult(kind: .meeting, sourceID: "a", date: Date(), title: "A", excerpt: "",
+                                       appName: "", bundleID: "", mediaAvailable: false)
+        var second = GlobalSearchResult(kind: .meeting, sourceID: "b", date: Date(), title: "B", excerpt: "",
+                                        appName: "", bundleID: "", mediaAvailable: false)
+        second.matchCount = 3
+        var countedFirst = first; countedFirst.matchCount = 1
+        await model.refreshResponse(.init(text: "x"), debounce: false, summarize: { page, _ in
+            page.map { $0.id == "a" ? countedFirst : second }
+        }) { _ in .init(results: [first, second]) }
+        model.selection = model.results.first?.id
+        model.sort = .matches
+        #expect(model.results.map(\.id) == ["meeting:b", "meeting:a"])
+        #expect(model.selection == "meeting:a")
+        model.sort = .date
+        #expect(model.results.map(\.id) == ["meeting:a", "meeting:b"])
+        #expect(model.selection == "meeting:a")
+    }
+
+    @Test("The overlay keeps keys in the foreground and restores the responder and meeting selection")
+    @MainActor func overlayFocusAndSelection() {
+        // The screens beneath a presented panel read the suspension environment and stand aside.
+        var environment = EnvironmentValues()
+        #expect(!environment.muesliKeyMonitorsSuspended)
+        environment.muesliKeyMonitorsSuspended = true
+        #expect(!MuesliKeyMonitor.isActive(true, suspended: environment.muesliKeyMonitorsSuspended))
+        // Command-K belongs to the foreground panel's key logic.
+        #expect(GlobalSearchKeyLogic.outcome(for: .shortcut(GlobalSearchShortcuts.actions)) == .toggleActions)
+        // Dismissal returns the keyboard to the plain view that held it.
+        let view = NSView()
+        #expect(GlobalSearchFocusReturn.returnTarget(for: view) === view)
+        #expect(GlobalSearchFocusReturn.returnTarget(for: nil) == nil)
+        // Presenting and dismissing the panel leaves the meeting selection alone.
+        let state = AppState()
+        state.selectedMeetingID = 42
+        state.globalSearchPresented = true
+        state.globalSearchPresented = false
+        #expect(state.selectedMeetingID == 42)
     }
 }

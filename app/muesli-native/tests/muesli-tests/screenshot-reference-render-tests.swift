@@ -19,6 +19,7 @@ import AIElementsSwift
 import AppKit
 import AVFoundation
 import Foundation
+import SQLite3
 @testable import MuesliCore
 import SwiftUI
 import Testing
@@ -217,6 +218,14 @@ final class Fixture {
     var templatesRenderState: TemplatesPageRenderState?
     /// Set while a Templates picture carries the invented custom templates, so reset clears them.
     var seededTemplates = false
+    /// The notes and transcripts replaced for the global search result fixtures, restored by reset.
+    private var betaSearchOriginals: [(id: Int64, notes: String, transcript: String)] = []
+    /// The synthetic database and explicit choice for the speaker picker fixture.
+    var speakerPickerDatabaseURL: URL?
+    var speakerPickerSelectedPersonID: String?
+    /// The review fixture's seeded recording meeting and the cleared recording path, put back by reset.
+    private var reviewSeededMeetingID: Int64?
+    private var reviewClearedRecordingID: Int64?
     /// The sidebar model a picture draws from. Reset replaces it so no compact state leaks.
     var sidebarPresentation = DashboardSidebarPresentation()
 
@@ -448,6 +457,21 @@ final class Fixture {
         shortcutsPreview = nil
         state.sparkleUpdateStatus = .idle
         templatesRenderState = nil
+        if !betaSearchOriginals.isEmpty {
+            for original in betaSearchOriginals {
+                try? store.updateMeetingNotes(id: original.id, formattedNotes: original.notes)
+                try? store.updateMeetingTranscript(id: original.id, rawTranscript: original.transcript)
+            }
+            betaSearchOriginals = []
+        }
+        if let id = reviewSeededMeetingID {
+            try? store.deleteMeeting(id: id)
+            reviewSeededMeetingID = nil
+        }
+        if let id = reviewClearedRecordingID {
+            try? store.updateMeetingSavedRecordingPath(id: id, path: recordingPath)
+            reviewClearedRecordingID = nil
+        }
         sidebarPresentation = DashboardSidebarPresentation()
         if seededTemplates {
             seededTemplates = false
@@ -476,6 +500,84 @@ final class Fixture {
         for id in boardFolderIDs.reversed() { try? store.deleteFolder(id: id) }
         boardFolderIDs = []
         controller.syncAppState()
+    }
+
+    /// Gives eight invented meetings exact match counts, a distinguishing sentence after the hit
+    /// and dates descending from 9 Oct to 2 Oct, so the count column and order stay deterministic.
+    func seedBetaSearchNotes() {
+        let fixtures: [(title: String, notes: String)] = [
+            ("Zorvane quarterly planning", "The team plans to ship the beta on Friday, 10 Oct. The beta budget is approved and the beta launch stays on track."),
+            ("Vantor budget review", "Later the group will agree on the beta budget today."),
+            ("Quillet design review", "This afternoon we will send beta invites to five partners. The beta list is ready and the beta page is live."),
+            ("Brennix Labs onboarding", "Next week we will enable the beta for new hires. The beta guides are ready and the beta rollout starts Monday."),
+            ("Telodo roadmap sync", "After the review we will move the beta to November."),
+            ("Fen-Karu launch retro", "For now we will keep the beta open another week. The beta feedback is useful and the beta group meets again."),
+            ("Silparth hiring loop", "From Monday we will staff the beta support rotation. The beta rota is ready and the beta team starts soon."),
+            ("Orvel partner check-in", "Once legal signs we will join the beta after legal review. The beta contract is signed and the beta access is open."),
+        ]
+        guard let meetings = try? store.recentMeetings(limit: 50) else { return }
+        for (title, notes) in fixtures {
+            guard let meeting = meetings.first(where: { $0.title == title }) else { continue }
+            betaSearchOriginals.append((meeting.id, meeting.formattedNotes, meeting.rawTranscript))
+            try? store.updateMeetingNotes(id: meeting.id, formattedNotes: notes)
+            try? store.updateMeetingTranscript(id: meeting.id, rawTranscript: "Synthetic fixture transcript.")
+        }
+    }
+
+    /// Builds the speaker picker fixture database: three people, two of them sharing a display
+    /// name, each attached to a different meeting so their row carries a meeting cue.
+    func seedSpeakerPickerBoard() {
+        let url = support.appendingPathComponent("speaker-picker-board.db")
+        try? FileManager.default.removeItem(at: url)
+        let store = DictationStore(databaseURL: url)
+        try? store.migrateIfNeeded()
+        var db: OpaquePointer?
+        if sqlite3_open(url.path, &db) == SQLITE_OK {
+            let sql = """
+                INSERT INTO meeting_people(id, display_name) VALUES
+                    ('person:picker-avery-1', 'Avery Quinn'),
+                    ('person:picker-avery-2', 'Avery Quinn'),
+                    ('person:picker-sam', 'Sam Ortega')
+                """
+            sqlite3_exec(db, sql, nil, nil, nil)
+            sqlite3_close(db)
+        }
+        let rows: [(title: String, daysBefore: Double, identifier: String, name: String, personID: String)] = [
+            ("Quillet design review", 1, "contact:picker-avery-1", "Avery Quinn", "person:picker-avery-1"),
+            ("Telodo roadmap", 3, "contact:picker-avery-2", "Avery Quinn", "person:picker-avery-2"),
+            ("Brennix onboarding", 2, "contact:picker-sam", "Sam Ortega", "person:picker-sam"),
+        ]
+        for row in rows {
+            let start = SampleLibrary.base.addingTimeInterval(-row.daysBefore * 86_400 - 3_600)
+            guard let id = try? store.insertMeeting(
+                title: row.title, calendarEventID: nil, startTime: start,
+                endTime: start.addingTimeInterval(1_920), rawTranscript: "synthetic",
+                formattedNotes: "", micAudioPath: nil, systemAudioPath: nil
+            ) else { continue }
+            try? store.attachMeetingParticipant(
+                meetingID: id,
+                participant: MeetingParticipantDraft(
+                    participantIdentifier: row.identifier, displayName: row.name,
+                    emailAddress: nil, personID: row.personID
+                )
+            )
+        }
+        speakerPickerDatabaseURL = url
+        speakerPickerSelectedPersonID = "person:picker-avery-1"
+    }
+
+    /// Gives the review fixture its one eligible recording: Quillet design review on 8 Oct 2026
+    /// for 32 minutes, while the library's own recording meeting sits aside for the shot.
+    func seedReviewBoardCandidate() {
+        try? store.updateMeetingSavedRecordingPath(id: playerMeetingID, path: nil)
+        reviewClearedRecordingID = playerMeetingID
+        let start = Date(timeIntervalSince1970: 1_791_453_600)
+        reviewSeededMeetingID = try? store.insertMeeting(
+            title: "Quillet design review", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_920), rawTranscript: SampleLibrary.transcript,
+            formattedNotes: SampleLibrary.notes, micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: recordingPath
+        )
     }
 
     /// Adds the two invented custom templates to the fixture config, one prompt-only and one
@@ -1967,6 +2069,7 @@ enum ScreenCatalog {
                 fixture.controller.performSearch(query: "Quillet")
             },
             page("46g-panel-global-search-overlay", "Global search floating over the dimmed Meetings list with \"beta\" typed, as it shows after its fade in") { fixture in
+                fixture.seedBetaSearchNotes()
                 fixture.showToday()
                 fixture.panelSearch = "beta"
                 fixture.appState.globalSearchPresented = true
@@ -2413,56 +2516,62 @@ enum ScreenCatalog {
                 AnyView(NewMeetingContactView(onCreated: { _ in }))
             },
             // The list loads after the first layout, so the sheet gets the height it settles at.
-            sheet("43-sheet-speaker-assignment", "Name a speaker sheet, three people to pick from", width: 300, size: NSSize(width: 300, height: 300)) { fixture in
+            sheet("43-sheet-speaker-assignment", "Name a speaker sheet, two namesakes told apart by meeting cue and an explicit choice", width: 300,
+                  size: NSSize(width: 300, height: 300), prepare: { $0.seedSpeakerPickerBoard() }) { fixture in
                 AnyView(MeetingSpeakerAssignmentView(
                     label: "Speaker 3",
                     currentPersonID: nil,
-                    databaseURL: fixture.support.appendingPathComponent("muesli.db"),
+                    databaseURL: fixture.speakerPickerDatabaseURL ?? fixture.support.appendingPathComponent("muesli.db"),
                     onChoose: { _ in },
-                    onCancel: {}
+                    onCancel: {},
+                    initialExplicitPersonID: fixture.speakerPickerSelectedPersonID
                 ))
             },
-            sheet("44-sheet-granola-import", "Granola import sheet, the export guide", width: 0) { fixture in
+            sheet("44-sheet-granola-import", "Granola import sheet with the three scalable export steps and the footer actions", width: 0) { fixture in
                 AnyView(GranolaImportView(controller: fixture.controller))
             },
-            sheet("45-sheet-iphone-pairing", "iPhone pairing sheet with an invented code, waiting for the device", width: 0) { _ in
+            sheet("45-sheet-iphone-pairing", "iPhone pairing sheet with an invented code, waiting for the device and copied feedback", width: 0) { _ in
                 AnyView(IPhoneBridgeQRCodeSheet(
                     deepLinkURL: URL(string: "muesli://pair?code=FIXTURE")!,
-                    isWaitingForDevice: true
+                    isWaitingForDevice: true,
+                    initialCopied: true
                 ))
             },
             // The panel is a fixed 780 by 580 sheet at 100 percent, so its shots are drawn at that size.
-            sheet("46-panel-global-search", "Global search panel, nothing typed", width: 620) { fixture in
+            sheet("46-panel-global-search", "Global search panel, nothing typed: All history before the first search", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState)
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
-            sheet("46b-panel-global-search-results", "Global search panel, one-line results for a typed word", width: 620) { fixture in
+            sheet("46b-panel-global-search-results", "Global search panel, one-line results for a typed word with shared title and excerpt highlights", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "review")
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             // The panel opens its action panel on appear, after a fitted picture would be measured,
             // so this shot takes the height the panel grows to: the search line, the panel and the bar.
-            sheet("46c-panel-global-search-actions", "Global search panel, results with the action panel open", width: 620,
+            sheet("46c-panel-global-search-actions", "Global search panel, results with the bounded action panel open on the selected meeting and Search filters", width: 620,
                   size: NSSize(width: 620, height: 283)) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "review")
                     .environment(\.meetingsListOpenPanel, .actions)
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
-            sheet("46d-panel-global-search-counts", "Global search panel: each result's match count and the sentence that holds the match", width: 620) { fixture in
+            sheet("46d-panel-global-search-counts", "Global search panel: eight beta results with match counts, centred excerpts and the All kinds · By date trigger", width: 620,
+                  prepare: { $0.seedBetaSearchNotes() }) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "beta")
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
-            sheet("46e-panel-global-search-sort-matches", "Global search panel sorted by matches from the scope chip, the most matches first", width: 620) { fixture in
+            sheet("46e-panel-global-search-sort-matches", "Global search panel sorted by matches from the scope chip: All kinds · By matches and the most matches first", width: 620,
+                  prepare: { $0.seedBetaSearchNotes() }) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "beta",
                                           initialSort: .matches)
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
-            sheet("46f-panel-global-search-no-matches", "Global search panel, a word nothing holds", width: 620) { fixture in
+            sheet("46f-panel-global-search-no-matches", "Global search panel, a word nothing holds: a shorter term is suggested", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "zeppelin")
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
-            sheet("47-sheet-speaker-backfill", "Review older meetings sheet, one meeting to review", width: 0) { fixture in
-                AnyView(SpeakerBackfillReviewView(controller: fixture.controller).padding(20))
+            sheet("47-sheet-speaker-backfill", "Review older meetings sheet, one meeting to review named by title, date and duration", width: 0,
+                  size: NSSize(width: 748, height: 156), prepare: { $0.seedReviewBoardCandidate() }) { fixture in
+                AnyView(SpeakerBackfillReviewView(controller: fixture.controller))
             },
         ]
         shots += [
@@ -2920,6 +3029,16 @@ enum ComponentCatalog {
 
     private static func row(_ label: String, @ViewBuilder _ content: () -> some View) -> some View {
         StateRow(label: label, content: content)
+    }
+
+    /// One labeled footer sample, drawn full width under its label.
+    private static func footerSample<Footer: View>(_ label: String, @ViewBuilder _ footer: () -> Footer) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(MuesliTheme.metadata())
+                .foregroundStyle(MuesliTheme.textTertiary)
+            footer()
+        }
     }
 
     /// The Today band at band width with one live card and one upcoming card, including the
@@ -3611,6 +3730,65 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("row") { HStack(spacing: 8) { ForEach(["Avery Quinn", "Jordan Vale", "Sam Ortega"], id: \.self) { MuesliAvatar(name: $0) } } }
                     row("header") { MuesliAvatar(name: "Avery Quinn", size: 32, fontSize: 12) }
+                })
+            },
+            gallery("sheet-footer", "Sheet footers: the 60 point bar with leading status and trailing actions, the 50 point picker bar at a 16 point inset and the 50 point review bar at a 20 point inset", width: 640) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 14) {
+                    footerSample("60 point, status and actions") {
+                        MuesliSheetFooter(height: 60) {
+                            MuesliIcon(.lockSimple, size: MuesliTheme.glyphSmall)
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                            Text("Imported meetings stay on this Mac")
+                                .font(MuesliTheme.caption())
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                            Spacer(minLength: MuesliTheme.spacing8)
+                            Button {} label: {
+                                Text("Cancel")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.secondary))
+                            Button {} label: {
+                                Text("Choose ZIP or CSV…")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.primary))
+                        }
+                    }
+                    footerSample("50 point, picker inset and actions") {
+                        MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing16) {
+                            Spacer(minLength: 0)
+                            Button {} label: {
+                                Text("Cancel")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.secondary))
+                            Button {} label: {
+                                Text("Assign")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.primary))
+                        }
+                    }
+                    footerSample("50 point, review inset and action") {
+                        MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing20) {
+                            Spacer(minLength: 0)
+                            Button {} label: {
+                                Text("Cancel")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.secondary))
+                        }
+                    }
                 })
             },
             gallery("divider", "Dividers: surface and list tone, horizontal and vertical", width: 420) { _ in

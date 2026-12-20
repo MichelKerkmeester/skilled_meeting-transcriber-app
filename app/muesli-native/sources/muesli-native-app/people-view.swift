@@ -39,6 +39,7 @@ struct PeopleView: View {
     @State private var expanded: Set<String> = []
     @State private var player = SpeakerSamplePlayer()
     @State private var sheets = PeopleSheetFlow()
+    @State private var reviewPhase: SpeakerBackfillReviewModel.Phase = .idle
     @State private var undoFailedBatchID: String?
     @State private var contactNameTarget: PersonWithVoice?
     @State private var forgetTarget: PersonWithVoice?
@@ -984,7 +985,7 @@ struct PeopleView: View {
             PeopleCard {
                 SettingsRow(
                     label: "Review older meetings",
-                    description: "Listens again to meetings with a kept recording and suggests names from stored voices. Nothing is named until you accept it.",
+                    description: SpeakerBackfillReviewCopy.detail,
                     controlWidth: nil
                 ) {
                     Button { sheets.open(.review) } label: { PeopleActionLabel("Review…") }
@@ -1093,24 +1094,31 @@ struct PeopleView: View {
     }
 
     private var reviewSheet: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            ScrollView {
-                SpeakerBackfillReviewView(controller: controller)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            HStack {
-                Spacer()
-                Button { sheets.close() } label: { PeopleActionLabel("Done") }
-                    .buttonStyle(.muesli(.primary))
-                    .keyboardShortcut(.defaultAction)
+        VStack(spacing: 0) {
+            SpeakerBackfillReviewView(
+                controller: controller,
+                onCancel: { sheets.close() },
+                onPhaseChange: { reviewPhase = $0 }
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The idle state owns its own Cancel and Start review footer. The host adds Done only
+            // once a finished report needs a clear way out.
+            if SpeakerBackfillReviewCopy.showsHostDone(reviewPhase) {
+                HStack(spacing: MuesliTheme.spacing8) {
+                    Spacer(minLength: 0)
+                    Button { sheets.close() } label: { PeopleActionLabel("Done") }
+                        .buttonStyle(.muesli(.primary))
+                        .keyboardShortcut(.defaultAction)
+                }
+                .padding(MuesliTheme.spacing16)
             }
         }
-        .padding(MuesliTheme.spacing24)
         // The sheet grows with the zoom but stays inside the screen, so the top zoom steps
         // never push it past a laptop display. At 100% and below it keeps its base size.
         .frame(minWidth: reviewSheetMinimum.width, idealWidth: reviewSheetIdeal.width,
                minHeight: reviewSheetMinimum.height, idealHeight: reviewSheetIdeal.height)
         .background(MuesliTheme.backgroundBase)
+        .onAppear { reviewPhase = .idle }
     }
 
     // MARK: - 10. HELPERS

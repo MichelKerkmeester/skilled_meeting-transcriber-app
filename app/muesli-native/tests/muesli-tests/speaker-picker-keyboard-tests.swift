@@ -9,9 +9,9 @@ import SwiftUI
 import Testing
 @testable import MuesliNativeApp
 
-/// The picker's search field drives the list from the keyboard. These tests drive the real field
-/// delegate and the real view over a synthetic store, because the pure helpers alone cannot show
-/// that the keys reach them.
+/// The picker's shared search field drives the list from the keyboard. These tests drive the real
+/// field delegate and the real view over a synthetic store, because the pure helpers alone cannot
+/// show that the keys reach them.
 @MainActor
 @Suite("Speaker picker keyboard", .serialized)
 struct SpeakerPickerKeyboardTests {
@@ -21,17 +21,16 @@ struct SpeakerPickerKeyboardTests {
         var escapes = 0
     }
 
-    private func coordinator(_ calls: Calls) -> SpeakerPickerSearchField.Coordinator {
-        let field = SpeakerPickerSearchField(
-            text: .constant(""),
+    private func coordinator(_ calls: Calls) -> MuesliSearchFieldPickerCoordinator {
+        MuesliSearchFieldPickerCoordinator(keys: MuesliSearchFieldKeys(
             onMove: { calls.moves.append($0) },
             onSubmit: { calls.submits += 1 },
             onEscape: { calls.escapes += 1 }
-        )
-        return SpeakerPickerSearchField.Coordinator(field)
+        ))
     }
 
-    private func press(_ selector: Selector, in coordinator: SpeakerPickerSearchField.Coordinator, textView: NSTextView = NSTextView()) -> Bool {
+    private func press(_ selector: Selector, in coordinator: MuesliSearchFieldPickerCoordinator,
+                       textView: NSTextView = NSTextView()) -> Bool {
         coordinator.control(NSTextField(), textView: textView, doCommandBy: selector)
     }
 
@@ -74,6 +73,57 @@ struct SpeakerPickerKeyboardTests {
         #expect(MeetingSpeakerAssignmentView.returnChoice(highlighted: "a", ids: ["a"], loadedQuery: "", query: "") == "a")
     }
 
+    @Test("Two people with one display name need an explicit selection before Return or Assign commits")
+    func ambiguousNamesakeRule() {
+        let names = ["p1": "Avery Quinn", "p2": "Avery Quinn", "p3": "Sam Ortega"]
+        #expect(MeetingSpeakerAssignmentView.isAmbiguous(name: "avery quinn", names: names))
+        #expect(!MeetingSpeakerAssignmentView.isAmbiguous(name: "Sam Ortega", names: names))
+        #expect(MeetingSpeakerAssignmentView.returnSelection(
+            highlighted: "p1", explicit: nil, names: names, ids: ["p1", "p2", "p3"],
+            addName: nil, loadedQuery: "", query: "") == nil)
+        #expect(MeetingSpeakerAssignmentView.returnSelection(
+            highlighted: "p1", explicit: "p1", names: names, ids: ["p1", "p2", "p3"],
+            addName: nil, loadedQuery: "", query: "") == .person("p1"))
+        #expect(MeetingSpeakerAssignmentView.returnSelection(
+            highlighted: "p3", explicit: nil, names: names, ids: ["p1", "p2", "p3"],
+            addName: nil, loadedQuery: "", query: "") == .person("p3"))
+        #expect(MeetingSpeakerAssignmentView.assignTarget(highlighted: "p1", explicit: nil, names: names) == nil)
+        #expect(MeetingSpeakerAssignmentView.assignTarget(highlighted: "p1", explicit: "p2", names: names) == "p2")
+        #expect(MeetingSpeakerAssignmentView.assignTarget(highlighted: "p3", explicit: nil, names: names) == "p3")
+        #expect(MeetingSpeakerAssignmentView.cueDateText(Date(timeIntervalSince1970: 1_759_913_600),
+                                                       locale: Locale(identifier: "en_GB"),
+                                                       timeZone: TimeZone(identifier: "UTC")!) == "8 Oct")
+    }
+
+    @Test("A person's meeting cue names their newest shared meeting and its date")
+    func meetingCueRead() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("muesli-picker-cue-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("muesli.db"))
+        try store.migrateIfNeeded()
+        let older = Date(timeIntervalSince1970: 1_759_913_600)
+        let newer = older.addingTimeInterval(86_400 * 2)
+        for (title, date) in [("Telodo roadmap sync", older), ("Brennix onboarding", newer)] {
+            let id = try store.insertMeeting(title: title, calendarEventID: nil, startTime: date,
+                                             endTime: date.addingTimeInterval(1_800), rawTranscript: "", formattedNotes: "",
+                                             micAudioPath: nil, systemAudioPath: nil)
+            try store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+                participantIdentifier: "synthetic-cue", displayName: "Avery Quinn", emailAddress: nil))
+        }
+        let olderMeetingID = try #require(try store.recentMeetings(limit: 10).first { $0.title == "Telodo roadmap sync" }?.id)
+        try store.attachMeetingParticipant(meetingID: olderMeetingID, participant: MeetingParticipantDraft(
+            participantIdentifier: "synthetic-cue-b", displayName: "Nova Quilt", emailAddress: nil))
+        let personID = try #require(try store.searchMeetingPeople(query: "Avery").first?.personID)
+        let novaID = try #require(try store.searchMeetingPeople(query: "Nova").first?.personID)
+        let cues = try store.meetingPersonCues(forPersonIDs: [personID, novaID, personID, "person:missing"])
+        #expect(cues[personID]?.title == "Brennix onboarding")
+        #expect(cues[personID]?.startTime == newer)
+        #expect(cues[novaID]?.title == "Telodo roadmap sync")
+        #expect(cues[novaID]?.startTime == older)
+        #expect(cues["person:missing"] == nil)
+    }
+
     private func find<T: NSView>(_ type: T.Type, in view: NSView) -> T? {
         if let match = view as? T { return match }
         for sub in view.subviews { if let found = find(type, in: sub) { return found } }
@@ -114,7 +164,7 @@ struct SpeakerPickerKeyboardTests {
         defer { window.contentView = nil }
         host.layoutSubtreeIfNeeded()
         let field = try #require(find(NSTextField.self, in: host))
-        let coordinator = try #require(field.delegate as? SpeakerPickerSearchField.Coordinator)
+        let coordinator = try #require(field.delegate as? MuesliSearchFieldPickerCoordinator)
         func pressReturn() { _ = coordinator.control(field, textView: NSTextView(), doCommandBy: #selector(NSResponder.insertNewline(_:))) }
         func waitUntilReturnPicks() async -> Bool {
             for _ in 0..<160 {
