@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: d7198b485286a459adb1d52f193eed1c9e6e07b1
+Head: 9ab1bc023369fe46c0cbc956e038ad5e3791aed9
 tree: the working tree at that commit, built in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-19, oldest runs kept and the changed screen and component pictures redrawn at head 46feb5b6
+taken: 2026-12-20, oldest runs kept and the changed screen and component pictures redrawn at head 9ab1bc02
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 189 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 198 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -224,6 +224,15 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 05m-meeting-transcript-1440 | Approved Transcript board at 1440 by 900: the find bar with the exporter query and 2 of 4 count, speaker gutter turns with the active 08:24 row and shared search highlight, context rail and action bar | 1440x900 | - | [dark](./dark/05m-meeting-transcript-1440.png) |
 | 07m-meeting-recording-1440 | Approved Recording board at 1440 by 900: path bar layout chooser, 104 point header, 68 point recording bar with 21:09, two panes My notes and Live transcript with Live and Following live, and Live notes action bar | 1440x900 | - | [dark](./dark/07m-meeting-recording-1440.png) |
 | 10m-meeting-processing-1440 | Approved Processing board at 1440 by 900: 960 point Processing on this Mac progress banner with Recording saved, Transcription 04:12 of 32:00 transcribed and Summary Waiting for transcript rows, 760 point editable My notes and My notes action bar | 1440x900 | - | [dark](./dark/10m-meeting-processing-1440.png) |
+| 04p-notes-editor-1440 | Approved notes Editor board at 1440 by 900: always-editable notes with caret in Summary, persistent 40 point notes toolbar, decisions with time links, action items with owner, due and timestamp chips, page actions beside tabs and the Notes footer with Saved on this Mac | 1440x900 | - | [dark](./dark/04p-notes-editor-1440.png) |
+| 04q-notes-drag-1440 | Approved notes Drag board at 1440 by 900: grouped action items by owner, hover handles on the dragged row, floating 660 point tilted preview, 2 point drop line with its dot and the Assign to Jordan Vale label | 1440x900 | - | [dark](./dark/04q-notes-drag-1440.png) |
+| 04r-notes-block-menu-1440 | Approved notes Block board at 1440 by 900: decision block on its selected plate, the 268 point block action MuesliActionPanel with Search actions, the 224 point Turn into second panel with More types and the toolbar showing Numbered | 1440x900 | - | [dark](./dark/04r-notes-block-menu-1440.png) |
+| 04s-notes-slash-1440 | Approved notes Slash board at 1440 by 900: slash trigger in an empty line under Summary, the 486 point two-column Search blocks MuesliActionPanel with Meeting, Text, Lists and Other blocks groups and the toolbar showing Text | 1440x900 | - | [dark](./dark/04s-notes-slash-1440.png) |
+| 04t-notes-select-1440 | Approved notes Select board at 1440 by 900: selected text on the dictionary import task with the neutral selection plate and the 460 point selection bubble with block type, marks, Ask and the four skills | 1440x900 | - | [dark](./dark/04t-notes-select-1440.png) |
+| 04u-notes-review-1440 | Approved notes Review board at 1440 by 900: the 696 point Ask suggestion card under the selected task with Improve writing, Ask · On this Mac, proposed text, quiet Discard and primary Accept | 1440x900 | - | [dark](./dark/04u-notes-review-1440.png) |
+| 04v-notes-tasks-1440 | Approved notes Tasks board at 1440 by 900: action items grouped by owner with counts, checkboxes, owner, due and timestamp chips, add item rows and the block handle on the edited task | 1440x900 | - | [dark](./dark/04v-notes-tasks-1440.png) |
+| 04w-notes-narrow-740 | Approved notes Narrow board at 740 by 900: 68 point rail, 624 point content and toolbar with More formatting overflow, shortened Regenerate page action, right-aligned decision time links and the fitting Notes footer | 740x900 | - | [dark](./dark/04w-notes-narrow-740.png) |
+| 04x-notes-actions-840 | Approved notes Actions board at 840 by 540: the 792 point Transcript and All meetings cards with 48 point headers, page actions, find and search rows, 42 point rows and 38 point footers | 840x540 | - | [dark](./dark/04x-notes-actions-840.png) |
 ## Not captured
 
 | Surface | Reason |

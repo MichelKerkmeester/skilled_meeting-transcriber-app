@@ -1,10 +1,61 @@
 kind	name	theme	file	width	height	stable	state
+screens	01-meetings-list	dark	screens/dark/01-meetings-list.png	1225	800	stable	Meetings opening on its default Columns view at All meetings: column 1 with All meetings, Unfiled and the folders, the Up next row, day-grouped meeting rows with a folder chip, an avatar stack, the time and the length, the one-row header with the full path, the meta figure and the view switch, and the preview pane
+screens	01b-meetings-action-panel	dark	screens/dark/01b-meetings-action-panel.png	1225	800	stable	Meetings list with the action panel open for the selected meeting
+screens	01c-meetings-chat-panel	dark	screens/dark/01c-meetings-chat-panel.png	1225	800	stable	Meetings list with the floating Ask panel open over the action bar
+screens	01c-meetings-chat-panel-200	dark	screens/dark/01c-meetings-chat-panel-200.png	1225	800	stable	Meetings list with the floating Ask panel at 200 percent zoom
+screens	01c-meetings-chat-panel-min	dark	screens/dark/01c-meetings-chat-panel-min.png	520	760	stable	Meetings list with the floating Ask panel at the 520 point minimum window width
+screens	01c-meetings-chat-panel-expanded	dark	screens/dark/01c-meetings-chat-panel-expanded.png	1225	800	stable	Meetings list with the floating Ask panel opened on a saved conversation: the 44 point header with its title and model, the gray question pill, the plain answer and the composer, inside one frame
+screens	01f-meetings-search-counts	dark	screens/dark/01f-meetings-search-counts.png	1225	800	stable	Meetings searched for "launch": the shared search bar with its total, and each meeting's match count in title, notes and transcript
+screens	01d-meetings-narrow	dark	screens/dark/01d-meetings-narrow.png	860	760	stable	Meetings in a narrow window: the content cannot hold two 220 point columns, so the browser resolves to List at All meetings and the preview pane is hidden
+screens	01s-sidebar-compact-rail-600	dark	screens/dark/01s-sidebar-compact-rail-600.png	600	760	stable	Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it
+screens	01t-sidebar-compact-overlay-600	dark	screens/dark/01t-sidebar-compact-overlay-600.png	600	760	stable	Meetings list at a 600 point compact width with the sidebar opened as the overlay: the full 196 point sidebar on a raised surface with a shadow, a scrim over the detail and the detail width unchanged
+screens	01h-meetings-grouped-by-folder	dark	screens/dark/01h-meetings-grouped-by-folder.png	1225	800	stable	Meetings root in Icons view: All meetings and Unfiled pinned above the Folders section of timeline tiles, the icon-size slider in the one-row header beside the view switch, and the library summary in the preview pane
+screens	01l-meetings-grouped-collapsed	dark	screens/dark/01l-meetings-grouped-collapsed.png	1225	800	stable	Meetings root in List view: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People, All meetings and Unfiled first, Client projects folded open to show Workshops, and the folder summary in the preview pane
+screens	01m-meetings-folder-filter-grouped	dark	screens/dark/01m-meetings-folder-filter-grouped.png	1225	800	stable	Icons view inside Client projects: the Workshops tile in the Folders section, then the folder's own meetings as week-grouped list rows rather than thumbnails, and the path Meetings, Client projects in the header
+screens	01i-meetings-unfiled	dark	screens/dark/01i-meetings-unfiled.png	1225	800	stable	Unfiled in List view with a search for "Quillet": the one matching meeting row and the Unfiled summary in the preview pane
+screens	01j-meetings-grouped-narrow	dark	screens/dark/01j-meetings-grouped-narrow.png	860	760	stable	Icons view at the root in a narrow window: the preview pane hidden, the timeline tiles across the narrower grid and the header slider kept
+screens	01n-folder-browser-inside	dark	screens/dark/01n-folder-browser-inside.png	1225	800	stable	Icons view inside Client projects with Brennix Labs onboarding selected: its list row on the selection plate, the meeting notes and person chips in the preview pane, and the header path ending in the meeting
+screens	01o-folder-browser-columns	dark	screens/dark/01o-folder-browser-columns.png	1225	800	stable	Columns view inside Client projects with Brennix Labs onboarding selected: column 1, the Client projects column with Workshops and its week-grouped meetings, and the meeting notes in the preview pane
+screens	01p-folder-browser-action-panel	dark	screens/dark/01p-folder-browser-action-panel.png	1225	800	stable	Meetings browser with the action panel open: the View rows Icons, List and Columns, the Sort by rows, the Order rows, Icon size and Use as defaults, with no Group by rows
+screens	01q-folder-browser-path-menu	dark	screens/dark/01q-folder-browser-path-menu.png	1225	800	stable	The Meetings part of the header path bar opened as the app's own Menu panel anchored under the bar: All meetings, Unfiled and the top-level folders
+screens	01r-folder-browser-sort-menu	dark	screens/dark/01r-folder-browser-sort-menu.png	1225	800	stable	Folder browser with the toolbar sort chip opened as the app's own Menu panel anchored under it: the five sort keys under Sort by with the current key checked and the two directions under Order
+screens	01u-browser-all	dark	screens/dark/01u-browser-all.png	1440	900	stable	Merged browser at 1440 by 900 matching the All meetings artboard: column 1, the Up next row with Join, day groups with folder chips and avatar stacks, and the preview pane
+screens	01y-browser-columns-root	dark	screens/dark/01y-browser-columns-root.png	1225	800	stable	Columns view at the Meetings root: column 1 alone with All meetings selected, the Folders header with its add button, and the library summary in the preview pane
+screens	01v-browser-nested	dark	screens/dark/01v-browser-nested.png	1440	900	stable	Merged browser at 1440 by 900 inside Client projects, Workshops: three columns, the parent column in compact rows, the Workshops meetings grouped This week, Last week and by month, and person chips in the preview pane
+screens	01w-browser-rail	dark	screens/dark/01w-browser-rail.png	740	900	stable	Merged browser at 740 by 900 matching the Narrow artboard: the 68 point sidebar rail, List resolved because two 220 point columns do not fit, week groups and the preview pane
+screens	01x-browser-person	dark	screens/dark/01x-browser-person.png	1440	900	stable	Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel
+screens	01e-meetings-pane-long-notes	dark	screens/dark/01e-meetings-pane-long-notes.png	330	760	stable	Meetings list detail pane: the Copy summary button beside the title, long notes drawn as markdown and scrolling under the pinned facts, a long people list folded to two names and a count
+screens	01g-meetings-pane-markdown	dark	screens/dark/01g-meetings-pane-markdown.png	330	2796	stable	Meetings list detail pane: notes with every markdown block, headings of all six levels, rules, nested lists, checkboxes, a table and code
+screens	02-meetings-today	dark	screens/dark/02-meetings-today.png	1225	800	stable	All meetings with a recording, a processing meeting and three events coming up: the Up next row with its Join key and the live meeting as a Recording row
+screens	02d-meetings-today-capture-mode	dark	screens/dark/02d-meetings-today-capture-mode.png	1225	800	stable	All meetings with the capture mode set per event: the Up next row and the live meeting row
+screens	56-meeting-now-before-start	dark	screens/dark/56-meeting-now-before-start.png	1120	790	stable	Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, then one row with the split action, the labelled capture switch, Snooze and Dismiss with Escape
+screens	56b-meeting-now-started	dark	screens/dark/56b-meeting-now-started.png	1120	790	stable	Meeting now overlay after the start: the countdown reads Started 2 min ago with the same actions
+screens	56c-meeting-now-no-link	dark	screens/dark/56c-meeting-now-no-link.png	1120	790	stable	Meeting now overlay for an event without a link: the primary action reads Transcribe only, there is no dropdown and no platform
+screens	56d-meeting-now-narrow	dark	screens/dark/56d-meeting-now-narrow.png	520	600	stable	Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window
+screens	02j-meetings-today-live-actions	dark	screens/dark/02j-meetings-today-live-actions.png	1225	800	stable	Meetings with the live meeting selected and the action panel filtered by "stop": Stop recording in Recording and Stop and discard in the Delete group
+screens	02b-meetings-today-quiet-day	dark	screens/dark/02b-meetings-today-quiet-day.png	1225	800	stable	All meetings on a day with nothing recorded yet: the Up next row names the next event above the earlier days
+screens	02c-meetings-today-folder	dark	screens/dark/02c-meetings-today-folder.png	1225	800	stable	A folder holding a meeting from today: its meetings grouped This week and by month, without calendar events
+screens	02e-meetings-today-finished	dark	screens/dark/02e-meetings-today-finished.png	1225	800	stable	All meetings with two finished meetings today among the recording and processing rows
+screens	02f-meetings-today-finished-expanded	dark	screens/dark/02f-meetings-today-finished-expanded.png	1225	800	stable	All meetings with a finished meeting from today selected: its row on the selection plate in the Today group and its notes in the preview pane
+screens	02g-meetings-today-finished-only	dark	screens/dark/02g-meetings-today-finished-only.png	1225	800	stable	All meetings on a day with two finished meetings and no event coming up: no Up next row, the Today group first
+screens	02h-meetings-today-finished-many	dark	screens/dark/02h-meetings-today-finished-many.png	1225	800	stable	All meetings on a long day: seven finished meetings in the Today group above the earlier days
+screens	02i-meetings-today-finished-narrow	dark	screens/dark/02i-meetings-today-finished-narrow.png	860	760	stable	All meetings in a narrow window on a day with two finished meetings: List resolved, rows keeping their trailing time and length while long titles truncate
+screens	03-meetings-empty	dark	screens/dark/03-meetings-empty.png	1225	800	stable	Meetings list with no meetings
 screens	04-meeting-notes	dark	screens/dark/04-meeting-notes.png	1225	800	stable	A finished meeting open on its notes: the meetings column, the slim header, the Notes and Transcript tabs over the document and the action bar
 screens	04b-meeting-action-panel	dark	screens/dark/04b-meeting-action-panel.png	1225	800	stable	A finished meeting with the action panel open on every former header action
 screens	04c-meeting-chat-panel	dark	screens/dark/04c-meeting-chat-panel.png	1225	800	stable	A finished meeting with the floating Ask panel open over the action bar
 screens	04d-meeting-narrow-no-column	dark	screens/dark/04d-meeting-narrow-no-column.png	860	760	stable	A finished meeting in a narrow window: one pane fills the width and the context rail hides
 screens	04m-meeting-notes-1440	dark	screens/dark/04m-meeting-notes-1440.png	1440	900	stable	Approved Notes board at 1440 by 900: path bar, 104 point header with the open person card, inset player card, Notes and Transcript tabs, reading notes with decisions and action items, context rail and action bar
 screens	04n-meeting-narrow-740	dark	screens/dark/04n-meeting-narrow-740.png	740	900	stable	Approved Narrow board at 740 by 900: 68 point icon rail, 24 point header padding, 624 point player card, one Notes pane, hidden context rail and action bar
+screens	04p-notes-editor-1440	dark	screens/dark/04p-notes-editor-1440.png	1440	900	stable	Approved notes Editor board at 1440 by 900: always-editable notes with caret in Summary, persistent 40 point notes toolbar, decisions with time links, action items with owner, due and timestamp chips, page actions beside tabs and the Notes footer with Saved on this Mac
+screens	04q-notes-drag-1440	dark	screens/dark/04q-notes-drag-1440.png	1440	900	stable	Approved notes Drag board at 1440 by 900: grouped action items by owner, hover handles on the dragged row, floating 660 point tilted preview, 2 point drop line with its dot and the Assign to Jordan Vale label
+screens	04r-notes-block-menu-1440	dark	screens/dark/04r-notes-block-menu-1440.png	1440	900	stable	Approved notes Block board at 1440 by 900: decision block on its selected plate, the 268 point block action MuesliActionPanel with Search actions, the 224 point Turn into second panel with More types and the toolbar showing Numbered
+screens	04s-notes-slash-1440	dark	screens/dark/04s-notes-slash-1440.png	1440	900	stable	Approved notes Slash board at 1440 by 900: slash trigger in an empty line under Summary, the 486 point two-column Search blocks MuesliActionPanel with Meeting, Text, Lists and Other blocks groups and the toolbar showing Text
+screens	04t-notes-select-1440	dark	screens/dark/04t-notes-select-1440.png	1440	900	stable	Approved notes Select board at 1440 by 900: selected text on the dictionary import task with the neutral selection plate and the 460 point selection bubble with block type, marks, Ask and the four skills
+screens	04u-notes-review-1440	dark	screens/dark/04u-notes-review-1440.png	1440	900	stable	Approved notes Review board at 1440 by 900: the 696 point Ask suggestion card under the selected task with Improve writing, Ask · On this Mac, proposed text, quiet Discard and primary Accept
+screens	04v-notes-tasks-1440	dark	screens/dark/04v-notes-tasks-1440.png	1440	900	stable	Approved notes Tasks board at 1440 by 900: action items grouped by owner with counts, checkboxes, owner, due and timestamp chips, add item rows and the block handle on the edited task
+screens	04w-notes-narrow-740	dark	screens/dark/04w-notes-narrow-740.png	740	900	stable	Approved notes Narrow board at 740 by 900: 68 point rail, 624 point content and toolbar with More formatting overflow, shortened Regenerate page action, right-aligned decision time links and the fitting Notes footer
+screens	04x-notes-actions-840	dark	screens/dark/04x-notes-actions-840.png	840	540	stable	Approved notes Actions board at 840 by 540: the 792 point Transcript and All meetings cards with 48 point headers, page actions, find and search rows, 42 point rows and 38 point footers
 screens	05m-meeting-transcript-1440	dark	screens/dark/05m-meeting-transcript-1440.png	1440	900	stable	Approved Transcript board at 1440 by 900: the find bar with the exporter query and 2 of 4 count, speaker gutter turns with the active 08:24 row and shared search highlight, context rail and action bar
 screens	07m-meeting-recording-1440	dark	screens/dark/07m-meeting-recording-1440.png	1440	900	stable	Approved Recording board at 1440 by 900: path bar layout chooser, 104 point header, 68 point recording bar with 21:09, two panes My notes and Live transcript with Live and Following live, and Live notes action bar
 screens	10m-meeting-processing-1440	dark	screens/dark/10m-meeting-processing-1440.png	1440	900	stable	Approved Processing board at 1440 by 900: 960 point Processing on this Mac progress banner with Recording saved, Transcription 04:12 of 32:00 transcribed and Summary Waiting for transcript rows, 760 point editable My notes and My notes action bar
@@ -25,11 +76,219 @@ screens	10-meeting-processing	dark	screens/dark/10-meeting-processing.png	1225	8
 screens	07d-meeting-recording-action-panel	dark	screens/dark/07d-meeting-recording-action-panel.png	1225	800	stable	A live meeting's action panel filtered by "stop": Stop recording with Command-period in Recording, and Stop and discard with Option-Command-period in its own Delete group, apart from Stop
 screens	10c-meeting-processing-discard	dark	screens/dark/10c-meeting-processing-discard.png	1225	800	stable	A meeting still processing after a plain Stop: filtering actions by stop shows Discard and stop processing in the slot Stop and discard held
 screens	10b-meeting-processing-transcript	dark	screens/dark/10b-meeting-processing-transcript.png	760	404	stable	The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines
+screens	11-search-results	dark	screens/dark/11-search-results.png	1225	800	stable	Search typed in the main window, the meetings and dictations that match
+screens	46g-panel-global-search-overlay	dark	screens/dark/46g-panel-global-search-overlay.png	1225	800	stable	Global search floating over the dimmed Meetings list with "beta" typed, as it shows after its fade in
+screens	12-people	dark	screens/dark/12-people.png	1225	800	stable	People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return
+screens	12c-people-editing	dark	screens/dark/12c-people-editing.png	1225	800	stable	People with a name being edited in place and the first person's meetings folded out under the row: the field well with the caret, the bar offering Save on Return
+screens	12d-people-200	dark	screens/dark/12d-people-200.png	1225	800	stable	People at 200 percent zoom: Source, Email and Last met give way in that order, and Name, Meetings and Voice stay
+screens	12e-people-min	dark	screens/dark/12e-people-min.png	520	760	stable	People at the 520 point minimum window: Source, Email, Last met and Meetings give way, and the name that edits and the voice that plays stay
+screens	12b-people-action-panel	dark	screens/dark/12b-people-action-panel.png	1225	800	stable	People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget
+screens	13-people-empty	dark	screens/dark/13-people-empty.png	1225	800	stable	People page with nobody yet
+screens	14-meetings-activity	dark	screens/dark/14-meetings-activity.png	1225	800	stable	Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar
+screens	14b-meetings-activity-action-panel	dark	screens/dark/14b-meetings-activity-action-panel.png	1225	800	stable	Meetings on All activity with the action panel open: the selected activity's actions, then Ask about activity, Show activity, Date range, Open insights and iCloud sync
+screens	14c-meetings-privacy-on	dark	screens/dark/14c-meetings-privacy-on.png	1225	800	stable	Meetings with Privacy on: the switch lit in the gray line and the note under it
+screens	15-dictations	dark	screens/dark/15-dictations.png	1225	800	stable	Dictations: eight one-line dictations under the search field, Return to copy
+screens	15d-dictations-search-counts	dark	screens/dark/15d-dictations-search-counts.png	1225	800	stable	Dictations searched for "the": the shared search bar with its total, and each dictation's match count
+screens	15b-dictations-action-panel	dark	screens/dark/15b-dictations-action-panel.png	1225	800	stable	Dictations with the action panel open: copy, paste to the front app, details and delete
+screens	15c-dictations-sync-notice	dark	screens/dark/15c-dictations-sync-notice.png	1225	800	stable	Dictations once app formatting is skipped: the iPhone sync notice in the action bar
+screens	16-dictations-empty	dark	screens/dark/16-dictations-empty.png	1225	800	stable	Dictations page with none yet
+screens	17-dictionary	dark	screens/dark/17-dictionary.png	1225	800	stable	Dictionary as an editable table: the search bar with its filter and sort chips, the suggestions switch, the sortable column header, the new word row and one row per word with every field shown, and the action bar
+screens	17b-dictionary-editing	dark	screens/dark/17b-dictionary-editing.png	1225	800	stable	Dictionary with one cell being edited in place: the Write as cell of a word in its field well, the bar naming the word and the column, Save on Return
+screens	17c-dictionary-action-panel	dark	screens/dark/17c-dictionary-action-panel.png	1225	800	stable	Dictionary with the action panel open for the selected word: edit, threshold, tags, duplicate, select and delete
+screens	17d-dictionary-bulk	dark	screens/dark/17d-dictionary-bulk.png	1225	800	stable	Dictionary with three words marked and the bulk bar: threshold, tag and delete for all of them
+screens	17e-dictionary-search	dark	screens/dark/17e-dictionary-search.png	1225	800	stable	Dictionary searched for "en": the shared search bar with its clear button, and the match tinted in each word and replacement cell
+screens	17f-dictionary-200	dark	screens/dark/17f-dictionary-200.png	1225	800	stable	Dictionary at 200 percent zoom: Added gives way first, the sort chip shows only its column and arrow, and the editable cells stay
+screens	17g-dictionary-min	dark	screens/dark/17g-dictionary-min.png	520	760	stable	Dictionary at the 520 point minimum window: Added and Tags give way and Heard as, Write as and Match stay, while the shared action bar runs past the right edge as it does on every list page at this width
+screens	18-dictionary-empty	dark	screens/dark/18-dictionary-empty.png	1225	800	stable	Dictionary with no words
+screens	19-chat-window	dark	screens/dark/19-chat-window.png	720	202	stable	The separate chat window: one frame, the 44 point header over the history sidebar and the composer
+screens	19b-chat-window-conversation	dark	screens/dark/19b-chat-window-conversation.png	720	472	stable	The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar
+screens	19c-chat-window-sidebar	dark	screens/dark/19c-chat-window-sidebar.png	720	313	stable	The separate chat window with three saved chats in its sidebar
+screens	19d-chat-window-answering	dark	screens/dark/19d-chat-window-answering.png	720	298	moving	The separate chat window while an answer streams: the square Stop in place of Send
+screens	19e-chat-model-picker	dark	screens/dark/19e-chat-model-picker.png	720	620	stable	The chat window with the model picker open under the header's model chip: models grouped by provider with capability badges, the check on this chat's model and the key line
+screens	19f-chat-settings-docked	dark	screens/dark/19f-chat-settings-docked.png	1040	760	stable	A wide chat window with the chat settings panel docked at its trailing edge: model, thinking, creativity, instructions, meeting context and tools
+screens	19g-chat-settings-overlay	dark	screens/dark/19g-chat-settings-overlay.png	720	760	stable	The chat window at its default width with the chat settings panel over the conversation
+screens	19i-chat-skills-menu	dark	screens/dark/19i-chat-skills-menu.png	720	760	stable	The chat window with the skills menu open under the header's sparkle: the first-run tip, skills grouped as From your history, Meeting templates and Yours with a description line each, and the preview of the highlighted skill
+screens	19j-chat-skills-slash	dark	screens/dark/19j-chat-skills-slash.png	720	620	stable	The chat window with /sum typed in the composer: the same groups filtered on title and description, the hidden Hiring template found by the search and marked Hidden
+screens	19k-chat-skills-manager	dark	screens/dark/19k-chat-skills-manager.png	760	600	stable	The Manage skills sheet: every skill grouped by source with its Show in menu box and drag handle, and the 1 to 1 template's detail with what it reads, where else it is used, its instructions and the actions a built-in allows
+screens	19l-chat-window-terminal	dark	screens/dark/19l-chat-window-terminal.png	720	760	stable	The chat window in Terminal mode: the agent folder setup under the permanent notice about where an agent's content goes
+screens	19m-chat-window-terminal-private	dark	screens/dark/19m-chat-window-terminal-private.png	720	760	stable	The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice
+screens	19h-chat-answer-markdown	dark	screens/dark/19h-chat-answer-markdown.png	640	1751	stable	A chat answer that uses every markdown block, drawn by the shared block parser
+screens	21-insights	dark	screens/dark/21-insights.png	1225	800	stable	Insights page
+screens	22-shortcuts	dark	screens/dark/22-shortcuts.png	940	640	stable	Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed
+screens	22b-shortcuts-recording	dark	screens/dark/22b-shortcuts-recording.png	940	640	stable	Shortcuts with the dictation shortcut recording, Control and Option held
+screens	22c-shortcuts-conflict	dark	screens/dark/22c-shortcuts-conflict.png	940	640	stable	Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar
+screens	22d-shortcuts-search	dark	screens/dark/22d-shortcuts-search.png	940	640	stable	Shortcuts filtered by a search for "meeting"
+screens	23-about	dark	screens/dark/23-about.png	940	640	stable	Settings window, About tab
+screens	23e-sidebar-settings-update	dark	screens/dark/23e-sidebar-settings-update.png	1225	800	stable	Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge
+screens	23f-settings-window-about-update	dark	screens/dark/23f-settings-window-about-update.png	940	640	stable	Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page
+screens	23b-about-notices	dark	screens/dark/23b-about-notices.png	620	520	stable	All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices
+screens	23c-about-notices-license-open	dark	screens/dark/23c-about-notices-license-open.png	620	520	stable	All notices sheet scrolled to the Inter entry with its full license text open
+screens	23d-about-notices-model-terms	dark	screens/dark/23d-about-notices-model-terms.png	620	520	stable	All notices sheet from View terms, opened at the model terms
+screens	24-time-turner	dark	screens/dark/24-time-turner.png	1225	800	stable	Time Turner page, experimental and off
+screens	25-vidshots	dark	screens/dark/25-vidshots.png	1225	800	stable	Vidshots page, experimental, none yet
+screens	26-settings-general	dark	screens/dark/26-settings-general.png	940	640	stable	Settings window, General tab
+screens	27-settings-dictation	dark	screens/dark/27-settings-dictation.png	940	640	stable	Settings window, Dictations tab
+screens	28-settings-meetings	dark	screens/dark/28-settings-meetings.png	940	640	stable	Settings window, Meetings tab
+screens	29-settings-appearance	dark	screens/dark/29-settings-appearance.png	940	640	stable	Settings window, Appearance tab
+screens	30-settings-experimental	dark	screens/dark/30-settings-experimental.png	940	640	stable	Settings window, Experimental tab
+screens	27b-settings-dictation-provider-menu	dark	screens/dark/27b-settings-dictation-provider-menu.png	940	640	stable	Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width
+screens	26d-settings-search-floating	dark	screens/dark/26d-settings-search-floating.png	940	640	stable	Settings window searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted
+screens	26f-settings-search-shortcuts	dark	screens/dark/26f-settings-search-shortcuts.png	940	640	stable	Settings window searched for "quill": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs
+screens	26e-settings-window-zoom	dark	screens/dark/26e-settings-window-zoom.png	1175	800	stable	Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom
+screens	31-models-dictation	dark	screens/dark/31-models-dictation.png	940	640	stable	Models: every model in one list by category, the first Dictation model in the pane
+screens	32-models-streaming	dark	screens/dark/32-models-streaming.png	940	640	stable	Models: every model in one list by category, the first Live meetings model in the pane
+screens	33-models-postprocessing	dark	screens/dark/33-models-postprocessing.png	940	640	stable	Models: every model in one list by category, the first Cleanup model in the pane
+screens	34-models-quill	dark	screens/dark/34-models-quill.png	940	640	stable	Models: every model in one list by category, the first Quill model in the pane
+screens	35-models-cotypist	dark	screens/dark/35-models-cotypist.png	940	640	stable	Models: every model in one list by category, the first Cotypist model in the pane
+screens	31b-models-downloading	dark	screens/dark/31b-models-downloading.png	940	640	stable	Models with the live caption model downloading: the percent in its row, the bar in the pane, "Downloading 1 model" and Pause on the action bar
+screens	31c-models-update	dark	screens/dark/31c-models-update.png	940	640	stable	Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return
+screens	31e-models-action-panel	dark	screens/dark/31e-models-action-panel.png	940	640	stable	Models with the action panel open for the selected model
+screens	31g-models-status-column	dark	screens/dark/31g-models-status-column.png	940	640	stable	Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right
+screens	31h-models-language-chip-menu	dark	screens/dark/31h-models-language-chip-menu.png	940	640	stable	Models row with the Language chip opened as the app's own Menu panel anchored under it: one radio list of the languages with the current value checked in the mark column
+screens	31i-models-precision-download-pane	dark	screens/dark/31i-models-precision-download-pane.png	940	640	stable	Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value
+screens	31k-models-chip-disabled	dark	screens/dark/31k-models-chip-disabled.png	940	640	stable	Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink
+screens	context-menu-meetings	dark	screens/dark/context-menu-meetings.png	1225	800	stable	Meetings list with the third row's anchored item menu open below it, showing only the meeting actions
+screens	context-menu-today	dark	screens/dark/context-menu-today.png	1225	800	stable	The browser's Up next row with its anchored item menu open below it: the join, capture mode and calendar actions for the next event
+screens	context-menu-people	dark	screens/dark/context-menu-people.png	1225	800	stable	People list with a person row's anchored item menu on its merge page
+screens	context-menu-dictionary	dark	screens/dark/context-menu-dictionary.png	1225	800	stable	Dictionary with a word row's anchored item menu on its threshold page
+screens	context-menu-chat	dark	screens/dark/context-menu-chat.png	720	600	stable	The chat window with a saved chat's anchored item menu open below its history row
+screens	context-menu-flipped	dark	screens/dark/context-menu-flipped.png	520	600	stable	The lowest meeting row at the 520 point minimum window size, its anchored item menu flipped above it
+screens	21-insights-full	dark	screens/dark/21-insights-full.png	1225	1790	stable	Insights page, the whole page
+screens	22-shortcuts-full	dark	screens/dark/22-shortcuts-full.png	940	3000	stable	Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page
+screens	23-about-full	dark	screens/dark/23-about-full.png	940	3960	stable	Settings window, About tab, the whole page
+screens	26-settings-general-full	dark	screens/dark/26-settings-general-full.png	940	830	stable	Settings window, General tab, the whole page
+screens	27-settings-dictation-full	dark	screens/dark/27-settings-dictation-full.png	940	980	stable	Settings window, Dictations tab, the whole page
+screens	28-settings-meetings-full	dark	screens/dark/28-settings-meetings-full.png	940	2640	stable	Settings window, Meetings tab, the whole page
+screens	29-settings-appearance-full	dark	screens/dark/29-settings-appearance-full.png	940	800	stable	Settings window, Appearance tab, the whole page
+screens	30-settings-experimental-full	dark	screens/dark/30-settings-experimental-full.png	940	1000	stable	Settings window, Experimental tab, the whole page
+screens	36-onboarding-welcome	dark	screens/dark/36-onboarding-welcome.png	640	520	stable	Onboarding, step 1 of 7 (welcome), for dictation and meetings, with the shared tagline and the four use-case cards whose short subtitles stay inside their borders
+screens	37-onboarding-model	dark	screens/dark/37-onboarding-model.png	640	520	stable	Onboarding, step 2 of 7 (model), for dictation and meetings
+screens	38-onboarding-hotkey	dark	screens/dark/38-onboarding-hotkey.png	640	520	stable	Onboarding, step 3 of 7 (hotkey), for dictation and meetings
+screens	39-onboarding-permissions	dark	screens/dark/39-onboarding-permissions.png	640	520	stable	Onboarding, step 4 of 7 (permissions), for dictation and meetings
+screens	40-sheet-meeting-templates	dark	screens/dark/40-sheet-meeting-templates.png	760	520	stable	Meeting templates sheet, no custom template yet
+screens	41-sheet-cleanup-prompts	dark	screens/dark/41-sheet-cleanup-prompts.png	1060	560	stable	Cleanup presets sheet, the built-in preset
+screens	42-sheet-new-contact	dark	screens/dark/42-sheet-new-contact.png	430	276	stable	New contact sheet, empty
+screens	43-sheet-speaker-assignment	dark	screens/dark/43-sheet-speaker-assignment.png	300	300	stable	Name a speaker sheet, three people to pick from
+screens	44-sheet-granola-import	dark	screens/dark/44-sheet-granola-import.png	620	360	stable	Granola import sheet, the export guide
+screens	45-sheet-iphone-pairing	dark	screens/dark/45-sheet-iphone-pairing.png	430	353	stable	iPhone pairing sheet with an invented code, waiting for the device
+screens	46-panel-global-search	dark	screens/dark/46-panel-global-search.png	620	229	stable	Global search panel, nothing typed
+screens	46b-panel-global-search-results	dark	screens/dark/46b-panel-global-search-results.png	620	256	stable	Global search panel, one-line results for a typed word
+screens	46c-panel-global-search-actions	dark	screens/dark/46c-panel-global-search-actions.png	620	283	stable	Global search panel, results with the action panel open
+screens	46d-panel-global-search-counts	dark	screens/dark/46d-panel-global-search-counts.png	620	409	stable	Global search panel: each result's match count and the sentence that holds the match
+screens	46e-panel-global-search-sort-matches	dark	screens/dark/46e-panel-global-search-sort-matches.png	620	409	stable	Global search panel sorted by matches from the scope chip, the most matches first
+screens	46f-panel-global-search-no-matches	dark	screens/dark/46f-panel-global-search-no-matches.png	620	229	stable	Global search panel, a word nothing holds
+screens	47-sheet-speaker-backfill	dark	screens/dark/47-sheet-speaker-backfill.png	748	156	stable	Review older meetings sheet, one meeting to review
+screens	57-templates-structured	dark	screens/dark/57-templates-structured.png	1225	800	stable	Templates page with two invented custom templates above the starters, the structured one selected in the guided editor: icon button, status line, Use for new meetings switch, Instructions, Output layout with the placeholder chips
+screens	57b-templates-validation-error	dark	screens/dark/57b-templates-validation-error.png	1225	800	stable	Templates page editing the structured template with an unknown placeholder: the output layout validation error blocks saving and disables Save
+screens	57c-templates-preview	dark	screens/dark/57c-templates-preview.png	1225	1800	stable	Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded
+screens	57d-templates-empty	dark	screens/dark/57d-templates-empty.png	1225	800	stable	Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane
+screens	57e-templates-narrow	dark	screens/dark/57e-templates-narrow.png	860	760	stable	Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar
+screens	57f-templates-starter	dark	screens/dark/57f-templates-starter.png	1225	800	stable	Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout under the editor's block headers, in the editor's text area and type
+screens	57g-templates-instructions-only	dark	screens/dark/57g-templates-instructions-only.png	1225	1300	stable	Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections
+screens	48-notch-quill-listening	dark	screens/dark/48-notch-quill-listening.png	732	559	stable	Notch instruction preview from Settings, Quill listening
+screens	49-notch-live-instruction	dark	screens/dark/49-notch-live-instruction.png	420	133	stable	Notch, a spoken instruction in progress
+screens	50-notch-live-instruction-review	dark	screens/dark/50-notch-live-instruction-review.png	420	184	stable	Notch, an instruction done and waiting for review: the short attention line over the Review in app button
+screens	51-recording-indicator-styles	dark	screens/dark/51-recording-indicator-styles.png	560	638	stable	Recording indicator style picker, Classic selected
+screens	52-quill-answer	dark	screens/dark/52-quill-answer.png	460	242	stable	Quill answer panel
+screens	53-feedback-pill-recording	dark	screens/dark/53-feedback-pill-recording.png	420	74	stable	Feedback capture pill, recording
+screens	54-feedback-pill-ready	dark	screens/dark/54-feedback-pill-ready.png	420	67	stable	Feedback capture pill, ready to copy
+screens	55-feedback-pill-failed	dark	screens/dark/55-feedback-pill-failed.png	420	67	stable	Feedback capture pill, failed
+screens	58-notice-call-end-countdown	dark	screens/dark/58-notice-call-end-countdown.png	460	140	stable	Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button
+screens	58b-notice-call-end-countdown-final	dark	screens/dark/58b-notice-call-end-countdown-final.png	460	140	stable	Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button
+screens	58c-notice-call-end-undo	dark	screens/dark/58c-notice-call-end-undo.png	460	140	stable	Post-stop Undo notice: Meeting stopped with Undo, the call source icon and its close button
+screens	58d-notice-call-end-signal-lost	dark	screens/dark/58d-notice-call-end-signal-lost.png	880	140	stable	Both notices side by side: the call-end countdown and the existing Meeting signal lost notice
+components	buttons	dark	components/dark/buttons.png	640	498	stable	Every button kind at rest and disabled, the size ladder, and the rest, hover, pressed, focused, disabled and selected states on primary and secondary buttons
+components	button-shapes	dark	components/dark/button-shapes.png	640	190	stable	Button shapes: rounded, capsule, circle
+components	text-button	dark	components/dark/text-button.png	640	290	stable	Text-only action: caption, body and disabled, plus rest, hover, pressed, focused, disabled and selected states
+components	field	dark	components/dark/field.png	640	258	stable	Text field: placeholder, value, focused, invalid, with a symbol
+components	switch	dark	components/dark/switch.png	640	297	stable	Switches: on, off, disabled on and off, small, compact on and off, and rest, hover, pressed, focused, disabled and selected states
+components	segmented-switch	dark	components/dark/segmented-switch.png	640	260	stable	Segmented control: regular, compact, with symbols, tinted, disabled, keyed
+components	badge	dark	components/dark/badge.png	640	226	stable	Badges in every tone, with a symbol and monospaced
+components	phosphor-icons	dark	components/dark/phosphor-icons.png	640	144	stable	Phosphor glyphs at the four glyph sizes and three weights, with composed badges
+components	chip	dark	components/dark/chip.png	640	138	stable	Filter chips on and off
+components	new-feature-badges	dark	components/dark/new-feature-badges.png	640	86	stable	New-feature and sync-origin badges
+components	card	dark	components/dark/card.png	640	225	stable	Card chrome: raised and inset, a tight inset and a people card
+components	empty-state	dark	components/dark/empty-state.png	560	306	stable	Empty state with and without an action
+components	page-header	dark	components/dark/page-header.png	760	138	stable	Page title and page header with a subtitle and actions
+components	settings-rows	dark	components/dark/settings-rows.png	760	309	stable	Settings heading, rows with a switch and a menu, and notes in three tones
+components	stats-line	dark	components/dark/stats-line.png	640	71	stable	The figures of the Meetings header as one line of gray accessories
+components	meeting-row	dark	components/dark/meeting-row.png	760	322	stable	Meeting rows, unselected, selected and with a saved recording, plus rest, hover, pressed, focused, disabled and selected states
+components	action-bar	dark	components/dark/action-bar.png	760	357	stable	The bottom action bar of a list, with and without a toast, with a notice, the key caps and rest, hover, pressed, focused, disabled and selected states
+components	action-panel	dark	components/dark/action-panel.png	400	338	stable	The action panel: sections, icons, shortcuts and a destructive action
+components	dictation-row	dark	components/dark/dictation-row.png	760	168	stable	Dictation rows of one line, unselected, selected and with an app
+components	sidebar	dark	components/dark/sidebar.png	300	760	stable	Sidebar with Meetings selected and its folder open
 components	player	dark	components/dark/player.png	760	96	stable	Recording player with a synthetic recording
+components	transcript-bubbles	dark	components/dark/transcript-bubbles.png	760	254	stable	Finished transcript turns in the speaker gutter: time link, fixed speaker column, message text, the active playing row, a cited row, a shared search highlight match and a line with no time
+components	live-transcript-bubbles	dark	components/dark/live-transcript-bubbles.png	560	188	stable	Live transcript lines: final and in progress
+components	recording-controls	dark	components/dark/recording-controls.png	560	141	stable	Pause and resume, stop
+components	capture-mode-control	dark	components/dark/capture-mode-control.png	560	848	stable	Capture mode control: Live meeting and In person, mini on a Today card and compact in a header, disabled during a switch, and the floating live transcript header with it
+components	preparation-banner	dark	components/dark/preparation-banner.png	760	97	stable	Meeting preparation notice
+components	people-parts	dark	components/dark/people-parts.png	640	268	stable	Monograms, action label, the Voice cell playing, at rest and without a sample, the source badges and error lines
+components	dictionary-parts	dark	components/dark/dictionary-parts.png	640	396	stable	Dictionary selection toggle, tags cell with its overflow count and plus, and the filter empty state
+components	inline-table-parts	dark	components/dark/inline-table-parts.png	640	436	stable	Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle and a folded-out child row
+components	form-parts	dark	components/dark/form-parts.png	720	562	stable	Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title, the Menu panel trigger and the text area at rest, focused and invalid
+components	small-parts	dark	components/dark/small-parts.png	560	158	stable	Sidebar toggle, waveform mark and app icon
+components	folder-tile	dark	components/dark/folder-tile.png	760	381	stable	Folder tile specimens: the timeline tile at small, medium and large in rest, hover and selected states, an empty folder with its dashed plate and Empty word, and Unfiled with its dashed edge
+components	folder-browser-parts	dark	components/dark/folder-browser-parts.png	900	186	stable	Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps and the one-row header path bar with back, forward, the meta figure and the icon-size slider
+components	today-card-action-rows-rest	dark	components/dark/today-card-action-rows-rest.png	960	347	stable	Today card action rows at rest at band width: live Stop row and upcoming Join only row with the capture mode control, and the disabled Stop row
+components	today-card-action-rows-hover	dark	components/dark/today-card-action-rows-hover.png	960	189	stable	Today card action rows forced to hover: 6 percent fill on the live Stop row and the upcoming Join only row
+components	today-card-action-rows-pressed	dark	components/dark/today-card-action-rows-pressed.png	960	189	stable	Today card action rows forced to pressed: 11 percent fill and 2 percent compression on the live Stop row and the upcoming Join only row
+components	today-card-stop-warning	dark	components/dark/today-card-stop-warning.png	520	380	stable	Stop recording warning sheet: the meeting name and consequence, Cancel as the default button, Stop recording as the destructive action with Command-Delete and a plain Discard instead button
+components	meeting-discard-sheet	dark	components/dark/meeting-discard-sheet.png	520	428	stable	Stop and discard sheet: the meeting name, nothing is processed, the keep notes box off, Cancel as the default button, Stop and process instead, and Stop and discard last with Command-Delete
+components	meeting-discard-sheet-processing	dark	components/dark/meeting-discard-sheet-processing.png	520	346	stable	Discard while processing sheet: processing stops before notes are saved, Cancel as the default button and Discard and stop processing with Command-Delete
+components	icon-button	dark	components/dark/icon-button.png	640	201	stable	Icon buttons: every size and tone, quiet enabled and disabled, plus rest, hover, pressed, focused, disabled and selected
+components	icon-label	dark	components/dark/icon-label.png	640	112	stable	Icon labels at the three control sizes
+components	avatar	dark	components/dark/avatar.png	640	104	stable	Avatars at row and header sizes
+components	divider	dark	components/dark/divider.png	420	106	stable	Dividers: surface and list tone, horizontal and vertical
+components	key-cap	dark	components/dark/key-cap.png	640	84	stable	Key caps and shortcut hints
+components	shortcut-hint	dark	components/dark/shortcut-hint.png	640	57	stable	Shortcut hints for the Return, Escape and Command-K keys
+components	editor	dark	components/dark/editor.png	640	240	stable	Multiline editor chrome: rest, focused and invalid
+components	pane-header	dark	components/dark/pane-header.png	560	144	stable	Pane header with a leading glyph, title, subtitle and accessory badge
 components	notice	dark	components/dark/notice.png	640	510	stable	Notice panel, progress banner, bar and toast styles with honest processing status rows
+components	menu-label	dark	components/dark/menu-label.png	640	176	stable	Menu labels: chip and inline at both sizes, with and without a chevron
+components	search-bar	dark	components/dark/search-bar.png	760	88	stable	Search bar with count and a scope chip
+components	search-field	dark	components/dark/search-field.png	520	106	stable	Search field empty, filled and with a clear button
+components	scope-chip	dark	components/dark/scope-chip.png	640	62	stable	Scope chip label and chrome
+components	section-header	dark	components/dark/section-header.png	420	137	stable	List section header plain, with count and collapsed
+components	setting-control	dark	components/dark/setting-control.png	520	137	stable	Setting control rendered from one definition
+components	player-controls	dark	components/dark/player-controls.png	420	298	stable	Player controls: playing and paused, enabled and disabled
+components	floating-glass-button	dark	components/dark/floating-glass-button.png	640	85	stable	Floating glass button: rest, hover, pressed, focused, disabled and selected states
+components	keyed-segments	dark	components/dark/keyed-segments.png	640	66	stable	Keyed segments with number key caps
+components	underline-tabs	dark	components/dark/underline-tabs.png	640	76	stable	Underline tabs with a selected tab and shortcut cap
+components	toolbar-tabs	dark	components/dark/toolbar-tabs.png	640	86	stable	Toolbar tabs with a count badge, a dot badge and selection
+components	stepped-slider	dark	components/dark/stepped-slider.png	640	107	stable	Stepped slider at its middle step
+components	pop-up-button	dark	components/dark/pop-up-button.png	640	68	stable	Pop-up button closed at its current value and disabled
+components	tile-grid	dark	components/dark/tile-grid.png	640	152	stable	Tile grid with media, label and meta slots
+components	date-field	dark	components/dark/date-field.png	640	68	stable	Date field with its calendar button
+components	calendar	dark	components/dark/calendar.png	640	310	stable	Calendar panel with month header, weekday row and day grid
+components	sidebar-overlay	dark	components/dark/sidebar-overlay.png	640	300	stable	Sidebar overlay open over a scrim
+components	search-highlight	dark	components/dark/search-highlight.png	640	134	stable	The shared search highlight: textPrimary at medium weight on the searchHighlight background for a plain query, explicit ranges and attributed content
+components	selection-plate	dark	components/dark/selection-plate.png	640	156	stable	The hover and selected plates behind a keyboard list row
+components	list-row	dark	components/dark/list-row.png	640	122	stable	List rows with title, subtitle and excerpt highlight slots, selected and plain
+components	avatar-stack	dark	components/dark/avatar-stack.png	640	98	stable	Overlapping person avatars with the overflow count
+components	icon	dark	components/dark/icon.png	640	102	stable	Phosphor icons at the four glyph sizes and the three weights
+components	stored-icon	dark	components/dark/stored-icon.png	640	90	stable	Stored-name icons mapped through the shared Phosphor translation, with a labelled glyph
+components	context-menu	dark	components/dark/context-menu.png	400	206	stable	The context menu served by the shared panel: grouped actions with a destructive delete
+components	overlay-dismiss-layer	dark	components/dark/overlay-dismiss-layer.png	640	180	stable	The shared dismiss layer behind an overlay panel, closed by an outside click or Escape
+components	slider	dark	components/dark/slider.png	640	126	stable	Slider steps at its three icon sizes
+components	sort-chip	dark	components/dark/sort-chip.png	640	98	stable	Sort chips for a descending date and an ascending name
+components	columns-browser	dark	components/dark/columns-browser.png	640	220	stable	The column browser with folder columns and a selected row
+components	path-bar	dark	components/dark/path-bar.png	640	80	stable	Path bar with back, forward, crumbs, meta count and open folder menu
+components	form-section-header	dark	components/dark/form-section-header.png	640	124	stable	Form section headers with a caption, an optional tag and a help line
+components	callout	dark	components/dark/callout.png	640	149	stable	Info and suggestion callouts with optional trailing actions
+components	tag-group	dark	components/dark/tag-group.png	640	94	stable	Insert tag groups for the app and model template tokens
+components	popover-title	dark	components/dark/popover-title.png	640	80	stable	Popover titles with and without a detail line
+components	pull-down-button	dark	components/dark/pull-down-button.png	640	106	stable	Pull-down menu buttons with their chip label
+components	menu-trigger	dark	components/dark/menu-trigger.png	640	106	stable	Menu triggers with chip and inline labels
+components	panel-button	dark	components/dark/panel-button.png	640	104	stable	Panel buttons that open the shared menu panel
 components	time-link	dark	components/dark/time-link.png	560	179	stable	Time link pills: play, active play, seek, plain time and an hours span
 components	decision-row	dark	components/dark/decision-row.png	760	208	stable	Decision rows: numbered decisions with source time links, a shared search highlight match and a row without a time
 components	action-item-row	dark	components/dark/action-item-row.png	760	250	stable	Action item rows: open, completed and highlighted rows with fixed owner chips and due columns, and a row with no metadata
 components	transcript-turn	dark	components/dark/transcript-turn.png	760	348	stable	Transcript turns: saved speaker gutter rows, the active playing row, a cited row, a shared search highlight match and live turns with a partial ending
 components	recording-bar	dark	components/dark/recording-bar.png	820	188	stable	Recording bar: recording and paused states with the elapsed timer, capture mode label, waveform, Pause and Stop controls
 components	context-rail	dark	components/dark/context-rail.png	420	680	stable	Context rail: People talk time, Chapters with the active Export fallback row and In Product launch related meetings
+components	list-screen	dark	components/dark/list-screen.png	760	220	stable	List screen shell: search bar, content and empty action bar
+components	notes-toolbar	dark	components/dark/notes-toolbar.png	820	132	stable	Notes toolbar: the full 760 point toolbar and the compact 624 point toolbar with More formatting
+components	selection-bubble	dark	components/dark/selection-bubble.png	520	117	stable	Selection bubble: block type, active mark, Ask and the four writing skills
+components	block-handle	dark	components/dark/block-handle.png	320	74	stable	Block handle: rest, active grip and insert controls
+components	page-actions	dark	components/dark/page-actions.png	840	128	stable	Page actions: a titled list header and the meeting tab actions with the tinted Ask button

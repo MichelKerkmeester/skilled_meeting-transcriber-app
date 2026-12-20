@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: d7198b485286a459adb1d52f193eed1c9e6e07b1
+Head: 9ab1bc023369fe46c0cbc956e038ad5e3791aed9
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 91 component galleries, grouped by tier and stored under `dark/`
+pictures: 95 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -77,6 +77,8 @@ The component manifest in `app/design-system/components.json` names each compone
 | 50 | action-item-row | Action item row | `app/design-system/components/action-item-row/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-action-item-row.swift` | [dark](./dark/action-item-row.png) |
 | 51 | transcript-turn | Transcript turn | `app/design-system/components/transcript-turn/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-transcript-turn.swift` | [dark](./dark/transcript-turn.png) |
 | 52 | recording-bar | Recording bar | `app/design-system/components/recording-bar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-recording-bar.swift` | [dark](./dark/recording-bar.png) |
+| 53 | block-handle | Block handle | `app/design-system/components/block-handle/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-block-handle.swift` | [dark](./dark/block-handle.png) |
+| 54 | page-actions | Page actions | `app/design-system/components/page-actions/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-page-actions.swift` | [dark](./dark/page-actions.png) |
 
 ## Tier 2
 
@@ -96,6 +98,8 @@ The component manifest in `app/design-system/components.json` names each compone
 | 12 | sidebar | Sidebar | `app/design-system/components/sidebar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | [dark](./dark/sidebar.png) |
 | 13 | sidebar-overlay | Sidebar overlay | `app/design-system/components/sidebar-overlay/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | [dark](./dark/sidebar-overlay.png) |
 | 14 | context-rail | Context rail | `app/design-system/components/context-rail/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | [dark](./dark/context-rail.png) |
+| 15 | notes-toolbar | Notes toolbar | `app/design-system/components/notes-toolbar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-notes-toolbar.swift` | [dark](./dark/notes-toolbar.png) |
+| 16 | selection-bubble | Selection bubble | `app/design-system/components/selection-bubble/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-selection-bubble.swift` | [dark](./dark/selection-bubble.png) |
 
 ## Extra galleries
 
