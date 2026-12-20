@@ -162,8 +162,8 @@
       "owner": "010-settings-shortcuts-models",
       "test": "SettingsReviewTests, SettingsWindowSearchTests, SettingsSectionListTests, MuesliSearchHighlightTests",
       "render_path": "app/assets/screenshots/screens/dark/26f-settings-search-shortcuts.png",
-      "render_hash": "8e5afb110b08b77694993988a613dfaa90ed318c11854287e63d478801f30db2",
-      "code_sha": "f80f7033f98a0cd8dfb66435188b6df2bcf533c6",
+      "render_hash": "1a373e6d3ef33ce1e8b5004b56d17be22fa0940a1cee4b83d2da38f03b19d8db",
+      "code_sha": "eed473490c254367572d27c9dd36af439ff6b56c",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "R1",
@@ -190,7 +190,7 @@
       "test": "SettingsReviewTests, SettingsWindowTabsTests, SettingsWindowRoutingTests",
       "render_path": "app/assets/screenshots/screens/dark/28-settings-meetings.png",
       "render_hash": "2c48e9bed287b30c2ca32d45bb8f5c55610318900b06e453eedf4c65d619fe36",
-      "code_sha": "f80f7033f98a0cd8dfb66435188b6df2bcf533c6",
+      "code_sha": "eed473490c254367572d27c9dd36af439ff6b56c",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "R2",
@@ -214,8 +214,8 @@
       "owner": "010-settings-shortcuts-models",
       "test": "SettingsReviewTests, ShortcutsTableTests",
       "render_path": "app/assets/screenshots/screens/dark/22c-shortcuts-conflict.png",
-      "render_hash": "799d3e0feaec5d00ec9f62c8b380d4983bb63deb2110c46c46f5db485a68a477",
-      "code_sha": "f80f7033f98a0cd8dfb66435188b6df2bcf533c6",
+      "render_hash": "77f92232d843bf8ceeeb4fa498ab5331eb8318aa7f8763445bf30f6262d39bae",
+      "code_sha": "eed473490c254367572d27c9dd36af439ff6b56c",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "R3",
@@ -241,7 +241,7 @@
       "test": "SettingsReviewTests, ModelsListLayoutTests, DesignSystemManifestTests",
       "render_path": "app/assets/screenshots/screens/dark/34-models-quill.png",
       "render_hash": "d061127d34bef00a321543b058e4b39fb64014fdb5af6ab6ed18bb9ec62500ab",
-      "code_sha": "f80f7033f98a0cd8dfb66435188b6df2bcf533c6",
+      "code_sha": "eed473490c254367572d27c9dd36af439ff6b56c",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "R4",
@@ -270,7 +270,7 @@
       "test": "SettingsReviewTests, SidebarHitAreaTests",
       "render_path": "app/assets/screenshots/screens/dark/23e-sidebar-settings-update.png",
       "render_hash": "3f6bb8eb1598f1a04050d038689ac3864e92775e3f664233b5b13964d2630185",
-      "code_sha": "f80f7033f98a0cd8dfb66435188b6df2bcf533c6",
+      "code_sha": "eed473490c254367572d27c9dd36af439ff6b56c",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "R5",
@@ -293,7 +293,7 @@
       "test": "SettingsReviewTests, AboutAcknowledgementsTests, AboutNoticesViewTests",
       "render_path": "app/assets/screenshots/screens/dark/23f-settings-window-about-update.png",
       "render_hash": "d208fb34738569bbf1b9de637ad4419b376f063f7aa5ea875188c3da6b9f77e7",
-      "code_sha": "f80f7033f98a0cd8dfb66435188b6df2bcf533c6",
+      "code_sha": "eed473490c254367572d27c9dd36af439ff6b56c",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-check.md",
       "fixes": [
         "R6",
