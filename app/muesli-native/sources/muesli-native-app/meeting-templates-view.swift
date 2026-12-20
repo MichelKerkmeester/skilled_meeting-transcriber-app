@@ -63,6 +63,17 @@ enum MeetingTemplatesPageLogic {
     }
 
     static let listColumnWidth: CGFloat = 270
+    /// The list column grows with the page up to this width, so a wide window gives the list a
+    /// share of the room instead of leaving it a thin strip beside a stretched editor.
+    static let listColumnMaxWidth: CGFloat = 320
+    /// The list's share of the page width between its minimum and maximum.
+    static let listColumnShare: CGFloat = 0.24
+
+    /// The list column's width in zoomed points for a page `width` in zoomed points: a quarter of
+    /// the page, never narrower than the 270 point list nor wider than 320 points.
+    static func listColumnWidth(pageWidth width: CGFloat, scale: CGFloat = MuesliTheme.zoom.factor) -> CGFloat {
+        min(max(width * listColumnShare, listColumnWidth * scale), listColumnMaxWidth * scale)
+    }
     /// The list column's inset above its first section heading, in unzoomed points.
     static let listTopInset: CGFloat = 4
     /// Where the detail beside the list starts: the list's inset plus the heading's own top
@@ -866,28 +877,37 @@ struct TemplatesPage: View {
                 }
                 if singleColumn {
                     if narrowShowsDetail {
+                        // One column: the editor keeps the shared editor width and centres, so a
+                        // narrow window never stretches its fields edge to edge.
                         detailPane(singleColumn: true)
+                            .frame(maxWidth: MuesliTheme.editorColumnMaxWidth)
+                            .frame(maxWidth: .infinity, alignment: .top)
                     } else {
                         listColumn()
                     }
                 } else {
                     HStack(alignment: .top, spacing: 0) {
                         listColumn()
-                            .frame(width: rem(MeetingTemplatesPageLogic.listColumnWidth))
+                            .frame(width: MeetingTemplatesPageLogic.listColumnWidth(pageWidth: proxy.size.width))
+                            .padding(.trailing, MuesliTheme.spacing16)
                         Rectangle()
                             .fill(MuesliTheme.listHairline)
                             .frame(width: MuesliTheme.hairline)
+                        // The editor takes the shared editor width and centres in the room
+                        // beside the list, with the same gutter on both sides of the rule, so a
+                        // wide window balances the two columns instead of stretching the fields.
                         detailPane(singleColumn: false)
-                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                            .frame(maxWidth: MuesliTheme.editorColumnMaxWidth)
+                            .padding(.horizontal, MuesliTheme.spacing32)
+                            .frame(maxWidth: .infinity, alignment: .top)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
             // The page sits against the sidebar like the other library lists rather than
-            // centring in the wide-page cap, which left a dead band beside the list. The editor
-            // column carries its own cap instead.
-            .padding(.horizontal, MuesliTheme.pageInset)
-            .padding(.top, MuesliTheme.pageTop)
+            // centring in the wide-page cap, which left a dead band beside the list.
+            .padding(.horizontal, singleColumn ? MuesliTheme.pageInset : MuesliTheme.spacing24)
+            .padding(.top, MuesliTheme.spacing16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
@@ -1222,7 +1242,6 @@ struct TemplatesPage: View {
                 }
             }
         }
-        .padding(.leading, singleColumn ? 0 : MuesliTheme.spacing20)
         // Beside the list the detail starts where the list's first section heading starts, the
         // list's own top inset plus the heading's top padding, so the two columns share a top
         // edge instead of the editor pressing against the window's top.

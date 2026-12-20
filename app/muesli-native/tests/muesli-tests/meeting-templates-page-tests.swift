@@ -575,4 +575,13 @@ extension MeetingTemplatesPageTests {
                                                        starterSelected: true) == .duplicate)
         #expect(MeetingTemplatesPageLogic.PrimaryAction.duplicate.title == "Duplicate to edit")
     }
+
+    @Test("The list column takes a quarter of a wide page between 270 and 320 points at every zoom")
+    func listColumnShareOfThePage() {
+        #expect(MeetingTemplatesPageLogic.listColumnWidth(pageWidth: 1028, scale: 1) == 270)
+        #expect(MeetingTemplatesPageLogic.listColumnWidth(pageWidth: 1243, scale: 1) == 1243 * 0.24)
+        #expect(MeetingTemplatesPageLogic.listColumnWidth(pageWidth: 2400, scale: 1) == 320)
+        #expect(MeetingTemplatesPageLogic.listColumnWidth(pageWidth: 1028, scale: 2) == 540)
+        #expect(MuesliTheme.metrics.editorColumnMaxWidth == 760 * MuesliTheme.zoom.factor)
+    }
 }
