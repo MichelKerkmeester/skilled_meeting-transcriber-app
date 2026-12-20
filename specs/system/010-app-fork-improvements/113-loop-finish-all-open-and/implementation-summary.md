@@ -78,7 +78,11 @@ Explain what the user gains, not what files you touched.]
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| The 115 merge was prepared by DeepSeek integrator lanes and verified and landed by the orchestrator | The lanes did the bulk merge and record work, and the orchestrator reran ancestry, the raw-literal scan and the gate itself before each fast-forward |
+| The tier raw-literal fix landed by cherry-pick onto land, not a fast-forward | Its lane started one commit behind land, the two changes touched different files, and the cherry-picked app tree matched the lane tree exactly |
+| Operator, 2026-12-20: remove the upstream name from the repo completely, paths, content and history | A rename that kept compatibility values, licence wording and old commits did not match the operator's request, so packet 116 widens to a zero-hit rule |
+| Operator, 2026-12-20: credit upstream with the MIT copyright line only, mirror downloads in our own releases, rename the root skill to sk-skilled-transcriber | The licence needs only the copyright and permission text, and upstream hosts carry the name, so the app fetches from our own mirror |
+| Operator, 2026-12-20: rewrite the public repo history after the final head | Old commits would keep the name otherwise, and the force-push still waits for a fresh operator yes |
 <!-- /ANCHOR:decisions -->
 
 ---
