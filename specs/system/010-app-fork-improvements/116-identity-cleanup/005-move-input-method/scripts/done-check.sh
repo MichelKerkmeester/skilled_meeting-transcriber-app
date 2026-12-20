@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Item completion check for packet 116 child 005.
+# Item completion check for the child phase this script sits in.
 # Reads the committed tree and scratch evidence only, never builds, never installs, never touches network.
 set -uo pipefail
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git repository"; exit 1; }
