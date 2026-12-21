@@ -376,10 +376,13 @@ case "${1:-}" in
     [ ! -e app/ai-elements-swift ] || fail "app/ai-elements-swift still exists"
     # The operator chose two skill folders in the repository root: the agent skill that runs the CLI and
     # the app, and the code skill. Neither may sit in the root itself or under a local-skills folder.
-    [ "$(git ls-files sk-skilled-transcriber/SKILL.md)" = sk-skilled-transcriber/SKILL.md ] || fail "agent skill folder not tracked in the root"
-    [ "$(git ls-files sk-code-skilled-transcriber/SKILL.md)" = sk-code-skilled-transcriber/SKILL.md ] || fail "code skill folder not tracked in the root"
-    grep -q '^name: sk-skilled-transcriber$' sk-skilled-transcriber/SKILL.md || fail "agent skill not named sk-skilled-transcriber"
-    grep -q '^name: sk-code-skilled-transcriber$' sk-code-skilled-transcriber/SKILL.md || fail "code skill not named sk-code-skilled-transcriber"
+    # The folders carry two hyphens after the prefix while the SKILL.md names keep one, because the
+    # Agent Skills name rule forbids consecutive hyphens in the name field but not in a folder name.
+    [ "$(git ls-files sk-cli--skilled-transcriber/SKILL.md)" = sk-cli--skilled-transcriber/SKILL.md ] || fail "agent skill folder not tracked in the root"
+    [ "$(git ls-files sk-code--skilled-transcriber/SKILL.md)" = sk-code--skilled-transcriber/SKILL.md ] || fail "code skill folder not tracked in the root"
+    git show HEAD:sk-cli--skilled-transcriber/SKILL.md 2>/dev/null | grep -q '^name: sk-cli-skilled-transcriber$' || fail "agent skill not named sk-cli-skilled-transcriber"
+    git show HEAD:sk-code--skilled-transcriber/SKILL.md 2>/dev/null | grep -q '^name: sk-code-skilled-transcriber$' || fail "code skill not named sk-code-skilled-transcriber"
+    [ -z "$(git ls-files sk-skilled-transcriber sk-cli-skilled-transcriber sk-code-skilled-transcriber)" ] || fail "a skill folder still uses an earlier single-hyphen name"
     [ -z "$(git ls-files SKILL.md ROUTER.md references assets local-skills)" ] || fail "skill files still sit in the root or under local-skills"
     ! git grep -q 'local-skilled-transcriber' -- ':!specs' ':!*/changelog/*' || fail "old local skill name still referenced"
     ! git grep -q 'ai-elements-swift\|import AIElementsSwift' -- 'app/*.swift' 'app/*/Package.swift' || fail "code still depends on ai-elements-swift"

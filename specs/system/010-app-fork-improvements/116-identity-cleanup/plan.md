@@ -31,7 +31,7 @@ contextType: "implementation"
 | **Identity** | `com.skilled.transcriber`, signing team `PYJLSWYJ2N`, support folder `~/Library/Application Support/Skilled Transcriber`, database `transcriber.db`, environment prefix `TRANSCRIBER_` |
 | **Downloads** | Release files in `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` with manifests carrying pinned SHA-256 checksums for cleared models and cleared Hugging Face repos, upload waiting for the operator's fresh yes, and the 7 blocked model groups kept on their upstream Hugging Face repository IDs in one model source table as the named zero-hit exception |
 | **Gate** | Shared package and filter definition read by `scripts/app.sh` and external runners, run twice, plus 119 checker tests, the ported AI Elements tests and `Suite "Identity migration" passed` for children 001 to 011, removed by child 012 at the final head |
-| **Branch** | `identity`, built sequentially by one lane after 115 lands |
+| **Branch** | `identity`, built sequentially by one lane after 115 and the Veil port land |
 
 ### Overview
 
@@ -45,9 +45,9 @@ Retire the fork layer and the inherited name in twelve reviewable steps. Child 0
 
 ### Definition of Ready
 
-- 115 design review wave has landed, and 113 loop goal records 116.
+- 115 design review wave and the Veil port 097 to 106 have landed, and 113 loop goal records 116.
 - The pre-116 frozen reference commit is recorded, signed fixture inputs exist and the four checker baselines are captured at the freeze head.
-- Every advisor identifier has been re-inventoried by `rg` at the freeze head after 111 and 115, especially new design-system files and new components. The A9 recount at `d0eb685a` is recorded in `identifier-inventory.json`.
+- Every advisor identifier has been re-inventoried by `rg` at the freeze head after 111, Veil and 115, especially new design-system files and new components. The A9 recount at `d0eb685a` is recorded in `identifier-inventory.json`.
 - The reviewed legacy rename map, path map and symbol map exist before the first rename commit. The map has no keep rows.
 - Each child folder validates strictly and its plan, tasks, checklist and done-check name exact commands and expected output.
 
@@ -138,7 +138,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| 115 design review wave | Internal, build order | Pending | Wait for it before the rename freeze and re-inventory changed design-system files |
+| 115 design review wave and Veil port 097 to 106 | Internal, build order | Pending | Wait for both before the rename freeze and re-inventory changed design-system files |
 | 113 loop contract `plan-116`, `build-116`, `land-116` | Internal, verification | Present | The parent needs `plan.md` and `tasks.md`, the four old paths must go, tracks must pass the path scan and Identity migration gate. The A9 whole-tree rule is proved by child 010 and the orchestrator may widen `land-116` |
 | External runners `land/integ-check.sh` and `q061-work/bin/gate.sh` | External recovery root | Present, reads old wrapper | Update in lockstep through the shared package and filter definition without editing historical receipts |
 | Signing identities and provisioning profiles on team `PYJLSWYJ2N` | Local machine | Operator controlled | Default signing must resolve a `PYJLSWYJ2N` identity, otherwise stop and report, never fall back to the upstream author identity |

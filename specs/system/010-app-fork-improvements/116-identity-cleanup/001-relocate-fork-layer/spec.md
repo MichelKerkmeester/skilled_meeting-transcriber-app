@@ -28,7 +28,7 @@ contextType: "implementation"
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/116-identity-cleanup` |
 | **Phase** | 001 of 008, builds first on the frozen pre-116 reference |
-| **Predecessor** | 115-design-review-wave |
+| **Predecessor** | 115-design-review-wave and the Veil port |
 | **Successor** | 002-rename-paths-and-files |
 | **Handoff Criteria** | `app/fork` is gone, the 10 checker files live at `scripts/checks/` with all 119 tests passing, `app/maintenance/{features.tsv,settings.json,markers.json}` preserves 50 features, 32 markers and 2 settings, `scripts/app.sh` replaces `scripts/fork.sh` with updated cache and backup roots, all 65 callers and active runners use the shared package and filter definition, build and both gates pass and strict validation prints `RESULT: PASSED` |
 <!-- /ANCHOR:metadata -->

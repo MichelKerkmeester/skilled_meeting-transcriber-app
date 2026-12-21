@@ -69,6 +69,7 @@ baseline: skip land-r086 because it landed and gated before the contract was pin
 baseline: skip land-111 because it landed before its start row, so the baseline verify ran after the landing; its after111 gate passed at 37a6ec9e (operator approved 2026-12-19)
 baseline: skip land-c061 because it landed and its afterc061 gate ran before land-111 made it ready, so its baseline verify runs after the landing (operator approved 2026-12-19)
 baseline: skip fix-review-1 because the fix lane ran before the baseline was captured, and at 6510a51b the findings ledger did not exist so verify failed there (operator pre-approved all yeses 2026-12-20)
+baseline: skip land-veil because it landed and gated on integ before its baseline was taken, and its verify passed at the integration head (operator approved 2026-12-20)
 baseline: skip land-118 because it landed and gated on integ before its baseline was taken, and its verify passed at the integration head (operator approved 2026-12-20)
 baseline: skip land-119 because it landed and gated on integ before its baseline was taken, and its verify passed at the integration head (operator approved 2026-12-20)
 
