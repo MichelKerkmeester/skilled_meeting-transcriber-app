@@ -9,17 +9,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/113-loop-finish-all-open-and"
-    last_updated_at: "2026-12-19T06:30:00Z"
+    last_updated_at: "2026-12-22T06:30:00Z"
     last_updated_by: "main-session"
-    recent_action: "Drafted the loop that lands every open lane, builds 110, 111 and the Veil port, and runs two review and fix passes"
-    next_safe_action: "Run loop.cjs next from the integration checkout root and dispatch the ready items"
+    recent_action: "Added the design re-review as packet 129 and repaired the public history checks"
+    next_safe_action: "Close packet 116 in the identity lane, land it, then land the wave one lane at a time"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "main-2026-12-18"
       parent_session_id: null
-    completion_pct: 5
+    completion_pct: 78
     open_questions: []
     answered_questions: []
 ---
@@ -33,29 +33,24 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Land every open and planned packet of the Skilled Transcriber fork into the integration branch fully autonomously: the twelve audit lanes, packets 110 and 111, the Veil port phases, the design review wave (phase parent 115, twelve children planned and built from the operator's 2026-12-19 picks on all 60 mockup boards and the app-wide audit), the identity cleanup (packet 116), two review and fix passes with no open P0 or P1 finding, and a final head that builds, gates, validates and is installed. No step waits for the operator.
+**Objective:** Autonomously land every open and planned Transcriber packet into integration: the audit lanes, 110 to 119, the Veil port, identity cleanup (116), wave (120 to 127) and design re-review (129). Then finish the second review and fix pass, reach a clean final head, rewrite public history and install.
 
 ### Decisions
 
 | ID | Decision |
 |----|----------|
-| D1 | Loop: graph. Round cap: at most 80 rounds. No-progress exit: when an item reaches the failure cap, stop, report its failure and the open items as follow-up phases, and leave the integration branch at its last gated head |
-| D2 | Workers are DeepSeek V4.1 Flash max through cli-opencode on opencode-go and Mistral 5 Flash max through cli-mistral-vibe, as the operator directed on 2026-12-18. Reviews of the loop contract use cli-mistral-vibe |
-| D3 | Every lane builds in its own clone. Only the orchestrator writes the integration checkout, one landing at a time, and each landing is gated by `integ-check.sh` before the next |
-| D4 | Open questions inside packets take the packet's stated default, recorded as default pending operator. The loop never stops to ask |
-| D5 | Installing is allowed without asking for the rest of 2026-12-18 (no more meetings). Pushing to the public repo and to the private mirror stays the operator's |
-| D6 | The design review wave follows the operator's picks: every board marked Build. Charts and visualisations port bklit (bklit.com), micro animations included, to SwiftUI and the app design system. Onboarding draws on Mobbin onboarding patterns while keeping the app's own style. Mockups and audits live in `~/muesli-recovery/proposals/astra-2026-12-19/` and `~/muesli-recovery/builds/audit-*/` |
-| D7 | From 2026-12-19 the operator directed DeepSeek V4.1 Flash max (1214) through cli-opencode and Mistral 5 Flash max through cli-mistral-vibe for the remaining work, the design wave included |
-| D8 | Maximal parallelism (operator, 2026-12-19): independent lanes run at once on DeepSeek V4.1 Flash max (1214) across both opencode-go accounts, and Mistral 5 Flash max runs as many processes at once as the lanes need, because since 2026-12-19 every Vibe run shares the one keychain sign-in. The design wave builds beside the Veil port instead of after it, and landings stay serial with conflicts resolved at landing |
-| D9 | Design system first (operator, 2026-12-19): every change uses and updates the design system (tokens, components.json, component pages, README, the HTML catalogue) and the app's own `app/design-system/DESIGN.md`, kept current. Components follow the atom, molecule and organism architecture with one shared component per pattern. Code follows sk-code style with inline comments that explain the durable why |
-| D10 | Identity cleanup (operator, 2026-12-19) is packet 116, built after the design wave and the Veil port land: app/fork is retired by relocating its live parts, all fork naming and the muesli prefix leave paths, assets, types, scripts and docs, and on-disk identifiers (bundle id, Keychain services, data folder, defaults domain) are renamed with a tested first-launch migration. The input method source moves from app/cotypist-input-method into the native sources folder. The local code skill is renamed sk-code-skilled-transcriber. The ai-elements-swift package is removed: its call sites move to our own design system, and only what it lacks (markdown rendering, icons, shimmer) is rebuilt there on our tokens, keeping its Apache-2.0 and Phosphor MIT notices. Upstream licence and attribution text keeps the Muesli name |
-| D11 | Every design-system component is one folder with its page, links to its real Swift code and its gallery render (operator, 2026-12-19) |
-| D12 | Identity values (operator, 2026-12-19): the reverse-DNS prefix is com.skilled.transcriber for the app, its channels and its helper, and signing stays on team PYJLSWYJ2N, which becomes the build default. Existing data is copied non-destructively from the current production profile. Remote contracts (model hosts, catalog URLs, signed manifests, any iCloud container) keep their names under a reviewed compatibility map |
-| D13 | Notes editing and visible actions (operator, 2026-12-19): child 012 makes meeting notes an always-editable Notion-style block editor over Markdown with a persistent toolbar, drag handles, block menu, slash inserter and selection bubble, and every child keeps common actions visible and clickable with Command-K as the power path |
-| D14 | The meeting overlay port has the lowest priority (operator, 2026-12-19): its lane pauses after phase 100, and phases 101 to 106 build only after the design wave and the identity cleanup land, rebased onto the renamed tree, before the second review pass |
-| D15 | The newly approved design mockups build first (operator, 2026-12-19): the design wave takes the DeepSeek capacity ahead of every other lane, the first whole-app deep review waits until the design wave lands so it reviews the new screens, and the identity cleanup and the overlay follow |
-| D16 | Screenshots stay current along the way (operator, 2026-12-19): every design child, the identity cleanup and each overlay phase re-take the renders of what they change, update the indexes and contact sheets and pass the render checker before they close |
-| D17 | Overnight autonomy (operator, 2026-12-19 night): the loop runs unattended until all open work, review and verification is perfect. It never waits for an answer and takes the recommended option at every decision point, recording it as default pending operator. A watcher keeps every lane moving so nothing stalls. DeepSeek V4.1 Flash max and Mistral 5 Flash max run at the widest parallelism that still makes progress, and Astra 6.3 at medium effort is used tactically for the hardest problems once its usage resets. Pushes, purchases and installs wait for the operator |
+| D1 | Loop: graph. Round cap: at most 80 rounds. No-progress exit: at the failure cap, stop, report the failure and open items as follow-up phases, leave integration at its last gated head |
+| D2 | Claude agents only: Sonnet 5.6 medium by default, Opus 5.6 medium for complex work, reviews and planning (Q031 to Q033) |
+| D3 | Lanes build in parallel in own clones (Q027). Only the main session lands, one by one, `integ-check.sh` gating each before the next |
+| D4 | A lane closes when a fresh reviewer, never its author, finds nothing left. After three failed fix rounds, narrow scope or record it open under D1, never over a P0 or P1 |
+| D5 | Open questions take the recommended option, recorded as default pending operator. The loop never asks, an item needing a yes waits alone |
+| D6 | Verified landings go to public main and the private mirror (Q030). Veil code (121, 122, 129, the port) goes to no remote without the owner's written grant. Installs need no yes, never while recording (Q028). Purchases, model uploads, gate overrides and the history force-push each need a fresh yes |
+| D7 | Every change uses and updates the design system, DESIGN.md and renders, matches its approved board or 129's plan. Charts follow bklit. One component per pattern, one folder each (page, Swift link, render), code in sk-code style. Common actions stay visible, beyond Command-K |
+| D8 | 116 removes the inherited name everywhere, licences and specs included, except the seven blocked model groups' IDs in one source table and this live record. Notices keep the MIT copyright and permission text. Prefix com.skilled.transcriber, signing team PYJLSWYJ2N. A tested migration copies production data, source untouched. Removed features' data is deleted on first launch, no backup (Q002). Skill folders: sk-cli-- and sk-code--skilled-transcriber (Q008) |
+| D9 | Landing order: 116's 001 to 011, the wave, 129, the second review. In 129 Opus re-reviews and plans every screen, component, layout balance and the design system, Sonnet builds (Q033 to Q035) |
+| D10 | After 011, install the renamed build. Once 129 lands and the operator confirms the library, child 012 removes the migration code |
+
+The decision record's appendix binds unless a row here or later Q changes it.
 <!-- /ANCHOR:directive -->
 
 ---
@@ -63,12 +58,16 @@ _memory:
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every lane and planned packet is landed with its records closed and a strict validator pass
-- [ ] All eleven design wave children of 115 and the parent are landed, closed, validated and gated, each matching its approved mockup
-- [ ] The design system and the app's DESIGN.md are current with every landed change, with zero raw literals, a clean convention check and a passing architecture and code style review per design child
-- [ ] Packet 116 is landed: no fork layer, no inherited muesli naming outside licence text, and existing user data migrated on first launch
-- [ ] Both review passes end with no open P0 or P1 finding
-- [ ] The final head builds, gates twice, validates recursively and is installed
+- [ ] Every packet but this loop's is landed, closed and strictly validated
+- [ ] 115's twelve children are gated, match their mockups or 129's plan and passed an architecture and code style review
+- [ ] The design system and DESIGN.md are current, zero raw literals, clean convention and render checks, indexes and sheets included
+- [ ] 116's twelve children: no fork layer, zero hits for the inherited name except D8's, user data migrated and confirmed, migration code removed
+- [ ] 120 to 127 are each gated with a clean fresh review
+- [ ] 129 covers all that D9 names, gated with its plan built and a clean fresh review
+- [ ] Both review passes end with no open P0 or P1
+- [ ] The final head builds, gates twice and validates recursively
+- [ ] Public main is rewritten after a backup bundle and rollback tag, matches the remote, holds all landed non-Veil work and no hits except the blocked IDs
+- [ ] The final head is installed and cleared model downloads resolve from our mirror
 <!-- /ANCHOR:completion -->
 
 ---
@@ -80,6 +79,7 @@ Everything below is volatile progress, not part of the directive.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Loop contract | Drafted | `loop.md` |
-| operator decisions | recorded | decision-record.md Q001 Q002 via continuity writer |
+| Loop contract | Item land-129 added and advisories repaired 2026-12-22, rebind waits for a clean fresh review (Q029) | `loop.md`, `loop-state.jsonl` |
+| operator decisions | recorded | decision-record.md Q001 to Q035 |
+| Engine switch | Done 2026-12-21 22:03 | All Mistral and DeepSeek sessions stopped, nine lanes moved to Opus 5.6 medium |
 <!-- /ANCHOR:log -->

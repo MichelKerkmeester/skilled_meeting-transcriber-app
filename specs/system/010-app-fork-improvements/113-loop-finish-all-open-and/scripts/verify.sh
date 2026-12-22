@@ -21,11 +21,21 @@ FEAT=app/fork/features.tsv; [ -f "$FEAT" ] || FEAT=$(ls app/maintenance/features
 
 fail() { echo "FAIL $*"; exit 1; }
 
+# A mode that reads Status lines and validates folders reads the working tree, so an uncommitted edit
+# must not be able to pass it.
+clean_tree() { [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "integration tree has uncommitted changes"; }
+
 # The inherited project name, split so this file does not match its own scan once the loop record is
 # scrubbed. The blocked IDs are the seven model groups that keep their upstream hosts.
 OLD_NAME="mues""li"
 BLOCKED_IDS="Muesli-HQ/medasr-coreml Muesli-HQ/cohere-transcribe-coreml-mixed-precision Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-litert Muesli-HQ/gemma4-e2b-muesli-cleanup-v12-mlx-4bit Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-gguf Muesli-HQ/lfm25-1.2b-muesli-cleanup-v12-mlx-8bit Muesli-HQ/indic-transcribe-core-coreml-int8 Muesli-HQ/indic-transcribe-core-coreml Muesli-HQ/indic-transcribe-flex-coreml-int8 Muesli-HQ/indic-transcribe-flex-coreml"
-strip_blocked_ids() { local sedargs=() id; for id in $BLOCKED_IDS; do sedargs+=(-e "s#${id//./\\.}##g"); done; sed "${sedargs[@]}"; }
+# Blanks commit hashes, content hashes and the save time beside them, so two versions of a file compare
+# equal when nothing else changed. The replacement runs twice because neighbours share a separator.
+mask_hashes() {
+  local h='s/(^|[^0-9A-Za-z])([0-9a-f]{64}|[0-9a-f]{7,40})($|[^0-9A-Za-z])/\1HASH\3/g'
+  LC_ALL=C sed -E -e 's/"last_save_at": "[^"]*"//' -e "$h" -e "$h"
+}
+strip_blocked_ids() { local sedargs=() id; for id in $BLOCKED_IDS; do sedargs+=(-e "s#${id//./\\.}##g"); done; LC_ALL=C sed "${sedargs[@]}"; }
 PUB="$HOME/MEGA/Development/AI Systems/AI Systems/Skilled - Meeting Transcriber"
 REWRITE_BUNDLE="$HOME/muesli-recovery/backups/public-pre-rewrite.bundle"
 
@@ -118,10 +128,68 @@ gated() {
   done
 }
 
+# The head a tagged integ build ran at, as a full sha.
+gate_head() { git rev-parse --verify -q "$(head -1 "$LOGS/build-$1.log" 2>/dev/null | sed -E 's/^head=([0-9a-f]+).*/\1/')^{commit}"; }
+
+# Every commit for the packet that changes product sources, newest first. Used where missing code must
+# fail, because landed() alone accepts a commit that only touches the packet's records.
+source_commits() {
+  local d; d=$(folder "$1"); [ -n "$d" ] || return 1
+  git log --format=%H --grep="^Spec: ${d#specs/}\$" HEAD -- ':(glob)app/*/sources/**'
+}
+
+# A packet that had to ship work closes as finished, never as superseded or research only.
+finished() { closed "$1"; status_of "$(folder "$1")" | grep -qiE '^(superseded|researched)' && fail "packet $1 closed without shipping its work"; return 0; }
+
+# A fresh review with no P0 or P1 covers the lane: no product source changed in the lane after the
+# reviewed head. Fixes made while landing are covered by the gates and the second review.
+# The newest verdict counts, so a later review with findings is never hidden by an older clean one.
+lane_reviewed() {
+  local n="$1" rl rh late lost
+  rl=$(grep -E "^REVIEWED $n " "$LANES/wave1221/reviews.txt" 2>/dev/null | tail -1)
+  printf '%s\n' "$rl" | grep -qE "^REVIEWED $n [0-9a-f]{40} P0=0 P1=0$" || fail "no clean fresh review recorded for packet $n"
+  rh=$(echo "$rl" | cut -d' ' -f3)
+  late=$(git -C "$LANES/w$n/src" log --format=%h "$rh..w$n" -- ':(glob)app/*/sources/**' 2>&1) || fail "reviewed head $rh is not in lane w$n"
+  [ -z "$late" ] || fail "lane w$n changed product sources after its review: $late"
+  # Every product commit of the reviewed lane reached HEAD. A commit dropped in a conflict is lost work.
+  lost=$(comm -23 <(git -C "$LANES/w$n/src" log --format=%s --grep="^Spec: $(folder "$n" | sed 's#^specs/##')\$" "w$n" -- ':(glob)app/*/sources/**' | sort -u) \
+    <(git log --format=%s --grep="^Spec: $(folder "$n" | sed 's#^specs/##')\$" HEAD -- ':(glob)app/*/sources/**' | sort -u) | head -3)
+  [ -z "$lost" ] || fail "lane w$n product commits are missing on HEAD: $lost"
+}
+
+# Product files of the held-back Veil packets, and of later commits whose message holds the line "Veil: held back".
+# Renames are switched off, so a file that such a commit moved counts as added under its new name.
+veil_paths() { git -c core.quotepath=false log HEAD "$@" --no-renames --name-only --format= --grep="^Spec: ${S#specs/}/12[12]-" --grep='^Veil: held back$' -- ':(glob)app/*/sources/**' | LC_ALL=C sort -u; }
+
+# The fork layer and the inherited name are gone from the tree at one commit. It runs on the gated head
+# and again on later landings, because a bad rebase could bring an old path or line back.
+# No path has an exception. The only lines allowed are the blocked model groups' upstream repository IDs
+# in one source table. The live loop record is skipped until the working folders it names are renamed.
+# The scans read bytes, because one invalid UTF-8 byte would otherwise end the stream and hide later hits.
+identity_scan() {
+  local rev="$1" paths gone left hits nf
+  paths=$(git ls-tree -r --name-only "$rev") || fail "cannot read the tree at $rev"
+  for gone in app/fork app/cotypist-input-method app/ai-elements-swift local-skills; do
+    printf '%s\n' "$paths" | grep -q "^$gone/" && fail "$gone still exists at $rev"
+  done
+  left=$(printf '%s\n' "$paths" | grep -v '^specs/' | grep -i fork | head -3)
+  [ -z "$left" ] || fail "tracked paths at $rev still carry fork: $left"
+  left=$(printf '%s\n' "$paths" | grep -v "^$LOOP/" | grep -i "$OLD_NAME" | head -3)
+  [ -z "$left" ] || fail "tracked paths at $rev still carry the inherited name: $left"
+  hits=$(git grep -a -i -n "$OLD_NAME" "$rev" -- ":!$LOOP" | strip_blocked_ids | LC_ALL=C grep -a -i "$OLD_NAME" | head -3 | cut -c1-300)
+  [ -z "$hits" ] || fail "tracked lines at $rev still carry the inherited name: $hits"
+  nf=$(git grep -l -F -f <(printf '%s\n' $BLOCKED_IDS) "$rev" -- ":!$LOOP" | wc -l | tr -d ' ')
+  [ "$nf" -le 1 ] || fail "blocked model repository IDs appear in $nf files at $rev, not one source table"
+}
+
 land() { local tag="$1"; shift; for n in "$@"; do landed "$n"; closed "$n"; done; gated "$tag" "$@"; echo "OK $tag"; }
 
 # The Veil port plan in 086's spec names ten ordered packets, 097 to 106.
 VEIL="097 098 099 100 101 102 103 104 105 106"
+
+# The identity cleanup (116) lands children 001 to 011 first. Child 012 deletes the one-time migration
+# after the operator has confirmed the migrated library, so it has its own item and closes the parent.
+IDENTITY="001 002 003 004 005 006 007 008 009 010 011"
 
 # The design review wave (2026-12-19) is phase parent 115 with one child per reviewed surface group.
 DESIGN="001 002 003 004 005 006 007 008 009 010 011 012"
@@ -246,6 +314,71 @@ case "${1:-}" in
     pend=app/changelog/v0.1.1.0.md
     git show "HEAD:$pend" | grep -q 'visual-memory' && git show "HEAD:$pend" | grep -q 'feedback-captures' || fail "pending changelog does not name both data folders"
     echo "OK land-119" ;;
+  land-wave1221)
+    # The wave builds on the renamed tree, so every packet's product commits follow the identity gate
+    # head, which land-116 binds to the code of its children.
+    ih=$(gate_head afteridentity) || fail "no afteridentity build head, and the wave lands after 116"
+    git merge-base --is-ancestor "$ih" HEAD || fail "the afteridentity head $ih is not on HEAD"
+    clean_tree
+    seen=""; wave="120 121 122 123 124 125 126 127"
+    for n in $wave; do
+      landed "$n"; finished "$n"
+      cs=$(source_commits "$n"); [ -n "$cs" ] || fail "packet $n has no commit that changes product sources"
+      for c in $cs; do git merge-base --is-ancestor "$ih" "$c" || fail "packet $n commit $c landed before the identity cleanup"; done
+      lane_reviewed "$n"
+      # Counts the wave packets inside this packet's gate. Eight landings gated one at a time hold one to
+      # eight of them, and one gate log copied under several tags repeats a number.
+      k=0; for m in $wave; do
+        git merge-base --is-ancestor "$(source_commits "$m" | tail -1)" "$(gate_head "after$n")" 2>/dev/null && k=$((k+1))
+      done; seen="$seen $k"
+      # Each landing was gated on its own. A later fix may add commits, and the combined gate below
+      # covers those, so this gate must hold the packet's first product commit.
+      gated "after$n" "commit:$(printf '%s\n' "$cs" | tail -1)"
+    done
+    [ "$(printf '%s\n' $seen | sort -n | tr '\n' ' ')" = "1 2 3 4 5 6 7 8 " ] || fail "the wave packets were not gated one landing at a time:$seen"
+    gated afterwave1221 "commit:$ih" $wave
+    for n in $wave; do for c in $(source_commits "$n"); do
+      git merge-base --is-ancestor "$c" "$(gate_head afterwave1221)" || fail "the wave gate does not contain $n commit $c"
+    done; done
+    # A rebase of a lane built beside the cleanup could bring old names back.
+    identity_scan "$(gate_head afterwave1221)"; identity_scan HEAD
+    echo "OK land-wave1221" ;;
+  land-129)
+    # The re-review covers the finished wave, so every product commit follows the wave gate head.
+    wh=$(gate_head afterwave1221) || fail "no afterwave1221 build head, and the design re-review lands after the wave"
+    clean_tree
+    landed 129; finished 129
+    sp="^Spec: $(folder 129 | sed 's#^specs/##')\$"; cs=$(source_commits 129); [ -n "$cs" ] || fail "packet 129 has no commit that changes product sources"
+    for c in $cs; do
+      [ "$c" != "$wh" ] && git merge-base --is-ancestor "$wh" "$c" || fail "packet 129 commit $c is not after the wave gate"
+    done
+    # A commit that touches a Veil file is held back whole, so it says so and holds nothing public main needs.
+    vf=$({ git -c core.quotepath=false grep -l 'Veil source:' HEAD -- 'app/*/sources/*.swift' | sed 's/^HEAD://'; veil_paths --diff-filter=A; } | LC_ALL=C sort -u)
+    for c in $cs; do
+      [ -z "$(git -c core.quotepath=false show --no-renames --name-only --format= "$c" -- ':(glob)app/*/sources/**' | LC_ALL=C sort -u | LC_ALL=C comm -12 - <(printf '%s\n' "$vf"))" ] ||
+        git log -1 --format=%B "$c" | grep -qx 'Veil: held back' || fail "packet 129 commit $c changes Veil code without the line Veil: held back"
+    done
+    # The review files and the plan are the reviewer's own record. One text copied under several names is no review.
+    R="$LANES/design129"; files="meetings meeting-page overlay boards settings pages sidebar-insights-chat first-run-and-system layout-balance design-system plan"
+    for f in $files; do grep -q '[^[:space:]]' "$R/$f.md" 2>/dev/null || fail "design review record $f.md missing or empty"; done
+    [ "$(for f in $files; do git hash-object --no-filters "$R/$f.md"; done | sort -u | wc -l | tr -d ' ')" = 11 ] || fail "design review records are copies of each other"
+    # Every screen and component render of the finished wave is named by a review as opened.
+    want=$(git -c core.quotepath=false ls-tree -r --name-only "$wh" -- app/assets/screenshots | grep -E '/(screens|components)/.+\.png$' | sed -E 's#.*/##; s#\.png$##' | LC_ALL=C sort -u)
+    [ -n "$want" ] || fail "no screen or component render at the wave gate head"
+    unseen=$(LC_ALL=C comm -23 <(printf '%s\n' "$want") <(for f in $files; do sed -n 's/^RENDER //p' "$R/$f.md"; done | LC_ALL=C sort -u) | head -3)
+    [ -z "$unseen" ] || fail "renders no design review names: $unseen"
+    lane_reviewed 129
+    stray=$(git -C "$LANES/w129/src" log --format=%h --invert-grep --grep='^Spec: ' "$wh..w129" -- ':(glob)app/*/sources/**' 2>&1) || fail "lane w129 does not hold the wave gate head"
+    [ -z "$stray" ] || fail "lane w129 has product commits without a Spec trailer: $stray"
+    [ -n "$(git -C "$LANES/w129/src" log --format=%h --grep="$sp" w129 -- ':(glob)app/*/sources/**')" ] || fail "the reviewed lane w129 holds no product commit of the packet"
+    # The catalogue page is matched by its ending because the identity cleanup renames it.
+    for f in README.md DESIGN.md components.json '*design-system.html'; do
+      [ -n "$(git log --format=%h --grep="$sp" HEAD -- "app/design-system/$f")" ] || fail "packet 129 never updated app/design-system/$f"
+    done
+    [ -n "$(git log --diff-filter=AM --format=%h --grep="$sp" HEAD -- 'app/assets/screenshots/*.png')" ] || fail "packet 129 did not re-take any render"
+    gated after129 129 $(printf 'commit:%s ' $cs)
+    identity_scan "$(gate_head after129)"; identity_scan HEAD
+    echo "OK land-129" ;;
   land-c061) closed 061/001; land afterc061 061/002 061/003 061/004 061/005 061/006; closed 061 ;;
   land-s075)
     land afters075 075
@@ -368,12 +501,14 @@ case "${1:-}" in
     done
     echo "OK build-116" ;;
   land-116)
-    landed 116; closed 116; gated afteridentity 116
-    # The fork layer and the inherited name are gone from every tracked path outside the spec records,
-    # and the data migration suite passed in the same gate run.
-    [ ! -e app/fork ] || fail "app/fork still exists"
-    [ ! -e app/cotypist-input-method ] && ls app/*/sources/cotypist-input-method/CotypistController.m >/dev/null 2>&1 || fail "input method not moved into the native sources"
-    [ ! -e app/ai-elements-swift ] || fail "app/ai-elements-swift still exists"
+    clean_tree
+    # Children 001 to 011 land here and each is bound to the gate. The parent stays open for child 012,
+    # so only its records are validated, and land-012 closes both.
+    kids=""; for n in $IDENTITY; do landed "116/$n"; finished "116/$n"; kids="$kids 116/$n"; done
+    landed 116; strict_ok "$(folder 116)" || fail "packet 116 strict validation"
+    gated afteridentity 116 $kids
+    ih=$(gate_head afteridentity)
+    git ls-tree -r --name-only "$ih" | grep -qE '^app/[^/]+/sources/cotypist-input-method/CotypistController\.m$' || fail "input method not moved into the native sources"
     # The operator chose two skill folders in the repository root: the agent skill that runs the CLI and
     # the app, and the code skill. Neither may sit in the root itself or under a local-skills folder.
     # The folders carry two hyphens after the prefix while the SKILL.md names keep one, because the
@@ -387,43 +522,100 @@ case "${1:-}" in
     ! git grep -q 'local-skilled-transcriber' -- ':!specs' ':!*/changelog/*' || fail "old local skill name still referenced"
     ! git grep -q 'ai-elements-swift\|import AIElementsSwift' -- 'app/*.swift' 'app/*/Package.swift' || fail "code still depends on ai-elements-swift"
     grep -q 'Vercel' THIRD-PARTY-NOTICES && grep -qi 'phosphor' THIRD-PARTY-NOTICES || fail "AI Elements or Phosphor notice dropped"
-    # Any path naming muesli or fork anywhere fails. Today every such path is old naming (licence files
-    # only carry the name through their folders), so there are no exceptions. A needed exception is a
-    # change to this reviewed contract, never a list the identity lane writes for itself.
-    left=$(git ls-files | grep -v '^specs/' | grep -i -E 'muesli|fork' | head -3)
     [ -n "$(git log --format=%H --grep='^Spec: system/010-app-fork-improvements/116-' -- app/assets/screenshots)" ] || fail "identity cleanup did not re-take the renders"
-    [ -z "$left" ] || fail "tracked paths still carry the old names: $left"
     grep -q 'Suite "Identity migration" passed' "$LOGS/gate-afteridentity.log" || fail "afteridentity gate did not pass the Identity migration suite"
-    # The inherited name is gone from every tracked path and line, specs and notices included. The one
-    # exception is the blocked model groups' upstream repository IDs, which must sit in a single source
-    # table. The live loop record is skipped until the working folders it names are renamed.
-    pleft=$(git ls-files | grep -v "^$LOOP/" | grep -i "$OLD_NAME" | head -3)
-    [ -z "$pleft" ] || fail "tracked paths still carry the inherited name: $pleft"
-    cleft=$(git grep -i -n "$OLD_NAME" -- ":!$LOOP" | strip_blocked_ids | grep -i "$OLD_NAME" | head -3)
-    [ -z "$cleft" ] || fail "tracked lines still carry the inherited name: $cleft"
-    nf=$(git grep -l -F -f <(printf '%s\n' $BLOCKED_IDS) -- ":!$LOOP" | wc -l | tr -d ' ')
-    [ "$nf" -le 1 ] || fail "blocked model repository IDs appear in $nf files, not one source table"
+    # The scans read the gated tree and HEAD, so neither can differ from the other unnoticed.
+    identity_scan "$ih"; identity_scan HEAD
     echo "OK land-116" ;;
+  install-116)
+    # The renamed build is installed once so the first-launch migration runs on the operator's library.
+    # The install log names the installed head, and the app on disk must carry the new identity and a valid signature.
+    f="$HOME/muesli-recovery/land/install-116.log"
+    ih=$(gate_head afteridentity) || fail "no afteridentity build head"
+    h=$(grep -oE '^installed head=[0-9a-f]{40} ok$' "$f" 2>/dev/null | tail -1 | sed -E 's/^installed head=([0-9a-f]+) ok$/\1/')
+    [ -n "$h" ] || fail "no install of the renamed app recorded"
+    git merge-base --is-ancestor "$h" HEAD || fail "installed head $h is not on HEAD"
+    git merge-base --is-ancestor "$ih" "$h" || fail "installed head $h does not contain the gated identity cleanup"
+    [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' '/Applications/Skilled Transcriber.app/Contents/Info.plist' 2>/dev/null)" = com.skilled.transcriber ] || fail "the installed app does not carry the new bundle identifier"
+    codesign --verify --deep --strict '/Applications/Skilled Transcriber.app' 2>/dev/null || fail "the installed app's signature does not verify"
+    echo "OK install-116 $h" ;;
+  land-012)
+    # The migration code may go only after the operator said the migrated library is correct. The record
+    # quotes the operator, names the date and was committed before the first deletion.
+    clean_tree
+    landed 116/012; finished 116/012; finished 116
+    d=$(folder 116/012); rec="$d/implementation-summary.md"
+    ok='^Confirmed by the operator on 20[0-9]{2}-[0-9]{2}-[0-9]{2}: ".+"$'
+    git show "HEAD:$rec" 2>/dev/null | grep -qE "$ok" || fail "no committed confirmation of the migrated library that quotes the operator with a date"
+    # Only deletions after the identity gate count. Earlier ones are the cleanup shaping its own files.
+    ih=$(gate_head afteridentity) || fail "no afteridentity build head"
+    del=$(git log --format=%H --diff-filter=D "$ih..HEAD" -- ':(glob)app/*/sources/**/legacy-identity-table.swift' | head -1)
+    [ -n "$del" ] || fail "no commit deletes the legacy identity table"
+    dels=$(git log --format=%H --diff-filter=D "$ih..HEAD" -- ':(glob)app/*/sources/**/legacy-identity-table.swift' \
+      ':(glob)app/*/sources/**/identity-bootstrap.swift' ':(glob)app/*/sources/**/identity-migration*.swift')
+    for c in $dels; do
+      git show "$c^:$rec" 2>/dev/null | grep -qE "$ok" || fail "the migration code was deleted before the confirmation was recorded"
+    done
+    left=$(git ls-files | grep -E '^app/.*/(identity-bootstrap|identity-migration[^/]*|legacy-identity-table)\.swift$' | head -3)
+    [ -z "$left" ] || fail "one-time migration files remain: $left"
+    ! git grep -q -E 'LegacyIdentityTable|IdentityMigrationTests' -- app scripts || fail "migration symbols are still referenced"
+    gated afterretire 116/012 $(printf 'commit:%s ' $dels)
+    identity_scan "$(gate_head afterretire)"; identity_scan HEAD
+    # The deletion lands after or beside the second review, so it carries its own fresh review.
+    line=$(grep -E '^REVIEWED-HEAD ' "$LOGS/review-012.log" 2>/dev/null | tail -1)
+    printf '%s\n' "$line" | grep -qE '^REVIEWED-HEAD [0-9a-f]{40} P0=0 P1=0$' || fail "no clean fresh review of the migration removal"
+    rh=${line#REVIEWED-HEAD }; rh=${rh%% *}
+    git merge-base --is-ancestor "$rh" HEAD && git merge-base --is-ancestor "$(code_commit 116/012)" "$rh" || fail "the review of the migration removal does not cover its code"
+    for c in $dels; do git merge-base --is-ancestor "$c" "$rh" || fail "the review of the migration removal does not contain deletion $c"; done
+    echo "OK land-012" ;;
   history-rewrite)
     # Run against the public checkout. The rollback tag keeps the old history locally, so every scan
     # walks main only, which is what was force-pushed.
     [ -d "$PUB/.git" ] || fail "public checkout missing"
     [ -s "$REWRITE_BUNDLE" ] && git bundle verify "$REWRITE_BUNDLE" >/dev/null 2>&1 || fail "pre-rewrite backup bundle missing or invalid"
-    [ -n "$(git -C "$PUB" tag -l 'pre-rewrite-*')" ] || fail "no pre-rewrite rollback tag in the public checkout"
+    [ -n "$(git -C "$PUB" tag -l 'pre-rewrite-*' 'backup/pre-history-rewrite')" ] || fail "no pre-rewrite rollback tag in the public checkout"
     remote=$(git -C "$PUB" ls-remote origin refs/heads/main | cut -f1)
     [ -n "$remote" ] && [ "$remote" = "$(git -C "$PUB" rev-parse main)" ] || fail "public main does not match the remote main"
-    p=$(git -C "$PUB" log main --name-only --format= | grep -i "$OLD_NAME" | head -3)
+    p=$(git -C "$PUB" log main --name-only --format= | LC_ALL=C grep -a -i "$OLD_NAME" | head -3)
     [ -z "$p" ] || fail "rewritten history still has paths with the inherited name: $p"
-    m=$(git -C "$PUB" log main --format=%B | grep -i "$OLD_NAME" | head -3)
+    m=$(git -C "$PUB" log main --format=%B | LC_ALL=C grep -a -i "$OLD_NAME" | head -3)
     [ -z "$m" ] || fail "rewritten history still has messages with the inherited name: $m"
-    c=$(git -C "$PUB" log main -p --format= | grep -a -i "$OLD_NAME" | strip_blocked_ids | grep -a -i "$OLD_NAME" | head -3)
+    c=$(git -C "$PUB" log main -a --cc -p --format= | LC_ALL=C grep -a -i "$OLD_NAME" | strip_blocked_ids | LC_ALL=C grep -a -i "$OLD_NAME" | head -3 | cut -c1-300)
     [ -z "$c" ] || fail "rewritten history still has content with the inherited name: $c"
+    # Ported Veil code is on no remote before the written grant. Every ported Swift file names its source.
+    v=$(git -C "$PUB" log main --full-history -m -G'Veil source:' --format=%h -- '*.swift' | head -3)
+    [ -z "$v" ] || fail "public history carries ported Veil code: $v"
+    # The veil and the board packets are held back whole, their files without a source line included.
+    v=$(git -C "$PUB" log main --full-history --format=%h --grep='^Spec: system/010-app-fork-improvements/12[12]-' --grep='^Veil: held back$' -- ':(glob)app/*/sources/**' | head -3)
+    [ -z "$v" ] || fail "public history carries product code of the held-back packets: $v"
+    # Everything else that landed is public. A path that is missing or differs from HEAD needs a line
+    # "<path><tab>Veil: <reason>" in the held-back list, so forgotten work cannot pass as held back.
+    held="$HOME/muesli-recovery/land/public-held-back.tsv"
+    listed() { grep -E $'^[^\t]+\tVeil: .+' "$held" 2>/dev/null | cut -f1 | LC_ALL=C sort -u; }
+    tree() { git -C "$1" -c core.quotepath=false ls-tree -r "$2" | sed -E 's/^([0-9]+) [a-z]+ /\1 /' | LC_ALL=C sort; }
+    miss=$(LC_ALL=C comm -23 <(tree . HEAD) <(tree "$PUB" main) | cut -f2 | grep -v "^$LOOP/" | LC_ALL=C sort -u | LC_ALL=C comm -23 - <(listed) |
+      while IFS= read -r f; do
+        # The commit after the rewrite re-points commit hashes, so a file that differs only in them is published.
+        # Product sources hold no such hash, so there a changed number or digest is unpublished work.
+        [[ "$f" != app/*/sources/* ]] && [ "$(git ls-tree HEAD -- "$f" | cut -c1-6)" = "$(git -C "$PUB" ls-tree main -- "$f" | cut -c1-6)" ] &&
+          cmp -s <(git show "HEAD:$f" | mask_hashes) <(git -C "$PUB" show "main:$f" | mask_hashes) || printf '%s\n' "$f"
+      done | head -3)
+    [ -z "$miss" ] || fail "landed work is not on public main and not listed as held back: $miss"
+    # A file that only public main still has is a removal nobody published.
+    extra=$(LC_ALL=C comm -13 <(tree . HEAD | cut -f2 | LC_ALL=C sort) <(tree "$PUB" main | cut -f2 | LC_ALL=C sort) | grep -v "^$LOOP/" | LC_ALL=C comm -23 - <(listed) | head -3)
+    [ -z "$extra" ] || fail "public main still has files that were removed: $extra"
+    # A held-back path that is the same on both sides was published with another packet's landing.
+    both=$(LC_ALL=C comm -12 <(tree . HEAD) <(tree "$PUB" main) | cut -f2 | LC_ALL=C sort -u | LC_ALL=C comm -12 - <({ listed; veil_paths; } | LC_ALL=C sort -u) | head -3)
+    [ -z "$both" ] || fail "held-back files are public unchanged: $both"
     echo "OK history-rewrite $(git -C "$PUB" rev-parse --short main)" ;;
   review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
   review-2)
     rh=$(review_ok "$LOOP/scratch/review-2-summary.md") || { echo "$rh"; exit 1; }
     h1=$(head -1 "$LOGS/build-afterfix1.log" 2>/dev/null | sed -E 's/^head=([0-9a-f]+).*/\1/')
     [ -n "$h1" ] && git merge-base --is-ancestor "$h1" "$rh" || fail "review 2 did not review a head containing the fix-review-1 gate head"
+    h2=$(head -1 "$LOGS/build-afterwave1221.log" 2>/dev/null | sed -E 's/^head=([0-9a-f]+).*/\1/')
+    [ -n "$h2" ] && git merge-base --is-ancestor "$h2" "$rh" || fail "review 2 did not review a head containing the wave gate head"
+    h3=$(gate_head after129) && git merge-base --is-ancestor "$h3" "$rh" || fail "review 2 did not review a head containing the design re-review gate head"
     echo "OK review-2" ;;
   fix-review-1) fix_pass 1 "$HOME/muesli-recovery/builds/dr1-summary.md" ;;
   fix-review-2) fix_pass 2 "$LOOP/scratch/review-2-summary.md" ;;
@@ -444,9 +636,10 @@ case "${1:-}" in
     lic=$(bash scripts/check_licenses.sh 2>&1)
     echo "$lic" | grep -qx 'missing=0' && echo "$lic" | grep -qx 'notices=complete' || fail "check_licenses: $(echo "$lic" | tail -2 | tr '\n' ' ')"
     mit=$(git grep -l 'SPDX-License-Identifier: MIT' HEAD -- ':!specs' | sed 's/^HEAD://' | sort | tr '\n' ' ')
-    # Compare by file name so the allowlist survives the identity cleanup's folder renames.
+    # Two files carry ported MIT code, and the Phosphor icon file and the generator that writes its header
+    # keep Phosphor's notice. Compare by file name so the allowlist survives the identity cleanup's folder renames.
     mitn=$(for f in $mit; do basename "$f"; done | grep -v '^test_convention_check.py$' | sort | tr '\n' ' ')
-    [ "$mitn" = "llm.swift whisper-preview-segment-seeker.swift " ] || fail "first-party files still carry MIT headers: $mit"
+    [ "$mitn" = "generate_icons.py llm.swift phosphor-icon.swift whisper-preview-segment-seeker.swift " ] || fail "first-party files still carry MIT headers: $mit"
     T="$HOME/muesli-recovery/private-terms/terms.txt"; [ -s "$T" ] || fail "private term list missing"
     strong=$(mktemp); grep -v -E '^(Data|Alex|George|Side|Follow up|Quest|Mich[e]l)$' "$T" > "$strong"
     hits=$(git grep -I -F -w -l -f "$strong" HEAD 2>/dev/null | wc -l | tr -d ' '); rm -f "$strong"
@@ -489,7 +682,9 @@ case "${1:-}" in
     for set in screens components; do
       python3 -B "$cs" "app/assets/screenshots/$set" >/dev/null 2>&1 || fail "render set $set fails check_set"
     done
-    exact=1 gated "final$h"
+    # Two separate runs at this exact head, so one lucky pass is not enough.
+    exact=1 gated "final$h"; exact=1 gated "final$h-2"
+    ! cmp -s "$LOGS/gate-final$h.log" "$LOGS/gate-final$h-2.log" || fail "the second final gate is a copy of the first"
     open=$(for d in "$S"/[0-9][0-9][0-9]-*/ "$S"/[0-9][0-9][0-9]-*/[0-9][0-9][0-9]-*/; do
       [[ "$d" == "$LOOP"/* ]] && continue
       [ -f "$d/spec.md" ] || continue
@@ -497,7 +692,33 @@ case "${1:-}" in
     done)
     [ -z "$open" ] || fail "packets still open: $(echo $open)"
     echo "OK final-head $h" ;;
+  mirror-models)
+    # The staged manifest is the expected set. GitHub reports each asset's size and SHA-256 digest.
+    # The kept copy comes first, because lane clones are removed.
+    m=$(ls "$HOME/muesli-recovery/land/mirror-release/transcriber-mirror-checksums.json" "$LANES"/identity/src/"$S"/116-*/009-*/scratch/mirror-release/transcriber-mirror-checksums.json 2>/dev/null | head -1)
+    [ -s "$m" ] || fail "no staged mirror checksum manifest"
+    R=MichelKerkmeester/skilled_meeting-transcriber-app
+    tag=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"])' "$m") || fail "mirror manifest names no release tag"
+    git grep -qF -e "$tag" HEAD -- ':(glob)app/*/sources/**/*.swift' || fail "the app does not download from release tag $tag"
+    rel=$(gh api --paginate "repos/$R/releases/tags/$tag" 2>/dev/null) || fail "release $tag is not published"
+    rid=$(printf '%s' "$rel" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("" if d["draft"] else d["id"])')
+    [ -n "$rid" ] || fail "release $tag is still a draft"
+    gh api --paginate "repos/$R/releases/$rid/assets?per_page=100" --jq '.[] | [.name, .size, (.digest // "")] | @tsv' 2>/dev/null | python3 -c '
+import json, sys
+want = {a["name"]: (int(a["bytes"]), a["sha256"].lower()) for a in json.load(open(sys.argv[1]))["assets"]}
+got = {}
+for l in sys.stdin:
+    n, size, dig = l.rstrip("\n").split("\t")
+    got[n] = (int(size), dig.replace("sha256:", "").lower())
+bad = [n for n in want if got.get(n) != want[n]]
+if not want or bad: print("FAIL mirror assets missing or different:", len(bad), bad[:3]); sys.exit(1)
+' "$m" || exit 1
+    refs=$(git -C "$PUB" ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" | tail -1 | cut -f1)
+    remote=$(git -C "$PUB" ls-remote origin refs/heads/main | cut -f1)
+    [ -n "$remote" ] && [ "$remote" = "$(git -C "$PUB" rev-parse main)" ] || fail "public main does not match the remote main"
+    [ -n "$refs" ] && git -C "$PUB" merge-base --is-ancestor "$refs" main 2>/dev/null || fail "release tag $tag does not point at public main"
+    echo "OK mirror-models" ;;
   install)
-    h=$(git rev-parse --short HEAD); grep -q "installed head=$h ok" "$HOME/muesli-recovery/land/install-final.log" 2>/dev/null || fail "installed app is not head $h" ;;
+    h=$(git rev-parse --short HEAD); grep -qE "^installed head=($h|$(git rev-parse HEAD)) ok$" "$HOME/muesli-recovery/land/install-final.log" 2>/dev/null || fail "installed app is not head $h" ;;
   *) echo "usage: verify.sh <item>"; exit 64 ;;
 esac
