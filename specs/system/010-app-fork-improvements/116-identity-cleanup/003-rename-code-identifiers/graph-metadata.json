@@ -13,13 +13,15 @@
     "trigger_phrases": [
       "rename code identifiers",
       "swift module rename",
-      "muesli identifier rename",
+      "oldname identifier rename",
       "rename code identifiers plan",
       "identity cleanup rename code identifiers plan",
       "rename code identifiers tasks",
       "identity cleanup rename code identifiers tasks",
       "rename code identifiers acceptance criteria",
-      "identity cleanup rename code identifiers acceptance criteria"
+      "identity cleanup rename code identifiers acceptance criteria",
+      "rename code identifiers implementation summary",
+      "phase 003 implementation summary"
     ],
     "key_topics": [
       "rename",
@@ -27,7 +29,7 @@
       "identifiers",
       "swift",
       "module",
-      "muesli",
+      "oldname",
       "identifier",
       "plan",
       "identity",
@@ -36,15 +38,28 @@
       "acceptance"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/symbol-rename-map.tsv",
+      "scratch/protect-counts.tsv",
+      "scripts/check_rename_leftovers.py",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/gate1-attempt1-failed.log",
+      "scratch/gate2-attempt1-failed.log",
+      "scratch/done-check.log",
+      "scratch/manual.md",
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
       "app/ARCHITECTURE.md",
       "app/README.md",
-      "scripts/done-check.sh"
+      "app/native/Package.swift"
     ],
     "entities": [
       {
@@ -72,6 +87,84 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "symbol-rename-map.tsv",
+        "kind": "file",
+        "path": "scratch/symbol-rename-map.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "protect-counts.tsv",
+        "kind": "file",
+        "path": "scratch/protect-counts.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "check_rename_leftovers.py",
+        "kind": "file",
+        "path": "scripts/check_rename_leftovers.py",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1-attempt1-failed.log",
+        "kind": "file",
+        "path": "scratch/gate1-attempt1-failed.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2-attempt1-failed.log",
+        "kind": "file",
+        "path": "scratch/gate2-attempt1-failed.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.log",
+        "kind": "file",
+        "path": "scratch/done-check.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
+        "kind": "script",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
         "name": "ARCHITECTURE.md",
         "kind": "doc",
         "path": "app/ARCHITECTURE.md",
@@ -84,9 +177,9 @@
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "app/native/Package.swift",
         "source": "derived"
       },
       {
@@ -96,7 +189,7 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Swift",
+        "name": "Oldname Swift",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -112,103 +205,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Rename",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Reviewed",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The app code still speaks the inherited name inside every layer",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:43:00.047Z",
+    "last_save_at": "2026-12-21T23:51:22.586Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:143312c560f9dfae6b49267f898cd92602ab709e7f4e8d73250f2e7c8d5c33f8",
+    "source_fingerprint": "sha256:14c24d7795ad4616b4f70b46000f0b4ebbe09c3985b721835cd1048ba3ed2b03",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fe1ab98be40c4a634a6151b161de8507a60fc298c857521a04b2de7dcf6d4042",
-      "plan.md": "da457783fc49ac74327d13f29b1f47f1254fc0f4028c2ad726691d68807d134e",
-      "tasks.md": "3ff5efda27a832b16774a657470db77be41844d6486f41b94b00f82069ccd583"
+      "spec.md": "916139c984222f3902328ae9a902cee5eaff57f0d795ed2048019cc0a3d7cbbd",
+      "plan.md": "1c5a7d0ffeecb707cf146862afae2523dfe5e26ab215159a749c57cc45dc6fba",
+      "tasks.md": "b1d3780d889c304faa77adff90b029ddc282ee0083f8f9aa753f61519bae6f08",
+      "implementation-summary.md": "efec63c89d2843ff1106e14e1367ba72c659bcd87dcece889ed91df0335284cb"
     },
     "last_active_child_id": null,
     "last_active_at": null

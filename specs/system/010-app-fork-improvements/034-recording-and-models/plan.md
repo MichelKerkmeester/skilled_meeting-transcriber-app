@@ -24,7 +24,7 @@ contextType: "general"
 | **Storage** | Saved recordings under the app's `meeting-recordings` folder; the meeting row's `savedRecordingPath` |
 | **Testing** | Swift Testing through `swift test` with the filters of `scripts/fork.sh`, run by `W/gate.sh` against the clone cache |
 
-`W` is `~/muesli-recovery/034-work`: `gate.sh`, `logs/`, `briefs/`, `models/` (scratch weights for the smoke test) and `smoke/` (the MLX smoke package). `C` is the clone `~/muesli-recovery/034`.
+`W` is `~/transcriber-recovery/034-work`: `gate.sh`, `logs/`, `briefs/`, `models/` (scratch weights for the smoke test) and `smoke/` (the MLX smoke package). `C` is the clone `~/transcriber-recovery/034`.
 
 ### Overview
 Every change lands in `C` as a small stage: a worker writes the failing test, then the code, and reports the red and green runs. The orchestrator reviews the diff, reruns the suite, plants one mutant per test, and writes `scratch/034-<stage>.patch` before the next stage starts.
@@ -98,7 +98,7 @@ Every change lands in `C` as a small stage: a worker writes the failing test, th
 |-----------|-------|-------|
 | Unit | One suite per stage, red before the code, plus one mutant per test | `W/gate.sh '<suite>'` |
 | Gate | Whole `TEST_FILTERS` list, twice | `W/gate.sh` |
-| Build | Whole app | `MUESLI_FORK_CACHE=~/Library/Caches/muesli-fork-034 bash scripts/fork.sh build` in `C` |
+| Build | Whole app | `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-034 bash scripts/fork.sh build` in `C` |
 | Smoke | Granite and Voxtral on real weights, CPU and GPU | `W/smoke` |
 <!-- /ANCHOR:testing -->
 
@@ -119,8 +119,8 @@ Every change lands in `C` as a small stage: a worker writes the failing test, th
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | mlx-audio-swift 0.1.7 at `6fd9386`, MIT | External | Green: resolved from the local SwiftPM cache, adds only its own pin to `Package.resolved` | No Granite or Voxtral backend |
-| MLX shader library (`default.metallib` or `mlx.metallib`) | External | Red on this Mac: no Metal Toolchain, so `fork.sh build` ships none | Both MLX models refuse with the shader message until a library is placed in `~/.cache/muesli/models/mlx-speech/` or the app is rebuilt with the toolchain |
+| MLX shader library (`default.metallib` or `mlx.metallib`) | External | Red on this Mac: no Metal Toolchain, so `fork.sh build` ships none | Both MLX models refuse with the shader message until a library is placed in `~/.cache/transcriber/models/mlx-speech/` or the app is rebuilt with the toolchain |
 | A Swift or Core ML port of Canary-Qwen 2.5B | External | Red: none exists | Canary-Qwen stays blocked, recorded in `scratch/models-research.md` |
 | OpenScale DeepSeek workers, two slots | Internal | Green during the build | Workers would move to opencode-go or vibe |
-| Clone `~/muesli-recovery/034` and cache `~/Library/Caches/muesli-fork-034` | Internal | Green | No gate or build outside the main tree |
+| Clone `~/transcriber-recovery/034` and cache `~/Library/Caches/transcriber-fork-034` | Internal | Green | No gate or build outside the main tree |
 <!-- /ANCHOR:dependencies -->

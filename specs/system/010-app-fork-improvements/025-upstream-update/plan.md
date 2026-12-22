@@ -31,7 +31,7 @@ One worker writes the tool and another writes its tests from the contract alone,
 ### Carried Artifact
 - **Artifact**: one commit on `main` with the tool, its tests, `scripts/fork.sh` and the docs. No patch is saved
 - **Size estimate**: M. About 300 lines of Python, about 250 lines of tests and about 110 lines of shell
-- **The app tree**: unchanged. `git status --short -- muesli-app/native muesli-app/scripts` prints nothing
+- **The app tree**: unchanged. `git status --short -- transcriber-app/native transcriber-app/scripts` prints nothing
 
 ### Unknowns
 - How many of the conflicts on real upstream are comment-only. The simulation suggests about 25 of 39 files. Phase 026 counts them.
@@ -46,13 +46,13 @@ One worker writes the tool and another writes its tests from the contract alone,
 
 ### Definition of Ready
 - [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: tasks.md T001 records `prev-ok` on 2026-12-09. The 2026-12-17 fresh-history rewrite orphaned the old commit ids, so the command cannot re-run in this clone
-- [x] `python3 -c "import json; print(len(json.load(open('muesli-app/fork/conversion/renames.json'))))"` prints 710. Evidence: tasks.md T003 records 857, not 710, because phase 028 added entries after this plan was written. 076-retire-upstream-repin later deleted renames.json
+- [x] `python3 -c "import json; print(len(json.load(open('transcriber-app/fork/conversion/renames.json'))))"` prints 710. Evidence: tasks.md T003 records 857, not 710, because phase 028 added entries after this plan was written. 076-retire-upstream-repin later deleted renames.json
 - [x] `delta_check | tail -n 1` prints a line that starts with `delta=same`. Evidence: tasks.md T003 records `delta=same files=71` on 2026-12-09. The tool was retired by 076-retire-upstream-repin
-- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Evidence: tasks.md T001 records the tree clean at the start on 2026-12-09
+- [x] `git status --short -- transcriber-app scripts/fork.sh` prints nothing. Evidence: tasks.md T001 records the tree clean at the start on 2026-12-09
 
 ### Definition of Done
 - [x] All acceptance criteria met. Evidence: all eleven rows of acceptance-criteria.md are Met, closure statement of 2026-12-18
-- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`. Evidence: implementation-summary.md Verification records `Ran 318 tests`, `OK` on 2026-12-09. The tests were deleted by 076-retire-upstream-repin
+- [x] `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` ends with `OK`. Evidence: implementation-summary.md Verification records `Ran 318 tests`, `OK` on 2026-12-09. The tests were deleted by 076-retire-upstream-repin
 - [x] `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` prints nothing. Evidence: implementation-summary.md Verification records no output on 2026-12-09
 - [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and names `fork settings`. Evidence: implementation-summary.md Verification records the `ok` line ending `fork settings, fork markers` on 2026-12-09
 - [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md, decision-record.md and implementation-summary.md
@@ -92,7 +92,7 @@ The names and the wording below are binding.
 - **Native paths in upstream's lines.** Before a text file is merged, `upstream_merge.py` applies the path rule of phase 028 to upstream's base version and to its target version, in memory. The rule is the one of `../028-native-folder-names/scratch/rewrite_refs.py`: a path that starts at `native/`, a chain of two or more folder names of the tree, or a top folder behind `../` gets the kebab-case folders. The folder names come from the folder entries of `renames.json`, the same map that finds the file. Then `git merge-file` runs on the rewritten versions. So a line upstream did not change equals the line here, and a line upstream changed arrives with the folder names of this tree. An added text file is rewritten the same way before it is copied in. A single folder name is never rewritten by rule, because the same word is a module name, a product name or a label. Such a line conflicts or stays, and the report lists every file that still holds a capitalized folder name next to a slash. License files, `NOTICE` files, binary files and the paths of the `remove` list are never rewritten. One test holds each case: a path in a changed line, a path in an unchanged line, a single folder name that stays and a license file that stays.
 - **Tests.** `test_upstream_merge.py` builds a small upstream repository and a small tree in a temporary folder and holds one test per bullet above, plus: a converted comment next to an untouched upstream line merges clean, a converted comment on a line upstream changed conflicts, the tool never writes outside the tree, and a path under `fork/` is never touched.
 - **The new `cmd_repin`.** `fork.sh repin [latest|<tag>] [--no-test] [--resume]`. It keeps the old shape: a rehearsal outside the repository first, and this repository changes only after the rehearsal is clean.
-  1. Refuse with exit 2 when `git status --porcelain -- muesli-app` prints anything.
+  1. Refuse with exit 2 when `git status --porcelain -- transcriber-app` prints anything.
   2. Resolve the target. When it equals `tag` in `UPSTREAM.json`, print `Already at <tag>.` and return 0.
   3. Rehearsal folder `${CACHE}/repin-<target>`: a shallow clone of upstream at the target with the base tag fetched, and a copy of the whole tree, `fork/` included.
   4. Run `upstream_merge.py` on the copy. With conflicts: print the report, print `Nothing in this repo changed.` and the line `Resolve the markers in <copy>, then run: fork.sh repin <target> --resume`, and exit 1.
@@ -100,24 +100,24 @@ The names and the wording below are binding.
   6. Run `apply_mechanical.py` on the added Swift files, so each has its header, and `kebab_names.py rewrite` on the files upstream changed, so an upstream line that names a file by its upstream name gets the name it has here. The native folder paths in those lines were rewritten before the merge, as the bullet on native paths says.
   7. Fidelity check. `logic_diff.py --old-dir <upstream at the target> --new-dir <copy> --renames <new map> --write <rehearsal>/delta-after.txt`. Every line of that list must be in `fork-delta.txt` or be a file of the report. Any other line means an upstream change was lost or mangled, and the run dies with the path. Lines that left the list are printed: upstream took in what the fork had changed.
   8. In the copy: move `tag`, `commit` and `pinned_on` in `UPSTREAM.json`, save the new `renames.json` and save `delta-after.txt` as `fork-delta.txt`.
-  9. Swap the copy into `muesli-app/` with `swap_tree`, which comes back for this.
-  10. Run the gate list unless `--no-test` was given. Print the next steps: `convention_check.py` for the count of new comment lines to convert, `fork.sh build`, `fork.sh install` with Muesli closed, then commit.
+  9. Swap the copy into `transcriber-app/` with `swap_tree`, which comes back for this.
+  10. Run the gate list unless `--no-test` was given. Print the next steps: `convention_check.py` for the count of new comment lines to convert, `fork.sh build`, `fork.sh install` with Skilled Transcriber closed, then commit.
 - **What does not change in `fork.sh`.** `sync_build_src`, `run_tests`, `verify_app`, `verify_markers`, `cmd_build`, `cmd_install` and `cmd_status` but for one line: a newer release prints `fork.sh repin latest` again.
 - **Three fixes moved here from phase 014, by the operator on 2026-12-06.** They are the exceptions to the bullet above. `status` prints the `upstream  unknown` line and exits 0 when upstream cannot be reached, where listing the tags fails under `set -euo pipefail` today. The comment in `verify_app` that says `or the patch did not land` is reworded, the one change in that function. `logic_diff.py` in folder mode finds `UPSTREAM.json` under `fork/`, and `fork-delta.txt` loses its `only-old` line for the script under `skills/`.
 - **What the build proves after an update.** The marker check reads the built binary for the literal of each fork feature. After a merge it is the proof that no feature was merged away. The settings check does the same for the fork's settings.
 - **The procedure, as the fork README states it in section 4.**
-  1. Commit everything under `muesli-app/`. Run `bash scripts/fork.sh repin latest`.
+  1. Commit everything under `transcriber-app/`. Run `bash scripts/fork.sh repin latest`.
   2. On conflicts, open each file of the report in the rehearsal copy. A conflict in a comment or a header takes upstream's code and the converted comment. A conflict in a fork feature is solved as it was under the patch model: keep the feature, take upstream's change around it. The frozen patch of that feature shows what the feature changed.
   3. Run `bash scripts/fork.sh repin <tag> --resume`. It names the new files, rewrites file names in upstream's new lines, runs the fidelity check, moves the base and swaps the tree in.
   4. Convert the comments upstream brought: `convention_check.py` counts them, `apply_mechanical.py` does the mechanical layer and one swarm slice does the rest, proven by `logic_diff.py`.
   5. Write the READMEs of folders whose files changed again.
-  6. `bash scripts/fork.sh build`, then quit Muesli and `bash scripts/fork.sh install`, then commit.
+  6. `bash scripts/fork.sh build`, then quit Skilled Transcriber and `bash scripts/fork.sh install`, then commit.
 - **What stays manual.** Resolving conflict hunks. Upstream documents and scripts that mention a file in a way the rewrite cannot see. A new upstream target in `Package.swift`, which needs its README and its `exclude` entry. An upstream change to a vendored file whose license line moved.
-- **Three `repin` runs of this phase.** To the current base: `bash scripts/fork.sh repin v0.8.6` prints `Already at v0.8.6.` On a dirty tree: one byte appended to a file under `muesli-app/` and restored afterwards, exit 2. In a scratch copy of this repository, with `MUESLI_FORK_CACHE` set to a scratch folder: `repin v0.8.5`, which merges backwards and is run only to see the rehearsal, the report and the exit code. The copy is deleted afterwards. The real tree never takes a merge in this phase.
+- **Three `repin` runs of this phase.** To the current base: `bash scripts/fork.sh repin v0.8.6` prints `Already at v0.8.6.` On a dirty tree: one byte appended to a file under `transcriber-app/` and restored afterwards, exit 2. In a scratch copy of this repository, with `TRANSCRIBER_FORK_CACHE` set to a scratch folder: `repin v0.8.5`, which merges backwards and is run only to see the rehearsal, the report and the exit code. The copy is deleted afterwards. The real tree never takes a merge in this phase.
 - **Tool authorship.** Each file is written in a scratch git folder outside every checkout. The test writer gets the Design Contract and not the tool. The orchestrator copies the files in after the tests pass.
-- **Rollback.** Before the commit: `git restore -- scripts/fork.sh muesli-app/fork/README.md muesli-app/fork/conversion/README.md USER-GUIDE.md references` and delete the two new files. After the commit: on the operator's go-ahead `git revert --no-edit "$(cat scratch/commit.txt)"`, which brings back the refusing `repin` of phase 014.
+- **Rollback.** Before the commit: `git restore -- scripts/fork.sh transcriber-app/fork/README.md transcriber-app/fork/conversion/README.md USER-GUIDE.md references` and delete the two new files. After the commit: on the operator's go-ahead `git revert --no-edit "$(cat scratch/commit.txt)"`, which brings back the refusing `repin` of phase 014.
 - **No install.** The phase ends at the staged build.
-- **Catalog and playbook after an update.** The procedure ends with `python3 -I muesli-app/fork/conversion/check_catalog_anchors.py --catalog muesli-app/feature-catalog --root muesli-app`. Each entry it names is repaired by a slice. A new upstream feature gets a catalog entry and a scenario, and `python3 -I muesli-app/fork/conversion/check_playbook_scenarios.py` must end with `violations=0` again.
+- **Catalog and playbook after an update.** The procedure ends with `python3 -I transcriber-app/fork/conversion/check_catalog_anchors.py --catalog transcriber-app/feature-catalog --root transcriber-app`. Each entry it names is repaired by a slice. A new upstream feature gets a catalog entry and a scenario, and `python3 -I transcriber-app/fork/conversion/check_playbook_scenarios.py` must end with `violations=0` again.
 
 ### Orchestration and Delegation
 
@@ -186,12 +186,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 <!-- /ANCHOR:architecture -->
 
@@ -205,9 +205,9 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 | `fork.sh` `cmd_repin` | Refuses with exit 2 since phase 014 | new body: rehearsed three-way merge | The three `repin` runs of the Design Contract |
 | `fork.sh` `swap_tree` | Removed in phase 014 | back, as it was at commit `dce2325` | `diff <(git show dce2325:scripts/fork.sh | sed -n '/^swap_tree() {/,/^}/p') <(sed -n '/^swap_tree() {/,/^}/p' scripts/fork.sh)` prints nothing |
 | `fork.sh` `cmd_build`, `verify_app`, `verify_markers`, `cmd_install` | Build, check and install | unchanged | The byte check against the commit before |
-| `muesli-app/fork/UPSTREAM.json` | Names the upstream base | unchanged in this phase. `repin` moves `tag` and `commit` at an update | `git diff --quiet HEAD -- muesli-app/fork/UPSTREAM.json` exits 0 |
-| `muesli-app/fork/conversion/renames.json` and `fork-delta.txt` | The map and the allowed differences | read by the tool, unchanged in this phase | `git diff --quiet HEAD -- muesli-app/fork/conversion/renames.json muesli-app/fork/conversion/fork-delta.txt` exits 0 |
-| The app tree | The source of the fork | unchanged | `git status --short -- muesli-app/native muesli-app/scripts | wc -l` prints 0 |
+| `transcriber-app/fork/UPSTREAM.json` | Names the upstream base | unchanged in this phase. `repin` moves `tag` and `commit` at an update | `git diff --quiet HEAD -- transcriber-app/fork/UPSTREAM.json` exits 0 |
+| `transcriber-app/fork/conversion/renames.json` and `fork-delta.txt` | The map and the allowed differences | read by the tool, unchanged in this phase | `git diff --quiet HEAD -- transcriber-app/fork/conversion/renames.json transcriber-app/fork/conversion/fork-delta.txt` exits 0 |
+| The app tree | The source of the fork | unchanged | `git status --short -- transcriber-app/native transcriber-app/scripts | wc -l` prints 0 |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -225,7 +225,7 @@ Setup confirms the map and the delta and records the gate baseline. Implementati
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-The tool is tested with `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` on synthetic repositories. The command is tested with three runs, one of them in a scratch copy of the repository. The script edit is covered by `shellcheck`, the gate and the release build.
+The tool is tested with `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` on synthetic repositories. The command is tested with three runs, one of them in a scratch copy of the repository. The script edit is covered by `shellcheck`, the gate and the release build.
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
@@ -245,7 +245,7 @@ The tool is tested with `python3 -I -m unittest discover -s muesli-app/fork/conv
 |------------|------|--------|-------------------|
 | Phases 013 to 015: tools, model and rename map | Internal | Planned | The phase cannot start |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
-| Network access to `github.com/Muesli-HQ/muesli` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->
@@ -256,7 +256,7 @@ The tool is tested with `python3 -I -m unittest discover -s muesli-app/fork/conv
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: A test cannot be made to pass, a `repin` run changes a file it should not or the review finds a path that can damage the tree.
-- **Procedure**: Before the commit: `git restore -- scripts/fork.sh muesli-app/fork/README.md muesli-app/fork/conversion/README.md USER-GUIDE.md references` and delete `upstream_merge.py` and `test_upstream_merge.py`. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then `bash scripts/fork.sh build`. The fork then has the refusing `repin` of phase 014 and the hand procedure again. Nothing was installed by this phase.
+- **Procedure**: Before the commit: `git restore -- scripts/fork.sh transcriber-app/fork/README.md transcriber-app/fork/conversion/README.md USER-GUIDE.md references` and delete `upstream_merge.py` and `test_upstream_merge.py`. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then `bash scripts/fork.sh build`. The fork then has the refusing `repin` of phase 014 and the hand procedure again. Nothing was installed by this phase.
 <!-- /ANCHOR:rollback -->
 
 ---

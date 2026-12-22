@@ -70,13 +70,13 @@ Stakes: medium blast radius, all in the People screen plus one shared component.
 
 | Step | Files | What changes |
 | --- | --- | --- |
-| 1 | New `app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | Shared header row, sort chip, inline cell field, pinned-group header, view-switch control, sort key persistence. Shared with Dictionary per section 5 |
+| 1 | New `app/native/sources/native-app/transcriber-inline-table.swift` | Shared header row, sort chip, inline cell field, pinned-group header, view-switch control, sort key persistence. Shared with Dictionary per section 5 |
 | 2 | `people-list-layout.swift` | `PeopleSortKey` (name, email, source, meetings, lastMet, samples) and direction, a sort function that keeps the unnamed group on top, column definitions, new shortcuts (Space, → ←, ⌘↓, ⌘1 to ⌘3), Return moved to edit if decision 1 is yes |
 | 3 | `people-view-model.swift` | Load the first email and the source per person, a last-meeting date for people without a voice, and the meetings of folded-out rows on demand through the existing `personMeetings`. If decision 2 is yes, read all meeting people, not only `peopleWithVoices()` |
-| 4 | `muesli-core/speaker-identity-store.swift` or `muesli-core/dictation-store.swift` | Read helpers for emails, sources and last meeting per person in one query, read-only. A write for email only if decision 3 says edit, with `database-schema.md` updated |
+| 4 | `transcriber-core/speaker-identity-store.swift` or `transcriber-core/dictation-store.swift` | Read helpers for emails, sources and last meeting per person in one query, read-only. A write for email only if decision 3 says edit, with `database-schema.md` updated |
 | 5 | `people-view.swift` | Replace `listScroll` and the pane with the table, keep the hero copy as the group header line, keep the dialogs, the settings sheet and the ⌘K actions. Contacts-owned names keep the existing "Change the name in Contacts" alert |
 | 6 | `person-voice-detail-view.swift` | Retire the pane. Keep `PeopleSampleLine`, `PeopleSampleBars` and `UnnamedVoiceDetailView` pieces that the cells and fold-out rows reuse |
-| 7 | Tests in `app/muesli-native/tests/muesli-tests/`: `people-list-layout-tests.swift`, `people-view-model-tests.swift`, `speaker-people-page-tests.swift` | Sort order per key and direction, pinned group, rename commit and revert, Contacts lock, empty and no-match states |
+| 7 | Tests in `app/native/tests/transcriber-tests/`: `people-list-layout-tests.swift`, `people-view-model-tests.swift`, `speaker-people-page-tests.swift` | Sort order per key and direction, pinned group, rename commit and revert, Contacts lock, empty and no-match states |
 | 8 | `app/assets/screenshots/screens/dark/12-people.png`, `13-people-empty.png`, the design system reference and the pending changelog | New screenshots and the inline table pattern documented, as the fork's packet rules ask |
 
 Verification for the build: the People and speaker test files above, a manual pass for focus, IME and undo in the inline field, and checks at 200 percent zoom with the window at its minimum.

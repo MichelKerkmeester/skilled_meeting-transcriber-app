@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 5: Catalog"
 description: "The render suite draws 27 component galleries, but only resting and disabled looks, because hover, press and focus are private state. This phase turns it into a full render sheet of every component, variant, size and state, with a completeness test."
 trigger_phrases:
-  - "muesli component render sheet"
-  - "muesli components catalog screen"
+  - "Skilled Transcriber component render sheet"
+  - "Skilled Transcriber components catalog screen"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 5** of the Muesli component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 5** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Catalog and completeness only. Enforcement rules beyond completeness are phase 006.
 
@@ -44,7 +44,7 @@ This is **Phase 5** of the Muesli component library and design system setup spec
 - Operator decision on the debug Components screen (open question 2)
 
 **Deliverables**:
-- `MuesliForcedInteractionState` environment value read by component chrome
+- `TranscriberForcedInteractionState` environment value read by component chrome
 - A gallery per component: variant by size by state
 - Contact sheet grouped by tier
 - Catalog completeness test
@@ -52,7 +52,7 @@ This is **Phase 5** of the Muesli component library and design system setup spec
 
 **Acceptance criteria**:
 1. Every component gallery shows every variant, size and state, including forced hover, pressed and focused.
-2. `MuesliForcedInteractionState` is read only by design-system chrome and the debug screen.
+2. `TranscriberForcedInteractionState` is read only by design-system chrome and the debug screen.
 3. The contact sheet is regenerated from the manifest, grouped by tier, and its link check passes.
 4. The catalog completeness test fails when one gallery shot or one doc page is removed.
 <!-- /ANCHOR:phase-context -->
@@ -71,9 +71,9 @@ A render sheet that shows every component in every variant, size and state, grou
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `muesli-app/native/muesli-native/sources/muesli-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
-$ ls muesli-app/assets/screenshots/components/dark | wc -l
+$ ls transcriber-app/assets/screenshots/components/dark | wc -l
       27
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -92,16 +92,16 @@ $ ls muesli-app/assets/screenshots/components/dark | wc -l
 
 ### Out of Scope
 - Shipping the Components screen in release builds - debug only by design
-- Snapshot assertions in the normal gate - the render suite stays opt-in behind `MUESLI_SCREENSHOT_RENDER=1`
+- Snapshot assertions in the normal gate - the render suite stays opt-in behind `TRANSCRIBER_SCREENSHOT_RENDER=1`
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Modify | Galleries with forced states |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-forced-state.swift` | Create | Forced interaction environment value |
-| `muesli-app/assets/screenshots/components/index.md` | Modify | Grouped by tier |
-| `muesli-app/native/muesli-native/tests/muesli-tests/design-system-catalog-tests.swift` | Create | Completeness test |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Galleries with forced states |
+| `transcriber-app/native/sources/native-app/design-system/tokens/forced-state.swift` | Create | Forced interaction environment value |
+| `transcriber-app/assets/screenshots/components/index.md` | Modify | Grouped by tier |
+| `transcriber-app/native/tests/transcriber-tests/design-system-catalog-tests.swift` | Create | Completeness test |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -122,7 +122,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-004 | Forced state is test-only | `rg -n MuesliForcedInteractionState muesli-app/native/muesli-native/sources/muesli-native-app` shows only design-system chrome and the debug screen |
+| REQ-004 | Forced state is test-only | `rg -n TranscriberForcedInteractionState transcriber-app/native/sources/native-app` shows only design-system chrome and the debug screen |
 <!-- /ANCHOR:requirements -->
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Tier 1 molecules moved into design-system/molecules with MuesliPaneHeader replacing the old pane header, MuesliNotice replacing the notice views and the action-bar toast, MuesliMenuLabel and molecule doc pages."
+description: "Tier 1 molecules moved into design-system/molecules with TranscriberPaneHeader replacing the old pane header, TranscriberNotice replacing the notice views and the action-bar toast, TranscriberMenuLabel and molecule doc pages."
 trigger_phrases:
   - "003-molecules implementation summary"
 importance_tier: "normal"
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Commit `053ce296` moves the list row, selection plate, section header, search bar, scope chip, empty state, setting row and setting control into `design-system/molecules/`. `MuesliPaneHeader` replaces `ModelsPaneHeader` on the Models pane and reads `MuesliTheme.paneTitle()`. `MuesliNotice` draws the info, success, failure, progress, bar, banner and toast styles; `ModelsUpdateNotice`, `PeopleErrorNotice`, `ActivityNoticeView` and `MeetingPreparationBanner` are gone; the action bar toast and notice run through `MuesliNotice`, and the sync invitation keeps `IPhoneBridgeCard`. `MuesliMenuLabel` draws the shared trigger label and `MuesliMenuButton` uses it. The row page accounts for every custom row and the reason it stays custom.
+Commit `053ce296` moves the list row, selection plate, section header, search bar, scope chip, empty state, setting row and setting control into `design-system/molecules/`. `TranscriberPaneHeader` replaces `ModelsPaneHeader` on the Models pane and reads `TranscriberTheme.paneTitle()`. `TranscriberNotice` draws the info, success, failure, progress, bar, banner and toast styles; `ModelsUpdateNotice`, `PeopleErrorNotice`, `ActivityNoticeView` and `MeetingPreparationBanner` are gone; the action bar toast and notice run through `TranscriberNotice`, and the sync invitation keeps `IPhoneBridgeCard`. `TranscriberMenuLabel` draws the shared trigger label and `TranscriberMenuButton` uses it. The row page accounts for every custom row and the reason it stays custom.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -65,9 +65,9 @@ Rebased onto the integration head `c65d86fb` in the `rc061` lane as `bba8cfe2` (
 
 | Decision | Why |
 |----------|-----|
-| One `MuesliNotice` model keeps each existing notice chrome | The migration preserves the update, error, preparation, invitation and toast looks |
+| One `TranscriberNotice` model keeps each existing notice chrome | The migration preserves the update, error, preparation, invitation and toast looks |
 | Pane header spacing is a parameter | Models and People panes keep their approved spacing while sharing one title role |
-| Custom rows stay documented | The row doc page names all 14 audited rows, which uses `MuesliListRow` or gives the reason it stays custom |
+| Custom rows stay documented | The row doc page names all 14 audited rows, which uses `TranscriberListRow` or gives the reason it stays custom |
 <!-- /ANCHOR:decisions -->
 
 ---

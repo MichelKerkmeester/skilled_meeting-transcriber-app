@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 1 of 10 |
 | **Predecessor** | None |
 | **Successor** | 002-dictionary-threshold-import-diagnostics |
-| **Handoff Criteria** | `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` is saved and applied to the tree, the gate filter `MeetingHookRunnerTests|MeetingHookIntegrationTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch` is saved and applied to the tree, the gate filter `MeetingHookRunnerTests|MeetingHookIntegrationTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,24 +35,24 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Muesli app fork improvements specification. It covers research items 1, 5 (hook log half) and 6 and ships as one fork patch.
+This is **Phase 1** of the Skilled Transcriber app fork improvements specification. It covers research items 1, 5 (hook log half) and 6 and ships as one fork patch.
 
-**Scope Boundary**: `MeetingHookRunner.swift`, its two dispatch call sites in `MuesliController.swift`, the hook tests and the gate filter list in `scripts/fork.sh`. The auto-export log has the same unbounded growth and is fixed in phase 007, because it lives in another file and another patch.
+**Scope Boundary**: `MeetingHookRunner.swift`, its two dispatch call sites in `TranscriberController.swift`, the hook tests and the gate filter list in `scripts/fork.sh`. The auto-export log has the same unbounded growth and is fixed in phase 007, because it lives in another file and another patch.
 
 **Dependencies**:
 - Patches 0001 and 0002 are saved, which is true today
 - No other phase. This is the first phase and it introduces the test filter list every later phase extends
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `MeetingHookRunnerTests|MeetingHookIntegrationTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: This phase adds a new patch and does not amend 0001. It touches `MuesliController.swift` at lines 8779-8783 and 10058-10062. Patch 0001 touches lines 950, 1383, 1419, 4826 and 11356-11414, so no hunk overlaps. `Models.swift` is untouched.
+**Patch decision for files shared with patch 0001**: This phase adds a new patch and does not amend 0001. It touches `TranscriberController.swift` at lines 8779-8783 and 10058-10062. Patch 0001 touches lines 950, 1383, 1419, 4826 and 11356-11414, so no hunk overlaps. `Models.swift` is untouched.
 
 **Upstream overlap**: None of #638, #642, #644, #648, #611, #413 or #526 covers the hook runner. The research found no upstream issue for items 1, 5 or 6.
 
-**Repin conflict risk**: Low for `MeetingHookRunner.swift`, which is absent from the file lists of #642, #644 and #648 as read on 2026-12-05. Medium for the two call-site hunks in `MuesliController.swift`, because all three PRs change that file.
+**Repin conflict risk**: Low for `MeetingHookRunner.swift`, which is absent from the file lists of #642, #644 and #648 as read on 2026-12-05. Medium for the two call-site hunks in `TranscriberController.swift`, because all three PRs change that file.
 
 **User-visible check after install**: End a short test recording. The newest lines of the hook log read `started` and then `completed` with `exit=0`, and the filing hook still files the meeting. The operator reads the log. No agent reads it.
 
@@ -80,12 +80,12 @@ A hook run logs the exit status the process reports, keeps its log under a fixed
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n -e 129p -e 131p -e 158p -e 169p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingHookRunner.swift
+$ sed -n -e 129p -e 131p -e 158p -e 169p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingHookRunner.swift
         var terminationStatus: Int32 = -1
             terminationStatus = terminatedProcess.terminationStatus
         if terminationSemaphore.wait(timeout: .now() + .seconds(timeoutSeconds)) == .timedOut {
         if terminationStatus == 0 {
-$ grep -c rotat muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingHookRunner.swift
+$ grep -c rotat transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingHookRunner.swift
 0
 $ sed -n 194p scripts/file_new_meeting.py
     if event.get("schemaVersion") != 1 or event.get("event") != "meeting.completed" or event.get("kind") != "meeting":
@@ -112,16 +112,16 @@ $ sed -n 194p scripts/file_new_meeting.py
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/MeetingHookRunner.swift` | Modify | Lines 4-14 payload and protocol, 66-78 dispatch, 128-133 and 158-173 exit status, 214-232 log rotation |
-| `$S/MuesliNativeApp/MuesliController.swift` | Modify | Lines 8779-8783 and 10058-10062 pass the meeting details to the dispatcher |
+| `$S/TranscriberApp/MeetingHookRunner.swift` | Modify | Lines 4-14 payload and protocol, 66-78 dispatch, 128-133 and 158-173 exit status, 214-232 log rotation |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Lines 8779-8783 and 10058-10062 pass the meeting details to the dispatcher |
 | `$T/MeetingHookRunnerTests.swift` | Modify | New tests for exit status, signal reason, rotation and payload fields |
 | `$T/MeetingHookIntegrationTests.swift` | Modify | Update the dispatcher test double to the new signature |
 | `scripts/fork.sh` | Modify | Lines 103-108, a `TEST_FILTERS` array and a `run_tests` that joins it |
-| `muesli-app/fork/README.md` | Modify | Lines 33-36, 59 and 67, patch row, patch count and gate wording |
+| `transcriber-app/fork/README.md` | Modify | Lines 33-36, 59 and 67, patch row, patch count and gate wording |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -134,7 +134,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The runner reads the exit status from `process.terminationStatus` after the wait returned. No mutable variable is captured by the termination handler. `grep -c 'var terminationStatus' $S/MuesliNativeApp/MeetingHookRunner.swift` prints 0. |
+| REQ-001 | The runner reads the exit status from `process.terminationStatus` after the wait returned. No mutable variable is captured by the termination handler. `grep -c 'var terminationStatus' $S/TranscriberApp/MeetingHookRunner.swift` prints 0. |
 | REQ-002 | The five existing tests in `MeetingHookRunnerTests.swift` still pass unchanged in meaning: disabled, empty path, stdin payload, timeout and non-zero exit. |
 | REQ-003 | Before a log write, a `meeting-hook.log` larger than 1,048,576 bytes is moved to `meeting-hook.log.1`, replacing an older one, and the write goes to a fresh file. |
 
@@ -143,7 +143,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-004 | The payload carries optional `title`, `startedAt`, `durationSeconds` and `source`. `schemaVersion` stays 1 and the five existing keys keep their names and types. |
-| REQ-005 | Both dispatch call sites pass the details: the audio import path at `MuesliController.swift:8779-8783` and the recording path at `MuesliController.swift:10058-10062`. |
+| REQ-005 | Both dispatch call sites pass the details: the audio import path at `TranscriberController.swift:8779-8783` and the recording path at `TranscriberController.swift:10058-10062`. |
 | REQ-006 | The hook log never contains the meeting title. Log lines keep the id and the path only. |
 | REQ-007 | `run_tests` in `scripts/fork.sh` runs a filter list that holds `AppConfigTests`, `MeetingHookRunnerTests` and `MeetingHookIntegrationTests`. |
 

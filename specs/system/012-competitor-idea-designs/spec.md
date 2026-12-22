@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Competitor idea designs for the Muesli fork"
-description: "Research packet that turns thirteen unplanned competitor ideas into concrete Muesli fork-patch or skill-change designs, ranked by value against effort."
+title: "Feature Specification: Competitor idea designs for the Skilled Transcriber fork"
+description: "Research packet that turns thirteen unplanned competitor ideas into concrete Skilled Transcriber fork-patch or skill-change designs, ranked by value against effort."
 trigger_phrases:
   - "competitor idea designs"
-  - "competitor idea designs for the muesli fork"
+  - "competitor idea designs for the Skilled Transcriber fork"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Competitor idea designs for the Muesli fork
+# Feature Specification: Competitor idea designs for the Skilled Transcriber fork
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-The competitor research in `specs/system/014-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere. Nobody has said which Muesli source site each idea would touch, what the patch would look like, what it would cost to keep across a repin or which competitor code it may legally learn from.
+The competitor research in `specs/system/014-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere. Nobody has said which Skilled Transcriber source site each idea would touch, what the patch would look like, what it would cost to keep across a repin or which competitor code it may legally learn from.
 
 ### Purpose
 One ranked set of concrete designs, each with exact source sites, types, data flow, competitor evidence, licence route, test plan, effort, phase interaction and repin risk, so the next packet to plan is chosen from evidence.
@@ -84,7 +84,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | Each of the thirteen ideas has a design with Muesli source sites as file and line, types and functions, data flow, test plan, effort, phase interaction and repin risk. | `rg -o 'SOURCE: ' research/research.md | wc -l` prints a count above 60 and each idea has its own heading. |
+| REQ-001 | Each of the thirteen ideas has a design with Skilled Transcriber source sites as file and line, types and functions, data flow, test plan, effort, phase interaction and repin risk. | `rg -o 'SOURCE: ' research/research.md | wc -l` prints a count above 60 and each idea has its own heading. |
 | REQ-002 | Every competitor code citation names its clone path, line and licence route. Shiyin and Biscotti are marked design reference only. | `rg -n 'AGPL|PolyForm' research/research.md` shows each as design reference only and no ported code from either. |
 
 ### P1 - Required (complete OR user-approved deferral)
@@ -114,7 +114,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Dependency | LLM Gateway credit for the two `cli-pi` lineages | High: a billing error can return empty text with exit 0 | Read the iteration files, treat an empty or truncated one as failed and rerun the remaining iterations on `cli-mistral-vibe`. |
-| Risk | A cited line number drifts while patch 0009 and phase 007 edit `muesli-app/` | Med: a design points at the wrong line | Read the committed tree with `git show HEAD:<path>` and check each tag before synthesis. |
+| Risk | A cited line number drifts while patch 0009 and phase 007 edit `transcriber-app/` | Med: a design points at the wrong line | Read the committed tree with `git show HEAD:<path>` and check each tag before synthesis. |
 <!-- /ANCHOR:risks -->
 
 ---

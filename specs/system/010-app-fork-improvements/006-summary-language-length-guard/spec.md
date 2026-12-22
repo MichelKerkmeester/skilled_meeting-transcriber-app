@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 6 of 10 |
 | **Predecessor** | 005-chime-detection-calendar-window |
 | **Successor** | 007-auto-export-overwrite-log-rotation |
-| **Handoff Criteria** | `muesli-app/fork/patches/0008-summary-output-language-and-length-guard.patch` is saved and applied to the tree, the gate filter `MeetingSummaryClientTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch` is saved and applied to the tree, the gate filter `MeetingSummaryClientTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 6** of the Muesli app fork improvements specification. It covers research items 13 and ships as one fork patch.
+This is **Phase 6** of the Skilled Transcriber app fork improvements specification. It covers research items 13 and ships as one fork patch.
 
 **Scope Boundary**: Two config keys in `Models.swift` and one entry point in `MeetingSummaryClient.swift`. No settings screen, no change to the eight backend functions.
 
@@ -43,17 +43,17 @@ This is **Phase 6** of the Muesli app fork improvements specification. It covers
 - Patch 0001, which also adds a key to `Models.swift` and is applied first
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0008-summary-output-language-and-length-guard.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `MeetingSummaryClientTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: This phase adds a new patch and does not amend 0001. It touches `Models.swift` beside `customMeetingTemplates` at lines 2386, 2583 and 2865. Patch 0001 touches lines 2307-2313, 2526-2529 and 2755-2758, so no hunk overlaps. `MuesliController.swift` is untouched.
+**Patch decision for files shared with patch 0001**: This phase adds a new patch and does not amend 0001. It touches `Models.swift` beside `customMeetingTemplates` at lines 2386, 2583 and 2865. Patch 0001 touches lines 2307-2313, 2526-2529 and 2755-2758, so no hunk overlaps. `TranscriberController.swift` is untouched.
 
 **Upstream overlap**: #526, whose second half is the summary timeout on long meetings. The length guard addresses that symptom from the client side. #644 and #648 both change `MeetingSummaryClient.swift`, `Models.swift` and `ModelsTests.swift`. The language control itself is untracked upstream per the research, which places a language filter with #733.
 
 **Repin conflict risk**: High. All three files of this patch are in the file lists of #644 and #648 as read on 2026-12-05, and #648 attributes action items in the summary prompt this patch extends.
 
-**User-visible check after install**: The operator closes Muesli, backs up `config.json`, sets `meeting_summary_output_language` to the language of choice and reopens the app. A re-summarize of one meeting returns notes in that language. With the key empty, notes come out as before.
+**User-visible check after install**: The operator closes Skilled Transcriber, backs up `config.json`, sets `meeting_summary_output_language` to the language of choice and reopens the app. A re-summarize of one meeting returns notes in that language. With the key empty, notes come out as before.
 
 **Worth patching**: The language key: yes, by the operator's decision of 2026-12-05, because notes sometimes come out in the wrong language. The length guard: low value on a large-context backend. It is planned off by default.
 <!-- /ANCHOR:phase-context -->
@@ -78,11 +78,11 @@ One config key fixes the language of meeting notes and a second, off by default,
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -ci language muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSummaryClient.swift
+$ grep -ci language transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift
 0
-$ sed -n 686p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSummaryClient.swift
+$ sed -n 686p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift
         prompt += "Raw transcript:\n\(transcript)"
-$ grep -c 'summaryInstructions(' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSummaryClient.swift
+$ grep -c 'summaryInstructions(' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift
 9
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -100,24 +100,24 @@ $ grep -c 'summaryInstructions(' muesli-app/native/MuesliNative/Sources/MuesliNa
 - Cover both keys in `AppConfigTests`
 
 ### Out of Scope
-- A settings screen for the keys - `MuesliSettingsDefinitions.swift` is in #644 and #648, and patch 0001 already set the pattern of a config-only key
+- A settings screen for the keys - `TranscriberSettingsDefinitions.swift` is in #644 and #648, and patch 0001 already set the pattern of a config-only key
 - A fallback provider, retry jitter or a second retry for local backends - the research found no priced patch for them
 - Speaker attribution in notes - upstream PR #648 owns it
 - A language filter for transcription - the research places it with upstream #733
-- An entry in `muesli-app/fork/settings.json` - the install would then force a language the operator did not choose
+- An entry in `transcriber-app/fork/settings.json` - the install would then force a language the operator did not choose
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/Models.swift` | Modify | Lines 2386, 2583 and 2865, two properties, two coding keys, two decode lines |
-| `$S/MuesliNativeApp/MeetingSummaryClient.swift` | Modify | Lines 230-262, apply the language sentence and the cap once in `summarize` |
+| `$S/TranscriberApp/Models.swift` | Modify | Lines 2386, 2583 and 2865, two properties, two coding keys, two decode lines |
+| `$S/TranscriberApp/MeetingSummaryClient.swift` | Modify | Lines 230-262, apply the language sentence and the cap once in `summarize` |
 | `$T/MeetingSummaryClientTests.swift` | Modify | Tests for the sentence, the cap and unchanged defaults |
 | `$T/ModelsTests.swift` | Modify | `AppConfigTests` defaults and round trip for both keys |
 | `scripts/fork.sh` | Modify | `MeetingSummaryClientTests` added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row, patch count and the two config keys |
+| `transcriber-app/fork/README.md` | Modify | Patch row, patch count and the two config keys |
 <!-- /ANCHOR:scope -->
 
 ---

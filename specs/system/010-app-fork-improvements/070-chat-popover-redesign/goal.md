@@ -44,12 +44,12 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The look: mimic Raycast chat 1:1 using only `MuesliTheme` and `rem` values, SF Symbols or `AIIcon`, and Muesli copy; no Raycast logo, icon, wordmark, font file or image is copied, and no new appearance, theme branch or color role is added. |
-| D2 | The home: the Chat page retires as a destination; the sidebar Chat item and Command-J open one separate, non-modal chat window above muesli only, with the library reachable behind it and chat history in the window's sidebar. |
+| D1 | The look: mimic Raycast chat 1:1 using only `TranscriberTheme` and `rem` values, SF Symbols or `AIIcon`, and Skilled Transcriber copy; no Raycast logo, icon, wordmark, font file or image is copied, and no new appearance, theme branch or color role is added. |
+| D2 | The home: the Chat page retires as a destination; the sidebar Chat item and Command-J open one separate, non-modal chat window above Skilled Transcriber only, with the library reachable behind it and chat history in the window's sidebar. |
 | D3 | Behavior and data: the coordinator, store, retrieval, providers, citations, scope rules, skills catalog, attachments, export, persistence and the chat history store and queries stay unchanged; no schema, config key or stored format changes and no capability is removed. |
 | D4 | Loop and open questions: this packet runs inside the parent 010 `/deep:loop` graph loop; OQ-1 to OQ-9 take their recommended defaults; the loop stops for the operator only on one-way decisions, and this packet holds none (no history rewrite or new public repo, no bundle ID change, no repo or folder rename, no deletion of user data). |
 | D5 | Done: `scripts/fork.sh build` prints its `ok` line, both gate runs through `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` pass from the final tree, `validate.sh --strict` prints `RESULT: PASSED`, and the closing `/local-skilled-alignment` report-only run on the landed commits is recorded in `implementation-summary.md`. |
-| D6 | Landing: commit, push the public repo, mirror and push to AI Systems, and hidden install after the no-recording check (`muesli-cli` shows nothing recording; if live, defer and record it), because this packet changes app code. |
+| D6 | Landing: commit, push the public repo, mirror and push to AI Systems, and hidden install after the no-recording check (`transcriber-cli` shows nothing recording; if live, defer and record it), because this packet changes app code. |
 
 <!-- /ANCHOR:directive -->
 
@@ -60,7 +60,7 @@ Frozen choices. Changing one is an amendment.
 
 - [ ] `bash scripts/fork.sh build` from the final tree prints its `ok` line in `scratch/build.log`, and two runs of `bash specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` from the final tree pass with `gate exit=0` in `scratch/gate1.log` and `scratch/gate2.log`.
 - [ ] `ChatPopoverLayoutTests` passes inside the gate and is listed in `scripts/fork.sh` `TEST_FILTERS`, while `UIPolishConventionTests` passes with no new raw color, radius, shadow or unscaled point literal.
-- [ ] The navigation test in `muesli-app/native/muesli-native/tests/muesli-tests/chat-popover-layout-tests.swift` passes, no sidebar item, command or deep link opens the retired Chat page, and the window sidebar lists the same sessions and item actions as the old index.
+- [ ] The navigation test in `transcriber-app/native/tests/transcriber-tests/chat-popover-layout-tests.swift` passes, no sidebar item, command or deep link opens the retired Chat page, and the window sidebar lists the same sessions and item actions as the old index.
 - [ ] Five render pages exist beside the reference (panel on the Meetings list, panel on a meeting page, window with its sidebar, panel at 200 percent, panel at the 520 point minimum), the render log names them, and the differences are listed in `scratch/images/notes.md`.
 - [ ] `scratch/manual.md` records a result for all 46 feature-inventory rows and for the manual VoiceOver and Reduce Motion pass.
 - [ ] The catalog, playbook, changelog, design system note and architecture note name the change, and the catalog anchor checker, playbook checker and three style suites match the baseline in `scratch/baseline.txt`.

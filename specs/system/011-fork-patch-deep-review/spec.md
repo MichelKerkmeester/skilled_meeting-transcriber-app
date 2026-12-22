@@ -1,15 +1,15 @@
 ---
-title: "Feature Specification: Deep review of the shipped Muesli fork patches 0003 to 0008"
-description: "Six Muesli fork patches shipped without an independent audit. A read-only deep review reported their defects. A fix phase now repairs the one P1 and the verified P2 findings inside those six patches."
+title: "Feature Specification: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008"
+description: "Six Skilled Transcriber fork patches shipped without an independent audit. A read-only deep review reported their defects. A fix phase now repairs the one P1 and the verified P2 findings inside those six patches."
 trigger_phrases:
   - "fork patch deep review"
-  - "deep review of the shipped muesli fork patches"
+  - "deep review of the shipped Skilled Transcriber fork patches"
   - "fork patch review fix phase"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Deep review of the shipped Muesli fork patches 0003 to 0008
+# Feature Specification: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008
 
 <!-- SPECKIT_LEVEL: 2 -->
 ---
@@ -32,7 +32,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Six fork patches, `0003` to `0008`, are committed and applied to the Muesli app that holds the operator's settings, custom dictionary and meeting files. The review run of this packet read them together and reported one P1 and 32 P2 findings in `review/review-report.md`. The P1 is F-001: a hook that leaves a child process running keeps the stderr pipe open, so the hook runner never writes its outcome line and parks a worker task. Thirteen P2 findings were read against the committed code and confirmed. Nothing is fixed yet.
+Six fork patches, `0003` to `0008`, are committed and applied to the Skilled Transcriber app that holds the operator's settings, custom dictionary and meeting files. The review run of this packet read them together and reported one P1 and 32 P2 findings in `review/review-report.md`. The P1 is F-001: a hook that leaves a child process running keeps the stderr pipe open, so the hook runner never writes its outcome line and parks a worker task. Thirteen P2 findings were read against the committed code and confirmed. Nothing is fixed yet.
 
 ### Purpose
 The review run produced one ranked, evidence-backed list of defects without changing a reviewed file. The fix phase repairs F-001 and the verified P2 findings inside the six patches that own the code, each with a failing test first. It records every other finding as a note.
@@ -43,7 +43,7 @@ The operator chose on 2026-12-05 to run one fix phase after phase 007 of packet 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ git diff --shortstat 9d2a4aa^ 99562c2 -- muesli-app/native
+$ git diff --shortstat 9d2a4aa^ 99562c2 -- transcriber-app/native
  30 files changed, 1915 insertions(+), 37 deletions(-)
 
 $ ./probe    (Foundation Process running /bin/sh, compiled with swiftc on this Mac, 2026-12-05)
@@ -83,7 +83,7 @@ The review report measured the stall itself: with the direct child dead, the rea
 
 Review run, done:
 
-- Review patches `0003` to `0008` (commits 9d2a4aa, 676216e, 894d601, c19495c, a475be8, 99562c2) and the files they change under `muesli-app/native/MuesliNative/`.
+- Review patches `0003` to `0008` (commits 9d2a4aa, 676216e, 894d601, c19495c, a475be8, 99562c2) and the files they change under `transcriber-app/native/TranscriberNative/`.
 - Run four lineages, two on LLM Gateway and two on Mistral Vibe, five iterations each, then merge, deduplicate and verify the findings.
 - Write `review/review-report.md` with each finding at P0, P1 or P2, with file:line evidence and a fix proposal.
 
@@ -125,23 +125,23 @@ Fix phase, planned:
 
 ### Files to Change
 
-`$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`.
+`$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/MeetingHookRunner.swift` | Modify | F-001 and F-002 |
+| `$S/TranscriberApp/MeetingHookRunner.swift` | Modify | F-001 and F-002 |
 | `$T/MeetingHookRunnerTests.swift`, `$T/MeetingHookIntegrationTests.swift` | Modify | F-001, F-002 and F-008 tests |
-| `$S/MuesliCore/CustomWordDictionary.swift`, `$T/CustomWordDictionaryTests.swift` | Modify | F-009 |
-| `$S/MuesliNativeApp/DictionaryFileOperations.swift`, `$T/DictionaryFileOperationsTests.swift` | Modify | F-010 |
-| `$S/MuesliNativeApp/MuesliController.swift` | Modify | `updateConfig` returns the save result (F-010), one method for the late marking (F-024) |
-| `$S/MuesliCLI/MuesliCLI.swift`, `$T/MuesliCLITests.swift`, `$T/ForkQueryPlanTests.swift` | Modify | F-019 and F-022 |
-| `$S/MuesliCore/CustomMeetingTemplateCodec.swift`, `$S/MuesliNativeApp/MeetingTemplateFileOperations.swift` and their two test files | Modify | F-015, F-016 and F-010 |
+| `$S/TranscriberCore/CustomWordDictionary.swift`, `$T/CustomWordDictionaryTests.swift` | Modify | F-009 |
+| `$S/TranscriberApp/DictionaryFileOperations.swift`, `$T/DictionaryFileOperationsTests.swift` | Modify | F-010 |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | `updateConfig` returns the save result (F-010), one method for the late marking (F-024) |
+| `$S/TranscriberCLI/TranscriberCLI.swift`, `$T/TranscriberCLITests.swift`, `$T/ForkQueryPlanTests.swift` | Modify | F-019 and F-022 |
+| `$S/TranscriberCore/CustomMeetingTemplateCodec.swift`, `$S/TranscriberApp/MeetingTemplateFileOperations.swift` and their two test files | Modify | F-015, F-016 and F-010 |
 | `$T/MeetingNotificationControllerTests.swift` | Modify | F-024 test |
-| `$S/MuesliNativeApp/MeetingSummaryClient.swift`, `$T/MeetingSummaryClientTests.swift` | Modify | F-027 and F-028 |
-| `muesli-app/fork/patches/0003-*` to `0008-*` | Modify | Written again by the restack. `0007` is renamed |
+| `$S/TranscriberApp/MeetingSummaryClient.swift`, `$T/MeetingSummaryClientTests.swift` | Modify | F-027 and F-028 |
+| `transcriber-app/fork/patches/0003-*` to `0008-*` | Modify | Written again by the restack. `0007` is renamed |
 | `scripts/fork.sh` | Modify | F-032, four gaps |
-| `muesli-app/fork/markers.json` | Create | One marker string per covered patch |
-| `muesli-app/fork/README.md`, `references/cli-capabilities.md`, `references/history-and-open-items.md` | Modify | Patch rows, the search error and the timeline line |
+| `transcriber-app/fork/markers.json` | Create | One marker string per covered patch |
+| `transcriber-app/fork/README.md`, `references/cli-capabilities.md`, `references/history-and-open-items.md` | Modify | Patch rows, the search error and the timeline line |
 | `../010-app-fork-improvements/spec.md` | Modify | Step 6 of the patch authoring procedure, the source of goal amendment B. With amendment C also the 0007 file name |
 <!-- /ANCHOR:scope -->
 
@@ -158,7 +158,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-001 | The review run never modified a reviewed file, a patch or the fork cache. | `git status --short` before and after the review run differed only by the packet folder. |
 | REQ-004 | A hook that leaves a child running cannot block the hook runner. The dispatch returns and logs within the timeout plus 4 seconds, and after a timeout no process of the hook's group is left. | Tests `backgroundChildDoesNotBlockTheOutcomeLine` and `timeoutKillsTheHookProcessGroup` pass in `MeetingHookRunnerTests`. |
 | REQ-005 | The group kill never targets a group the hook does not lead. | Test `groupKillTargetsOnlyAGroupTheHookLeads` passes, and the mutant that always returns the negative pid fails it. |
-| REQ-006 | The fix phase adds no patch file and changes no behavior beyond the findings in the Finding Map. | `ls muesli-app/fork/patches \| wc -l` prints the count of before, and `0001`, `0002` and `0009` are byte for byte unchanged. |
+| REQ-006 | The fix phase adds no patch file and changes no behavior beyond the findings in the Finding Map. | `ls transcriber-app/fork/patches \| wc -l` prints the count of before, and `0001`, `0002` and `0009` are byte for byte unchanged. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -168,7 +168,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-003 | Both executor groups ran their iterations, and a failed or empty iteration was rerun. | `review/orchestration-summary.json` lists all four lineages with five iterations each. |
 | REQ-007 | A hook that never reads stdin or closes it early still gets its timeout and its outcome line. | Tests `hookThatNeverReadsStdinStillTimesOut` and `hookThatClosesStdinStillLogsItsExitStatus` pass. |
 | REQ-008 | A dictionary import keeps an existing replacement when the file has none, and an import whose save fails says so. | Tests `mergeKeepsTheExistingReplacement` and `importReportsAFailedSave` pass, and the upstream test `preservesExplicitEmptyReplacement` passes with no edit. |
-| REQ-009 | `muesli-cli meetings search` reports a missing database file as an error with a fix line. | Test `meetingsSearchReportsAMissingDatabase` passes. |
+| REQ-009 | `transcriber-cli meetings search` reports a missing database file as an error with a fix line. | Test `meetingsSearchReportsAMissingDatabase` passes. |
 | REQ-010 | The query plan guard fails when the folder list query in `DictationStore.swift` changes. | The mutant that edits the store's `ORDER BY` fails `folderListUsesChronologicalIndex`. |
 | REQ-011 | A template import names the templates it replaced, refuses a second import while one runs and reports a failed save. | Tests `mergeReportsTheNamesItReplaced`, `importNamesTheReplacedTemplates`, `secondImportWhileOneRunsIsRefused` and `templateImportReportsAFailedSave` pass. |
 | REQ-012 | The marking of late calendar events during a recording is covered by a test. | Test `runningRecordingMarksLateEventsHandled` passes and the mutant that empties the method fails it. |
@@ -195,10 +195,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | Phase 007 of packet 010 is committed, patch `0009` included | High: the restack needs a clean tree and a committed stack | Setup task T009 stops when `git status --short -- muesli-app scripts/fork.sh` prints a path |
+| Dependency | Phase 007 of packet 010 is committed, patch `0009` included | High: the restack needs a clean tree and a committed stack | Setup task T009 stops when `git status --short -- transcriber-app scripts/fork.sh` prints a path |
 | Dependency | Four goal amendments, written out in `plan.md` | High: the goals of this packet, of packet 010 and of its phases 005 and 006 forbid parts of this phase as written today | Task T010 puts them to the operator in one question and applies them before any edit |
 | Risk | A fix collides with a frozen line of a closed child goal or with an upstream test | High: the final review found four such collisions in the first plan | `plan.md` lists the child criteria that stay true, T015 confirms that the upstream test `preservesExplicitEmptyReplacement` exists and the gate of T032 must pass with no upstream test edited |
-| Risk | A group kill that hits the wrong group would end Muesli itself | High | The kill goes to the negative pid only when `getpgid(pid)` equals the pid and the pid is above 1. A pure function decides it and a test and a mutant cover it |
+| Risk | A group kill that hits the wrong group would end Skilled Transcriber itself | High | The kill goes to the negative pid only when `getpgid(pid)` equals the pid and the pid is above 1. A pure function decides it and a test and a mutant cover it |
 | Risk | The restack changes a patch it should not | Med | `0001`, `0002` and `0009` are compared byte for byte, the clone tree must equal the tree of before the restack and a fresh `author_clone` must apply the whole stack |
 | Risk | Two executors run `swift test` in the one shared cache | Med | Executors only write files. The main session runs every gate, one at a time |
 | Risk | LLM Gateway credit for the `cli-pi` work | Med | Move the workstream to `cli-mistral-vibe` and record it |

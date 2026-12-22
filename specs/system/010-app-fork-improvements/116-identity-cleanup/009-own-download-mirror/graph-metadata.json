@@ -20,7 +20,9 @@
       "model licence redistribution audit plan",
       "own download mirror tasks",
       "upstream download inventory tasks",
-      "own download mirror acceptance criteria"
+      "own download mirror acceptance criteria",
+      "phase 009 implementation summary",
+      "own download mirror implementation summary"
     ],
     "key_topics": [
       "own",
@@ -37,17 +39,27 @@
       "plan"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift",
-      "scripts/fork.sh",
+      "implementation-summary.md",
+      "scripts/add-licence-files.py",
+      "scripts/checks/check_notice_lines.py",
+      "scripts/check_licenses.sh",
+      "app/native/sources/transcriber-core/model-source-table.swift",
+      "app/native/sources/transcriber-core/managed-asr-model-downloads.swift",
+      "app/native/sources/native-app/cleanup-model-catalog.swift",
       "app/docs/models/cleanup-models.json",
       "app/scripts/build_native_app.sh",
+      "app/native/tests/transcriber-tests/model-download-coordinator-tests.swift",
       "app/scripts/test_merge_appcast_item.py",
+      "app/native/tests/transcriber-tests/mirror-host-tests.swift",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror/scratch/download-inventory.tsv",
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
       "scripts/done-check.sh"
     ],
     "entities": [
@@ -76,15 +88,45 @@
         "source": "derived"
       },
       {
-        "name": "managed-asr-model-downloads.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/managed-asr-model-downloads.swift",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "add-licence-files.py",
+        "kind": "file",
+        "path": "scripts/add-licence-files.py",
+        "source": "derived"
+      },
+      {
+        "name": "check_notice_lines.py",
+        "kind": "file",
+        "path": "scripts/checks/check_notice_lines.py",
+        "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "model-source-table.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/model-source-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "managed-asr-model-downloads.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/managed-asr-model-downloads.swift",
+        "source": "derived"
+      },
+      {
+        "name": "cleanup-model-catalog.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/cleanup-model-catalog.swift",
         "source": "derived"
       },
       {
@@ -100,9 +142,39 @@
         "source": "derived"
       },
       {
+        "name": "model-download-coordinator-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/model-download-coordinator-tests.swift",
+        "source": "derived"
+      },
+      {
         "name": "test_merge_appcast_item.py",
         "kind": "file",
         "path": "app/scripts/test_merge_appcast_item.py",
+        "source": "derived"
+      },
+      {
+        "name": "mirror-host-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/mirror-host-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "download-inventory.tsv",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/009-own-download-mirror/scratch/download-inventory.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
+        "kind": "script",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
         "source": "derived"
       },
       {
@@ -134,85 +206,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Cohere Transcribe",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Cotypist Apache",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Record",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The app still fetches models and catalogs from upstream hosts that carry the old name",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T11:39:55.078Z",
+    "last_save_at": "2026-12-22T08:19:24.837Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7e2e88a3b5336d0c49fa3c7ba1d6dcae0d3b9897e94f6be6c24395726abd819f",
+    "source_fingerprint": "sha256:321f9d75dec9282d0daf87b09cbb0c5d91435102ba28849b0eac41903626e3e1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5c8a9becd57da889ed1e1e77c779b564c9a487d8e79014f3225dcfce801d5bf7",
-      "plan.md": "fdecd1d1c44671b8e03fae287c506a2aa6f6e85060592c2a3317cb5986f3cfb7",
-      "tasks.md": "bd2241050145548c8f29c8c32a7ba9757db662aa894c867ef1a7b7e6314970a3"
+      "spec.md": "4bb1d80cfa4e817905e356b350139eac4f5e7c9138753de2b77b56515fc28539",
+      "plan.md": "e8fb481c26abe9bb8cf9410feefcd05d8861121e57831079f76cf239378aac73",
+      "tasks.md": "be96d85e611a1a29476b4773881400e9765c450e3d21b49205b892aa767a4424",
+      "implementation-summary.md": "170b81c523e96e28cb315bcad038d2c0c7e62cd60748673f62c5e5453376e05c"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -30,7 +30,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline and reading
 
-- [x] T001 q107s passed its gates: 3041 tests in 270 suites twice, per `~/muesli-recovery/builds/q107s-summary.md`. The clone starts from its head `bc920348`
+- [x] T001 q107s passed its gates: 3041 tests in 270 suites twice, per `~/transcriber-recovery/builds/q107s-summary.md`. The clone starts from its head `bc920348`
 - [x] T002 Packet design docs read in full: `decision.md`, round two to four decisions and research, the architecture analysis, the mockup generators
 - [x] T003 Checker baseline at `bc920348`: catalog 277 entries, 1037 anchors and the one known agent-terminal finding, playbook 277 and 0, convention 0, README images PASS
 <!-- /ANCHOR:phase-1 -->
@@ -50,8 +50,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Components and views
 
-- [x] T007 `MuesliTileGrid`, `MuesliTileGridCell` and `MuesliTileGridLayout` in `muesli-tile-grid.swift`. `MuesliSlider` in `muesli-slider.swift`. `MuesliSortChip` in `muesli-sort-chip.swift`
-- [x] T008 `MuesliSegmentedSwitch` gains an icon-only segment through `accessibilityTitle`. The key monitor gains `onTypeSelect`
+- [x] T007 `TranscriberTileGrid`, `TranscriberTileGridCell` and `TranscriberTileGridLayout` in `tile-grid.swift`. `TranscriberSlider` in `slider.swift`. `TranscriberSortChip` in `sort-chip.swift`
+- [x] T008 `TranscriberSegmentedSwitch` gains an icon-only segment through `accessibilityTitle`. The key monitor gains `onTypeSelect`
 - [x] T009 `FolderTile`, `FolderTileLabel`, `FolderTileMeta`, `MeetingThumbnail`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserCrumbLabel`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `FolderBrowserColumnView` in `meetings-folder-browser.swift`
 - [x] T010 `MeetingsView` branches to `folderBrowserPage` when grouped by Folder: search row tools, Today line, location row, three views, preview pane, path bar, action panel, action bar and keys. Panel and bar wiring. Alerts
 <!-- /ANCHOR:phase-3 -->
@@ -72,7 +72,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-5 -->
 ## Phase 5: Tests, renders and verification
 
-- [x] T015 `meetings-folder-browser-tests.swift` with `FolderSummaryTests`, `FolderBrowserTests`, `MuesliTileGridTests` and `FolderMeetingRowsStoreTests` in `TEST_FILTERS`
+- [x] T015 `meetings-folder-browser-tests.swift` with `FolderSummaryTests`, `FolderBrowserTests`, `TranscriberTileGridTests` and `FolderMeetingRowsStoreTests` in `TEST_FILTERS`
 - [x] T016 Renders: the folder browser screens and tile specimen added, the folder shots re-taken, the full set drawn in one run at the code commit and `check_set.py` passed
 - [x] T017 Build prints its `ok` line on the final app tree. Evidence: `scratch/build.log`
 - [x] T018 Two gate runs pass at or above 2928 tests. Evidence: `scratch/gate1.log` and `scratch/gate2.log`
@@ -141,7 +141,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-120 [P0] `FolderSummaryTests`, `FolderBrowserTests`, `MuesliTileGridTests` and `FolderMeetingRowsStoreTests` in `TEST_FILTERS`
+- [x] CHK-120 [P0] `FolderSummaryTests`, `FolderBrowserTests`, `TranscriberTileGridTests` and `FolderMeetingRowsStoreTests` in `TEST_FILTERS`
 - [x] CHK-121 [P0] Both gate runs pass at or above 2928 tests
 - [ ] CHK-122 [P1] Manual and VoiceOver checks, deferred to the operator
 <!-- /ANCHOR:testing -->

@@ -48,7 +48,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | Label rules stay as upstream ships them. A single-label result still labels every system segment the same, and `TranscriptFormatter.swift` gets no hunk |
 | D2 | No speaker renaming, owner recognition, speaker cap change, `diarize_system_audio` toggle or failure banner. Upstream #638 and PRs #642, #644 and #648 own the speaker work, and this is the first patch to drop if they land |
 | D3 | The stderr line goes through `ContentPrivacy.shared.logDescription` and holds no transcript text |
-| D4 | The reason goes to `meeting-diarization-failures.log` in the Muesli support folder, with no diagnostics flag file. `MeetingSessionDiagnostics.swift` gets no hunk |
+| D4 | The reason goes to `meeting-diarization-failures.log` in the Skilled Transcriber support folder, with no diagnostics flag file. `MeetingSessionDiagnostics.swift` gets no hunk |
 | D5 | Upstream code is reused where the pinned tree holds it: the catch follows upstream's microphone branch and the append follows `MeetingHookRunner.writeLog`. The fork README row names PR, commit and the MIT licence. Nothing is ported from #642, #644 or #648 |
 | D6 | The phase ends with a commit and push of its patch, which waits for the operator's go-ahead for this phase |
 
@@ -61,9 +61,9 @@ Frozen choices. Changing one is an amendment.
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
 - [x] `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` exits 0 with a `passed` line, including `singleSpeakerDiarizationFallback` and `nilDiarizationFallback`
-- [x] `grep -c 'try? await transcriptionCoordinator.diarizeSystemAudio' app/muesli-native/sources/muesli-native-app/meeting-session.swift` prints 0, and the catch records the failure at `meeting-session.swift:1083`
+- [x] `grep -c 'try? await transcriptionCoordinator.diarizeSystemAudio' app/native/sources/native-app/meeting-session.swift` prints 0, and the catch records the failure at `meeting-session.swift:1083`
 - [x] Tests `systemDiarizationFailureIsRecordedWithoutDiagnosticsFlag`, `systemDiarizationFailuresAppend` and `systemDiarizationFailureRecordNeverThrows` pass: a failure appends one line to `meeting-diarization-failures.log` in a folder that holds no `MeetingDiagnostics.enabled` file
-- [x] `grep -c 'system diarization failed' app/muesli-native/sources/muesli-native-app/meeting-session.swift` prints 1, and the line starts with `[meeting] system diarization failed:`
+- [x] `grep -c 'system diarization failed' app/native/sources/native-app/meeting-session.swift` prints 1, and the line starts with `[meeting] system diarization failed:`
 - [x] Superseded on purpose by packet 076: the patch file is gone and the fork README row was rewritten as a feature row at `app/fork/README.md:59`. The feature is in `system-diarization-failure-log.swift:10`
 - [ ] Operator item: the recA lane gates pass at HEAD, the build command stops at the baseline README image stale check, and the label check in the running app after install point C stays with the operator. Deferred to the operator on 2026-12-18
 - [ ] Operator item: the commit landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18

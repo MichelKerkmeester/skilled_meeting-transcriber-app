@@ -44,7 +44,7 @@ _memory:
 
 ### Context
 
-All six criteria of this packet were Met in the clone at 4391285 on 2026-12-12 (the gate passed twice at 2089 tests in 194 suites and the build printed its `ok` line), and the work landed through later packets. Those packets replaced the main layout on purpose: 093-settings-modal replaced the 190 point section list and its section menu with a separate Settings window of eight toolbar tabs and one toolbar search, 056-raycast-models-list (restated by 071) replaced the category-at-a-time model groups with one searchable Models list and a detail pane, and 054-raycast-shared-search replaced the per-screen search recipe with `MuesliSearchBar` and `MuesliSearchField`. 074 moved `muesli-app/` to `app/` and 078 renamed the product. The open question about Command-comma is answered by 093: Settings is its own window.
+All six criteria of this packet were Met in the clone at 4391285 on 2026-12-12 (the gate passed twice at 2089 tests in 194 suites and the build printed its `ok` line), and the work landed through later packets. Those packets replaced the main layout on purpose: 093-settings-modal replaced the 190 point section list and its section menu with a separate Settings window of eight toolbar tabs and one toolbar search, 056-raycast-models-list (restated by 071) replaced the category-at-a-time model groups with one searchable Models list and a detail pane, and 054-raycast-shared-search replaced the per-screen search recipe with `TranscriberSearchBar` and `TranscriberSearchField`. 074 moved `transcriber-app/` to `app/` and 078 renamed the product. The open question about Command-comma is answered by 093: Settings is its own window.
 
 ### Decision
 

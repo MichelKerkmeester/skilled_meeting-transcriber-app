@@ -3,7 +3,7 @@
   "description": "Settings and Models in the Raycast form: a search bar over a section list with Models as its own group, one-line form rows with hairlines, models as groups instead of cards",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "settings",
     "models",
     "section list",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-settings-models",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

@@ -14,7 +14,7 @@
   "derived": {
     "trigger_phrases": [
       "move and rename both root skills",
-      "sk-skilled-transcriber",
+      "sk-cli-skilled-transcriber",
       "sk-code-skilled-transcriber",
       "two root skill folders",
       "rename local code skill",
@@ -31,7 +31,7 @@
       "rename",
       "root",
       "skills",
-      "sk-skilled-transcriber",
+      "sk-cli-skilled-transcriber",
       "sk-code-skilled-transcriber",
       "two",
       "skill",
@@ -41,28 +41,28 @@
       "identity"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/collect_meetings.py",
-      "scripts/export_notes.py",
-      "scripts/file_new_meeting.py",
-      "scripts/move_meetings.py",
-      "scripts/render_summary.py",
-      "scripts/resummarize_meetings.py",
-      "scripts/status.sh",
-      "scripts/vocabulary.py",
-      "scripts/README.md",
-      "feature-catalog/feature-catalog.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      "benchmark/README.md",
-      "benchmark/reports/README.md",
-      "references/README.md",
-      "changelog/README.md",
-      "app/AGENTS.md"
+      "implementation-summary.md",
+      "scratch/advisor-route-rerun.md",
+      "scratch/parent-repo-renames.md",
+      "scratch/build.log",
+      "scratch/gate1-09d21191.log",
+      "scratch/gate2-09d21191.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/build-ce4fe16a.log",
+      "scratch/done-check.log",
+      "scratch/manual.md",
+      "app/ARCHITECTURE.md",
+      "app/changelog/README.md",
+      "sk-code--skilled-transcriber/graph-metadata.json",
+      "app/native/sources/native-app/agent-terminal-folder-preparer.swift",
+      "app/assets/screenshots/screens/index.md"
     ],
     "entities": [
       {
@@ -90,75 +90,99 @@
         "source": "derived"
       },
       {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "export_notes.py",
-        "kind": "file",
-        "path": "scripts/export_notes.py",
+        "name": "advisor-route-rerun.md",
+        "kind": "doc",
+        "path": "scratch/advisor-route-rerun.md",
         "source": "derived"
       },
       {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
+        "name": "parent-repo-renames.md",
+        "kind": "doc",
+        "path": "scratch/parent-repo-renames.md",
         "source": "derived"
       },
       {
-        "name": "move_meetings.py",
+        "name": "build.log",
         "kind": "file",
-        "path": "scripts/move_meetings.py",
+        "path": "scratch/build.log",
         "source": "derived"
       },
       {
-        "name": "render_summary.py",
+        "name": "gate1-09d21191.log",
         "kind": "file",
-        "path": "scripts/render_summary.py",
+        "path": "scratch/gate1-09d21191.log",
         "source": "derived"
       },
       {
-        "name": "resummarize_meetings.py",
+        "name": "gate2-09d21191.log",
         "kind": "file",
-        "path": "scripts/resummarize_meetings.py",
+        "path": "scratch/gate2-09d21191.log",
         "source": "derived"
       },
       {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
         "source": "derived"
       },
       {
-        "name": "vocabulary.py",
+        "name": "gate2.log",
         "kind": "file",
-        "path": "scripts/vocabulary.py",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "build-ce4fe16a.log",
+        "kind": "file",
+        "path": "scratch/build-ce4fe16a.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.log",
+        "kind": "file",
+        "path": "scratch/done-check.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "scripts/README.md",
+        "path": "app/changelog/README.md",
         "source": "derived"
       },
       {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "feature-catalog/feature-catalog.md",
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "sk-code--skilled-transcriber/graph-metadata.json",
         "source": "derived"
       },
       {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "name": "agent-terminal-folder-preparer.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/agent-terminal-folder-preparer.swift",
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
+        "name": "index.md",
         "kind": "doc",
-        "path": "app/AGENTS.md",
+        "path": "app/assets/screenshots/screens/index.md",
         "source": "derived"
       },
       {
@@ -184,49 +208,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose Move",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "The repository root is itself the agent skill `sk-muesli-meetings`",
+    "causal_summary": "The repository root is itself the agent skill `sk-oldname-meetings`",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:43:25.800Z",
+    "last_save_at": "2026-12-22T08:19:19.691Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a82ebea3fd9a5be32a79f37100469086b48c9b51db562006453e52cd8376a54f",
+    "source_fingerprint": "sha256:ec6f469d8541a39583264ad7ae3748ffa24f1f4acdb771bd8d4e658c5e2fcd13",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f1cd1c7278462029b2f2a2949ceb9e5cd2bdeeda5dbfabe8c304a571f39f82a3",
-      "plan.md": "3513afeed86e0e8244de2f4a2c9e3f0d70599a226a0eedf1bf5690e6abd5a6ee",
-      "tasks.md": "ec06961c5579e6ecc73ff2ef8281824c776b704eb81ae8da6635cdcd4f4bd0bf"
+      "spec.md": "af04d7d72b42dc9e3b25b8fb63d3511e0fa6f4a4774534a7114870312d81e181",
+      "plan.md": "ed24bef289c2ffcb5b8560c4b13885d0273a64c1cae358a936bb950727eb73a3",
+      "tasks.md": "3ed993b0339f1f3c4010c4a231598f26da5436863e1dc6966789dee2bf86af17",
+      "implementation-summary.md": "84da7e870a7187029e79c14fabf1d567b76aa5af7a9da700a1e9bbbe3897cdbf"
     },
     "last_active_child_id": null,
     "last_active_at": null

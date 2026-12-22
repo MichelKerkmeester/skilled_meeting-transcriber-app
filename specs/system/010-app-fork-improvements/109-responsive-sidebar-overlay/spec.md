@@ -56,17 +56,17 @@ Below a compact breakpoint of 760 points at actual size, compared in unzoomed po
 
 ```text
 # At the q094b head 53f49548
-$ git show 53f49548:app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift | rg -n 'isCollapsed' | head -4
+$ git show 53f49548:app/native/sources/native-app/dashboard-root-view.swift | rg -n 'isCollapsed' | head -4
 74:    var isCollapsed = false
 77:        isCollapsed.toggle()
 270:            isCollapsed: sidebarPresentation.isCollapsed,
 288:                sidebarWidth: sidebarPresentation.isCollapsed ? rem(68) : rem(DashboardWindowLayout.sidebarWidth)
 
 # At the q109 head
-$ rg -n 'usesCompactSidebar|sidebarOverlayBreakpoint|detailWidth' app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift | head -4
+$ rg -n 'usesCompactSidebar|sidebarOverlayBreakpoint|detailWidth' app/native/sources/native-app/dashboard-root-view.swift | head -4
 26:    static let sidebarOverlayBreakpoint: CGFloat = 760
 42:    static func usesCompactSidebar(width: CGFloat) -> Bool {
-43:        usesCompactSidebar(width: width, factor: MuesliTheme.zoom.factor)
+43:        usesCompactSidebar(width: width, factor: TranscriberTheme.zoom.factor)
 48:    static func usesCompactSidebar(width: CGFloat, factor: CGFloat) -> Bool {
 ```
 
@@ -85,7 +85,7 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 - The responsive breakpoint, inline width and detail width maths in `DashboardWindowLayout`, compared in unzoomed points through `rem(760)`.
 - `DashboardContentLayout` reading the model and laying out the inline column or the rail plus the overlay above the detail.
 - `DashboardSidebarOverlay` with the theme scrim, raised panel, trailing edge, shadow, slide and fade motion, Reduce Motion handling, labelled modal region and VoiceOver focus movement.
-- `MuesliOverlayDismissLayer` as the reusable outside-interaction dismiss layer with `outsideClick` and `escape` triggers, protected frame geometry, inactive hit-test pass-through and host window Escape handling.
+- `TranscriberOverlayDismissLayer` as the reusable outside-interaction dismiss layer with `outsideClick` and `escape` triggers, protected frame geometry, inactive hit-test pass-through and host window Escape handling.
 - `SidebarView` surface, toggle focus binding and destination callback updates.
 - Design-system registration of Sidebar, Sidebar overlay and Overlay dismiss layer in `components.json`, five-heading README entries naming the references, HTML specimens and the ledger row in `styles/mapping.md`.
 - Docs: catalog entry `app-shell/sidebar-overlay.md`, updated `app-shell/sidebar.md`, root catalog section and fork table row, `app/fork/features.tsv` row, playbook MUE-281 and the updated root playbook, the pending changelog section, `ARCHITECTURE.md`, the app target README and refreshed catalog anchors.
@@ -105,19 +105,19 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/dashboard-sidebar-presentation.swift` | New presentation model and its style, overlay state, mode and focus target enums |
-| `app/muesli-native/sources/muesli-native-app/dashboard-sidebar-overlay.swift` | New compact overlay view and metrics |
-| `app/muesli-native/sources/muesli-native-app/muesli-overlay-dismiss-layer.swift` | New reusable overlay dismiss layer, trigger and geometry |
-| `app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Breakpoint, width and detail width maths, presentation-driven layout and overlay slot |
-| `app/muesli-native/sources/muesli-native-app/sidebar-view.swift` | Surface colour, toggle focus binding and destination callback |
-| `app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift` | New `ResponsiveSidebarTests` and `OverlayDismissLayerTests` |
-| `app/muesli-native/tests/muesli-tests/window-appearance-tests.swift` | Presentation-driven layout harnesses and updated sidebar width steps |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Sidebar fixture state and the two 600 point compact renders |
+| `app/native/sources/native-app/dashboard-sidebar-presentation.swift` | New presentation model and its style, overlay state, mode and focus target enums |
+| `app/native/sources/native-app/dashboard-sidebar-overlay.swift` | New compact overlay view and metrics |
+| `app/native/sources/native-app/overlay-dismiss-layer.swift` | New reusable overlay dismiss layer, trigger and geometry |
+| `app/native/sources/native-app/dashboard-root-view.swift` | Breakpoint, width and detail width maths, presentation-driven layout and overlay slot |
+| `app/native/sources/native-app/sidebar-view.swift` | Surface colour, toggle focus binding and destination callback |
+| `app/native/tests/transcriber-tests/responsive-sidebar-tests.swift` | New `ResponsiveSidebarTests` and `OverlayDismissLayerTests` |
+| `app/native/tests/transcriber-tests/window-appearance-tests.swift` | Presentation-driven layout harnesses and updated sidebar width steps |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Sidebar fixture state and the two 600 point compact renders |
 | `scripts/fork.sh` | Two new suites in `TEST_FILTERS` |
-| `app/design-system/components.json`, `README.md`, `muesli-design-system.html`, `styles/mapping.md` | Components registered, entries, Responsive sidebar subsection, specimens and ledger row |
+| `app/design-system/components.json`, `README.md`, `design-system.html`, `styles/mapping.md` | Components registered, entries, Responsive sidebar subsection, specimens and ledger row |
 | `app/feature-catalog/app-shell/sidebar-overlay.md`, `sidebar.md`, `feature-catalog.md`, `app/fork/features.tsv` | New feature entry, updated sidebar entry, root catalog and fork table row, refreshed anchors |
 | `app/manual-testing-playbook/app-shell/sidebar-overlay.md`, `manual-testing-playbook.md`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Playbook MUE-281, root playbook entry, changelog section and architecture paragraph |
-| `app/muesli-native/sources/muesli-native-app/README.md` | New files in the target tree and key files table |
+| `app/native/sources/native-app/README.md` | New files in the target tree and key files table |
 | `app/assets/screenshots/` | Re-taken reference renders, indexes and contact sheet |
 <!-- /ANCHOR:scope -->
 
@@ -166,7 +166,7 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 |------|------------|
 | A zoomed window breaks the breakpoint | `usesCompactSidebar(width:factor:)` multiplies the 760 point threshold by the zoom factor and `ResponsiveSidebarTests` checks 100 and 200 percent |
 | Opening the overlay reflows the detail | Both `rail` and `overlay` styles resolve to the 68 point inline width and `detailWidth` is tested equal for both |
-| The overlay leaks input or focus when closed | `MuesliOverlayDismissLayer` returns nil from hit testing and installs no key monitor while inactive, and the overlay view draws nothing when closed |
+| The overlay leaks input or focus when closed | `TranscriberOverlayDismissLayer` returns nil from hit testing and installs no key monitor while inactive, and the overlay view draws nothing when closed |
 | Escape steals keys from a sheet or another window | The dismiss layer's monitor requires the event window to be its host window with no attached sheet |
 | The wide collapse choice is overwritten by compact transitions | `isWideCollapsed` is private(set) and written only by `toggle()` in regular mode, with tests over every close path |
 | The shortcut toggles a sidebar the person cannot see | The View menu item acts only while the dashboard is the key window with no sheet, and a sidebar hidden by compact quick notes reports `canToggle` false, so the item is disabled and the panel row absent |
@@ -187,9 +187,9 @@ The design is `decision.md`. The model follows shadcn/ui's `useSidebar` split of
 <!-- ANCHOR:questions -->
 ## 8. OPEN QUESTIONS AND DEFAULTS
 
-1. The clone started from the q094b head `53f49548`, the newest passing clone in the named order, per `~/muesli-recovery/builds/q094b-summary.md`. Default, pending operator.
+1. The clone started from the q094b head `53f49548`, the newest passing clone in the named order, per `~/transcriber-recovery/builds/q094b-summary.md`. Default, pending operator.
 2. The compact breakpoint is 760 points at actual size, the round number just over 560 + 196 + 1. Compact when the window content width is under `rem(760)`. Default, pending operator.
-3. The scrim strength is `MuesliTheme.opacityStrong` (0.60). Default, pending operator.
+3. The scrim strength is `TranscriberTheme.opacityStrong` (0.60). Default, pending operator.
 4. Choosing a destination in the compact overlay closes it before the destination opens. Default, pending operator.
 5. The wide collapse choice is remembered for the window session only and not persisted across launches, matching today's behaviour. Default, pending operator.
 6. The overlay panel uses the floating shadow values (black at `opacityHeavy` 0.80, radius 25, y 18), a one point `listBorder` trailing edge and no rounded corners. Default, pending operator.

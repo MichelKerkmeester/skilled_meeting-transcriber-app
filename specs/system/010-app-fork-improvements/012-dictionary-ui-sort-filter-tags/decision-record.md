@@ -27,7 +27,7 @@ _memory:
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
-Paths are relative to `muesli-app/native/MuesliNative/Sources` unless a row says otherwise. Line numbers were read in the tree of 2026-12-05, which holds patches 0001 to 0005.
+Paths are relative to `transcriber-app/native/TranscriberNative/Sources` unless a row says otherwise. Line numbers were read in the tree of 2026-12-05, which holds patches 0001 to 0005.
 
 ---
 
@@ -47,13 +47,13 @@ Paths are relative to `muesli-app/native/MuesliNative/Sources` unless a row says
 <!-- ANCHOR:adr-001-context -->
 ### Context
 
-An entry stores `id`, `word`, `replacement` and `matching_threshold` (`MuesliCore/CustomWordMatcher.swift:5-16`). Sorting by date needs a date and grouping needs a label. The dictionary lives in the operator's `config.json`, which the parent's decision D2 protected until the operator amended it on 2026-12-05. The config decoder reads the word list with `try?` and falls back to the default list when one entry throws (`MuesliNativeApp/Models.swift:2866`), and the next save writes that default.
+An entry stores `id`, `word`, `replacement` and `matching_threshold` (`TranscriberCore/CustomWordMatcher.swift:5-16`). Sorting by date needs a date and grouping needs a label. The dictionary lives in the operator's `config.json`, which the parent's decision D2 protected until the operator amended it on 2026-12-05. The config decoder reads the word list with `try?` and falls back to the default list when one entry throws (`TranscriberApp/Models.swift:2866`), and the next save writes that default.
 
 ### Constraints
 
 - An entry without the fields must be written exactly as before
 - A bad value in a new field must never throw
-- Older readers must keep working: upstream Muesli, a build without the patch, `muesli-cli transcribe --dictionary` and `scripts/vocabulary.py`
+- Older readers must keep working: the upstream project, a build without the patch, `transcriber-cli transcribe --dictionary` and `scripts/vocabulary.py`
 - The hunk in the upstream file stays small
 <!-- /ANCHOR:adr-001-context -->
 
@@ -92,7 +92,7 @@ An entry stores `id`, `word`, `replacement` and `matching_threshold` (`MuesliCor
 - A dictionary file exported on one Mac brings its dates and tags to another
 
 **What it costs**:
-- Upstream Muesli and a build without patch 0014 write an entry back without the two keys. Mitigation: the install's dated config backup and an export made before the switch
+- The upstream project and a build without patch 0014 write an entry back without the two keys. Mitigation: the install's dated config backup and an export made before the switch
 - The entry type gets an own encoder that a repin must merge with upstream's own. Mitigation: upstream `main` already has an own `encode(to:)`, and the two new lines follow its `aliases` lines
 
 **Risks**:
@@ -125,9 +125,9 @@ An entry stores `id`, `word`, `replacement` and `matching_threshold` (`MuesliCor
 ### Implementation
 
 **What changes**:
-- `MuesliCore/CustomWordMatcher.swift:5-31`: two fields, two keys, two initializer parameters, two decode lines and the encoder
-- `MuesliCore/CustomWordMetadata.swift`: tag normalization, the date format and the stamp
-- `MuesliCore/CustomWordDictionary.swift:121-212`: the merge and the export shape carry both fields
+- `TranscriberCore/CustomWordMatcher.swift:5-31`: two fields, two keys, two initializer parameters, two decode lines and the encoder
+- `TranscriberCore/CustomWordMetadata.swift`: tag normalization, the date format and the stamp
+- `TranscriberCore/CustomWordDictionary.swift:121-212`: the merge and the export shape carry both fields
 
 **How to roll back**: Reverse patch 0014. The build without it reads every entry and drops the two keys at its next save.
 <!-- /ANCHOR:adr-001-impl -->
@@ -151,7 +151,7 @@ An entry stores `id`, `word`, `replacement` and `matching_threshold` (`MuesliCor
 <!-- ANCHOR:adr-002-context -->
 ### Context
 
-The operator answered `Store a date from now on`. The words of today have no date. A new word is appended to the stored list (`MuesliNativeApp/MuesliController.swift:5200`), so the list order roughly follows the order of adding.
+The operator answered `Store a date from now on`. The words of today have no date. A new word is appended to the stored list (`TranscriberApp/TranscriberController.swift:5200`), so the list order roughly follows the order of adding.
 
 ### Constraints
 
@@ -226,8 +226,8 @@ The operator answered `Store a date from now on`. The words of today have no dat
 ### Implementation
 
 **What changes**:
-- `MuesliNativeApp/DictionaryBrowser.swift`: `DictionarySort` and `DictionaryBrowser.sorted`
-- `MuesliNativeApp/DictionaryView.swift:359-363`, `MuesliNativeApp/MuesliController.swift:5289` and `MuesliCore/CustomWordDictionary.swift:170-174`: the three stamps
+- `TranscriberApp/DictionaryBrowser.swift`: `DictionarySort` and `DictionaryBrowser.sorted`
+- `TranscriberApp/DictionaryView.swift:359-363`, `TranscriberApp/TranscriberController.swift:5289` and `TranscriberCore/CustomWordDictionary.swift:170-174`: the three stamps
 
 **How to roll back**: Reverse patch 0014. The stored list order was never changed.
 <!-- /ANCHOR:adr-002-impl -->
@@ -251,7 +251,7 @@ The operator answered `Store a date from now on`. The words of today have no dat
 <!-- ANCHOR:adr-003-context -->
 ### Context
 
-The Dictionary screen is built anew each time the operator opens it (`MuesliNativeApp/DashboardRootView.swift:292`), so a choice in the view's own state resets on every visit. `AppState` outlives the screen, but `AppState.swift` is in the file list of upstream PR #648. The parent's decision D2, as amended, allows two fields on a dictionary entry and no other change to the operator's settings.
+The Dictionary screen is built anew each time the operator opens it (`TranscriberApp/DashboardRootView.swift:292`), so a choice in the view's own state resets on every visit. `AppState` outlives the screen, but `AppState.swift` is in the file list of upstream PR #648. The parent's decision D2, as amended, allows two fields on a dictionary entry and no other change to the operator's settings.
 
 ### Constraints
 
@@ -325,8 +325,8 @@ The Dictionary screen is built anew each time the operator opens it (`MuesliNati
 ### Implementation
 
 **What changes**:
-- `MuesliNativeApp/DictionaryBrowserViews.swift`: `DictionaryBrowserState`
-- `MuesliNativeApp/DictionaryView.swift:23`: the observed object and the selection state
+- `TranscriberApp/DictionaryBrowserViews.swift`: `DictionaryBrowserState`
+- `TranscriberApp/DictionaryView.swift:23`: the observed object and the selection state
 
 **How to roll back**: Reverse patch 0014. No stored data is involved.
 <!-- /ANCHOR:adr-003-impl -->
@@ -350,7 +350,7 @@ The Dictionary screen is built anew each time the operator opens it (`MuesliNati
 <!-- ANCHOR:adr-004-context -->
 ### Context
 
-The operator answered `Tags, several per word` for categories and asked for a search box, a replacement filter, a threshold filter and a word count with a bulk delete. The dictionary is expected to hold a few hundred words. The threshold runs from 0.70 to 0.95 with a default of 0.85 (`MuesliCore/CustomWordMatcher.swift:9,45`).
+The operator answered `Tags, several per word` for categories and asked for a search box, a replacement filter, a threshold filter and a word count with a bulk delete. The dictionary is expected to hold a few hundred words. The threshold runs from 0.70 to 0.95 with a default of 0.85 (`TranscriberCore/CustomWordMatcher.swift:9,45`).
 
 ### Constraints
 
@@ -427,8 +427,8 @@ The operator answered `Tags, several per word` for categories and asked for a se
 ### Implementation
 
 **What changes**:
-- `MuesliNativeApp/DictionaryBrowser.swift`: the filters, `tagCounts`, `canonicalTag`, `effectiveSelection` and `DictionaryEdits`
-- `MuesliNativeApp/DictionaryBrowserViews.swift`: the bar, the tag cell, the tag editor and the three controller functions
+- `TranscriberApp/DictionaryBrowser.swift`: the filters, `tagCounts`, `canonicalTag`, `effectiveSelection` and `DictionaryEdits`
+- `TranscriberApp/DictionaryBrowserViews.swift`: the bar, the tag cell, the tag editor and the three controller functions
 
 **How to roll back**: Reverse patch 0014. Deleted words do not come back with it. They come back from the config backup of the install or from an export.
 <!-- /ANCHOR:adr-004-impl -->
@@ -458,7 +458,7 @@ Read with `gh` on 2026-12-05: no open issue or pull request adds sorting, search
 
 - The pin stays at `v0.8.6`, so nothing of upstream `main` can be used as code today
 - A SwiftUI view is hard to test
-- `MuesliController.swift` is shared with four patches of the fork
+- `TranscriberController.swift` is shared with four patches of the fork
 <!-- /ANCHOR:adr-005-context -->
 
 ---
@@ -497,7 +497,7 @@ Read with `gh` on 2026-12-05: no open issue or pull request adds sorting, search
 - The repin work of this patch is a list of placements, not a rewrite
 
 **What it costs**:
-- `MuesliController.swift` is now shared by five patches. Mitigation: one line, more than 390 lines from the nearest hunk of another patch
+- `TranscriberController.swift` is now shared by five patches. Mitigation: one line, more than 390 lines from the nearest hunk of another patch
 - The views were built and never seen on a screen. Mitigation: the final review built the view file and the six hunks with no warning, the plan holds that code and the operator's check after install covers the looks, typing in the search box and a narrow window
 
 **Risks**:
@@ -530,8 +530,8 @@ Read with `gh` on 2026-12-05: no open issue or pull request adds sorting, search
 ### Implementation
 
 **What changes**:
-- New: `MuesliCore/CustomWordMetadata.swift`, `MuesliNativeApp/DictionaryBrowser.swift` and `MuesliNativeApp/DictionaryBrowserViews.swift`
-- Hunks: `MuesliCore/CustomWordMatcher.swift:5-31`, `MuesliCore/CustomWordDictionary.swift:121-212`, `MuesliNativeApp/DictionaryView.swift` at six places and `MuesliNativeApp/MuesliController.swift:5289`
+- New: `TranscriberCore/CustomWordMetadata.swift`, `TranscriberApp/DictionaryBrowser.swift` and `TranscriberApp/DictionaryBrowserViews.swift`
+- Hunks: `TranscriberCore/CustomWordMatcher.swift:5-31`, `TranscriberCore/CustomWordDictionary.swift:121-212`, `TranscriberApp/DictionaryView.swift` at six places and `TranscriberApp/TranscriberController.swift:5289`
 
 **How to roll back**: Reverse patch 0014 and delete the three fork files with it. No other patch depends on them.
 <!-- /ANCHOR:adr-005-impl -->

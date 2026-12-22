@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/001-skilled-transcriber-meetings-skill",
+  "spec_folder": "system/001-skilled-transcriber-meetings-skill",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "Skilled Transcriber meetings skill",
+      "Skilled Transcriber meetings system and operator skill",
+      "Skilled Transcriber meetings skill plan",
+      "Skilled Transcriber meetings skill tasks",
+      "Skilled Transcriber meetings skill acceptance criteria",
+      "Skilled Transcriber meetings skill goal",
+      "Skilled Transcriber meetings skill implementation summary"
+    ],
+    "key_topics": [
+      "skilled",
+      "transcriber",
+      "meetings",
+      "skill",
+      "system",
+      "operator",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement On",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Human Voice",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Time Turner",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Given Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Discussion Points",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "On 2026-11-28 the operator moved from Biscotti to Skilled Transcriber: 127 meetings were imported, reshaped into Skilled Transcriber's native format, filed into folders, given their original audio, and the operator's templates and a custom vocabulary were added",
+    "created_at": "2026-11-28T14:22:25Z",
+    "last_save_at": "2026-12-21T23:50:51.197Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7ba17a92f0b9ad2ba79381d16ef31567182f3f4b069de40213344e0cc341b811",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "57c581e795c2dfdae0e201425cdb48b8670e5bbce57fe428d96fbb63a1c990ca",
+      "plan.md": "b592fa2954c455b51fdbb0f423ab7ca447be77ee9f72f6d17579800ef86163b0",
+      "tasks.md": "d29abdb7129ab4c9acc20e630eb5faf2bb53bbab2d24e1881c91554c7abe0ac7",
+      "implementation-summary.md": "2efb12841ff187582772f7dee8c752280b158d8af39b817edb99c17a5461823c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

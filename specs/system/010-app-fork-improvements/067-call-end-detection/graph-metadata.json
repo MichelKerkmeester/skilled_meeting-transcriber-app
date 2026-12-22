@@ -8,7 +8,7 @@
     "depends_on": [
       {
         "packet_id": "system/010-app-fork-improvements/062-capture-mode-switch",
-        "reason": "Sequencing only: it edits the same capture session lifecycle in muesli-controller.swift that the boundary split touches. The split reuses the calendar recording switch that already exists there.",
+        "reason": "Sequencing only: it edits the same capture session lifecycle in controller.swift that the boundary split touches. The split reuses the calendar recording switch that already exists there.",
         "source": "spec.md",
         "spec_folder": "system/010-app-fork-improvements/062-capture-mode-switch",
         "title": "capture-mode-switch"
@@ -70,26 +70,26 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-split-confirmation-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-split-service.swift",
-      "app/muesli-native/sources/muesli-cli/muesli-cli.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
-      "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "app/native/sources/native-app/meeting-notification-controller.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/sources/native-app/meeting-split-confirmation-view.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/meeting-split-service.swift",
+      "app/native/sources/transcriber-cli/cli.swift",
+      "app/native/sources/native-app/meeting-detail-chrome.swift",
+      "app/native/sources/native-app/status-bar-controller.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/assets/screenshots/screens/index.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md"
+      "specs/system/010-app-fork-improvements/067-call-end-detection/spec.md",
+      "specs/system/010-app-fork-improvements/067-call-end-detection/tasks.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/067-call-end-detection/spec.md",
         "source": "derived"
       },
       {
@@ -101,7 +101,7 @@
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "tasks.md",
+        "path": "specs/system/010-app-fork-improvements/067-call-end-detection/tasks.md",
         "source": "derived"
       },
       {
@@ -125,85 +125,73 @@
       {
         "name": "meeting-notification-controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+        "path": "app/native/sources/native-app/meeting-notification-controller.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-controller.swift",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "app/native/sources/native-app/controller.swift",
         "source": "derived"
       },
       {
         "name": "settings-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+        "path": "app/native/sources/native-app/settings-view.swift",
         "source": "derived"
       },
       {
         "name": "settings-section-list.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+        "path": "app/native/sources/native-app/settings-section-list.swift",
         "source": "derived"
       },
       {
         "name": "meeting-split-confirmation-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-split-confirmation-view.swift",
+        "path": "app/native/sources/native-app/meeting-split-confirmation-view.swift",
         "source": "derived"
       },
       {
         "name": "meeting-detail-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+        "path": "app/native/sources/native-app/meeting-detail-view.swift",
         "source": "derived"
       },
       {
         "name": "meeting-split-service.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-split-service.swift",
+        "path": "app/native/sources/native-app/meeting-split-service.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-cli.swift",
+        "name": "cli.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-cli/muesli-cli.swift",
+        "path": "app/native/sources/transcriber-cli/cli.swift",
         "source": "derived"
       },
       {
         "name": "meeting-detail-chrome.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+        "path": "app/native/sources/native-app/meeting-detail-chrome.swift",
         "source": "derived"
       },
       {
         "name": "status-bar-controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+        "path": "app/native/sources/native-app/status-bar-controller.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
         "name": "index.md",
         "kind": "doc",
         "path": "app/assets/screenshots/screens/index.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
@@ -229,11 +217,23 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The operator held three separate Slack calls inside one recorded meeting",
     "created_at": "2026-12-14T15:40:00.000Z",
-    "last_save_at": "2026-12-17T07:39:44.807Z",
+    "last_save_at": "2026-12-21T23:51:07.180Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -244,13 +244,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c00bc39c5386f1fd33ca5c3f0949b58e84217874efe31280fa697734bee499a2",
+    "source_fingerprint": "sha256:ddf0613711e2fa4b9c6c4ada6451dda073ca02445d07d762ac9747e441bd4b4c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "47c61bb9097cb4fd1cf2164824a765f4bf5aa94129dc95325aafe46c158cc828",
-      "plan.md": "fefc2a20f19e86068b31e5be4e3fb8c5d05b9332c10ab07de28a62258aaec5b1",
-      "tasks.md": "ff07c8e8a01df73c6eaad3523792b07768c385b65f8f81357e03ae68d4f3d4ad",
-      "implementation-summary.md": "86f9de0e514b83eb730dc31ebae4c39e7c105af40e11e4d76b668466617a53a8"
+      "spec.md": "a24f7a2bc47437cb1e7ea857df379c6dea5f956c8a9ae987c3b19ba312198ede",
+      "plan.md": "51c8a91fc8d012bb82e9f779323f4d29cb2b52c0d08de8a0391898909e6b3959",
+      "tasks.md": "666d9fcffe102e3b2e4c987244b2db31ee7c8825c7803aed497e82118cfcc25b",
+      "implementation-summary.md": "7aaef231a6c0749b5ced246d7b61975a62504209fcb1ad7841aff4f0b038938f"
     },
     "last_active_child_id": null,
     "last_active_at": null

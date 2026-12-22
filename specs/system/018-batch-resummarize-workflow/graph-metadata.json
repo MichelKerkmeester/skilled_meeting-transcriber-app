@@ -12,7 +12,7 @@
   "derived": {
     "trigger_phrases": [
       "batch resummarize workflow",
-      "muesli batch resummarize",
+      "Skilled Transcriber batch resummarize",
       "batch resummarize workflow plan",
       "batch resummarize workflow tasks",
       "batch resummarize workflow implementation summary"
@@ -21,15 +21,15 @@
       "batch",
       "resummarize",
       "workflow",
-      "muesli",
+      "skilled",
+      "transcriber",
       "plan",
       "tasks",
       "implementation",
       "summary",
       "skill",
       "documented",
-      "single-meeting",
-      "review"
+      "single-meeting"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -38,19 +38,9 @@
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      "scripts/resummarize_meetings.py",
-      "tests/test_resummarize_meetings.py",
-      "references/batch-resummarize.md",
-      "references/README.md",
       "scripts/README.md",
-      "feature-catalog/notes-and-templates/batch-resummarize.md",
       "feature-catalog/feature-catalog.md",
-      "manual-testing-playbook/notes-and-templates/batch-resummarize.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      "changelog/v1.1.6.0.md",
-      "changelog/README.md",
-      "references/history-and-open-items.md",
-      "scripts/status.sh"
+      "manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [
       {
@@ -78,27 +68,9 @@
         "source": "derived"
       },
       {
-        "name": "resummarize_meetings.py",
-        "kind": "file",
-        "path": "scripts/resummarize_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_resummarize_meetings.py",
-        "kind": "file",
-        "path": "tests/test_resummarize_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "batch-resummarize.md",
-        "kind": "doc",
-        "path": "references/batch-resummarize.md",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
-        "path": "references/README.md",
+        "path": "scripts/README.md",
         "source": "derived"
       },
       {
@@ -114,25 +86,13 @@
         "source": "derived"
       },
       {
-        "name": "v1.1.6.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.6.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -157,12 +117,6 @@
       },
       {
         "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "File Path",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -196,11 +150,47 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "list",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "new",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The skill documented single-meeting review but had no reusable workflow or helper for replacing many existing summaries after a template change",
     "created_at": "2026-12-15T21:34:39Z",
-    "last_save_at": "2026-12-15T22:05:14.840Z",
+    "last_save_at": "2026-12-21T23:51:24.745Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,14 +199,15 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b52645f2421caa252f8b499e1ad903a494445bc11d47310b3ce6aba1a4d00b88",
+    "source_fingerprint": "sha256:f5ad4f252edee4c1a62f8c9614bcacdf819da7215685b8cb05d77bb46fe24fe6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6b27c1695dd810743f63c0a9f40697d96e4e776cbb8ba36dc04360402d515899",
-      "plan.md": "1e7c486a3f2fbad6e46daf4c19fca4d5b3a975f0223520285ccd85950cd95020",
-      "tasks.md": "a29b901af4bbfae3432273581e74203245f57de6d9072a31ee8a2baabbe9d776",
-      "implementation-summary.md": "18c034d324d286e3e8b59e2e9c228d205446e10ded39c6d4296db3c1b6e4e954"
+      "spec.md": "4ec8a75f514e476fe15577989a617193d3aa19075b0457b05b9d845fe3544fef",
+      "plan.md": "b5826248e417f56e91713e148ab84f59e6147fd02bec28327d1cfcb3b4d7e97f",
+      "tasks.md": "f7f0cf253c33d2732bfcd5e2678c6e53f9286492637d880545ae1a9225b9d6de",
+      "implementation-summary.md": "01cd0fd496b2646df8a16d68017b4265e26a9de20cc1c7cc39b6aa7e4f831df3"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

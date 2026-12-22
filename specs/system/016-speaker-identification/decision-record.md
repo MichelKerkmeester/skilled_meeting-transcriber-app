@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Speaker Identification for the Muesli Fork"
+title: "Decision Record: Speaker Identification for the Skilled Transcriber Fork"
 description: "Cross-phase decisions for speaker identification: the fork's own design with upstream as inspiration only, names resolved at read time on every surface, the defaults the operator chose, the checked source anchors and the design choices all three phases share."
 trigger_phrases:
   - "speaker identification decision record"
@@ -35,7 +35,7 @@ _memory:
       - "Names: everywhere, at read time (2026-12-08)"
       - "Defaults: voice memory, automatic naming and live names on (2026-12-08)"
 ---
-# Decision Record: Speaker Identification for the Muesli Fork
+# Decision Record: Speaker Identification for the Skilled Transcriber Fork
 
 <!-- SPECKIT_LEVEL: 3 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
@@ -66,7 +66,7 @@ Upstream has two lines of speaker work. The first is a stacked series of eight p
 | Item | What it adds | Main files | State | Last activity |
 |------|--------------|------------|-------|---------------|
 | #638 | Roadmap issue. Eight steps: stable per-meeting speaker keys, colours, a speaker panel, meeting-app names through Accessibility, owner recognition, live labels, deferred labeling, action-item owners. Voice profiles and embeddings stay on the device | none | Open, 2 comments | 2026-10-20 |
-| #639 (step 1) | Per-meeting speaker keys apart from display labels, names as overrides with their source, remembered rejections, re-render under a generation check. Tables `local_meeting_transcript_versions` and `local_meeting_speaker_state`. Adds a CloudKit field | `DictationStore`, new `MeetingSpeakerState`, `MeetingDetailView`, `MuesliController`, `TranscriptFormatter`, `MeetingSession`, `AudioFileImportController`, sync engine. 23 files, +1455 | Open draft | 2026-10-20 |
+| #639 (step 1) | Per-meeting speaker keys apart from display labels, names as overrides with their source, remembered rejections, re-render under a generation check. Tables `local_meeting_transcript_versions` and `local_meeting_speaker_state`. Adds a CloudKit field | `DictationStore`, new `MeetingSpeakerState`, `MeetingDetailView`, `TranscriberController`, `TranscriptFormatter`, `MeetingSession`, `AudioFileImportController`, sync engine. 23 files, +1455 | Open draft | 2026-10-20 |
 | #640 (step 2) | Stable speaker colours | | Closed unmerged | 2026-10-22 |
 | #642 (step 3) | Speaker editor in meeting detail: local samples, naming, merge with undo, reassign blocks or words, search | Same core files plus five new speaker editor files. 40 files, +3736 | Open draft, merge conflicts, stacked on the closed #640 | 2026-10-20 |
 | #643 (step 4) | Meeting-app speaker evidence through Accessibility | 73 files | Open draft | 2026-10-20 |
@@ -88,7 +88,7 @@ The stack's author handed it to the maintainer in the issue thread and nothing m
 | Retroactive assignment | #782, #195, and #639 for its key model | #782 and #195 store prints and match them after the meeting. #639 gives the per-meeting key and override model with rejections. No upstream item backfills older meetings with review and undo |
 | People page | #782, #195, #642 | #782 and #195 add a speaker list on a separate profile table. #642 adds a per-meeting editor with samples. None links speakers to the app's existing `meeting_people` |
 
-**Files this plan touches that upstream also changes.** From `scratch/upstream/overlap.tsv`: `DictationStore`, `TranscriptFormatter`, `MeetingSession`, `AudioFileImportController`, `MuesliController` and `MeetingDetailView` are in every upstream speaker pull request read. `MeetingRecordingTranscriber` is in all but #195. The table covers the seven pull requests compared file by file. The lists of #643 and #647 are saved but not tabulated. `TranscriptionRuntime`, `Models`, `MuesliSettingsDefinitions`, `SettingsView`, `AppState` and `LiveTranscriptView` are in most. `SidebarOrder`, `DashboardRootView` and the two feature tour files are in none.
+**Files this plan touches that upstream also changes.** From `scratch/upstream/overlap.tsv`: `DictationStore`, `TranscriptFormatter`, `MeetingSession`, `AudioFileImportController`, `TranscriberController` and `MeetingDetailView` are in every upstream speaker pull request read. `MeetingRecordingTranscriber` is in all but #195. The table covers the seven pull requests compared file by file. The lists of #643 and #647 are saved but not tabulated. `TranscriptionRuntime`, `Models`, `TranscriberSettingsDefinitions`, `SettingsView`, `AppState` and `LiveTranscriptView` are in most. `SidebarOrder`, `DashboardRootView` and the two feature tour files are in none.
 
 ### Constraints
 
@@ -189,7 +189,7 @@ The operator's answer of 2026-12-08: "Everywhere, at read time".
 
 ### Context
 
-The meeting view treats only generic labels as speakers: `You`, `Others`, `Multiple speakers`, `Unknown speaker`, `Speaker N` and `Local speaker N` (`meeting-detail-view.swift:2434`). A real name written into the saved transcript would render as plain text. A rewrite would also be a transcript edit that flows into iCloud, and undo would be another edit. The transcript is read by the meeting view, by Markdown and PDF export (`meeting-exporter.swift`, manual and automatic), by `muesli-cli meetings get` and `meetings update-notes`, and by the summary step.
+The meeting view treats only generic labels as speakers: `You`, `Others`, `Multiple speakers`, `Unknown speaker`, `Speaker N` and `Local speaker N` (`meeting-detail-view.swift:2434`). A real name written into the saved transcript would render as plain text. A rewrite would also be a transcript edit that flows into iCloud, and undo would be another edit. The transcript is read by the meeting view, by Markdown and PDF export (`meeting-exporter.swift`, manual and automatic), by `transcriber-cli meetings get` and `meetings update-notes`, and by the summary step.
 
 ### Constraints
 
@@ -201,7 +201,7 @@ The meeting view treats only generic labels as speakers: `You`, `Others`, `Multi
 
 ### Decision
 
-**Summary**: `raw_transcript` keeps its `Speaker N` labels. A read-time name layer resolves applied names whenever the transcript is read: the meeting view, exports, `muesli-cli` output and the transcript text that goes to the summary step.
+**Summary**: `raw_transcript` keeps its `Speaker N` labels. A read-time name layer resolves applied names whenever the transcript is read: the meeting view, exports, `transcriber-cli` output and the transcript text that goes to the summary step.
 
 **Details**: The layer is a pure core type, `SpeakerNameLayer`. It takes a map from transcript label to display name, which the store builds from `applied` assignments joined to `meeting_people` only. Suggested rows never resolve. It replaces exact speaker-label line prefixes only, never text inside a line, and never a reserved label. Renaming a person or undoing an assignment changes every surface on the next read, because nothing is rewritten in storage. Names may appear on these surfaces. Vectors may not.
 
@@ -238,7 +238,7 @@ The meeting view treats only generic labels as speakers: `You`, `Others`, `Multi
 - Meeting chat reads transcript excerpts through the layer at request time (`speaker-name-chat-input.swift`). Stored passages, stored citations and the chat index keep generic labels, so a rename reaches the next chat prompt without reindexing. The operator answered "Yes, chat uses names" on 2026-12-08
 - Since round 4, citation popovers and the history SQL tool also read names at read time. The operator answered "Yes, names there too" on 2026-12-08. A citation shows names only while its excerpt is still in the current transcript, so an older citation keeps its stored text after a re-transcription. Citation lookup still matches the stored excerpt. The history SQL tool names the `meetings` text before any model SQL runs, so a notes line that starts with a speaker label is named too. Other citation surfaces kept generic labels until round 5
 - Since round 5 the sources list previews, the Referenced passage banner and chat export Sources resolve names with the popover's rule (Q031), so a source shows names only while its excerpt is still in the current transcript
-- `muesli-cli transcribe --summarize` passes its summary input through the same seam. A fresh transcription has no meeting id, so nothing resolves there and the input passes through unchanged
+- `transcriber-cli transcribe --summarize` passes its summary input through the same seam. A fresh transcription has no meeting id, so nothing resolves there and the input passes through unchanged
 - Review finding P1-6, names stored before a failed save, is fixed in round 4 by ADR-008
 
 **Risks**:
@@ -267,7 +267,7 @@ The meeting view treats only generic labels as speakers: `You`, `Others`, `Multi
 
 ### Implementation
 
-**What changes**: A new core file for the layer, one store call in phase 1, and hunks where the transcript is read: `meeting-detail-view.swift`, `meeting-exporter.swift`, `meeting-markdown-auto-exporter.swift`, `muesli-cli.swift` and the regenerate summary calls in `muesli-controller.swift`. Round 3 adds `speaker-stop-naming.swift` for the first summary at stop and the import preview, `speaker-name-chat-input.swift` with a `speakerNames` field on the chat evidence, and `MuesliAudioTranscriptionPipeline.summaryTranscript` for `transcribe --summarize`. Tests: "Speaker stop naming" (7) and "Speaker name chat input" (4). Round 4 adds `speaker-name-citation-text.swift` with a hunk in `meeting-chat-citation-view.swift`, and `speaker-name-history-sql.swift` with a hunk in `chat-history-sql.swift`. Tests: "Speaker names in citations" and "Speaker names in history SQL". The stop path change is ADR-008.
+**What changes**: A new core file for the layer, one store call in phase 1, and hunks where the transcript is read: `meeting-detail-view.swift`, `meeting-exporter.swift`, `meeting-markdown-auto-exporter.swift`, `cli.swift` and the regenerate summary calls in `controller.swift`. Round 3 adds `speaker-stop-naming.swift` for the first summary at stop and the import preview, `speaker-name-chat-input.swift` with a `speakerNames` field on the chat evidence, and `TranscriberAudioTranscriptionPipeline.summaryTranscript` for `transcribe --summarize`. Tests: "Speaker stop naming" (7) and "Speaker name chat input" (4). Round 4 adds `speaker-name-citation-text.swift` with a hunk in `meeting-chat-citation-view.swift`, and `speaker-name-history-sql.swift` with a hunk in `chat-history-sql.swift`. Tests: "Speaker names in citations" and "Speaker names in history SQL". The stop path change is ADR-008.
 
 **How to roll back**: Remove the hunks. The tables stay and nothing resolves names.
 <!-- /ANCHOR:adr-002 -->
@@ -460,7 +460,7 @@ The three switches are settings definitions with manual-only mutation, so voice 
 
 ### Implementation
 
-**What changes**: Fields in `models.swift`, three definitions in `muesli-settings-definitions.swift`, three controls in `settings-view.swift`, and the same three on the People page header in phase 2.
+**What changes**: Fields in `models.swift`, three definitions in `settings-definitions.swift`, three controls in `settings-view.swift`, and the same three on the People page header in phase 2.
 
 **How to roll back**: Set the defaults to false, or remove the fields. Old configs still decode.
 <!-- /ANCHOR:adr-004 -->
@@ -567,34 +567,34 @@ The fork already cuts system audio into chunks at speech boundaries and labels e
 
 ### Context
 
-The research cited fork lines from before the folder rename. Each claim the plan leans on was checked in the build worktree at `e5ec3d2`, and the SDK claims in FluidAudio 0.17.3 from the fork's test cache. `S` below is `muesli-app/native/muesli-native/sources`.
+The research cited fork lines from before the folder rename. Each claim the plan leans on was checked in the build worktree at `e5ec3d2`, and the SDK claims in FluidAudio 0.17.3 from the fork's test cache. `S` below is `transcriber-app/native/sources`.
 
 | Claim | Result | Where |
 |-------|--------|-------|
-| `RecordedAudioDiarizationSession` exists and resets speakers per job | Confirmed | `S/muesli-native-app/meeting-recording-transcriber.swift:177`, reset at `:186` |
+| `RecordedAudioDiarizationSession` exists and resets speakers per job | Confirmed | `S/native-app/meeting-recording-transcriber.swift:177`, reset at `:186` |
 | It drops embeddings from every segment | Confirmed | `meeting-recording-transcriber.swift:227`, `embedding: []` |
-| Raw diarizer id to `Speaker N` map | Confirmed, private, line moved | `S/muesli-native-app/transcript-formatter.swift:80`, used at `:34` for `Local speaker` and `:50` for `Speaker` |
-| System chunks of 3 to 5 s | Partly. Minimum 3 s, maximum 5 s, plus up to 3 s to finish speech, so up to 8 s | `S/muesli-native-app/streaming-vad-controller.swift:51-53`, `:64` |
-| Each system chunk is labelled `Others` | Confirmed | `S/muesli-native-app/meeting-session.swift:1326` |
+| Raw diarizer id to `Speaker N` map | Confirmed, private, line moved | `S/native-app/transcript-formatter.swift:80`, used at `:34` for `Local speaker` and `:50` for `Speaker` |
+| System chunks of 3 to 5 s | Partly. Minimum 3 s, maximum 5 s, plus up to 3 s to finish speech, so up to 8 s | `S/native-app/streaming-vad-controller.swift:51-53`, `:64` |
+| Each system chunk is labelled `Others` | Confirmed | `S/native-app/meeting-session.swift:1326` |
 | The chunk file is deleted after transcription | Confirmed, new | `meeting-session.swift:1270` |
-| Post-meeting diarization of system audio | Confirmed | `meeting-session.swift:947`, `S/muesli-native-app/transcription-runtime.swift:1661` and `:1667` |
+| Post-meeting diarization of system audio | Confirmed | `meeting-session.swift:947`, `S/native-app/transcription-runtime.swift:1661` and `:1667` |
 | Microphone diarization into `Local speaker N` | Confirmed | `meeting-session.swift:956` |
-| Imported audio is diarized on its own path | Confirmed, new | `S/muesli-native-app/audio-file-import-controller.swift:204` |
-| Existing people model | Confirmed. `meeting_people.id` is text | `S/muesli-core/dictation-store.swift:334`, merge `:2096`, undo `:2137`, `deleteMeeting` `:3692`, `clearMeetings` `:3857`, `muesli-app/database-schema.md:351-359` |
+| Imported audio is diarized on its own path | Confirmed, new | `S/native-app/audio-file-import-controller.swift:204` |
+| Existing people model | Confirmed. `meeting_people.id` is text | `S/transcriber-core/dictation-store.swift:334`, merge `:2096`, undo `:2137`, `deleteMeeting` `:3692`, `clearMeetings` `:3857`, `transcriber-app/database-schema.md:351-359` |
 | People with no visible meetings are hidden from the directory | Confirmed | `database-schema.md:389` |
-| People directory lives inside Meetings | Confirmed | `S/muesli-native-app/meetings-view.swift:345`, type at `:1089` |
-| `DashboardTab` | Confirmed, 12 cases, no people case | `S/muesli-native-app/app-state.swift:10`. Switched over in `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift`, `sidebar-order.swift` |
-| A new default tab appears in an old saved order | Confirmed | `S/muesli-native-app/sidebar-order.swift:17-21` |
-| Kept recordings off by default | Confirmed | `S/muesli-native-app/models.swift:2351` |
-| Kept recordings are a mix of both channels | Confirmed | `S/muesli-native-app/meeting-recording-writer.swift:292` |
-| Re-transcription from a kept recording exists | Confirmed, new | `S/muesli-native-app/muesli-controller.swift:7101` |
-| The view treats only generic labels as speakers | Confirmed, new | `S/muesli-native-app/meeting-detail-view.swift:2434` |
+| People directory lives inside Meetings | Confirmed | `S/native-app/meetings-view.swift:345`, type at `:1089` |
+| `DashboardTab` | Confirmed, 12 cases, no people case | `S/native-app/app-state.swift:10`. Switched over in `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift`, `sidebar-order.swift` |
+| A new default tab appears in an old saved order | Confirmed | `S/native-app/sidebar-order.swift:17-21` |
+| Kept recordings off by default | Confirmed | `S/native-app/models.swift:2351` |
+| Kept recordings are a mix of both channels | Confirmed | `S/native-app/meeting-recording-writer.swift:292` |
+| Re-transcription from a kept recording exists | Confirmed, new | `S/native-app/controller.swift:7101` |
+| The view treats only generic labels as speakers | Confirmed, new | `S/native-app/meeting-detail-view.swift:2434` |
 | `extractSpeakerEmbedding` returns a 256-dimension normalized vector | Confirmed in the SDK, never called by the fork | FluidAudio 0.17.3 `DiarizerManager.swift:92` |
 | `initializeKnownSpeakers` exists | Confirmed in the SDK, not used | `DiarizerManager.swift:74` |
 | Diarizer assigns at distance 0.84 | Not found. The fork builds `DiarizerManager()` with the default config, whose `clusteringThreshold` is 0.7, and `SpeakerManager` defaults to 0.65 | `transcription-runtime.swift:1318`, SDK `DiarizerTypes.swift:9`, `SpeakerManager.swift:46` |
 | The SDK fills an embedding on every segment it returns | Confirmed | FluidAudio 0.17.3 `DiarizerManager.swift:521` |
 | Segment speaker ids equal the session's speaker keys | Not confirmed | Becomes a test in phase 1, not an assumption |
-| FluidAudio pin | 0.17.3. Upstream `main` is on 0.18.5 | `muesli-app/native/muesli-native/Package.swift:29` |
+| FluidAudio pin | 0.17.3. Upstream `main` is on 0.18.5 | `transcriber-app/native/Package.swift:29` |
 | `fork.sh` tests and builds from one shared cache | Confirmed | `scripts/fork.sh` configuration block, `TEST_FILTERS` at `:101` |
 
 ### Constraints
@@ -866,7 +866,7 @@ Round 3 stored the prints and names at stop, so the first summary could read nam
 
 ### Implementation
 
-**What changes**: `speaker-identity-capture.swift` splits the store-and-match step into two helpers that write nothing, and matches before it inserts. `speaker-stop-naming.swift` names in memory and stores nothing. `meeting-session.swift` always passes the route prints to the save. `muesli-controller.swift` reads the resumed names from the projection and keeps new prints to the new session's labels. Tests: the new suite "Speaker stop save failure" and changed tests in "Speaker stop naming". The test "the summary input carries a name applied at stop" is retired, because the stop step applies nothing now.
+**What changes**: `speaker-identity-capture.swift` splits the store-and-match step into two helpers that write nothing, and matches before it inserts. `speaker-stop-naming.swift` names in memory and stores nothing. `meeting-session.swift` always passes the route prints to the save. `controller.swift` reads the resumed names from the projection and keeps new prints to the new session's labels. Tests: the new suite "Speaker stop save failure" and changed tests in "Speaker stop naming". The test "the summary input carries a name applied at stop" is retired, because the stop step applies nothing now.
 
 **How to roll back**: Reverse `scratch/checkpoints/round4-commit-1-stop-save.patch`. Its source and test files are in none of the other three round 4 commits. The stop step then stores at stop again, as in round 3.
 <!-- /ANCHOR:adr-008 -->
@@ -913,7 +913,7 @@ A resumed meeting joins a new session's transcript to the earlier transcript. Ea
 - Every other new label takes the next number no earlier session uses. Earlier transcript labels and the stored print, assignment and rejection labels all count as used
 - With voice memory off no voices are compared, so every colliding label is renumbered
 - A prefix the earlier meeting never numbered is left alone
-- The rule lives in a new file, `speaker-resume-labels.swift`. `mergedResumeResult` in `muesli-controller.swift` calls it before the two transcripts are joined
+- The rule lives in a new file, `speaker-resume-labels.swift`. `mergedResumeResult` in `controller.swift` calls it before the two transcripts are joined
 - `SpeakerRoutePrints` in `speaker-identity-capture.swift` carries `relabels`, and `labelMap` applies them, so the stored prints follow the renumbered lines
 
 ---
@@ -966,7 +966,7 @@ A resumed meeting joins a new session's transcript to the earlier transcript. Ea
 
 ### Implementation
 
-**What changes**: A new file `speaker-resume-labels.swift`, one call in `mergedResumeResult` in `muesli-controller.swift`, and `relabels` on `SpeakerRoutePrints` in `speaker-identity-capture.swift`. Tests: the new suite "Speaker resume labels" (4).
+**What changes**: A new file `speaker-resume-labels.swift`, one call in `mergedResumeResult` in `controller.swift`, and `relabels` on `SpeakerRoutePrints` in `speaker-identity-capture.swift`. Tests: the new suite "Speaker resume labels" (4).
 
 **How to roll back**: Remove the call. The join then keeps the new session's labels, as before round 5.
 <!-- /ANCHOR:adr-009 -->
@@ -1150,7 +1150,7 @@ All three incl. live
 
 Question:
 ```text
-Upstream Muesli is building speaker identity (#638, open PRs #642, #644, #648), and the research didn't cover it. How should the plan treat upstream?
+The upstream project is building speaker identity (#638, open PRs #642, #644, #648), and the research didn't cover it. How should the plan treat upstream?
 ```
 
 Options:

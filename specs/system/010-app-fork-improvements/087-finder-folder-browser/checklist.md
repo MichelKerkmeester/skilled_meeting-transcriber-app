@@ -22,7 +22,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-005 The list view has a sortable header, a Latest column and disclosure triangles. List and column rows keep a plain folder glyph. Met: `listColumns`, `listRows`, renders `01l-meetings-grouped-collapsed`, `01o-folder-browser-columns`.
 - [x] CHK-006 Five sort keys both ways, shared by the sort chip and the headers. Met: `sortsAllKeysBothWays`, `headerClicks`, `meetingSorts`, renders `01r-folder-browser-sort-menu`.
 - [x] CHK-007 The path bar parts open the shared Menu panel with the folders at each level, never a native menu. Met: `pathBarAndMenus`, render `01q-folder-browser-path-menu`, done-check leg 2.
-- [x] CHK-008 Back and forward, enclosing, open, arrows and type-to-select. Met: `history`, `enclosing`, `MuesliTileGridTests`, `handleFolderKey`, done-check leg 2.
+- [x] CHK-008 Back and forward, enclosing, open, arrows and type-to-select. Met: `history`, `enclosing`, `TranscriberTileGridTests`, `handleFolderKey`, done-check leg 2.
 - [x] CHK-009 A sidebar folder click opens that folder in the same browser. Unfiled does not claim the Meetings row. Met: `showMeetingsHome`, `openFolderBrowser`, `folderBrowserLocation`, done-check leg 2.
 - [x] CHK-010 The preview pane shows the folder summary or the meeting's notes. The Today band folds to one line and the stats strip leaves Folder mode. Met: `FolderSummaryDetail`, `FolderBrowserTodayLine`, render `01h-meetings-grouped-by-folder`.
 - [x] CHK-011 The icon-size slider has no key. View, sort and icon size are remembered per folder with Use as defaults. Met: `perFolderMemory`, render `01p-folder-browser-action-panel`.
@@ -75,7 +75,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-120 [P0] `FolderSummaryTests`, `FolderBrowserTests`, `MuesliTileGridTests` and `FolderMeetingRowsStoreTests` in `TEST_FILTERS`
+- [x] CHK-120 [P0] `FolderSummaryTests`, `FolderBrowserTests`, `TranscriberTileGridTests` and `FolderMeetingRowsStoreTests` in `TEST_FILTERS`
 - [x] CHK-121 [P0] Both gate runs pass at or above 2928 tests
 - [ ] CHK-122 [P1] Manual and VoiceOver checks, deferred to the operator
 <!-- /ANCHOR:testing -->

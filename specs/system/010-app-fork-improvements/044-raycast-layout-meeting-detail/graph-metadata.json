@@ -20,7 +20,7 @@
       "raycast layout meeting detail tasks",
       "raycast layout meeting detail acceptance criteria",
       "raycast layout meeting detail implementation summary",
-      "muesli meeting page keyboard summary"
+      "Skilled Transcriber meeting page keyboard summary"
     ],
     "key_topics": [
       "raycast",
@@ -43,10 +43,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/044.patch.files.txt",
-      "scripts/fork.sh",
-      "scratch/044.patch"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -80,25 +77,13 @@
         "source": "derived"
       },
       {
-        "name": "044.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/044.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "044.patch",
-        "kind": "file",
-        "path": "scratch/044.patch",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -123,12 +108,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement After",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +171,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "After the first step the Meetings list is a keyboard list, but a meeting page still has the old header: a back button, a row of buttons and menus, a context strip and a notes toolbar",
     "created_at": "2026-12-12T01:00:53.491Z",
-    "last_save_at": "2026-12-14T19:59:22.254Z",
+    "last_save_at": "2026-12-21T23:51:01.344Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +203,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff593ba69c076acf982d5f96c36e78b3d8d887553391f80a47d844abbc275c6d",
+    "source_fingerprint": "sha256:92c0f150d44d8029a3de4974227291ef8dc5a198dea03b76b2ccb68b63f1573a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5a4a95c8c48e2b016c1a8f7e04493118dfeb333cf436da329027d1fa683d43a7",
-      "plan.md": "755604b92c4f84302d21bcf60df3ddef3659df26c311d9b8cf8e2c0197ca1c5d",
-      "tasks.md": "940c9937064f04524c8c03ed2dac818e7a53c82286e35c58522c1ae31e9b4e2d",
-      "implementation-summary.md": "cb6460d6e49ea1d5c1e98ee1925ed0eaeee69510f3a458c6f14aded84bd861ea"
+      "spec.md": "21ad82ab3cf12ddf72aff8d7e68b28133487d50df779bb96c53f3360ffda2f7d",
+      "plan.md": "432681c53c3b32aeaacc13c4322e3f52f8dbd41d2fbf68a7fafa8c5fdd78a6a5",
+      "tasks.md": "160f7a340fef6fb4de378660b69b22f8f11398b62349c2b9018dad5f044b3af5",
+      "implementation-summary.md": "269f312c8b07beefb1d9947b3f37c694ec617e80e4c9fc0102f8f5d2d03a2899"
     },
     "last_active_child_id": null,
     "last_active_at": null

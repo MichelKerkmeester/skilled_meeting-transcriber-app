@@ -45,20 +45,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "muesli-app/fork/UPSTREAM.json",
-      "muesli-app/fork/markers.json",
-      "muesli-app/fork/features.tsv",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "muesli-app/fork/conversion/renames.json",
-      "muesli-app/fork/README.md",
-      "references/system-map.md",
-      "references/history-and-open-items.md",
-      "muesli-app/fork/conversion/kebab_names.py",
-      "scripts/README.md",
-      "scratch/review-triage.txt",
-      "scratch/provenance.txt",
-      "scratch/dispatch.tsv"
+      "scripts/README.md"
     ],
     "entities": [
       {
@@ -98,81 +85,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "UPSTREAM.json",
-        "kind": "config",
-        "path": "muesli-app/fork/UPSTREAM.json",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "muesli-app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "renames.json",
-        "kind": "config",
-        "path": "muesli-app/fork/conversion/renames.json",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "kebab_names.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/kebab_names.py",
-        "source": "derived"
-      },
-      {
-        "name": "review-triage.txt",
-        "kind": "file",
-        "path": "scratch/review-triage.txt",
-        "source": "derived"
-      },
-      {
-        "name": "provenance.txt",
-        "kind": "file",
-        "path": "scratch/provenance.txt",
-        "source": "derived"
-      },
-      {
-        "name": "dispatch.tsv",
-        "kind": "file",
-        "path": "scratch/dispatch.tsv",
+        "path": "scripts/README.md",
         "source": "derived"
       },
       {
@@ -200,15 +115,87 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview First",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Prove",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "`fork.sh repin` rebuilds `muesli-app/` from the upstream tag and the patch files and swaps the whole tree",
+    "causal_summary": "`fork.sh repin` rebuilds `transcriber-app/` from the upstream tag and the patch files and swaps the whole tree",
     "created_at": "2026-12-06T15:19:22Z",
-    "last_save_at": "2026-12-14T19:59:18.467Z",
+    "last_save_at": "2026-12-21T23:50:56.178Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +206,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0d17bee427930f8478fd594327c11a3e554c3f3f58b73948ed4a5f440a9e7b0e",
+    "source_fingerprint": "sha256:3c58c4c159038288436653eafc0faa5b1d788e7089c4c9216ade065e618fa55b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2977a46b4b0d6c43d78cd2ef90edfe42d48e38220472f09308cdacf9055574f7",
-      "plan.md": "c190d1f5b9046d6d184170958941976f306b43c57c03b402485fdd14e1f4092a",
-      "tasks.md": "079716f861f1b6f1167f0a859da71b6434fb942690cde7a059a8715ff839b0f8",
-      "implementation-summary.md": "53b9e5556252ba6c1c561eb628069e7613e1e220ad844129d37656b5cd241003"
+      "spec.md": "ec239966ca8f79eba3833b065718ccdcca4ca925f902e15fafeae9550d23a012",
+      "plan.md": "68822da99c4e7d65ad9e722df8297872dc161bee2391552fd5686f487fbc563c",
+      "tasks.md": "1d6322ae1389a2dddbdf6ac4f29f04f0a727ea691b8dea6738bc58d0862d5052",
+      "implementation-summary.md": "f60ed4d4ffbaa85c1236da289b51976075ed4288b18ff711a6bbce1639762be4"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

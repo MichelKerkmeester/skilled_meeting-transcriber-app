@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/055` at `40385e5`; `~/muesli-recovery/055-base` is a clean checkout for the baseline and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-055`, seeded from the 052 SwiftPM cache (matching `Package.resolved`) |
-| **Work folder** | `~/muesli-recovery/055-work`: scripts, gate, build and render logs, the mock renders, before and after renders, comparison images |
+| **Clone** | `~/transcriber-recovery/055` at `40385e5`; `~/transcriber-recovery/055-base` is a clean checkout for the baseline and the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-055`, seeded from the 052 SwiftPM cache (matching `Package.resolved`) |
+| **Work folder** | `~/transcriber-recovery/055-work`: scripts, gate, build and render logs, the mock renders, before and after renders, comparison images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
-The decisions-page CSS gives the mock numbers (`.bar`, `.row`, `.tag`, `.ab`, `.panel`, `.inp`, `.cb`). The list numbers come from the landed shared pieces: `muesliListSearchBar()`, `MuesliScopeChipLabel` with `.muesliScopeChip()`, `MuesliListMetrics`, `MuesliSelectionPlate`, `MuesliActionPanel` and `MuesliActionBar`.
+The decisions-page CSS gives the mock numbers (`.bar`, `.row`, `.tag`, `.ab`, `.panel`, `.inp`, `.cb`). The list numbers come from the landed shared pieces: `transcriberListSearchBar()`, `TranscriberScopeChipLabel` with `.transcriberScopeChip()`, `TranscriberListMetrics`, `TranscriberSelectionPlate`, `TranscriberActionPanel` and `TranscriberActionBar`.
 <!-- /ANCHOR:summary -->
 
 ---

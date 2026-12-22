@@ -16,7 +16,7 @@ contextType: "planning"
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Before the first push to the new public repository, remove every real meeting title, folder name, meeting id and transcript quote from the tracked tree, move the filing rules into the git-ignored local settings with unchanged behaviour, and relicense first-party code under Apache 2.0 with a root NOTICE that keeps the upstream Muesli MIT notice verbatim.
+**Objective:** Before the first push to the new public repository, remove every real meeting title, folder name, meeting id and transcript quote from the tracked tree, move the filing rules into the git-ignored local settings with unchanged behaviour, and relicense first-party code under Apache 2.0 with a root NOTICE that keeps the upstream MIT notice verbatim.
 
 ### Decisions
 

@@ -54,14 +54,14 @@ fi
 report "$leg" "all 119 checker tests pass from scripts/checks"
 
 leg=1
-count="$(git ls-files | grep -v '^specs/' | grep -ciE 'muesli|fork')"
+count="$(git ls-files | grep -v '^specs/' | grep -ciE "${stage_old}|fork")"
 [ "$count" = 0 ] || leg=0
 [ -d app/native/sources/native-app ] && [ -d app/native/sources/transcriber-core ] && [ -d app/xcode ] || leg=0
 [ -s "$SCRATCH/path-rename-map.tsv" ] && [ -s "$SCRATCH/path-rename-parity.md" ] || leg=0
 broken=0
 while IFS= read -r -d '' p; do [ -e "$p" ] || broken=$((broken+1)); done < <(find . -path ./.git -prune -o -type l -print0 2>/dev/null)
 [ "$broken" = 0 ] || leg=0
-report "$leg" "tracked paths outside specs carry 0 muesli or fork tokens, new folders exist, rename map and parity exist and symlinks resolve"
+report "$leg" "tracked paths outside specs carry 0 old name or fork tokens, new folders exist, rename map and parity exist and symlinks resolve"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

@@ -13,31 +13,28 @@
   "derived": {
     "trigger_phrases": [
       "competitor idea designs",
-      "competitor idea designs for the muesli fork",
+      "competitor idea designs for the Skilled Transcriber fork",
       "competitor idea designs plan",
       "competitor idea designs tasks",
       "packet goal",
       "durable directive",
       "completion criteria",
       "goal binding",
-      "competitor idea designs implementation summary",
-      "muesli fork patch designs",
-      "which competitor idea to plan next",
-      "muesli coverage line design"
+      "competitor idea designs implementation summary"
     ],
     "key_topics": [
       "competitor",
       "idea",
       "designs",
-      "muesli",
+      "skilled",
+      "transcriber",
       "fork",
       "plan",
       "tasks",
       "packet",
       "goal",
       "durable",
-      "directive",
-      "completion"
+      "directive"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -46,15 +43,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md",
-      "research/findings-registry.json",
-      "specs/system/012-competitor-idea-designs/research/research.md",
-      "scripts/status.sh",
-      "references/cli-capabilities.md",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/UPSTREAM.json",
-      "references/history-and-open-items.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -88,49 +77,13 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "findings-registry.json",
-        "kind": "config",
-        "path": "research/findings-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "UPSTREAM.json",
-        "kind": "config",
-        "path": "muesli-app/fork/UPSTREAM.json",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -155,12 +108,6 @@
       },
       {
         "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -196,15 +143,57 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow The",
+        "name": "Task Format",
         "kind": "proper_noun",
-        "path": "plan.md",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "thirteen",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
+        "path": "goal.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The competitor research in `specs/system/014-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere",
     "created_at": "2026-12-05T18:40:23Z",
-    "last_save_at": "2026-12-14T19:59:29.697Z",
+    "last_save_at": "2026-12-21T23:51:22.648Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,18 +201,17 @@
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff998af8a1a7ff1d2f9ff27d4340b458734a986c668a935d1bc31c086593c915",
+    "source_fingerprint": "sha256:0624426c024bef3d57d25820a00527402f9f22fbefc80e2cc8b732205f95727e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3edec0b23022930605372e2941b104c90bb765e0a2c7a34510e769a6cbe1009f",
-      "plan.md": "3c298b608ebc0940b5752c39c02640a153823baf7f48497a7f877ea213d77a9e",
-      "tasks.md": "488de4a5ae29c546bed70c9de5184d7ca3f868a9f7a8d82409fd26f45ef3cfa8",
-      "implementation-summary.md": "0c75e2d12125836d0684e19c1e93dd78cf50fcd54f05ebe15c2516b19ddd21b2",
-      "research/research.md": "3dad3d80608837461f8054f3c64fc3ede1cf27939668a4a7e159e4de497ede2b"
+      "spec.md": "f80b62819d7da5bb7f5bd99fe0f1b5d8f6ac0ea1a451eb7b6add114506624443",
+      "plan.md": "404f97b05a3acc1d4d6211fdc08f7801d2ebff0ec0f0f0ea6ed7899f3f860a50",
+      "tasks.md": "b03a20282a2635452beaff9b7799c1e4a2c75dcc3fff5e8ad6b9c3ccfb71c48e",
+      "implementation-summary.md": "6656a54757e91b6d3bf1844f8702c069948f38425ed940dfcf1ceccbdb97fdef"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

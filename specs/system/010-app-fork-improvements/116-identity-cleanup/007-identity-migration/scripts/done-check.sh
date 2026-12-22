@@ -9,6 +9,15 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; return 0; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi; }
 PKT="specs/system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration"
 SCRATCH="$PKT/scratch"
+# A later child deletes the one-time migration. A file counts as delivered when the tree has it, or
+# when the parent of the commit that deleted it had it.
+delivered() {
+  local path="$1" gone
+  if [ -s "$path" ]; then cat "$path"; return 0; fi
+  gone="$(git log -1 --format=%H --diff-filter=D -- "$path")"
+  [ -n "$gone" ] || return 1
+  git show "$gone^:$path"
+}
 leg=1
 for f in spec.md plan.md tasks.md acceptance-criteria.md checklist.md description.json graph-metadata.json scripts/done-check.sh; do
   [ -s "$PKT/$f" ] || leg=0
@@ -47,7 +56,7 @@ if [ -d scripts/checks ]; then
 else
   leg=0
 fi
-report "$leg" "all 119 checker tests pass from scripts/checks"
+report "$leg" "all checker tests pass from scripts/checks"
 
 old_a="mu"
 old_b="esli"
@@ -57,14 +66,14 @@ leg=1
 [ ! -e app/maintenance/identity-compatibility.tsv ] || leg=0
 [ -s "$SCRATCH/migration-matrix.md" ] && [ -s "$SCRATCH/rollback.md" ] && [ -s "$SCRATCH/originator-check.md" ] && [ -s "$SCRATCH/retirement-handoff.md" ] || leg=0
 rg -q 'com\.skilled\.transcriber' app/native/sources/native-app/app-identity.swift app/native/sources/transcriber-core/credential-vault.swift 2>/dev/null || leg=0
-rg -q '@Suite\("Identity migration"\)' app/native/tests/transcriber-tests/identity-migration-tests.swift 2>/dev/null || leg=0
+delivered app/native/tests/transcriber-tests/identity-migration-tests.swift 2>/dev/null | grep -c '@Suite("Identity migration"' >/dev/null || leg=0
 for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do [ -s "$g" ] && grep -q 'Suite "Identity migration" passed' "$g" || leg=0; done
-[ -s app/native/sources/transcriber-core/legacy-identity-table.swift ] || leg=0
+delivered app/native/sources/transcriber-core/legacy-identity-table.swift 2>/dev/null | grep -c 'enum LegacyIdentityTable' >/dev/null || leg=0
 [ -s app/native/sources/transcriber-core/model-source-table.swift ] || leg=0
 if [ -s "$SCRATCH/originator-check.md" ]; then
   grep -qi 'provider' "$SCRATCH/originator-check.md" || leg=0
 fi
-scan_out="$(rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts sk-skilled-transcriber/scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' 2>/dev/null || true)"
+scan_out="$(rg -n -i "$old" app/native/sources app/native/tests app/scripts scripts sk-cli--skilled-transcriber/scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' 2>/dev/null || true)"
 if [ -n "$scan_out" ]; then
   left="$(printf '%s\n' "$scan_out" | python3 -c '
 import json, sys
@@ -87,7 +96,7 @@ for line in sys.stdin:
 fi
 if rg -n 'originator' app/native/sources/native-app/chatgpt-auth-manager.swift app/native/sources/native-app/chatgpt-responses-client.swift 2>/dev/null | grep -qi "$old"; then leg=0; fi
 cloud_re="iCloud\.com|${old_cap}SyncZone|${old_cap}TextRecord|${old_cap}BridgeDevice|${old}-text-records|${old}-cksyncengine"
-if rg -n -i "$cloud_re" app/native/sources app/scripts scripts sk-skilled-transcriber/scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' >/dev/null 2>&1; then leg=0; fi
+if rg -n -i "$cloud_re" app/native/sources app/scripts scripts sk-cli--skilled-transcriber/scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' >/dev/null 2>&1; then leg=0; fi
 report "$leg" "identity values moved, legacy table and model source table present, no readable old literal outside the named A10 exception MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini in the model source table, originator evidence and cloud drop recorded and both gate logs carry Suite Identity migration passed"
 
 leg=1

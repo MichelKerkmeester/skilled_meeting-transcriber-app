@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 37: screenshot-reference"
-description: "How the screenshot reference is drawn: a fixture-only SwiftUI render suite in the test target, run in a private cache against the installed main HEAD, and written to muesli-app/assets/screenshots with indexes and a contact sheet."
+description: "How the screenshot reference is drawn: a fixture-only SwiftUI render suite in the test target, run in a private cache against the installed main HEAD, and written to transcriber-app/assets/screenshots with indexes and a contact sheet."
 trigger_phrases:
   - "screenshot reference plan"
 importance_tier: "normal"
@@ -20,8 +20,8 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing, Python for the index and the checks |
-| **Clone** | `~/muesli-recovery/shots`, a clone of main, moved to the installed HEAD before the capture |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-shots`, an APFS clone of the 036 cache with its module caches removed |
+| **Clone** | `~/transcriber-recovery/shots`, a clone of main, moved to the installed HEAD before the capture |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-shots`, an APFS clone of the 036 cache with its module caches removed |
 | **Testing** | The harness run (`render.sh`), the full gate (`TEST_FILTERS` of `scripts/fork.sh`), `check_set.py` |
 
 ### Overview
@@ -35,7 +35,7 @@ The 035 build's private render harness hosted the dashboard in a borderless wind
 
 ### Definition of Ready
 - [x] The model set read: `.skilled/skills/system-skilled-bots/assets/screenshots/`
-- [x] The 035 harness and its runner found under `~/muesli-recovery/035-work/bin/`
+- [x] The 035 harness and its runner found under `~/transcriber-recovery/035-work/bin/`
 
 ### Definition of Done
 - [x] The capture runs from the HEAD the history file records as installed
@@ -94,5 +94,5 @@ Copy the harness, its filter entry and the pictures into the main tree, write th
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Nothing is committed. Delete `muesli-app/assets/screenshots/` and the harness file, and drop the `ScreenshotReferenceRenderTests` line from `TEST_FILTERS`.
+Nothing is committed. Delete `transcriber-app/assets/screenshots/` and the harness file, and drop the `ScreenshotReferenceRenderTests` line from `TEST_FILTERS`.
 <!-- /ANCHOR:rollback -->

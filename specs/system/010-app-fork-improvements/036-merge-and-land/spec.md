@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 36: merge-and-land"
-description: "Merges the two gated fork builds of phases 034 and 035 in a scratch clone, gates the merged tree, lands it on main in the Muesli repo and the AI Systems mirror, and installs it with a backup."
+description: "Merges the two gated fork builds of phases 034 and 035 in a scratch clone, gates the merged tree, lands it on main in the Skilled Transcriber repo and the AI Systems mirror, and installs it with a backup."
 trigger_phrases:
   - "merge and land"
   - "phase 36 merge and land"
@@ -23,7 +23,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recB lane, the Metal toolchain rebuild and the installed-app scenario run deferred to the operator |
 | **Created** | 2026-12-11 |
-| **Branch** | none; merged in the clone `~/muesli-recovery/merge-036`, landed on `main` |
+| **Branch** | none; merged in the clone `~/transcriber-recovery/merge-036`, landed on `main` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 36 of 37 |
 | **Predecessor** | 035-ui-build |
@@ -42,11 +42,11 @@ This is **Phase 36** of the app fork improvements. It joins the two builds that 
 
 **Dependencies**:
 - Both patches made against main at `a46e415`, closed and validated in their own packets
-- The gate helpers of phase 035 (`~/muesli-recovery/035-work/bin/gate.sh`, `docchecks.sh`) and the anchor fixer `~/muesli-recovery/032z/bin/fix_anchors3.py`
+- The gate helpers of phase 035 (`~/transcriber-recovery/035-work/bin/gate.sh`, `docchecks.sh`) and the anchor fixer `~/transcriber-recovery/032z/bin/fix_anchors3.py`
 
 **Deliverables**:
 - `scratch/merge.patch` against `a46e415`
-- Commits on `origin/main` of the Muesli repo and one mirror commit in the AI Systems repo
+- Commits on `origin/main` of the Skilled Transcriber repo and one mirror commit in the AI Systems repo
 - An installed build with an app and config backup, recorded in `references/history-and-open-items.md`
 <!-- /ANCHOR:phase-context -->
 
@@ -90,7 +90,7 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, present
 - Merge 034 then 035 in a fresh clone and resolve each conflict so both sides' intent survives.
 - Gate the merged tree: the full test gate twice, `fork.sh build`, the doc checkers.
 - Land the merged diff on the main tree as a short series of conventional commits and push.
-- Mirror the changed Muesli paths into the AI Systems repo in one commit and push.
+- Mirror the changed Skilled Transcriber paths into the AI Systems repo in one commit and push.
 - Install the build with a backup and record the install.
 
 ### Out of Scope
@@ -123,8 +123,8 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, present
 
 | ID | Requirement |
 |----|-------------|
-| REQ-005 | Each Muesli commit carries a body, a `Spec:` trailer and a `Commit-Id` trailer, and both repos push to `origin/main` |
-| REQ-006 | The AI Systems Muesli subtree equals the nested HEAD tree after the mirror commit |
+| REQ-005 | Each Skilled Transcriber commit carries a body, a `Spec:` trailer and a `Commit-Id` trailer, and both repos push to `origin/main` |
+| REQ-006 | The AI Systems Skilled Transcriber subtree equals the nested HEAD tree after the mirror commit |
 | REQ-007 | The install keeps an app and config backup, passes `scripts/status.sh` and is recorded in the history file |
 | REQ-008 | The AI Systems mirror commits reach `origin/main` of the AI Systems repo without a gate override the operator did not approve |
 
@@ -138,7 +138,7 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, present
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: Two gate runs on the merged tree pass and show no name of the union baseline missing.
-- **SC-002**: `git rev-parse HEAD:<muesli path>` in the AI Systems repo equals `git rev-parse HEAD^{tree}` of the nested repo.
+- **SC-002**: `git rev-parse HEAD:<Skilled Transcriber path>` in the AI Systems repo equals `git rev-parse HEAD^{tree}` of the nested repo.
 - **SC-003**: `scripts/status.sh` prints no failing check after the install.
 <!-- /ANCHOR:success-criteria -->
 
@@ -151,7 +151,7 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, present
 |------|------|--------|------------|
 | Dependency | AI Systems pre-push route gate | Mirror push blocked by unrelated hubs | Stop and report, no override without asking |
 | Risk | A clean text merge that compiles but drops one side's tests | Silent loss of coverage | Compare test names against the union of both final gate logs |
-| Risk | Install while a meeting records | Lost recording | Check `muesli-cli info` first, quit Muesli only gracefully |
+| Risk | Install while a meeting records | Lost recording | Check `transcriber-cli info` first, quit Skilled Transcriber only gracefully |
 <!-- /ANCHOR:risks -->
 
 ---

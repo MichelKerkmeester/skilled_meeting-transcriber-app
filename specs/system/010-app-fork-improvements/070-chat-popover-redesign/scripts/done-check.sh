@@ -18,18 +18,18 @@ base_commit="f7f3560"
 APP=app
 PKG=app
 layout_flattened=0
-if [ -d "$PKG/muesli-native" ]; then
+if [ -d "$PKG/native" ]; then
   layout_flattened=1
 fi
 
-src="$PKG/muesli-native/sources/muesli-native-app"
-tests="$PKG/muesli-native/tests/muesli-tests"
+src="$PKG/native/sources/native-app"
+tests="$PKG/native/tests/transcriber-tests"
 landed_testfile="$tests/chat-popover-layout-tests.swift"
 scratch="$packet/scratch"
 
 CODE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
+  "$APP/native/sources"
+  "$APP/native/tests"
   "$APP/ai-elements-swift/sources"
   "$APP/ai-elements-swift/tests"
 )
@@ -422,7 +422,7 @@ PY
 }
 
 leg_layout_flattened() {
-  [ "$layout_flattened" -eq 1 ] && [ -d "$PKG/muesli-native" ]
+  [ "$layout_flattened" -eq 1 ] && [ -d "$PKG/native" ]
 }
 
 leg_landed_commit() {
@@ -446,7 +446,7 @@ leg_build_and_gates() {
   local build
   build="$(evidence_copy "$scratch/build.log")" || return 1
   [ -s "$build" ] || return 1
-  grep -Eq '^ok    .*: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
+  grep -Eq '^ok    .*: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
   local build_sha
   build_sha="$(log_head_sha "$build")" || return 1
   sha_bound_to_landed "$build_sha" || return 1
@@ -713,11 +713,11 @@ leg_docs_and_baseline() {
   local gate1 gate2
   gate1="$(evidence_copy "$scratch/gate1.log")" || return 1
   gate2="$(evidence_copy "$scratch/gate2.log")" || return 1
-  suite_passed "$gate1" 'MuesliModeStyle' || return 1
-  suite_passed "$gate1" 'MuesliColorRoles' || return 1
+  suite_passed "$gate1" 'TranscriberModeStyle' || return 1
+  suite_passed "$gate1" 'TranscriberColorRoles' || return 1
   suite_passed "$gate1" 'UI polish conventions' || return 1
-  suite_passed "$gate2" 'MuesliModeStyle' || return 1
-  suite_passed "$gate2" 'MuesliColorRoles' || return 1
+  suite_passed "$gate2" 'TranscriberModeStyle' || return 1
+  suite_passed "$gate2" 'TranscriberColorRoles' || return 1
   suite_passed "$gate2" 'UI polish conventions' || return 1
 }
 

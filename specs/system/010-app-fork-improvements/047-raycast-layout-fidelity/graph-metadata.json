@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "raycast layout fidelity",
       "phase 47 raycast",
-      "muesli mockup fidelity",
+      "Skilled Transcriber mockup fidelity",
       "one key cap per shortcut",
       "today band one row",
       "raycast layout fidelity plan",
@@ -21,21 +21,21 @@
       "raycast layout fidelity acceptance criteria",
       "047-raycast-layout-fidelity operator decisions",
       "raycast layout fidelity implementation summary",
-      "muesli mockup fidelity summary"
+      "Skilled Transcriber mockup fidelity summary"
     ],
     "key_topics": [
       "raycast",
       "layout",
       "fidelity",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "mockup",
       "one",
       "key",
       "cap",
       "per",
-      "shortcut",
-      "today"
+      "shortcut"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -45,8 +45,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -86,13 +85,13 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -117,12 +116,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Earlier",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +185,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Earlier steps reported a match with the design, but the running app still differed in ways a person sees at once: shortcuts drawn as two or three key caps, a Today band that wrapped onto two rows inside the list column, a two-line meeting header, notes in a narrow centered column, an opaque title bar, a sidebar greeting, capital section headers and 32 point rows, and a search panel with an always-on filter row",
     "created_at": "2026-12-12T08:57:37.416Z",
-    "last_save_at": "2026-12-18T20:09:49.268Z",
+    "last_save_at": "2026-12-21T23:51:01.494Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,14 +206,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:679d998715c842add6cc1beb6b1a359f1176fd4046c4183b061f944cf12cd393",
+    "source_fingerprint": "sha256:3ea3a6d23e6d76d679b40cf575a2697594cd31897736a5a0b0a2f9965675b9a2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "73d4959cca7fabe930a81a9819cc03aa305760e392e97e0c44adc56366430cb7",
-      "plan.md": "0ec19e27ffbcd0d20b9c31da46b6aaeb3f4fc9a5a2e13e3afc506bfc675c9ca3",
-      "tasks.md": "cdee7dc0376842ff0e81d7c64642c9abc009cdff027ab2e9ad3e363dc44cd7ad",
+      "spec.md": "41d8e22fe31d1a9f4f28b7f1905713162f1a8b69faf2d0264eb937d2c3b4ee33",
+      "plan.md": "dd3cb4d389125971acdde719959aa1d690310c43be642e057bc02dec801fc1e4",
+      "tasks.md": "f7da65971f28419704928742446188e22407f05ac6d221975dbca04f56b24b16",
       "decision-record.md": "e28e5247f3b9c99bf3bb648c415f3a0cf35e5be2cf49fbe348191fa894265960",
-      "implementation-summary.md": "1d9e7417a59dc9be8ae7b735b22e0b298bf95d5b0cf4d3d9dba1857c0129c299"
+      "implementation-summary.md": "1ac2d4373c85fd9537211ae197783bf81707a2a24307945fc8a689d3c512a072"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 003: rename code identifiers"
-description: "Rename 351 distinct Muesli Swift identifiers across 114 files, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase muesli_ identifiers and 227 MUESLI_* environment names with reviewed collision-checked maps, and update every code, test, script, manifest and catalog anchor reference."
+description: "Rename 351 distinct Oldname Swift identifiers across 114 files, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase oldname_ identifiers and 227 OLDNAME_* environment names with reviewed collision-checked maps, and update every code, test, script, manifest and catalog anchor reference."
 trigger_phrases:
   - "rename code identifiers plan"
   - "identity cleanup rename code identifiers plan"
@@ -29,8 +29,8 @@ contextType: "implementation"
 
 ### Overview
 
-Rename 351 distinct Muesli identifiers, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase muesli_ identifiers and 227 MUESLI_* environment names with reviewed collision maps and update imports, scripts, tests, docs and catalog anchors.
-**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+Rename 351 distinct Oldname identifiers, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase oldname_ identifiers and 227 OLDNAME_* environment names with reviewed collision maps and update imports, scripts, tests, docs and catalog anchors.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-cli--skilled-transcriber/` and `sk-code--skilled-transcriber/` at the repository root and updates the same references.
 
 <!-- /ANCHOR:summary -->
 
@@ -64,9 +64,9 @@ Reviewed symbol and environment maps generated from rg, collision checked at vis
 
 ### Key Components
 
-- Symbol map covers 351 Muesli identifiers and 23 muesli_ identifiers with old, new, kind, count and collision result.
+- Symbol map covers 351 Oldname identifiers and 23 oldname_ identifiers with old, new, kind, count and collision result.
 - Module map covers 11 package, product, target, project and test names and all import updates.
-- Environment map covers 227 MUESLI_ names to TRANSCRIBER_ names across Swift, shell and Python.
+- Environment map covers 227 OLDNAME_ names to TRANSCRIBER_ names across Swift, shell and Python.
 - Suite list updates 17 test filters and renamed suite declarations with no test dropped.
 
 ### Data Flow
@@ -83,7 +83,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. Generate scratch/symbol-rename-map.tsv from the rg inventory and record collision results.
 2. Rename 299 declared types and member references across sources and tests with the reviewed map.
-3. Preserve 11 stored literals and com.muesli string values unchanged for child 007.
+3. Preserve 11 stored literals and com.oldname string values unchanged for child 007.
 4. Run strict validation and close child done-check.
 <!-- /ANCHOR:phases -->
 

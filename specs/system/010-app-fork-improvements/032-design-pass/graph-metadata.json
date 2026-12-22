@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "design pass",
       "phase 32 design pass",
-      "muesli segmented switch",
+      "Skilled Transcriber segmented switch",
       "people page redesign",
       "dictionary page redesign",
       "main window zoom",
@@ -28,15 +28,15 @@
       "design",
       "pass",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "segmented",
       "switch",
       "people",
       "page",
       "redesign",
       "dictionary",
-      "main",
-      "window"
+      "main"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -46,10 +46,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh",
-      "app/fork/README.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -89,24 +86,6 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -114,6 +93,12 @@
       },
       {
         "name": "The People",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -132,12 +117,6 @@
       },
       {
         "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -195,11 +174,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The People page, the Dictionary page and eleven stock segmented pickers were redesigned and gated in clones, but the main tree still holds the old views",
     "created_at": "2026-12-10T04:52:29Z",
-    "last_save_at": "2026-12-18T20:04:46.652Z",
+    "last_save_at": "2026-12-21T23:50:56.682Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,14 +207,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:45203a6bdb29ade62ac6970d07fe4d063383e8cc80239547f44ff4319d164301",
+    "source_fingerprint": "sha256:f8517abf547386bd29779087c8cfeaa7f385eaf19dc3402a61f8b85a6393f743",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "69d1385ffcf38f8a7cc0a4a66624cccccf7d66f66d3865c46e8466720d5f5ff1",
-      "plan.md": "776ccad82c4e9189dfbf001b0eb94e39aba3d6f37c647e97575eb288600170d8",
-      "tasks.md": "d1374af9734ba4d9d25c7c5f3d4c0307a068e22fabddaa1ddeb3c894abb33274",
-      "decision-record.md": "bf8b4a18cfb4c14fafb78326569afbca6ea4036b6d9bbef6bd0e30d24f189b86",
-      "implementation-summary.md": "fd0eadfd04e3ce05a3d99a88c8ebbc032b49bebf961e7574f536eadae61d32e6"
+      "spec.md": "71f7e928e9b284b42837889b7b4ca7bb3c7df9ee058ca5cd8cac5a74bc0fc401",
+      "plan.md": "1bd765b620f56a876578b8c093e1c25c7e70398599472ac3c97616a3aacf0575",
+      "tasks.md": "d53afe99a6b53adcb28c79e73486dc3a36dd40d027eb24041153db914c64a879",
+      "decision-record.md": "2086417f3f6e5d4eff5f138c19b7f034e7225debbb4057191e9620738f9cb44e",
+      "implementation-summary.md": "3026d9bce3eff9d4908fe84f69e311ad395f7560c1a4891797cf631fd6180add"
     },
     "last_active_child_id": null,
     "last_active_at": null

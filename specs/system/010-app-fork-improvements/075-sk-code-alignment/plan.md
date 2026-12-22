@@ -35,7 +35,7 @@ detection marker, a quality row, a leaf list and a playbook scenario, behind fou
 fail if any one is missing or disagrees. The proposed packet is
 `specs/sk-code/code-surfaces/008-sk-code-swift` in the Skilled repo, next after `007-sk-code-rust`.
 
-Track B is smaller than it looks: the tree already holds 21 violations in `muesli-native` and 6 more
+Track B is smaller than it looks: the tree already holds 21 violations in `transcriber-native` and 6 more
 outside the ratchet, and the comment rules are machine-checkable. The only large move is the optional
 formatter adoption, and that is deliberately last.
 <!-- /ANCHOR:summary -->

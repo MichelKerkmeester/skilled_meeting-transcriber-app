@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 009: own download mirror"
-description: "Inventory every upstream URL and file fetched from assets.muesli.works, muesli-hq.github.io, Muesli-HQ GitHub releases, bare muesli.works, pHequals7.github.io/muesli and the Hugging Face model repos with rg and path:line, audit licences, keep the 7 blocked model groups on upstream hosts as the named A10 exception in one model source table, give every cleared Hugging Face repo a mirror destination, stage our own mirror release files in github.com/MichelKerkmeester/skilled_meeting-transcriber-app with manifests carrying pinned SHA-256 checksums, point code and tests at the mirror, prove no upstream host remains outside the named blocked rows and leave the upload to the operator's fresh yes."
+description: "Inventory every upstream URL and file fetched from assets.oldname.works, oldname-hq.github.io, Oldname-HQ GitHub releases, bare oldname.works, pHequals7.github.io/oldname and the Hugging Face model repos with rg and path:line, audit licences, keep the 7 blocked model groups on upstream hosts as the named A10 exception in one model source table, give every cleared Hugging Face repo a mirror destination, stage our own mirror release files in github.com/MichelKerkmeester/skilled_meeting-transcriber-app with manifests carrying pinned SHA-256 checksums, point code and tests at the mirror, prove no upstream host remains outside the named blocked rows and leave the upload to the operator's fresh yes."
 trigger_phrases:
   - "own download mirror plan"
   - "upstream download inventory plan"
@@ -84,7 +84,7 @@ Build stages the mirror release directory from read-only upstream fetches, re-ha
 
 Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation and Verification checkbox and task state.
 
-1. Record the upstream inventory and licence audit with path:line including bare `muesli.works` and `pHequals7.github.io/muesli`, name the 7 blocked model groups kept on upstream hosts and give every cleared Hugging Face repo a mirror destination.
+1. Record the upstream inventory and licence audit with path:line including bare `oldname.works` and `pHequals7.github.io/oldname`, name the 7 blocked model groups kept on upstream hosts and give every cleared Hugging Face repo a mirror destination.
 2. Stage the mirror release files, rewrite the 9 key manifests in the new format, flatten the 166 key model files, stage the cleared Hugging Face repo assets and manifests, write the checksum manifest, build the cleared cleanup catalog with our own key and stage nothing for the blocked groups.
 3. Point code, release scripts and tests at the mirror, fill the one model source table with the cleared mirror destinations while keeping the 7 blocked upstream IDs there as the named A10 exception, add the encoded-pattern host test that names the 7 groups, keep the local update feed empty and fix the `cleanup-model-catalog.swift:21` citation.
 4. Run build, previews, all tests, both gates and strict validation, record evidence and write the operator upload command under `PKT/scratch/`.

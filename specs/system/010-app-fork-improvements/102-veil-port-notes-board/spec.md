@@ -66,7 +66,7 @@ Give our app Veil's board for capture and tasks without displacing the per-meeti
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our notes today: per-meeting notes and templates, no board under app/muesli-native/sources (rg verified 2026-12-18).
+Our notes today: per-meeting notes and templates, no board under app/native/sources (rg verified 2026-12-18).
 Veil board store: BoardStore and BoardItem at Veil/Sources/Veil/Board/BoardStore.swift:8-607.
 Veil masonry layout: MasonryLayout at Veil/Sources/Veil/Board/MasonryLayout.swift:8.
 Veil rich text and markdown: RichTextView.swift:144-615 and NoteMarkdown.swift:13.
@@ -92,7 +92,7 @@ Veil task rail: TaskRail and TaskParser at Veil/Sources/Veil/Board/TaskRail.swif
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

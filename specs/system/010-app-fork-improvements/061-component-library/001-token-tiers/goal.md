@@ -37,7 +37,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Split `MuesliTheme` into primitive and semantic token tiers with the missing roles and recursive convention readers, and record the ratchet baseline, with no rendered change.
+**Objective:** Split `TranscriberTheme` into primitive and semantic token tiers with the missing roles and recursive convention readers, and record the ratchet baseline, with no rendered change.
 
 ### Decisions
 
@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The `MuesliPalette` primitive tier holds the app's hex palette and only the semantic tier reads it; `MuesliTheme` keeps every public name working. |
+| D1 | The `TranscriberPalette` primitive tier holds the app's hex palette and only the semantic tier reads it; `TranscriberTheme` keeps every public name working. |
 | D2 | `paneTitle()` names the 15 point value; snapping off-scale values waits for the screen that owns each title. |
 | D3 | The component tier stays each component's own `Tokens` or `Metrics` enum; no separate component-token file is created. |
 | D4 | The built change lands from `scratch/token-tiers.patch` through the queue. |
@@ -57,11 +57,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -n 'Hex = 0x' muesli-app/native/muesli-native/sources/muesli-native-app` lists only `design-system/tokens/muesli-palette.swift`.
-- [ ] `rg -n 'paneTitle|controlHeight|compactControlHeight|hairline|iconSmall|iconMedium|iconLarge' muesli-app/native/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` prints every role.
+- [ ] `rg -n 'Hex = 0x' transcriber-app/native/sources/native-app` lists only `design-system/tokens/palette.swift`.
+- [ ] `rg -n 'paneTitle|controlHeight|compactControlHeight|hairline|iconSmall|iconMedium|iconLarge' transcriber-app/native/sources/native-app/design-system/tokens/theme.swift` prints every role.
 - [ ] A planted offender in a `design-system/tokens` subfolder makes `swift test --filter UIPolishConventionTests` fail, and after removal the suite exits 0.
-- [ ] `muesli-app/native/muesli-native/tests/muesli-tests/design-system-baseline.tsv` exists with rows for font, radius, padding, spacing and color totalling 1308.
-- [ ] `swift test` in `muesli-app/native/muesli-native` exits 0 and the screenshot reference comparison reports `unapproved=0`.
+- [ ] `transcriber-app/native/tests/transcriber-tests/design-system-baseline.tsv` exists with rows for font, radius, padding, spacing and color totalling 1308.
+- [ ] `swift test` in `transcriber-app/native` exits 0 and the screenshot reference comparison reports `unapproved=0`.
 - [ ] `scratch/token-tiers.patch` is applied to `main` by the queue, both gate runs end `gate exit=0`, and `scripts/fork.sh build` prints its `ok` line.
 <!-- /ANCHOR:completion -->
 

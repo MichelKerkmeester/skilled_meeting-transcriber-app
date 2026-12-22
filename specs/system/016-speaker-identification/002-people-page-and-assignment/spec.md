@@ -36,7 +36,7 @@ _memory:
 
 ## EXECUTIVE SUMMARY
 
-After phase 1 the app stores prints and assignments but shows none of them. This phase resolves applied names at read time wherever the transcript is read: the meeting view, Markdown and PDF export, `muesli-cli` output and the transcript sent to the summary step when a saved meeting's summary is regenerated. It lets the operator name a speaker once, accept or reject suggestions, review older meetings in one undoable batch, and manage people, voice samples and the three speaker switches on a People page in the sidebar. Unit suites prove the layer, each surface, locks, rejections, sample delete, backfill undo and the sidebar order. A cross-surface suite proves a rename and an undo reach every surface and no vector reaches any. A manual check proves the page and the meeting view in light and dark.
+After phase 1 the app stores prints and assignments but shows none of them. This phase resolves applied names at read time wherever the transcript is read: the meeting view, Markdown and PDF export, `transcriber-cli` output and the transcript sent to the summary step when a saved meeting's summary is regenerated. It lets the operator name a speaker once, accept or reject suggestions, review older meetings in one undoable batch, and manage people, voice samples and the three speaker switches on a People page in the sidebar. Unit suites prove the layer, each surface, locks, rejections, sample delete, backfill undo and the sidebar order. A cross-surface suite proves a rename and an undo reach every surface and no vector reaches any. A manual check proves the page and the meeting view in light and dark.
 
 **Key Decisions**: names resolve at read time on every surface and the saved transcript keeps its labels (parent ADR-002), a user choice is locked against every automatic pass, the three switches default on with an off switch on the People page header (parent ADR-004)
 
@@ -65,7 +65,7 @@ After phase 1 the app stores prints and assignments but shows none of them. This
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the speaker identification build for the forked Muesli app.
+This is **Phase 2** of the speaker identification build for the forked Skilled Transcriber app.
 
 **Scope Boundary**: UI, services and the read-time name layer over phase 1's store and matcher. No change to diarization or capture, and no change to the stored transcript.
 
@@ -73,7 +73,7 @@ This is **Phase 2** of the speaker identification build for the forked Muesli ap
 - Phase 1's store APIs, `speakerDisplayNames(meetingID:)`, matcher and config fields
 
 **Deliverables**:
-- A pure read-time name layer, used by the meeting view, Markdown and PDF export, `muesli-cli` output and the summary input of regenerated summaries
+- A pure read-time name layer, used by the meeting view, Markdown and PDF export, `transcriber-cli` output and the summary input of regenerated summaries
 - "Who is this" in the meeting view, with suggestion chips
 - A People page in the sidebar: people with voices, samples, playback, delete, forget, unnamed voices, and the three speaker switches in its header
 - A backfill review pass with one undo per batch
@@ -86,7 +86,7 @@ This is **Phase 2** of the speaker identification build for the forked Muesli ap
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The People directory lives inside Meetings and hides anyone with no visible meeting (`database-schema.md:389`). A speaker label cannot be linked to a person, a suggestion cannot be seen, and older meetings with a kept recording cannot be reviewed. Exports, `muesli-cli` output and summaries read `raw_transcript` and so show `Speaker N` only.
+The People directory lives inside Meetings and hides anyone with no visible meeting (`database-schema.md:389`). A speaker label cannot be linked to a person, a suggestion cannot be seen, and older meetings with a kept recording cannot be reviewed. Exports, `transcriber-cli` output and summaries read `raw_transcript` and so show `Speaker N` only.
 
 ### Purpose
 The operator names a speaker once, sees that name on every surface that reads the transcript, and keeps every voice sample and every speaker switch under control on one page.
@@ -94,15 +94,15 @@ The operator names a speaker once, sees that name on every surface that reads th
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run in the build worktree at `e5ec3d2`, with `S=muesli-app/native/muesli-native/sources`.
+Run in the build worktree at `e5ec3d2`, with `S=transcriber-app/native/sources`.
 ```text
-$ sed -n 13,15p $S/muesli-native-app/sidebar-order.swift
+$ sed -n 13,15p $S/native-app/sidebar-order.swift
     static let defaults: [DashboardTab] = [
         .timeline, .timeTurner, .dictations, .vidshots, .meetings, .meetingChat, .dictionary
     ]
-$ grep -n "private struct MeetingPeopleDirectory" $S/muesli-native-app/meetings-view.swift
+$ grep -n "private struct MeetingPeopleDirectory" $S/native-app/meetings-view.swift
 1089:private struct MeetingPeopleDirectory: View {
-$ grep -n "parts.append(meeting.rawTranscript)" $S/muesli-native-app/meeting-exporter.swift
+$ grep -n "parts.append(meeting.rawTranscript)" $S/native-app/meeting-exporter.swift
 125:                parts.append(meeting.rawTranscript)
 130:            parts.append(meeting.rawTranscript)
 147:            parts.append(meeting.rawTranscript)
@@ -116,7 +116,7 @@ $ grep -n "parts.append(meeting.rawTranscript)" $S/muesli-native-app/meeting-exp
 
 ### In Scope
 - A pure name layer that resolves exact speaker-label line prefixes from a label to name map, and leaves reserved labels and text inside a line alone
-- Names through the layer in the meeting view, in Markdown and PDF export, manual and automatic, in `muesli-cli meetings get` and `meetings update-notes`, and in the transcript sent to the summary step from the regenerate paths of a saved meeting
+- Names through the layer in the meeting view, in Markdown and PDF export, manual and automatic, in `transcriber-cli meetings get` and `meetings update-notes`, and in the transcript sent to the summary step from the regenerate paths of a saved meeting
 - Mark voice-sourced names in the meeting view
 - Offer "who is this" on a speaker label and accept or reject chips for suggestions
 - Add People as a sidebar destination with samples, playback, per-sample delete, forget a voice, forget all voices, an unnamed-voices list, and the three speaker switches in its header
@@ -137,58 +137,58 @@ $ grep -n "parts.append(meeting.rawTranscript)" $S/muesli-native-app/meeting-exp
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `S/muesli-core/speaker-name-layer.swift` | Create | Pure label to display name and transcript resolve |
-| `S/muesli-native-app/speaker-name-summary-input.swift` | Create | Resolves a saved meeting's transcript before it goes to the summary step |
-| `S/muesli-native-app/speaker-assignment-service.swift` | Create | Assign, confirm, reject, lock, matcher pass for one meeting |
-| `S/muesli-core/speaker-backfill-alignment.swift` | Create | Pure: map re-diarized speakers to transcript labels by time overlap |
-| `S/muesli-native-app/speaker-backfill-service.swift` | Create | Find meetings, diarize, align, suggest, batch, undo |
-| `S/muesli-native-app/speaker-backfill-review-view.swift` | Create | Review list with apply and undo |
-| `S/muesli-native-app/speaker-sample-player.swift` | Create | Play a clamped range of a kept recording |
-| `S/muesli-core/speaker-threshold-calibration.swift` | Create | Pure leave-one-out counts |
-| `S/muesli-native-app/people-view.swift`, `person-voice-detail-view.swift`, `people-view-model.swift` | Create | The People page with its header switches |
-| `S/muesli-native-app/meeting-speaker-assignment-view.swift` | Create | Person picker for "who is this" |
-| `S/muesli-native-app/meeting-detail-view.swift` | Modify | Names through the layer, menu on the label, chips, names passed to export and copy |
-| `S/muesli-native-app/meeting-exporter.swift` | Modify | `buildMarkdown` and `export` take `speakerNames` and resolve the transcript |
-| `S/muesli-native-app/meeting-markdown-auto-exporter.swift` | Modify | Automatic export takes `speakerNames` and passes them on |
-| `S/muesli-cli/muesli-cli.swift` | Modify | `MeetingDetailPayload` resolves `rawTranscript` with the store's names |
-| `S/muesli-native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | Modify | The `people` tab and every switch over it |
-| `S/muesli-native-app/muesli-controller.swift` | Modify | Accessors the services need, names for regenerated summaries and for automatic export |
+| `S/transcriber-core/speaker-name-layer.swift` | Create | Pure label to display name and transcript resolve |
+| `S/native-app/speaker-name-summary-input.swift` | Create | Resolves a saved meeting's transcript before it goes to the summary step |
+| `S/native-app/speaker-assignment-service.swift` | Create | Assign, confirm, reject, lock, matcher pass for one meeting |
+| `S/transcriber-core/speaker-backfill-alignment.swift` | Create | Pure: map re-diarized speakers to transcript labels by time overlap |
+| `S/native-app/speaker-backfill-service.swift` | Create | Find meetings, diarize, align, suggest, batch, undo |
+| `S/native-app/speaker-backfill-review-view.swift` | Create | Review list with apply and undo |
+| `S/native-app/speaker-sample-player.swift` | Create | Play a clamped range of a kept recording |
+| `S/transcriber-core/speaker-threshold-calibration.swift` | Create | Pure leave-one-out counts |
+| `S/native-app/people-view.swift`, `person-voice-detail-view.swift`, `people-view-model.swift` | Create | The People page with its header switches |
+| `S/native-app/meeting-speaker-assignment-view.swift` | Create | Person picker for "who is this" |
+| `S/native-app/meeting-detail-view.swift` | Modify | Names through the layer, menu on the label, chips, names passed to export and copy |
+| `S/native-app/meeting-exporter.swift` | Modify | `buildMarkdown` and `export` take `speakerNames` and resolve the transcript |
+| `S/native-app/meeting-markdown-auto-exporter.swift` | Modify | Automatic export takes `speakerNames` and passes them on |
+| `S/transcriber-cli/cli.swift` | Modify | `MeetingDetailPayload` resolves `rawTranscript` with the store's names |
+| `S/native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | Modify | The `people` tab and every switch over it |
+| `S/native-app/controller.swift` | Modify | Accessors the services need, names for regenerated summaries and for automatic export |
 | `T/` twelve new test files | Create | Synthetic fixtures only |
-| `S/muesli-native-app/meeting-dropped-speaker-names-view.swift` | Create | Round 4. The dropped-name list with its model, reassign to a label and dismiss |
-| `S/muesli-native-app/speaker-name-citation-text.swift` | Create | Round 4. Names for a citation popover while its excerpt is still in the current transcript |
-| `S/muesli-native-app/speaker-name-history-sql.swift` | Create | Round 4. Names for the `meetings` text of the history SQL tool |
-| `S/muesli-core/speaker-identity-store.swift` | Modify | Round 4. The `meeting_speaker_dropped_names` table and its reads, the journal rewrite in the replace, the merge move |
-| `S/muesli-native-app/speaker-retranscription-remap.swift`, `speaker-retranscription-naming.swift` | Modify | Round 4. The plan lists dropped people and the label each old label follows to |
-| `S/muesli-native-app/meeting-detail-view.swift` | Modify | Round 4. Shows the dropped-name list |
-| `S/muesli-native-app/meeting-chat-citation-view.swift`, `chat-history-sql.swift` | Modify | Round 4. Hunks that call the two new name files |
-| `S/muesli-native-app/speaker-backfill-review-view.swift` | Modify | Round 4. Start waits for a cancelled run's undo, also across a reopened sheet |
-| `S/muesli-native-app/speaker-identity-capture.swift`, `speaker-stop-naming.swift`, `meeting-session.swift`, `muesli-controller.swift` | Modify | Round 4. The stop step names in memory, the save stores once (parent ADR-008) |
-| `muesli-app/database-schema.md` | Modify | Round 4. The fifth speaker table |
+| `S/native-app/meeting-dropped-speaker-names-view.swift` | Create | Round 4. The dropped-name list with its model, reassign to a label and dismiss |
+| `S/native-app/speaker-name-citation-text.swift` | Create | Round 4. Names for a citation popover while its excerpt is still in the current transcript |
+| `S/native-app/speaker-name-history-sql.swift` | Create | Round 4. Names for the `meetings` text of the history SQL tool |
+| `S/transcriber-core/speaker-identity-store.swift` | Modify | Round 4. The `meeting_speaker_dropped_names` table and its reads, the journal rewrite in the replace, the merge move |
+| `S/native-app/speaker-retranscription-remap.swift`, `speaker-retranscription-naming.swift` | Modify | Round 4. The plan lists dropped people and the label each old label follows to |
+| `S/native-app/meeting-detail-view.swift` | Modify | Round 4. Shows the dropped-name list |
+| `S/native-app/meeting-chat-citation-view.swift`, `chat-history-sql.swift` | Modify | Round 4. Hunks that call the two new name files |
+| `S/native-app/speaker-backfill-review-view.swift` | Modify | Round 4. Start waits for a cancelled run's undo, also across a reopened sheet |
+| `S/native-app/speaker-identity-capture.swift`, `speaker-stop-naming.swift`, `meeting-session.swift`, `controller.swift` | Modify | Round 4. The stop step names in memory, the save stores once (parent ADR-008) |
+| `transcriber-app/database-schema.md` | Modify | Round 4. The fifth speaker table |
 | `T/` eight new test files and one changed | Create, Modify | Round 4. Synthetic fixtures only |
-| `S/muesli-native-app/speaker-resume-labels.swift` | Create | Round 5. The resume label rule, run before the two resumed transcripts are joined |
-| `S/muesli-native-app/muesli-controller.swift` | Modify | Round 5. The one-line call to the resume rule inside `mergedResumeResult` |
-| `S/muesli-native-app/speaker-identity-capture.swift` | Modify | Round 5. `SpeakerRoutePrints` carries `relabels` so the prints follow the renumbered lines, and `confirmedLabels` marks the confirmed prints |
-| `S/muesli-core/speaker-identity-store.swift` | Modify | Round 5. The `meeting_people_merge_dropped_names` table, written by the merge and consumed by the undo in the same transaction, deleted with its meeting and by clear meetings. Six speaker tables now |
-| `muesli-app/database-schema.md` | Modify | Round 5. The sixth speaker table |
-| `S/muesli-native-app/meeting-dropped-speaker-names-view.swift` | Modify | Round 5. Unnamed labels only, the menu drops names applied while it is open, reassign reads again before it writes |
-| `S/muesli-native-app/speaker-name-citation-text.swift` | Modify | Round 5. `shownExcerpts` and one read per meeting for the other citation surfaces |
-| `S/muesli-native-app/meeting-chat-citation-view.swift`, `meeting-detail-view.swift`, `meeting-chat-exporter.swift`, `meeting-chat-view.swift` | Modify | Round 5. Names in the source list previews, the Referenced passage banner and the export Sources |
-| `S/muesli-native-app/speaker-backfill-service.swift` | Modify | Round 5. Skips the labels capture skips |
+| `S/native-app/speaker-resume-labels.swift` | Create | Round 5. The resume label rule, run before the two resumed transcripts are joined |
+| `S/native-app/controller.swift` | Modify | Round 5. The one-line call to the resume rule inside `mergedResumeResult` |
+| `S/native-app/speaker-identity-capture.swift` | Modify | Round 5. `SpeakerRoutePrints` carries `relabels` so the prints follow the renumbered lines, and `confirmedLabels` marks the confirmed prints |
+| `S/transcriber-core/speaker-identity-store.swift` | Modify | Round 5. The `meeting_people_merge_dropped_names` table, written by the merge and consumed by the undo in the same transaction, deleted with its meeting and by clear meetings. Six speaker tables now |
+| `transcriber-app/database-schema.md` | Modify | Round 5. The sixth speaker table |
+| `S/native-app/meeting-dropped-speaker-names-view.swift` | Modify | Round 5. Unnamed labels only, the menu drops names applied while it is open, reassign reads again before it writes |
+| `S/native-app/speaker-name-citation-text.swift` | Modify | Round 5. `shownExcerpts` and one read per meeting for the other citation surfaces |
+| `S/native-app/meeting-chat-citation-view.swift`, `meeting-detail-view.swift`, `meeting-chat-exporter.swift`, `meeting-chat-view.swift` | Modify | Round 5. Names in the source list previews, the Referenced passage banner and the export Sources |
+| `S/native-app/speaker-backfill-service.swift` | Modify | Round 5. Skips the labels capture skips |
 | `T/` new tests for five suites and one changed file | Create, Modify | Round 5. Synthetic fixtures only |
-| `S/muesli-core/speaker-identity-store.swift`, `dictation-store.swift` | Modify | Round 6. A store write, a merge and an undo post `SpeakerNameChanges` |
-| `S/muesli-native-app/speaker-name-citation-text.swift`, `meeting-chat-citation-view.swift` | Modify | Round 6. `followShownExcerpts` reads again on a name change and on a participants change |
-| `S/muesli-native-app/meeting-session.swift` | Modify | Round 6. `summaryLeftToCaller` holds the one summary request of a resumed stop |
-| `S/muesli-native-app/muesli-controller.swift` | Modify | Round 6. `attachStopSummaryHooks` sets the flag. The covered test reads `mergedResumeResult` and `pendingResumePriorTranscript` |
-| `S/muesli-native-app/speaker-name-history-sql.swift`, `chat-history-sql.swift` | Modify | Round 6. Read all applied names in one query from the attached source |
-| `S/muesli-native-app/meeting-chat-exporter.swift` | Modify | Round 6. Reads names off the main thread and keeps the same text |
-| `muesli-app/database-schema.md` | Modify | Round 6. The wrong sentence about forgetting voices, fixed |
+| `S/transcriber-core/speaker-identity-store.swift`, `dictation-store.swift` | Modify | Round 6. A store write, a merge and an undo post `SpeakerNameChanges` |
+| `S/native-app/speaker-name-citation-text.swift`, `meeting-chat-citation-view.swift` | Modify | Round 6. `followShownExcerpts` reads again on a name change and on a participants change |
+| `S/native-app/meeting-session.swift` | Modify | Round 6. `summaryLeftToCaller` holds the one summary request of a resumed stop |
+| `S/native-app/controller.swift` | Modify | Round 6. `attachStopSummaryHooks` sets the flag. The covered test reads `mergedResumeResult` and `pendingResumePriorTranscript` |
+| `S/native-app/speaker-name-history-sql.swift`, `chat-history-sql.swift` | Modify | Round 6. Read all applied names in one query from the attached source |
+| `S/native-app/meeting-chat-exporter.swift` | Modify | Round 6. Reads names off the main thread and keeps the same text |
+| `transcriber-app/database-schema.md` | Modify | Round 6. The wrong sentence about forgetting voices, fixed |
 | `T/` new tests for the round 6 suites and 21 strengthened files | Create, Modify | Round 6. Synthetic fixtures only |
-| `scripts/fork.sh`, `muesli-app/fork/README.md` | Modify | Orchestrator only |
-| `S/muesli-core/speaker-identity-store.swift` | Modify | Round 7. A confirmation made after a merge stays when that merge is undone |
-| `S/muesli-native-app/speaker-assignment-service.swift` | Modify | Round 7. `SpeakerNameTransaction` holds a sample removal and its matcher rerun |
-| `S/muesli-native-app/speaker-sample-player.swift` | Modify | Round 7. The file open, the player build and the play call run off the main actor |
-| `S/muesli-native-app/speaker-backfill-review-view.swift` | Modify | Round 7. A failed undo takes the batch rows and its rejections together, and the sheet close reads through a seam |
-| `S/muesli-native-app/meeting-detail-view.swift` | Modify | Round 7. The notes pane fallback and the late names load read through a seam, and a rename during the first names read reaches the view |
+| `scripts/fork.sh`, `transcriber-app/fork/README.md` | Modify | Orchestrator only |
+| `S/transcriber-core/speaker-identity-store.swift` | Modify | Round 7. A confirmation made after a merge stays when that merge is undone |
+| `S/native-app/speaker-assignment-service.swift` | Modify | Round 7. `SpeakerNameTransaction` holds a sample removal and its matcher rerun |
+| `S/native-app/speaker-sample-player.swift` | Modify | Round 7. The file open, the player build and the play call run off the main actor |
+| `S/native-app/speaker-backfill-review-view.swift` | Modify | Round 7. A failed undo takes the batch rows and its rejections together, and the sheet close reads through a seam |
+| `S/native-app/meeting-detail-view.swift` | Modify | Round 7. The notes pane fallback and the late names load read through a seam, and a rename during the first names read reaches the view |
 | `T/` new tests for the round 7 suites | Create, Modify | Round 7. `SpeakerMergeConfirmUndoTests`, `SpeakerSampleRemovalAtomicTests`, `SpeakerResumeEmptyNotesTests`, `SpeakerViewWiringTests`, `SpeakerDetailWiringTests`, `SpeakerPlaybackExportTests`, and strengthened files. Synthetic fixtures only |
 <!-- /ANCHOR:scope -->
 
@@ -202,7 +202,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | An applied assignment's name shows wherever the transcript is read: the meeting view, Markdown and PDF export, `muesli-cli meetings get` and `meetings update-notes`, and the summary input of a regenerated summary. Each resolves the exact label at read time. The saved transcript is never changed |
+| REQ-001 | An applied assignment's name shows wherever the transcript is read: the meeting view, Markdown and PDF export, `transcriber-cli meetings get` and `meetings update-notes`, and the summary input of a regenerated summary. Each resolves the exact label at read time. The saved transcript is never changed |
 | REQ-002 | "Who is this" applies and locks the choice, and the print with enough speech teaches |
 | REQ-003 | No automatic pass, backfill included, changes a locked assignment |
 | REQ-004 | A rejected person is never suggested again for that label |
@@ -277,7 +277,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Dependency | Phase 1 store, display-name call and matcher | Nothing to show without them | Phase 2 starts only after phase 1's gate and build pass |
 | Risk | Backfill aligns a re-diarized speaker to the wrong label | High | Alignment needs a clear overlap majority, else skips. Suggestions only. Batch undo |
 | Risk | A new `DashboardTab` case breaks an exhaustive switch | Medium | Slice 2G owns every file that switches over the enum, found with `rg -l "case \.dictionary"` |
-| Risk | UI misses the design system | Medium | `MuesliTheme`, `SettingsRow` and the type scale from `muesli-app/AGENTS.md`, checked by hand |
+| Risk | UI misses the design system | Medium | `TranscriberTheme`, `SettingsRow` and the type scale from `transcriber-app/AGENTS.md`, checked by hand |
 | Risk | A surface reads `raw_transcript` without the layer | Medium | The inventory in `plan.md` lists every reader. The surface suite checks the four in scope |
 | Risk | A re-transcription renumbers the speakers of a meeting, so assignments kept on the old labels resolve on the wrong speakers on every surface | High | Answered 2026-12-08, "Capture prints, re-match". Re-transcription re-matches by voice, never by label (parent ADR-007, built in phase 1 round 3). The operator confirmed the rule on 2026-12-08, and round 4 shows the dropped names |
 | Dependency | A stored summary is generated text | Low | A rename reaches it only when the summary is regenerated. Stated in the parent ADR-002 |
@@ -355,7 +355,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### US-003: See names wherever I read a meeting (Priority: P0)
 
-**As a** meeting organiser, **I want** a name I applied to show in exports, in `muesli-cli` output and in a regenerated summary, **so that** recaps and notes say who spoke.
+**As a** meeting organiser, **I want** a name I applied to show in exports, in `transcriber-cli` output and in a regenerated summary, **so that** recaps and notes say who spoke.
 
 **Acceptance criteria:** see `acceptance-criteria.md` (rows referencing this story).
 

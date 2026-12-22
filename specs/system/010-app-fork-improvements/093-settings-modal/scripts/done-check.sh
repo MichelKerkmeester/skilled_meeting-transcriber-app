@@ -27,13 +27,13 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="418aa70b"
 MIN_TESTS=2928
 RENDER_COUNT=203
-SRC="app/muesli-native/sources/muesli-native-app"
-CORE="app/muesli-native/sources/muesli-core"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 WINDOW="$SRC/settings-window.swift"
-TABS="$SRC/muesli-toolbar-tabs.swift"
+TABS="$SRC/toolbar-tabs.swift"
 LIST="$SRC/settings-section-list.swift"
-CONTROLLER="$SRC/muesli-controller.swift"
+CONTROLLER="$SRC/controller.swift"
 SIDEBAR="$SRC/sidebar-view.swift"
 ORDER="$SRC/sidebar-order.swift"
 NEW_TESTS="$TESTS/settings-window-tests.swift"
@@ -63,11 +63,11 @@ if [ -n "$CODE" ]; then
               'static let preferenceKey = "settings.window.tab.v1"' "static let baseSize = CGSize(width: 940, height: 640)" \
               "struct SettingsWindowSearch: Equatable {" "struct SettingsWindowContent: View {" \
               "final class SettingsPanelWindow: NSWindow {" "final class SettingsWindowController: NSObject, NSWindowDelegate {" \
-              "MuesliToolbarTabs(tabs: tabs, selection: tabSelection" "onEmptyEscape: onClose"; do
+              "TranscriberToolbarTabs(tabs: tabs, selection: tabSelection" "onEmptyEscape: onClose"; do
     has "$CODE" "$WINDOW" "$want" || leg=0
   done
-  for want in "struct MuesliToolbarTabs<ID: Hashable>: View {" "struct MuesliToolbarTabButton<ID: Hashable>: View {" \
-              "enum MuesliToolbarTabsKeys {" ".onKeyPress(.leftArrow)" ".onKeyPress(.home)"; do
+  for want in "struct TranscriberToolbarTabs<ID: Hashable>: View {" "struct TranscriberToolbarTabButton<ID: Hashable>: View {" \
+              "enum TranscriberToolbarTabsKeys {" ".onKeyPress(.leftArrow)" ".onKeyPress(.home)"; do
     has "$CODE" "$TABS" "$want" || leg=0
   done
 fi
@@ -80,7 +80,7 @@ if [ -n "$CODE" ]; then
   leg=1
   window="$(blob "$CODE" "$WINDOW")"
   for want in "override func cancelOperation(_ sender: Any?) {" "standardWindowButton(.miniaturizeButton)?.isEnabled = false" \
-              "standardWindowButton(.zoomButton)?.isEnabled = false" "MuesliZoom.didChangeNotification" \
+              "standardWindowButton(.zoomButton)?.isEnabled = false" "TranscriberZoom.didChangeNotification" \
               "styleMask: [.titled, .closable, .fullSizeContentView]"; do
     grep -Fq -- "$want" <<< "$window" || leg=0
   done
@@ -118,7 +118,7 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$CORE/ui-inspection.swift" 'case "settings", "preferences": return .settings' || leg=0
   has "$CODE" "$SRC/ui-inspection-server.swift" "case .settings: return NSApp.windows.first" || leg=0
 fi
-report "$leg" "every caller goes through openSettings, the sidebar keeps Chat and one Settings row with the merged badge, and muesli-cli ui reads the settings window"
+report "$leg" "every caller goes through openSettings, the sidebar keeps Chat and one Settings row with the merged badge, and transcriber-cli ui reads the settings window"
 
 # 4. Named tests, registered in the gate filters.
 leg=0
@@ -132,7 +132,7 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$NEW_TESTS" "$want" || leg=0
   done
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in SettingsWindowTabsTests SettingsWindowRoutingTests SettingsWindowSearchTests MuesliToolbarTabsKeysTests \
+  for suite in SettingsWindowTabsTests SettingsWindowRoutingTests SettingsWindowSearchTests TranscriberToolbarTabsKeysTests \
                SettingsSectionListTests SidebarSectionTests SidebarShortcutTests ComputerUseSettingsTests UIInspectionTests; do
     grep -qx "$suite" <<< "$filters" || leg=0
   done
@@ -145,7 +145,7 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Settings window and toolbar tabs" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI's Tabs in its" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html '<h3 id="settings-window">Settings Window and Toolbar Tabs</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="settings-window">Settings Window and Toolbar Tabs</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Settings window, as toolbar tabs" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -194,7 +194,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

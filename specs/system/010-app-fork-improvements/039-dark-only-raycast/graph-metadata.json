@@ -19,7 +19,7 @@
       "dark only raycast tasks",
       "dark only raycast acceptance criteria",
       "dark only raycast implementation summary",
-      "muesli dark only"
+      "Skilled Transcriber dark only"
     ],
     "key_topics": [
       "dark",
@@ -42,13 +42,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "muesli-app/AGENTS.md",
-      "scratch/contrast.py",
-      "scratch/039.patch",
-      "scripts/fork.sh",
-      "scratch/contrast-table.tsv",
-      "muesli-app/design-system/styles/mapping.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -82,43 +76,13 @@
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
-        "source": "derived"
-      },
-      {
-        "name": "contrast.py",
-        "kind": "file",
-        "path": "scratch/contrast.py",
-        "source": "derived"
-      },
-      {
-        "name": "039.patch",
-        "kind": "file",
-        "path": "scratch/039.patch",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "contrast-table.tsv",
-        "kind": "file",
-        "path": "scratch/contrast-table.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "mapping.md",
-        "kind": "doc",
-        "path": "muesli-app/design-system/styles/mapping.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -148,13 +112,13 @@
         "source": "derived"
       },
       {
-        "name": "Handoff Criteria",
+        "name": "Implementation Plan",
         "kind": "proper_noun",
-        "path": "spec.md",
+        "path": "plan.md",
         "source": "derived"
       },
       {
-        "name": "Implementation Plan",
+        "name": "How Skilled Transcriber",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -194,11 +158,41 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The operator asked to \"delete all modes except dark mode\" and to \"make sure dark mode is designed with raycast design md\"",
     "created_at": "2026-12-11T13:19:58.222Z",
-    "last_save_at": "2026-12-14T19:59:22.197Z",
+    "last_save_at": "2026-12-21T23:51:01.089Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +202,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f40559d8f7dc920e2e0e9297072952888d8e07ef304d6e6ea3adea0978ff76d8",
+    "source_fingerprint": "sha256:1c98afa88dffcd9e9494843b6e4cfcf44be926e6d95909b5bcd8a5cc99117ece",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bc7824512ad9d2ecea6b7ad8bc6fdae31c7705422972b615deef2185f4e00320",
-      "plan.md": "c74749b7e2a25107a7a2d72c72bc5534b8c49d811bb72426aa693e4ed98ffbac",
-      "tasks.md": "3024895f0c55e8435a25c09b9b2de2935f99430a7cb47c64eb3418a5fa69dc31",
-      "implementation-summary.md": "cdc76aab9bfda7362384a29eb2a3304dd0a512f6b3a731557f38c4dff6cce544"
+      "spec.md": "ba5c2ab1ac426752c8fe66a1c827edaee1bd7dd548b80900d977873766d168bb",
+      "plan.md": "b4ede08a33dd4a937b214ea72b03979b1e94bb8cbe31721b378b911308c1d345",
+      "tasks.md": "67040b5d8d3d59104eba458d6120919affbab8c73a6a9765253b478c462e6f3b",
+      "implementation-summary.md": "27923a95b5b7f3872fc91a8f4b4aa804f7702fd236aa09e4a8ef74a381436030"
     },
     "last_active_child_id": null,
     "last_active_at": null

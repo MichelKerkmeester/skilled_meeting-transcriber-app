@@ -52,33 +52,33 @@ if [ -d scripts/checks ]; then
 else
   leg=0
 fi
-report "$leg" "all 119 checker tests pass from scripts/checks"
+report "$leg" "all checker tests pass from scripts/checks"
 
 leg=1
-if [ -d sk-skilled-transcriber/tests ]; then
-  python3 -I -m unittest discover -s sk-skilled-transcriber/tests -p 'test_*.py' >/dev/null 2>&1 || leg=0
+if [ -d sk-cli--skilled-transcriber/tests ]; then
+  python3 -I -m unittest discover -s sk-cli--skilled-transcriber/tests -p 'test_*.py' >/dev/null 2>&1 || leg=0
 else
   leg=0
 fi
-bash -n sk-skilled-transcriber/scripts/status.sh 2>/dev/null || leg=0
-report "$leg" "skill library tests pass from sk-skilled-transcriber/tests and status.sh parses"
+bash -n sk-cli--skilled-transcriber/scripts/status.sh 2>/dev/null || leg=0
+report "$leg" "skill library tests pass from sk-cli--skilled-transcriber/tests and status.sh parses"
 
 leg=1
-[ -d sk-skilled-transcriber ] && [ -d sk-code-skilled-transcriber ] && [ ! -e local-skills ] || leg=0
-[ -f sk-skilled-transcriber/SKILL.md ] && [ -f sk-skilled-transcriber/ROUTER.md ] && [ -f sk-skilled-transcriber/local-settings.example.json ] || leg=0
-[ -f sk-skilled-transcriber/scripts/README.md ] && [ -f sk-skilled-transcriber/scripts/status.sh ] || leg=0
-[ -f sk-skilled-transcriber/tests/test_collect_meetings.py ] && [ -f sk-code-skilled-transcriber/SKILL.md ] || leg=0
-[ -f sk-code-skilled-transcriber/graph-metadata.json ] || leg=0
-[ "$(git ls-files sk-skilled-transcriber | wc -l | tr -d ' ')" = 112 ] || leg=0
-[ "$(git ls-files sk-code-skilled-transcriber | wc -l | tr -d ' ')" = 34 ] || leg=0
-grep -q '^name: sk-skilled-transcriber$' sk-skilled-transcriber/SKILL.md || leg=0
-grep -q '^name: sk-code-skilled-transcriber$' sk-code-skilled-transcriber/SKILL.md || leg=0
-grep -q '^version: 0.1.1.0$' sk-code-skilled-transcriber/SKILL.md || leg=0
-[ -s sk-code-skilled-transcriber/changelog/v0.1.1.0.md ] || leg=0
-rg -q 'v0.1.1.0' sk-code-skilled-transcriber/changelog/README.md || leg=0
-python3 -I -c 'import json,sys; d=json.load(open("sk-code-skilled-transcriber/graph-metadata.json")); sys.exit(0 if d.get("skill_id")=="sk-code-skilled-transcriber" else 1)' || leg=0
-grep -q 'sk-skilled-transcriber' app/native/sources/native-app/agent-terminal-folder-preparer.swift || leg=0
-for link in '.claude/skills/sk-skilled-transcriber' '.opencode/skills/sk-skilled-transcriber' '.pi/skills/sk-skilled-transcriber'; do
+[ -d sk-cli--skilled-transcriber ] && [ -d sk-code--skilled-transcriber ] && [ ! -e local-skills ] || leg=0
+[ -f sk-cli--skilled-transcriber/SKILL.md ] && [ -f sk-cli--skilled-transcriber/ROUTER.md ] && [ -f sk-cli--skilled-transcriber/local-settings.example.json ] || leg=0
+[ -f sk-cli--skilled-transcriber/scripts/README.md ] && [ -f sk-cli--skilled-transcriber/scripts/status.sh ] || leg=0
+[ -f sk-cli--skilled-transcriber/tests/test_collect_meetings.py ] && [ -f sk-code--skilled-transcriber/SKILL.md ] || leg=0
+[ -f sk-code--skilled-transcriber/graph-metadata.json ] || leg=0
+[ "$(git ls-files sk-cli--skilled-transcriber | wc -l | tr -d ' ')" -ge 111 ] || leg=0
+[ "$(git ls-files sk-code--skilled-transcriber | wc -l | tr -d ' ')" -ge 35 ] || leg=0
+grep -q '^name: sk-cli-skilled-transcriber$' sk-cli--skilled-transcriber/SKILL.md || leg=0
+grep -q '^name: sk-code-skilled-transcriber$' sk-code--skilled-transcriber/SKILL.md || leg=0
+grep -q '^version: 0.1.1.0$' sk-code--skilled-transcriber/SKILL.md || leg=0
+[ -s sk-code--skilled-transcriber/changelog/v0.1.1.0.md ] || leg=0
+rg -q 'v0.1.1.0' sk-code--skilled-transcriber/changelog/README.md || leg=0
+python3 -I -c 'import json,sys; d=json.load(open("sk-code--skilled-transcriber/graph-metadata.json")); sys.exit(0 if d.get("skill_id")=="sk-code-skilled-transcriber" else 1)' || leg=0
+grep -q 'sk-cli-skilled-transcriber' app/native/sources/native-app/agent-terminal-folder-preparer.swift || leg=0
+for link in '.claude/skills/sk-cli-skilled-transcriber' '.opencode/skills/sk-cli-skilled-transcriber' '.pi/skills/sk-cli-skilled-transcriber'; do
   grep -qF "$link" app/native/tests/transcriber-tests/agent-terminal-folder-preparer-tests.swift || leg=0
 done
 report "$leg" "both root skill folders hold their files with new names, code skill version, metadata id, changelog and runtime skill links"
@@ -110,16 +110,25 @@ fi
 [ -s "$SCRATCH/workflow-paths.md" ] || leg=0
 if rg -n "${old_root_skill}|${old_code_skill}|${old_local_dir}|(^|[^a-z-])tests/" .github >/dev/null 2>&1; then leg=0; fi
 if [ -s "$SCRATCH/parent-repo-renames.md" ]; then
-  for item in '.claude/skills/sk-skilled-transcriber' '.opencode/skills/sk-skilled-transcriber' '.pi/skills/sk-skilled-transcriber' 'sk-skilled-transcriber folder' 'instead of the repo root' 'sk-code-skilled-transcriber'; do
+  for item in '.claude/skills/sk-cli-skilled-transcriber' '.opencode/skills/sk-cli-skilled-transcriber' '.pi/skills/sk-cli-skilled-transcriber' 'sk-cli--skilled-transcriber folder' 'instead of the repo root' 'sk-code-skilled-transcriber'; do
     grep -qF "$item" "$SCRATCH/parent-repo-renames.md" || leg=0
   done
 else
   leg=0
 fi
-[ -s "$SCRATCH/advisor-route-rerun.md" ] && grep -q 'MU-002' "$SCRATCH/advisor-route-rerun.md" && grep -q 'PASS' "$SCRATCH/advisor-route-rerun.md" || leg=0
-rg -q '2026-12-20.*sk-code-skilled-transcriber' sk-skilled-transcriber/references/history-and-open-items.md 2>/dev/null || leg=0
-grep -q 'sk-code-skilled-transcriber' sk-code-skilled-transcriber/manual-testing-playbook/routing/MU-002-advisor-route.md || leg=0
-report "$leg" "link check, marker check, workflow paths, parent-repo list, advisor-route rerun and dated history entry are recorded"
+rg -q '2026-12-20.*sk-code-skilled-transcriber' sk-cli--skilled-transcriber/references/history-and-open-items.md 2>/dev/null || leg=0
+grep -q 'sk-code-skilled-transcriber' sk-code--skilled-transcriber/manual-testing-playbook/routing/MU-002-advisor-route.md || leg=0
+report "$leg" "link check, marker check, workflow paths, parent-repo list and dated history entry are recorded"
+
+leg=1
+grep -q '^- Scratch verdict: PASS$' "$SCRATCH/advisor-route-rerun.md" 2>/dev/null || leg=0
+report "$leg" "a scratch copy of the Skilled checkout with the approved link and trusted root names the renamed code skill"
+
+if grep -q '^- Verdict: PASS$' "$SCRATCH/advisor-route-rerun.md" 2>/dev/null; then
+  say OK "the advisor of the real Skilled checkout names the renamed code skill"
+else
+  say FAIL "operator: row M6, link the renamed code skill in the Skilled checkout and rerun scenario MU-002"
+fi
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

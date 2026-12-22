@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Superseded: replaced by 093-settings-modal, 056-raycast-models-list and 054-raycast-shared-search, closed on 2026-12-18 |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/049` at `4391285` and handed back as `scratch/049.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/049` at `4391285` and handed back as `scratch/049.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 49 of 49 |
 | **Predecessor** | 047-raycast-layout-fidelity |
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Settings screens (26 to 30) and the Models screens (31 to 35) of the approved mockup (`settings.png` and section 3.7 of the 041 layout proposal), their tests, screenshots and records. People and Chat are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the Settings screens (26 to 30) and the Models screens (31 to 35) of the approved mockup (`settings.png` and section 3.7 of the 041 layout proposal), their tests, screenshots and records. People and Chat are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `4391285`: the fidelity pass, People (855f64e after the history rewrite) and the review-fix pass with the 196 point sidebar.
@@ -118,7 +118,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The comparison images in `~/muesli-recovery/049-work/sbs/` show each changed screen next to the mockup and the 4391285 render.
+- **SC-001**: The comparison images in `~/transcriber-recovery/049-work/sbs/` show each changed screen next to the mockup and the 4391285 render.
 - **SC-002**: `git apply --check` of `scratch/049.patch` exits 0 on a fresh `4391285`.
 <!-- /ANCHOR:success-criteria -->
 

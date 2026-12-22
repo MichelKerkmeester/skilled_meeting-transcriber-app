@@ -1,9 +1,9 @@
 ---
-title: "Muesli Meetings System Spec Track"
-description: "Spec folders that build and maintain the Muesli Meetings system itself. They ship with the repository."
+title: "Skilled Transcriber Meetings System Spec Track"
+description: "Spec folders that build and maintain the Skilled Transcriber Meetings system itself. They ship with the repository."
 trigger_phrases:
   - "system spec track"
-  - "muesli meetings system specs"
+  - "Skilled Transcriber meetings system specs"
 ---
 
 # System
@@ -14,7 +14,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`system/` is for work on the Muesli Meetings system itself: the Muesli app fork, the skill, its scripts and references, and the research behind them. The 16 packets sit directly under `system/`, numbered in chronological order of creation from `001-muesli-meetings-skill` to `016-speaker-identification`. The track ships with the repository. Each packet's heavy evidence, such as logs, patches, screenshots and review lineages, stays on the machine, so only the packet documents are tracked.
+`system/` is for work on the Skilled Transcriber Meetings system itself: the Skilled Transcriber app fork, the skill, its scripts and references, and the research behind them. The 16 packets sit directly under `system/`, numbered in chronological order of creation from `001-skilled-transcriber-meetings-skill` to `016-speaker-identification`. The track ships with the repository. Each packet's heavy evidence, such as logs, patches, screenshots and review lineages, stays on the machine, so only the packet documents are tracked.
 
 | Path | Tracked by git | Purpose |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ trigger_phrases:
 
 | Folder | Created | Work |
 | --- | --- | --- |
-| `001-muesli-meetings-skill/` | 2026-11-28 | Muesli Meetings system and operator skill |
+| `001-skilled-transcriber-meetings-skill/` | 2026-11-28 | Skilled Transcriber Meetings system and operator skill |
 | `002-skill-upgrade-cli-and-workflows/` | 2026-12-01 | Skill upgrade: CLI capabilities and improvement workflows |
 | `003-library-open-items/` | 2026-12-01 | Library open items |
 | `004-external-style-readme/` | 2026-12-02 | External-style README |

@@ -12,7 +12,7 @@
   "derived": {
     "trigger_phrases": [
       "ui ux improvement loop",
-      "graph loop for iterative muesli ui and ux",
+      "graph loop for iterative Skilled Transcriber ui and ux",
       "ui ux improvement loop plan",
       "ui ux improvement loop tasks",
       "ui ux improvement loop acceptance criteria",
@@ -26,14 +26,14 @@
       "loop",
       "graph",
       "iterative",
-      "muesli",
+      "skilled",
+      "transcriber",
       "plan",
       "tasks",
       "acceptance",
       "criteria",
       "goal",
-      "decisions",
-      "closure"
+      "decisions"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -117,6 +117,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Problem Statement Eight Raycast",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -129,19 +135,13 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Meeting Transcriptions",
+        "name": "Skilled Transcriber Meeting Transcriptions",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
         "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "File Path",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -177,12 +177,6 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow Designer",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -193,11 +187,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Eight Raycast UI and UX items (050, 052 to 058) were worked by in-session Opus medium agents that end with their session",
     "created_at": "2026-12-12T17:16:35Z",
-    "last_save_at": "2026-12-18T21:06:46.667Z",
+    "last_save_at": "2026-12-21T23:51:01.660Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,14 +209,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4f8b39b9b117b93997686260ce3f54b24a16aa38799a7bf575c3c2d4aac0a4aa",
+    "source_fingerprint": "sha256:e93daa09da4fa2f4d81b235808370d83b83652ed6d955a4808d3f8d4063e3d94",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "56f7420f6a068cc583c18fe8a1594d68438b767ddb674a961ee39a00442acd57",
-      "plan.md": "c65976a4783760c2e629b9c2b8eaada99d99ed8add96930a0e9a39e1a8f285a7",
-      "tasks.md": "6dbd761f08ff0968e166f288b00a07d2afb07a09b6c876eefc9b9d5dbd49eeb7",
-      "decision-record.md": "843e43ecf1fe29554f78898c79ea312bb54041de581d5f600dd6f3302c7c07ba",
-      "implementation-summary.md": "a8d729723b3acc8b34d9297801bf4cc9464ba880b911db2d9bdba76a2c41a010"
+      "spec.md": "30f9daf535b0cc72c62f97b0925db52f1b5961f424d71341c55722168639a9df",
+      "plan.md": "50ce40c11dcddf7b0f4b7914da00e51f2960dbe6bd1e4ddb955340b3f207b92c",
+      "tasks.md": "93046ed9a0ec6cc356db680299950224f28eb85b460f852638c6dddf8d6b4b70",
+      "decision-record.md": "0fdb85b57eefd2ca783e36e9eceae4b7019223b32964854e3786c7f0ef9166f1",
+      "implementation-summary.md": "f8bad78f97baec5838a28a84717251709daa1ee257e29eec64fc158ebc58adec"
     },
     "last_active_child_id": null,
     "last_active_at": null

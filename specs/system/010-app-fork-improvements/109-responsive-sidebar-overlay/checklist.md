@@ -21,7 +21,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-005 The overlay closes on an outside click or tap, the collapse button, Escape, a chosen destination and the window growing past the breakpoint. Met: `ResponsiveSidebarTests`, `OverlayDismissLayerTests`, done-check leg 3.
 - [x] CHK-006 Focus moves into the overlay on open and returns to the rail toggle on close, VoiceOver focus moves to the labelled modal Sidebar region and the scrim is hidden from accessibility. Met: `DashboardSidebarOverlay`, `DashboardContentLayout`, done-check leg 5.
 - [x] CHK-007 Wide mode keeps today's behaviour and the remembered collapse choice survives a compact round trip untouched. Met: `ResponsiveSidebarTests`, done-check leg 3.
-- [x] CHK-008 Dismissal is the reusable `MuesliOverlayDismissLayer` with `outsideClick` and `escape` triggers and a protected frame, used behind the overlay and not inside the sidebar. Met: `OverlayDismissLayerTests`, done-check leg 3.
+- [x] CHK-008 Dismissal is the reusable `TranscriberOverlayDismissLayer` with `outsideClick` and `escape` triggers and a protected frame, used behind the overlay and not inside the sidebar. Met: `OverlayDismissLayerTests`, done-check leg 3.
 - [x] CHK-009 Motion is the theme navigation slide and fade, removed under Reduce Motion. Met: `DashboardSidebarOverlay`, done-check leg 5.
 - [x] CHK-010 Sidebar, Sidebar overlay and Overlay dismiss layer are registered in `components.json` with tiers and enum axes, with five-heading README entries naming their references, HTML specimens and the mapping ledger row. Met: `DesignSystemManifestTests`, done-check leg 7.
 
@@ -107,7 +107,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/muesli-native/sources/muesli-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and research live in the packet folder
 <!-- /ANCHOR:file-org -->
 

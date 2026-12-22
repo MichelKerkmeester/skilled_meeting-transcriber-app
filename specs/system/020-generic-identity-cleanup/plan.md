@@ -21,7 +21,7 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3.9+, Bash, JavaScript, Markdown, JSON |
-| **Framework** | Muesli skill scripts and docs |
+| **Framework** | Skilled Transcriber skill scripts and docs |
 | **Storage** | Git-ignored `local-settings.json` for local folder names |
 | **Testing** | `unittest`, `status.sh`, resummarize list/validate, typed doc validators, strict packet validation |
 
@@ -55,7 +55,7 @@ Exact textual genericization for docs/fixtures plus a local-configuration indire
 
 ### Key Components
 - **Skill text and snapshots**: operator wording, neutral examples, example vocabulary.
-- **Filing hook**: `company_folder` / `MUESLI_COMPANY_FOLDER` for rule 9.
+- **Filing hook**: `company_folder` / `TRANSCRIBER_COMPANY_FOLDER` for rule 9.
 - **Specs and scripts**: generic parent-repo words, neutral fixtures, `~` and `$HOME` paths.
 
 ### Data Flow

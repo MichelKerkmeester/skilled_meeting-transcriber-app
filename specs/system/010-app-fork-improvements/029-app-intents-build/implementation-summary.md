@@ -16,8 +16,8 @@ _memory:
     blockers: []
     key_files:
       - "scripts/fork.sh"
-      - "muesli-app/scripts/build_native_app.sh"
-      - "muesli-app/native/muesli-xcode/project.yml"
+      - "transcriber-app/scripts/build_native_app.sh"
+      - "transcriber-app/native/xcode/project.yml"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-029-app-intents-build"
@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "c2a0d5b8-6ca1-43b3-9270-872970d69744"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T00:35:02Z"
       locatorKind: "transcript_path"
       version: 1
@@ -57,17 +57,17 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-`bash scripts/fork.sh build` now builds the app through xcodebuild. The staged app holds `Contents/Resources/Metadata.appintents` with the six muesli actions, and `verify_app` fails when the metadata is missing or lacks one of them. Nothing was installed.
+`bash scripts/fork.sh build` now builds the app through xcodebuild. The staged app holds `Contents/Resources/Metadata.appintents` with the six Skilled Transcriber actions, and `verify_app` fails when the metadata is missing or lacks one of them. Nothing was installed.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `scripts/fork.sh` | Modified | The Xcode path, a settings file that leaves out two kinds of file, `verify_shortcuts` and the unregister step |
-| `muesli-app/fork/README.md` | Modified | Build settings, the seventh check and the change row |
-| `muesli-app/ARCHITECTURE.md` | Modified | The build paragraph, ADR-010 superseded by ADR-012 |
-| `muesli-app/feature-catalog/app-shell/app-intents.md` | Modified | The fork build carries the metadata |
-| `muesli-app/manual-testing-playbook/app-shell/app-intents.md` | Modified | The skip precondition |
+| `transcriber-app/fork/README.md` | Modified | Build settings, the seventh check and the change row |
+| `transcriber-app/ARCHITECTURE.md` | Modified | The build paragraph, ADR-010 superseded by ADR-012 |
+| `transcriber-app/feature-catalog/app-shell/app-intents.md` | Modified | The fork build carries the metadata |
+| `transcriber-app/manual-testing-playbook/app-shell/app-intents.md` | Modified | The skip precondition |
 | `references/history-and-open-items.md` | Modified | One dated line |
 <!-- /ANCHOR:what-built -->
 

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The Muesli skill now finds vocabulary misses across meetings, exports a key-free dictionary, states that custom words do not reach meeting transcripts and reviews the folder tree against the filing rules."
+description: "The Skilled Transcriber skill now finds vocabulary misses across meetings, exports a key-free dictionary, states that custom words do not reach meeting transcripts and reviews the folder tree against the filing rules."
 trigger_phrases:
   - "vocabulary folder improvement implementation summary"
 importance_tier: "normal"
@@ -20,12 +20,12 @@ _memory:
       - "AGENTS.md"
     session_dedup:
       fingerprint: "sha256:633460724705152f958392f446475c0cde4e2b5547b4bf59abb5c1f677f7d886"
-      session_id: "muesli-skill-upgrade-2026-12-01"
+      session_id: "transcriber-skill-upgrade-2026-12-01"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "daa8b8f3-72c8-49b4-a6bb-05f20bd2f267"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meetings"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meetings"
       savedAt: "2026-12-01T19:52:48Z"
       locatorKind: "transcript_path"
       version: 1
@@ -99,7 +99,7 @@ T009's Verify clause was amended during the phase. The clause as it stands in `t
 |----------|-----|
 | `export` writes three named fields rather than copying the vocabulary block | `config.json` holds API keys, and a whitelist cannot leak a field nobody named |
 | `scan` skips matches equal to the replacement | Otherwise the right name itself would count as a miss of its own entry |
-| `export` exits 2 when `custom_words` is missing | A Muesli update that renames the key should stop the work with a named error |
+| `export` exits 2 when `custom_words` is missing | A Skilled Transcriber update that renames the key should stop the work with a named error |
 | Reviews propose and never change entries or folders | Vocabulary values and folders stay the operator's, and the app owns folder creation |
 <!-- /ANCHOR:decisions -->
 
@@ -117,14 +117,14 @@ T009's Verify clause was amended during the phase. The clause as it stands in `t
 | `validate_document.py` on every edited doc | 0 issues |
 | `bash scripts/status.sh` | Exit 0, no `FAIL` line |
 | Router on "review my folder structure" | Selects `references/filing.md` |
-| DeepSeek review round 1 (`deepseek-flash` via `vibe`, redacted copy) | `export.json` exit_code 0, outcome finished, REQUESTED_CHANGES. Fixed here: `scan` exits 1 when `--from` is after `--to`, `export` refuses an `--output` inside Muesli's folder, and the vocabulary review points at §4 rather than the template section |
-| Script after the fixes | Reversed range: exit 1. `--output` at Muesli's `config.json`: exit 1, and the file's modified time is unchanged. Export to a temp folder: exit 0, 34 entries, mode 600. The scan still reports 28 |
-| Declined: casefolding the replacement check | Folding case would make a casing-only entry such as `muesli` to `Muesli` count nothing. The comment in the script now says why the check stays case-sensitive |
+| DeepSeek review round 1 (`deepseek-flash` via `vibe`, redacted copy) | `export.json` exit_code 0, outcome finished, REQUESTED_CHANGES. Fixed here: `scan` exits 1 when `--from` is after `--to`, `export` refuses an `--output` inside Skilled Transcriber's folder, and the vocabulary review points at §4 rather than the template section |
+| Script after the fixes | Reversed range: exit 1. `--output` at Skilled Transcriber's `config.json`: exit 1, and the file's modified time is unchanged. Export to a temp folder: exit 0, 34 entries, mode 600. The scan still reports 28 |
+| Declined: casefolding the replacement check | Folding case would make a casing-only entry such as `Skilled Transcriber` to `Skilled Transcriber` count nothing. The comment in the script now says why the check stays case-sensitive |
 | DeepSeek review round 2 | `export.json` exit_code 0, outcome finished, COMMENTED with no P0 or P1. All eight fixes and both declines verified. Three of five P2s fixed: `DB=` moved above the table that uses it, full CLI path in the IMP-001 and IMP-002 steps, "cli help" added to the router. A first attempt failed on a backend 502 and was rerun |
-| Amendment: review fixes on the operator's request | Router: whole-word matching, prose and machine lists identical for all nine intents, missing references reported. `AGENTS.md`: the summary call named as the one outside-service exception, the new references and script in its load list, registry and file map. System map: `muesli-cli` defined once as the full app path |
-| Router regression over 86 prompts | 6 changed, all intended: "remove the duplicate meeting", "how do I set up the Muesli client" and "reprofile my settings" no longer misroute. "what happened today" and "open items for me this week" now reach the recap reference. IMP-004 now loads `filing.md` alone, as its scenario expects |
+| Amendment: review fixes on the operator's request | Router: whole-word matching, prose and machine lists identical for all nine intents, missing references reported. `AGENTS.md`: the summary call named as the one outside-service exception, the new references and script in its load list, registry and file map. System map: `transcriber-cli` defined once as the full app path |
+| Router regression over 86 prompts | 6 changed, all intended: "remove the duplicate meeting", "how do I set up the Skilled Transcriber client" and "reprofile my settings" no longer misroute. "what happened today" and "open items for me this week" now reach the recap reference. IMP-004 now loads `filing.md` alone, as its scenario expects |
 | Router missing-file check | A renamed mapped reference returns `missing_resources` with `needs_disambiguation`, and the existing files load as before |
-| DeepSeek review round 3 (router and contract amendment) | `export.json` exit_code 0, outcome finished, REQUESTED_CHANGES with 2 P1 and 10 P2. Fixed: "improvements" lost its route, `SKILL.md` stated the boundary without the summary-call exception, -ing forms, hyphen boundaries, curly apostrophes, double-counted overlapping keywords, a distinct `MISSING_RESOURCE` load level, read-only loads of `data-model.md` and the history file in `AGENTS.md`, the `muesli-cli` replacement sentence, and "summaries of". Declined: filtering missing files before ranking, because a missing reference is meant to stop the route and be reported |
+| DeepSeek review round 3 (router and contract amendment) | `export.json` exit_code 0, outcome finished, REQUESTED_CHANGES with 2 P1 and 10 P2. Fixed: "improvements" lost its route, `SKILL.md` stated the boundary without the summary-call exception, -ing forms, hyphen boundaries, curly apostrophes, double-counted overlapping keywords, a distinct `MISSING_RESOURCE` load level, read-only loads of `data-model.md` and the history file in `AGENTS.md`, the `transcriber-cli` replacement sentence, and "summaries of". Declined: filtering missing files before ranking, because a missing reference is meant to stop the route and be reported |
 | Router regression after round 3 | 102 prompts against the previous fix: 11 changed, all better. IMP-004 again also loads `improving-meetings.md` after `filing.md`, as it did before this session |
 | Correction | An earlier note here said `context/README.md` fails the strict document validator. It does not: every document validator passes it with 0 issues, and the file records no failure |
 <!-- /ANCHOR:verification -->

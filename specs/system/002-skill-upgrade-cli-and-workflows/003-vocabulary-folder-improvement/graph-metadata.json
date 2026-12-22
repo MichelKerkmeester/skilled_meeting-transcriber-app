@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "vocabulary folder improvement",
       "phase 3 vocabulary folder improvement",
-      "muesli vocabulary review",
+      "Skilled Transcriber vocabulary review",
       "vocabulary folder improvement plan",
       "vocabulary folder improvement tasks",
       "vocabulary folder improvement goal",
@@ -24,14 +24,14 @@
       "folder",
       "improvement",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "review",
       "plan",
       "tasks",
       "goal",
       "implementation",
-      "summary",
-      "references"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -41,15 +41,8 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/vocabulary.py",
-      "references/templates-and-vocabulary.md",
-      "references/filing.md",
-      "references/system-map.md",
-      "references/history-and-open-items.md",
       "feature-catalog/feature-catalog.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      "changelog/v1.1.2.0.md",
-      "scripts/status.sh"
+      "manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [
       {
@@ -83,36 +76,6 @@
         "source": "derived"
       },
       {
-        "name": "vocabulary.py",
-        "kind": "file",
-        "path": "scripts/vocabulary.py",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "filing.md",
-        "kind": "doc",
-        "path": "references/filing.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "feature-catalog.md",
         "kind": "doc",
         "path": "feature-catalog/feature-catalog.md",
@@ -125,19 +88,13 @@
         "source": "derived"
       },
       {
-        "name": "v1.1.2.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.2.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -167,12 +124,6 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -195,11 +146,53 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`references/templates-and-vocabulary.md` line 68 says custom words \"affect new transcriptions only\", which a reader takes to include meetings",
     "created_at": "2026-12-01T17:58:09Z",
-    "last_save_at": "2026-12-14T19:59:14.260Z",
+    "last_save_at": "2026-12-21T23:50:51.213Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,14 +202,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cb73fcb11de12b8db8246a184a757f38be7be7abd59be29782d5f50cd0b53419",
+    "source_fingerprint": "sha256:59ac55f3921e3a44a186472a3b02c80c8692732e292549901e8df1dde376e8c4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "02d72a5aba19e659040c8379edce261d27a9a18f653924b89f2f16de95816a77",
-      "plan.md": "4499ae12536f13dbee37aadc04c6771167de68cab185adf028f32520dc93f9af",
+      "spec.md": "fef9aad124059198a36a0ce1017363f504dd6bc287b41982e03882eed8e3b9dd",
+      "plan.md": "61b835e851531a5e5ed22fa3e2f6229b7874296a9c721ba823134c6a0d7e2550",
       "tasks.md": "318d9a5b2126c74bbdcdd5a5e81da1924d9bed07f8c708d6736719de53ee796a",
-      "implementation-summary.md": "45a9b30e16ebc2be86ada67abc54bc6aa513ce06e5cda24f4bc2cfc5f6b0e7bc"
+      "implementation-summary.md": "17f97271d1af19bcc3338aefabcd3da7b3a0aa42ad419b864372d7e64661d274"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

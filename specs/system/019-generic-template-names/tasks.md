@@ -41,8 +41,8 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T003 Rename template names and identifiers in scripts, tests, snapshot and docs (`SKILL.md`, `ROUTER.md`, `AGENTS.md`, `README.md`, `USER-GUIDE.md`, references, catalog, playbook, packets). Verify: `git grep` finds no branded template names, identifiers or output keys.
-- [x] T004 Back up live config and database, then rename custom template names in `config.json` and matching `selected_template_name` rows in `muesli.db` with Muesli closed. Verify: config and database read-back shows `Meeting` and `Daily`; `PRAGMA integrity_check` prints `ok`.
-- [x] T005 Relaunch Muesli and refresh notes exports. Verify: `bash scripts/status.sh` exits 0; exports show generic Template headers with only the pre-existing unmatched file left.
+- [x] T004 Back up live config and database, then rename custom template names in `config.json` and matching `selected_template_name` rows in `transcriber.db` with Skilled Transcriber closed. Verify: config and database read-back shows `Meeting` and `Daily`; `PRAGMA integrity_check` prints `ok`.
+- [x] T005 Relaunch Skilled Transcriber and refresh notes exports. Verify: `bash scripts/status.sh` exits 0; exports show generic Template headers with only the pre-existing unmatched file left.
 - [x] T006 Add changelog v1.1.7.0, bump `SKILL.md` version and update history. Verify: `check_changelog_shape.py` passes; history has the rename row.
 <!-- /ANCHOR:phase-2 -->
 

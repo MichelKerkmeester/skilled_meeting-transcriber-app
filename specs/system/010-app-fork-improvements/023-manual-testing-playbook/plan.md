@@ -31,7 +31,7 @@ The orchestrator takes the catalog as the work list and cuts it into the same sl
 ### Carried Artifact
 - **Artifact**: one commit on `main`, made by the last task on the operator's go-ahead. No patch file is saved
 - **Size estimate**: L in files, about 179 new files. No code line changes
-- **Built in**: the work copy `$A`. `land` applies its one diff to `muesli-app/`
+- **Built in**: the work copy `$A`. `land` applies its one diff to `transcriber-app/`
 - **Order in the stack**: after phase 022. It reverts alone
 
 ### Unknowns
@@ -46,7 +46,7 @@ The orchestrator takes the catalog as the work list and cuts it into the same sl
 
 ### Definition of Ready
 - [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/022-feature-catalog/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: T001 records `prev-ok` at landing on 2026-12-08. The 2026-12-17 rewrite orphaned the old commit ids, so the command cannot re-run in this clone
-- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Evidence: T001 records a clean tree at landing. Packet 074 later moved `muesli-app/` to `app/`
+- [x] `git status --short -- transcriber-app scripts/fork.sh` prints nothing. Evidence: T001 records a clean tree at landing. Packet 074 later moved `transcriber-app/` to `app/`
 - [x] The catalog checker still ends with `violations=0`. Evidence: recorded at landing in `implementation-summary.md` (`entries=229 anchors=510 violations=0`). At the recB head the checker reports 148 pre-existing violations on the clean tree, outside this packet
 
 ### Definition of Done
@@ -82,12 +82,12 @@ catalog entries -> slices of 8 by category -> worker writes scenarios
 
 The names and the wording below are binding.
 
-- **Location.** `muesli-app/manual-testing-playbook/`, next to the catalog it links to, with the same 16 category folders and the same file names. The link from a scenario to its entry is `../../feature-catalog/<category>/<feature>.md`. The root `manual-testing-playbook/` stays the skill's playbook.
+- **Location.** `transcriber-app/manual-testing-playbook/`, next to the catalog it links to, with the same 16 category folders and the same file names. The link from a scenario to its entry is `../../feature-catalog/<category>/<feature>.md`. The root `manual-testing-playbook/` stays the skill's playbook.
 - **Ids.** `MUE-001` upward, in the order of the root catalog file. An id never changes once it is committed.
 - **Scenario shape.** The five sk-doc sections in their order. `## 2. SCENARIO CONTRACT` opens with `Needs:` and the `Preconditions` list, then the nine fields. Exact Prompt holds the one sentence the operator is trying to do. Evidence names what to note: the verdict and one line of reason, never content.
 - **Needs values.** `recording`, `calendar-event`, `network-backend`, `api-key`, `model-download`, `permission` or `none`. More than one value is separated by a comma. `permission` names the macOS permission in the preconditions.
 - **Fixtures.** The root file holds one invented script of about 90 seconds for two voices, with invented people and an invented project, and one invented calendar event. A scenario that needs a recording says: record the fixture script through the app. No scenario uses an existing meeting.
-- **Library rule.** A step is an action in the app or one `muesli-cli` command. No step names `sqlite3`, `muesli.db`, `config.json` or the support folder. A scenario that changes or deletes something does it to the fixture recording and ends with an undo step when one exists.
+- **Library rule.** A step is an action in the app or one `transcriber-cli` command. No step names `sqlite3`, `transcriber.db`, `config.json` or the support folder. A scenario that changes or deletes something does it to the fixture recording and ends with an undo step when one exists.
 - **Run records.** The sk-doc rule asks for a saved outcome per run. Records go to `benchmark/reports/<dated-run-label>/` at the repository root, where the skill's playbook already keeps its own. A record holds the id, `PASS`, `FAIL` or `SKIP` and one line of reason. It holds no transcript, no note text and no name.
 - **`check_playbook_scenarios.py`.** `python3 -I check_playbook_scenarios.py --playbook <folder> --catalog <folder>`. It reports a catalog entry with no scenario, a scenario with no entry, a broken link, a missing section or field, a missing or unknown `Needs:` value, a scenario with no `FAIL when` sentence, a duplicate or missing id, an address or key pattern and a banned word of the library rule in a step. Its last line is `scenarios=<n> entries=<n> violations=<n>`. It exits 0, 1 or 2 like the other checkers.
 - **Sample for install point E.** 40 scenarios: every fork-added and every fork-changed feature and 20 upstream scenarios from all 16 groups, with one or more that needs a recording, a calendar event, a model download and the network backend. The list is `scratch/sample.txt`, one id per line.
@@ -109,7 +109,7 @@ The names and the wording below are binding.
 | Typing suggestions | 1 |
 | Computer use | 1 |
 | Export and hooks | 1 |
-| `muesli-cli` commands | 2 |
+| `transcriber-cli` commands | 2 |
 | App shell and settings | 2 |
 
 ### Orchestration and Delegation
@@ -179,12 +179,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 <!-- /ANCHOR:architecture -->
 
@@ -195,8 +195,8 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `muesli-app/manual-testing-playbook/` | Does not exist | created with the root file and 16 folders | The checker and the validator pass |
-| `muesli-app/fork/conversion/` | Holds the conversion tools | gains the checker and its tests | `python3 -I -m unittest` passes |
+| `transcriber-app/manual-testing-playbook/` | Does not exist | created with the root file and 16 folders | The checker and the validator pass |
+| `transcriber-app/fork/conversion/` | Holds the conversion tools | gains the checker and its tests | `python3 -I -m unittest` passes |
 | `USER-GUIDE.md` | The operator's procedures | gains the run procedure | `grep -c 'manual-testing-playbook' USER-GUIDE.md` prints 1 or more |
 | `benchmark/reports/` | Holds the skill playbook's run records | unchanged here, used in phase 026 | No file is added by this phase |
 <!-- /ANCHOR:affected-surfaces -->
@@ -245,7 +245,7 @@ Shape is proven by the validator and the checker. Truth is proven in two steps: 
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The build fails with the playbook in the tree, or the review finds scenarios that mislead and cannot be repaired in one more slice.
-- **Procedure**: Before the commit: run `git restore --staged --worktree -- muesli-app` and remove the files that `git status --short -- muesli-app` still lists as untracked, then run the gate. Also run `git restore -- USER-GUIDE.md` then. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
+- **Procedure**: Before the commit: run `git restore --staged --worktree -- transcriber-app` and remove the files that `git status --short -- transcriber-app` still lists as untracked, then run the gate. Also run `git restore -- USER-GUIDE.md` then. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
 <!-- /ANCHOR:rollback -->
 
 ---

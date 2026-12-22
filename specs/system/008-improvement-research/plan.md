@@ -1,15 +1,15 @@
 ---
-title: "Implementation Plan: Muesli improvement research"
+title: "Implementation Plan: Skilled Transcriber improvement research"
 description: "Five small fixes from the ranked research: a success-only export move, a complete rollback rule, a warning for unread action sections, a safe export folder path and a database-safe gitignore. Each fix is proven against a throwaway fixture."
 trigger_phrases:
-  - "muesli export move plan"
-  - "muesli rollback rule fix"
-  - "muesli folder path dot dot fix"
-  - "muesli quick wins"
+  - "Skilled Transcriber export move plan"
+  - "Skilled Transcriber rollback rule fix"
+  - "Skilled Transcriber folder path dot dot fix"
+  - "Skilled Transcriber quick wins"
 importance_tier: "normal"
 contextType: "general"
 ---
-# Implementation Plan: Muesli improvement research
+# Implementation Plan: Skilled Transcriber improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
@@ -24,7 +24,7 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3 standard library scripts, Markdown, gitignore |
-| **Framework** | None. Plain scripts run by Muesli's post-meeting hook or by a session |
+| **Framework** | None. Plain scripts run by Skilled Transcriber's post-meeting hook or by a session |
 | **Storage** | SQLite library read through temp fixtures only. The live library is never opened |
 | **Testing** | Dry-run flags, a stub check and a temp-dir fixture built by `scratch/build-fixture.py`, plus `bash -n`, shellcheck and `python3 -m py_compile` |
 
@@ -100,7 +100,7 @@ Follow the ordered tasks in `tasks.md`. Setup builds the fixture in a temp folde
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Run `python3 -I specs/system/008-improvement-research/scratch/hook-order-check.py` from the system root. It must print `failed filing (exit, moves started): (1, 0)` and `filed (exit, moves started): (0, 1)`. The export, collect and gitignore checks are in tasks T005, T007 and T009. All of them run on a temp fixture. None opens the live library, and none runs `muesli-cli`.
+Run `python3 -I specs/system/008-improvement-research/scratch/hook-order-check.py` from the system root. It must print `failed filing (exit, moves started): (1, 0)` and `filed (exit, moves started): (0, 1)`. The export, collect and gitignore checks are in tasks T005, T007 and T009. All of them run on a temp fixture. None opens the live library, and none runs `transcriber-cli`.
 <!-- /ANCHOR:testing -->
 
 ---

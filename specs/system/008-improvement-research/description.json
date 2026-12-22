@@ -1,9 +1,9 @@
 {
   "level": "1",
   "specFolder": "system/008-improvement-research",
-  "description": "The Muesli Meetings system has grown through seven packets",
+  "description": "The Skilled Transcriber Meetings system has grown through seven packets",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "meetings",
     "system",
     "grown",
@@ -15,11 +15,11 @@
   "folderSlug": "improvement-research",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 2,
   "memoryNameHistory": [
     "04-12-26_17-57__deep-research-ran-10-iterations-on-cli-pi-with.md",
-    "04-12-26_18-43__planned-five-muesli-quick-wins-from-the-research.md"
+    "04-12-26_18-43__planned-five-transcriber-quick-wins-from-the-research.md"
   ]
 }

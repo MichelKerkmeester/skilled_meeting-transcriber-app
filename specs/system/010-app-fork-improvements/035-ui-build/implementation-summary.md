@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Phases 1 to 4 built the two approved plans of `../033-ui-references/`, as `tasks.md` T003 to T039 record: Muesli's own buttons in place of system styles, one empty state, one page header, text roles for state and accent text, steady selection weights, the notes bundle (template menu with Regenerate and an undo, My notes and AI notes, ticking action items), the review tools (day headers, title filter, find in the transcript, play from a line, skip and speed, search hits that open at the match), one capped page column, badges, cards, the 11 pt floor, and the spacing and opacity sweeps.
+Phases 1 to 4 built the two approved plans of `../033-ui-references/`, as `tasks.md` T003 to T039 record: Skilled Transcriber's own buttons in place of system styles, one empty state, one page header, text roles for state and accent text, steady selection weights, the notes bundle (template menu with Regenerate and an undo, My notes and AI notes, ticking action items), the review tools (day headers, title filter, find in the transcript, play from a line, skip and speed, search hits that open at the match), one capped page column, badges, cards, the 11 pt floor, and the spacing and opacity sweeps.
 
 Phase 5 verified that work item by item and closed what it found.
 
@@ -44,9 +44,9 @@ Phase 5 verified that work item by item and closed what it found.
 | Nine labels and glyphs used a raw state hue or the raw accent inside a condition, which the convention test could not see | `calendar-integration-views.swift:144`, `diagnostic-incident-report-view.swift:21`, `insights-view.swift:687`, `live-transcript-view.swift:92` and `322`, `onboarding-view.swift:475`, `1004` and `2022`, `settings-view.swift:765`; success green reads 1.92:1 on white | Text roles, and a test that judges the whole foreground call (T049) |
 | The live transcript speaker label was 10 pt through `m.font`, a form the 11 pt test did not read | `live-transcript-view.swift:55` | 11 pt, and the test reads `m.font` and `metrics.font` (T050) |
 | Notes and transcript centered a 720 pt column inside the page column, so on a 1225 pt window the notes started 100 pt right of the title, against L4 | `035-work/renders/final-100/meeting-detail-light-100-1225x800.png`, `meeting-notes-view.swift` and `MeetingTranscriptView` frames | Leading at the page edge with the 720 pt measure (T051) |
-| The meetings day labels were centered, because the stack centers by default, while the M1 references and the Timeline and Dictations pages put them leading | `035-work/renders/final-100/meetings-dark-100-1225x800.png`; `screens/mobbin/meetings-library/fireflies-de4574c9.jpg`, `screens/oss/muesli-01.png` | Leading, marked as a header (T051) |
+| The meetings day labels were centered, because the stack centers by default, while the M1 references and the Timeline and Dictations pages put them leading | `035-work/renders/final-100/meetings-dark-100-1225x800.png`; `screens/mobbin/meetings-library/fireflies-de4574c9.jpg`, `screens/oss/Skilled Transcriber-01.png` | Leading, marked as a header (T051) |
 | The Coming Up hide button was a 20 pt target, under the 28 pt floor | `meetings-view.swift` `hideEventButton` | 28 pt (T051) |
-| The player's play button was a hand-drawn `.plain` circle with no hover, press or focus, beside skip buttons on the shared style | `meeting-recording-player-view.swift` | `.muesli(.secondary, shape: .circle)` (T056) |
+| The player's play button was a hand-drawn `.plain` circle with no hover, press or focus, beside skip buttons on the shared style | `meeting-recording-player-view.swift` | `.Skilled Transcriber(.secondary, shape: .circle)` (T056) |
 | `fork-delta.txt` named none of the 6 upstream files the build changed in logic or the 14 files it added | `logic_diff.py --repo . --base a46e415 --head HEAD` printed `logic_changes=7 files_checked=7` for the changed set | 22 lines added, 2 of them for fork files missing since before this packet (T052) |
 | The dashboard window catalog entry still said Command-F always opens global search | `feature-catalog/app-shell/dashboard-window.md` | Rewritten with the Command F rule (T053) |
 
@@ -59,7 +59,7 @@ Phase 5 verified that work item by item and closed what it found.
 
 ### The field style
 
-`MuesliTheme.textPlaceholder` is the tertiary text step, so it adds no fourth gray. `muesliField(_:value:isFocused:...)` draws the placeholder in that role and the resting value in `textPrimary` at the field's one font, and shows the native text only while the field edits, the pattern the meeting title field already uses. It has rest, focus and an invalid edge in `destructiveText`. The placeholder carries meaning, often as the field's only label, so it is held to 4.5:1 rather than the 3:1 a decorative hint would need.
+`TranscriberTheme.textPlaceholder` is the tertiary text step, so it adds no fourth gray. `transcriberField(_:value:isFocused:...)` draws the placeholder in that role and the resting value in `textPrimary` at the field's one font, and shows the native text only while the field edits, the pattern the meeting title field already uses. It has rest, focus and an invalid edge in `destructiveText`. The placeholder carries meaning, often as the field's only label, so it is held to 4.5:1 rather than the 3:1 a decorative hint would need.
 
 | Theme | Value on field fill | Placeholder on field fill | Placeholder on page | Edge on fill and page |
 |-------|---------------------|---------------------------|---------------------|-----------------------|
@@ -73,11 +73,11 @@ The darkest rendered glyph pixels in `035-work/renders/refine-100/dictionary-*-1
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-theme.swift`, `muesli-control-styles.swift` | Modified | `textPlaceholder`, `borderStrong`, `MuesliFieldStyle`, `muesliField` |
+| `theme.swift`, `control-styles.swift` | Modified | `textPlaceholder`, `borderStrong`, `TranscriberFieldStyle`, `transcriberField` |
 | 11 view files with fields | Modified | Untitled native fields under the field style |
 | `meeting-detail-view.swift`, `recent-history-window-controller.swift` | Modified | `TranscriptFind.offersFind` and its use |
 | `meeting-notes-view.swift`, `meetings-view.swift`, `meeting-recording-player-view.swift`, `live-transcript-view.swift` and five views with raw hues | Modified | Layout, target, button style, size and text role fixes |
-| `muesli-color-roles-tests.swift`, `ui-polish-convention-tests.swift`, `transcript-find-tests.swift` | Modified | Field, hue, size and find tests |
+| `color-roles-tests.swift`, `ui-polish-convention-tests.swift`, `transcript-find-tests.swift` | Modified | Field, hue, size and find tests |
 | `fork-delta.txt`, catalog, playbook, `design-system/README.md`, `references/history-and-open-items.md` | Modified | Docs follow the code |
 <!-- /ANCHOR:what-built -->
 
@@ -86,7 +86,7 @@ The darkest rendered glyph pixels in `035-work/renders/refine-100/dictionary-*-1
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Every change lives in the clone `~/muesli-recovery/035`. Phases 1 to 4 are local commits; phase 5 is in its working tree, uncommitted. `scratch/035.patch` is the whole diff against `a46e415`, and `git apply --check` exits 0 on the main tree. Nothing was applied to the main tree, committed there, pushed or installed. Each behavior change of phase 5 was test first: a failing run, the fix, a passing run, and a mutant caught after the fix.
+Every change lives in the clone `~/transcriber-recovery/035`. Phases 1 to 4 are local commits; phase 5 is in its working tree, uncommitted. `scratch/035.patch` is the whole diff against `a46e415`, and `git apply --check` exits 0 on the main tree. Nothing was applied to the main tree, committed there, pushed or installed. Each behavior change of phase 5 was test first: a failing run, the fix, a passing run, and a mutant caught after the fix.
 <!-- /ANCHOR:how-delivered -->
 
 ---

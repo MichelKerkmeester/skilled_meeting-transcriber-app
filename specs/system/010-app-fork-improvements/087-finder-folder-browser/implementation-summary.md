@@ -17,11 +17,11 @@ _memory:
     blockers:
       - "Manual and VoiceOver rows wait for the installed app"
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift"
-      - "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift"
-      - "app/muesli-native/sources/muesli-native-app/meetings-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift"
-      - "app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift"
+      - "app/native/sources/native-app/meetings-folder-browser.swift"
+      - "app/native/sources/native-app/meetings-list-layout.swift"
+      - "app/native/sources/native-app/meetings-view.swift"
+      - "app/native/sources/native-app/tile-grid.swift"
+      - "app/native/sources/native-app/transcriber-path-bar.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q087-2026-12-17"
@@ -43,7 +43,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Branch** | `q087` in `~/muesli-recovery/land/q087/src`, from `bc920348`. Refined on `r087` in `~/muesli-recovery/land/r087/src`, from `7cdc8ff2` |
+| **Branch** | `q087` in `~/transcriber-recovery/land/q087/src`, from `bc920348`. Refined on `r087` in `~/transcriber-recovery/land/r087/src`, from `7cdc8ff2` |
 | **Commits** | `f236384b` code and docs, `b74e9d43` screenshots, `7cdc8ff2` record. Then on `r087`: `b0ec8eff` refinement, the screenshot commit after it, then this record |
 | **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, manual and VoiceOver checks in the running app deferred to the operator |
 <!-- /ANCHOR:metadata -->
@@ -65,11 +65,11 @@ At `bc920348` the q107s gates passed with 3041 tests in 270 suites. The checkers
 - **Timeline tiles.** `FolderTile(summary:width:state:)` draws the round-four tile B: a flat raised plate at the tier's radius with an eight-week `Canvas` timeline in the lower half, the newest bar in Mist, the newest date at medium, its length and month marks at large, empty as an unfilled dashed plate reading Empty and Unfiled as a filled dashed plate. Tiers are 48, 96 and 144 points, picked from the unzoomed width. No tag colours.
 - **Rolled-up summaries.** `FolderSummaryLogic` rolls count, newest date, summed length, distinct people, the newest three meetings and the 56-day `recentMeetings` up through subfolders, from the light `FolderMeetingRow` store read and the participant names read.
 - **Preview pane.** The existing 330 point detail pane shows the meeting's notes or `FolderSummaryDetail`: the large tile, Folder, N meetings, Last meeting, Recorded, People and the newest three meetings.
-- **List and columns.** The list uses the shared `MuesliTableHeader` and `MuesliTableDisclosure` with Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting and its date and does not sort. Column view draws one column per level down to the browsed folder. Folder and column rows keep a plain folder glyph.
+- **List and columns.** The list uses the shared `TranscriberTableHeader` and `TranscriberTableDisclosure` with Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting and its date and does not sort. Column view draws one column per level down to the browsed folder. Folder and column rows keep a plain folder glyph.
 - **Sort and path bar.** Five keys both ways shared by the sort chip and the headers. The foot path bar lists the browsed path and the selected item. Every folder part opens the shared Menu panel anchored under it with the folders at that level. Never a native menu.
 - **Navigation and memory.** Back and forward, Command-Up, Command-[ and Command-], Return and Command-Down, arrows, type-to-select. A sidebar folder click opens the folder in the same browser. Unfiled is a place without a folder id. View, sort and icon size are remembered per folder with Use as defaults in the action panel. The icon-size slider sits at the right of the path bar in icon view with no key.
 - **Today line.** The Today band folds to one 34 point line with join next on Command-T and show today on Option-Command-T. The stats strip leaves Folder mode.
-- **Design system.** `MuesliTileGrid` (Tier 2), `MuesliSlider`, `MuesliSortChip` and `FolderTile` (Tier 1) are registered in `components.json` with their axes, with README entries under the five headings and HTML specimens in the new Folder Browser catalogue entry. References named: React Aria GridList and MenuTrigger, Untitled UI Dropdown trigger and Slider, the app's own card anatomy for the tile. The sort chip draws compact below 940 points of width.
+- **Design system.** `TranscriberTileGrid` (Tier 2), `TranscriberSlider`, `TranscriberSortChip` and `FolderTile` (Tier 1) are registered in `components.json` with their axes, with README entries under the five headings and HTML specimens in the new Folder Browser catalogue entry. References named: React Aria GridList and MenuTrigger, Untitled UI Dropdown trigger and Slider, the app's own card anatomy for the tile. The sort chip draws compact below 940 points of width.
 - **Docs and renders.** Catalog entry `meetings-library/folder-browser.md`, `meeting-folders.md` updated, playbook MUE-278, the Folder Browser changelog section, README and ARCHITECTURE lines. The full set of 214 pictures was drawn in one run at `f236384b`: the folder browser screens 01h, 01i, 01j, 01l and 01m re-taken, the five new screens 01n to 01r, the folder-tile and folder-browser-parts galleries, the indexes and contact sheet updated and `check_set.py` passing.
 
 ### Refinement on branch r087
@@ -79,13 +79,13 @@ A design review of the q087 build against the approved design, the design system
 - **List outline selection.** A folded-out subfolder could not be selected: the selection was checked against the level's own items only, so a click or an arrow on an indented row snapped back to the first row. The selection, the arrows and type-to-select now walk `FolderBrowserLogic.visibleItems`, the visible outline rows in list view. Folding a parent moves the selection up to it.
 - **List indentation.** Folded-out subfolders drew at the same indent as their parent. Each level now steps in by one disclosure width, as Finder's list view does.
 - **Path for a nested selection.** The path bar skipped the folders between the browsed level and a selected subfolder. `crumbs` now brings the whole chain.
-- **Grid arrows across sections.** Folders and meetings start separate rows, but the arrows counted one flat grid, so Down from a folder could skip meetings. `MuesliTileGridLayout.moved(_:count:columns:sectionStart:direction:)` crosses between the two sections and keeps the column.
+- **Grid arrows across sections.** Folders and meetings start separate rows, but the arrows counted one flat grid, so Down from a folder could skip meetings. `TranscriberTileGridLayout.moved(_:count:columns:sectionStart:direction:)` crosses between the two sections and keeps the column.
 - **Scroll to the selection.** Arrow and type-to-select moves now scroll the chosen tile, row or column row into view.
 - **Slider keys.** With the icon-size slider focused, Up and Down moved the tiles instead. The slider now takes all four arrows as React Aria's Slider does, the page leaves Up, Down and Return to it, and it releases the page when it leaves the screen, so switching views while it holds focus no longer strands the side arrows.
 - **Column view.** Columns were a fixed 220 points and left most of the page empty while titles truncated. They now share the room between 220 and 330 points and scroll to the newest column. Folder rows gained the Latest line that the approved scope lists, and meeting rows separate date and length.
 - **Timeline tile.** The newest bar was taken as the last span rather than the newest date, which drew the specimen's oldest bar in Mist. The month marks sat at fixed offsets and the current month ran into the plate's rounded edge. Both are fixed through `FolderSummaryLogic.newestSpanIndex` and `monthMarks`.
 - **List columns.** Name gave way to Latest, which truncated hardest. Name and Latest now split the room 1.8 to 1.9, and Latest shows its full text on hover.
-- **Shared parts.** The tile grid had two selection paths and now keeps one binding. Folder tiles and meeting pages draw one shared plate style. `MuesliSlider` and `MuesliSteppedSlider` drew two copies of one track and now share `MuesliSliderTrack`. The path bar's breadcrumb moved into the shared `MuesliPathBar`. Icon-only view segments name themselves on hover.
+- **Shared parts.** The tile grid had two selection paths and now keeps one binding. Folder tiles and meeting pages draw one shared plate style. `TranscriberSlider` and `TranscriberSteppedSlider` drew two copies of one track and now share `TranscriberSliderTrack`. The path bar's breadcrumb moved into the shared `TranscriberPathBar`. Icon-only view segments name themselves on hover.
 - **Design-system references.** Each component this packet adds or changes links the open-source component it follows and says what came from it: Tile grid and Folder tile from React Aria's GridList, Slider from Untitled UI's Slider over React Aria's Slider, Sort chip from Untitled UI's Dropdown over React Aria's Menu, Segmented switch from Untitled UI's Button group over React Aria's ToggleButtonGroup, and Path bar from Untitled UI's Breadcrumbs over React Aria's Breadcrumbs. Segmented switch and Path bar gained README and HTML entries, and `components.json` gained the Path bar and the shared track part.
 <!-- /ANCHOR:what-built -->
 
@@ -94,7 +94,7 @@ A design review of the q087 build against the approved design, the design system
 <!-- ANCHOR:how-delivered -->
 ## How Was Delivered
 
-The pure rules live in `meetings-list-layout.swift` and are pinned by `FolderSummaryTests`, `FolderBrowserTests`, `MuesliTileGridTests` and `FolderMeetingRowsStoreTests`. The views are thin over them. The work ran in the main session only. No other agent or CLI was used.
+The pure rules live in `meetings-list-layout.swift` and are pinned by `FolderSummaryTests`, `FolderBrowserTests`, `TranscriberTileGridTests` and `FolderMeetingRowsStoreTests`. The views are thin over them. The work ran in the main session only. No other agent or CLI was used.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -122,14 +122,14 @@ The pure rules live in `meetings-list-layout.swift` and are pinned by `FolderSum
 <!-- ANCHOR:verification -->
 ## Verification
 
-Commands: `bash scripts/fork.sh build`, `bash ~/muesli-recovery/q061-work/bin/gate.sh <clone src> <log>` twice, `python3 app/fork/conversion/check_catalog_anchors.py`, `check_playbook_scenarios.py`, `convention_check.py`, `check_readme_images.py`, `python3 ~/muesli-recovery/land/q087/tools/check_set.py app/assets/screenshots`, `bash specs/system/010-app-fork-improvements/087-finder-folder-browser/scripts/done-check.sh`. Artifacts: `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`, `scratch/render.log`, `scratch/check-set.log`, `scratch/manual.md`.
+Commands: `bash scripts/fork.sh build`, `bash ~/transcriber-recovery/q061-work/bin/gate.sh <clone src> <log>` twice, `python3 app/fork/conversion/check_catalog_anchors.py`, `check_playbook_scenarios.py`, `convention_check.py`, `check_readme_images.py`, `python3 ~/transcriber-recovery/land/q087/tools/check_set.py app/assets/screenshots`, `bash specs/system/010-app-fork-improvements/087-finder-folder-browser/scripts/done-check.sh`. Artifacts: `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`, `scratch/render.log`, `scratch/check-set.log`, `scratch/manual.md`.
 
 | Check | Result |
 |-------|--------|
 | Build at `b74e9d43` (app tree = `f236384b`) | `scratch/build.log`: the fork.sh `ok` line for the staged app, `build exit=0` |
 | Gate 1 | `scratch/gate1.log`: 3065 tests in 274 suites passed, gate exit=0 (333 s) |
 | Gate 2 | `scratch/gate2.log`: 3065 tests in 274 suites passed, gate exit=0 (145 s) |
-| New suites in both gates | Folder summaries, Folder browser, Muesli tile grid, Folder meeting rows all passed. 24 tests in 4 suites |
+| New suites in both gates | Folder summaries, Folder browser, Skilled Transcriber tile grid, Folder meeting rows all passed. 24 tests in 4 suites |
 | Checkers at HEAD | Catalog 278 entries, 1063 anchors and the one known agent-terminal finding. Playbook 278 scenarios, 278 entries, 0 violations. Convention 0. README images PASS |
 | Renders | `scratch/render.log`: `SCREENSHOT-RENDER wrote 214 pictures`, render exit=0, one run at `f236384b` |
 | check_set.py with plain python3 | `pngs=214 linked=214 missing_links=0 unlinked=0`, `contact_sheet_images=214`, `blank=0`, `RESULT: PASS` |

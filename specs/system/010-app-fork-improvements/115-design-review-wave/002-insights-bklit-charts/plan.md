@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 002: Insights redesign and bklit charts"
-description: "How child 002 builds the approved Insights boards: shared header and origin route, period and lifetime stat strips, shared MuesliBarChart and MuesliCalendarHeatmap ported from bklit with exact motion tokens, reconciled session and meeting type breakdowns, word chip rows, first-dictation notice, narrow layout, local Save image PNG, design-system registration, docs, renders, two gates and done-check."
+description: "How child 002 builds the approved Insights boards: shared header and origin route, period and lifetime stat strips, shared TranscriberBarChart and TranscriberCalendarHeatmap ported from bklit with exact motion tokens, reconciled session and meeting type breakdowns, word chip rows, first-dictation notice, narrow layout, local Save image PNG, design-system registration, docs, renders, two gates and done-check."
 trigger_phrases:
   - "insights redesign plan"
   - "bklit chart port plan"
@@ -24,15 +24,15 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice from the build lane |
-| **Clone** | `~/muesli-recovery/lanes/design-002/src`, branch `design-002` at the parent head `bb70798c` |
+| **Clone** | `~/transcriber-recovery/lanes/design-002/src`, branch `design-002` at the parent head `bb70798c` |
 | **Design source** | `mockups/project/Wide.dc.html`, `FirstView.dc.html`, `FirstDictation.dc.html`, `Narrow.dc.html` and `mockups/DESIGN-NOTES.md` |
 | **Dependency** | Child 011 lands first with the shared search highlight, chart roles and shared component fixes |
 
 ### Overview
 
-`insights-view.swift` becomes the composed Insights page: the shared `MuesliPaneHeader` breadcrumb header, Overview range and period `MuesliStatStrip`, the `MuesliBarChart` Daily activity card, the `MuesliCalendarHeatmap` Dictation streaks card, paired `MuesliListRow` breakdown cards, separate word chip rows, the first-dictation `MuesliNotice` and the shared `MuesliActionBar`. `muesli-bar-chart.swift` and `muesli-calendar-heatmap.swift` are new design-system organisms with pure behaviour models. `muesli-stat-strip.swift` is a new design-system molecule (tier 1) at `design-system/molecules/muesli-stat-strip.swift`. The chart motion and component metrics join the theme tokens and `tokens.json`. `dictation-store.swift` and `storage-models.swift` gain meeting type usage, first-dictation destination and reconciled saved-dictation session counts. `insights-share-view.swift` becomes the local aggregate PNG renderer only. Tests live in `insights-bklit-chart-tests.swift`, added to `scripts/fork.sh`.
+`insights-view.swift` becomes the composed Insights page: the shared `TranscriberPaneHeader` breadcrumb header, Overview range and period `TranscriberStatStrip`, the `TranscriberBarChart` Daily activity card, the `TranscriberCalendarHeatmap` Dictation streaks card, paired `TranscriberListRow` breakdown cards, separate word chip rows, the first-dictation `TranscriberNotice` and the shared `TranscriberActionBar`. `bar-chart.swift` and `calendar-heatmap.swift` are new design-system organisms with pure behaviour models. `stat-strip.swift` is a new design-system molecule (tier 1) at `design-system/molecules/stat-strip.swift`. The chart motion and component metrics join the theme tokens and `tokens.json`. `dictation-store.swift` and `storage-models.swift` gain meeting type usage, first-dictation destination and reconciled saved-dictation session counts. `insights-share-view.swift` becomes the local aggregate PNG renderer only. Tests live in `insights-bklit-chart-tests.swift`, added to `scripts/fork.sh`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -62,18 +62,18 @@ contextType: "implementation"
 
 ### View and components
 
-- **Header.** `MuesliPaneHeader` gains a breadcrumb form with back and forward history, the origin crumb from `insightsReturnTab` (Meetings or Dictations), the Insights crumb and accessories for the period `MuesliSegmentedControl`, refresh and Save image. The page-local Back label, kicker and subtitle leave `insights-view.swift` and `app-state.swift`.
-- **Period and lifetime totals.** `MuesliStatStrip` is a tier 1 molecule at `design-system/molecules/muesli-stat-strip.swift` that draws one raised `MuesliCard` with four equal cells, dividers, a small icon and label, a large tabular number and a caption. Period totals use the Overview range heading. Lifetime totals use the All time row.
-- **Daily activity.** `MuesliBarChart` is a tier 2 organism with `MuesliBarChartLogic`: bar layout from daily points, aggregation to week or month for long spans, bar reveal order and stagger delay, hover index hit testing, other-bar dimming, crosshair and tooltip placement, y domain interpolation for the 500 ms morph, reduced-motion snapping and accessible labels. The view draws the grid, bars, crosshair, dot, date pill and tooltip on the card.
-- **Dictation streaks.** `MuesliCalendarHeatmap` is a tier 2 organism with `MuesliCalendarHeatmapLogic`: week rows and weekday columns, numbered cells, five-step sequential level mapping, today outline, month paging for long ranges, focus and hover count, dimming other cells and streak calculations. It uses the chart scale tokens from 011.
-- **Breakdowns.** `MuesliListRow` gains a `meter` accessory for the 6 point track and fill, count and percentage trailing columns. `InsightsSnapshot` gains `meetingTypeUsage: [InsightsUsage]`, derived from the applied template name with Unclassified as the fallback. Its `dictationSessions` uses the same saved non-deleted dictation rule as `appUsage`, excluding Quill and computer use.
+- **Header.** `TranscriberPaneHeader` gains a breadcrumb form with back and forward history, the origin crumb from `insightsReturnTab` (Meetings or Dictations), the Insights crumb and accessories for the period `TranscriberSegmentedControl`, refresh and Save image. The page-local Back label, kicker and subtitle leave `insights-view.swift` and `app-state.swift`.
+- **Period and lifetime totals.** `TranscriberStatStrip` is a tier 1 molecule at `design-system/molecules/stat-strip.swift` that draws one raised `TranscriberCard` with four equal cells, dividers, a small icon and label, a large tabular number and a caption. Period totals use the Overview range heading. Lifetime totals use the All time row.
+- **Daily activity.** `TranscriberBarChart` is a tier 2 organism with `TranscriberBarChartLogic`: bar layout from daily points, aggregation to week or month for long spans, bar reveal order and stagger delay, hover index hit testing, other-bar dimming, crosshair and tooltip placement, y domain interpolation for the 500 ms morph, reduced-motion snapping and accessible labels. The view draws the grid, bars, crosshair, dot, date pill and tooltip on the card.
+- **Dictation streaks.** `TranscriberCalendarHeatmap` is a tier 2 organism with `TranscriberCalendarHeatmapLogic`: week rows and weekday columns, numbered cells, five-step sequential level mapping, today outline, month paging for long ranges, focus and hover count, dimming other cells and streak calculations. It uses the chart scale tokens from 011.
+- **Breakdowns.** `TranscriberListRow` gains a `meter` accessory for the 6 point track and fill, count and percentage trailing columns. `InsightsSnapshot` gains `meetingTypeUsage: [InsightsUsage]`, derived from the applied template name with Unclassified as the fallback. Its `dictationSessions` uses the same saved non-deleted dictation rule as `appUsage`, excluding Quill and computer use.
 - **First dictation.** The snapshot exposes the single saved dictation destination and day when lifetime holds exactly one, so the notice copy and Open Dictations action are pure data decisions. Word rankings, All time and Curiosities hide in that state.
 - **Words.** Most-used words uses the existing `dictationWords` and `meetingWords` lists rendered as wrapping word and count chips in two rows. Curiosities stays the existing collapsed disclosure.
-- **Save image and footer.** `insights-share-view.swift` keeps only the local `InsightsShareRenderer` aggregate card and PNG save path, at fixed points. The page uses `MuesliActionBar` with a new optional leading glyph before its detail line and the existing `onSecondary`, `onAsk` and `onActions` slots: Copy summary on Command-C, Ask on Command-J and Actions on Command-K opening the shared `MuesliActionPanel`.
+- **Save image and footer.** `insights-share-view.swift` keeps only the local `InsightsShareRenderer` aggregate card and PNG save path, at fixed points. The page uses `TranscriberActionBar` with a new optional leading glyph before its detail line and the existing `onSecondary`, `onAsk` and `onActions` slots: Copy summary on Command-C, Ask on Command-J and Actions on Command-K opening the shared `TranscriberActionPanel`.
 
 ### Motion and tokens
 
-`MuesliChartMotion` in the design-system token layer carries the exact bklit values as named roles: reveal 1.1 s, curve cubic-bezier(0.85, 0.0, 0.15, 1.0), bar stagger window about 1.2 s, heatmap sweep 1.1 s, cell settle 0.45 s, sparkline draw 0.9 s, pie tick 1.4 s ease-out, tooltip fade-out delay 0.12 s, morph 0.5 s, crosshair spring stiffness 300 and damping 30, tooltip damping 20 and the reduced-motion branches. Views read these tokens, never numeric literals. Chart role tokens (`chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five sequential steps) come from 011, and 002 re-exports any added motion and metric roles into `tokens.json`.
+`TranscriberChartMotion` in the design-system token layer carries the exact bklit values as named roles: reveal 1.1 s, curve cubic-bezier(0.85, 0.0, 0.15, 1.0), bar stagger window about 1.2 s, heatmap sweep 1.1 s, cell settle 0.45 s, sparkline draw 0.9 s, pie tick 1.4 s ease-out, tooltip fade-out delay 0.12 s, morph 0.5 s, crosshair spring stiffness 300 and damping 30, tooltip damping 20 and the reduced-motion branches. Views read these tokens, never numeric literals. Chart role tokens (`chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five sequential steps) come from 011, and 002 re-exports any added motion and metric roles into `tokens.json`.
 
 ### Board ledger rows
 
@@ -81,7 +81,7 @@ contextType: "implementation"
 
 ### Navigation and handlers
 
-`openInsights(section:)` continues to record the return tab. The header reads that origin for its crumb and Back returns to it. Copy summary builds a plain-text aggregate summary from the snapshot, Ask invokes the existing chat panel or window route and Actions opens the Insights `MuesliActionPanel` sections. Save image calls the local aggregate renderer and an `NSSavePanel`, with no share picker.
+`openInsights(section:)` continues to record the return tab. The header reads that origin for its crumb and Back returns to it. Copy summary builds a plain-text aggregate summary from the snapshot, Ask invokes the existing chat panel or window route and Actions opens the Insights `TranscriberActionPanel` sections. Save image calls the local aggregate renderer and an `NSSavePanel`, with no share picker.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -103,8 +103,8 @@ contextType: "implementation"
 
 | Test Type | Scope | Command |
 |-----------|-------|---------|
-| Unit | Chart geometry, aggregation, stagger timing, hover index, morph interpolation, heatmap levels, paging, counts, first-dictation rule | `swift test --package-path app/muesli-native --filter InsightsBklitChartTests` |
-| Store | Saved-dictation session count, meeting type usage and first-dictation destination | `swift test --package-path app/muesli-native --filter InsightsTests` |
+| Unit | Chart geometry, aggregation, stagger timing, hover index, morph interpolation, heatmap levels, paging, counts, first-dictation rule | `swift test --package-path app/native --filter InsightsBklitChartTests` |
+| Store | Saved-dictation session count, meeting type usage and first-dictation destination | `swift test --package-path app/native --filter InsightsTests` |
 | Design system | Manifest entries, component tests, token export and convention ratchet | Gate via `scripts/fork.sh` |
 | Visual | Four board-sized renders and the existing Insights states plus `check_set.py` | Render suite and `python3 specs/system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts/scripts/check_set.py app/assets/screenshots` |
 <!-- /ANCHOR:testing -->
@@ -117,7 +117,7 @@ contextType: "implementation"
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | 011 shared search highlight, chart roles and shared fixes | Internal | Planned first | 002 cannot name a chart role or highlight without duplicate tokens |
-| `MuesliSegmentedControl`, `MuesliCard`, `MuesliNotice`, `MuesliListRow`, `MuesliActionBar`, `MuesliPaneHeader` | Internal | Present | Shared chrome must be extended in place rather than copied |
+| `TranscriberSegmentedControl`, `TranscriberCard`, `TranscriberNotice`, `TranscriberListRow`, `TranscriberActionBar`, `TranscriberPaneHeader` | Internal | Present | Shared chrome must be extended in place rather than copied |
 | `InsightsSnapshot`, `InsightsRange` and `dictation-store.swift` | Internal | Present | Meeting type and reconciled session counts need snapshot and SQL changes |
 | `ScreenshotReferenceRenderTests` harness and check_set.py | Internal | Present | Board-sized renders and set check depend on the render host |
 | `DesignTokenExportTests` and design-system manifest tests | Internal | Present | Token and component registration must pass these guards |

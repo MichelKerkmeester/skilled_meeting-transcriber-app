@@ -28,12 +28,12 @@ _memory:
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
-`$S` is `muesli-app/native/muesli-native/sources`. Line numbers were read in the working tree of 2026-12-09 on `main` at `02883c7`. ADR-001 to ADR-004 are design records the implementer decided for this plan, from decisions D1 to D4 of `scratch/state.md`. They are not operator answers. The operator's answers are in the Operator Decisions table below.
+`$S` is `transcriber-app/native/sources`. Line numbers were read in the working tree of 2026-12-09 on `main` at `02883c7`. ADR-001 to ADR-004 are design records the implementer decided for this plan, from decisions D1 to D4 of `scratch/state.md`. They are not operator answers. The operator's answers are in the Operator Decisions table below.
 
 ---
 
 <!-- ANCHOR:adr-001 -->
-## ADR-001: Shared dictionary logic moves to MuesliCore
+## ADR-001: Shared dictionary logic moves to TranscriberCore
 
 ### Metadata
 
@@ -48,15 +48,15 @@ _memory:
 <!-- ANCHOR:adr-001-context -->
 ### Context
 
-`muesli-cli dictionary list` must give the Dictionary screen's answer, and `apply` must split a transcript line the way the app does. The rules live in the app target as internal types: `DictionaryBrowser`, its query, sort and filters and `DictionaryEdits` in `$S/muesli-native-app/dictionary-browser.swift`, and `MeetingVocabulary.splitSpeakerPrefix` and `apply` in `$S/muesli-native-app/meeting-vocabulary.swift:18` and `29`. The matcher in core, `CustomWordMatcher.apply` (`$S/muesli-core/custom-word-matcher.swift:103`), returns text only, so it cannot say what it replaced.
+`transcriber-cli dictionary list` must give the Dictionary screen's answer, and `apply` must split a transcript line the way the app does. The rules live in the app target as internal types: `DictionaryBrowser`, its query, sort and filters and `DictionaryEdits` in `$S/native-app/dictionary-browser.swift`, and `MeetingVocabulary.splitSpeakerPrefix` and `apply` in `$S/native-app/meeting-vocabulary.swift:18` and `29`. The matcher in core, `CustomWordMatcher.apply` (`$S/transcriber-core/custom-word-matcher.swift:103`), returns text only, so it cannot say what it replaced.
 
-The CLI target already depends on and imports `MuesliNativeApp` (`muesli-app/native/muesli-native/Package.swift:117-124`, `$S/muesli-cli/captures-command.swift:8`). It cannot reach an internal symbol there.
+The CLI target already depends on and imports `TranscriberApp` (`transcriber-app/native/Package.swift:117-124`, `$S/transcriber-cli/captures-command.swift:8`). It cannot reach an internal symbol there.
 
 ### Constraints
 
 - The screen, the meetings and the CLI must match words with one rule
 - The moved code must not change what the app matches, which the corpus suites guard
-- `dictionary-browser.swift` imports only `Foundation` and `MuesliCore`, so it moves without new dependencies
+- `dictionary-browser.swift` imports only `Foundation` and `TranscriberCore`, so it moves without new dependencies
 <!-- /ANCHOR:adr-001-context -->
 
 ---
@@ -64,9 +64,9 @@ The CLI target already depends on and imports `MuesliNativeApp` (`muesli-app/nat
 <!-- ANCHOR:adr-001-decision -->
 ### Decision
 
-**We chose**: Move the browser file to `MuesliCore` with public members. Add `CustomWordMatcher.applyReporting(text:customWords:)` with `apply` calling it. Put the transcript line rule in a new core file that `MeetingVocabulary` calls.
+**We chose**: Move the browser file to `TranscriberCore` with public members. Add `CustomWordMatcher.applyReporting(text:customWords:)` with `apply` calling it. Put the transcript line rule in a new core file that `MeetingVocabulary` calls.
 
-**How it works**: `$S/muesli-core/dictionary-browser.swift` holds the same types under the same names. The app's views and the browser tests import them from core. `applyReporting` returns the text and one record per replacement: the words heard, the entry matched, the replacement written, the similarity and exact or fuzzy. `apply` returns its text. `$S/muesli-core/meeting-transcript-dictionary.swift` holds `splitSpeakerPrefix`, `apply` and a reporting variant, and the two `MeetingVocabulary` functions become one-line calls. A new `dictionary-config-file.swift` in core reads, changes and writes the dictionary of a config file (ADR-002).
+**How it works**: `$S/transcriber-core/dictionary-browser.swift` holds the same types under the same names. The app's views and the browser tests import them from core. `applyReporting` returns the text and one record per replacement: the words heard, the entry matched, the replacement written, the similarity and exact or fuzzy. `apply` returns its text. `$S/transcriber-core/meeting-transcript-dictionary.swift` holds `splitSpeakerPrefix`, `apply` and a reporting variant, and the two `MeetingVocabulary` functions become one-line calls. A new `dictionary-config-file.swift` in core reads, changes and writes the dictionary of a config file (ADR-002).
 
 **What would change it**: Upstream moving the browser or the vocabulary rule itself at a repin, or a measured difference in a corpus suite after the move.
 <!-- /ANCHOR:adr-001-decision -->
@@ -80,7 +80,7 @@ The CLI target already depends on and imports `MuesliNativeApp` (`muesli-app/nat
 |--------|------|------|-------|
 | **Move to core, public** | One rule for screen, meetings and CLI. Pure data logic sits with the other dictionary types | A larger fork delta in core at the next repin | 8/10 |
 | A CLI copy of the browser and the line rule | No app file changes | Two rules drift apart, and nothing tests that they agree | 2/10 |
-| Make the app types public in place | Small diff. The CLI already imports `MuesliNativeApp` | The CLI would depend on the app target for pure data logic, and the app target carries AppKit and model runtimes the logic does not need | 5/10 |
+| Make the app types public in place | Small diff. The CLI already imports `TranscriberApp` | The CLI would depend on the app target for pure data logic, and the app target carries AppKit and model runtimes the logic does not need | 5/10 |
 
 **Why this one**: The CLI must give the screen's answer, and only one shared rule makes that true by construction.
 <!-- /ANCHOR:adr-001-alternatives -->
@@ -127,9 +127,9 @@ The CLI target already depends on and imports `MuesliNativeApp` (`muesli-app/nat
 ### Implementation
 
 **What changes**:
-- `$S/muesli-core/dictionary-browser.swift` created, `$S/muesli-native-app/dictionary-browser.swift` deleted
-- `$S/muesli-core/custom-word-matcher.swift` gains `applyReporting`
-- `$S/muesli-core/meeting-transcript-dictionary.swift` created, `$S/muesli-native-app/meeting-vocabulary.swift` calls it
+- `$S/transcriber-core/dictionary-browser.swift` created, `$S/native-app/dictionary-browser.swift` deleted
+- `$S/transcriber-core/custom-word-matcher.swift` gains `applyReporting`
+- `$S/transcriber-core/meeting-transcript-dictionary.swift` created, `$S/native-app/meeting-vocabulary.swift` calls it
 
 **How to roll back**: Revert the phase commit. The browser and the line rule return to the app target unchanged.
 <!-- /ANCHOR:adr-001-impl -->
@@ -153,11 +153,11 @@ The CLI target already depends on and imports `MuesliNativeApp` (`muesli-app/nat
 <!-- ANCHOR:adr-002-context -->
 ### Context
 
-The dictionary is the `custom_words` key of `config.json`. The app loads the file once at launch (`$S/muesli-native-app/muesli-controller.swift:1066`) and holds the config in memory. `updateConfig` saves on any setting change (`muesli-controller.swift:2265`, save at `2374`), and `ConfigStore.save` writes the whole config atomically with mode 0600 (`$S/muesli-native-app/config-store.swift:126-127`). Nothing watches the file. So a dictionary edit written while the app runs is lost at the app's next save of any setting.
+The dictionary is the `custom_words` key of `config.json`. The app loads the file once at launch (`$S/native-app/controller.swift:1066`) and holds the config in memory. `updateConfig` saves on any setting change (`controller.swift:2265`, save at `2374`), and `ConfigStore.save` writes the whole config atomically with mode 0600 (`$S/native-app/config-store.swift:126-127`). Nothing watches the file. So a dictionary edit written while the app runs is lost at the app's next save of any setting.
 
-The config decoder reads the key with `try?` and falls back to the one-word default (`$S/muesli-native-app/models.swift:2941`, default at `2429-2431`). A malformed write would therefore reset the operator's dictionary in silence.
+The config decoder reads the key with `try?` and falls back to the one-word default (`$S/native-app/models.swift:2941`, default at `2429-2431`). A malformed write would therefore reset the operator's dictionary in silence.
 
-The Agent terminal of phase 030 runs inside the app, so the commands an agent runs there always meet a running Muesli.
+The Agent terminal of phase 030 runs inside the app, so the commands an agent runs there always meet a running Skilled Transcriber.
 
 ### Constraints
 
@@ -174,15 +174,15 @@ The Agent terminal of phase 030 runs inside the app, so the commands an agent ru
 
 **We chose**: The CLI replaces only `custom_words`, with a dated backup, a compare and swap, an atomic write with mode 0600 and a decode check. It posts a notice that the app reloads the dictionary on, then verifies the file and retries once.
 
-**How it works**: The CLI reads the bytes, decodes the dictionary, applies the change, encodes the result and decodes it again. A result that does not decode is refused before anything is written. It saves `config-backup-<stamp>.json` with mode 0600 beside `config.json` and prints its path. There is no `--no-backup`. It compares the bytes it read with the file right before the swap and stops with `config_changed` when they differ. It swaps the file atomically with mode 0600, keeping every other key. Then it posts the distributed notice `com.muesli.dictionaryChanged`. A new app file, `dictionary-external-change-relay.swift`, observes it, reads `custom_words` from disk and, when it differs from the app's copy, applies it with `updateConfig`, so the app's next save carries the CLI's words. One line in `muesli-controller.swift` starts the relay. When a Muesli process runs, the CLI waits 1.5 s, reads the file again and compares. On a miss it writes once more and checks again. A second miss is `config_overwritten` with the fix "Close Muesli, then run the command again". The command either confirms the words are on disk or fails loudly, and the backup holds the earlier file.
+**How it works**: The CLI reads the bytes, decodes the dictionary, applies the change, encodes the result and decodes it again. A result that does not decode is refused before anything is written. It saves `config-backup-<stamp>.json` with mode 0600 beside `config.json` and prints its path. There is no `--no-backup`. It compares the bytes it read with the file right before the swap and stops with `config_changed` when they differ. It swaps the file atomically with mode 0600, keeping every other key. Then it posts the distributed notice `com.skilled.transcriber.dictionaryChanged`. A new app file, `dictionary-external-change-relay.swift`, observes it, reads `custom_words` from disk and, when it differs from the app's copy, applies it with `updateConfig`, so the app's next save carries the CLI's words. One line in `controller.swift` starts the relay. When a Skilled Transcriber process runs, the CLI waits 1.5 s, reads the file again and compares. On a miss it writes once more and checks again. A second miss is `config_overwritten` with the fix "Close Skilled Transcriber, then run the command again". The command either confirms the words are on disk or fails loudly, and the backup holds the earlier file.
 
 As built (2026-12-09): the check after the write asks whether this command's change is on disk, matched by word id, not whether the whole file equals the command's list, so a word the operator adds in the app during the wait is not taken for a lost write. A retry reads the file as the app left it and applies the same change to those words, so an edit the app saved in between is kept, and a change that no longer applies there answers with its own refusal. The retry makes a second backup, and `config_overwritten` names both. A `config.json` that is a symbolic link is followed, so the link stays, and a leading byte order mark is kept. These come from the independent review (`scratch/review.md`).
 
-The residual window is an app save in the milliseconds between the compare and the swap, which the verify and retry closes, or a Muesli build older than this one with no relay. The second cannot happen with the bundled CLI, because the CLI and the app ship in one bundle.
+The residual window is an app save in the milliseconds between the compare and the swap, which the verify and retry closes, or a Skilled Transcriber build older than this one with no relay. The second cannot happen with the bundled CLI, because the CLI and the app ship in one bundle.
 
 **Proof by test**: an `AppConfig` in memory, a CLI write, then an app save. Without the relay (the mutant) the save drops the words. With the relay they stay. Plus the compare and swap refusal, the backup, mode 0600, every other key unchanged and a malformed result refused before the swap.
 
-**What would change it**: Three things. A test or a field report of a lost word despite the relay. A relay read path that cannot avoid the default-list fallback (open question 3 of `spec.md`). The operator ruling that no setting is written while Muesli runs.
+**What would change it**: Three things. A test or a field report of a lost word despite the relay. A relay read path that cannot avoid the default-list fallback (open question 3 of `spec.md`). The operator ruling that no setting is written while Skilled Transcriber runs.
 <!-- /ANCHOR:adr-002-decision -->
 
 ---
@@ -192,8 +192,8 @@ The residual window is an app save in the milliseconds between the compare and t
 
 | Option | Pros | Cons | Score |
 |--------|------|------|-------|
-| **Single-key write, relay, verify and retry** | Works from the Agent terminal inside the app. Every write is confirmed or fails loudly | A new app file and a 1.5 s wait when Muesli runs | 8/10 |
-| Refuse every write while Muesli runs | Simple. Matches the `AGENTS.md` boundary text | The Agent terminal runs inside the app, so every dictionary command from it would be refused and the feature would not exist where the operator uses it | 3/10 |
+| **Single-key write, relay, verify and retry** | Works from the Agent terminal inside the app. Every write is confirmed or fails loudly | A new app file and a 1.5 s wait when Skilled Transcriber runs | 8/10 |
+| Refuse every write while Skilled Transcriber runs | Simple. Matches the `AGENTS.md` boundary text | The Agent terminal runs inside the app, so every dictionary command from it would be refused and the feature would not exist where the operator uses it | 3/10 |
 | Write the whole config from the CLI | One write path | Overwrites settings the CLI never read, and races the app on every key | 1/10 |
 | Write and hope the app does not save | No app change | An app save of any setting drops the words in silence | 0/10 |
 
@@ -211,7 +211,7 @@ The residual window is an app save in the milliseconds between the compare and t
 
 **What it costs**:
 - One backup per write beside `config.json`. Mitigation: each is a small file with mode 0600, and pruning is the operator's call
-- A 1.5 s wait after a write while Muesli runs. Mitigation: no wait when it does not
+- A 1.5 s wait after a write while Skilled Transcriber runs. Mitigation: no wait when it does not
 
 **Risks**:
 
@@ -243,10 +243,10 @@ The residual window is an app save in the milliseconds between the compare and t
 ### Implementation
 
 **What changes**:
-- `$S/muesli-core/dictionary-config-file.swift` and `$S/muesli-core/muesli-paths.swift`: the writer and the notice name
-- `$S/muesli-native-app/dictionary-external-change-relay.swift` and one line in `muesli-controller.swift`: the relay
+- `$S/transcriber-core/dictionary-config-file.swift` and `$S/transcriber-core/paths.swift`: the writer and the notice name
+- `$S/native-app/dictionary-external-change-relay.swift` and one line in `controller.swift`: the relay
 
-**How to roll back**: For one write, quit Muesli and copy the printed backup over `config.json`. For the phase, revert its commit. Words already written stay as normal entries.
+**How to roll back**: For one write, quit Skilled Transcriber and copy the printed backup over `config.json`. For the phase, revert its commit. Words already written stay as normal entries.
 <!-- /ANCHOR:adr-002-impl -->
 <!-- /ANCHOR:adr-002 -->
 
@@ -268,12 +268,12 @@ The residual window is an app save in the milliseconds between the compare and t
 <!-- ANCHOR:adr-003-context -->
 ### Context
 
-The operator asked for four groups: (1) list and search (2) add, edit and remove (3) import and export (4) apply to text. An agent must be able to show the operator the exact change before it happens. `CustomWord.init` clamps a threshold into 0.70 to 0.95 without a word (`$S/muesli-core/custom-word-matcher.swift:29`, `66-69`), and the Dictionary screen's slider cannot leave that range.
+The operator asked for four groups: (1) list and search (2) add, edit and remove (3) import and export (4) apply to text. An agent must be able to show the operator the exact change before it happens. `CustomWord.init` clamps a threshold into 0.70 to 0.95 without a word (`$S/transcriber-core/custom-word-matcher.swift:29`, `66-69`), and the Dictionary screen's slider cannot leave that range.
 
 ### Constraints
 
-- The output follows the existing JSON envelope and error codes of `muesli-cli`
-- `muesli-cli spec` lists every command with usage and examples
+- The output follows the existing JSON envelope and error codes of `transcriber-cli`
+- `transcriber-cli spec` lists every command with usage and examples
 - A word is found by id or by its text
 <!-- /ANCHOR:adr-003-context -->
 
@@ -282,7 +282,7 @@ The operator asked for four groups: (1) list and search (2) add, edit and remove
 <!-- ANCHOR:adr-003-decision -->
 ### Decision
 
-**We chose**: `muesli-cli dictionary` with `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, as `scratch/cli-surface.md` states.
+**We chose**: `transcriber-cli dictionary` with `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, as `scratch/cli-surface.md` states.
 
 **How it works**: Every write takes `--dry-run`, which prints what would change and writes nothing. `add` and `edit` reject a threshold outside 70 to 95 percent instead of clamping it. `add` refuses a word already present by normalized key and says to use `edit`. When the key is absent the CLI shows the app's built-in default list, and the first write stores it. `apply` never saves.
 
@@ -346,8 +346,8 @@ As built (2026-12-09): `config_changed` exits 7 and `config_overwritten` exits 8
 ### Implementation
 
 **What changes**:
-- `$S/muesli-cli/dictionary-command.swift`: the eight subcommands
-- `$S/muesli-cli/muesli-cli.swift`: registration, the two refusal codes and eight `specPayload` entries
+- `$S/transcriber-cli/dictionary-command.swift`: the eight subcommands
+- `$S/transcriber-cli/cli.swift`: registration, the two refusal codes and eight `specPayload` entries
 
 **How to roll back**: Revert the phase commit. No stored data depends on the commands.
 <!-- /ANCHOR:adr-003-impl -->
@@ -371,7 +371,7 @@ As built (2026-12-09): `config_changed` exits 7 and `config_overwritten` exits 8
 <!-- ANCHOR:adr-004-context -->
 ### Context
 
-The project `AGENTS.md` says a settings change waits until Muesli is closed and a dated backup exists. The dictionary commands of ADR-002 write while the app runs, with the backup made by the command itself.
+The project `AGENTS.md` says a settings change waits until Skilled Transcriber is closed and a dated backup exists. The dictionary commands of ADR-002 write while the app runs, with the backup made by the command itself.
 
 ### Constraints
 
@@ -388,7 +388,7 @@ The project `AGENTS.md` says a settings change waits until Muesli is closed and 
 
 **How it works**: `references/cli-capabilities.md` states the rule in its dictionary section. The phase report names the gap between the boundary text and the tool, and the operator decides whether to amend `AGENTS.md`.
 
-**What would change it**: The operator amending the boundary to allow dictionary writes while Muesli runs, or ruling that the commands must refuse while it runs, which would reopen ADR-002.
+**What would change it**: The operator amending the boundary to allow dictionary writes while Skilled Transcriber runs, or ruling that the commands must refuse while it runs, which would reopen ADR-002.
 <!-- /ANCHOR:adr-004-decision -->
 
 ---
@@ -470,7 +470,7 @@ The project `AGENTS.md` says a settings change waits until Muesli is closed and 
 <!-- ANCHOR:adr-005-context -->
 ### Context
 
-AC-018 and T015 ask for a checkpoint patch of the whole phase, rebuilt in a scratch clone at the start commit with 0 differing files. The proof ran on 2026-12-09 against P4's end state, not the bare start commit, and found 1 differing file of 107, the `agent-terminal` marker line in `muesli-app/fork/markers.json`, which another phase changed. The packet's `scratch/` records are gitignored and absent from this checkout, so the proof cannot be re-run here.
+AC-018 and T015 ask for a checkpoint patch of the whole phase, rebuilt in a scratch clone at the start commit with 0 differing files. The proof ran on 2026-12-09 against P4's end state, not the bare start commit, and found 1 differing file of 107, the `agent-terminal` marker line in `transcriber-app/fork/markers.json`, which another phase changed. The packet's `scratch/` records are gitignored and absent from this checkout, so the proof cannot be re-run here.
 
 The deliverable the criterion proofs has been retired on purpose. 014-fork-model-switch deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`), and `app/fork/README.md:18-20` states that nothing applies the patches and nobody edits them. 076-retire-upstream-repin retired the remaining repin tooling. A checkpoint patch of this phase can no longer be produced or applied, so the criterion as written cannot be met by anyone.
 <!-- /ANCHOR:adr-005-context -->
@@ -536,7 +536,7 @@ all four dictionary command groups: (1) list and search (words with replacement,
 
 Question:
 ```text
-The P31 dictionary loop added playbook steps that run shell commands to set up synthetic test folders. The playbook's root rule says each step is one app action or one muesli-cli command, so those steps break it. How should that be resolved?
+The P31 dictionary loop added playbook steps that run shell commands to set up synthetic test folders. The playbook's root rule says each step is one app action or one transcriber-cli command, so those steps break it. How should that be resolved?
 ```
 
 Options:

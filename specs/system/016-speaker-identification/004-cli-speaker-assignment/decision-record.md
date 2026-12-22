@@ -34,7 +34,7 @@ ADR-001 to ADR-013 are design records. The implementer chose ADR-001 to ADR-007 
 ---
 
 <!-- ANCHOR:adr-001 -->
-## ADR-001: Move the Speaker Services to MuesliCore
+## ADR-001: Move the Speaker Services to TranscriberCore
 
 ### Metadata
 
@@ -49,7 +49,7 @@ ADR-001 to ADR-013 are design records. The implementer chose ADR-001 to ADR-007 
 <!-- ANCHOR:adr-001-context -->
 ### Context
 
-The CLI target already depends on the app target. `Package.swift` lists `MuesliNativeApp` in the dependencies of `MuesliCLI`, and `transcribe-command.swift` and `captures-command.swift` import it. What the CLI cannot reach is an internal symbol. `SpeakerAssignmentService`, `SpeakerBackfillService` and `SpeakerPrint` are internal to the app target. Every store call they use is already public in `MuesliCore`.
+The CLI target already depends on the app target. `Package.swift` lists `TranscriberApp` in the dependencies of `TranscriberCLI`, and `transcribe-command.swift` and `captures-command.swift` import it. What the CLI cannot reach is an internal symbol. `SpeakerAssignmentService`, `SpeakerBackfillService` and `SpeakerPrint` are internal to the app target. Every store call they use is already public in `TranscriberCore`.
 
 ### Constraints
 
@@ -62,7 +62,7 @@ The CLI target already depends on the app target. `Package.swift` lists `MuesliN
 <!-- ANCHOR:adr-001-decision -->
 ### Decision
 
-**We chose**: move both services and their value types to `MuesliCore`, public, with a settings value in place of `AppConfig`.
+**We chose**: move both services and their value types to `TranscriberCore`, public, with a settings value in place of `AppConfig`.
 
 **How it works**: new core files hold `SpeakerPrint`, `SpeakerIdentitySettings`, the two moved services and the new `SpeakerRoster`. The bodies move unchanged except `config()` becomes `settings()`. `SpeakerNameLayer.transcriptLabels(in:)` moves to core and the app's copy calls it. A small app file keeps two initializers over `() -> AppConfig`, so every existing caller and test compiles unchanged.
 
@@ -124,8 +124,8 @@ The CLI target already depends on the app target. `Package.swift` lists `MuesliN
 ### Implementation
 
 **What changes**:
-- `muesli-core/`: `speaker-print.swift`, `speaker-identity-settings.swift`, `speaker-assignment-service.swift`, `speaker-backfill-service.swift`, `speaker-roster.swift` and a hunk in `speaker-name-layer.swift`
-- `muesli-native-app/`: the two service files deleted, `speaker-print-accumulator.swift` loses `SpeakerPrint`, `speaker-identity-capture.swift` delegates and `speaker-core-bridge.swift` is new
+- `transcriber-core/`: `speaker-print.swift`, `speaker-identity-settings.swift`, `speaker-assignment-service.swift`, `speaker-backfill-service.swift`, `speaker-roster.swift` and a hunk in `speaker-name-layer.swift`
+- `native-app/`: the two service files deleted, `speaker-print-accumulator.swift` loses `SpeakerPrint`, `speaker-identity-capture.swift` delegates and `speaker-core-bridge.swift` is new
 
 **How to roll back**: `git apply -R scratch/p4.patch`. The services return to the app target.
 <!-- /ANCHOR:adr-001-impl -->
@@ -149,12 +149,12 @@ The CLI target already depends on the app target. `Package.swift` lists `MuesliN
 <!-- ANCHOR:adr-002-context -->
 ### Context
 
-The store opens one SQLite connection per call, in WAL mode with a 5 s busy timeout, and every speaker write is one transaction. The app keeps no in-memory copy of speaker rows. So a second process writing the same file is safe at the file level. The gap is the views: `SpeakerNameChanges.post()` is an in-process post, so a CLI write never refreshes an open meeting view or the People page today. `MuesliNotifications.postDataDidChange()` is the only cross-process notice, and the speaker views do not listen to it.
+The store opens one SQLite connection per call, in WAL mode with a 5 s busy timeout, and every speaker write is one transaction. The app keeps no in-memory copy of speaker rows. So a second process writing the same file is safe at the file level. The gap is the views: `SpeakerNameChanges.post()` is an in-process post, so a CLI write never refreshes an open meeting view or the People page today. `TranscriberNotifications.postDataDidChange()` is the only cross-process notice, and the speaker views do not listen to it.
 
 ### Constraints
 
 - The brief asks for a safe rule for a running app, proved by a test
-- Muesli runs on this Mac while the phase is built
+- Skilled Transcriber runs on this Mac while the phase is built
 <!-- /ANCHOR:adr-002-context -->
 
 ---
@@ -162,9 +162,9 @@ The store opens one SQLite connection per call, in WAL mode with a 5 s busy time
 <!-- ANCHOR:adr-002-decision -->
 ### Decision
 
-**We chose**: no lock and no refusal. The CLI posts the distributed notice `com.muesli.speakerNamesChanged` after every write, and a small app file relays it as `SpeakerNameChanges.didChange`.
+**We chose**: no lock and no refusal. The CLI posts the distributed notice `com.skilled.transcriber.speakerNamesChanged` after every write, and a small app file relays it as `SpeakerNameChanges.didChange`.
 
-**How it works**: `speaker-name-change-relay.swift` observes the distributed notice and posts the in-process one, so the views reload through the path they already follow. One line in `muesli-controller.swift` starts it next to `dataDidChangeObserver`. A test holds a write lock from a second connection, runs `speakers assign`, releases the lock inside the busy timeout and reads the row back. A second test posts the distributed notice and sees the in-process one. A mutant that drops the post is caught.
+**How it works**: `speaker-name-change-relay.swift` observes the distributed notice and posts the in-process one, so the views reload through the path they already follow. One line in `controller.swift` starts it next to `dataDidChangeObserver`. A test holds a write lock from a second connection, runs `speakers assign`, releases the lock inside the busy timeout and reads the row back. A second test posts the distributed notice and sees the in-process one. A mutant that drops the post is caught.
 
 **What would change it**: the lock test failing, or the app starting to cache speaker rows in memory.
 <!-- /ANCHOR:adr-002-decision -->
@@ -177,7 +177,7 @@ The store opens one SQLite connection per call, in WAL mode with a 5 s busy time
 | Option | Pros | Cons | Score |
 |--------|------|------|-------|
 | **Transactions, busy timeout, distributed notice and relay** | Writes land while the app runs, and open views reload | One new notice name and one app file | 9/10 |
-| Refuse to write while Muesli runs | Matches the `AGENTS.md` boundary text | The operator must quit the app to name a speaker, though the app's own menu writes while it runs | 4/10 |
+| Refuse to write while Skilled Transcriber runs | Matches the `AGENTS.md` boundary text | The operator must quit the app to name a speaker, though the app's own menu writes while it runs | 4/10 |
 | A lock file shared by both processes | Explicit ordering | The store already serializes writes. The app holds no copy to protect | 3/10 |
 | Reuse `dataDidChange` | No new name | The speaker views do not listen to it, so every one would need a hunk | 5/10 |
 
@@ -225,7 +225,7 @@ The store opens one SQLite connection per call, in WAL mode with a 5 s busy time
 
 **What changes**:
 - `speaker-identity-store.swift`: the distributed post after a write
-- `speaker-name-change-relay.swift`: new. `muesli-controller.swift`: one start line
+- `speaker-name-change-relay.swift`: new. `controller.swift`: one start line
 
 **How to roll back**: `git apply -R scratch/p4.patch`. Nothing persists from a notice.
 <!-- /ANCHOR:adr-002-impl -->
@@ -264,7 +264,7 @@ The app diarizes through `TranscriptionCoordinator.diarizeRecordedAudioWithPrint
 
 **We chose**: a public wrapper, `NativeRecordingDiarizer`, in the app target that returns the plain `SpeakerBackfillDiarization`, and a review run inside the CLI process with naming off.
 
-**How it works**: the model is FluidAudio's `DiarizerModels`, loaded once per run. A cache that is not `complete` stops the command with `not_found` and the fix "Open Muesli once so it downloads the speaker model, or pass --allow-download". `--allow-download` is the only way the CLI starts a download, and the download carries no meeting content. stderr gets one line per meeting, `speakers review: meeting <n> of <total> (id <id>)`, and stdout stays one envelope. SIGINT cancels the run task, the service removes the batch rows through its existing abandon path, and the command prints `cancelled: true` and exits 130. `--limit N` keeps the newest N candidates. `--dry-run` prints the meeting count and the sum of the stored durations. The service runs with `autoNamingEnabled: false`, so every row is `suggested`.
+**How it works**: the model is FluidAudio's `DiarizerModels`, loaded once per run. A cache that is not `complete` stops the command with `not_found` and the fix "Open Skilled Transcriber once so it downloads the speaker model, or pass --allow-download". `--allow-download` is the only way the CLI starts a download, and the download carries no meeting content. stderr gets one line per meeting, `speakers review: meeting <n> of <total> (id <id>)`, and stdout stays one envelope. SIGINT cancels the run task, the service removes the batch rows through its existing abandon path, and the command prints `cancelled: true` and exits 130. `--limit N` keeps the newest N candidates. `--dry-run` prints the meeting count and the sum of the stored durations. The service runs with `autoNamingEnabled: false`, so every row is `suggested`.
 
 **Amended after the review**: the model check runs only when a meeting waits, so a review with nothing to do succeeds without the model, and the dry run names `--allow-download` only when the model is missing and the flag is absent. An interrupt the service did not see is settled by the command (ADR-010), and the wrapper itself refuses a download it was not allowed (ADR-011).
 
@@ -325,8 +325,8 @@ The app diarizes through `TranscriptionCoordinator.diarizeRecordedAudioWithPrint
 ### Implementation
 
 **What changes**:
-- `muesli-native-app/native-recording-diarizer.swift`: new
-- `muesli-cli/speakers-review-command.swift`: the review run with progress, cancel, limit, dry run and the download flag
+- `native-app/native-recording-diarizer.swift`: new
+- `transcriber-cli/speakers-review-command.swift`: the review run with progress, cancel, limit, dry run and the download flag
 
 **How to roll back**: `git apply -R scratch/p4.patch`. A finished run is undone with `speakers review undo <batch>`.
 <!-- /ANCHOR:adr-003-impl -->
@@ -645,7 +645,7 @@ The meeting view passes `AppConfig()` to `SpeakerAssignmentService` for assign, 
 <!-- ANCHOR:adr-007-context -->
 ### Context
 
-`AGENTS.md` says a database write other than `muesli-cli meetings update-notes` waits until Muesli is closed and a dated backup exists. These commands write while the app runs, as the app's own menu does.
+`AGENTS.md` says a database write other than `transcriber-cli meetings update-notes` waits until Skilled Transcriber is closed and a dated backup exists. These commands write while the app runs, as the app's own menu does.
 
 ### Constraints
 
@@ -658,11 +658,11 @@ The meeting view passes `AppConfig()` to `SpeakerAssignmentService` for assign, 
 <!-- ANCHOR:adr-007-decision -->
 ### Decision
 
-**We chose**: the skill reference for agents says to read first, run `--dry-run`, then write only on the operator's yes for that change. Until the operator answers the boundary question, the boundary in `AGENTS.md` stands as written: the agent names it when it asks for the yes, quits Muesli and takes a dated backup first. This phase does not edit `AGENTS.md`.
+**We chose**: the skill reference for agents says to read first, run `--dry-run`, then write only on the operator's yes for that change. Until the operator answers the boundary question, the boundary in `AGENTS.md` stands as written: the agent names it when it asks for the yes, quits Skilled Transcriber and takes a dated backup first. This phase does not edit `AGENTS.md`.
 
-**How it works**: `references/cli-capabilities.md` §5 rules 1 to 3 and 8 carry the rule, and the CLI README carries the dry-run-first sentence. The commands themselves can write while the app runs: a single store transaction and the relay of ADR-002 keep that safe at the file level and keep open views fresh. Whether agents may use that while Muesli runs is the open question, recorded as open item 2 of `references/history-and-open-items.md` and in `spec.md` section 12.
+**How it works**: `references/cli-capabilities.md` §5 rules 1 to 3 and 8 carry the rule, and the CLI README carries the dry-run-first sentence. The commands themselves can write while the app runs: a single store transaction and the relay of ADR-002 keep that safe at the file level and keep open views fresh. Whether agents may use that while Skilled Transcriber runs is the open question, recorded as open item 2 of `references/history-and-open-items.md` and in `spec.md` section 12.
 
-**What would change it**: the operator's answer on the boundary. A yes for these commands removes the quit and backup step from rule 8 of the reference. A no keeps it, and the commands stay usable only with Muesli closed.
+**What would change it**: the operator's answer on the boundary. A yes for these commands removes the quit and backup step from rule 8 of the reference. A no keeps it, and the commands stay usable only with Skilled Transcriber closed.
 <!-- /ANCHOR:adr-007-decision -->
 
 ---
@@ -672,9 +672,9 @@ The meeting view passes `AppConfig()` to `SpeakerAssignmentService` for assign, 
 
 | Option | Pros | Cons | Score |
 |--------|------|------|-------|
-| **Dry run first, write on the operator's yes, boundary followed as written until the operator answers** | The operator sees each change before it lands, and no rule is relaxed without the operator | Naming a speaker means quitting Muesli until the operator answers | 8/10 |
-| Dry run first and write while Muesli runs, boundary left to the operator | No quit needed | Relaxes a boundary the operator has not relaxed | 3/10 |
-| Make the commands refuse every speaker write while Muesli runs | Matches the text in code | Bakes one answer into the code before the operator gives it | 4/10 |
+| **Dry run first, write on the operator's yes, boundary followed as written until the operator answers** | The operator sees each change before it lands, and no rule is relaxed without the operator | Naming a speaker means quitting Skilled Transcriber until the operator answers | 8/10 |
+| Dry run first and write while Skilled Transcriber runs, boundary left to the operator | No quit needed | Relaxes a boundary the operator has not relaxed | 3/10 |
+| Make the commands refuse every speaker write while Skilled Transcriber runs | Matches the text in code | Bakes one answer into the code before the operator gives it | 4/10 |
 | Amend `AGENTS.md` in this phase | Text and commands agree | Not the implementer's call | 1/10 |
 
 **Why this one**: it keeps the operator in control of each write and of the boundary, and the code needs no change whichever way the operator answers.
@@ -686,16 +686,16 @@ The meeting view passes `AppConfig()` to `SpeakerAssignmentService` for assign, 
 ### Consequences
 
 **What improves**:
-- No speaker write lands without the operator's yes for that change, and none lands while Muesli runs until the operator says it may
+- No speaker write lands without the operator's yes for that change, and none lands while Skilled Transcriber runs until the operator says it may
 
 **What it costs**:
-- Until the operator answers, an agent quits Muesli and takes a dated backup before each approved write, although the commands could write while it runs. Mitigation: the question is in the report, in `spec.md` section 12 and in open item 2 of the history
+- Until the operator answers, an agent quits Skilled Transcriber and takes a dated backup before each approved write, although the commands could write while it runs. Mitigation: the question is in the report, in `spec.md` section 12 and in open item 2 of the history
 
 **Risks**:
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| An agent skips the dry run | H | The rule sits in the reference agents load for any `muesli-cli` command |
+| An agent skips the dry run | H | The rule sits in the reference agents load for any `transcriber-cli` command |
 <!-- /ANCHOR:adr-007-consequences -->
 
 ---
@@ -721,7 +721,7 @@ The meeting view passes `AppConfig()` to `SpeakerAssignmentService` for assign, 
 
 **What changes**:
 - `references/cli-capabilities.md` §5: the read-first, dry-run-first and yes-per-change rules, and rule 8 on the boundary
-- `muesli-cli/README.md`: the dry-run-first sentence
+- `transcriber-cli/README.md`: the dry-run-first sentence
 - `references/history-and-open-items.md`: open item 2, the boundary question
 
 **How to roll back**: remove the rule lines from the two files.
@@ -761,7 +761,7 @@ The independent review (slice A, finding 1, raised as P0) found that a write was
 
 **We chose**: compare and set. The command passes what it read about the label, a `SpeakerNameExpectation` holding the applied person or none, and the store fails with `SpeakerAssignmentError.changedMeanwhile` inside the writing transaction when the applied person on the label is no longer that one.
 
-**How it works**: `confirmSpeaker` and `clearSpeakerName` in `speaker-identity-store.swift` take an optional expectation and check it in their own transaction (`requireAppliedPerson`). `SpeakerAssignmentService.assign`, `accept` and `clear` pass it through. `speakers assign`, `rename`, `clear` and `accept` pass what they read, and the command maps the error to `invalid_input` with the fix "Run `muesli-cli speakers show <id>` to see the current name, then decide again". The app's own callers pass no expectation, so the app behaves as before. `speakers reject` and the review batch decisions pass none either: a rejection records what the operator said about one person, and a batch accept goes through the service's own suggestion check.
+**How it works**: `confirmSpeaker` and `clearSpeakerName` in `speaker-identity-store.swift` take an optional expectation and check it in their own transaction (`requireAppliedPerson`). `SpeakerAssignmentService.assign`, `accept` and `clear` pass it through. `speakers assign`, `rename`, `clear` and `accept` pass what they read, and the command maps the error to `invalid_input` with the fix "Run `transcriber-cli speakers show <id>` to see the current name, then decide again". The app's own callers pass no expectation, so the app behaves as before. `speakers reject` and the review batch decisions pass none either: a rejection records what the operator said about one person, and a batch accept goes through the service's own suggestion check.
 
 **What would change it**: the app starting to need the same guard, or an operator report of a review accept that replaced a name set in the app.
 <!-- /ANCHOR:adr-008-decision -->
@@ -820,9 +820,9 @@ The independent review (slice A, finding 1, raised as P0) found that a write was
 ### Implementation
 
 **What changes**:
-- `muesli-core/speaker-identity-store.swift`: `SpeakerNameExpectation` and the check in `confirmSpeaker` and `clearSpeakerName`
-- `muesli-core/speaker-assignment-service.swift`: `changedMeanwhile` and the `expecting` parameter
-- `muesli-cli/speakers-command.swift`: the expectation passed and the error mapped
+- `transcriber-core/speaker-identity-store.swift`: `SpeakerNameExpectation` and the check in `confirmSpeaker` and `clearSpeakerName`
+- `transcriber-core/speaker-assignment-service.swift`: `changedMeanwhile` and the `expecting` parameter
+- `transcriber-cli/speakers-command.swift`: the expectation passed and the error mapped
 
 **Proof**: test "a name another writer set after the read is never replaced, removed or brought back" in `speaker-cli-write-tests.swift`, written with the fix. Mutants `cas-assign`, `cas-clear` and `cas-store` were each caught (`scratch/runs.txt`).
 
@@ -918,7 +918,7 @@ Every store command of the CLI runs `migrationWarnings` before it reads, and tha
 ### Implementation
 
 **What changes**:
-- `muesli-cli/speakers-command.swift` and `speakers-review-command.swift`: `migrationPolicy(dryRun:)` and its callers
+- `transcriber-cli/speakers-command.swift` and `speakers-review-command.swift`: `migrationPolicy(dryRun:)` and its callers
 
 **Proof**: test "a dry run skips the schema upgrade and a real run makes it", written with the fix. Mutant `migrate-dry-run` was caught.
 
@@ -956,7 +956,7 @@ Every store command of the CLI runs `migrationWarnings` before it reads, and tha
 <!-- ANCHOR:adr-010-decision -->
 ### Decision
 
-**We chose**: the command settles every interrupted run itself. `SpeakerCLI.settleInterruptedRun` removes the batch when the command saw an interrupt and the service's report is not cancelled, and reports the run as cancelled. When that removal fails it throws `database_error` whose fix names `muesli-cli speakers review undo <batch>`.
+**We chose**: the command settles every interrupted run itself. `SpeakerCLI.settleInterruptedRun` removes the batch when the command saw an interrupt and the service's report is not cancelled, and reports the run as cancelled. When that removal fails it throws `database_error` whose fix names `transcriber-cli speakers review undo <batch>`.
 
 **What would change it**: a service that checks for a cancel after its last write. The settlement would then never find rows, and could go.
 <!-- /ANCHOR:adr-010-decision -->
@@ -1015,9 +1015,9 @@ Every store command of the CLI runs `migrationWarnings` before it reads, and tha
 ### Implementation
 
 **What changes**:
-- `muesli-cli/speakers-review-command.swift`: `settleInterruptedRun` and its call after the run
+- `transcriber-cli/speakers-review-command.swift`: `settleInterruptedRun` and its call after the run
 
-**Proof**: the first mutant, `interrupt-undo`, survived, because the branch it removed sits in a race window the service closes first in the test. The decision then moved into `settleInterruptedRun`, the test "an interrupt that the service did not see is settled by removing the rows, and a failed removal names the undo command" calls it directly, and mutant `interrupt-undo2` was caught (`/private/tmp/muesli-cli/logs/mutant-interrupt-undo2.log`). The test "an interrupt that arrives after the last meeting still removes every row" raises the signal in-process with `kill(getpid(), SIGINT)`.
+**Proof**: the first mutant, `interrupt-undo`, survived, because the branch it removed sits in a race window the service closes first in the test. The decision then moved into `settleInterruptedRun`, the test "an interrupt that the service did not see is settled by removing the rows, and a failed removal names the undo command" calls it directly, and mutant `interrupt-undo2` was caught (`/private/tmp/transcriber-cli/logs/mutant-interrupt-undo2.log`). The test "an interrupt that arrives after the last meeting still removes every row" raises the signal in-process with `kill(getpid(), SIGINT)`.
 
 **How to roll back**: `git apply -R scratch/p4.patch`.
 <!-- /ANCHOR:adr-010-impl -->
@@ -1111,8 +1111,8 @@ ADR-003 kept the download behind `--allow-download`, but only the command checke
 ### Implementation
 
 **What changes**:
-- `muesli-native-app/native-recording-diarizer.swift`: `makeDiarize(allowDownload:cacheComplete:)`
-- `muesli-cli/speakers-review-command.swift`: passes the flag
+- `native-app/native-recording-diarizer.swift`: `makeDiarize(allowDownload:cacheComplete:)`
+- `transcriber-cli/speakers-review-command.swift`: passes the flag
 
 **Proof**: test "the speaker model is never fetched unless the caller allowed it" in `speaker-cross-process-tests.swift`. Mutant `diarizer-consent` was caught.
 
@@ -1150,7 +1150,7 @@ The review (slice C, finding 3) found that a `SpeakerNameChangeRelay` dropped wi
 <!-- ANCHOR:adr-012-decision -->
 ### Decision
 
-**We chose**: the relay removes its observer in `deinit` as well as in `stop()`, and `muesli-controller.swift` stops the old relay before it makes a new one and when it shuts down.
+**We chose**: the relay removes its observer in `deinit` as well as in `stop()`, and `controller.swift` stops the old relay before it makes a new one and when it shuts down.
 
 **What would change it**: a relay that must outlive its owner, which none does today.
 <!-- /ANCHOR:adr-012-decision -->
@@ -1208,8 +1208,8 @@ The review (slice C, finding 3) found that a `SpeakerNameChangeRelay` dropped wi
 ### Implementation
 
 **What changes**:
-- `muesli-native-app/speaker-name-change-relay.swift`: `deinit`
-- `muesli-native-app/muesli-controller.swift`: stop before replace and on shutdown
+- `native-app/speaker-name-change-relay.swift`: `deinit`
+- `native-app/controller.swift`: stop before replace and on shutdown
 
 **Proof**: tests "a relay that is dropped without a stop stops listening" and "a stopped relay passes nothing on while a running one still does", the second rewritten after the review with a running control relay on the same bus instead of a 700 ms sleep. Mutants `relay-deinit` and `relay-stop2` were caught.
 
@@ -1306,7 +1306,7 @@ ADR-006 has every write print the command that undoes it. The review found two u
 ### Implementation
 
 **What changes**:
-- `muesli-cli/speakers-command.swift`: the undo of `reject` and of `clear`
+- `transcriber-cli/speakers-command.swift`: the undo of `reject` and of `clear`
 
 **Proof**: tests "rejecting someone who is not on the label prints no undo, rejecting the shown name prints one" and "the undo of a clear names the route the name was on". Mutants `reject-undo` and `clear-undo-route` were caught.
 
@@ -1326,7 +1326,7 @@ ADR-006 has every write print the command that undoes it. The review found two u
 | Q003 | The docs of this work live in a new phase, phase 4 of speaker identification. | Not stated. | None | 004-cli-speaker-assignment |
 | Q004 | All four command groups: read people and speakers, name a speaker, review older meetings and decide a review by accepting, rejecting or undoing it. | Not stated. | None | REQ-002, REQ-003, REQ-005, REQ-012, REQ-016, T005, T006, T008 |
 | Q005 | Run the independent review on OpenScale, `pi --model openscale/deepseek/deepseek-v4.1-flash --thinking max`, not on the brief's `opencode-go/deepseek-v4.1-flash`. | Not stated in the relay. | The brief's review route in REQ-021 | REQ-021, T011, scratch/review-triage.md |
-| Q006 | DeepSeek is used for code work only, never to read meeting content. | The Muesli skill says meeting content and names never go to an outside service. | None | plan.md |
+| Q006 | DeepSeek is used for code work only, never to read meeting content. | The Skilled Transcriber skill says meeting content and names never go to an outside service. | None | plan.md |
 | Q007 | The first speaker names go in through the CLI, proposed by an agent and confirmed by the operator one by one. | Not stated. | None | tasks.md |
 | Q008 | The speaker commands gain a way to create a new person, which became --create and speakers remove-person. | Not stated. | None | scratch/loop/convergence.md |
 <!-- /ANCHOR:operator-decisions -->
@@ -1341,7 +1341,7 @@ The orchestrator's brief of 2026-12-09 adds these requirements. They are not ope
 |-------------|------------|
 | Every write command has `--dry-run` | REQ-007 |
 | Output follows the existing JSON envelope | REQ-002, REQ-003 |
-| `muesli-cli spec` lists every new command with usage and examples | REQ-017 |
+| `transcriber-cli spec` lists every new command with usage and examples | REQ-017 |
 | For the review: a progress line on stderr, a SIGINT cancel that removes the rows of the run and a meeting limit | REQ-012, REQ-013, REQ-014 |
 | One rule for the app and the CLI | REQ-001 |
 | A safe rule for a running app, proved by a test | REQ-010, REQ-011 |
@@ -1397,7 +1397,7 @@ pi --model openscale/deepseek/deepseek-v4.1-flash --thinking max
 
 Question:
 ```text
-You asked for DeepSeek through vibe or opencode-go in parallel. The Muesli skill's AGENTS.md says meeting content and names 'never go into a request to an outside service' (only Muesli's own summary call is exempt). Six Opus medium readers are already proposing speaker names, Claude only. Where should DeepSeek go?
+You asked for DeepSeek through vibe or opencode-go in parallel. The Skilled Transcriber skill's AGENTS.md says meeting content and names 'never go into a request to an outside service' (only Skilled Transcriber's own summary call is exempt). Six Opus medium readers are already proposing speaker names, Claude only. Where should DeepSeek go?
 ```
 
 Options:
@@ -1422,7 +1422,7 @@ The People page is empty because no speaker has been named yet. It only lists vo
 Options:
 ```text
 Agent proposes, you confirm (Recommended)
-Same, but with Muesli closed
+Same, but with Skilled Transcriber closed
 I'll name them in the app
 ```
 

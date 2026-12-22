@@ -17,9 +17,9 @@
   "derived": {
     "trigger_phrases": [
       "skill upgrade cli and workflows phase parent spec",
-      "muesli skill upgrade",
-      "muesli improvement workflows",
-      "muesli skill upgrade goal"
+      "Skilled Transcriber skill upgrade",
+      "Skilled Transcriber improvement workflows",
+      "Skilled Transcriber skill upgrade goal"
     ],
     "key_topics": [
       "skill",
@@ -29,23 +29,17 @@
       "phase",
       "parent",
       "spec",
-      "muesli",
+      "skilled",
+      "transcriber",
       "improvement",
       "goal",
-      "sk-muesli-meetings",
-      "names"
+      "sk-cli-skilled-transcriber"
     ],
     "importance_tier": "important",
     "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
-      "references/cli-capabilities.md",
-      "references/system-map.md",
-      "references/improving-meetings.md",
-      "references/templates-and-vocabulary.md",
-      "references/filing.md",
-      "scripts/vocabulary.py",
       "001-cli-capability-reference/goal.md",
       "002-transcript-summary-improvement/goal.md",
       "003-vocabulary-folder-improvement/goal.md"
@@ -64,49 +58,19 @@
         "source": "derived"
       },
       {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "filing.md",
-        "kind": "doc",
-        "path": "references/filing.md",
-        "source": "derived"
-      },
-      {
-        "name": "vocabulary.py",
-        "kind": "file",
-        "path": "scripts/vocabulary.py",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "The Muesli",
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -130,12 +94,6 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Decisions Frozen",
         "kind": "proper_noun",
         "path": "goal.md",
@@ -148,7 +106,7 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Meetings",
+        "name": "Skilled Transcriber Meetings",
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
@@ -164,27 +122,21 @@
         "kind": "key_phrase",
         "path": "goal.md",
         "source": "derived"
-      },
-      {
-        "name": "no P0",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "The `sk-muesli-meetings` skill names nine of the twenty commands the installed `muesli-cli` offers and none of `transcribe`'s `--model` or `--dictionary` options, so a session does not know it can transcribe a saved recording with another model, apply the custom vocabulary through `--dictionary`, read Muesli's own templates or check dictations",
+    "causal_summary": "The `sk-cli-skilled-transcriber` skill names nine of the twenty commands the installed `transcriber-cli` offers and none of `transcribe`'s `--model` or `--dictionary` options, so a session does not know it can transcribe a saved recording with another model, apply the custom vocabulary through `--dictionary`, read Skilled Transcriber's own templates or check dictations",
     "created_at": "2026-12-01T17:58:05Z",
-    "last_save_at": "2026-12-14T19:59:15.999Z",
+    "last_save_at": "2026-12-21T23:50:51.318Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:dab1a93c1e11855ba2ee6c708d90a37b25b2ee00c2ac54d0f3ff26e5ec8d26b6",
+    "source_fingerprint": "sha256:4f3c5d451d1ade7acf7ff0daa0e9869448f1dc2da75dceabc7072842332ffb3f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8fa42437c4079761507fe8937ed08f3226ff0b39a17d2b52ddd8f5dea6cb3951"
+      "spec.md": "1e27a6fb5f35ba679a9a58691c6f949a232a0c0e833be510a34721beb86949a7"
     },
     "last_active_child_id": "system/002-skill-upgrade-cli-and-workflows/003-vocabulary-folder-improvement",
     "last_active_at": "2026-12-01T19:52:48.608Z"

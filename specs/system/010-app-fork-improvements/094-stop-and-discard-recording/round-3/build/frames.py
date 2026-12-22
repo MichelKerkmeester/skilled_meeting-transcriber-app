@@ -4,7 +4,7 @@
 Reuses round two's tokens and drawing helpers, so both rounds look the same:
 - native: what AppKit draws (NSMenu, SwiftUI Menu). System font and metrics. The blue
   highlight stands for the person's system accent, which the app does not set.
-- design system: what the app draws itself (MuesliActionPanel). Inter and MuesliTheme roles.
+- design system: what the app draws itself (TranscriberActionPanel). Inter and TranscriberTheme roles.
 All names and titles are placeholders.
 """
 import importlib.util
@@ -294,7 +294,7 @@ def component_sheet():
         ("Row", "32 high, padding 10, gap 10, inner panel padding 6"),
         ("Icon slot", "15 wide, SF Symbol 12 medium, textSecondary. Kept empty when a row has no icon (packet 095 picks icons)"),
         ("Title", "Inter 13 medium, textPrimary, sentence case"),
-        ("Highlight", "MuesliSelectionPlate: surfaceSelected #26221F, corner 7, top highlight. Hover backgroundHover #1C1916"),
+        ("Highlight", "TranscriberSelectionPlate: surfaceSelected #26221F, corner 7, top highlight. Hover backgroundHover #1C1916"),
         ("Key cap", "Inter 11 medium, surfacePrimary #201C19, listBorder edge, corner 4, min 18×17, one cap per shortcut. ↵ on the highlighted row"),
         ("Submenu", "chevron.right 10 semibold, textTertiary, after the key cap with 6 pt gap. No ellipsis"),
         ("Chosen", "checkmark in the icon slot, accentText Mist #E6E6E6, plus the Current accessibility value"),
@@ -304,12 +304,12 @@ def component_sheet():
         ("Separator", "1 pt listHairline #24201E, 4 pt above and below"),
     ]
     spec = '<table class="spec">' + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in spec_rows) + "</table>"
-    body = card("Menu panel", "MuesliActionPanel, proposed as the design system's one custom menu", "Design system",
+    body = card("Menu panel", "TranscriberActionPanel, proposed as the design system's one custom menu", "Design system",
                 f'<div class="ba"><div class="col">{side("COMMAND-K AND CONTEXT MENU", full, True)}</div>'
                 f'<div class="col">{side("LIST VARIANT (NEW)", lst, True)}<div style="height:18px"></div>{spec}</div></div>',
                 "States shown: highlighted row with ↵, key caps, submenu chevron beside a key, chosen mark in Mist, disabled row, destructive rows, "
                 "section headers and separators. Native menus are not drawn with this component. Meeting title and template names are placeholders.")
-    page("06-menu-component.html", "Design system: Menu panel", "Proposed addition to app/design-system. Values are MuesliTheme roles.", body)
+    page("06-menu-component.html", "Design system: Menu panel", "Proposed addition to app/design-system. Values are TranscriberTheme roles.", body)
 
 
 def index():

@@ -49,7 +49,6 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "app/fork/features.tsv",
       "scripts/done-check-step-a.sh",
       "round-4/menu-panel-v2.md",
       "round-4/conversion-map.md",
@@ -57,12 +56,13 @@
       "round-3/ordering.md",
       "round-3/design-system-menu.md",
       "app/design-system/components.json",
-      "app/muesli-native/sources/muesli-native-app/muesli-custom-panel.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-folder-sections.swift",
-      "app/muesli-native/sources/muesli-native-app/status-panel-menu.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
-      "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/app-delegate.swift"
+      "app/native/sources/native-app/custom-panel.swift",
+      "app/native/sources/native-app/folder-sections.swift",
+      "app/native/sources/native-app/status-panel-menu.swift",
+      "app/native/sources/native-app/list-components.swift",
+      "app/native/sources/native-app/status-bar-controller.swift",
+      "app/native/sources/native-app/app-delegate.swift",
+      "app/native/sources/native-app/meeting-notification-controller.swift"
     ],
     "entities": [
       {
@@ -99,12 +99,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "app/fork/features.tsv",
         "source": "derived"
       },
       {
@@ -150,39 +144,45 @@
         "source": "derived"
       },
       {
-        "name": "muesli-custom-panel.swift",
+        "name": "custom-panel.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-custom-panel.swift",
+        "path": "app/native/sources/native-app/custom-panel.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-folder-sections.swift",
+        "name": "folder-sections.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-folder-sections.swift",
+        "path": "app/native/sources/native-app/folder-sections.swift",
         "source": "derived"
       },
       {
         "name": "status-panel-menu.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/status-panel-menu.swift",
+        "path": "app/native/sources/native-app/status-panel-menu.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-list-components.swift",
+        "name": "list-components.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "path": "app/native/sources/native-app/list-components.swift",
         "source": "derived"
       },
       {
         "name": "status-bar-controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+        "path": "app/native/sources/native-app/status-bar-controller.swift",
         "source": "derived"
       },
       {
         "name": "app-delegate.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/app-delegate.swift",
+        "path": "app/native/sources/native-app/app-delegate.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notification-controller.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-notification-controller.swift",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The app still opened native SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.popover` choice lists and `DatePicker` across 100 dropdown surfaces and date fields",
     "created_at": "2026-12-18T04:00:00Z",
-    "last_save_at": "2026-12-20T07:09:59.665Z",
+    "last_save_at": "2026-12-21T23:51:12.968Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d1ef3850e115d134f559414b2c463f9f6ff82a28ebb1e6d48ae1f340722dce9f",
+    "source_fingerprint": "sha256:c8b472bc9c219c562f9b60113a448dea1c8ac4a5acc667c6943f41361120eeb1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "22a0057756f507b34ef13fe3199d176f636a6111c615d0010528b39027dbe17f",
-      "plan.md": "35e433285504e58b13257db5f8ce4ab1dc671f8929364613afa3d913872ab6a9",
-      "tasks.md": "301c49777c774352f8473467673d71d493064c92aebafdcf77caaf0d3416449c",
-      "implementation-summary.md": "1dbe0400f3b27464a530130b32d3380609660036df7f25c406fabe580298d960"
+      "spec.md": "b8a994efe07ee811657e6843dd150ddcad31a72b19c078f77b0a11ceb42190d5",
+      "plan.md": "7a4e5576554ecb59ed24ccae4f3e0944dbcdad58a433e1de9a229c3807943997",
+      "tasks.md": "80aa9930d7ff64c7a68dd30cd5ec396c193b17c5258b08900d09189b2f266c68",
+      "implementation-summary.md": "9032659d765d0644c094a271b0bae280855d623801e8d6eb03fbeb5776cf30f4"
     },
     "last_active_child_id": null,
     "last_active_at": null

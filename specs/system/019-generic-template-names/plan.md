@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Generic meeting template names"
-description: "Rename the two branded templates to Meeting and Daily across the skill repository, scripts, tests, docs, snapshot, live Muesli metadata and exports."
+description: "Rename the two branded templates to Meeting and Daily across the skill repository, scripts, tests, docs, snapshot, live Skilled Transcriber metadata and exports."
 trigger_phrases:
   - "generic template names plan"
   - "template rename plan"
@@ -22,12 +22,12 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3.9+, Bash, Markdown, JSON, SQLite |
-| **Framework** | Muesli skill scripts and `muesli-cli` |
+| **Framework** | Skilled Transcriber skill scripts and `transcriber-cli` |
 | **Storage** | `config.json` custom template names and `meetings.selected_template_name` |
 | **Testing** | `unittest`, `status.sh`, `resummarize_meetings.py --list/--validate`, typed doc validators, strict packet validation |
 
 ### Overview
-Perform exact generic-name replacements in tracked skill files and specs, update script logic and tests, then rename live config and meeting metadata with Muesli closed after backups. Refresh exports and verify the live library and documentation.
+Perform exact generic-name replacements in tracked skill files and specs, update script logic and tests, then rename live config and meeting metadata with Skilled Transcriber closed after backups. Refresh exports and verify the live library and documentation.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -57,10 +57,10 @@ Exact, auditable renames at every surface that names a template plus a closed-ap
 ### Key Components
 - **Skill source**: `scripts/render_summary.py`, `scripts/resummarize_meetings.py`, `scripts/status.sh`, `scripts/collect_meetings.py`.
 - **Public docs and data**: references, catalog, playbook, README files, changelog, snapshot and tracked specs.
-- **Live library**: Muesli `config.json`, `muesli.db` `selected_template_name` and `meeting-notes/` exports.
+- **Live library**: Skilled Transcriber `config.json`, `transcriber.db` `selected_template_name` and `meeting-notes/` exports.
 
 ### Data Flow
-Snapshot and docs define **Meeting** and **Daily**. Scripts and tests use those names. Live Muesli config and database rows carry the same names; exports render the Template header from the database.
+Snapshot and docs define **Meeting** and **Daily**. Scripts and tests use those names. Live Skilled Transcriber config and database rows carry the same names; exports render the Template header from the database.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -84,7 +84,7 @@ Run `python3 -m unittest discover -s tests`, `python3 -I scripts/resummarize_mee
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-Python standard library, `sqlite3`, `muesli-cli` and the local Muesli database. No new package.
+Python standard library, `sqlite3`, `transcriber-cli` and the local Skilled Transcriber database. No new package.
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -92,5 +92,5 @@ Python standard library, `sqlite3`, `muesli-cli` and the local Muesli database. 
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Restore `config-backup-2026-12-15-2304-before-template-rename.json` over `config.json` and `muesli-backup-2026-12-15-2304-before-template-rename.db` over `muesli.db` with Muesli closed, removing stale WAL/SHM files, or revert the tracked changes.
+Restore `config-backup-2026-12-15-2304-before-template-rename.json` over `config.json` and `transcriber-backup-2026-12-15-2304-before-template-rename.db` over `transcriber.db` with Skilled Transcriber closed, removing stale WAL/SHM files, or revert the tracked changes.
 <!-- /ANCHOR:rollback -->

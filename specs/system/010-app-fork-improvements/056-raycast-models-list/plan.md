@@ -21,7 +21,7 @@ contextType: "general"
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing |
 | **Clone** | The original hand-off clone at `40385e5` is historical and outside this repository. The fixB lane closed the packet in this clone at HEAD. |
-| **Cache** | The fixB lane built with `~/Library/Caches/muesli-fork-fixB`, seeded with the validated LocalVQE runtime from an existing cache |
+| **Cache** | The fixB lane built with `~/Library/Caches/transcriber-fork-fixB`, seeded with the validated LocalVQE runtime from an existing cache |
 | **Work folder** | Original hand-off logs and renders live outside this repository. The fixB lane verification counts are recorded in `implementation-summary.md` |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
@@ -55,7 +55,7 @@ The model cards keep every flow, so the page is rebuilt around them: the list re
 - `models-list-layout.swift` (new): `ModelsShortcuts`, `ModelsListStatus`, `ModelsListEntry`, `ModelsListLogic` (status, grouping, search, scope, tour rows, labels), `ModelsListRow`, `ModelsStatusChip`, `ModelsGlyph`, `ModelsPaneHeader`, `ModelsUpdateNotice` and the harness-only first selection environment value.
 - `models-view.swift`: the list, pane and action bar, entries from the model library, the action builders, the dialogs; the cards lose their headers and take the entry.
 - `settings-section-list.swift`: `SettingsPageSearch` for a page's own search after the fixB lane removed its dead compact fields (`:357-364`). Packet 093 later removed the section list and its rows and made Models a Settings window tab.
-- `ActivityListModel`, `MuesliActionPanel` and `MuesliActionBar` reused unchanged for selection, Command-K and the bar.
+- `ActivityListModel`, `TranscriberActionPanel` and `TranscriberActionBar` reused unchanged for selection, Command-K and the bar.
 <!-- /ANCHOR:architecture -->
 
 ---

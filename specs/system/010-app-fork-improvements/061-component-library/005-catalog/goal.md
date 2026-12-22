@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Build the debug-only Components screen from the gallery views; it never ships in release builds. |
-| D2 | Snapshot assertions stay opt-in behind `MUESLI_SCREENSHOT_RENDER=1` in the normal gate, and `MuesliForcedInteractionState` defaults to nil and is read only by design-system chrome and the debug screen. |
+| D2 | Snapshot assertions stay opt-in behind `TRANSCRIBER_SCREENSHOT_RENDER=1` in the normal gate, and `TranscriberForcedInteractionState` defaults to nil and is read only by design-system chrome and the debug screen. |
 
 <!-- /ANCHOR:directive -->
 
@@ -55,9 +55,9 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Every interactive component gallery shows rest, hover, pressed, focused and disabled states, plus selected where it applies.
-- [x] Removing one gallery shot or one doc page makes `swift test --filter DesignSystemCatalogTests` in `muesli-app/native/muesli-native` fail.
-- [x] `muesli-app/assets/screenshots/components/index.md` shows every component gallery grouped by tier and its link checker passes.
-- [x] `rg -n MuesliForcedInteractionState muesli-app/native/muesli-native/sources/muesli-native-app` shows only design-system chrome and the debug screen.
+- [x] Removing one gallery shot or one doc page makes `swift test --filter DesignSystemCatalogTests` in `transcriber-app/native` fail.
+- [x] `transcriber-app/assets/screenshots/components/index.md` shows every component gallery grouped by tier and its link checker passes.
+- [x] `rg -n TranscriberForcedInteractionState transcriber-app/native/sources/native-app` shows only design-system chrome and the debug screen.
 - [x] The component picture count rises from 27 to one per component, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->
 

@@ -26,9 +26,9 @@ The product set is split into the areas below. It holds 298 text files from the 
 
 | Area | Delete | Edit | Keep | Total |
 |------|--------|------|------|-------|
-| App Swift sources (muesli-native-app) | 29 | 52 | 1 | 82 |
-| App Swift sources (muesli-core) | 7 | 14 | 0 | 21 |
-| App Swift sources (muesli-cli) | 2 | 4 | 0 | 6 |
+| App Swift sources (transcriber-native-app) | 29 | 52 | 1 | 82 |
+| App Swift sources (transcriber-core) | 7 | 14 | 0 | 21 |
+| App Swift sources (transcriber-cli) | 2 | 4 | 0 | 6 |
 | App tests | 18 | 43 | 0 | 61 |
 | App docs (architecture, schema, fork, package) | 0 | 4 | 0 | 4 |
 | App design system | 2 | 9 | 2 | 13 |
@@ -49,203 +49,203 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason |
 |------|--------|--------|
-| `app/muesli-native/sources/muesli-native-app/meeting-video-audio.swift` | EDIT | Remove feedback-only appendFeedbackMicrophone, discard(before:) and microphoneEndFrame paths, keep MeetingVideoAudioBuffer meeting mixing. |
-| `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift` | EDIT | Remove the three feedback annotation palette hexes and their export list entries used only by the deleted Vidshots renderer. |
+| `app/native/sources/native-app/meeting-video-audio.swift` | EDIT | Remove feedback-only appendFeedbackMicrophone, discard(before:) and microphoneEndFrame paths, keep MeetingVideoAudioBuffer meeting mixing. |
+| `app/native/sources/native-app/design-system/tokens/palette.swift` | EDIT | Remove the three feedback annotation palette hexes and their export list entries used only by the deleted Vidshots renderer. |
 | `app/design-system/tokens/tokens.json` | EDIT | Remove feedbackBackdrop, feedbackClickBlue and feedbackInkRed tokens after removing their palette constants. |
-| `app/muesli-native/tests/muesli-tests/design-token-export-tests.swift` | EDIT | Remove the three feedback token export assertions. |
-| `app/muesli-native/tests/muesli-tests/meeting-recording-writer-tests.swift` | EDIT | Remove only the incrementalNarration narration test, keep meeting stop, WAV publication and AEC writer tests. |
-| `app/muesli-native/sources/muesli-native-app/screen-context-capture.swift` | KEEP | Shared dictation, Cotypist and meeting context OCR and accessibility capture stays, proof call sites in plan.md. |
-| `app/muesli-native/sources/muesli-native-app/cotypist-service.swift` | KEEP | Typing suggestions use DictationContextCapture.capture at lines 313 and 331, untouched. |
+| `app/native/tests/transcriber-tests/design-token-export-tests.swift` | EDIT | Remove the three feedback token export assertions. |
+| `app/native/tests/transcriber-tests/meeting-recording-writer-tests.swift` | EDIT | Remove only the incrementalNarration narration test, keep meeting stop, WAV publication and AEC writer tests. |
+| `app/native/sources/native-app/screen-context-capture.swift` | KEEP | Shared dictation, Cotypist and meeting context OCR and accessibility capture stays, proof call sites in plan.md. |
+| `app/native/sources/native-app/cotypist-service.swift` | KEEP | Typing suggestions use DictationContextCapture.capture at lines 313 and 331, untouched. |
 
-## App Swift sources (muesli-native-app)
-
-| File | Action | Reason and symbols |
-|------|--------|---------------------|
-| `app/muesli-native/sources/muesli-native-app/recording-pause-button.swift` | EDIT | Reword the shared recording control doc comment that named ambient screen history, keep the meeting pause button. |
-| `app/muesli-native/sources/muesli-native-app/README.md` | EDIT | Update the module reference: remove Time Turner and Vidshot pages, stores, pill and test rows, rename the shared meeting recording controller. |
-| `app/muesli-native/sources/muesli-native-app/activity-feed-view.swift` | EDIT | Remove VidshotsPage, VidshotsPageLogic, TimelineVidshotRow and vidshot row actions, keep ActivityFeedView for meetings, dictations, Cotypist and Quill. |
-| `app/muesli-native/sources/muesli-native-app/activity-list-components.swift` | EDIT | Remove .vidshot row actions, copy and delete branches, keep dictation, meeting, Cotypist and Quill rows. |
-| `app/muesli-native/sources/muesli-native-app/activity-list-layout.swift` | EDIT | Remove .vidshot kind, row builder, action labels and delete confirmation, keep remaining activity kinds and stats. |
-| `app/muesli-native/sources/muesli-native-app/app-state.swift` | EDIT | Remove DashboardTab .timeTurner/.vidshots cases and every Time Turner/Vidshot selection, request and navigation property, keep n117 settings page state. |
-| `app/muesli-native/sources/muesli-native-app/chat-history-sql.swift` | EDIT | Remove screens, recaps and vidshots from table lists, descriptions, projections and source validation, keep remaining library tables. |
-| `app/muesli-native/sources/muesli-native-app/chat-library-tools.swift` | EDIT | Remove screenHistory, recap and vidshot candidates, handles and evidence, keep other library tools and the renamed shared history cursor. |
-| `app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | EDIT | Remove .timeTurner and .vidshots switch cases and the bar notice special case, keep n117 Settings page and Insights routes. |
-| `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | EDIT | Reword MuesliPrivacyLogic explanation and announcement to name Cotypist only, keep shared stats line and privacy control. |
-| `app/muesli-native/sources/muesli-native-app/design-system/molecules/vidshot-pill.swift` | DELETE | Delete the Vidshot pill component (FeedbackCapturePillView, FeedbackCapturePillLogic, FeedbackCapturePillState, FeedbackCapturePillMetrics). |
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | EDIT | Remove Time Turner/Vidshot row branches, icons and selection handling, preserve the n117 folder tree, Insights row and Settings row. |
-| `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | EDIT | Remove the five feedbackCapture* color roles used only by the deleted Vidshots renderer, keep shared roles. |
-| `app/muesli-native/sources/muesli-native-app/dictation-row-view.swift` | EDIT | Remove TimelineRowActionButton used only by TimelineVidshotRow, keep dictation rows. |
-| `app/muesli-native/sources/muesli-native-app/feature-text-model-selection.swift` | EDIT | Remove AppConfig.timeTurnerGenerationConfig, keep shared text model selection. |
-| `app/muesli-native/sources/muesli-native-app/feature-tour-view.swift` | EDIT | Remove timeTurner and vidshot icon branches, keep remaining tour stops. |
-| `app/muesli-native/sources/muesli-native-app/feature-tour.swift` | EDIT | Remove Time Turner and Vidshot steps, targets, icons and navigation routes, keep remaining steps. |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-audio-writing.swift` | DELETE | Delete the Vidshot narration audio protocol, MeetingRecordingWriter drops its conformance. |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-controller.swift` | DELETE | Delete the Vidshots capture, annotation and retry controller (FeedbackCaptureController, FeedbackCaptureAttempt, FeedbackCaptureAdmission). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-finalizer.swift` | DELETE | Delete the Vidshots finalizer, transcription job and delivery (FeedbackCaptureFinalizer, FeedbackCaptureTranscriptionJob, FeedbackCaptureDelivery). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-ink-overlay.swift` | DELETE | Delete the Vidshots draw overlay (FeedbackCaptureInkOverlay). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-input-monitor.swift` | DELETE | Delete the Vidshots input monitor and event journal (FeedbackCaptureInputMonitor). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-picker.swift` | DELETE | Delete the Vidshots window/region picker (FeedbackCapturePicker, FeedbackCaptureSelectionGeometry). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-renderer.swift` | DELETE | Delete the Vidshots frame, contact sheet and zoom renderer (FeedbackCaptureRenderer). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-view.swift` | DELETE | Delete the Vidshots detail view (FeedbackCaptureView). |
-| `app/muesli-native/sources/muesli-native-app/feedback-capture-window-controller.swift` | DELETE | Delete the Vidshots window controller (FeedbackCaptureWindowController). |
-| `app/muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | EDIT | Remove feedbackCapture panel presentation and FeedbackCapturePillState methods, keep dictation, meeting and Quill indicator states. |
-| `app/muesli-native/sources/muesli-native-app/gemma-native-audio-models.swift` | EDIT | Rename the NSError domain "FeedbackCapture" to a neutral Gemma audio domain, keep VAD load behavior. |
-| `app/muesli-native/sources/muesli-native-app/global-search-layout.swift` | EDIT | Remove the screenHistory Text only tag branch, keep row layout for remaining kinds. |
-| `app/muesli-native/sources/muesli-native-app/global-search-panel.swift` | EDIT | Remove screenHistory/recap/vidshot labels, icons and open actions, keep remaining search kinds and navigation. |
-| `app/muesli-native/sources/muesli-native-app/global-search-worker.swift` | EDIT | Remove screenStore, recap validation and capture/recap/vidshot decode cases, keep typed search worker for remaining kinds. |
-| `app/muesli-native/sources/muesli-native-app/hotkey-monitor.swift` | EDIT | Remove FeedbackCaptureHotkeyState, release-toggle fields, synchronizeFeedbackCapture and handleFeedbackToggle branches, keep dictation and meeting toggle handling. |
-| `app/muesli-native/sources/muesli-native-app/hotkey-shortcut-recorder.swift` | EDIT | Remove the target == .feedbackCapture special case, keep the recorder for surviving shortcuts. |
-| `app/muesli-native/sources/muesli-native-app/interaction-permission-monitor.swift` | EDIT | Remove missingForScreenHistory only, keep shared snapshot, permission prompts and FeaturePermission.screenRecording used by meeting screen recording. |
-| `app/muesli-native/sources/muesli-native-app/local-storage-usage-view.swift` | EDIT | Remove the feedbackCaptures category row and VidshotIcon branch, keep remaining storage categories. |
-| `app/muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | EDIT | Remove the TimeTurnerRecapError catch, keep chat skill errors and chat flow. |
-| `app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | KEEP | Keeps controller.visualMemory only for meeting screen recording, no edit needed beyond the shared property rename, behavior unchanged. |
-| `app/muesli-native/sources/muesli-native-app/meeting-media-view.swift` | EDIT | Update VisualMemoryController/VisualMemoryItem/controller.visualMemory references to the renamed meeting screen recording types, behavior unchanged. |
-| `app/muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | EDIT | Remove quietCuts parameter and FeedbackCaptureTranscript.quietCut call, keep RecordingAudioWindowReader for meeting transcription. |
-| `app/muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | EDIT | Drop FeedbackCaptureAudioWriting conformance and narration-only microphone methods, keep meeting recording writer paths. |
-| `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | EDIT | Remove the .vidshots activity scope, labels/icons and the Time Turner/Vidshots action-bar special case, keep remaining scopes. |
-| `app/muesli-native/sources/muesli-native-app/meetings-view.swift` | EDIT | Remove the meetingSourceReturnsToTimeTurner back label branch, keep meetings navigation and the n118 page header. |
-| `app/muesli-native/sources/muesli-native-app/models.swift` | EDIT | Remove feedbackCaptureBackend, feedbackCapture/timeTurner/recap AppConfig fields, coding keys, decoders and timeTurnerRetentionPolicy, keep shared config and surviving hotkeys. |
-| `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | EDIT | Remove storedFeedbackCapture, Vidshot hotkey/menu/notification/shutdown code, ambient Time Turner config, recap clock and reminders, .timeTurner/.vidshots routes and permission restore, keep meeting screen recording. |
-| `app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | EDIT | Remove Time Turner, recap and Vidshot setting definitions and the configureRecapClock call, keep shared and remaining settings. |
-| `app/muesli-native/sources/muesli-native-app/muesli-settings-options.swift` | EDIT | Remove Vidshot start/modifier copy and reword microphone and Screen Recording permission explanations, keep Experimental readiness and prerequisite copy. |
-| `app/muesli-native/sources/muesli-native-app/new-feature-badge.swift` | EDIT | Remove timeTurner and vidshots cases, keep remaining feature badges. |
-| `app/muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | EDIT | Remove feedbackCapture panel and FeedbackCapturePillView presentation, keep notch indicator states. |
-| `app/muesli-native/sources/muesli-native-app/permission-restart-recovery.swift` | EDIT | Remove the PermissionRestartDestination.timeTurnerPermissions case and its screen-history recovery branch, keep shared permission recovery. |
-| `app/muesli-native/sources/muesli-native-app/product-analytics.swift` | EDIT | Remove time_turner and recap AnalyticsFeature and AnalyticsValue cases, keep remaining analytics. |
-| `app/muesli-native/sources/muesli-native-app/screen-video-recorder.swift` | EDIT | Remove the feedbackCapture initializer flag, fragment interval and feedback audio branches, keep meeting screen recording, AAC and VideoToolbox paths. |
-| `app/muesli-native/sources/muesli-native-app/settings-section-list.swift` | EDIT | Remove Vidshot and Time Turner search groups/rows and source references, keep remaining settings search and n117 routes. |
-| `app/muesli-native/sources/muesli-native-app/settings-view.swift` | EDIT | Remove the Vidshot Experimental section and TimeTurnerSettingsView, keep Computer Use, Quill and Cotypist sections and n117 page changes. |
-| `app/muesli-native/sources/muesli-native-app/shortcut-assignment.swift` | EDIT | Remove the feedbackCapture case, setting ID, label, key path and update dispatch, keep the four surviving global shortcuts. |
-| `app/muesli-native/sources/muesli-native-app/shortcut-hotkey-policy.swift` | EDIT | Remove feedbackCaptureHotkeysConflict, validateFeedbackCaptureHotkey and the feedbackCapture case, keep shared conflict logic. |
-| `app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift` | EDIT | Remove .feedbackCapture table titles/areas/switches/defaults/order and the Time Turner proper name, keep remaining shortcut rows. |
-| `app/muesli-native/sources/muesli-native-app/shortcuts-view.swift` | EDIT | Remove enableFeedbackCapture bindings, recording target case, help and reset default logic, keep surviving shortcuts UI. |
-| `app/muesli-native/sources/muesli-native-app/sidebar-order.swift` | EDIT | Remove .timeTurner and .vidshots from defaults, SidebarSection.of, labels and icons, keep .insights from n117 and prove saved-order migration in tests. |
-| `app/muesli-native/sources/muesli-native-app/status-bar-controller.swift` | EDIT | Remove the Vidshot menu item, Time Turner sections and ambient indicator callbacks, keep meeting recording, dictation, model and status panel content. |
-| `app/muesli-native/sources/muesli-native-app/status-panel-menu.swift` | EDIT | Remove timeTurnerSections, vidshotTitle/vidshot content and row insertion rules, keep remaining panels. |
-| `app/muesli-native/sources/muesli-native-app/time-turner-daily-schedule.swift` | DELETE | Delete Time Turner recap scheduling types (TimeTurnerDailySchedule, TimeTurnerDailyAttempt). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-day-snapshot.swift` | DELETE | Delete Time Turner day snapshot model (TimeTurnerDaySnapshot). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-focus-presenter.swift` | DELETE | Delete the Time Turner focus viewer (TimeTurnerFocusPresenter, FocusPanel, backdrop). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-icon.swift` | DELETE | Delete the Time Turner mark (TimeTurnerIcon). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-page.swift` | DELETE | Delete the Time Turner page, its tabs and its Open insights action (TimeTurnerPage, TimeTurnerPageLogic). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap-history.swift` | DELETE | Delete Time Turner recap history type aliases. |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap-inputs.swift` | DELETE | Delete the Time Turner recap source preference extension on MuesliHistoryKind. |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap-search.swift` | DELETE | Delete Time Turner recap search (TimeTurnerRecapSearch). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap-store.swift` | DELETE | Delete the Time Turner recap and to-do store (TimeTurnerRecapStore, SavedTimeTurnerRecap, TimeTurnerRecapSelection, TimeTurnerRetention). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap-task.swift` | DELETE | Delete the Time Turner recap task tool (TimeTurnerRecapTask). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap-view.swift` | DELETE | Delete the Time Turner recap view. |
-| `app/muesli-native/sources/muesli-native-app/time-turner-recap.swift` | DELETE | Delete the Time Turner recap model, prompt and task context (TimeTurnerRecap, TimeTurnerRecapModel). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-settings-view.swift` | DELETE | Delete Time Turner settings and setup sheet views (TimeTurnerSettingsView, TimeTurnerSetupView, TimeTurnerSetupStep). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-setup-card.swift` | DELETE | Delete the Time Turner pristine setup card (TimeTurnerSetupCard). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-task-reconciliation.swift` | DELETE | Delete Time Turner to-do task reconciliation (TimeTurnerTaskReconciliation). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-todos-view.swift` | DELETE | Delete the Time Turner To-dos view and recap schedule settings (TimeTurnerTodosView, RecapScheduleSettings). |
-| `app/muesli-native/sources/muesli-native-app/time-turner-view.swift` | DELETE | Delete the Time Turner memory explorer, controls, search and scrub views. |
-| `app/muesli-native/sources/muesli-native-app/transcription-runtime.swift` | EDIT | Remove CaptureInference and the transcribeFeedbackCapture extension and FeedbackCaptureTranscriptionJob usage, keep the shared transcription coordinator. |
-| `app/muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | EDIT | Remove timeTurner and vidshots inspection screen mappings, keep remaining destinations and n117 Settings page handling. |
-| `app/muesli-native/sources/muesli-native-app/vidshot-icon.swift` | DELETE | Delete the Vidshot mark (VidshotIcon). |
-| `app/muesli-native/sources/muesli-native-app/visual-memory-controller.swift` | EDIT | Trim to meeting screen recording only, rename to MeetingScreenRecordingController in meeting-screen-recording-controller.swift, drop ambient capture, history, retention, compaction, health and TimeTurnerPauseState, keep MeetingVideoStore and ScreenVideoRecorder meeting path. |
-| `app/muesli-native/sources/muesli-native-app/visual-memory-encoding.swift` | DELETE | Delete Time Turner Vision OCR, HEIC encoding and archive compaction (VisualMemoryEncoding). |
-
-## App Swift sources (muesli-core)
+## App Swift sources (transcriber-native-app)
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
-| `app/muesli-native/sources/muesli-core/global-search-match-text.swift` | EDIT | Drop the screen history example from the match-marking doc comment, keep the shared search highlight helper. |
-| `app/muesli-native/sources/muesli-core/README.md` | EDIT | Update module reference: remove visual-memory and feedback-capture entries and document the renamed meeting video types. |
-| `app/muesli-native/sources/muesli-core/dictation-store.swift` | EDIT | Remove FeedbackCaptureStore.migrate call and the vidshots timeline UNION, labels, capture filters and switch cases, keep remaining history and migrations. |
-| `app/muesli-native/sources/muesli-core/feedback-capture-context.swift` | DELETE | Delete Vidshots context summary and zoom selector builder (FeedbackCaptureContext). |
-| `app/muesli-native/sources/muesli-core/feedback-capture-events.swift` | DELETE | Delete Vidshots event journal codec (FeedbackCaptureEvents). |
-| `app/muesli-native/sources/muesli-core/feedback-capture-ink.swift` | DELETE | Delete Vidshots stroke and mark store (FeedbackCaptureInk, FeedbackCaptureDrawModifier, FeedbackCaptureStroke, FeedbackCaptureMark). |
-| `app/muesli-native/sources/muesli-core/feedback-capture-manifest.swift` | DELETE | Delete Vidshots manifest, state and record models (FeedbackCaptureManifest, FeedbackCaptureRecord, FeedbackCaptureTarget, FeedbackCaptureState, FeedbackCaptureFailure). |
-| `app/muesli-native/sources/muesli-core/feedback-capture-store.swift` | DELETE | Delete the Vidshots bundle store, vidshots migration and rows (FeedbackCaptureStore). |
-| `app/muesli-native/sources/muesli-core/feedback-capture-transcript.swift` | DELETE | Delete the Vidshot narration transcript model, remove the quietCut helper with its quietCuts branch. |
-| `app/muesli-native/sources/muesli-core/global-search-index.swift` | EDIT | Remove screenHistory/recap/vidshot kinds, sources, exclusions and counts-title case, keep other sources and host the moved GlobalSearchHistoryCursor type. |
-| `app/muesli-native/sources/muesli-core/global-search-service.swift` | EDIT | Remove the screenHistory store, VisualMemoryStore reads, recap/screen filters and media availability, keep remaining federated search. |
-| `app/muesli-native/sources/muesli-core/local-storage-usage.swift` | EDIT | Remove the .feedbackCaptures category and feedback-captures prefix mapping, keep remaining storage helper categories. |
-| `app/muesli-native/sources/muesli-core/meeting-chat-history-dependencies.swift` | EDIT | Remove vidshots and recap dependency rules, keep remaining chat history dependency rules. |
-| `app/muesli-native/sources/muesli-core/meeting-video-store.swift` | EDIT | Host shared MeetingVideoClip (same Codable keys as VisualMemoryItem) and ScreenRecordingPauseState, keep meeting video storage, recovery, migration and cleanup. |
-| `app/muesli-native/sources/muesli-core/muesli-history-access.swift` | EDIT | Remove VisualMemoryStore captures, screenRoot sampling and the packet captures field, keep history sampling for remaining MuesliHistoryKind sources and the CLI. |
-| `app/muesli-native/sources/muesli-core/muesli-history-kind.swift` | EDIT | Remove the .vidshots case, label and recap settingID, keep remaining kinds. |
-| `app/muesli-native/sources/muesli-core/muesli-history-reader.swift` | EDIT | Remove the .vidshots query case and recapRevision, keep remaining history kinds and chat validation. |
-| `app/muesli-native/sources/muesli-core/muesli-history-skill.swift` | EDIT | Remove screen/time-turner/vidshots instructions and copy from guide and markdown, keep MuesliHistoryTask used by Chat skills. |
-| `app/muesli-native/sources/muesli-core/storage-models.swift` | EDIT | Remove TimelineEntry.vidshot case, id, timestamp and FeedbackCaptureRecord reference, keep remaining entries. |
-| `app/muesli-native/sources/muesli-core/ui-inspection.swift` | EDIT | Remove timeTurner and vidshots UIInspectionScreen cases and the timeturner parse alias, keep remaining destinations. |
-| `app/muesli-native/sources/muesli-core/visual-memory-store.swift` | DELETE | Delete the Time Turner catalog store and types after moving shared MeetingVideoClip fields, ScreenRecordingPauseState and the history cursor to meeting-video-store.swift and global-search-index.swift. |
+| `app/native/sources/native-app/recording-pause-button.swift` | EDIT | Reword the shared recording control doc comment that named ambient screen history, keep the meeting pause button. |
+| `app/native/sources/native-app/README.md` | EDIT | Update the module reference: remove Time Turner and Vidshot pages, stores, pill and test rows, rename the shared meeting recording controller. |
+| `app/native/sources/native-app/activity-feed-view.swift` | EDIT | Remove VidshotsPage, VidshotsPageLogic, TimelineVidshotRow and vidshot row actions, keep ActivityFeedView for meetings, dictations, Cotypist and Quill. |
+| `app/native/sources/native-app/activity-list-components.swift` | EDIT | Remove .vidshot row actions, copy and delete branches, keep dictation, meeting, Cotypist and Quill rows. |
+| `app/native/sources/native-app/activity-list-layout.swift` | EDIT | Remove .vidshot kind, row builder, action labels and delete confirmation, keep remaining activity kinds and stats. |
+| `app/native/sources/native-app/app-state.swift` | EDIT | Remove DashboardTab .timeTurner/.vidshots cases and every Time Turner/Vidshot selection, request and navigation property, keep n117 settings page state. |
+| `app/native/sources/native-app/chat-history-sql.swift` | EDIT | Remove screens, recaps and vidshots from table lists, descriptions, projections and source validation, keep remaining library tables. |
+| `app/native/sources/native-app/chat-library-tools.swift` | EDIT | Remove screenHistory, recap and vidshot candidates, handles and evidence, keep other library tools and the renamed shared history cursor. |
+| `app/native/sources/native-app/dashboard-root-view.swift` | EDIT | Remove .timeTurner and .vidshots switch cases and the bar notice special case, keep n117 Settings page and Insights routes. |
+| `app/native/sources/native-app/design-system/molecules/stats-line.swift` | EDIT | Reword TranscriberPrivacyLogic explanation and announcement to name Cotypist only, keep shared stats line and privacy control. |
+| `app/native/sources/native-app/design-system/molecules/vidshot-pill.swift` | DELETE | Delete the Vidshot pill component (FeedbackCapturePillView, FeedbackCapturePillLogic, FeedbackCapturePillState, FeedbackCapturePillMetrics). |
+| `app/native/sources/native-app/design-system/organisms/sidebar-view.swift` | EDIT | Remove Time Turner/Vidshot row branches, icons and selection handling, preserve the n117 folder tree, Insights row and Settings row. |
+| `app/native/sources/native-app/design-system/tokens/theme.swift` | EDIT | Remove the five feedbackCapture* color roles used only by the deleted Vidshots renderer, keep shared roles. |
+| `app/native/sources/native-app/dictation-row-view.swift` | EDIT | Remove TimelineRowActionButton used only by TimelineVidshotRow, keep dictation rows. |
+| `app/native/sources/native-app/feature-text-model-selection.swift` | EDIT | Remove AppConfig.timeTurnerGenerationConfig, keep shared text model selection. |
+| `app/native/sources/native-app/feature-tour-view.swift` | EDIT | Remove timeTurner and vidshot icon branches, keep remaining tour stops. |
+| `app/native/sources/native-app/feature-tour.swift` | EDIT | Remove Time Turner and Vidshot steps, targets, icons and navigation routes, keep remaining steps. |
+| `app/native/sources/native-app/feedback-capture-audio-writing.swift` | DELETE | Delete the Vidshot narration audio protocol, MeetingRecordingWriter drops its conformance. |
+| `app/native/sources/native-app/feedback-capture-controller.swift` | DELETE | Delete the Vidshots capture, annotation and retry controller (FeedbackCaptureController, FeedbackCaptureAttempt, FeedbackCaptureAdmission). |
+| `app/native/sources/native-app/feedback-capture-finalizer.swift` | DELETE | Delete the Vidshots finalizer, transcription job and delivery (FeedbackCaptureFinalizer, FeedbackCaptureTranscriptionJob, FeedbackCaptureDelivery). |
+| `app/native/sources/native-app/feedback-capture-ink-overlay.swift` | DELETE | Delete the Vidshots draw overlay (FeedbackCaptureInkOverlay). |
+| `app/native/sources/native-app/feedback-capture-input-monitor.swift` | DELETE | Delete the Vidshots input monitor and event journal (FeedbackCaptureInputMonitor). |
+| `app/native/sources/native-app/feedback-capture-picker.swift` | DELETE | Delete the Vidshots window/region picker (FeedbackCapturePicker, FeedbackCaptureSelectionGeometry). |
+| `app/native/sources/native-app/feedback-capture-renderer.swift` | DELETE | Delete the Vidshots frame, contact sheet and zoom renderer (FeedbackCaptureRenderer). |
+| `app/native/sources/native-app/feedback-capture-view.swift` | DELETE | Delete the Vidshots detail view (FeedbackCaptureView). |
+| `app/native/sources/native-app/feedback-capture-window-controller.swift` | DELETE | Delete the Vidshots window controller (FeedbackCaptureWindowController). |
+| `app/native/sources/native-app/floating-indicator-controller.swift` | EDIT | Remove feedbackCapture panel presentation and FeedbackCapturePillState methods, keep dictation, meeting and Quill indicator states. |
+| `app/native/sources/native-app/gemma-native-audio-models.swift` | EDIT | Rename the NSError domain "FeedbackCapture" to a neutral Gemma audio domain, keep VAD load behavior. |
+| `app/native/sources/native-app/global-search-layout.swift` | EDIT | Remove the screenHistory Text only tag branch, keep row layout for remaining kinds. |
+| `app/native/sources/native-app/global-search-panel.swift` | EDIT | Remove screenHistory/recap/vidshot labels, icons and open actions, keep remaining search kinds and navigation. |
+| `app/native/sources/native-app/global-search-worker.swift` | EDIT | Remove screenStore, recap validation and capture/recap/vidshot decode cases, keep typed search worker for remaining kinds. |
+| `app/native/sources/native-app/hotkey-monitor.swift` | EDIT | Remove FeedbackCaptureHotkeyState, release-toggle fields, synchronizeFeedbackCapture and handleFeedbackToggle branches, keep dictation and meeting toggle handling. |
+| `app/native/sources/native-app/hotkey-shortcut-recorder.swift` | EDIT | Remove the target == .feedbackCapture special case, keep the recorder for surviving shortcuts. |
+| `app/native/sources/native-app/interaction-permission-monitor.swift` | EDIT | Remove missingForScreenHistory only, keep shared snapshot, permission prompts and FeaturePermission.screenRecording used by meeting screen recording. |
+| `app/native/sources/native-app/local-storage-usage-view.swift` | EDIT | Remove the feedbackCaptures category row and VidshotIcon branch, keep remaining storage categories. |
+| `app/native/sources/native-app/meeting-chat-coordinator.swift` | EDIT | Remove the TimeTurnerRecapError catch, keep chat skill errors and chat flow. |
+| `app/native/sources/native-app/meeting-detail-view.swift` | KEEP | Keeps controller.visualMemory only for meeting screen recording, no edit needed beyond the shared property rename, behavior unchanged. |
+| `app/native/sources/native-app/meeting-media-view.swift` | EDIT | Update VisualMemoryController/VisualMemoryItem/controller.visualMemory references to the renamed meeting screen recording types, behavior unchanged. |
+| `app/native/sources/native-app/meeting-recording-transcriber.swift` | EDIT | Remove quietCuts parameter and FeedbackCaptureTranscript.quietCut call, keep RecordingAudioWindowReader for meeting transcription. |
+| `app/native/sources/native-app/meeting-recording-writer.swift` | EDIT | Drop FeedbackCaptureAudioWriting conformance and narration-only microphone methods, keep meeting recording writer paths. |
+| `app/native/sources/native-app/meetings-list-layout.swift` | EDIT | Remove the .vidshots activity scope, labels/icons and the Time Turner/Vidshots action-bar special case, keep remaining scopes. |
+| `app/native/sources/native-app/meetings-view.swift` | EDIT | Remove the meetingSourceReturnsToTimeTurner back label branch, keep meetings navigation and the n118 page header. |
+| `app/native/sources/native-app/models.swift` | EDIT | Remove feedbackCaptureBackend, feedbackCapture/timeTurner/recap AppConfig fields, coding keys, decoders and timeTurnerRetentionPolicy, keep shared config and surviving hotkeys. |
+| `app/native/sources/native-app/controller.swift` | EDIT | Remove storedFeedbackCapture, Vidshot hotkey/menu/notification/shutdown code, ambient Time Turner config, recap clock and reminders, .timeTurner/.vidshots routes and permission restore, keep meeting screen recording. |
+| `app/native/sources/native-app/settings-definitions.swift` | EDIT | Remove Time Turner, recap and Vidshot setting definitions and the configureRecapClock call, keep shared and remaining settings. |
+| `app/native/sources/native-app/settings-options.swift` | EDIT | Remove Vidshot start/modifier copy and reword microphone and Screen Recording permission explanations, keep Experimental readiness and prerequisite copy. |
+| `app/native/sources/native-app/new-feature-badge.swift` | EDIT | Remove timeTurner and vidshots cases, keep remaining feature badges. |
+| `app/native/sources/native-app/notch-indicator-controller.swift` | EDIT | Remove feedbackCapture panel and FeedbackCapturePillView presentation, keep notch indicator states. |
+| `app/native/sources/native-app/permission-restart-recovery.swift` | EDIT | Remove the PermissionRestartDestination.timeTurnerPermissions case and its screen-history recovery branch, keep shared permission recovery. |
+| `app/native/sources/native-app/product-analytics.swift` | EDIT | Remove time_turner and recap AnalyticsFeature and AnalyticsValue cases, keep remaining analytics. |
+| `app/native/sources/native-app/screen-video-recorder.swift` | EDIT | Remove the feedbackCapture initializer flag, fragment interval and feedback audio branches, keep meeting screen recording, AAC and VideoToolbox paths. |
+| `app/native/sources/native-app/settings-section-list.swift` | EDIT | Remove Vidshot and Time Turner search groups/rows and source references, keep remaining settings search and n117 routes. |
+| `app/native/sources/native-app/settings-view.swift` | EDIT | Remove the Vidshot Experimental section and TimeTurnerSettingsView, keep Computer Use, Quill and Cotypist sections and n117 page changes. |
+| `app/native/sources/native-app/shortcut-assignment.swift` | EDIT | Remove the feedbackCapture case, setting ID, label, key path and update dispatch, keep the four surviving global shortcuts. |
+| `app/native/sources/native-app/shortcut-hotkey-policy.swift` | EDIT | Remove feedbackCaptureHotkeysConflict, validateFeedbackCaptureHotkey and the feedbackCapture case, keep shared conflict logic. |
+| `app/native/sources/native-app/shortcuts-table-layout.swift` | EDIT | Remove .feedbackCapture table titles/areas/switches/defaults/order and the Time Turner proper name, keep remaining shortcut rows. |
+| `app/native/sources/native-app/shortcuts-view.swift` | EDIT | Remove enableFeedbackCapture bindings, recording target case, help and reset default logic, keep surviving shortcuts UI. |
+| `app/native/sources/native-app/sidebar-order.swift` | EDIT | Remove .timeTurner and .vidshots from defaults, SidebarSection.of, labels and icons, keep .insights from n117 and prove saved-order migration in tests. |
+| `app/native/sources/native-app/status-bar-controller.swift` | EDIT | Remove the Vidshot menu item, Time Turner sections and ambient indicator callbacks, keep meeting recording, dictation, model and status panel content. |
+| `app/native/sources/native-app/status-panel-menu.swift` | EDIT | Remove timeTurnerSections, vidshotTitle/vidshot content and row insertion rules, keep remaining panels. |
+| `app/native/sources/native-app/time-turner-daily-schedule.swift` | DELETE | Delete Time Turner recap scheduling types (TimeTurnerDailySchedule, TimeTurnerDailyAttempt). |
+| `app/native/sources/native-app/time-turner-day-snapshot.swift` | DELETE | Delete Time Turner day snapshot model (TimeTurnerDaySnapshot). |
+| `app/native/sources/native-app/time-turner-focus-presenter.swift` | DELETE | Delete the Time Turner focus viewer (TimeTurnerFocusPresenter, FocusPanel, backdrop). |
+| `app/native/sources/native-app/time-turner-icon.swift` | DELETE | Delete the Time Turner mark (TimeTurnerIcon). |
+| `app/native/sources/native-app/time-turner-page.swift` | DELETE | Delete the Time Turner page, its tabs and its Open insights action (TimeTurnerPage, TimeTurnerPageLogic). |
+| `app/native/sources/native-app/time-turner-recap-history.swift` | DELETE | Delete Time Turner recap history type aliases. |
+| `app/native/sources/native-app/time-turner-recap-inputs.swift` | DELETE | Delete the Time Turner recap source preference extension on TranscriberHistoryKind. |
+| `app/native/sources/native-app/time-turner-recap-search.swift` | DELETE | Delete Time Turner recap search (TimeTurnerRecapSearch). |
+| `app/native/sources/native-app/time-turner-recap-store.swift` | DELETE | Delete the Time Turner recap and to-do store (TimeTurnerRecapStore, SavedTimeTurnerRecap, TimeTurnerRecapSelection, TimeTurnerRetention). |
+| `app/native/sources/native-app/time-turner-recap-task.swift` | DELETE | Delete the Time Turner recap task tool (TimeTurnerRecapTask). |
+| `app/native/sources/native-app/time-turner-recap-view.swift` | DELETE | Delete the Time Turner recap view. |
+| `app/native/sources/native-app/time-turner-recap.swift` | DELETE | Delete the Time Turner recap model, prompt and task context (TimeTurnerRecap, TimeTurnerRecapModel). |
+| `app/native/sources/native-app/time-turner-settings-view.swift` | DELETE | Delete Time Turner settings and setup sheet views (TimeTurnerSettingsView, TimeTurnerSetupView, TimeTurnerSetupStep). |
+| `app/native/sources/native-app/time-turner-setup-card.swift` | DELETE | Delete the Time Turner pristine setup card (TimeTurnerSetupCard). |
+| `app/native/sources/native-app/time-turner-task-reconciliation.swift` | DELETE | Delete Time Turner to-do task reconciliation (TimeTurnerTaskReconciliation). |
+| `app/native/sources/native-app/time-turner-todos-view.swift` | DELETE | Delete the Time Turner To-dos view and recap schedule settings (TimeTurnerTodosView, RecapScheduleSettings). |
+| `app/native/sources/native-app/time-turner-view.swift` | DELETE | Delete the Time Turner memory explorer, controls, search and scrub views. |
+| `app/native/sources/native-app/transcription-runtime.swift` | EDIT | Remove CaptureInference and the transcribeFeedbackCapture extension and FeedbackCaptureTranscriptionJob usage, keep the shared transcription coordinator. |
+| `app/native/sources/native-app/ui-inspection-server.swift` | EDIT | Remove timeTurner and vidshots inspection screen mappings, keep remaining destinations and n117 Settings page handling. |
+| `app/native/sources/native-app/vidshot-icon.swift` | DELETE | Delete the Vidshot mark (VidshotIcon). |
+| `app/native/sources/native-app/visual-memory-controller.swift` | EDIT | Trim to meeting screen recording only, rename to MeetingScreenRecordingController in meeting-screen-recording-controller.swift, drop ambient capture, history, retention, compaction, health and TimeTurnerPauseState, keep MeetingVideoStore and ScreenVideoRecorder meeting path. |
+| `app/native/sources/native-app/visual-memory-encoding.swift` | DELETE | Delete Time Turner Vision OCR, HEIC encoding and archive compaction (VisualMemoryEncoding). |
 
-## App Swift sources (muesli-cli)
+## App Swift sources (transcriber-core)
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
-| `app/muesli-native/sources/muesli-cli/README.md` | EDIT | Update the command and module reference for removed time-turner and captures commands and history sources. |
-| `app/muesli-native/sources/muesli-cli/captures-command.swift` | DELETE | Delete the Vidshots captures CLI command and its list, get, frames and zoom subcommands. |
-| `app/muesli-native/sources/muesli-cli/history-command.swift` | EDIT | Remove screen-root sampling, vidshot/screen-history options and help wording, keep remaining history sample/read sources and skills commands. |
-| `app/muesli-native/sources/muesli-cli/muesli-cli.swift` | EDIT | Remove TimeTurnerCommand and CapturesCommand from subcommands and spec output and remove the captures routing comment, keep remaining CLI. |
-| `app/muesli-native/sources/muesli-cli/time-turner-command.swift` | DELETE | Delete the Time Turner CLI command and its history, search and get subcommands. |
-| `app/muesli-native/sources/muesli-cli/ui-command.swift` | EDIT | Remove time-turner and vidshots from ui navigate usage choices, keep remaining destinations. |
+| `app/native/sources/transcriber-core/global-search-match-text.swift` | EDIT | Drop the screen history example from the match-marking doc comment, keep the shared search highlight helper. |
+| `app/native/sources/transcriber-core/README.md` | EDIT | Update module reference: remove visual-memory and feedback-capture entries and document the renamed meeting video types. |
+| `app/native/sources/transcriber-core/dictation-store.swift` | EDIT | Remove FeedbackCaptureStore.migrate call and the vidshots timeline UNION, labels, capture filters and switch cases, keep remaining history and migrations. |
+| `app/native/sources/transcriber-core/feedback-capture-context.swift` | DELETE | Delete Vidshots context summary and zoom selector builder (FeedbackCaptureContext). |
+| `app/native/sources/transcriber-core/feedback-capture-events.swift` | DELETE | Delete Vidshots event journal codec (FeedbackCaptureEvents). |
+| `app/native/sources/transcriber-core/feedback-capture-ink.swift` | DELETE | Delete Vidshots stroke and mark store (FeedbackCaptureInk, FeedbackCaptureDrawModifier, FeedbackCaptureStroke, FeedbackCaptureMark). |
+| `app/native/sources/transcriber-core/feedback-capture-manifest.swift` | DELETE | Delete Vidshots manifest, state and record models (FeedbackCaptureManifest, FeedbackCaptureRecord, FeedbackCaptureTarget, FeedbackCaptureState, FeedbackCaptureFailure). |
+| `app/native/sources/transcriber-core/feedback-capture-store.swift` | DELETE | Delete the Vidshots bundle store, vidshots migration and rows (FeedbackCaptureStore). |
+| `app/native/sources/transcriber-core/feedback-capture-transcript.swift` | DELETE | Delete the Vidshot narration transcript model, remove the quietCut helper with its quietCuts branch. |
+| `app/native/sources/transcriber-core/global-search-index.swift` | EDIT | Remove screenHistory/recap/vidshot kinds, sources, exclusions and counts-title case, keep other sources and host the moved GlobalSearchHistoryCursor type. |
+| `app/native/sources/transcriber-core/global-search-service.swift` | EDIT | Remove the screenHistory store, VisualMemoryStore reads, recap/screen filters and media availability, keep remaining federated search. |
+| `app/native/sources/transcriber-core/local-storage-usage.swift` | EDIT | Remove the .feedbackCaptures category and feedback-captures prefix mapping, keep remaining storage helper categories. |
+| `app/native/sources/transcriber-core/meeting-chat-history-dependencies.swift` | EDIT | Remove vidshots and recap dependency rules, keep remaining chat history dependency rules. |
+| `app/native/sources/transcriber-core/meeting-video-store.swift` | EDIT | Host shared MeetingVideoClip (same Codable keys as VisualMemoryItem) and ScreenRecordingPauseState, keep meeting video storage, recovery, migration and cleanup. |
+| `app/native/sources/transcriber-core/history-access.swift` | EDIT | Remove VisualMemoryStore captures, screenRoot sampling and the packet captures field, keep history sampling for remaining TranscriberHistoryKind sources and the CLI. |
+| `app/native/sources/transcriber-core/history-kind.swift` | EDIT | Remove the .vidshots case, label and recap settingID, keep remaining kinds. |
+| `app/native/sources/transcriber-core/history-reader.swift` | EDIT | Remove the .vidshots query case and recapRevision, keep remaining history kinds and chat validation. |
+| `app/native/sources/transcriber-core/history-skill.swift` | EDIT | Remove screen/time-turner/vidshots instructions and copy from guide and markdown, keep TranscriberHistoryTask used by Chat skills. |
+| `app/native/sources/transcriber-core/storage-models.swift` | EDIT | Remove TimelineEntry.vidshot case, id, timestamp and FeedbackCaptureRecord reference, keep remaining entries. |
+| `app/native/sources/transcriber-core/ui-inspection.swift` | EDIT | Remove timeTurner and vidshots UIInspectionScreen cases and the timeturner parse alias, keep remaining destinations. |
+| `app/native/sources/transcriber-core/visual-memory-store.swift` | DELETE | Delete the Time Turner catalog store and types after moving shared MeetingVideoClip fields, ScreenRecordingPauseState and the history cursor to meeting-video-store.swift and global-search-index.swift. |
+
+## App Swift sources (transcriber-cli)
+
+| File | Action | Reason and symbols |
+|------|--------|---------------------|
+| `app/native/sources/transcriber-cli/README.md` | EDIT | Update the command and module reference for removed time-turner and captures commands and history sources. |
+| `app/native/sources/transcriber-cli/captures-command.swift` | DELETE | Delete the Vidshots captures CLI command and its list, get, frames and zoom subcommands. |
+| `app/native/sources/transcriber-cli/history-command.swift` | EDIT | Remove screen-root sampling, vidshot/screen-history options and help wording, keep remaining history sample/read sources and skills commands. |
+| `app/native/sources/transcriber-cli/cli.swift` | EDIT | Remove TimeTurnerCommand and CapturesCommand from subcommands and spec output and remove the captures routing comment, keep remaining CLI. |
+| `app/native/sources/transcriber-cli/time-turner-command.swift` | DELETE | Delete the Time Turner CLI command and its history, search and get subcommands. |
+| `app/native/sources/transcriber-cli/ui-command.swift` | EDIT | Remove time-turner and vidshots from ui navigate usage choices, keep remaining destinations. |
 
 ## App tests
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
-| `app/muesli-native/tests/muesli-tests/design-system-baseline.tsv` | EDIT | Drop the baseline rows that named the deleted feedback capture view and vidshot pill sources. |
-| `app/muesli-native/tests/muesli-tests/meeting-discard-tests.swift` | EDIT | Remove the feedback capture cleanup assertion from the meeting discard test, keep the meeting cleanup assertions. |
-| `app/muesli-native/tests/muesli-tests/README.md` | EDIT | Update suite descriptions: remove deleted Time Turner/Vidshot suites, guard-suite count and shared video store wording. |
-| `app/muesli-native/tests/muesli-tests/buffered-microphone-capture-tests.swift` | EDIT | Remove the FeedbackCaptureAttempt fixture case, keep buffered capture tests. |
-| `app/muesli-native/tests/muesli-tests/captures-cli-tests.swift` | DELETE | Delete the Vidshot CLI suite (CapturesCLITests, 11 tests). |
-| `app/muesli-native/tests/muesli-tests/computer-use-settings-tests.swift` | EDIT | Remove feedbackChordConflicts, recapSourceDefinitions and timeTurnerDeletionPolicy cases and reword permission explanations, keep Computer Use settings tests. |
-| `app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | EDIT | Remove TimeTurnerPageLogic and VidshotsPageLogic tests, keep sidebar, empty-state and remaining experimental tests. |
-| `app/muesli-native/tests/muesli-tests/design-system-convention-tests.swift` | EDIT | Remove the time-turner- file prefix allowance, keep conventions. |
-| `app/muesli-native/tests/muesli-tests/design-system-molecule-tests.swift` | EDIT | Remove TimelineVidshotRow from expected row pages, keep other molecule tests. |
-| `app/muesli-native/tests/muesli-tests/feature-tour-tests.swift` | EDIT | Remove Time Turner and Vidshot steps, icons, targets and sidebar order expectations, keep remaining tour tests. |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-context-tests.swift` | DELETE | Delete the Vidshot context suite (FeedbackCaptureContextTests, 14 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-events-tests.swift` | DELETE | Delete the Vidshot events suite (FeedbackCaptureEventsTests, 4 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-finalizer-tests.swift` | DELETE | Delete the Vidshot finalizer and context finalization suites (FeedbackCaptureFinalizerTests, FeedbackCaptureContextFinalizerTests, 19 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-ink-export-tests.swift` | DELETE | Delete the Vidshot ink export and input suites (FeedbackCaptureInkExportTests, FeedbackCaptureInkInputTests, 10 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-ink-tests.swift` | DELETE | Delete the Vidshot ink, overlay and persistence suites (FeedbackCaptureInkTests, FeedbackCaptureInkOverlayTests, FeedbackCaptureInkPersistenceTests, 14 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-input-tests.swift` | DELETE | Delete the Vidshot input suite (FeedbackCaptureInputTests, 16 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift` | DELETE | Delete the Vidshot lifecycle suite (FeedbackCaptureLifecycleTests, 28 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-pill-tests.swift` | DELETE | Delete the Vidshot pill suite (FeedbackCapturePillTests, 7 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-renderer-tests.swift` | DELETE | Delete the Vidshot renderer suite (FeedbackCaptureRendererTests, 14 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-store-tests.swift` | DELETE | Delete the Vidshot storage suite (FeedbackCaptureStoreTests, 33 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift` | DELETE | Delete the Vidshot narration suite (FeedbackCaptureTranscriptTests, 35 tests). |
-| `app/muesli-native/tests/muesli-tests/feedback-window-zoom-tests.swift` | DELETE | Delete the FeedbackCaptureWindowController zoom suite (FeedbackWindowZoomTests, 4 tests). |
-| `app/muesli-native/tests/muesli-tests/floating-surfaces-tests.swift` | EDIT | Remove the Vidshot pill source entry and pill tests, keep call notice, Meeting now, notch, recording picker and Quill panel tests. |
-| `app/muesli-native/tests/muesli-tests/global-search-layout-tests.swift` | EDIT | Remove the screenHistory text-only fixture case, keep layout tests. |
-| `app/muesli-native/tests/muesli-tests/global-search-presentation-tests.swift` | EDIT | Remove recap/screen-history presentation and capture navigation cases, keep remaining search presentation tests. |
-| `app/muesli-native/tests/muesli-tests/global-search-tests.swift` | EDIT | Remove time_turner_recaps and VisualMemoryStore screen history cases, keep remaining index and search tests. |
-| `app/muesli-native/tests/muesli-tests/global-search-worker-tests.swift` | EDIT | Remove screen catalog and recap worker cases and VisualMemoryStore helpers, keep remaining worker tests. |
-| `app/muesli-native/tests/muesli-tests/hotkey-shortcut-recorder-tests.swift` | EDIT | Replace feedbackRequiresLetterChord with surviving shortcut coverage, keep recorder tests. |
-| `app/muesli-native/tests/muesli-tests/interaction-permission-monitor-tests.swift` | EDIT | Remove missingForScreenHistory assertions, keep monitor tests. |
-| `app/muesli-native/tests/muesli-tests/interactive-audio-session-ownership-tests.swift` | EDIT | Remove the feedbackCapture ownership case, keep dictation, computer use and Quill cases. |
-| `app/muesli-native/tests/muesli-tests/item-context-menu-convention-tests.swift` | EDIT | Remove Vidshot row and Time Turner rows convention entries, keep remaining surfaces. |
-| `app/muesli-native/tests/muesli-tests/local-storage-usage-tests.swift` | EDIT | Remove the feedback-capture subtree case, keep remaining storage categories. |
-| `app/muesli-native/tests/muesli-tests/meeting-templates-page-tests.swift` | EDIT | Update the saved sidebar-order fixture string removing timeTurner and vidshots while keeping other entries, keep page tests (shared with n118). |
-| `app/muesli-native/tests/muesli-tests/meeting-video-store-tests.swift` | EDIT | Rename VisualMemoryItem to MeetingVideoClip, drop the .moment fixture and move the ScreenRecordingPauseState test here, keep meeting video storage tests. |
-| `app/muesli-native/tests/muesli-tests/meetings-activity-tests.swift` | EDIT | Update scope and option expectations after Vidshots removal, keep remaining activity tests. |
-| `app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift` | EDIT | Remove Vidshot page layout assertions, keep meetings area tests. |
-| `app/muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | EDIT | Rename controller/clip types and adapt the two meeting video independence tests to no Time Turner catalog, keep navigation tests. |
-| `app/muesli-native/tests/muesli-tests/models-tests.swift` | EDIT | Remove feedbackCaptureDefaults and feedback admission tests, keep config tests for surviving keys and hotkeys. |
-| `app/muesli-native/tests/muesli-tests/muesli-history-skill-tests.swift` | EDIT | Remove the VisualMemory sampling assertions and update MuesliHistoryAccess init, keep remaining history skill tests. |
-| `app/muesli-native/tests/muesli-tests/muesli-task-runner-tests.swift` | EDIT | Remove Time Turner recap task, checklist, reconciliation and vidshot SQL history cases, keep shared task runner, skills and template tests. |
-| `app/muesli-native/tests/muesli-tests/muesli-zoom-state-global-tests.swift` | EDIT | Remove the FeedbackCapturePillView exempt zoom case, keep remaining surfaces. |
-| `app/muesli-native/tests/muesli-tests/native-dropdown-guard-tests.swift` | EDIT | Remove time-turner-recap-view and time-turner-view allowance entries, keep guard. |
-| `app/muesli-native/tests/muesli-tests/paste-shortcut-tests.swift` | EDIT | Remove the .feedbackCapture case from the shortcut target table, keep paste shortcut tests. |
-| `app/muesli-native/tests/muesli-tests/people-sidebar-order-tests.swift` | EDIT | Update the saved order string removing timeTurner/vidshots and moved-to target, keep people sidebar order tests. |
-| `app/muesli-native/tests/muesli-tests/permission-restart-recovery-tests.swift` | EDIT | Replace .timeTurnerPermissions destination fixtures with a surviving destination, keep recovery tests. |
-| `app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift` | EDIT | Remove feedbackCapture conflict fixture and SidebarSection .vidshots expectation, keep responsive sidebar tests. |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | EDIT | Remove Time Turner, Vidshots, feedback pill and Vidshot pill render cases/fixtures, retarget the notice blocker sample and shortcuts conflict fixture, keep remaining renders (shared with n117/n118). |
-| `app/muesli-native/tests/muesli-tests/settings-review-tests.swift` | EDIT | Remove Vidshot toggle, start grouping and shortcut conflict fixtures, keep settings review tests for surviving features. |
-| `app/muesli-native/tests/muesli-tests/settings-section-list-tests.swift` | EDIT | Remove time-turner-settings-view source from heading and label parity, keep remaining settings search tests. |
-| `app/muesli-native/tests/muesli-tests/shortcuts-table-tests.swift` | EDIT | Remove feedbackCapture default cap/row/conflict checks and Time Turner area expectation, keep remaining shortcut table tests. |
-| `app/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift` | EDIT | Update defaults and sections expectations removing .timeTurner/.vidshots while keeping .insights from n117, add saved-order migration coverage. |
-| `app/muesli-native/tests/muesli-tests/status-panel-menu-tests.swift` | EDIT | Remove Time Turner sections and Vidshot placement cases, keep remaining panel tests. |
-| `app/muesli-native/tests/muesli-tests/time-turner-focus-zoom-tests.swift` | DELETE | Delete the Time Turner focus zoom suite (TimeTurnerFocusZoomTests, 5 tests). |
-| `app/muesli-native/tests/muesli-tests/time-turner-pause-state-tests.swift` | DELETE | Delete the Time Turner automatic resume suite (TimeTurnerPauseStateTests, 4 tests). |
-| `app/muesli-native/tests/muesli-tests/time-turner-recap-source-tests.swift` | DELETE | Delete the Time Turner recap source suite (TimeTurnerRecapSourceTests, 23 tests). |
-| `app/muesli-native/tests/muesli-tests/time-turner-recap-tests.swift` | DELETE | Delete the Time Turner daily recap suite (TimeTurnerRecapTests, 29 tests). |
-| `app/muesli-native/tests/muesli-tests/ui-inspection-tests.swift` | EDIT | Remove the time turner parse assertion, keep remaining selector and destination tests. |
-| `app/muesli-native/tests/muesli-tests/ui-polish-convention-tests.swift` | EDIT | Remove time-turner- filename allowance and comment references, keep conventions. |
-| `app/muesli-native/tests/muesli-tests/visual-memory-store-tests.swift` | DELETE | Delete the Local visual evidence store suite (VisualMemoryStoreTests, 27 tests), move meetingResumeDoesNotOverrideExplicitVideoPause to meeting-video-store-tests. |
-| `app/muesli-native/tests/muesli-tests/window-appearance-tests.swift` | EDIT | Update sidebar label and order restoration tests for removed tabs and keep Insights, keep appearance tests. |
-| `app/muesli-native/tests/muesli-tests/zoom-sheet-fit-tests.swift` | EDIT | Remove Time Turner setup, settings and search sheet entries, keep remaining sheet fits. |
+| `app/native/tests/transcriber-tests/design-system-baseline.tsv` | EDIT | Drop the baseline rows that named the deleted feedback capture view and vidshot pill sources. |
+| `app/native/tests/transcriber-tests/meeting-discard-tests.swift` | EDIT | Remove the feedback capture cleanup assertion from the meeting discard test, keep the meeting cleanup assertions. |
+| `app/native/tests/transcriber-tests/README.md` | EDIT | Update suite descriptions: remove deleted Time Turner/Vidshot suites, guard-suite count and shared video store wording. |
+| `app/native/tests/transcriber-tests/buffered-microphone-capture-tests.swift` | EDIT | Remove the FeedbackCaptureAttempt fixture case, keep buffered capture tests. |
+| `app/native/tests/transcriber-tests/captures-cli-tests.swift` | DELETE | Delete the Vidshot CLI suite (CapturesCLITests, 11 tests). |
+| `app/native/tests/transcriber-tests/computer-use-settings-tests.swift` | EDIT | Remove feedbackChordConflicts, recapSourceDefinitions and timeTurnerDeletionPolicy cases and reword permission explanations, keep Computer Use settings tests. |
+| `app/native/tests/transcriber-tests/design-review-experimental-tests.swift` | EDIT | Remove TimeTurnerPageLogic and VidshotsPageLogic tests, keep sidebar, empty-state and remaining experimental tests. |
+| `app/native/tests/transcriber-tests/design-system-convention-tests.swift` | EDIT | Remove the time-turner- file prefix allowance, keep conventions. |
+| `app/native/tests/transcriber-tests/design-system-molecule-tests.swift` | EDIT | Remove TimelineVidshotRow from expected row pages, keep other molecule tests. |
+| `app/native/tests/transcriber-tests/feature-tour-tests.swift` | EDIT | Remove Time Turner and Vidshot steps, icons, targets and sidebar order expectations, keep remaining tour tests. |
+| `app/native/tests/transcriber-tests/feedback-capture-context-tests.swift` | DELETE | Delete the Vidshot context suite (FeedbackCaptureContextTests, 14 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-events-tests.swift` | DELETE | Delete the Vidshot events suite (FeedbackCaptureEventsTests, 4 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-finalizer-tests.swift` | DELETE | Delete the Vidshot finalizer and context finalization suites (FeedbackCaptureFinalizerTests, FeedbackCaptureContextFinalizerTests, 19 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-ink-export-tests.swift` | DELETE | Delete the Vidshot ink export and input suites (FeedbackCaptureInkExportTests, FeedbackCaptureInkInputTests, 10 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-ink-tests.swift` | DELETE | Delete the Vidshot ink, overlay and persistence suites (FeedbackCaptureInkTests, FeedbackCaptureInkOverlayTests, FeedbackCaptureInkPersistenceTests, 14 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-input-tests.swift` | DELETE | Delete the Vidshot input suite (FeedbackCaptureInputTests, 16 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | DELETE | Delete the Vidshot lifecycle suite (FeedbackCaptureLifecycleTests, 28 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-pill-tests.swift` | DELETE | Delete the Vidshot pill suite (FeedbackCapturePillTests, 7 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-renderer-tests.swift` | DELETE | Delete the Vidshot renderer suite (FeedbackCaptureRendererTests, 14 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-store-tests.swift` | DELETE | Delete the Vidshot storage suite (FeedbackCaptureStoreTests, 33 tests). |
+| `app/native/tests/transcriber-tests/feedback-capture-transcript-tests.swift` | DELETE | Delete the Vidshot narration suite (FeedbackCaptureTranscriptTests, 35 tests). |
+| `app/native/tests/transcriber-tests/feedback-window-zoom-tests.swift` | DELETE | Delete the FeedbackCaptureWindowController zoom suite (FeedbackWindowZoomTests, 4 tests). |
+| `app/native/tests/transcriber-tests/floating-surfaces-tests.swift` | EDIT | Remove the Vidshot pill source entry and pill tests, keep call notice, Meeting now, notch, recording picker and Quill panel tests. |
+| `app/native/tests/transcriber-tests/global-search-layout-tests.swift` | EDIT | Remove the screenHistory text-only fixture case, keep layout tests. |
+| `app/native/tests/transcriber-tests/global-search-presentation-tests.swift` | EDIT | Remove recap/screen-history presentation and capture navigation cases, keep remaining search presentation tests. |
+| `app/native/tests/transcriber-tests/global-search-tests.swift` | EDIT | Remove time_turner_recaps and VisualMemoryStore screen history cases, keep remaining index and search tests. |
+| `app/native/tests/transcriber-tests/global-search-worker-tests.swift` | EDIT | Remove screen catalog and recap worker cases and VisualMemoryStore helpers, keep remaining worker tests. |
+| `app/native/tests/transcriber-tests/hotkey-shortcut-recorder-tests.swift` | EDIT | Replace feedbackRequiresLetterChord with surviving shortcut coverage, keep recorder tests. |
+| `app/native/tests/transcriber-tests/interaction-permission-monitor-tests.swift` | EDIT | Remove missingForScreenHistory assertions, keep monitor tests. |
+| `app/native/tests/transcriber-tests/interactive-audio-session-ownership-tests.swift` | EDIT | Remove the feedbackCapture ownership case, keep dictation, computer use and Quill cases. |
+| `app/native/tests/transcriber-tests/item-context-menu-convention-tests.swift` | EDIT | Remove Vidshot row and Time Turner rows convention entries, keep remaining surfaces. |
+| `app/native/tests/transcriber-tests/local-storage-usage-tests.swift` | EDIT | Remove the feedback-capture subtree case, keep remaining storage categories. |
+| `app/native/tests/transcriber-tests/meeting-templates-page-tests.swift` | EDIT | Update the saved sidebar-order fixture string removing timeTurner and vidshots while keeping other entries, keep page tests (shared with n118). |
+| `app/native/tests/transcriber-tests/meeting-video-store-tests.swift` | EDIT | Rename VisualMemoryItem to MeetingVideoClip, drop the .moment fixture and move the ScreenRecordingPauseState test here, keep meeting video storage tests. |
+| `app/native/tests/transcriber-tests/meetings-activity-tests.swift` | EDIT | Update scope and option expectations after Vidshots removal, keep remaining activity tests. |
+| `app/native/tests/transcriber-tests/meetings-area-design-tests.swift` | EDIT | Remove Vidshot page layout assertions, keep meetings area tests. |
+| `app/native/tests/transcriber-tests/meetings-navigation-tests.swift` | EDIT | Rename controller/clip types and adapt the two meeting video independence tests to no Time Turner catalog, keep navigation tests. |
+| `app/native/tests/transcriber-tests/models-tests.swift` | EDIT | Remove feedbackCaptureDefaults and feedback admission tests, keep config tests for surviving keys and hotkeys. |
+| `app/native/tests/transcriber-tests/history-skill-tests.swift` | EDIT | Remove the VisualMemory sampling assertions and update TranscriberHistoryAccess init, keep remaining history skill tests. |
+| `app/native/tests/transcriber-tests/task-runner-tests.swift` | EDIT | Remove Time Turner recap task, checklist, reconciliation and vidshot SQL history cases, keep shared task runner, skills and template tests. |
+| `app/native/tests/transcriber-tests/zoom-state-global-tests.swift` | EDIT | Remove the FeedbackCapturePillView exempt zoom case, keep remaining surfaces. |
+| `app/native/tests/transcriber-tests/native-dropdown-guard-tests.swift` | EDIT | Remove time-turner-recap-view and time-turner-view allowance entries, keep guard. |
+| `app/native/tests/transcriber-tests/paste-shortcut-tests.swift` | EDIT | Remove the .feedbackCapture case from the shortcut target table, keep paste shortcut tests. |
+| `app/native/tests/transcriber-tests/people-sidebar-order-tests.swift` | EDIT | Update the saved order string removing timeTurner/vidshots and moved-to target, keep people sidebar order tests. |
+| `app/native/tests/transcriber-tests/permission-restart-recovery-tests.swift` | EDIT | Replace .timeTurnerPermissions destination fixtures with a surviving destination, keep recovery tests. |
+| `app/native/tests/transcriber-tests/responsive-sidebar-tests.swift` | EDIT | Remove feedbackCapture conflict fixture and SidebarSection .vidshots expectation, keep responsive sidebar tests. |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | EDIT | Remove Time Turner, Vidshots, feedback pill and Vidshot pill render cases/fixtures, retarget the notice blocker sample and shortcuts conflict fixture, keep remaining renders (shared with n117/n118). |
+| `app/native/tests/transcriber-tests/settings-review-tests.swift` | EDIT | Remove Vidshot toggle, start grouping and shortcut conflict fixtures, keep settings review tests for surviving features. |
+| `app/native/tests/transcriber-tests/settings-section-list-tests.swift` | EDIT | Remove time-turner-settings-view source from heading and label parity, keep remaining settings search tests. |
+| `app/native/tests/transcriber-tests/shortcuts-table-tests.swift` | EDIT | Remove feedbackCapture default cap/row/conflict checks and Time Turner area expectation, keep remaining shortcut table tests. |
+| `app/native/tests/transcriber-tests/sidebar-layout-tests.swift` | EDIT | Update defaults and sections expectations removing .timeTurner/.vidshots while keeping .insights from n117, add saved-order migration coverage. |
+| `app/native/tests/transcriber-tests/status-panel-menu-tests.swift` | EDIT | Remove Time Turner sections and Vidshot placement cases, keep remaining panel tests. |
+| `app/native/tests/transcriber-tests/time-turner-focus-zoom-tests.swift` | DELETE | Delete the Time Turner focus zoom suite (TimeTurnerFocusZoomTests, 5 tests). |
+| `app/native/tests/transcriber-tests/time-turner-pause-state-tests.swift` | DELETE | Delete the Time Turner automatic resume suite (TimeTurnerPauseStateTests, 4 tests). |
+| `app/native/tests/transcriber-tests/time-turner-recap-source-tests.swift` | DELETE | Delete the Time Turner recap source suite (TimeTurnerRecapSourceTests, 23 tests). |
+| `app/native/tests/transcriber-tests/time-turner-recap-tests.swift` | DELETE | Delete the Time Turner daily recap suite (TimeTurnerRecapTests, 29 tests). |
+| `app/native/tests/transcriber-tests/ui-inspection-tests.swift` | EDIT | Remove the time turner parse assertion, keep remaining selector and destination tests. |
+| `app/native/tests/transcriber-tests/ui-polish-convention-tests.swift` | EDIT | Remove time-turner- filename allowance and comment references, keep conventions. |
+| `app/native/tests/transcriber-tests/visual-memory-store-tests.swift` | DELETE | Delete the Local visual evidence store suite (VisualMemoryStoreTests, 27 tests), move meetingResumeDoesNotOverrideExplicitVideoPause to meeting-video-store-tests. |
+| `app/native/tests/transcriber-tests/window-appearance-tests.swift` | EDIT | Update sidebar label and order restoration tests for removed tabs and keep Insights, keep appearance tests. |
+| `app/native/tests/transcriber-tests/zoom-sheet-fit-tests.swift` | EDIT | Remove Time Turner setup, settings and search sheet entries, keep remaining sheet fits. |
 
 ## App docs (architecture, schema, fork, package)
 
@@ -254,7 +254,7 @@ These tracked files do not match the search terms in their own text but the shar
 | `app/ARCHITECTURE.md` | EDIT | Remove Vidshot pill, Time Turner/Vidshot page logic and shared privacy copy mentions, update component counts and architecture text for surviving surfaces. |
 | `app/database-schema.md` | EDIT | Remove Time Turner observations, daily recaps and Vidshot captures schemas, projections, permissions and privacy mentions, keep remaining schema guidance and note old tables stay unread on disk. |
 | `app/fork/README.md` | EDIT | Reword historical fork feature rows that mention Time Turner/Vidshots and update the guard-suite list to the three surviving suites. |
-| `app/muesli-native/README.md` | EDIT | Update package target and key-file tables that name TimeTurnerCommand, CapturesCommand and deleted sources. |
+| `app/native/README.md` | EDIT | Update package target and key-file tables that name TimeTurnerCommand, CapturesCommand and deleted sources. |
 
 ## App design system
 
@@ -268,10 +268,10 @@ These tracked files do not match the search terms in their own text but the shar
 | `app/design-system/components/pane-header/README.md` | EDIT | Remove Vidshots and Time Turner from full-width page header examples, keep pane header docs. |
 | `app/design-system/components/sidebar/sidebar-view.swift` | KEEP | Keep tracked symlink to design-system/organisms/sidebar-view.swift, follows the edited shared source. |
 | `app/design-system/components/stats-line/README.md` | EDIT | Reword the privacy explanation rule naming Time Turner, keep stats line docs. |
-| `app/design-system/components/stats-line/muesli-stats-line.swift` | KEEP | Keep tracked symlink to design-system/molecules/muesli-stats-line.swift, follows the edited shared source. |
+| `app/design-system/components/stats-line/stats-line.swift` | KEEP | Keep tracked symlink to design-system/molecules/stats-line.swift, follows the edited shared source. |
 | `app/design-system/components/vidshot-pill/README.md` | DELETE | Delete the Vidshot pill component page with the removed component. |
 | `app/design-system/components/vidshot-pill/vidshot-pill.swift` | DELETE | Delete the tracked symlink to deleted design-system/molecules/vidshot-pill.swift. |
-| `app/design-system/muesli-design-system.html` | EDIT | Remove Vidshot pill card, Time Turner specimens/status rows/sidebar/privacy/feature-tour copy and component links. |
+| `app/design-system/design-system.html` | EDIT | Remove Vidshot pill card, Time Turner specimens/status rows/sidebar/privacy/feature-tour copy and component links. |
 | `app/design-system/styles/mapping.md` | EDIT | Remove the Vidshot capture dot from the Coral Pulse role description, keep role mapping. |
 
 ## App feature catalog
@@ -441,10 +441,10 @@ The following 197 tracked files under `specs/` mention a removed feature or type
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
-| `specs/system/001-muesli-meetings-skill/goal.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
-| `specs/system/001-muesli-meetings-skill/implementation-summary.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
-| `specs/system/001-muesli-meetings-skill/spec.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
-| `specs/system/001-muesli-meetings-skill/tasks.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/001-skilled-transcriber-meetings-skill/goal.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/001-skilled-transcriber-meetings-skill/implementation-summary.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/001-skilled-transcriber-meetings-skill/spec.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/001-skilled-transcriber-meetings-skill/tasks.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
 | `specs/system/002-skill-upgrade-cli-and-workflows/001-cli-capability-reference/goal.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
 | `specs/system/002-skill-upgrade-cli-and-workflows/001-cli-capability-reference/implementation-summary.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
 | `specs/system/002-skill-upgrade-cli-and-workflows/001-cli-capability-reference/spec.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |

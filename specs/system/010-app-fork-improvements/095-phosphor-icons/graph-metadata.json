@@ -52,17 +52,17 @@
       "app/design-system/tokens/tokens.json",
       "scripts/generate_translation.py",
       "scripts/render_design_system_icons.py",
-      "app/fork/features.tsv",
       "app/design-system/components.json",
-      "app/ai-elements-swift/scripts/generate_icons.py",
-      "app/ai-elements-swift/sources/ai-elements-swift/ai-icon.swift",
-      "app/ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift",
-      "app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt",
-      "app/muesli-native/sources/muesli-native-app/resources/licenses/Phosphor-Icons-MIT.txt",
-      "app/muesli-native/sources/muesli-native-app/muesli-icon.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
-      "app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift"
+      "app/native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt",
+      "app/native/sources/native-app/glyph-translation.swift",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
+      "app/native/sources/native-app/about-acknowledgements.swift",
+      "app/feature-catalog/app-shell/phosphor-icons.md",
+      "app/manual-testing-playbook/app-shell/phosphor-icons.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "app/native/tests/transcriber-tests/phosphor-icon-tests.swift",
+      "app/native/tests/transcriber-tests/ui-polish-convention-tests.swift"
     ],
     "entities": [
       {
@@ -120,63 +120,63 @@
         "source": "derived"
       },
       {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
         "name": "components.json",
         "kind": "config",
         "path": "app/design-system/components.json",
         "source": "derived"
       },
       {
-        "name": "generate_icons.py",
-        "kind": "file",
-        "path": "app/ai-elements-swift/scripts/generate_icons.py",
-        "source": "derived"
-      },
-      {
-        "name": "ai-icon.swift",
-        "kind": "file",
-        "path": "app/ai-elements-swift/sources/ai-elements-swift/ai-icon.swift",
-        "source": "derived"
-      },
-      {
-        "name": "ai-icon-image.swift",
-        "kind": "file",
-        "path": "app/ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift",
-        "source": "derived"
-      },
-      {
         "name": "Phosphor-Icons-MIT.txt",
         "kind": "file",
-        "path": "app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt",
+        "path": "app/native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt",
         "source": "derived"
       },
       {
-        "name": "muesli-icon.swift",
+        "name": "glyph-translation.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-icon.swift",
+        "path": "app/native/sources/native-app/glyph-translation.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-glyph-translation.swift",
+        "name": "theme.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-theme.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "path": "app/native/sources/native-app/design-system/tokens/theme.swift",
         "source": "derived"
       },
       {
         "name": "about-acknowledgements.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift",
+        "path": "app/native/sources/native-app/about-acknowledgements.swift",
+        "source": "derived"
+      },
+      {
+        "name": "phosphor-icons.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/phosphor-icons.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "phosphor-icon-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/phosphor-icon-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ui-polish-convention-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/ui-polish-convention-tests.swift",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The app drew 1003 SF Symbol uses of 256 names across 104 Swift files plus 49 Lucide vectors of 24 drawn names",
     "created_at": "2026-12-18T02:45:00Z",
-    "last_save_at": "2026-12-18T21:45:38.509Z",
+    "last_save_at": "2026-12-21T23:51:12.605Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e7cec9a05a42116bfa820f510664a0a34c50fe9599d7e636acf768d70b2b4594",
+    "source_fingerprint": "sha256:c286ea7052125633e35495eb886923e66bd3647562ea560d74526a1dc6ab7749",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6fe5a1bf6fa801e8382ac1d11a7f21f7e66dfbb1480701d3bb86d77eb9814b5a",
-      "plan.md": "787e61393db6d55ee93829560d006e043f7afb73664df0329eb2a325fceb8389",
-      "tasks.md": "05c8d4817ca40bafdc0658beb83cba85b0a1289ad14f9763541cd5a09df1ff54",
-      "implementation-summary.md": "7ac2dd825541fb1c984bee8b4b58684b61cd2db6834ad7be5c95e67ea1cc2e6e"
+      "spec.md": "4c502e5a11451683b71622d0d04823fb0e887ce95006369f2457dcf80d209f82",
+      "plan.md": "beffae322e75c14ed2581fd31de30b331f1e9f6cd599cc844455a6bb77e6d794",
+      "tasks.md": "a312f258f81e42c9e4aaca2cbdfef4eab1b54593187a035506f1cfdc1823063f",
+      "implementation-summary.md": "28bb638ff76b897463f7bdcc7a2d8c4c0d2b9de7f83f05798052af613cbe9e53"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/074-flatten-app-layout",
-  "description": "Flatten the app layout: the four packages under muesli-app/native/ move to the app root with git mv, the design system stays beside them, and every script, surviving checker path, catalog anchor and doc path follows; repin tooling is retired in 076",
+  "description": "Flatten the app layout: the four packages under transcriber-app/native/ move to the app root with git mv, the design system stays beside them, and every script, surviving checker path, catalog anchor and doc path follows; repin tooling is retired in 076",
   "keywords": [
     "app layout",
     "flatten",
@@ -15,7 +15,7 @@
   "folderSlug": "flatten-app-layout",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

@@ -77,17 +77,17 @@ What would change this: if custom placeholders land (the 083 open item), every s
 
 ## 4. Rough build plan for option A
 
-Base the change on whichever version of `meeting-templates-view.swift` is on `main` when the work starts. The installed build comes from the landing tree at `~/muesli-recovery/land/fixR/src`, whose version adds the action bar, the dirty-only Save and Cancel and `defaultSwitchRow` (research section 1.1). Paths below are relative to `app/muesli-native/`.
+Base the change on whichever version of `meeting-templates-view.swift` is on `main` when the work starts. The installed build comes from the landing tree at `~/transcriber-recovery/land/fixR/src`, whose version adds the action bar, the dirty-only Save and Cancel and `defaultSwitchRow` (research section 1.1). Paths below are relative to `app/native/`.
 
 | Step | File | Change |
 | --- | --- | --- |
-| 1 | `sources/muesli-native-app/meeting-templates-view.swift` | `listColumn()`: render Custom, then Starters with the one-line note. `orderedIDs` becomes custom then starters, so Up and Down follow the screen. Auto row gets a `Fallback` tag |
-| 2 | same | Replace `.muesliPage(wide: true)` on this page with a leading-aligned frame and the 32 pt inset, and cap the editor column at 760 pt. Keep the shared `muesliPage` untouched, since other pages rely on it |
+| 1 | `sources/native-app/meeting-templates-view.swift` | `listColumn()`: render Custom, then Starters with the one-line note. `orderedIDs` becomes custom then starters, so Up and Down follow the screen. Auto row gets a `Fallback` tag |
+| 2 | same | Replace `.transcriberPage(wide: true)` on this page with a leading-aligned frame and the 32 pt inset, and cap the editor column at 760 pt. Keep the shared `transcriberPage` untouched, since other pages rely on it |
 | 3 | same | `editorPane()`: icon button with popover beside the name, status line, default row copy, sections reordered to Instructions then Output layout then Preview, section labels and help lines |
 | 4 | same | `skeletonEditor`: chip groups that insert at the caret through the existing `insertPlaceholder`, placeholder tokens styled in the editor if `TextEditor` allows it (otherwise keep plain text and rely on the chips), remove the legend card |
 | 5 | same | Heading-helper callout with the section count and the two buttons. `starterDetail`: the Auto and starter callouts |
 | 6 | same, `MeetingTemplatesPageLogic` | `skeletonFromPromptHeadings` reads `##` and `###`. New `promptHeadingOutline(_:)` for the instruction-only preview. New `sectionsWithoutModelPlaceholder(_:)` for the callout count |
-| 7 | `tests/muesli-tests/meeting-templates-page-tests.swift` | Custom-first order and keyboard order, `###` headings, the outline helper, the count helper, selection reconciliation with the new order |
+| 7 | `tests/transcriber-tests/meeting-templates-page-tests.swift` | Custom-first order and keyboard order, `###` headings, the outline helper, the count helper, selection reconciliation with the new order |
 | 8 | `../assets/screenshots/screens/dark/57*.png` | Re-render 57 to 57e and update the index and contact sheet |
 | 9 | `../feature-catalog/summaries-and-templates/meeting-templates.md`, `templates-manager.md`, `../manual-testing-playbook/summaries-and-templates/meeting-templates.md`, `templates-manager.md`, `../changelog/` pending version file, `../../references/templates-and-vocabulary.md` | New labels (Instructions, Output layout), Custom-first order, the Auto sentence and the heading helper behaviour |
 

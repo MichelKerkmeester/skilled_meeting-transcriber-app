@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Give agents `muesli-cli dictionary` commands to list, search, change, import, export and try the Muesli dictionary without ever losing an operator edit to a running app.
+**Objective:** Give agents `transcriber-cli dictionary` commands to list, search, change, import, export and try the Skilled Transcriber dictionary without ever losing an operator edit to a running app.
 
 ### Decisions
 
@@ -41,8 +41,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The browser, the transcript line rule and a reporting matcher move to `MuesliCore`, so the screen and the CLI share one rule |
-| D2 | A write replaces only `custom_words`, with a dated backup, compare and swap, an atomic write with mode 0600 and a decode check. The app reloads on `com.muesli.dictionaryChanged`, and the CLI verifies after the write and retries once |
+| D1 | The browser, the transcript line rule and a reporting matcher move to `TranscriberCore`, so the screen and the CLI share one rule |
+| D2 | A write replaces only `custom_words`, with a dated backup, compare and swap, an atomic write with mode 0600 and a decode check. The app reloads on `com.skilled.transcriber.dictionaryChanged`, and the CLI verifies after the write and retries once |
 | D3 | Eight subcommands. Every write takes `--dry-run`. A threshold outside 70 to 95 is refused, not clamped |
 | D4 | The agent reference asks for `--dry-run`, then a write only on the operator's yes. The `AGENTS.md` boundary text is the operator's to amend |
 
@@ -55,8 +55,8 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `swift test --filter 'DictionaryCLIReadTests|DictionaryCLIWriteTests|DictionaryConfigFileTests|DictionaryApplyReportTests|DictionaryExternalChangeTests'` exits 0, and the relay mutant fails a test. Evidence: `scratch/gate.txt:15`, mutant `relay-apply` at `scratch/runs.txt:34` (the start-line mutant ran in the fixA lane on 2026-12-18 and failed exactly `startBuildsTheDictionaryRelay`, log recorded in the fixA lane summary)
-- [x] The whole gate exits 0 with the baseline count plus the new tests, `names.sh` prints `missing: 0` and `bash scripts/fork.sh build` ends with its `ok` line. Evidence: `scratch/gate.txt:15`, `scratch/gate.txt:17`, `/private/tmp/muesli-cli/logs/p31-build.log:2428`
-- [x] `MuesliCLI.specPayload()` lists the eight `dictionary` commands with usage and examples. Evidence: `scratch/runs.txt:86`
+- [x] The whole gate exits 0 with the baseline count plus the new tests, `names.sh` prints `missing: 0` and `bash scripts/fork.sh build` ends with its `ok` line. Evidence: `scratch/gate.txt:15`, `scratch/gate.txt:17`, `/private/tmp/transcriber-cli/logs/p31-build.log:2428`
+- [x] `TranscriberCLI.specPayload()` lists the eight `dictionary` commands with usage and examples. Evidence: `scratch/runs.txt:86`
 - [ ] `scratch/p31.patch` rebuilds the tree in a scratch clone with 0 differing files. Superseded in the fixA lane on 2026-12-18 by ADR-005 in `decision-record.md`: 014-fork-model-switch deleted the patch folder on purpose and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`), so no checkpoint patch of this phase can be produced or applied anymore
 <!-- /ANCHOR:completion -->
 
@@ -89,14 +89,14 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| CLI target imports the app target | `scratch/state.md` reads as if the CLI cannot import app internals. It imports `MuesliNativeApp` already and only internal symbols are out of reach. The design holds, and ADR-001 records why the logic moves anyway |
+| CLI target imports the app target | `scratch/state.md` reads as if the CLI cannot import app internals. It imports `TranscriberApp` already and only internal symbols are out of reach. The design holds, and ADR-001 records why the logic moves anyway |
 | Exit codes of the refusals | Decided: `config_changed` exits 7 and `config_overwritten` exits 8, so exit 6 stays `database_error` alone. Open question 1 of `spec.md` |
 | Backup name per minute | Decided: the stamp carries seconds and a counter, and the backup is created exclusively, so two writes never collide. Open question 2 of `spec.md` |
 | Relay read path | `ConfigStore.loadForReading()` falls back to the default list and can rewrite the file during a legacy key migration. Decided: the relay reads only `custom_words` with `DictionaryConfigFile.readBack` and applies nothing on a failed read. Open question 3 of `spec.md` |
-| Relay start line | `tasks.md` T006 and AC-005 prove the relay with its start line removed, but that line sits in `MuesliController.start()`, which no test can call. The relay's apply disabled is the mutant that stands for it; see `scratch/state.md`, stage 2a |
-| Gate wait narrowed | `gate.sh` waited for any Swift build on the Mac. It now waits only for runs on the shared `muesli-fork/spm` cache, the brief's one-step-at-a-time rule (`scratch/state.md:168`) |
+| Relay start line | `tasks.md` T006 and AC-005 prove the relay with its start line removed, but that line sits in `TranscriberController.start()`, which no test can call. The relay's apply disabled is the mutant that stands for it; see `scratch/state.md`, stage 2a |
+| Gate wait narrowed | `gate.sh` waited for any Swift build on the Mac. It now waits only for runs on the shared `transcriber-fork/spm` cache, the brief's one-step-at-a-time rule (`scratch/state.md:168`) |
 | Patch base | The patch was built against P4's end state (`02883c7`, the phase 2 patch, the P4 patch), not the bare start commit. 106 of 107 files match. The differing one is the `agent-terminal` marker line of `markers.json`, another phase's (`scratch/runs.txt:121`) |
 | Review routes | The review ran on cli-pi `opencode-go`, cli-pi OpenScale and Vibe on the operator's relayed instruction (`scratch/review.md:3`) |
-| CLI driver exit codes | The built binary exits 1 with a plain `Error:` line for every refusal, upstream commands too. Only `captures` goes through `exit(withError:)` (`muesli-cli.swift:382-399`). The codes hold in process. Proposed fix: route every subcommand through the `captures` path (AC-011) |
+| CLI driver exit codes | The built binary exits 1 with a plain `Error:` line for every refusal, upstream commands too. Only `captures` goes through `exit(withError:)` (`cli.swift:382-399`). The codes hold in process. Proposed fix: route every subcommand through the `captures` path (AC-011) |
 | Open items | The `AGENTS.md` boundary (ADR-004) and the matcher's empty replacement (review C1) are open items 3 and 4 of `references/history-and-open-items.md` |
 <!-- /ANCHOR:log -->

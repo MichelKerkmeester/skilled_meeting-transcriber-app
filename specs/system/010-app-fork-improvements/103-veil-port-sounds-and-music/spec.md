@@ -70,7 +70,7 @@ Our sounds today: app/feature-catalog/app-shell/sound-effects.md catalogues the 
 Veil sounds: OverlaySounds, MusicControl, ChimeSynth at Veil/Sources/Veil/Sounds.swift:6-242.
 Veil defaults: sound themeSound, soundVolume 0.8, pauseMusic false at Veil/Sources/Veil/AppDelegate.swift:48-53.
 Veil system sounds: Glass, Hero, Submarine, Ping, Purr, Funk, Blow, Pop, Tink at Veil/Sources/Veil/Sounds.swift:6.
-No music control code exists under app/muesli-native/sources (rg verified 2026-12-18).
+No music control code exists under app/native/sources (rg verified 2026-12-18).
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -92,7 +92,7 @@ No music control code exists under app/muesli-native/sources (rg verified 2026-1
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

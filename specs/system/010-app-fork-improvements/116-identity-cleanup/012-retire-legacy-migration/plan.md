@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Paths** | `app/native/sources/transcriber-core/`, `app/native/tests/transcriber-tests/`, `scripts/gate-config.sh` |
 | **Branch** | `identity-012`, final child in packet 116 |
 | **Gate** | `scripts/app.sh` build, shared `scripts/gate-config.sh`, two full gate runs without the migration suite and child `scripts/done-check.sh` |
-| **Precondition** | Operator confirms the migrated library in `PKT/scratch/operator-confirmation.md` |
+| **Precondition** | Operator confirms the migrated library in `implementation-summary.md` |
 
 ### Overview
 
@@ -41,7 +41,7 @@ Retire the one-time migration after the operator confirms the migrated library. 
 ### Definition of Ready
 
 - [ ] Children 001 to 011 closed on strict validation, done-checks and two gate runs and the tree is clean.
-- [ ] The operator recorded confirmation that the migrated library is correct in `PKT/scratch/operator-confirmation.md`.
+- [ ] The operator recorded confirmation that the migrated library is correct in `implementation-summary.md`.
 - [ ] The earlier `afteridentity` gate log and head carrying `Suite "Identity migration" passed` are recorded in `PKT/scratch/afteridentity-binding.md`.
 - [ ] `PKT/scratch/retirement-handoff.md` from child 007 and `PKT/scratch/migration-matrix.md` list every migration file, table, test and fixture to delete.
 
@@ -66,7 +66,7 @@ A gated deletion child. The operator confirmation opens the deletion, the migrat
 
 ### Key Components
 
-- Operator gate in `PKT/scratch/operator-confirmation.md`.
+- Operator gate in `implementation-summary.md`.
 - Delete list in `PKT/scratch/retirement-delete-list.tsv`.
 - Deletion of `identity-bootstrap.swift`, `identity-migration*.swift`, `legacy-identity-table.swift`, `identity-migration-tests.swift` and migration-only decoders and fixtures.
 - `scripts/gate-config.sh` loses `IdentityMigrationTests` from `TEST_FILTERS`.
@@ -76,7 +76,7 @@ A gated deletion child. The operator confirmation opens the deletion, the migrat
 
 ### Data Flow
 
-The operator confirms the migrated library, the child records the confirmation, deletes the migration code and encoded table, folds any remaining new-identity launch check into the runtime, removes the test suite from `TEST_FILTERS`, runs build, previews, the 119 checker tests, the remaining native suites and two full gates, scans for encoded old names, runs both zero-hit commands with only the named exception filter, validates and closes. No pushes and no installs happen in the lane.
+The operator confirms the migrated library, the child records the confirmation, deletes the migration code and encoded table, folds any remaining new-identity launch check into the runtime, removes the test suite from `TEST_FILTERS`, runs build, previews, the checker tests, the remaining native suites and two full gates, scans for encoded old names, runs both zero-hit commands with only the named exception filter, validates and closes. No pushes and no installs happen in the lane.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -99,13 +99,13 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Operator gate | Confirmation recorded before deletion | `PKT/scratch/operator-confirmation.md` and done-check |
+| Operator gate | Confirmation recorded before deletion | `implementation-summary.md` and done-check |
 | Deletion | Migration files, encoded table, decoders, tests and fixtures absent | `test ! -e`, `rg` scans and delete list |
 | Filter definition | `IdentityMigrationTests` absent, remaining suites resolve | `scripts/gate-config.sh` guard, gate logs |
 | Zero-hit scans | No encoded old names, both whole-tree commands return only the named A10 blocked model rows and list the 7 group names | done-check scans and `PKT/scratch/final-zero-hit.md` |
-| Build and gate | Build `ok` line, previews, 119 checker tests, remaining native suites, two full gates without the migration suite | `scripts/app.sh`, `gate1.log`, `gate2.log` and checker tests |
+| Build and gate | Build `ok` line, previews, the checker tests, remaining native suites, two full gates without the migration suite | `scripts/app.sh`, `gate1.log`, `gate2.log` and checker tests |
 | Validation | Level 2 packet structure and metadata | `validate.sh --strict --no-recursive` and `repair-derived.cjs --apply` |
-| Manual | Operator migrated-library confirmation and installed-app checks | Operator only, recorded in `PKT/scratch/operator-confirmation.md` and `manual.md` |
+| Manual | Operator migrated-library confirmation and installed-app checks | Operator only, recorded in `implementation-summary.md` and `manual.md` |
 <!-- /ANCHOR:testing -->
 
 ---

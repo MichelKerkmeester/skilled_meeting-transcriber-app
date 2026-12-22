@@ -49,7 +49,7 @@ Each appendix item uses the same id as its operator decision. The options are in
 
 Question:
 ```text
-Session 0207b86a still shows 13 orphaned answers under the AI Systems project. 8 of them match Muesli packet 015's decision record by source key. The other 5 (phase 023 timing, push scope, sample size, run records, Shortcuts) are not in that record. Run the consume step for the 8?
+Session 0207b86a still shows 13 orphaned answers under the AI Systems project. 8 of them match Skilled Transcriber packet 015's decision record by source key. The other 5 (phase 023 timing, push scope, sample size, run records, Shortcuts) are not in that record. Run the consume step for the 8?
 ```
 
 Options:

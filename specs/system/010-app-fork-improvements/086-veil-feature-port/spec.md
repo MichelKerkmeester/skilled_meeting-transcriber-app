@@ -49,7 +49,7 @@ Map every Veil feature and its UI/UX onto Skilled Transcriber with file:line evi
 Veil source tree (read-only, external to this clone): 123 Swift files, 41742 lines under Sources/Veil.
 Veil root holds no LICENSE file (ls of the tree root, 2026-12-18).
 Veil only dependency: Sparkle 2.6.0, pinned 2.10.1 in Package.resolved, macOS 14 target.
-Our app source: 472 files under app/muesli-native/sources/muesli-native-app, 423 test files under app/muesli-native/tests/muesli-tests.
+Our app source: 472 files under app/native/sources/native-app, 423 test files under app/native/tests/transcriber-tests.
 Our design system: one Dark appearance, 44 components in app/design-system/components.json.
 Verified absent in our tree by rg on 2026-12-18: WidgetKit, CoreBluetooth, Metal, MSAL, Spotify.
 Sparkle present but disabled: empty SUFeedURL at app/feature-catalog/app-shell/updates.md:24.
@@ -119,7 +119,7 @@ Research output: research/research.md, 236 lines, five questions answered with f
 The research closed on 2026-12-18 in the r086 lane. `research/research.md` is the canonical source of findings, with file:line evidence read from both trees. The iteration files an earlier generated block cited never existed in this clone, so that block is replaced by this record and the findings were re-derived from both trees rather than trusted.
 
 - **Gaps (Q3).** The meeting-now overlay, EventKit calendar read, onboarding, shortcuts and permissions exist. Calendar write, Microsoft Graph, multi-account, the summonable full-screen menu, the swipe gesture, themes, widgets, an MCP server, live performance diagnostics and an update surface are missing or partial.
-- **Conflicts (Q4).** A cross-app panel reverses 064's recorded "Inside Muesli window" choice. Glass, card shadows, multiple accents and light themes collide with DESIGN.md and are admitted only inside overlay artwork. Veil has no licence file, so the owner's permission plus a provenance line per ported file is the basis. Sparkle and EventKit are already present, Graph, Metal and CoreBluetooth are new.
+- **Conflicts (Q4).** A cross-app panel reverses 064's recorded "Inside Skilled Transcriber window" choice. Glass, card shadows, multiple accents and light themes collide with DESIGN.md and are admitted only inside overlay artwork. Veil has no licence file, so the owner's permission plus a provenance line per ported file is the basis. Sparkle and EventKit are already present, Graph, Metal and CoreBluetooth are new.
 - **Plan (Q5).** Ten child packets, `097-veil-port-foundation` to `106-bluetooth-audio-widget`, scaffolded and registered in the parent on 2026-12-18, foundation first, the cross-app panel (phase 8) droppable behind an operator decision.
 - **Still open.** Operator decisions on the cross-app panel, bundled fonts, MCP shape, widgets, the Sparkle feed and light themes. Three runtime checks (shipping updater, swipe behind the Accessibility grant, Bluetooth on real hardware). The build of phases 097 to 106 is open.
 <!-- /ANCHOR:questions -->

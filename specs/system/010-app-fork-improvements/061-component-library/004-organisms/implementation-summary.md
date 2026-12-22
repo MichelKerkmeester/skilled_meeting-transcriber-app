@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Tier 2 organisms in design-system/organisms: MuesliCard, split action bar and panel, MuesliPlayerControls and MuesliListScreen adopted by the Meetings, Dictations and People screens."
+description: "Tier 2 organisms in design-system/organisms: TranscriberCard, split action bar and panel, TranscriberPlayerControls and TranscriberListScreen adopted by the Meetings, Dictations and People screens."
 trigger_phrases:
   - "004-organisms implementation summary"
 importance_tier: "normal"
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Commit `d407bcea` adds `MuesliCard` with raised (16 point) and inset (8 point) styles and moves the card modifier, the stat, today, formatting, people, chat, insights and bridge cards and the Settings group onto it. The action bar and action panel split into `design-system/organisms/`, the per-screen `ActivityActionPanelOverlay` is replaced by one shared `MuesliActionPanelOverlay`, and `MeetingPlayButtonStyle` is gone in favour of `MuesliPlayerControls` on the player button atom. `MuesliListScreen` is the search, content and footer shell of the Meetings date list, Dictations and People screens.
+Commit `d407bcea` adds `TranscriberCard` with raised (16 point) and inset (8 point) styles and moves the card modifier, the stat, today, formatting, people, chat, insights and bridge cards and the Settings group onto it. The action bar and action panel split into `design-system/organisms/`, the per-screen `ActivityActionPanelOverlay` is replaced by one shared `TranscriberActionPanelOverlay`, and `MeetingPlayButtonStyle` is gone in favour of `TranscriberPlayerControls` on the player button atom. `TranscriberListScreen` is the search, content and footer shell of the Meetings date list, Dictations and People screens.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -65,7 +65,7 @@ Rebased onto the integration head `c65d86fb` in the `rc061` lane as `11280404` (
 
 | Decision | Why |
 |----------|-----|
-| `MuesliCard` takes optional fill and border roles | Stateful cards such as the Today and stat cards keep their hover and selection treatment through one chrome |
+| `TranscriberCard` takes optional fill and border roles | Stateful cards such as the Today and stat cards keep their hover and selection treatment through one chrome |
 | The Insights panels snap from 14 to 16 points through the raised style | The operator chose snap rest; the before and after pictures are an operator review item |
 | The list screen shell holds three slots | Meetings, Dictations and People share the page structure without owning a second shell |
 <!-- /ANCHOR:decisions -->

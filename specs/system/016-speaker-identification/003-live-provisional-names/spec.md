@@ -65,7 +65,7 @@ Remote speech is transcribed live in system chunks of 3 to 5 s, each labelled `O
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3** of the speaker identification build for the forked Muesli app.
+This is **Phase 3** of the speaker identification build for the forked Skilled Transcriber app.
 
 **Scope Boundary**: the system chunk path during capture and the live transcript display. No change to post-meeting diarization or to storage.
 
@@ -93,13 +93,13 @@ While a meeting runs, a remote line from a known voice shows that person's name,
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run in the build worktree at `e5ec3d2`, with `S=muesli-app/native/muesli-native/sources`.
+Run in the build worktree at `e5ec3d2`, with `S=transcriber-app/native/sources`.
 ```text
-$ sed -n 51,53p $S/muesli-native-app/streaming-vad-controller.swift
+$ sed -n 51,53p $S/native-app/streaming-vad-controller.swift
             minChunkDuration: 3.0,
             // Keep live transcript latency bounded by forcing shorter meeting chunks.
             maxChunkDuration: 5.0,
-$ grep -n '"Others")' $S/muesli-native-app/meeting-session.swift
+$ grep -n '"Others")' $S/native-app/meeting-session.swift
 1326:                self.onChunkTranscribed?(resolvedSegments, "Others")
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -124,15 +124,15 @@ $ grep -n '"Others")' $S/muesli-native-app/meeting-session.swift
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `S/muesli-core/live-speaker-grouper.swift` | Create | Pure in-meeting voice grouping |
-| `S/muesli-core/system-chunk-purity.swift` | Create | Pure count of chunks spanning two speakers |
-| `S/muesli-native-app/live-speaker-naming.swift` | Create | Holds the grouper and a people snapshot, returns a provisional name per segment |
-| `S/muesli-native-app/transcription-runtime.swift` | Modify | `embedSpeakerAudio(at:)` on the coordinator, serialized with other diarizer work |
-| `S/muesli-native-app/meeting-session.swift` | Modify | Embed before the chunk file goes, emit provisional names, log purity and clear at stop |
-| `S/muesli-native-app/muesli-controller.swift` | Modify | Route provisional names to the live transcript state |
-| `S/muesli-native-app/live-transcript-view.swift`, `floating-meeting-transcript-panel.swift`, `meeting-detail-view.swift` | Modify | Show the provisional name with its mark |
+| `S/transcriber-core/live-speaker-grouper.swift` | Create | Pure in-meeting voice grouping |
+| `S/transcriber-core/system-chunk-purity.swift` | Create | Pure count of chunks spanning two speakers |
+| `S/native-app/live-speaker-naming.swift` | Create | Holds the grouper and a people snapshot, returns a provisional name per segment |
+| `S/native-app/transcription-runtime.swift` | Modify | `embedSpeakerAudio(at:)` on the coordinator, serialized with other diarizer work |
+| `S/native-app/meeting-session.swift` | Modify | Embed before the chunk file goes, emit provisional names, log purity and clear at stop |
+| `S/native-app/controller.swift` | Modify | Route provisional names to the live transcript state |
+| `S/native-app/live-transcript-view.swift`, `floating-meeting-transcript-panel.swift`, `meeting-detail-view.swift` | Modify | Show the provisional name with its mark |
 | `T/` three new test files | Create | Synthetic vectors only |
-| `scripts/fork.sh`, `muesli-app/fork/README.md`, `markers.json` | Modify | Orchestrator only |
+| `scripts/fork.sh`, `transcriber-app/fork/README.md`, `markers.json` | Modify | Orchestrator only |
 <!-- /ANCHOR:scope -->
 
 ---

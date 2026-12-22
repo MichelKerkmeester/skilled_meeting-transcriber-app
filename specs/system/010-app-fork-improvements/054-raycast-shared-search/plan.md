@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI, AppKit and SQLite FTS5 on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/054`, started at `d81a564` and rebased onto `e04239f`, then `b659f56` and then `9d42410` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-054`, seeded from the 055 SwiftPM cache (matching `Package.resolved`) |
-| **Work folder** | `~/muesli-recovery/054-work`: helper scripts, logs, before and after renders, comparison images, the loop gate logs |
+| **Clone** | `~/transcriber-recovery/054`, started at `d81a564` and rebased onto `e04239f`, then `b659f56` and then `9d42410` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-054`, seeded from the 055 SwiftPM cache (matching `Package.resolved`) |
+| **Work folder** | `~/transcriber-recovery/054-work`: helper scripts, logs, before and after renders, comparison images, the loop gate logs |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
-The approved mockup (`search.html`) gives the panel numbers: `.dim` black at 60 percent, `.float` 620 points wide, 70 points from the top, a 14 point radius, a `0 30px 80px` shadow at 90 percent and the inset top highlight. The bar numbers come from the landed shared pieces: `.muesliField(chrome: .bare)` with the magnifying glass at 14 points, `.muesliListSearchBar()` and `MuesliScopeChipLabel` with `.muesliScopeChip()`.
+The approved mockup (`search.html`) gives the panel numbers: `.dim` black at 60 percent, `.float` 620 points wide, 70 points from the top, a 14 point radius, a `0 30px 80px` shadow at 90 percent and the inset top highlight. The bar numbers come from the landed shared pieces: `.transcriberField(chrome: .bare)` with the magnifying glass at 14 points, `.transcriberListSearchBar()` and `TranscriberScopeChipLabel` with `.transcriberScopeChip()`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -51,12 +51,12 @@ The approved mockup (`search.html`) gives the panel numbers: `.dim` black at 60 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `muesli-search-bar.swift` (new): `MuesliSearchBar`, `MuesliSearchField`, `MuesliSearchFieldLogic`, `MuesliMatchCount`, the preset search environment and the caret-at-end helper.
-- `global-search-match-text.swift` (new, MuesliCore): `GlobalSearchMatchSummary` and `GlobalSearchMatchText`, which read FTS5 match marks into a count and an excerpt sentence.
+- `search-bar.swift` (new): `TranscriberSearchBar`, `TranscriberSearchField`, `TranscriberSearchFieldLogic`, `TranscriberMatchCount`, the preset search environment and the caret-at-end helper.
+- `global-search-match-text.swift` (new, TranscriberCore): `GlobalSearchMatchSummary` and `GlobalSearchMatchText`, which read FTS5 match marks into a count and an excerpt sentence.
 - `global-search-index.swift`, `global-search-service.swift`: `matchSummaries` for one page in one query; the service sets `matchCount` and the excerpt on each result, and counts screen history in its OCR text.
 - `dictation-store.swift`, `storage-models.swift`: `timelineSearch` returns counts from the pass that filters; `searchMeetingPeopleWithMeetingCounts` and `MeetingPersonSearchHit`; `TimelineSearchPage`.
 - `global-search-panel.swift`, `global-search-layout.swift`: `GlobalSearchOverlay` with the fade, `GlobalSearchTransition`, `GlobalSearchSort`, people counts, Escape and the caret-only native field.
-- `dashboard-root-view.swift`, `muesli-list-keyboard.swift`: the overlay replaces the sheet, and `muesliKeyMonitorsSuspended` keeps the screens beneath from taking keys.
+- `dashboard-root-view.swift`, `list-keyboard.swift`: the overlay replaces the sheet, and `transcriberKeyMonitorsSuspended` keeps the screens beneath from taking keys.
 - Adoption: Meetings, Timeline, Dictations, People, Settings and the Chat index field; counts in the Meetings, Timeline and Dictations rows.
 <!-- /ANCHOR:architecture -->
 
@@ -80,8 +80,8 @@ Build last, gate twice with the loop runner, checkers, side by sides, packet doc
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- Two new gated suites, added to `TEST_FILTERS`: `GlobalSearchMatchTextTests` (counts without attendee lines, excerpt choice, list lines, speaker-only matches, long and far matches, marking, the index read, the service) and `MuesliSearchBarTests` (Escape, count labels and accessories, sort, people counts, transition settings, key monitor suspension, store counts).
-- A timing test that runs only with `MUESLI_SEARCH_BENCH` set, so the gate never depends on machine speed.
+- Two new gated suites, added to `TEST_FILTERS`: `GlobalSearchMatchTextTests` (counts without attendee lines, excerpt choice, list lines, speaker-only matches, long and far matches, marking, the index read, the service) and `TranscriberSearchBarTests` (Escape, count labels and accessories, sort, people counts, transition settings, key monitor suspension, store counts).
+- A timing test that runs only with `TRANSCRIBER_SEARCH_BENCH` set, so the gate never depends on machine speed.
 - The full gate twice with a delta against the baseline.
 <!-- /ANCHOR:testing -->
 

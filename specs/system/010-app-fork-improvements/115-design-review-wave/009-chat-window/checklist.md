@@ -63,7 +63,7 @@ One line per thing that must be true before this packet closes. A line is ticked
 ## Cross-cutting, design system and verification
 
 - [x] CHK-037 The 011 shared search highlight is adopted in answer, Find in chat, slash search and skills manager, and all private chat tinting is deleted. Met when: done-check highlight leg passes and `rg` finds no private helper in the chat files.
-- [x] CHK-038 Chat search counts use the 011 `MuesliMatchCount` style and count each visible item once. Met when: the count assertions pass.
+- [x] CHK-038 Chat search counts use the 011 `TranscriberMatchCount` style and count each visible item once. Met when: the count assertions pass.
 - [x] CHK-039 Search matches use the shared highlight and selection, citation and playback states stay distinct. Met when: `findUsesSharedHighlight` passes.
 - [x] CHK-040 No new native dropdown, menu, picker or context menu is added. Met when: done-check wiring leg passes.
 - [x] CHK-041 Design-system tokens only, no raw value in new or changed code. Met when: `DesignSystemConventionTests` passes.

@@ -51,18 +51,18 @@
       "app/design-system/components/setup-steps/README.md",
       "app/design-system/components.json",
       "app/ARCHITECTURE.md",
-      "scripts/fork.sh",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
-      "scratch/board-check.md",
-      "scratch/mistral-review.md",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/check-set.log",
-      "scratch/checkers.log",
-      "scratch/done-check.log",
-      "scratch/manual.md"
+      "scripts/done-check.sh",
+      "app/design-system/DESIGN.md",
+      "app/native/sources/native-app/onboarding-view.swift",
+      "app/native/sources/native-app/onboarding-flow.swift",
+      "app/native/sources/native-app/onboarding-progress.swift",
+      "app/native/sources/native-app/onboarding-window-controller.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/design-system/molecules/setup-steps.swift",
+      "app/native/sources/native-app/onboarding-setup-state.swift",
+      "app/native/sources/native-app/design-system/atoms/key-cap.swift",
+      "app/native/sources/native-app/design-system/molecules/list-row.swift"
     ],
     "entities": [
       {
@@ -114,75 +114,75 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "board-ledger.json",
         "kind": "config",
         "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
         "source": "derived"
       },
       {
-        "name": "board-check.md",
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
         "kind": "doc",
-        "path": "scratch/board-check.md",
+        "path": "app/design-system/DESIGN.md",
         "source": "derived"
       },
       {
-        "name": "mistral-review.md",
-        "kind": "doc",
-        "path": "scratch/mistral-review.md",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
+        "name": "onboarding-view.swift",
         "kind": "file",
-        "path": "scratch/build.log",
+        "path": "app/native/sources/native-app/onboarding-view.swift",
         "source": "derived"
       },
       {
-        "name": "gate1.log",
+        "name": "onboarding-flow.swift",
         "kind": "file",
-        "path": "scratch/gate1.log",
+        "path": "app/native/sources/native-app/onboarding-flow.swift",
         "source": "derived"
       },
       {
-        "name": "gate2.log",
+        "name": "onboarding-progress.swift",
         "kind": "file",
-        "path": "scratch/gate2.log",
+        "path": "app/native/sources/native-app/onboarding-progress.swift",
         "source": "derived"
       },
       {
-        "name": "render.log",
+        "name": "onboarding-window-controller.swift",
         "kind": "file",
-        "path": "scratch/render.log",
+        "path": "app/native/sources/native-app/onboarding-window-controller.swift",
         "source": "derived"
       },
       {
-        "name": "check-set.log",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "scratch/check-set.log",
+        "path": "app/native/sources/native-app/controller.swift",
         "source": "derived"
       },
       {
-        "name": "checkers.log",
+        "name": "setup-steps.swift",
         "kind": "file",
-        "path": "scratch/checkers.log",
+        "path": "app/native/sources/native-app/design-system/molecules/setup-steps.swift",
         "source": "derived"
       },
       {
-        "name": "done-check.log",
+        "name": "onboarding-setup-state.swift",
         "kind": "file",
-        "path": "scratch/done-check.log",
+        "path": "app/native/sources/native-app/onboarding-setup-state.swift",
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
+        "name": "key-cap.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/atoms/key-cap.swift",
+        "source": "derived"
+      },
+      {
+        "name": "list-row.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/list-row.swift",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The current first-run setup opens a 640 by 520 window with no setup rail, no brand mark from the app's own coral diamond and a row of equal pagination dots that carries no meaning",
     "created_at": "2026-12-19T08:30:00Z",
-    "last_save_at": "2026-12-20T00:16:24.139Z",
+    "last_save_at": "2026-12-21T23:51:18.210Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +222,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:46110259ec4981d8a61c89f55beb4063696e5705d5d18552b31b783b3fa9e60d",
+    "source_fingerprint": "sha256:fcd5b829a3d4376a8ef3da5c45494226657c4e77763940e4a80caf4fc6933f82",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "aabb139e9eed513133ef1f94bc7266947c68982bc95e67a40bc8392e3c40278d",
-      "plan.md": "428f43a9b59003138d358192a846d818a5e7b964867e5e1c46f69ecb720aaa6f",
-      "tasks.md": "0f4954d2d597575b38de5d2d773c5bd6248b15a95ce2a6681dbb87de2264cf72",
-      "implementation-summary.md": "7196df34c416840d88aca8135fe5c7cc36520e1b291118bc3179dfa0931a458b"
+      "spec.md": "2f61036ea96298fbc6875b7b368242250d845534851d68124d50f91e3c3139e1",
+      "plan.md": "0780070678a89b1932a4abb45727da13e52c78bcda8a186a65cc565983fac43e",
+      "tasks.md": "dea5e70bf4f96f7c1c88d96192de6fbcf0a075606f1c3f491b91a8ce89396963",
+      "implementation-summary.md": "a1e1344c93a7049a5f5e3da5e41988f6b67836983532d6453e6658baf23b5e62"
     },
     "last_active_child_id": null,
     "last_active_at": null

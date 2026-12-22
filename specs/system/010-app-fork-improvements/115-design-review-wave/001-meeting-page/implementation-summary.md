@@ -64,40 +64,40 @@ The meeting page was built in place on the 011 foundation commit in one local co
 
 ### Page frame, header and player
 
-- `app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift:2812` composes the page content and `:2832` draws the `MuesliPathBar` trail. `:2880` draws the 104 point header with the editable title, metadata line, folder chip and `HeaderPeopleControl` at `:3598` using `MuesliAvatarStack` at `:3613` and `MuesliPersonCard` over the rail.
-- `meeting-page-models.swift:14` holds `MeetingPageLayout` breakpoints and paddings, `:82` holds `MeetingHeaderText`, `:397` holds `MeetingHeaderPeople`, and `design-system/tokens/muesli-meeting-page-metrics.swift:9` holds `MeetingPageMetrics`.
-- The player card uses `MuesliPlayerControls` at `meeting-detail-view.swift:3683` above `MuesliUnderlineTabs` at `:3130`, and the page draws its own 37 point `MuesliActionBar` at `:3532`.
+- `app/native/sources/native-app/meeting-detail-view.swift:2812` composes the page content and `:2832` draws the `TranscriberPathBar` trail. `:2880` draws the 104 point header with the editable title, metadata line, folder chip and `HeaderPeopleControl` at `:3598` using `TranscriberAvatarStack` at `:3613` and `TranscriberPersonCard` over the rail.
+- `meeting-page-models.swift:14` holds `MeetingPageLayout` breakpoints and paddings, `:82` holds `MeetingHeaderText`, `:397` holds `MeetingHeaderPeople`, and `design-system/tokens/meeting-page-metrics.swift:9` holds `MeetingPageMetrics`.
+- The player card uses `TranscriberPlayerControls` at `meeting-detail-view.swift:3683` above `TranscriberUnderlineTabs` at `:3130`, and the page draws its own 37 point `TranscriberActionBar` at `:3532`.
 
 ### Notes reading surface and context rail
 
-- `app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift:9` draws the reading surface at 720 points with `MeetingNotesDocument` at `:554`, `MuesliDecisionRow` at `:224`, `MuesliActionItemRow` at `:236`, `MuesliTimeLink` at `:265` and the shared `MuesliSearchHighlightLogic` at `:300`.
+- `app/native/sources/native-app/meeting-notes-view.swift:9` draws the reading surface at 720 points with `MeetingNotesDocument` at `:554`, `TranscriberDecisionRow` at `:224`, `TranscriberActionItemRow` at `:236`, `TranscriberTimeLink` at `:265` and the shared `TranscriberSearchHighlightLogic` at `:300`.
 - `meeting-notes-view.swift` keeps the reading row rhythm in `MeetingNotesRhythm` and aligns all four action items above the action bar.
-- `meeting-page-models.swift:117` parses sections, decision times, action item metadata and chapter markers read-only. `meeting-detail-view.swift:3107` and `:3118` wire `MuesliContextRail` at 344 points on finished Notes and Transcript, and `design-system/organisms/muesli-context-rail.swift:13` holds `ContextRailModel` with `MuesliContextRail` at `:213`.
+- `meeting-page-models.swift:117` parses sections, decision times, action item metadata and chapter markers read-only. `meeting-detail-view.swift:3107` and `:3118` wire `TranscriberContextRail` at 344 points on finished Notes and Transcript, and `design-system/organisms/context-rail.swift:13` holds `ContextRailModel` with `TranscriberContextRail` at `:213`.
 - `markdown-rich-text-editor.swift:68` adds the opt-in page type scale for recording and processing My notes, with 15 point headings, 16 point body, 14 point checklist rows, 12 point inline time pills and collapsed blank-line rhythm.
 
 ### Transcript, search highlight and following
 
-- `meeting-detail-view.swift:4201` draws `MeetingTranscriptView` with the shared `MuesliSearchField`, `MuesliMatchCount.findPosition` in `design-system/molecules/muesli-search-bar.swift:67`, the speaker filter through `MuesliActionPanel`, the shared `MuesliSearchHighlightLogic`, speaker gutter turns through `MuesliTranscriptTurn`, and `TranscriptPlaybackObserver` at `:4672` for following playback with `Resume following` and Reduce Motion jumps.
+- `meeting-detail-view.swift:4201` draws `MeetingTranscriptView` with the shared `TranscriberSearchField`, `TranscriberMatchCount.findPosition` in `design-system/molecules/search-bar.swift:67`, the speaker filter through `TranscriberActionPanel`, the shared `TranscriberSearchHighlightLogic`, speaker gutter turns through `TranscriberTranscriptTurn`, and `TranscriptPlaybackObserver` at `:4672` for following playback with `Resume following` and Reduce Motion jumps.
 - `meeting-page-models.swift:317` holds `TranscriptFollowingState`, `:461` holds `TranscriptSeekRequest`, and `TranscriptPlayback` at `meeting-detail-view.swift:4148` places clock and relative times.
-- `design-system/molecules/muesli-transcript-turn.swift:14` owns saved and live turn layouts with the active row outline, coral partial indicator and plain time fallback.
+- `design-system/molecules/transcript-turn.swift:14` owns saved and live turn layouts with the active row outline, coral partial indicator and plain time fallback.
 
 ### Recording and processing
 
-- `meeting-detail-view.swift:3292` draws the recording page with the layout chooser in the path bar, `recordingBar` at `:3321` using `MuesliRecordingBar`, the equal My notes and Live transcript panes, `notesFormattingAccessory` at `:3384`, and `LiveRecordingTranscriptPane` at `:3717`.
+- `meeting-detail-view.swift:3292` draws the recording page with the layout chooser in the path bar, `recordingBar` at `:3321` using `TranscriberRecordingBar`, the equal My notes and Live transcript panes, `notesFormattingAccessory` at `:3384`, and `LiveRecordingTranscriptPane` at `:3717`.
 - `live-transcript-view.swift:16` builds live transcript text with partial lines and revision-safe keys.
-- `meeting-detail-view.swift:3447` draws the processing page with the `MuesliNotice` progress banner, honest transcription and summary rows from `MeetingProcessingBannerModel` at `meeting-page-models.swift:363`, and the editable My notes pane at 760 points.
-- `design-system/molecules/muesli-notice.swift:13` adds `ProgressStatusRow` and `:372` adds the `progressBanner` presentation.
+- `meeting-detail-view.swift:3447` draws the processing page with the `TranscriberNotice` progress banner, honest transcription and summary rows from `MeetingProcessingBannerModel` at `meeting-page-models.swift:363`, and the editable My notes pane at 760 points.
+- `design-system/molecules/notice.swift:13` adds `ProgressStatusRow` and `:372` adds the `progressBanner` presentation.
 
 ### Design system and docs
 
-- New components live under `design-system/`: `atoms/muesli-time-link.swift:39` `MuesliTimeLink`, `molecules/muesli-decision-row.swift:11` `MuesliDecisionRow`, `molecules/muesli-action-item-row.swift:29` `MuesliActionItemRow`, `molecules/muesli-transcript-turn.swift:14` `MuesliTranscriptTurn`, `molecules/muesli-recording-bar.swift:35` `MuesliRecordingBar` and `organisms/muesli-context-rail.swift:213` `MuesliContextRail`.
-- `app/design-system/components.json`, `README.md`, `muesli-design-system.html`, `DESIGN.md`, the six A1 component folders with relative symlinks, `tokens/tokens.json` and `styles/mapping.md` are updated. Product docs, playbook scenarios, changelog, architecture and the source README describe the approved meeting page and retired meetings column.
+- New components live under `design-system/`: `atoms/time-link.swift:39` `TranscriberTimeLink`, `molecules/decision-row.swift:11` `TranscriberDecisionRow`, `molecules/action-item-row.swift:29` `TranscriberActionItemRow`, `molecules/transcript-turn.swift:14` `TranscriberTranscriptTurn`, `molecules/recording-bar.swift:35` `TranscriberRecordingBar` and `organisms/context-rail.swift:213` `TranscriberContextRail`.
+- `app/design-system/components.json`, `README.md`, `design-system.html`, `DESIGN.md`, the six A1 component folders with relative symlinks, `tokens/tokens.json` and `styles/mapping.md` are updated. Product docs, playbook scenarios, changelog, architecture and the source README describe the approved meeting page and retired meetings column.
 - The old `meetings-column.swift` and its tests and renders `04e-meeting-column-resized.png` and `04f-meeting-column-failed.png` are deleted.
 
 ### Tests, renders and evidence
 
-- `app/muesli-native/tests/muesli-tests/meeting-page-tests.swift:13` declares `@Suite("Meeting page")` with 23 named tests from `pageFrame` at `:41` to `narrowControlsFit` at `:580`. `scripts/fork.sh` registers `MeetingPageTests` in `TEST_FILTERS`.
-- `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` adds the five approved-size shots and six dedicated component galleries.
+- `app/native/tests/transcriber-tests/meeting-page-tests.swift:13` declares `@Suite("Meeting page")` with 23 named tests from `pageFrame` at `:41` to `narrowControlsFit` at `:580`. `scripts/fork.sh` registers `MeetingPageTests` in `TEST_FILTERS`.
+- `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` adds the five approved-size shots and six dedicated component galleries.
 - `scratch/build.log` records build exit 0 under head ce7a84bb. `scratch/gate1.log` and `scratch/gate2.log` both pass 3253 tests in 299 suites. `scratch/render.log` records 34 pictures and render exit 0. `scratch/checkers.log` records catalog violations 1, playbook 0, convention 0 and README images PASS. `scratch/side-by-side.md` records Pass for all five boards. `../board-ledger.json` carries the five complete 001 rows bound to code commit ce7a84bb.
 
 <!-- /ANCHOR:what-built -->
@@ -107,7 +107,7 @@ The meeting page was built in place on the 011 foundation commit in one local co
 <!-- ANCHOR:verification -->
 ## Verification
 
-- Build: `MUESLI_FORK_CACHE=$HOME/Library/Caches/muesli-fork-bd-001 bash scripts/fork.sh build` printed the fork ok line for signature, bundle id, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0` under `head=ce7a84bb7e3970dfdfd31e110f87d7952834af52`.
+- Build: `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-bd-001 bash scripts/fork.sh build` printed the fork ok line for signature, bundle id, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0` under `head=ce7a84bb7e3970dfdfd31e110f87d7952834af52`.
 - Gates: `gate1.log` and `gate2.log` both passed 3253 tests in 299 suites with zero failures, `Suite "Meeting page" passed` and `gate exit=0`, each bound to the code head.
 - Renders: `render.log` records `SCREENSHOT-RENDER wrote 34 pictures` with `render exit=0`, the five approved-size shots are indexed, the retired column renders are gone, and `check_set.py` printed `RESULT: PASS` on 280 pictures.
 - Checkers: catalog violations 1, playbook 0, convention 0, README images `RESULT: PASS`.
@@ -122,7 +122,7 @@ The meeting page was built in place on the 011 foundation commit in one local co
 ## Key Decisions
 
 - Reused the landed 011 shared highlight, count style and theme tokens instead of adding private search tinting.
-- Reused the 112 shared components and extended `MuesliNotice` with `progressBanner` and `ProgressStatusRow` rather than building a private processing banner.
+- Reused the 112 shared components and extended `TranscriberNotice` with `progressBanner` and `ProgressStatusRow` rather than building a private processing banner.
 - Derived chapters from `mm:ss Title` notes markers and action item owner and due labels from `{owner=Name, due=Label}` metadata in stored notes, with no schema change.
 - Kept the recording Mark moment action reachable through Command-K, the existing key routing and the notes editor accessibility hint that names Command-Shift-M so the live-meeting-layout fork marker stays in the built app without adding a control the approved board does not show.
 
@@ -134,7 +134,7 @@ The meeting page was built in place on the 011 foundation commit in one local co
 ## Recorded gaps
 
 - The three approved boards print inline notes time tokens as rounded pills while the editable notes editor draws them as attributed string pills. The recording and processing notes surfaces accept this difference and it is recorded in `scratch/side-by-side.md`.
-- The transcript gutter hairline follows `MuesliTheme.listHairline`, which is a sub-pixel difference from the HTML board.
+- The transcript gutter hairline follows `TranscriberTheme.listHairline`, which is a sub-pixel difference from the HTML board.
 - Operator manual and VoiceOver rows in `scratch/manual.md` remain open until an install when nothing is recording. No push and no install were performed in this lane.
 
 <!-- /ANCHOR:gaps -->
@@ -145,7 +145,7 @@ The meeting page was built in place on the 011 foundation commit in one local co
 ## Known Limitations
 
 - Manual and VoiceOver checks need the installed app when nothing is recording and remain the operator's rows in `scratch/manual.md`.
-- Inline source-time tokens inside the editable My notes editor are attributed string pills rather than separate rounded `MuesliTimeLink` views.
+- Inline source-time tokens inside the editable My notes editor are attributed string pills rather than separate rounded `TranscriberTimeLink` views.
 - The transcript gutter hairline follows the shared `listHairline` token, a sub-pixel difference from the HTML board.
 - The catalog checker keeps one pre-existing violation for the retired `sidebar-view.swift` anchor in `app-shell/agent-terminal.md`, unchanged from the baseline.
 

@@ -46,11 +46,10 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
-      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
-      "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
-      "scripts/fork.sh",
+      "app/native/sources/native-app/design-system/organisms/action-bar.swift",
+      "app/native/sources/native-app/design-system/organisms/action-panel.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/transcriber-core/speaker-identity-store.swift",
       "app/changelog/v0.1.1.0.md",
       "app/design-system/DESIGN.md"
     ],
@@ -92,33 +91,27 @@
         "source": "derived"
       },
       {
-        "name": "muesli-action-bar.swift",
+        "name": "action-bar.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
+        "path": "app/native/sources/native-app/design-system/organisms/action-bar.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-action-panel.swift",
+        "name": "action-panel.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+        "path": "app/native/sources/native-app/design-system/organisms/action-panel.swift",
         "source": "derived"
       },
       {
         "name": "dashboard-root-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+        "path": "app/native/sources/native-app/dashboard-root-view.swift",
         "source": "derived"
       },
       {
         "name": "speaker-identity-store.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/sources/transcriber-core/speaker-identity-store.swift",
         "source": "derived"
       },
       {
@@ -198,11 +191,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Rebalance Templates",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The list pages drew the shared action bar along the bottom edge with a title that scaled twice with the zoom, so it read larger than the page heading",
     "created_at": "2026-12-20T11:25:47Z",
-    "last_save_at": "2026-12-20T13:28:56.204Z",
+    "last_save_at": "2026-12-21T23:51:22.772Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +212,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ba7faf46ae4e72fac836c050587ac71a9db7df9ecac8e1547b1586d3f919aba1",
+    "source_fingerprint": "sha256:201803a6a26829ce76b286a25bad060c9a30447b57d08ca92f9be36aa9ad7f28",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c5a9c97a03603a23ea90300d34d14a55acf8507e47cf0fa39cbc550193112ecb",
-      "plan.md": "fe3f6df1190ea2e5a8d2dcd97a3fbd36b8d91774fb1a3035ca2dab57cb8e07a8",
-      "tasks.md": "27b08da4d4d2522cd98168e6d957aa949ab0b0dccd8bf733e5e914914ccd4d91",
-      "decision-record.md": "e7a487889c5f274515be5af4892a24eaad5885e89bc496fe7cc02aca78f38aa7",
-      "implementation-summary.md": "c21c4cb8e228bef6dd0279484c3acce2bc193ecdeef219ba432b661fbd9a470f"
+      "spec.md": "6ef7456fc0284007c79267160680320d234d6ad803a4d41acc87c90d95986103",
+      "plan.md": "6531a9e48f821090eb038bf61e6eb6f1c93f5bed47d18569b19089c8d0085ab9",
+      "tasks.md": "33025149428ea7ee7935056cb4ef9ddba39946402f31e0b40b9e3b7ccaad2533",
+      "decision-record.md": "1331af26b060b4112db8deb88d331427753d135b359e52224bb4f43a3d20acff",
+      "implementation-summary.md": "cf748f9560eb07bdc468e1e80af849f631ea3b2baf0db977c6ffce1547f641c2"
     },
     "last_active_child_id": null,
     "last_active_at": null

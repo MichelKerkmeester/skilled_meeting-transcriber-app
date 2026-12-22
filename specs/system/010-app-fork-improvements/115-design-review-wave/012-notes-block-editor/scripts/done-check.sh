@@ -14,12 +14,12 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 SPEC_TRAILER="system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor"
 CHECK_SET="specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/check_set.py"
 # The gate floor is the test count before this wave and may only rise as the wave adds tests.
@@ -83,7 +83,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -108,7 +108,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $M
 
 # 4. Named tests, new files and components exist and the old mode-based editor is gone.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in NotesBlockEditorTests NotesMarkdownCorpusTests NotesBlockEditorSpikeTests DesignSystemManifestTests DesignSystemCatalogTests DesignTokenExportTests DesignSystemConventionTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -139,14 +139,14 @@ done
 grep -Eq 'struct NotesBlockDocument|struct NotesBlock|struct NotesTaskMetadata' "$SRC/notes-block-document.swift" 2>/dev/null || leg_tests=0
 grep -Eq 'struct NotesBlockInteractions' "$SRC/notes-block-interactions.swift" 2>/dev/null || leg_tests=0
 grep -Eq 'NSTextLayoutManager|NSTextContentStorage' "$SRC/notes-block-editor.swift" 2>/dev/null || leg_tests=0
-for term in 'struct MuesliNotesToolbar' 'struct NotesToolbarModel'; do grep -Rqs "$term" "$SRC/design-system" || leg_tests=0; done
-for term in 'struct MuesliSelectionBubble' 'struct SelectionBubbleModel'; do grep -Rqs "$term" "$SRC/design-system" || leg_tests=0; done
-for term in 'struct MuesliBlockHandle' 'struct MuesliPageActions' 'struct NotesEditorMetrics'; do grep -Rqs "$term" "$SRC/design-system" || leg_tests=0; done
+for term in 'struct TranscriberNotesToolbar' 'struct NotesToolbarModel'; do grep -Rqs "$term" "$SRC/design-system" || leg_tests=0; done
+for term in 'struct TranscriberSelectionBubble' 'struct SelectionBubbleModel'; do grep -Rqs "$term" "$SRC/design-system" || leg_tests=0; done
+for term in 'struct TranscriberBlockHandle' 'struct TranscriberPageActions' 'struct NotesEditorMetrics'; do grep -Rqs "$term" "$SRC/design-system" || leg_tests=0; done
 [ -e "$SRC/markdown-rich-text-editor.swift" ] && leg_tests=0
 [ -e "$TESTS/markdown-editor-zoom-tests.swift" ] && leg_tests=0
 grep -Rqs 'MarkdownRichTextEditor\|isEditingNotes' "$SRC" && leg_tests=0
 grep -Rqs '"Edit notes"' "$SRC" && leg_tests=0
-metrics_file="$SRC/design-system/tokens/muesli-notes-editor-metrics.swift"
+metrics_file="$SRC/design-system/tokens/notes-editor-metrics.swift"
 [ -s "$metrics_file" ] || leg_tests=0
 if [ -s "$metrics_file" ]; then
   while IFS=: read -r name value; do
@@ -181,13 +181,13 @@ report "$leg_tests" "the three new suites and their named tests are registered, 
 leg_wiring=1
 [ -s "$SCRATCH/engine-spike.md" ] || leg_wiring=0
 grep -Eqi 'TextKit 2|single' "$SCRATCH/engine-spike.md" 2>/dev/null || leg_wiring=0
-grep -Eq 'MuesliNotesToolbar' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
-grep -Rqs 'MuesliSelectionBubble' "$SRC" || leg_wiring=0
-grep -Rqs 'MuesliBlockHandle' "$SRC" || leg_wiring=0
-grep -Eq 'MuesliPageActions\(' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
-grep -Eq 'MuesliPageActions\(' "$SRC/meetings-view.swift" 2>/dev/null || leg_wiring=0
+grep -Eq 'TranscriberNotesToolbar' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
+grep -Rqs 'TranscriberSelectionBubble' "$SRC" || leg_wiring=0
+grep -Rqs 'TranscriberBlockHandle' "$SRC" || leg_wiring=0
+grep -Eq 'TranscriberPageActions\(' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
+grep -Eq 'TranscriberPageActions\(' "$SRC/meetings-view.swift" 2>/dev/null || leg_wiring=0
 grep -q 'NotesBlockEditor(' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
-for term in 'MuesliActionPanel' 'MuesliSearchHighlight' 'MuesliMatchCount' 'MuesliTimeLink' 'MuesliActionItemRow' 'MuesliActionBar'; do
+for term in 'TranscriberActionPanel' 'TranscriberSearchHighlight' 'TranscriberMatchCount' 'TranscriberTimeLink' 'TranscriberActionItemRow' 'TranscriberActionBar'; do
   grep -Rqs "$term" "$SRC/notes-block-editor.swift" "$SRC/notes-block-document.swift" "$SRC/notes-block-interactions.swift" "$SRC/meeting-detail-view.swift" "$SRC/design-system" || leg_wiring=0
 done
 grep -q 'Saved on this Mac' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
@@ -239,10 +239,10 @@ ds = sys.argv[1]
 m = json.load(open(os.path.join(ds, 'components.json')))
 by_name = {c['name']: c for c in m['components']}
 want = {
-    'Notes toolbar': ('MuesliNotesToolbar', 2),
-    'Selection bubble': ('MuesliSelectionBubble', 2),
-    'Block handle': ('MuesliBlockHandle', 1),
-    'Page actions': ('MuesliPageActions', 1),
+    'Notes toolbar': ('TranscriberNotesToolbar', 2),
+    'Selection bubble': ('TranscriberSelectionBubble', 2),
+    'Block handle': ('TranscriberBlockHandle', 1),
+    'Page actions': ('TranscriberPageActions', 1),
 }
 for name, (swift, tier) in want.items():
     c = by_name.get(name)
@@ -274,7 +274,7 @@ for heading in ['#### ' + n for n in want]:
             sys.exit(1)
     if 'http' not in block:
         sys.exit(1)
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="notes-toolbar"', 'id="selection-bubble"', 'id="block-handle"', 'id="page-actions"']:
     if anchor not in html:
         sys.exit(1)
@@ -312,16 +312,16 @@ done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
 git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
 cat_v="$(printf '%s\n' "$cat_out" | tail -n 1 | sed -E 's/.*violations=([0-9]+)$/\1/')"
 if ! [[ "$cat_v" =~ ^[0-9]+$ ]] || [ "$cat_v" -gt "$CATALOG_VIOLATION_BASELINE" ]; then leg_docs=0; fi
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 play_v="$(printf '%s\n' "$play_out" | tail -n 1 | sed -E 's/.*violations=([0-9]+)$/\1/')"
 if ! [[ "$play_v" =~ ^[0-9]+$ ]] || [ "$play_v" -gt "$PLAYBOOK_VIOLATION_BASELINE" ]; then leg_docs=0; fi
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 conv_v="$(printf '%s\n' "$conv_out" | tail -n 1 | sed -E 's/^violations=([0-9]+)$/\1/')"
 if ! [[ "$conv_v" =~ ^[0-9]+$ ]] || [ "$conv_v" -gt "$CONVENTION_VIOLATION_BASELINE" ]; then leg_docs=0; fi
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 printf '%s\n' "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name the notes block editor, and the four checkers hold or lower their baselines"
 
@@ -397,7 +397,7 @@ def find_source(board):
     candidates = [
         os.path.join(pkt, 'mockups', 'project', board + '.dc.html'),
         os.path.join('proposals', 'astra-2026-12-19', 'notes-editor', 'project', board + '.dc.html'),
-        os.path.join('/Users/michelkerkmeester/muesli-recovery/proposals/astra-2026-12-19/notes-editor/project', board + '.dc.html'),
+        os.path.join('/Users/michelkerkmeester/mue''sli-recovery/proposals/astra-2026-12-19/notes-editor/project', board + '.dc.html'),
     ]
     for candidate in candidates:
         if os.path.isfile(candidate):

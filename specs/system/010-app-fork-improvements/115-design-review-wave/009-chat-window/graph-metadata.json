@@ -47,12 +47,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       "scripts/done-check.sh",
-      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
       "app/design-system/tokens/tokens.json",
       "app/design-system/components.json",
       "app/design-system/components/list-row/README.md",
       "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
+      "app/design-system/design-system.html",
       "app/design-system/DESIGN.md",
       "app/design-system/styles/mapping.md",
       "app/feature-catalog/app-shell/agent-terminal.md",
@@ -60,7 +60,7 @@
       "app/changelog/v0.1.1.0.md",
       "app/changelog/README.md",
       "app/ARCHITECTURE.md",
-      "scripts/fork.sh"
+      "app/feature-catalog/app-shell/phosphor-icons.md"
     ],
     "entities": [
       {
@@ -100,9 +100,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-theme.swift",
+        "name": "theme.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "path": "app/native/sources/native-app/design-system/tokens/theme.swift",
         "source": "derived"
       },
       {
@@ -124,9 +124,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "design-system.html",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "app/design-system/design-system.html",
         "source": "derived"
       },
       {
@@ -160,9 +160,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "phosphor-icons.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/phosphor-icons.md",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The separate chat window still draws the earlier screens",
     "created_at": "2026-12-19T07:05:56Z",
-    "last_save_at": "2026-12-20T01:48:07.982Z",
+    "last_save_at": "2026-12-21T23:51:18.232Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6aaa0ba6e14b5fe6520444187a022d9a3d2af9c823e396c911eb32abc7e4506a",
+    "source_fingerprint": "sha256:16ac42154dfa0ae334bb8ff230d3b225318c8ac34d2589a19d79ebb21ce43ddc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "634da84a372a3901997487245c95a3c21031caeff1c9bfa9d40e5173abc697e7",
-      "plan.md": "0b8a0202423a838c8837a5542681bfd7c998b551c9e129f0e4e821b88200c084",
-      "tasks.md": "e915ebec62137715b6b73af93a704ba103cc12f30c6c71c1a3e937dd143e26a1",
-      "implementation-summary.md": "1ca0d60d44a7f9b2b36ba680397e6cadc2bb5c9bb30748fd6041cf2e0103b311"
+      "spec.md": "5a9983fc74a8bdd2e81f93e424e02a7586e036c27078b45c8a57b8dcaf4cfeae",
+      "plan.md": "365496a0f826af6f648df9c57eb9331973243cd275d630e5af8fd07464fa621c",
+      "tasks.md": "4b8c028dba0d90000917d1321ac0332e0e6997acad9dcc4481e2637a8c5b3396",
+      "implementation-summary.md": "b856a1bc76b5d8648b4e2d2dbd3b139432c4189eeff9149c9d9bfee1fd081152"
     },
     "last_active_child_id": null,
     "last_active_at": null

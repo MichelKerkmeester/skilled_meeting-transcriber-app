@@ -31,7 +31,7 @@ The orchestrator has three workers read the code for features, one per DeepSeek 
 ### Carried Artifact
 - **Artifact**: one commit on `main`, made by the last task on the operator's go-ahead. No patch file is saved
 - **Size estimate**: L in files, about 179 new files. No code line changes
-- **Built in**: the work copy `$A`. `land` applies its one diff to `muesli-app/`
+- **Built in**: the work copy `$A`. `land` applies its one diff to `transcriber-app/`
 - **Order in the stack**: after phase 021. It reverts alone, since it adds files nothing else touches
 
 ### Unknowns
@@ -47,7 +47,7 @@ The orchestrator has three workers read the code for features, one per DeepSeek 
 
 ### Definition of Ready
 - [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/021-readmes-architecture/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`
-- [ ] `git status --short -- muesli-app scripts/fork.sh` prints nothing
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` prints nothing
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -82,15 +82,15 @@ code -> three readings -> inventory.tsv -> slices of 8 by category
 
 The names and the wording below are binding.
 
-- **Location.** `muesli-app/feature-catalog/`. The catalog describes app code, so it lives with that code, moves with it in a merge and is checked against it by a relative path. The root `feature-catalog/` stays the skill's catalog.
+- **Location.** `transcriber-app/feature-catalog/`. The catalog describes app code, so it lives with that code, moves with it in a merge and is checked against it by a relative path. The root `feature-catalog/` stays the skill's catalog.
 - **Category folders.** `dictation`, `transcription-models`, `meeting-recording`, `meeting-detection`, `meetings-library`, `summaries-and-templates`, `meeting-chat`, `dictionary`, `transcript-cleanup`, `search-and-insights`, `screen-memory`, `typing-suggestions`, `computer-use`, `export-and-hooks`, `command-line` and `app-shell`.
-- **Anchor rule.** In `## 3. SOURCE FILES` the implementation table has the columns `File | Layer | Role`. The File cell is a path relative to `muesli-app/`. In one row or more the Role cell starts with `line N: <symbol>`, and `<symbol>` is a token that stands on line N of that file.
+- **Anchor rule.** In `## 3. SOURCE FILES` the implementation table has the columns `File | Layer | Role`. The File cell is a path relative to `transcriber-app/`. In one row or more the Role cell starts with `line N: <symbol>`, and `<symbol>` is a token that stands on line N of that file.
 - **Origin rule.** `## 4. SOURCE METADATA` holds one line `Origin: upstream`, `Origin: fork-added (<feature name>)` or `Origin: fork-changed (<feature name>)`.
 - **Fork index.** The root file ends with a section that links every entry whose origin is not `upstream`.
 - **`check_catalog_anchors.py`.** `python3 -I check_catalog_anchors.py --catalog <folder> --root <folder> [--inventory <tsv>] [--features <tsv>]`. It reads every per-feature file. It reports an entry with no anchored row, a File cell that is not a file, a line out of range, a symbol that is not on its line, a missing or malformed origin line, a path segment with an underscore or a capital, an entry with no H3 in the root file and, with `--inventory`, a row with no file or a file with no row. One line per finding as `<file>: <reason>`. Its last line is `entries=<n> anchors=<n> violations=<n>`. It exits 0 with no violation, 1 with one or more and 2 on a bad argument.
-- **Validator choice.** The first task runs `python3 -I .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py --skills-root . --package muesli-app --report-only`. If it reads the catalog, it is the validator of this phase and a pass prints `PASS: 0 violations (all enforced catalog checks).`. If it does not, the validator is `python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py` on each file. The choice is written to `scratch/validator.txt`.
+- **Validator choice.** The first task runs `python3 -I .skilled/skills/sk-doc/sk-create-feature-catalog/scripts/validate_catalog_package.py --skills-root . --package transcriber-app --report-only`. If it reads the catalog, it is the validator of this phase and a pass prints `PASS: 0 violations (all enforced catalog checks).`. If it does not, the validator is `python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py` on each file. The choice is written to `scratch/validator.txt`.
 - **Content rule.** Examples use invented people and invented meetings. No entry copies upstream's README wording.
-- **Fork features by name.** The patch files are gone since phase 014. An origin line names a fork feature by its `name` in `muesli-app/fork/features.tsv`. The checker takes `--features <tsv>` and reports an origin name that is not in that file and a row of kind `feature` that no entry names. Rows of kind `tests` or `docs` need no entry.
+- **Fork features by name.** The patch files are gone since phase 014. An origin line names a fork feature by its `name` in `transcriber-app/fork/features.tsv`. The checker takes `--features <tsv>` and reports an origin name that is not in that file and a row of kind `feature` that no entry names. Rows of kind `tests` or `docs` need no entry.
 
 ### Orchestration and Delegation
 
@@ -159,12 +159,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 <!-- /ANCHOR:architecture -->
 
@@ -175,10 +175,10 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `muesli-app/feature-catalog/` | Does not exist | created with the root file and 16 folders | The checker and the validator pass |
-| `muesli-app/fork/conversion/` | Holds the conversion tools | gains the checker and its tests | `python3 -I -m unittest` passes |
-| `muesli-app/fork/README.md` and `references/system-map.md` | Name the fork layer and the tree | gain one line each | `grep -c 'feature-catalog'` prints 1 or more |
-| The SwiftPM package | Builds the app | unchanged, the catalog is outside `native/muesli-native` | The gate and the build pass |
+| `transcriber-app/feature-catalog/` | Does not exist | created with the root file and 16 folders | The checker and the validator pass |
+| `transcriber-app/fork/conversion/` | Holds the conversion tools | gains the checker and its tests | `python3 -I -m unittest` passes |
+| `transcriber-app/fork/README.md` and `references/system-map.md` | Name the fork layer and the tree | gain one line each | `grep -c 'feature-catalog'` prints 1 or more |
+| The SwiftPM package | Builds the app | unchanged, the catalog is outside `native` | The gate and the build pass |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -225,7 +225,7 @@ The documents are proven by two machines and one reader: the sk-doc validator fo
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The build fails with the catalog in the tree, or the review finds entries that mislead and cannot be repaired in one more slice.
-- **Procedure**: Before the commit: run `git restore --staged --worktree -- muesli-app` and remove the files that `git status --short -- muesli-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
+- **Procedure**: Before the commit: run `git restore --staged --worktree -- transcriber-app` and remove the files that `git status --short -- transcriber-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
 <!-- /ANCHOR:rollback -->
 
 ---

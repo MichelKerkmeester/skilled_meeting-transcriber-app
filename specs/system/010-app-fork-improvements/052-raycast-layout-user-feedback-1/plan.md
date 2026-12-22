@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/052` at `d81a564`; `~/muesli-recovery/052-work/base` is a clean worktree for the baseline and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-052`, seeded from the 049 SwiftPM cache |
-| **Work folder** | `~/muesli-recovery/052-work`: scripts, gate, render and build logs, the before and after renders and the side-by-side images |
+| **Clone** | `~/transcriber-recovery/052` at `d81a564`; `~/transcriber-recovery/052-work/base` is a clean worktree for the baseline and the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-052`, seeded from the 049 SwiftPM cache |
+| **Work folder** | `~/transcriber-recovery/052-work`: scripts, gate, render and build logs, the before and after renders and the side-by-side images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render and set check |
 
 ### Overview
-There is no mockup, so every value comes from the Raycast Style Reference, the mapping ledger or a piece that already landed. The pane reuses `MeetingNotesView`; the column reuses the Meetings search bar, `MuesliListRow`, `MuesliListSectionHeader` and the day groups; the player takes the primary button style and the scope chip; the People heroes use the raised well, the hairline and the top highlight of the list pieces. Color stays inside the ledger: Info Blue for played media and the filled play button, recorded as a new row of the ledger at the review's and coordinator's call, amber only for the "needs input" eyebrow, no coral.
+There is no mockup, so every value comes from the Raycast Style Reference, the mapping ledger or a piece that already landed. The pane reuses `MeetingNotesView`; the column reuses the Meetings search bar, `TranscriberListRow`, `TranscriberListSectionHeader` and the day groups; the player takes the primary button style and the scope chip; the People heroes use the raised well, the hairline and the top highlight of the list pieces. Color stays inside the ledger: Info Blue for played media and the filled play button, recorded as a new row of the ledger at the review's and coordinator's call, amber only for the "needs input" eyebrow, no coral.
 <!-- /ANCHOR:summary -->
 
 ---

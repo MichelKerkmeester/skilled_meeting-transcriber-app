@@ -15,7 +15,7 @@ _memory:
     packet_purpose: "Purpose: Every in-scope file of the app target whose file names start with a to l passes the convention check, and a token comparison proves that the commit changed no logic."
     blockers: []
     key_files:
-      - "muesli-app/fork/README.md"
+      - "transcriber-app/fork/README.md"
       - "references/history-and-open-items.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -24,7 +24,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "c5167304-9675-48b7-b80c-705f38b45874"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-07T09:11:23Z"
       locatorKind: "transcript_path"
       version: 1
@@ -73,8 +73,8 @@ The 148 files of the app target whose file names start with a to l follow the co
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 148 Swift files under `muesli-app/native/MuesliNative/Sources/MuesliNativeApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
-| `muesli-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
+| 148 Swift files under `transcriber-app/native/TranscriberNative/Sources/TranscriberApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
+| `transcriber-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
 | `references/history-and-open-items.md` | Changed, not staged | One dated timeline line |
 | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `implementation-summary.md` and `goal.md` of this folder | Updated | The built state, the evidence and the worker ceiling ruling. The packet docs are git-ignored |
 <!-- /ANCHOR:what-built -->
@@ -84,7 +84,7 @@ The 148 files of the app target whose file names start with a to l follow the co
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The orchestrator ran every check itself on 2026-12-07. It seeded a work copy from the tree at `7bb6259` under `~/Library/Caches/muesli-fork`, applied the mechanical layer there and cut the file list into 20 slices. The 3,247-line `floating-indicator-controller.swift` of slice s015 was worked in two runs of 1,700 lines, so 21 briefs went out for 20 slices.
+The orchestrator ran every check itself on 2026-12-07. It seeded a work copy from the tree at `7bb6259` under `~/Library/Caches/transcriber-fork`, applied the mechanical layer there and cut the file list into 20 slices. The 3,247-line `floating-indicator-controller.swift` of slice s015 was worked in two runs of 1,700 lines, so 21 briefs went out for 20 slices.
 
 The preflight found `devin` out on its daily quota, so it took no slice. `go` and `codex` replied to their canaries. `vibe` was dispatched first. 21 write dispatches ran and all finished: 15 on `vibe` for 14 slices and 6 on `go` for s002, s006, s014, s016, s018 and s020. Wave 1 started 7 workers, and the rest followed about 4 minutes later and as slots freed. At most 12 workers ran at once, 9 on `vibe` and 3 on `go`. No route returned 429, no slice was retried and no slice moved. Every slice printed `logic_changes=0` and `violations=0` in `slice_check`, with 0 files outside its list.
 
@@ -110,7 +110,7 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 | Four capitalized code names reworded | The tool capitalized `nil`, `accept`, `scores[j]` and `autoreleasepool` at the start of a comment. The orchestrator reworded the four lines so the word keeps its spelling, and `codex` read them as `s000` |
 | Deleted comments are not read by the second reader | By the operator's earlier ruling the reader reads reworded comments only. A deleted comment is no item |
 | 21 briefs for 20 slices | Deviation from the plan. The 3,247-line `floating-indicator-controller.swift` has one brief per run, two runs of 1,700 lines |
-| Slice worktrees under `/private/tmp` | Deviation from the plan. They sat under `/private/tmp/muesli-fork-017/wt`, as in phase 016, so no brief holds an account name. The work copy stayed under the cache |
+| Slice worktrees under `/private/tmp` | Deviation from the plan. They sat under `/private/tmp/transcriber-fork-017/wt`, as in phase 016, so no brief holds an account name. The work copy stayed under the cache |
 | The `s000` read | Deviation from the plan. The four orchestrator rewordings of the mechanical layer were read on `codex` as a slice of their own against the original wording |
 | A code name inside a divider label keeps its spelling | Decided by the orchestrator on 2026-12-07 after the review. Two labels hold a code name: `Data.base64URLEncoded()` with `ChatGPTAuthManager`, and `IndicatorHoverStyle.shortcutPill`. The second was written in capitals by a worker and was put back. The conventions file asks for the label in capitals and does not name this case |
 | A P2 finding is fixed, not only P0 and P1 | The task names P0 and P1. Five P2 findings were comment-only and cheap, so the orchestrator fixed them through two more landings, as phase 016 did with one |
@@ -141,7 +141,7 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 | Logic and checker, tree | `logic_changes=0 files_checked=148` in worktree mode with the two `--path` flags. `violations=0` over the 148 files. Whole app `violations=834` |
 | Gate, tree | `Test run with 906 tests in 43 suites passed after 20.224 seconds.`, `gate exit=0`, 904 names. After the last landing: `Test run with 906 tests in 43 suites passed after 20.238 seconds.`, `gate exit=0`, 904 names. `scratch/gate-names-diff.txt` is empty |
 | Scope | 0 changed files outside the list and the fork README. `git status` shows 150 modified paths and 0 staged |
-| Build | `build exit=0` and the last line `ok    ~/Library/Caches/muesli-fork/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers`, after the first and after the last landing |
+| Build | `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`, after the first and after the last landing |
 | Whole change after the last landing | `logic_changes=0 files_checked=148` in the work copy and on the tree, `violations=0`, license guard 0, 148 files with 1,069 insertions and 123 deletions |
 | Review | Part `013-phase-reviews-pt-10`: two lineages, three iterations each, verdict FAIL from the `coverage` gate, P0 0, P1 0, P2 4. Gate review: 2 P1 and 7 P2. Triage in `scratch/review-triage.txt` |
 | Links | `ls -la .skilled .opencode .pi .vibe` prints the same lines before the phase and after the clone was deleted |
@@ -166,6 +166,6 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 148 converted app source files are present at HEAD under `app/muesli-native/sources/muesli-native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. The two files that had grown past 200 lines without numbered dividers, `about-acknowledgements.swift` and `chat-popover-metrics.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
+Closed in the recA lane after the 2026-12-18 audit. The 148 converted app source files are present at HEAD under `app/native/sources/native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. The two files that had grown past 200 lines without numbered dividers, `about-acknowledgements.swift` and `chat-popover-metrics.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
 
-Operator items: decide whether the sample mail address in `app/muesli-native/sources/muesli-native-app/calendar-monitor.swift:71` may stay in the public repository. Confirm the push of the landed conversion from the working repository. AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md`.
+Operator items: decide whether the sample mail address in `app/native/sources/native-app/calendar-monitor.swift:71` may stay in the public repository. Confirm the push of the landed conversion from the working repository. AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md`.

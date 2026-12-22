@@ -83,17 +83,17 @@ Two impulses are visible in that request: separate the folder surface from the p
 Current tree, before this decision:
 
 ```text
-$ grep -rn "groupBy\|Group by" native/muesli-native/sources/muesli-native-app | wc -l
+$ grep -rn "groupBy\|Group by" native/sources/native-app | wc -l
 0
 
-$ grep -n "ForEach(groups)\|MuesliListSectionHeader" native/muesli-native/sources/muesli-native-app/meetings-view.swift
+$ grep -n "ForEach(groups)\|TranscriberListSectionHeader" native/sources/native-app/meetings-view.swift
 956:                        ForEach(groups) { group in
-957:                            MuesliListSectionHeader(title: group.header)
+957:                            TranscriberListSectionHeader(title: group.header)
 
-$ grep -n "meetingCountsByFolder" native/muesli-native/sources/muesli-native-app/sidebar-view.swift
+$ grep -n "meetingCountsByFolder" native/sources/native-app/sidebar-view.swift
 568:                                count: appState.meetingCountsByFolder[folder.id] ?? 0
 
-$ grep -n "selectedFolderID" native/muesli-native/sources/muesli-native-app/app-state.swift
+$ grep -n "selectedFolderID" native/sources/native-app/app-state.swift
 207:    var selectedFolderID: Int64?
 ```
 
@@ -125,8 +125,8 @@ The list has one grouping: `MeetingBrowserLogic.dayGroups` (`meetings-view.swift
 |---------|-------|----------|
 | Store | `MeetingFolder` on `appState.folders` (`app-state.swift:205`) | A tree with `parentID`; each meeting carries `folderID` (`app-state.swift:199-207`) |
 | Sidebar | `meetingsSection` (`sidebar-view.swift:441`) and its folder rows, count at `sidebar-view.swift:568` | Nested rows with counts; a row calls `showMeetingsHome(folderID:)` |
-| Counts | `appState.meetingCountsByFolder` (`muesli-controller.swift:2073`) | A folder counts its own meetings plus all folders below it |
-| Page filter | `selectedFolderID` (`app-state.swift:207`), set by `showMeetingsHome` (`muesli-controller.swift:6741-6748`) | The page lists that folder and its descendants |
+| Counts | `appState.meetingCountsByFolder` (`controller.swift:2073`) | A folder counts its own meetings plus all folders below it |
+| Page filter | `selectedFolderID` (`app-state.swift:207`), set by `showMeetingsHome` (`controller.swift:6741-6748`) | The page lists that folder and its descendants |
 | Scope chip | `scopeMenu` (`meetings-view.swift:872-900`) | Repeats All meetings and every folder path |
 | Row accessory | `MeetingsListLogic.accessories` and `folderPath` (`meetings-list-layout.swift:86-160`) | Shows the path only outside the browsed folder |
 | Move flow | `folderSections` (`meetings-view.swift:1209-1230`) | Unfiled, every folder path and New folder |
@@ -170,7 +170,7 @@ The sidebar keeps folders as filters. The Meetings page gains a compact Date | F
 | Uses the sidebar folders and counts that already exist | The sidebar filter and the group can show different scopes |
 | Date stays the default, so nothing changes for a person who never opens it | Needs an obvious Unfiled section and clear path headers |
 | No new destination and no duplicated navigation | The toggle has to be discoverable |
-| Reuses `MeetingBrowserLogic.dayGroups` for the Date mode and the existing `MuesliListSectionHeader` | |
+| Reuses `MeetingBrowserLogic.dayGroups` for the Date mode and the existing `TranscriberListSectionHeader` | |
 
 ### Recommendation In The Raycast List Style
 
@@ -236,8 +236,8 @@ Meeting folders
 ## 7. NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-- Grouping one page of meetings is one pass over the loaded rows, with no extra database read. The row set already comes from `recentMeetings` (`muesli-controller.swift:2065`).
-- Section headers draw with the existing `MuesliListSectionHeader`; no new measure pass is added to each row.
+- Grouping one page of meetings is one pass over the loaded rows, with no extra database read. The row set already comes from `recentMeetings` (`controller.swift:2065`).
+- Section headers draw with the existing `TranscriberListSectionHeader`; no new measure pass is added to each row.
 
 ### Security
 - No new data access. Folder names and meeting titles are already on the page.

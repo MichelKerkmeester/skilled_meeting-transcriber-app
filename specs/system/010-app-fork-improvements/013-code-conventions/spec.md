@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 13 of 26 |
 | **Predecessor** | 012-dictionary-ui-sort-filter-tags |
 | **Successor** | 014-fork-model-switch |
-| **Handoff Criteria** | `muesli-app/fork/code-conventions.md` and `muesli-app/fork/conversion/` exist, the tool tests end with `OK`, `kebab_names.py check` ends with `collisions=0`, `scratch/baseline.txt` holds the gate baseline and `scratch/pilot.txt` holds a pilot of ten files with `logic_changes=0` and the merge spike counts |
+| **Handoff Criteria** | `transcriber-app/fork/code-conventions.md` and `transcriber-app/fork/conversion/` exist, the tool tests end with `OK`, `kebab_names.py check` ends with `collisions=0`, `scratch/baseline.txt` holds the gate baseline and `scratch/pilot.txt` holds a pilot of ten files with `logic_changes=0` and the merge spike counts |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,17 +35,17 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 13** of the Muesli app fork improvements specification. It is the first of eleven phases that convert the forked app to the sk-code conventions. It writes the rules, builds the tools that prove no logic changed and measures what the later phases need. It is also the last phase under the patch model: the tree still equals the upstream tag plus the patches when it ends.
+This is **Phase 13** of the Skilled Transcriber app fork improvements specification. It is the first of eleven phases that convert the forked app to the sk-code conventions. It writes the rules, builds the tools that prove no logic changed and measures what the later phases need. It is also the last phase under the patch model: the tree still equals the upstream tag plus the patches when it ends.
 
-**Scope Boundary**: The fork layer only: one conventions file and one tool folder under `muesli-app/fork/`, plus guard suites in the gate list of `scripts/fork.sh`. No file of the app tree changes, and the pilot is thrown away.
+**Scope Boundary**: The fork layer only: one conventions file and one tool folder under `transcriber-app/fork/`, plus guard suites in the gate list of `scripts/fork.sh`. No file of the app tree changes, and the pilot is thrown away.
 
 **Dependencies**:
 - Phase 012 only for the commit of patch 0014, which is in `git log` as `dce2325`
 - The operator's answers to questions Q1 to Q8 of `../spec.md`, given on 2026-12-06
 
 **Deliverables**:
-- `muesli-app/fork/code-conventions.md`, the Swift, shell, Python and C form of each sk-code rule that applies, with the kebab-case rule for file names
-- `muesli-app/fork/conversion/` with `logic_diff.py`, `convention_check.py`, `apply_mechanical.py`, `plan_slices.py`, `kebab_names.py`, `exclusions.txt`, one test file and a README
+- `transcriber-app/fork/code-conventions.md`, the Swift, shell, Python and C form of each sk-code rule that applies, with the kebab-case rule for file names
+- `transcriber-app/fork/conversion/` with `logic_diff.py`, `convention_check.py`, `apply_mechanical.py`, `plan_slices.py`, `kebab_names.py`, `exclusions.txt`, one test file and a README
 - Four guard suites in `TEST_FILTERS`, if they pass at the baseline
 - `scratch/baseline.txt`, `scratch/inventory.txt`, `scratch/pilot.txt` and `scratch/full-baseline.txt`
 
@@ -72,7 +72,7 @@ The operator asked on 2026-12-06 to convert the whole forked app to the sk-code 
 The conversion has written Swift rules, a checker that fails on any logic change, a tested naming tool, a recorded baseline and a pilot that shows the routes can do a slice and what a later upstream merge meets.
 
 ### Rules Applied
-These rules are quoted from the skill files. `muesli-app/fork/code-conventions.md`, which phase 013 writes, holds the Swift form of each.
+These rules are quoted from the skill files. `transcriber-app/fork/code-conventions.md`, which phase 013 writes, holds the Swift form of each.
 
 - sk-code has no Swift surface. `.skilled/skills/sk-code/shared/references/universal/code-quality-standards.md` section 6 says: "sk-code does not own Go, React/Next.js server code, generic Node.js, React Native or Swift." The Swift mapping is therefore derived from the universal rules.
 - Header: "File has appropriate header comment identifying the component" (`.skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md` section 2).
@@ -103,7 +103,7 @@ The verdict per rule, which the conventions file states in full:
 | Formatter and line length | `code-style-guide.md` section 5 | Does not apply | Upstream configures no formatter. None is run |
 | Tests under a `tests/` tree, no `__x__` folders | `directory-and-test-conventions.md` section 3 | Already met | SwiftPM keeps tests under `Tests/`. No such folder exists |
 | README in every code folder | `sk-create-readme/SKILL.md` section 6 and `directory-and-test-conventions.md` section 3 | Applies as written | Phase 021. 19 folders lack one |
-| Architecture document | `sk-create-readme/assets/architecture-template.md` | Applies, adapted | The template is for a skill package. Its eight fixed sections are used for `muesli-app/ARCHITECTURE.md` |
+| Architecture document | `sk-create-readme/assets/architecture-template.md` | Applies, adapted | The template is for a skill package. Its eight fixed sections are used for `transcriber-app/ARCHITECTURE.md` |
 | Shell header, dividers and strict mode | `shell/style-guide/overview-structure-and-naming.md` section 2 | Header and dividers apply. Strict mode and the shebang do not | A comment is inserted. `set -euo pipefail` and a changed shebang would change what 6 of the 41 scripts do |
 | Python header and docstring | `python/style-guide.md` | The header applies. The docstring does not | A new docstring changes `__doc__`, which a script can print |
 <!-- /ANCHOR:problem -->
@@ -112,7 +112,7 @@ The verdict per rule, which the conventions file states in full:
 ### Measured Behavior
 ```text
 $ python3 -I scratchpad/measure.py   # counts on 2026-12-06 at commit dce2325
-tracked files under muesli-app: 1045
+tracked files under transcriber-app: 1045
 Swift: 713 files, 273225 lines
 all code files: 789 files, 284496 lines, of which 777 files and 279161 lines are in scope
 shell: 41 files, 6181 lines. Python: 27 files, 4149 lines. Objective-C and C: 8 files
@@ -123,7 +123,7 @@ formatter or linter config files: 0
 $ grep -c 'Swift' .skilled/skills/sk-code/shared/references/universal/code-quality-standards.md
 1   # the line that says sk-code does not own Swift
 whole filter list after phase 012: 764 tests in 35 suites, from that phase's summary. Not rerun in planning
-$ python3 -I scratchpad/v2/kebab_brand.py muesli-app   # 2026-12-06 at commit dce2325, with the six brand words
+$ python3 -I scratchpad/v2/kebab_brand.py transcriber-app   # 2026-12-06 at commit dce2325, with the six brand words
 swift files 713, kept by name 3 (main.swift, Package.swift twice), renamed 710, already kebab 0
 collisions in one folder, compared without case: 0
 collisions in one SwiftPM target: 0
@@ -132,8 +132,8 @@ case-only renames: 2 (LLM.swift, Models.swift)
 names the brand list changes: 12 (ChatGPT 4, ICloud 3, OpenAI 2, CoreML 1, LiteRT 1, RoPE 1)
 the same run without the list: 710 renamed, 0 collisions
 with the two corpus test files of the dictionary work, not committed yet that day: 715 files, 712 renamed, 0 collisions
-renames per target: MuesliNativeApp 363, MuesliTests 238, MuesliCore 61, AIElementsSwift 17, MuesliNativeAppShell 10, MuesliCLI 6, scripts 6, others 9
-$ swift build   # scratch package with qwen3-asr-config.swift and muesli-controller+dictation-formatting.swift
+renames per target: TranscriberApp 363, TranscriberTests 238, TranscriberCore 61, AIElementsSwift 17, TranscriberAppShell 10, TranscriberCLI 6, scripts 6, others 9
+$ swift build   # scratch package with qwen3-asr-config.swift and controller+dictation-formatting.swift
 Build complete. #filePath printed qwen3-asr-config.swift. Two private types of one name in two files compiled
 $ git mv Models.swift models.swift && git diff -M100% --name-status HEAD~1 HEAD   # scratch folder on this APFS disk
 R100 Models.swift models.swift
@@ -146,35 +146,35 @@ R100 Models.swift models.swift
 ## 3. SCOPE
 
 ### In Scope
-- Write `muesli-app/fork/code-conventions.md` from the rule table above, with the kebab rule
+- Write `transcriber-app/fork/code-conventions.md` from the rule table above, with the kebab rule
 - Build `logic_diff.py`, `convention_check.py`, `apply_mechanical.py`, `plan_slices.py` and `kebab_names.py` with tests and mutants
 - Record the gate baseline, the full unfiltered baseline and the inventory per later phase
 - Add the four suites that read source files to the gate list, if they pass today
 - Run a pilot of ten files through the whole slice flow, run the merge spike and throw both away
 
 ### Out of Scope
-- Any change under `muesli-app/` outside `muesli-app/fork/` - the later phases own the app tree
+- Any change under `transcriber-app/` outside `transcriber-app/fork/` - the later phases own the app tree
 - The switch to the source-tree model - phase 014 owns it, and it waits for the spike of this phase
 - A Swift formatter or linter - upstream configures none
 - The repo's own `scripts/` folder as a conversion target - the operator ruled it out. `scripts/fork.sh` changes here only in its `TEST_FILTERS` list
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/fork/code-conventions.md` | Create | The rules, one section per language, with the exclusion list explained |
-| `muesli-app/fork/conversion/logic_diff.py` | Create | Token comparison with comments and whitespace stripped |
-| `muesli-app/fork/conversion/convention_check.py` | Create | Counts header, capital, trailing comment and issue id violations |
-| `muesli-app/fork/conversion/apply_mechanical.py` | Create | Header, capital and trailing comment moves, repeatable |
-| `muesli-app/fork/conversion/plan_slices.py` | Create | File list by glob, slices by size and a slice check |
-| `muesli-app/fork/conversion/kebab_names.py` | Create | The kebab rule, the rename map, the collision check and the reference tools |
-| `muesli-app/fork/conversion/exclusions.txt` | Create | The vendored and generated paths no phase converts |
-| `muesli-app/fork/conversion/test_conversion_tools.py` | Create | Unit tests and mutants for the four tools |
-| `muesli-app/fork/conversion/README.md` | Create | Code-folder README of the tool folder |
+| `transcriber-app/fork/code-conventions.md` | Create | The rules, one section per language, with the exclusion list explained |
+| `transcriber-app/fork/conversion/logic_diff.py` | Create | Token comparison with comments and whitespace stripped |
+| `transcriber-app/fork/conversion/convention_check.py` | Create | Counts header, capital, trailing comment and issue id violations |
+| `transcriber-app/fork/conversion/apply_mechanical.py` | Create | Header, capital and trailing comment moves, repeatable |
+| `transcriber-app/fork/conversion/plan_slices.py` | Create | File list by glob, slices by size and a slice check |
+| `transcriber-app/fork/conversion/kebab_names.py` | Create | The kebab rule, the rename map, the collision check and the reference tools |
+| `transcriber-app/fork/conversion/exclusions.txt` | Create | The vendored and generated paths no phase converts |
+| `transcriber-app/fork/conversion/test_conversion_tools.py` | Create | Unit tests and mutants for the four tools |
+| `transcriber-app/fork/conversion/README.md` | Create | Code-folder README of the tool folder |
 | `scripts/fork.sh` | Modify | Up to four guard suites added to `TEST_FILTERS` |
-| `muesli-app/fork/README.md` | Modify | Two key file rows and the gate wording |
+| `transcriber-app/fork/README.md` | Modify | Two key file rows and the gate wording |
 | `references/history-and-open-items.md` | Modify | One dated timeline line |
 <!-- /ANCHOR:scope -->
 
@@ -199,7 +199,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-005 | `muesli-app/fork/code-conventions.md` states a verdict and a Swift form for every rule of the rule table and passes the sk-doc document validator. |
+| REQ-005 | `transcriber-app/fork/code-conventions.md` states a verdict and a Swift form for every rule of the rule table and passes the sk-doc document validator. |
 | REQ-006 | The pilot converts ten files, five each on `go` and `vibe`, with `logic_changes=0` and `violations=0`, and is discarded afterwards. |
 | REQ-007 | Each of the four suites that read source files is in `TEST_FILTERS` when it passes at the baseline, or is named in `scratch/baseline.txt` with its failure. |
 | REQ-008 | The tool folder's Python follows the sk-code Python checklist and its README follows the code-folder shape of sk-doc. |
@@ -214,9 +214,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`.
+- **SC-001**: `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` ends with `OK`.
 - **SC-002**: `scratch/pilot.txt` holds `logic_changes=0` and `violations=0` for both pilot slices and the minutes each took.
-- **SC-003**: `python3 -I muesli-app/fork/conversion/kebab_names.py name MuesliCLITests` prints `muesli-cli-tests`.
+- **SC-003**: `python3 -I transcriber-app/fork/conversion/kebab_names.py name TranscriberCLITests` prints `transcriber-cli-tests`.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -255,7 +255,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: EDGE CASES
 
 - Empty input: an empty file list prints `logic_changes=0 files_checked=0` and exits 0.
-- Maximum input: `MuesliController.swift` with 15,555 lines is compared in one pass.
+- Maximum input: `TranscriberController.swift` with 15,555 lines is compared in one pass.
 - Failure path: a base revision that does not exist exits 2 with `unknown revision` on stderr.
 <!-- /ANCHOR:edge-cases -->
 
@@ -279,7 +279,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Answered on 2026-12-06: questions Q1 to Q8 of `../spec.md`.
 - Answered on 2026-12-06: `Short exception list`. Six brand words stay whole: `ICloud`, `ChatGPT`, `CoreML`, `OpenAI`, `LiteRT` and `RoPE`. Measured with the list: 710 renamed, 12 names differ from the plain rule and 0 collisions.
-- Open, not blocking: should the tools live in `muesli-app/fork/conversion/`, as planned, or in the repo's `scripts/` folder? The fork layer stays out of the build copy.
+- Open, not blocking: should the tools live in `transcriber-app/fork/conversion/`, as planned, or in the repo's `scripts/` folder? The fork layer stays out of the build copy.
 <!-- /ANCHOR:questions -->
 
 ---

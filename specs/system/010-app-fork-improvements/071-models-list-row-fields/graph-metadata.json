@@ -49,24 +49,34 @@
       "precision"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "scripts/fork.sh",
-      "context/README.md",
-      "context/CleanShot 2026-12-14 at 16.29.14.png",
-      "context/CleanShot 2026-12-14 at 16.30.08.png",
-      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh"
+      "implementation-summary.md",
+      "app/native/sources/native-app/models-list-layout.swift",
+      "app/native/sources/native-app/models-view.swift",
+      "app/native/tests/transcriber-tests/models-list-layout-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/feature-catalog/transcription-models/models-page.md",
+      "app/manual-testing-playbook/transcription-models/models-page.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/feature-catalog/transcript-cleanup/cleanup-source.md",
+      "app/feature-catalog/transcription-models/granite-speech-backend.md",
+      "app/feature-catalog/transcription-models/voxtral-backend.md",
+      "app/assets/screenshots/screens/index.md",
+      "scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/071-models-list-row-fields/spec.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/071-models-list-row-fields/spec.md",
         "source": "derived"
       },
       {
@@ -94,33 +104,81 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "models-list-layout.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/models-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/models-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-list-layout-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/models-list-layout-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-page.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/transcription-models/models-page.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "context/README.md",
+        "path": "app/changelog/README.md",
         "source": "derived"
       },
       {
-        "name": "CleanShot 2026-12-14 at 16.29.14.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 16.29.14.png",
+        "name": "cleanup-source.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/transcript-cleanup/cleanup-source.md",
         "source": "derived"
       },
       {
-        "name": "CleanShot 2026-12-14 at 16.30.08.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 16.30.08.png",
+        "name": "granite-speech-backend.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/transcription-models/granite-speech-backend.md",
         "source": "derived"
       },
       {
-        "name": "gate.sh",
+        "name": "voxtral-backend.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/transcription-models/voxtral-backend.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
         "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -158,59 +216,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Bodhan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Q1",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A Models row reads glyph, name, then the size and the status pill at the far right",
     "created_at": "2026-12-14T17:00:00.000Z",
-    "last_save_at": "2026-12-16T05:07:17.478Z",
+    "last_save_at": "2026-12-21T23:51:07.018Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T17:00:00.000Z",
     "source_docs": [
@@ -221,14 +231,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ae400b18a559a74f94bd89d45d94338b9cd75804a4589340204980fe11b12725",
+    "source_fingerprint": "sha256:eef8c8bb643b7b03e929beb7e191753bc683dbaa71e3f6dc57379e22b5a3447e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "44b4f4e1687cc82a8cafba1b699fc1d127858d6b2ca74d439d7e5a4d7971ec19",
-      "plan.md": "ea5cf413c0f0f120acebd15c11750727ee14614de47a557df03760dcb71984c3",
-      "tasks.md": "40fb29f8016ae706d92794a60aa927f6c1efb9eca5a2c2aba01c2b877f687d7a",
-      "implementation-summary.md": "93ad0fb459d0e5b17dc000c5b99b77269501ded8f04970ed703b733023900d9e"
+      "spec.md": "0e1e404eeb4123a79b761b8e90f4799b39c48ecd936453d87e76ac94737425b6",
+      "plan.md": "d0ba2936f54a1ee06b9d70e8ac4fe5812f22b55a32dbf3f9ee674f79c920e9f2",
+      "tasks.md": "78d4d5ae120647547bf274dbb099ed7d9c552d865c643528396c69e401cd00a8",
+      "implementation-summary.md": "b6130c25b55ea175ba3d7ad5e15866299faa947b9522cf546ec2445be2c29f81"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

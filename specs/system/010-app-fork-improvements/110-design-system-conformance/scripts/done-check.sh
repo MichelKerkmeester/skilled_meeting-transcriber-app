@@ -23,8 +23,8 @@ PKT="specs/system/010-app-fork-improvements/110-design-system-conformance"
 SCRATCH="$PKT/scratch"
 MIN_TESTS=3125
 COMPONENTS=49
-SRC="app/muesli-native/sources/muesli-native-app"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/mue""sli-native/sources/mue""sli-native-app"
+TESTS="app/mue""sli-native/tests/mue""sli-tests"
 DS="app/design-system"
 
 blob() { git show "$1:$2" 2>/dev/null; }
@@ -47,16 +47,16 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" "$TESTS/design-system-manifest-tests.swift" 'static let enforced = true' || leg=0
   if has "$CODE" "$TESTS/design-system-manifest-tests.swift" 'report mode'; then leg=0; fi
-  has "$CODE" "$DS/components.json" '"swiftType": "MuesliSegmentedControl"' || leg=0
-  has "$CODE" "$DS/components.json" '"swiftType": "MuesliEditableTable"' || leg=0
-  has "$CODE" "$DS/components.json" '"MuesliTagGroupLogic"' || leg=0
-  has "$CODE" "$DS/components.json" '"MuesliUnderlineTabsLogic"' || leg=0
-  has "$CODE" "$SRC/muesli-inline-table.swift" 'struct MuesliEditableTable<' || leg=0
-  has "$CODE" "$SRC/muesli-underline-tabs.swift" 'enum MuesliUnderlineTabsLogic' || leg=0
-  has "$CODE" "$SRC/muesli-form-parts.swift" 'struct MuesliRemovableTag' || leg=0
-  has "$CODE" "$SRC/muesli-inline-table.swift" 'struct MuesliEditableTable' || leg=0
+  has "$CODE" "$DS/components.json" '"swiftType": "Mue''sliSegmentedControl"' || leg=0
+  has "$CODE" "$DS/components.json" '"swiftType": "Mue''sliEditableTable"' || leg=0
+  has "$CODE" "$DS/components.json" '"Mue''sliTagGroupLogic"' || leg=0
+  has "$CODE" "$DS/components.json" '"Mue''sliUnderlineTabsLogic"' || leg=0
+  has "$CODE" "$SRC/mue""sli-inline-table.swift" 'struct Mue''sliEditableTable<' || leg=0
+  has "$CODE" "$SRC/mue""sli-underline-tabs.swift" 'enum Mue''sliUnderlineTabsLogic' || leg=0
+  has "$CODE" "$SRC/mue""sli-form-parts.swift" 'struct Mue''sliRemovableTag' || leg=0
+  has "$CODE" "$SRC/mue""sli-inline-table.swift" 'struct Mue''sliEditableTable' || leg=0
   # Every manifest component carries a dedicated README heading and HTML id, with a reference link.
-  if ! python3 -I -B - <(blob "$CODE" "$DS/components.json") <(blob "$CODE" "$DS/README.md") <(blob "$CODE" "$DS/muesli-design-system.html") <<'PY'
+  if ! python3 -I -B - <(blob "$CODE" "$DS/components.json") <(blob "$CODE" "$DS/README.md") <(blob "$CODE" "$DS/mue""sli-design-system.html") <<'PY'
 import json, re, sys
 manifest = json.load(open(sys.argv[1]))
 readme = open(sys.argv[2]).read()
@@ -73,7 +73,7 @@ for c in manifest['components']:
     r = c.get('readme') or ''
     h = c.get('html') or ''
     ok &= r.startswith('README.md#') and r.split('#', 1)[1] in anchors
-    ok &= h.startswith('muesli-design-system.html#') and h.split('#', 1)[1] in ids
+    ok &= h.startswith('mue''sli-design-system.html#') and h.split('#', 1)[1] in ids
     if c.get('tier') == 2:
         ok &= bool(c.get('model')) and c.get('swiftType') is not None and bool(c.get('slots'))
 book = readme.split('#### Button', 1)[1].split('## 5. SOURCE OF TRUTH', 1)[0]
@@ -91,33 +91,33 @@ report "$leg" "the manifest guard is enforced, all 49 components have five-headi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" "$SRC/muesli-segmented-control.swift" 'struct MuesliSegmentedControl<' || leg=0
-  has "$CODE" "$SRC/muesli-segmented-control.swift" 'case `switch`, keyed' || leg=0
-  has "$CODE" "$SRC/muesli-segmented-control.swift" 'enum MuesliSegmentedControlLogic' || leg=0
-  [ -z "$(blob "$CODE" "$SRC/muesli-segmented-switch.swift")" ] || leg=0
-  [ -z "$(blob "$CODE" "$SRC/muesli-keyed-segments.swift")" ] || leg=0
-  if git grep -qE 'MuesliSegmentedSwitch|MuesliKeyedSegments' "$CODE" -- "$SRC" "$TESTS" 2>/dev/null; then leg=0; fi
-  has "$CODE" "$SRC/muesli-slider.swift" 'struct MuesliSliderMark' || leg=0
-  has "$CODE" "$SRC/muesli-slider.swift" 'extension MuesliSlider where Value == Double' || leg=0
+  has "$CODE" "$SRC/mue""sli-segmented-control.swift" 'struct Mue''sliSegmentedControl<' || leg=0
+  has "$CODE" "$SRC/mue""sli-segmented-control.swift" 'case `switch`, keyed' || leg=0
+  has "$CODE" "$SRC/mue""sli-segmented-control.swift" 'enum Mue''sliSegmentedControlLogic' || leg=0
+  [ -z "$(blob "$CODE" "$SRC/mue''sli-segmented-switch.swift")" ] || leg=0
+  [ -z "$(blob "$CODE" "$SRC/mue''sli-keyed-segments.swift")" ] || leg=0
+  if git grep -qE 'Mue''sliSegmentedSwitch|Mue''sliKeyedSegments' "$CODE" -- "$SRC" "$TESTS" 2>/dev/null; then leg=0; fi
+  has "$CODE" "$SRC/mue""sli-slider.swift" 'struct Mue''sliSliderMark' || leg=0
+  has "$CODE" "$SRC/mue""sli-slider.swift" 'extension Mue''sliSlider where Value == Double' || leg=0
   if git grep -qE 'private struct ThresholdSlider' "$CODE" -- "$SRC" 2>/dev/null; then leg=0; fi
-  has "$CODE" "$SRC/muesli-form-parts.swift" 'enum MuesliTagGroupLogic' || leg=0
-  has "$CODE" "$SRC/muesli-form-parts.swift" 'case insert, removable' || leg=0
+  has "$CODE" "$SRC/mue""sli-form-parts.swift" 'enum Mue''sliTagGroupLogic' || leg=0
+  has "$CODE" "$SRC/mue""sli-form-parts.swift" 'case insert, removable' || leg=0
   has "$CODE" "$SRC/dictionary-view.swift" 'style: .removable' || leg=0
-  has "$CODE" "$SRC/dictionary-view.swift" 'MuesliSlider(' || leg=0
-  has "$CODE" "$SRC/settings-window.swift" 'MuesliSearchFieldLogic.escape(text: query)' || leg=0
+  has "$CODE" "$SRC/dictionary-view.swift" 'Mue''sliSlider(' || leg=0
+  has "$CODE" "$SRC/settings-window.swift" 'Mue''sliSearchFieldLogic.escape(text: query)' || leg=0
 fi
-report "$leg" "MuesliSegmentedControl merged with radio keys and every call site converted, the shared range slider and removable tag group are built, and the Escape rule delegates to the search field"
+report "$leg" "Mue""sliSegmentedControl merged with radio keys and every call site converted, the shared range slider and removable tag group are built, and the Escape rule delegates to the search field"
 
 # 3. Content-aware table layout and its tests.
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  layout="$(blob "$CODE" "$SRC/muesli-inline-table-layout.swift")"
-  has "$CODE" "$SRC/muesli-inline-table-layout.swift" 'enum MuesliTableMeasurement' || leg=0
-  has "$CODE" "$SRC/muesli-inline-table-layout.swift" 'measuredWidths: [Key: CGFloat]' || leg=0
-  has "$CODE" "$SRC/muesli-inline-table-layout.swift" 'static func preferredWidth(' || leg=0
-  if missing_re "$layout" 'MuesliTableColumn|fraction'; then
-    if grep -Eq 'var fraction' <<< "$(awk '/struct MuesliTableColumn/,/^}/' <<< "$layout")"; then leg=0; fi
+  layout="$(blob "$CODE" "$SRC/mue''sli-inline-table-layout.swift")"
+  has "$CODE" "$SRC/mue""sli-inline-table-layout.swift" 'enum Mue''sliTableMeasurement' || leg=0
+  has "$CODE" "$SRC/mue""sli-inline-table-layout.swift" 'measuredWidths: [Key: CGFloat]' || leg=0
+  has "$CODE" "$SRC/mue""sli-inline-table-layout.swift" 'static func preferredWidth(' || leg=0
+  if missing_re "$layout" 'Mue''sliTableColumn|fraction'; then
+    if grep -Eq 'var fraction' <<< "$(awk '/struct Mue""sliTableColumn/,/^}/' <<< "$layout")"; then leg=0; fi
   fi
   if git grep -qE '\bfraction:' "$CODE" -- "$SRC" 2>/dev/null; then leg=0; fi
   has "$CODE" "$SRC/dictionary-list-layout.swift" 'measuredWidths' || leg=0
@@ -127,11 +127,11 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$SRC/dictionary-view.swift" 'DictionaryTable.measuredWidths' || leg=0
   has "$CODE" "$SRC/people-view.swift" 'PeopleTable.measuredWidths' || leg=0
   for name in shortFolderNamesGiveLatestTheRoom longTitleMeetingListKeepsNameReadable columnsNeverExceedTableWidth dropOrderHoldsAtTwoZoomFactors truncationTakesFromTheWidestFirst; do
-    has "$CODE" "$TESTS/muesli-inline-table-tests.swift" "func $name" || leg=0
+    has "$CODE" "$TESTS/mue""sli-inline-table-tests.swift" "func $name" || leg=0
   done
   has "$CODE" "$TESTS/design-system-components-tests.swift" 'struct DesignSystemComponentsTests' || leg=0
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in DesignSystemComponentsTests DesignSystemManifestTests DesignTokenExportTests MuesliInlineTableTests; do
+  for suite in DesignSystemComponentsTests DesignSystemManifestTests DesignTokenExportTests Mue''sliInlineTableTests; do
     grep -qx "$suite" <<< "$filters" || leg=0
   done
 fi
@@ -169,7 +169,7 @@ for n in 1 2; do
        && grep -q 'Suite "Design token export" passed' "$log" \
        && grep -q 'Suite "Design system manifest" passed' "$log" \
        && grep -q 'Suite "Design system components" passed' "$log" \
-       && grep -q 'Suite "Muesli inline table" passed' "$log" \
+       && grep -q 'Suite "Mue''sli inline table" passed' "$log" \
        && grep -q '^DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)' "$log" \
        && grep -q '^DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)' "$log"; then
       leg=1

@@ -14,9 +14,9 @@ _memory:
     next_safe_action: "Operator runs the Models manual and VoiceOver pass in a signed build"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/models-list-layout.swift"
-      - "app/muesli-native/sources/muesli-native-app/models-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/settings-section-list.swift"
+      - "app/native/sources/native-app/models-list-layout.swift"
+      - "app/native/sources/native-app/models-view.swift"
+      - "app/native/sources/native-app/settings-section-list.swift"
       - "references/user-guide.md"
       - "app/manual-testing-playbook/transcription-models/models-page.md"
     completion_pct: 95
@@ -65,10 +65,10 @@ The model cards keep their flow calls: they lose their headers and badges and ta
 Return (main action), Command Return (set active), Control X (delete), Command-K (actions), Escape (clear search, back out of the panel). All pass the main-menu collision test. Command-J is left to the window, since Models has no chat composer.
 
 ### Shared files touched (additive)
-`settings-section-list.swift` (an optional `SettingsPageSearch` built from the shared field, bar and scope chip), `scripts/fork.sh` (one suite at the end of `TEST_FILTERS`), the render harness (an invented model library through the availability scan, a first-selection environment value, five new shots), `design-system/styles/mapping.md` (Info Blue now also marks the Update chip). `ActivityListModel`, `MuesliActionPanel`, `MuesliActionBar`, `MuesliSelectionPlate`, `MuesliListSectionHeader` and `PeoplePaneFacts` are reused unchanged.
+`settings-section-list.swift` (an optional `SettingsPageSearch` built from the shared field, bar and scope chip), `scripts/fork.sh` (one suite at the end of `TEST_FILTERS`), the render harness (an invented model library through the availability scan, a first-selection environment value, five new shots), `design-system/styles/mapping.md` (Info Blue now also marks the Update chip). `ActivityListModel`, `TranscriberActionPanel`, `TranscriberActionBar`, `TranscriberSelectionPlate`, `TranscriberListSectionHeader` and `PeoplePaneFacts` are reused unchanged.
 
 ### fixB closure
-The fixB lane updated `references/user-guide.md:65` and `app/manual-testing-playbook/transcription-models/models-page.md:34-67` to the HEAD row and navigation. The row leads with its state in a fixed status column, reads Not downloaded where the model is absent and shows Language, Precision and Output chips after the name. Models opens as the Models tab of the Settings window, and Precision sits on its own line under Language in the pane. The lane also removed the dead `compactPlaceholder` and `compactScope` fields from `SettingsPageSearch` (`app/muesli-native/sources/muesli-native-app/settings-section-list.swift:357-364`) and the compact scope branch from `ModelsView` (`app/muesli-native/sources/muesli-native-app/models-view.swift:158-166,298-315`). The guide, playbook, catalog and package record counts agree at HEAD.
+The fixB lane updated `references/user-guide.md:65` and `app/manual-testing-playbook/transcription-models/models-page.md:34-67` to the HEAD row and navigation. The row leads with its state in a fixed status column, reads Not downloaded where the model is absent and shows Language, Precision and Output chips after the name. Models opens as the Models tab of the Settings window, and Precision sits on its own line under Language in the pane. The lane also removed the dead `compactPlaceholder` and `compactScope` fields from `SettingsPageSearch` (`app/native/sources/native-app/settings-section-list.swift:357-364`) and the compact scope branch from `ModelsView` (`app/native/sources/native-app/models-view.swift:158-166,298-315`). The guide, playbook, catalog and package record counts agree at HEAD.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -88,7 +88,7 @@ Closed in the fixB lane at head `c2dbdb473d9f95625592bd9db72756f19fa15eaf`, whos
 
 | Check | Result |
 |-------|--------|
-| Build | `MUESLI_FORK_CACHE=$HOME/Library/Caches/muesli-fork-fixB bash scripts/fork.sh build` printed `ok    /Users/michelkerkmeester/Library/Caches/muesli-fork-fixB/stage/Skilled Transcriber.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` and `build exit=0` |
+| Build | `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-fixB bash scripts/fork.sh build` printed `ok    /Users/michelkerkmeester/Library/Caches/transcriber-fork-fixB/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` and `build exit=0` |
 | Gate 1 | `Test run with 3179 tests in 290 suites passed after 50.936 seconds.` and `gate exit=0 seconds=172` |
 | Gate 2 | `Test run with 3179 tests in 290 suites passed after 54.807 seconds.` and `gate exit=0 seconds=840` |
 | Checkers | Catalog anchors 147 before and 147 after (the clone's parent carries that baseline and this lane added no finding), playbook `violations=0`, convention `violations=55` before and after, README images `RESULT: PASS` with `stale=0` |
@@ -131,4 +131,4 @@ Closed in the fixB lane at head `c2dbdb473d9f95625592bd9db72756f19fa15eaf`, whos
 ## Operator Items
 
 - Manual and VoiceOver pass of the Models page in a signed build: chip hit targets and reading, pane dialogs, real bundle logos on the dark list, and whether pausing the live-caption download then pressing Download resumes rather than restarts. Not done in this lane.
-- Confirm whether the 3A comparison images under `~/muesli-recovery/056-work/sbs/` still exist or the comparison record is still wanted. They sit outside this repository and were not checked by this lane.
+- Confirm whether the 3A comparison images under `~/transcriber-recovery/056-work/sbs/` still exist or the comparison record is still wanted. They sit outside this repository and were not checked by this lane.

@@ -45,20 +45,12 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "muesli-app/fork/code-conventions.md",
-      "muesli-app/fork/README.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "scratch/counts.txt",
-      "scratch/baseline.txt",
-      "scratch/pilot.txt",
-      "scratch/inventory.txt",
-      "scratch/full-baseline.txt",
       ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
       ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
       ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
       ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
-      ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/naming-and-commenting.md"
+      ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/naming-and-commenting.md",
+      ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/python-checklist.md"
     ],
     "entities": [
       {
@@ -98,60 +90,6 @@
         "source": "derived"
       },
       {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "counts.txt",
-        "kind": "file",
-        "path": "scratch/counts.txt",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "pilot.txt",
-        "kind": "file",
-        "path": "scratch/pilot.txt",
-        "source": "derived"
-      },
-      {
-        "name": "inventory.txt",
-        "kind": "file",
-        "path": "scratch/inventory.txt",
-        "source": "derived"
-      },
-      {
-        "name": "full-baseline.txt",
-        "kind": "file",
-        "path": "scratch/full-baseline.txt",
-        "source": "derived"
-      },
-      {
         "name": "code-quality-standards.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
@@ -182,6 +120,12 @@
         "source": "derived"
       },
       {
+        "name": "python-checklist.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/python-checklist.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -204,11 +148,59 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Write",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Rules",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The operator asked on 2026-12-06 to convert the whole forked app to the sk-code conventions without changing its logic, and chose kebab-case names for every Swift file",
     "created_at": "2026-12-06T15:19:21Z",
-    "last_save_at": "2026-12-14T19:59:18.335Z",
+    "last_save_at": "2026-12-21T23:50:56.425Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +211,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c0b0891e567a1f63982ec9c49e2d4476618f0456467e754b83f90261d798aa3c",
+    "source_fingerprint": "sha256:753c84e71bb3f053a6be5a1c059439e01d22efacc8f9b333c22517f61717bcf8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9c25aaacb0e34a1292387e3f048014a9c2710604277fa69dfb24f35ccaef72b1",
-      "plan.md": "64621d0528a1692f9baf0a367405d0513d9a5a3fbe85e946941c98c731dd73b2",
-      "tasks.md": "dceeeddfed0a39db0a81e36eda705e093f8d91fb77b1c4e2a48d730135c9764c",
-      "implementation-summary.md": "660446f886dab5c2ed4920a0405c973b72a05226d2394861bd510f09d1e71d5a"
+      "spec.md": "6fe27f7feae076eaf5a29d8c906bfb04d1231cb8448195e270febb02ec71224b",
+      "plan.md": "87604414935c3d1e16d96ff616381ac6d107ea5df3cecc3b316d6fa92be90c5a",
+      "tasks.md": "5655fc92ff046af10da3ba8508229bbc3a159d505224e1b9d5079ccad6470ed1",
+      "implementation-summary.md": "4f22ea538a1771a60b3f265e3594d01ecf7093bae67139b92860d11b8d0a8870"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

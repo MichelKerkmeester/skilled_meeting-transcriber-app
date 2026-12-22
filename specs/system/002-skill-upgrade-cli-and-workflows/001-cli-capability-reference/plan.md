@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 1: cli-capability-reference"
-description: "Write one on-demand reference from the installed CLI's spec and help output and Muesli's own agent skill, then point the system map and the router at it."
+description: "Write one on-demand reference from the installed CLI's spec and help output and Skilled Transcriber's own agent skill, then point the system map and the router at it."
 trigger_phrases:
   - "cli capability reference plan"
 importance_tier: "normal"
@@ -21,12 +21,12 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Markdown skill references |
-| **Framework** | sk-doc skill format, Muesli 0.8.6 `muesli-cli` |
+| **Framework** | sk-doc skill format, Skilled Transcriber 0.8.6 `transcriber-cli` |
 | **Storage** | None |
-| **Testing** | `validate_skill_package.py --strict`, a Python check against `muesli-cli spec` |
+| **Testing** | `validate_skill_package.py --strict`, a Python check against `transcriber-cli spec` |
 
 ### Overview
-Create `references/cli-capabilities.md` from `muesli-cli spec`, `transcribe --help` and Muesli's `muesli-agent` skill. Shorten `references/system-map.md` §5 to the everyday commands and a pointer. Prove it with a script that compares the spec's command names and the help text's model names with the reference.
+Create `references/cli-capabilities.md` from `transcriber-cli spec`, `transcribe --help` and Skilled Transcriber's `transcriber-agent` skill. Shorten `references/system-map.md` §5 to the everyday commands and a pointer. Prove it with a script that compares the spec's command names and the help text's model names with the reference.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -58,7 +58,7 @@ On-demand skill reference
 - **`ROUTER.md` `CLI` intent**: without it no request reaches the new file, since the router loads only mapped resources.
 
 ### Data Flow
-A request about the CLI, a model or a dictation matches the `CLI` intent, the router loads the system map and then the reference, and the agent checks `muesli-cli spec` before relying on an option.
+A request about the CLI, a model or a dictation matches the `CLI` intent, the router loads the system map and then the reference, and the agent checks `transcriber-cli spec` before relying on an option.
 <!-- /ANCHOR:architecture -->
 
 
@@ -67,7 +67,7 @@ A request about the CLI, a model or a dictation matches the `CLI` intent, the ro
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-Setup captures `muesli-cli spec` and `transcribe --help`. Implementation writes `references/cli-capabilities.md`, then edits `references/system-map.md`, `ROUTER.md` and `SKILL.md`. Verification runs the coverage check and the skill package validator. The ordered work is in `tasks.md`.
+Setup captures `transcriber-cli spec` and `transcribe --help`. Implementation writes `references/cli-capabilities.md`, then edits `references/system-map.md`, `ROUTER.md` and `SKILL.md`. Verification runs the coverage check and the skill package validator. The ordered work is in `tasks.md`.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -75,7 +75,7 @@ Setup captures `muesli-cli spec` and `transcribe --help`. Implementation writes 
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-The coverage check reads `muesli-cli spec` and `muesli-cli transcribe --help`, and prints any command or model name absent from the reference. It must print two empty lists.
+The coverage check reads `transcriber-cli spec` and `transcriber-cli transcribe --help`, and prints any command or model name absent from the reference. It must print two empty lists.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -83,7 +83,7 @@ The coverage check reads `muesli-cli spec` and `muesli-cli transcribe --help`, a
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-`muesli-cli` from Muesli 0.8.6 and `python3` from macOS. No new package.
+`transcriber-cli` from Skilled Transcriber 0.8.6 and `python3` from macOS. No new package.
 <!-- /ANCHOR:dependencies -->
 
 ---

@@ -1,7 +1,7 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/010-specs-and-docs-scrub",
-  "description": "Rename the three spec folders and 26 tracked spec paths whose paths carry the inherited name, rewrite every mention across specs, changelogs, notices, licence files, READMEs, catalogs, playbooks and tests, reduce the inherited attribution in NOTICE, THIRD-PARTY-NOTICES and both LICENSE files to the MIT copyright line Copyright (c) 2026 Pranav Hari plus the full permission text with no project name and no Muesli-HQ link, keep every other third-party notice intact, scrub local working folder names and close with a done-check running both whole-tree zero-hit commands.",
+  "description": "Rename the three spec folders and 26 tracked spec paths whose paths carry the inherited name, rewrite every mention across specs, changelogs, notices, licence files, READMEs, catalogs, playbooks and tests, reduce the inherited attribution in NOTICE, THIRD-PARTY-NOTICES and both LICENSE files to the MIT copyright line Copyright (c) 2026 Pranav Hari plus the full permission text with no project name and no Oldname-HQ link, keep every other third-party notice intact, scrub local working folder names and close with a done-check running both whole-tree zero-hit commands.",
   "keywords": [
     "specs and docs scrub",
     "spec folder rename",

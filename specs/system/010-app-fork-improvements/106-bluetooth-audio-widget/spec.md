@@ -66,7 +66,7 @@ Close the port plan with Veil's smallest independent feature and prove the integ
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our app today: no CoreBluetooth code under app/muesli-native/sources (rg verified 2026-12-18).
+Our app today: no CoreBluetooth code under app/native/sources (rg verified 2026-12-18).
 Veil Bluetooth: BluetoothAudio at Veil/Sources/Veil/BluetoothAudio.swift:16-474.
 Veil permission: asked on Allow press at Veil/Sources/Veil/BluetoothAudio.swift:10-14 and :474.
 Veil widget condition: reads only while a live Bluetooth widget is on screen at Veil/Sources/Veil/BluetoothAudio.swift:16.
@@ -92,7 +92,7 @@ Veil device order: AirPods first at Veil/Sources/Veil/BluetoothAudio.swift:16.
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

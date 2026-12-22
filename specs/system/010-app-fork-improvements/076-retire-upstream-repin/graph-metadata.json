@@ -49,7 +49,17 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/done-check.sh"
+      "scripts/README.md",
+      "scripts/done-check.sh",
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      ".github/workflows/README.md",
+      ".github/workflows/conversion-tools.yml",
+      "app/changelog/README.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "app/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0",
+      "app/README.md",
+      "app/native/tests/transcriber-tests/query-plan-tests.swift",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
     "entities": [
       {
@@ -89,9 +99,51 @@
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "scripts/README.md",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "PULL_REQUEST_TEMPLATE.md",
+        "kind": "doc",
+        "path": ".github/PULL_REQUEST_TEMPLATE.md",
+        "source": "derived"
+      },
+      {
+        "name": "conversion-tools.yml",
+        "kind": "config",
+        "path": ".github/workflows/conversion-tools.yml",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "LICENSE-Apache-2.0",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0",
+        "source": "derived"
+      },
+      {
+        "name": "query-plan-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/query-plan-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
         "source": "derived"
       },
       {
@@ -153,53 +205,11 @@
         "kind": "key_phrase",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The fork still carries the machinery of a source it no longer merges",
     "created_at": "2026-12-14T20:30:00.000Z",
-    "last_save_at": "2026-12-18T20:04:41.754Z",
+    "last_save_at": "2026-12-21T23:51:07.134Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +220,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b3af273d658d17d16be09e075a4441b93f4bd8988df99930d396d0bd7a6b50c1",
+    "source_fingerprint": "sha256:0fc2be34741e57c5f9277d2628facefc489a586e34e912e68d3252574a05c3f7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a8e161a44ef04fe28081d49e3b80a0226ddd56488ea6b7b18a8ee34f3956ae4f",
-      "plan.md": "9c4bdb32b16081e9357daf0fc62c3f5088ea82873ce743369c018a9f95d5c5d2",
-      "tasks.md": "0ae29c5e10f45687b674c4faf29070888ab470f2716c72812c038c8ef66a7356",
-      "implementation-summary.md": "9a60ac8b5aa1a34706ab7546434b4b3db70843145ef20fbc2da36fbaa8313bc8"
+      "spec.md": "d25a315fea590fcdf21c42618acc22a296cfd9eb96017bcf8a792553fb2f6aed",
+      "plan.md": "77cf8906822637d5b9b072a1540aeff45b9b8f7ae20be06f8e7ce9e0f56eb447",
+      "tasks.md": "3926f3c85db48a8c0ce2fc91b608bda01afd267796e1a74ba50b948c4dc04c4e",
+      "implementation-summary.md": "6925f1cdf0403fa57ac8d22a4f1c5f8bc7e8692bf9f4f03483f0b5b6dd27eb3f"
     },
     "last_active_child_id": null,
     "last_active_at": null

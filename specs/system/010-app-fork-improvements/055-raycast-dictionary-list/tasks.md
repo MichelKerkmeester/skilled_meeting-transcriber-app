@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/055`. `W` is the work folder `~/muesli-recovery/055-work`.
+`C` is the clone `~/transcriber-recovery/055`. `W` is the work folder `~/transcriber-recovery/055-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 
 - [x] T001 Clone at `40385e5` into C and seed the cache from the 052 SwiftPM cache. Verify: `git -C C log --oneline -1` prints `40385e5`.
 - [x] T002 Render the clean tree. Verify: `W/render-before.log` prints `wrote 108 pictures` and `render exit=0`.
-- [x] T003 Checker baseline on the clean checkout `~/muesli-recovery/055-base`. Verify: `W/anchors-base.txt` ends in `violations=42`.
+- [x] T003 Checker baseline on the clean checkout `~/transcriber-recovery/055-base`. Verify: `W/anchors-base.txt` ends in `violations=42`.
 - [x] T004 Render the four option 2A states of the decisions page with headless Chrome. Verify: `W/mock/mock-{default,editing,actions,bulk}.png` exist.
 <!-- /ANCHOR:phase-1 -->
 
@@ -137,7 +137,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; fixtures only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

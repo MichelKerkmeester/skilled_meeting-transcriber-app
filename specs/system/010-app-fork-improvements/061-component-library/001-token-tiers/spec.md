@@ -1,8 +1,8 @@
 ---
 title: "Feature Specification: Phase 1: Token tiers"
-description: "MuesliTheme mixes 24 raw hex primitives with the semantic roles and has no component tier, so components hard-code their own sizes. This phase splits the tiers, adds the missing roles, makes the convention readers recursive and captures the ratchet baseline, with no rendered change."
+description: "TranscriberTheme mixes 24 raw hex primitives with the semantic roles and has no component tier, so components hard-code their own sizes. This phase splits the tiers, adds the missing roles, makes the convention readers recursive and captures the ratchet baseline, with no rendered change."
 trigger_phrases:
-  - "muesli token tiers"
+  - "Skilled Transcriber token tiers"
   - "primitive semantic component tokens"
 importance_tier: "normal"
 contextType: "planning"
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Muesli component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 1** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Tokens, folder layout and the baseline only. No component API changes and no screen migration.
 
@@ -44,14 +44,14 @@ This is **Phase 1** of the Muesli component library and design system setup spec
 - Operator decision on off-scale values (open question 4)
 
 **Deliverables**:
-- `MuesliPalette` primitive enum aliased by `MuesliTheme`
+- `TranscriberPalette` primitive enum aliased by `TranscriberTheme`
 - Missing semantic roles: `paneTitle`, `controlHeight`, `compactControlHeight`, `hairline`, icon sizes
 - Recursive source readers in both convention suites
 - `design-system-baseline.tsv` with per-file counts for each raw-value rule
 
 **Acceptance criteria**:
-1. `MuesliPalette` owns the 24 hex primitives and only the semantic tier reads them.
-2. `MuesliTheme` exposes the missing pane-title, control-height, compact-control-height, hairline and icon roles.
+1. `TranscriberPalette` owns the 24 hex primitives and only the semantic tier reads them.
+2. `TranscriberTheme` exposes the missing pane-title, control-height, compact-control-height, hairline and icon roles.
 3. Both convention readers recurse into the new `design-system/` folder, proven by a deliberate offender in a subfolder.
 4. `design-system-baseline.tsv` records the starting count per rule and file, and its totals match `../research.md` section 2.4.
 5. The screenshot reference render of every screen and gallery shows no changed picture.
@@ -63,19 +63,19 @@ This is **Phase 1** of the Muesli component library and design system setup spec
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`muesli-theme.swift` declares its 24 raw hex primitives inline beside the semantic roles, and there is no component-token tier, so components such as `MuesliKeyCap`, `MuesliBadge` and the scope chip hard-code radii, padding and sizes that no test can tell apart from a one-off. Screens repeat roles the ramp lacks (a 15 pt title at 9 main-window sites, four of them pane headers), and the 28 pt control height is a literal inside both `muesliField` and `MuesliTextButton`. The convention suites list only the top folder of the app target, so any later move into a subfolder would hide files from every rule.
+`theme.swift` declares its 24 raw hex primitives inline beside the semantic roles, and there is no component-token tier, so components such as `TranscriberKeyCap`, `TranscriberBadge` and the scope chip hard-code radii, padding and sizes that no test can tell apart from a one-off. Screens repeat roles the ramp lacks (a 15 pt title at 9 main-window sites, four of them pane headers), and the 28 pt control height is a literal inside both `transcriberField` and `TranscriberTextButton`. The convention suites list only the top folder of the app target, so any later move into a subfolder would hide files from every rule.
 
 ### Purpose
-Three explicit token tiers over `MuesliTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.
+Three explicit token tiers over `TranscriberTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `muesli-app/native/muesli-native/sources/muesli-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
-$ grep -cE "static let [A-Za-z]+Hex = 0x" muesli-theme.swift
+$ grep -cE "static let [A-Za-z]+Hex = 0x" theme.swift
 24
-$ grep -n "contentsOfDirectory" ../../tests/muesli-tests/ui-polish-convention-tests.swift
+$ grep -n "contentsOfDirectory" ../../tests/transcriber-tests/ui-polish-convention-tests.swift
 67:        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -86,9 +86,9 @@ $ grep -n "contentsOfDirectory" ../../tests/muesli-tests/ui-polish-convention-te
 ## 3. SCOPE
 
 ### In Scope
-- Move the `*Hex` constants into a `MuesliPalette` enum and alias them from `MuesliTheme`, keeping every public name working.
+- Move the `*Hex` constants into a `TranscriberPalette` enum and alias them from `TranscriberTheme`, keeping every public name working.
 - Add the semantic roles the audit found missing, each with a doc comment naming its use.
-- Make `UIPolishConventionTests.sources()` and `MuesliModeStyleTests` read the app target recursively.
+- Make `UIPolishConventionTests.sources()` and `TranscriberModeStyleTests` read the app target recursively.
 - Create the `design-system/` folder (or the chosen layout) and move the token files into it.
 - Capture `design-system-baseline.tsv` from the audit rules.
 
@@ -100,11 +100,11 @@ $ grep -n "contentsOfDirectory" ../../tests/muesli-tests/ui-polish-convention-te
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift` | Modify | Alias primitives, add missing roles |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift` | Create | Primitive palette |
-| `muesli-app/native/muesli-native/tests/muesli-tests/ui-polish-convention-tests.swift` | Modify | Recursive source reader |
-| `muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift` | Modify | Read palette values through the new enum |
-| `muesli-app/native/muesli-native/tests/muesli-tests/design-system-baseline.tsv` | Create | Ratchet baseline |
+| `transcriber-app/native/sources/native-app/theme.swift` | Modify | Alias primitives, add missing roles |
+| `transcriber-app/native/sources/native-app/design-system/tokens/palette.swift` | Create | Primitive palette |
+| `transcriber-app/native/tests/transcriber-tests/ui-polish-convention-tests.swift` | Modify | Recursive source reader |
+| `transcriber-app/native/tests/transcriber-tests/mode-style-tests.swift` | Modify | Read palette values through the new enum |
+| `transcriber-app/native/tests/transcriber-tests/design-system-baseline.tsv` | Create | Ratchet baseline |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,7 +117,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | Primitives live in one enum and only the semantic tier reads them | `rg -n 'Hex = 0x' muesli-app/native/muesli-native/sources/muesli-native-app` lists only the palette file |
+| REQ-001 | Primitives live in one enum and only the semantic tier reads them | `rg -n 'Hex = 0x' transcriber-app/native/sources/native-app` lists only the palette file |
 | REQ-002 | No rendered change | Screenshot reference render of all screens and components shows zero changed pictures against the pre-phase set |
 | REQ-003 | Convention suites see subfolders | A deliberate offender placed in a subfolder makes `swift test --filter UIPolishConventionTests` fail, then is removed |
 | REQ-004 | Baseline recorded | `design-system-baseline.tsv` exists with one row per rule and file, and its totals match the counts in research.md section 2.4 |
@@ -126,7 +126,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-005 | Missing roles named | `paneTitle`, `controlHeight`, `compactControlHeight`, `hairline` and icon sizes exist in `MuesliTheme` with doc comments |
+| REQ-005 | Missing roles named | `paneTitle`, `controlHeight`, `compactControlHeight`, `hairline` and icon sizes exist in `TranscriberTheme` with doc comments |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -145,7 +145,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | Screenshot render suite (`MUESLI_SCREENSHOT_RENDER=1`) | No pixel proof without it | Render before and after from the same fixture home |
+| Dependency | Screenshot render suite (`TRANSCRIBER_SCREENSHOT_RENDER=1`) | No pixel proof without it | Render before and after from the same fixture home |
 | Risk | Moving files breaks `#filePath`-relative paths in tests | Med | Run the full suite after each move; make the readers recursive before any move |
 <!-- /ANCHOR:risks -->
 

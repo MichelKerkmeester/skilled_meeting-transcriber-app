@@ -11,10 +11,10 @@
   },
   "derived": {
     "trigger_phrases": [
-      "muesli atom components",
-      "muesli button toggle field styles",
-      "muesli atom components plan",
-      "muesli atom components tasks",
+      "Skilled Transcriber atom components",
+      "Skilled Transcriber button toggle field styles",
+      "Skilled Transcriber atom components plan",
+      "Skilled Transcriber atom components tasks",
       "packet goal",
       "durable directive",
       "completion criteria",
@@ -22,7 +22,8 @@
       "002-atoms implementation summary"
     ],
     "key_topics": [
-      "muesli",
+      "skilled",
+      "transcriber",
       "atom",
       "components",
       "button",
@@ -32,8 +33,7 @@
       "plan",
       "tasks",
       "packet",
-      "goal",
-      "durable"
+      "goal"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -82,6 +82,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -101,12 +107,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Only",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -142,12 +142,6 @@
         "source": "derived"
       },
       {
-        "name": "Pattern Style",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -178,21 +172,27 @@
         "source": "derived"
       },
       {
-        "name": "Phase 3: Verification",
-        "kind": "heading",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
         "name": "Decisions Frozen",
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "Success Green",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "variant",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Only 165 button sites name a Muesli style, 76 use `.buttonStyle(.plain)` and draw their own chrome, and three private button styles plus a private toggle style live in screen files",
+    "causal_summary": "Only 165 button sites name a Skilled Transcriber style, 76 use `.buttonStyle(.plain)` and draw their own chrome, and three private button styles plus a private toggle style live in screen files",
     "created_at": "2026-12-13T16:50:11Z",
-    "last_save_at": "2026-12-19T03:19:42.690Z",
+    "last_save_at": "2026-12-21T23:51:06.680Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +202,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:25ee3be28c13b366da411e3f7c6d0f7c2c61b98ab21069ce1cbabb5469b93f4d",
+    "source_fingerprint": "sha256:da23e9e280ec10543aef916079cab7e6b524371abe732edf95368c2715a887dc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1f4305d8587d786d8306a1201fd5117c9b4f32da03c46da3bd46370dac48d085",
-      "plan.md": "0ebc33896b2e7292492d515c3bbc0f432b96bd7c305978edc48f86ea4afd38f2",
-      "tasks.md": "a06519b2f7708863363ed863f84651b80a1137794015c63bb852f4b80d3654e5",
-      "implementation-summary.md": "8d1d51241dedfcd037c1b59ae053066f697fce51110764a1cacbbfbf1f1d55e0"
+      "spec.md": "878e8aa0a78d8d920dc4841f78b68aba79a05d2e3213b447008053816f05374e",
+      "plan.md": "0ca7e4f494d4be3b3d9fcaad07ae5912004a194f2492f24ca955c0a9d9a244af",
+      "tasks.md": "cc83a4133d301152d628210a0fee1eaa0b358dce15b02e5105bdeab8dc5a978d",
+      "implementation-summary.md": "995477a4138f2cdc00208425326e71df2ec0f4297f452c2f62f6538dc0ea5c04"
     },
     "last_active_child_id": null,
     "last_active_at": null

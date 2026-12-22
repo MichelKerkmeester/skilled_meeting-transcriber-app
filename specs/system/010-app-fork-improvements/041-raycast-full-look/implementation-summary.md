@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "muesli's Dark appearance reads as Raycast: a neutral Mist accent with no blue or green control, the accent presets removed with a config migration, coral and a rationed status set for meaning, Inter on the Raycast scale, a pinned sidebar column, and a layout proposal, handed back as a patch."
+description: "Skilled Transcriber's Dark appearance reads as Raycast: a neutral Mist accent with no blue or green control, the accent presets removed with a config migration, coral and a rationed status set for meaning, Inter on the Raycast scale, a pinned sidebar column, and a layout proposal, handed back as a patch."
 trigger_phrases:
   - "raycast full look implementation summary"
-  - "muesli raycast full look"
+  - "Skilled Transcriber raycast full look"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,9 +15,9 @@ _memory:
     next_safe_action: "Operator applies the patch on main, commits, builds and installs, then reads layout-proposal.md"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift"
-      - "muesli-app/design-system/styles/mapping.md"
-      - "muesli-app/native/muesli-native/tests/muesli-tests/muesli-neutral-accent-tests.swift"
+      - "transcriber-app/native/sources/native-app/theme.swift"
+      - "transcriber-app/design-system/styles/mapping.md"
+      - "transcriber-app/native/tests/transcriber-tests/neutral-accent-tests.swift"
       - "layout-proposal.md"
     completion_pct: 100
     open_questions: []
@@ -48,7 +48,7 @@ _memory:
 
 ### Phase 41: raycast-full-look
 
-The accent is Raycast's Mist `#E6E6E6` with Iron `#454647` labels, so primary and join buttons, selection, the segmented controls, links, sort and filter menus, folder chips and focus are gray or white. Switches that are on are Ash `#9C9C9D`. The six accent presets, the Accent color row and the `recording_color_hex` key are gone; an old config loads and saves back without the key. Coral `#FF6363` marks recording, live state and destructive actions; amber `#FFC531`, green `#59D499` and blue `#56C2FF` mark status, recorded in a Muesli extension of `DESIGN.md`. Inter 4.1 replaces Nunito Sans, with tabular figures, on Raycast sizes and never heavier than 600. The sidebar is a column pinned to its leading edge behind a hairline. `layout-proposal.md` proposes the layout step that would follow.
+The accent is Raycast's Mist `#E6E6E6` with Iron `#454647` labels, so primary and join buttons, selection, the segmented controls, links, sort and filter menus, folder chips and focus are gray or white. Switches that are on are Ash `#9C9C9D`. The six accent presets, the Accent color row and the `recording_color_hex` key are gone; an old config loads and saves back without the key. Coral `#FF6363` marks recording, live state and destructive actions; amber `#FFC531`, green `#59D499` and blue `#56C2FF` mark status, recorded in a Skilled Transcriber extension of `DESIGN.md`. Inter 4.1 replaces Nunito Sans, with tabular figures, on Raycast sizes and never heavier than 600. The sidebar is a column pinned to its leading edge behind a hairline. `layout-proposal.md` proposes the layout step that would follow.
 
 ### Files Changed
 
@@ -90,7 +90,7 @@ Tests first in a copy of the clone at `250fa18`, then the change by hand in the 
 | Tests first | `red.log`: 30 issues in 4 tests; `red-sidebar.log`: 4 issues, content at -72 points |
 | Final gates | Run 1 failed once in "the live write environment posts the notice the app's relay listens for" (dictionary CLI, untouched); runs 2, 3 and 4: `Test run with 1958 tests in 168 suites passed` |
 | Test names | 9 baseline names missing (4 config key tests, 3 preset and parsing tests, 2 renamed); 9 new (5 neutral accent, 2 color roles, 1 window appearance, 1 sidebar edge) |
-| Build | `fork.sh build` with the 041 cache: `ok    .../muesli-fork-recovery-041/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Build | `fork.sh build` with the 041 cache: `ok    .../transcriber-fork-recovery-041/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Checkers | anchors 1, playbook 0, convention 21 and 0, as at baseline |
 | Patch | `git apply --check` on a fresh checkout of `250fa18`: exit 0 |
 <!-- /ANCHOR:verification -->

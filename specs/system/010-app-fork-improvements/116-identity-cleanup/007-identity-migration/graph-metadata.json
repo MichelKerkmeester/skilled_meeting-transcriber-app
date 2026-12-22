@@ -39,14 +39,28 @@
       "copy"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/manual.md",
+      "app/native/sources/transcriber-core/model-source-table.swift",
+      "app/maintenance/markers.json",
+      "app/native/sources/transcriber-core/identity-bootstrap.swift",
+      "app/native/sources/native-app/app-delegate.swift",
+      "app/native/sources/native-app/app-identity.swift",
       "app/scripts/build_native_app.sh",
-      "scripts/done-check.sh"
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
+      "sk-cli--skilled-transcriber/scripts/collect_meetings.py",
+      "sk-cli--skilled-transcriber/scripts/export_notes.py",
+      "sk-cli--skilled-transcriber/scripts/file_new_meeting.py",
+      "sk-cli--skilled-transcriber/scripts/move_meetings.py",
+      "sk-cli--skilled-transcriber/scripts/render_summary.py",
+      "sk-cli--skilled-transcriber/scripts/resummarize_meetings.py"
     ],
     "entities": [
       {
@@ -74,15 +88,99 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "model-source-table.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/model-source-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "app/maintenance/markers.json",
+        "source": "derived"
+      },
+      {
+        "name": "identity-bootstrap.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/identity-bootstrap.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-delegate.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/app-delegate.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-identity.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/app-identity.swift",
+        "source": "derived"
+      },
+      {
         "name": "build_native_app.sh",
         "kind": "script",
         "path": "app/scripts/build_native_app.sh",
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
+        "name": "app.sh",
         "kind": "script",
-        "path": "scripts/done-check.sh",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
+        "name": "collect_meetings.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/collect_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "export_notes.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/export_notes.py",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "move_meetings.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/move_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "render_summary.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/render_summary.py",
+        "source": "derived"
+      },
+      {
+        "name": "resummarize_meetings.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/resummarize_meetings.py",
         "source": "derived"
       },
       {
@@ -108,103 +206,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Move",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Skilled Transcriber",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implement Keychain",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pranav Hari Guruvayurappan",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Every on-disk identity uses the inherited production identity",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:38:48.113Z",
+    "last_save_at": "2026-12-22T08:19:21.935Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:63cfd81e8b455815da6796ae4a53f585f9c285ab2653dce4aebafb779da6b9d9",
+    "source_fingerprint": "sha256:ca287b06697e436987ecaa9e42176dbf0b598c87e1b06e04e1596567e9f0a631",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7db2d103f53ccc73acdd820025f588d08195bae07eb813ea374a50daa1c8ad6b",
-      "plan.md": "4e4ad899e51c2cbe3815092971099f2fb4538371792db39876451f37fd4b751b",
-      "tasks.md": "cc331f76a251f10ee28739d9161fae48d9dcc3a6333442c2990f0a2a544bc365"
+      "spec.md": "a39acf139f4c0f3707602705a0e428d9090a92decad2a5b1cfe0eb3f9db87e03",
+      "plan.md": "46028b677a3b57446d9c220fb1fe1b6cba3d5ff24d6a5d207d56a2c2ee53a641",
+      "tasks.md": "dea5dcfd799c2cbbd35a664afb94fd8e3ea5b7724e30c9db69ee107d84006b4f",
+      "implementation-summary.md": "de81190e75a781e858400633d1c3e41da6c5ac2518d4a08a76a0ea7547241892"
     },
     "last_active_child_id": null,
     "last_active_at": null

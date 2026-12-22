@@ -68,30 +68,30 @@ The 25 files of the parent `scratch/checkpoints/phase-1.files`.
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift` | Created | The matcher |
-| `muesli-app/native/muesli-native/sources/muesli-core/speaker-identity-store.swift` | Created | The four tables and the store calls |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/speaker-print-accumulator.swift` | Created | One centroid per speaker |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/speaker-identity-capture.swift` | Created | Stores prints and assignments after a stop or an import |
-| `muesli-app/native/muesli-native/tests/muesli-tests/speaker-voiceprint-matcher-tests.swift` | Created | Matcher tests |
-| `muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-store-tests.swift` | Created | Store tests |
-| `muesli-app/native/muesli-native/tests/muesli-tests/speaker-print-accumulator-tests.swift` | Created | Accumulator tests |
-| `muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-settings-tests.swift` | Created | Settings tests |
-| `muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-capture-tests.swift` | Created | Capture tests |
-| `muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-privacy-tests.swift` | Created | Privacy tests |
-| `muesli-app/native/muesli-native/sources/muesli-core/dictation-store.swift` | Modified | Five store call sites |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Modified | Feeds the accumulator |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Modified | The prints variants |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Modified | The label map is visible |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift` | Modified | Carries prints out of the stop path |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift` | Modified | Calls the capture after save |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Modified | Calls the capture after import |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/models.swift` | Modified | Config fields |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Modified | Three toggles |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift` | Modified | Toggle placement |
-| `muesli-app/database-schema.md` | Modified | The four tables |
-| `muesli-app/fork/README.md` | Modified | Feature row |
-| `muesli-app/fork/features.tsv` | Modified | Feature `speaker-identification 0017` |
-| `muesli-app/fork/markers.json` | Modified | Feature marker |
+| `transcriber-app/native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Created | The matcher |
+| `transcriber-app/native/sources/transcriber-core/speaker-identity-store.swift` | Created | The four tables and the store calls |
+| `transcriber-app/native/sources/native-app/speaker-print-accumulator.swift` | Created | One centroid per speaker |
+| `transcriber-app/native/sources/native-app/speaker-identity-capture.swift` | Created | Stores prints and assignments after a stop or an import |
+| `transcriber-app/native/tests/transcriber-tests/speaker-voiceprint-matcher-tests.swift` | Created | Matcher tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-store-tests.swift` | Created | Store tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-print-accumulator-tests.swift` | Created | Accumulator tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-settings-tests.swift` | Created | Settings tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-capture-tests.swift` | Created | Capture tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-privacy-tests.swift` | Created | Privacy tests |
+| `transcriber-app/native/sources/transcriber-core/dictation-store.swift` | Modified | Five store call sites |
+| `transcriber-app/native/sources/native-app/meeting-recording-transcriber.swift` | Modified | Feeds the accumulator |
+| `transcriber-app/native/sources/native-app/transcription-runtime.swift` | Modified | The prints variants |
+| `transcriber-app/native/sources/native-app/transcript-formatter.swift` | Modified | The label map is visible |
+| `transcriber-app/native/sources/native-app/meeting-session.swift` | Modified | Carries prints out of the stop path |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modified | Calls the capture after save |
+| `transcriber-app/native/sources/native-app/audio-file-import-controller.swift` | Modified | Calls the capture after import |
+| `transcriber-app/native/sources/native-app/models.swift` | Modified | Config fields |
+| `transcriber-app/native/sources/native-app/settings-definitions.swift` | Modified | Three toggles |
+| `transcriber-app/native/sources/native-app/settings-view.swift` | Modified | Toggle placement |
+| `transcriber-app/database-schema.md` | Modified | The four tables |
+| `transcriber-app/fork/README.md` | Modified | Feature row |
+| `transcriber-app/fork/features.tsv` | Modified | Feature `speaker-identification 0017` |
+| `transcriber-app/fork/markers.json` | Modified | Feature marker |
 | `scripts/fork.sh` | Modified | 7 suites added to `TEST_FILTERS` |
 
 ### Round 3
@@ -104,7 +104,7 @@ Re-transcription now captures prints with route `mixed` and re-matches by voice,
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Each slice ran in its own copy and landed into the build worktree as a saved diff, `scratch/land-1A.diff` to `land-1F.diff`. Every gate and the build used the worktree's own cache `muesli-fork-015`. The canary on opencode-go answered OK, and no wave log holds a real 429. The background wave runner was killed at a turn end, so 1A tests, 1B store, 1C tests and 1D view were redispatched once. The 1B and 1D test briefs were missing and the orchestrator wrote them. There were no other retries. The parent checkpoint `phase-1.patch` reverse-applies cleanly.
+Each slice ran in its own copy and landed into the build worktree as a saved diff, `scratch/land-1A.diff` to `land-1F.diff`. Every gate and the build used the worktree's own cache `transcriber-fork-015`. The canary on opencode-go answered OK, and no wave log holds a real 429. The background wave runner was killed at a turn end, so 1A tests, 1B store, 1C tests and 1D view were redispatched once. The 1B and 1D test briefs were missing and the orchestrator wrote them. There were no other retries. The parent checkpoint `phase-1.patch` reverse-applies cleanly.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -137,14 +137,14 @@ All result lines come from `scratch/evidence.md`.
 | 1E capture | 81 tests in 5 suites, `gate exit=0` |
 | 1F privacy, one assertion inverted | Failed, `gate exit=1`, 3 tests. Passed once restored |
 | Whole gate after phase 1 | `Test run with 981 tests in 50 suites passed`, `gate exit=0`. No baseline test name missing |
-| Build | `ok .../muesli-fork-015/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Build | `ok .../transcriber-fork-015/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Privacy suite alone | 6 tests in 1 suite passed |
-| convention_check over the worktree `muesli-app` | `violations=0` |
+| convention_check over the worktree `transcriber-app` | `violations=0` |
 | Checkpoint | `phase-1.patch` and `phase-1.files` (25 files) reverse-apply cleanly |
 | Round 3 re-transcription suites | "Speaker retranscription remap" (11) and "Speaker retranscription naming" (8), passed in the whole gate |
 | Round 3 whole gate after review fixes | `Test run with 1203 tests in 75 suites passed`, `gate exit=0`. 1104 baseline names checked, 1 missing, the retired live naming test |
 | Round 3 privacy run | `Test run with 246 tests in 30 suites passed`, `gate exit=0` |
-| Round 3 convention_check over the worktree `muesli-app` | `violations=0` |
+| Round 3 convention_check over the worktree `transcriber-app` | `violations=0` |
 | Round 3 checkpoints | `round3-window-appearance.patch` (3 files) and `round3-main.patch` (34 files) each reverse cleanly. Both reversed give b229db1 with 0 differing files |
 <!-- /ANCHOR:verification -->
 

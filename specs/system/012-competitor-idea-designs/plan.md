@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Competitor idea designs for the Muesli fork"
+title: "Implementation Plan: Competitor idea designs for the Skilled Transcriber fork"
 description: "Run a four-lineage deep-research fan-out in expansive mode over thirteen competitor ideas, merge the lineages and synthesize one ranked design set."
 trigger_phrases:
   - "competitor idea designs plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Competitor idea designs for the Muesli fork
+# Implementation Plan: Competitor idea designs for the Skilled Transcriber fork
 
 <!-- SPECKIT_LEVEL: 1 -->
 

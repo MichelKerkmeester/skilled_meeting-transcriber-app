@@ -13,7 +13,7 @@
   "derived": {
     "trigger_phrases": [
       "fork patch deep review",
-      "deep review of the shipped muesli fork patches",
+      "deep review of the shipped Skilled Transcriber fork patches",
       "fork patch review fix phase",
       "fork patch deep review plan",
       "fork patch review fix plan",
@@ -29,13 +29,13 @@
       "deep",
       "review",
       "shipped",
-      "muesli",
+      "skilled",
+      "transcriber",
       "patches",
       "phase",
       "plan",
       "tasks",
-      "acceptance",
-      "criteria"
+      "acceptance"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -45,21 +45,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "muesli-app/fork/markers.json",
-      "muesli-app/fork/README.md",
-      "references/cli-capabilities.md",
-      "references/history-and-open-items.md",
-      "scratch/red.txt",
-      "scratch/mutants.txt",
-      "scratch/baseline.txt",
-      "review/review-report.md",
-      "review/orchestration-summary.json",
-      "scratch/forksh-harness.sh",
-      "scratch/restack-ledger.txt",
-      "scripts/file_new_meeting.py",
-      "scratch/status-before.txt"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -99,97 +85,19 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "red.txt",
-        "kind": "file",
-        "path": "scratch/red.txt",
-        "source": "derived"
-      },
-      {
-        "name": "mutants.txt",
-        "kind": "file",
-        "path": "scratch/mutants.txt",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "review-report.md",
-        "kind": "doc",
-        "path": "review/review-report.md",
-        "source": "derived"
-      },
-      {
-        "name": "orchestration-summary.json",
-        "kind": "config",
-        "path": "review/orchestration-summary.json",
-        "source": "derived"
-      },
-      {
-        "name": "forksh-harness.sh",
-        "kind": "script",
-        "path": "scratch/forksh-harness.sh",
-        "source": "derived"
-      },
-      {
-        "name": "restack-ledger.txt",
-        "kind": "file",
-        "path": "scratch/restack-ledger.txt",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "status-before.txt",
-        "kind": "file",
-        "path": "scratch/status-before.txt",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Six Muesli",
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Six Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -205,11 +113,89 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Landing Decision",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Executor Split",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Active Finding Registry",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Six fork patches, `0003` to `0008`, are committed and applied to the Muesli app that holds the operator's settings, custom dictionary and meeting files",
+    "causal_summary": "Six fork patches, `0003` to `0008`, are committed and applied to the Skilled Transcriber app that holds the operator's settings, custom dictionary and meeting files",
     "created_at": "2026-12-05T18:40:12Z",
-    "last_save_at": "2026-12-14T19:59:29.882Z",
+    "last_save_at": "2026-12-21T23:51:22.747Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,14 +206,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:adc6b011d7d2666df088e46ee6e2116a2ff688f4189d3bfb7910c315866088e4",
+    "source_fingerprint": "sha256:d8e122c7c2b41c3b81f91a6f749e4f72e8cb2c9b670526f51d4109625ebf7709",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "22ac38fecfaa57f954233d76444412dba9ed88ae602af0221b930764ace2d5e3",
-      "plan.md": "b4e9e23ecb59caf5554a53531c459ffc88bf537736ee062fa362834cf0ce255f",
-      "tasks.md": "380a380fce3255de7c9091d2d280c97fce8a306ab88b2b77e4e892a0c3d313b7",
-      "implementation-summary.md": "da343feac1cb16358e41d5e949fdea0a417cbaaaef1d147413e6ce76a575f9b5"
+      "spec.md": "6b2337c60ca6e91a8afa213936fe37e5c6d2e4fcb62aff5eb62a6e3cc4403259",
+      "plan.md": "3e9d4f70df7e3e8d03ddf03e49ad63f35cfd8062abaef72a3f6ceba1c2445382",
+      "tasks.md": "0347e24a26e52237c9580119e70b3b927922040b1b437cfba0bd75b6b239c550",
+      "implementation-summary.md": "41819d45e87dd728ce203882835bed9dc90f4c85157b29e2d57741fa23aa9b4f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

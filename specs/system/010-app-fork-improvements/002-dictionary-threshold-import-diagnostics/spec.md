@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 2 of 10 |
 | **Predecessor** | 001-hook-runner-status-log-payload |
 | **Successor** | 003-global-search-terms-cli-search |
-| **Handoff Criteria** | `muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` is saved and applied to the tree, the gate filter `CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` is saved and applied to the tree, the gate filter `CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the Muesli app fork improvements specification. It covers research items 2 and 4 and ships as one fork patch.
+This is **Phase 2** of the Skilled Transcriber app fork improvements specification. It covers research items 2 and 4 and ships as one fork patch.
 
 **Scope Boundary**: The dictionary view, the custom word model, the dictionary codec and the import operation. Matching quality itself is out, because upstream issues #772 and #792 own it.
 
@@ -43,11 +43,11 @@ This is **Phase 2** of the Muesli app fork improvements specification. It covers
 - Phase 001, which introduces the test filter list in `scripts/fork.sh`
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`. `DictionaryFileOperations.swift` holds an extension of `MuesliController` in its own file.
+**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`. `DictionaryFileOperations.swift` holds an extension of `TranscriberController` in its own file.
 
 **Upstream overlap**: None of #638, #642, #644, #648, #611, #413 or #526. Upstream #772 and #792 cover matching quality only, as the research states.
 
@@ -64,7 +64,7 @@ This is **Phase 2** of the Muesli app fork improvements specification. It covers
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The threshold editor allows 0.70 to 0.99 (`DictionaryView.swift:518`) and labels the slider end 99% (`DictionaryView.swift:589-593`), while `CustomWord` clamps every value to 0.95 (`CustomWordMatcher.swift:44-46`). A value above 95 percent is shown, then stored as 95. An import clamps the same way with no word to the user (`CustomWordMatcher.swift:30`), and any unreadable file yields one sentence, `The file is not a valid muesli dictionary.` (`CustomWordDictionary.swift:25-31,34-45`).
+The threshold editor allows 0.70 to 0.99 (`DictionaryView.swift:518`) and labels the slider end 99% (`DictionaryView.swift:589-593`), while `CustomWord` clamps every value to 0.95 (`CustomWordMatcher.swift:44-46`). A value above 95 percent is shown, then stored as 95. An import clamps the same way with no word to the user (`CustomWordMatcher.swift:30`), and any unreadable file yields one sentence, `The file is not a valid Skilled Transcriber dictionary.` (`CustomWordDictionary.swift:25-31,34-45`).
 
 ### Purpose
 The slider, the text field and the model share one threshold range, and an import says how many thresholds it adjusted and why a file could not be read.
@@ -78,12 +78,12 @@ The slider, the text field and the model share one threshold range, and an impor
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n 518p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift
+$ sed -n 518p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
     private static let bounds = 0.70...0.99
-$ sed -n 45p muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift
+$ sed -n 45p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
         min(max(value, 0.70), 0.95)
-$ sed -n 29p muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordDictionary.swift
-            "The file is not a valid muesli dictionary."
+$ sed -n 29p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift
+            "The file is not a valid Skilled Transcriber dictionary."
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -104,19 +104,19 @@ $ sed -n 29p muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordDiction
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliCore/CustomWordMatcher.swift` | Modify | Lines 44-46, a public `thresholdRange` the clamp uses |
-| `$S/MuesliNativeApp/DictionaryView.swift` | Modify | Line 518 bounds and lines 589-593 end label |
-| `$S/MuesliCore/CustomWordDictionary.swift` | Modify | Lines 25-45, specific error cases and an adjusted-threshold count |
-| `$S/MuesliNativeApp/DictionaryFileOperations.swift` | Modify | Lines 11-37, import result carries the count and the message reports it |
+| `$S/TranscriberCore/CustomWordMatcher.swift` | Modify | Lines 44-46, a public `thresholdRange` the clamp uses |
+| `$S/TranscriberApp/DictionaryView.swift` | Modify | Line 518 bounds and lines 589-593 end label |
+| `$S/TranscriberCore/CustomWordDictionary.swift` | Modify | Lines 25-45, specific error cases and an adjusted-threshold count |
+| `$S/TranscriberApp/DictionaryFileOperations.swift` | Modify | Lines 11-37, import result carries the count and the message reports it |
 | `$T/CustomWordDictionaryTests.swift` | Modify | Tests for each error case and the count |
 | `$T/CustomWordMatcherTests.swift` | Modify | Test that the range is 0.70 to 0.95 |
 | `$T/DictionaryFileOperationsTests.swift` | Modify | Test for the import message and the changed `read` closure type |
 | `scripts/fork.sh` | Modify | Three suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -129,7 +129,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | `CustomWord.thresholdRange` is `0.70...0.95` and is the only place that range is written. `grep -c '0.99' $S/MuesliNativeApp/DictionaryView.swift` prints 0. |
+| REQ-001 | `CustomWord.thresholdRange` is `0.70...0.95` and is the only place that range is written. `grep -c '0.99' $S/TranscriberApp/DictionaryView.swift` prints 0. |
 | REQ-002 | A file that is not JSON, a JSON value of the wrong shape and an entry with a missing `word` each produce a different error message, and the entry message names the entry index. |
 | REQ-003 | A valid portable array and a valid `config.json` shape still decode to the same words as before. |
 
@@ -138,7 +138,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-004 | An import whose file holds thresholds outside 0.70 to 0.95 reports the number adjusted in its message. |
-| REQ-005 | `muesli-cli transcribe --dictionary` keeps working, because `TranscribeCommand.swift:451` calls the same `decode`. |
+| REQ-005 | `transcriber-cli transcribe --dictionary` keeps working, because `TranscribeCommand.swift:451` calls the same `decode`. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.

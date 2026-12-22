@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:20Z"
       locatorKind: "transcript_path"
       version: 1
@@ -58,7 +58,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` is saved (15,185 bytes) and applied to the tree. The code was written by DeepSeek V4.1 Flash at max thinking through the Mistral Vibe CLI in the authoring clone, then checked by the gate.
+Patch `transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch` is saved (15,185 bytes) and applied to the tree. The code was written by DeepSeek V4.1 Flash at max thinking through the Mistral Vibe CLI in the authoring clone, then checked by the gate.
 
 ### Phase 1: hook-runner-status-log-payload
 
@@ -68,12 +68,12 @@ The hook log now records the exit status the process reports and names the signa
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingHookRunner.swift` | Modified | Status read from the process, signal wording, `rotateLogIfNeeded`, `MeetingHookDetails` and four optional payload keys |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift` | Modified | Both dispatch call sites pass `details:` |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/MeetingHookRunnerTests.swift` | Modified | Five new tests |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/MeetingHookIntegrationTests.swift` | Modified | Dispatcher spy takes the new argument |
-| `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` | Added | The saved patch |
-| `muesli-app/fork/README.md` | Modified | Patch row, patch count and gate wording |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingHookRunner.swift` | Modified | Status read from the process, signal wording, `rotateLogIfNeeded`, `MeetingHookDetails` and four optional payload keys |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift` | Modified | Both dispatch call sites pass `details:` |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/MeetingHookRunnerTests.swift` | Modified | Five new tests |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/MeetingHookIntegrationTests.swift` | Modified | Dispatcher spy takes the new argument |
+| `transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch` | Added | The saved patch |
+| `transcriber-app/fork/README.md` | Modified | Patch row, patch count and gate wording |
 | `scripts/fork.sh` | Modified | `TEST_FILTERS` array and a `run_tests` that joins it |
 | `references/history-and-open-items.md` | Modified | Dated timeline row |
 <!-- /ANCHOR:what-built -->
@@ -105,7 +105,7 @@ Edited in the authoring clone, gated there, saved with `save_patch` and applied 
 |-------|--------|
 | `gate 'MeetingHookRunnerTests\|MeetingHookIntegrationTests'` from the tree | `Test run with 16 tests in 2 suites passed`, `gate exit=0` |
 | Whole `TEST_FILTERS` list from the tree | `Test run with 68 tests in 3 suites passed`, `gate exit=0` |
-| `bash scripts/fork.sh build` | `ok` line names signature, com.muesli.app, no update feed, LocalVQE and fork settings |
+| `bash scripts/fork.sh build` | `ok` line names signature, com.skilled.transcriber, no update feed, LocalVQE and fork settings |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | Prints nothing, exit 0 |
 | Payload check with `read_event` | Prints 7 |
 | Strict validation of this folder | `RESULT: PASSED`, Errors 0 and Warnings 0, on 2026-12-18 in the fixA lane after `repair-derived.cjs --apply` refreshed the derived metadata. See T023 |
@@ -115,10 +115,10 @@ Edited in the authoring clone, gated there, saved with `save_patch` and applied 
 
 ## Closed in the fixA lane (2026-12-18)
 
-Two open items from the audit of this packet were closed in the fixA lane, both in `app/muesli-native`:
+Two open items from the audit of this packet were closed in the fixA lane, both in `app/native`:
 
-1. **NFR-R01, a failed rotation reports to stderr.** The catch in `rotateLogIfNeeded` used to return silently for every error. It now returns silently only for `NSFileNoSuchFileError`, the first write that has no log file yet, and reports every real failure with `fputs("[meeting-hook] log rotation failed: ...", stderr)` while the append continues to the existing file (`app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift:280-289`).
-2. **The exact 1,048,576-byte boundary has a test.** `logAtExactLimitIsNotRotated` in `app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift` writes a log of exactly 1,048,576 bytes, runs one hook event and asserts that no `meeting-hook.log.1` appears and the write continues past the limit. Beside `logRotatesPastOneMegabyte` (1,048,577 bytes rotates) this covers the maximum-input edge case of `spec.md`.
+1. **NFR-R01, a failed rotation reports to stderr.** The catch in `rotateLogIfNeeded` used to return silently for every error. It now returns silently only for `NSFileNoSuchFileError`, the first write that has no log file yet, and reports every real failure with `fputs("[meeting-hook] log rotation failed: ...", stderr)` while the append continues to the existing file (`app/native/sources/native-app/meeting-hook-runner.swift:280-289`).
+2. **The exact 1,048,576-byte boundary has a test.** `logAtExactLimitIsNotRotated` in `app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift` writes a log of exactly 1,048,576 bytes, runs one hook event and asserts that no `meeting-hook.log.1` appears and the write continues past the limit. Beside `logRotatesPastOneMegabyte` (1,048,577 bytes rotates) this covers the maximum-input edge case of `spec.md`.
 
 Both changes passed in the fixA gate runs of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata (T023).
 

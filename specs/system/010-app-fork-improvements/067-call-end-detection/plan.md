@@ -27,12 +27,12 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing, Swift Argument Parser for the CLI |
-| **Tree** | `muesli-app/native/muesli-native`, edited directly, built and installed with `scripts/fork.sh` |
-| **Cache** | `$HOME/Library/Caches/muesli-spm`, channel per `muesli-app/AGENTS.md`; never two builds into one scratch path |
+| **Tree** | `transcriber-app/native`, edited directly, built and installed with `scripts/fork.sh` |
+| **Cache** | `$HOME/Library/Caches/transcriber-spm`, channel per `transcriber-app/AGENTS.md`; never two builds into one scratch path |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, then `scripts/fork.sh build` |
-| **Checkers** | `muesli-app/fork/conversion/check_catalog_anchors.py`, the playbook checker and the convention source checker |
+| **Checkers** | `transcriber-app/fork/conversion/check_catalog_anchors.py`, the playbook checker and the convention source checker |
 | **Testing** | Fake audio-process, attribution, assertion, camera and browser-window monitors, a fake recording handoff, the real gate |
-| **Out of bounds** | The running app, `~/Library/Application Support/Muesli`, `meeting-notes/`, `config.json`, `local-settings.json` |
+| **Out of bounds** | The running app, `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/`, `config.json`, `local-settings.json` |
 
 ### Overview
 
@@ -48,9 +48,9 @@ The measurement is not a research detour. Two of the last three reports depend o
 | The assertion reader | `meeting-assertion-auto-stop.swift:136-155` | It already scopes assertions by process bundle, and the browser limitation is documented |
 | The check mode and cadence | `meeting-signal-refresh-policy.swift:27-46`, `meeting-monitor.swift:760-812` | `sourceLiveness` already exists and already ticks |
 | The auto-stop tracker | `meeting-auto-stop-policy.swift:229-289` | It already arms a source, refines it and holds a grace |
-| The calendar recording switch | `muesli-controller.swift:5153-5192` | It already stops, transcribes and starts inside a 30 second window |
+| The calendar recording switch | `controller.swift:5153-5192` | It already stops, transcribes and starts inside a 30 second window |
 | The notice controller | `meeting-notification-controller.swift:94-139` | It already draws one primary action, a dismiss and a timeout |
-| The CLI module | `Package.swift:121-125`, `muesli-cli.swift:579` | `MuesliCLI` already depends on the app module, so a read-only diagnostic fits |
+| The CLI module | `Package.swift:121-125`, `cli.swift:579` | `TranscriberCLI` already depends on the app module, so a read-only diagnostic fits |
 <!-- /ANCHOR:summary -->
 
 ---
@@ -61,7 +61,7 @@ The measurement is not a research detour. Two of the last three reports depend o
 ### Definition of Ready
 - [ ] The operator answers Q1 to Q12 in `spec.md`, or explicitly waives a question.
 - [ ] Phase 0 has a dated row for every source the operator could capture, and an explicit class default for the rest.
-- [ ] Packet 062 landed or is close to landing, because it edits the same capture session lifecycle in `muesli-controller.swift` that the split touches.
+- [ ] Packet 062 landed or is close to landing, because it edits the same capture session lifecycle in `controller.swift` that the split touches.
 - [ ] The current gate baseline is taken from the tree this packet starts on, with suite and test counts recorded.
 - [ ] Every new suite this plan names is added to `scripts/fork.sh` `TEST_FILTERS` in the same commit as the test.
 
@@ -82,8 +82,8 @@ The measurement is not a research detour. Two of the last three reports depend o
 Confirmed in code, not inferred:
 
 1. An auto-recorded Slack call starts with the detected origin, and that origin can only warn (`meeting-auto-stop-policy.swift:71-80`), while Slack has no assertion target (`:164-175`).
-2. The observer is the only path that stops a recording on its own, and it needs an assertion target (`muesli-controller.swift:11672-11705`).
-3. What is left for Slack is a 30 second notice, and its auto-dismiss suppresses it for the rest of the recording (`muesli-controller.swift:11773-11796`, `meeting-auto-stop-policy.swift:111`, `:150-152`).
+2. The observer is the only path that stops a recording on its own, and it needs an assertion target (`controller.swift:11672-11705`).
+3. What is left for Slack is a 30 second notice, and its auto-dismiss suppresses it for the rest of the recording (`controller.swift:11773-11796`, `meeting-auto-stop-policy.swift:111`, `:150-152`).
 4. The browser assertion is process-wide: any process under the browser's `Contents/` counts, and the code says another tab can prolong or be mistaken for the meeting (`meeting-assertion-auto-stop.swift:145-147`, `meeting-auto-stop-policy.swift:170-173`).
 5. A browser's mic client is a real CoreAudio process object, but the app does not read it while recording (`meeting-signal-refresh-policy.swift:39-41`), and a Control Center line is forced to read as input (`meeting-monitor.swift:856-871`).
 6. A browser meeting is cached for 30 seconds, so a closed tab can be reported as a meeting after it is gone (`browser-meeting-activity-collector.swift:35`, `:159-164`).
@@ -127,7 +127,7 @@ The class is a property of the observed signals. A reliable source that stops yi
 
 **Goal**: one dated row for every source the operator can capture, with assertions, mic clients, camera and system audio before and after the end, so the class in section 4 is measured rather than guessed.
 
-**New command**: `muesli-cli meetings signals [--bundle <id>] [--watch] [--seconds 120] [--follow-log] [--json]`.
+**New command**: `transcriber-cli meetings signals [--bundle <id>] [--watch] [--seconds 120] [--follow-log] [--json]`.
 - It prints one line per second: time, the armed bundle, each assertion name that matches the keyword table, the mic clients with pid, input and output state and device count, the camera attribution, `room=match|other|none` for a browser (never the URL text), and the default output device's running state.
 - With `--follow-log` it also streams the app's new `call_signal mic=<bucket> system=<bucket>` line, which the app writes once per two seconds while a recording is live, so the operator sees both stream levels without a second terminal.
 - It reads the same readers the detector uses, through one small read-only facade in the app module, and writes nothing.
@@ -169,11 +169,11 @@ The class is a property of the observed signals. A reliable source that stops yi
 ### Phase 2: The reliable stop and the unreliable fallback
 
 **Changed files**:
-- `muesli-controller.swift:11655-11705`: start the end reader from the armed source. A `.reliable` end calls `stopMeetingRecording` directly after the short grace, with no prompt, then shows the post-stop undo. A `.corroborated` or `.unreliable` end routes through the countdown.
+- `controller.swift:11655-11705`: start the end reader from the armed source. A `.reliable` end calls `stopMeetingRecording` directly after the short grace, with no prompt, then shows the post-stop undo. A `.corroborated` or `.unreliable` end routes through the countdown.
 - `meeting-auto-stop-policy.swift:71-80,97-102`: add `.stopNow` and `.countdown` and keep `.manual` for a manual recording. The mapping is by class, not by platform.
 - `meeting-assertion-auto-stop.swift:72-83`: keep the existing graces for an assertion-only source and let a tracked input release bypass the connectivity probe, because the probe was never about the call.
-- `muesli-controller.swift:11773-11796`: the signal-lost notice stays for a source with no end rule at all, and is no longer the only end path.
-- `models.swift`, `muesli-settings-definitions.swift`, `settings-section-list.swift`: `call_end_grace_seconds` (default 3), `call_end_countdown_seconds` (default 10), `call_end_class_override` (per source, empty by default), and the existing `meeting_auto_stop`.
+- `controller.swift:11773-11796`: the signal-lost notice stays for a source with no end rule at all, and is no longer the only end path.
+- `models.swift`, `settings-definitions.swift`, `settings-section-list.swift`: `call_end_grace_seconds` (default 3), `call_end_countdown_seconds` (default 10), `call_end_class_override` (per source, empty by default), and the existing `meeting_auto_stop`.
 
 **Tests**: the rewritten pinned test (`meeting-auto-stop-policy-tests.swift:508-520`), a fake controller case proving a reliable end stops once with no prompt, an unreliable end shows the countdown, Keep recording cancels, and a declined stop leaves the recording running with a fresh grace.
 
@@ -184,7 +184,7 @@ The class is a property of the observed signals. A reliable source that stops yi
 - The decision reads the observed gap between the last media evidence and the next candidate, so the resolver's 10 second app session and the tracker's 30 second quiet window cannot force a merge (`meeting-candidate-resolver.swift:316-321`, `meeting-media-session-tracker.swift:22`).
 
 **Changed files**:
-- `muesli-controller.swift:5153-5192`: generalise `requestCalendarRecordingSwitch` and `finishCalendarRecordingSwitch` into one pending switch with a kind (calendar event, detected call), keeping the 30 second window at `:5175`.
+- `controller.swift:5153-5192`: generalise `requestCalendarRecordingSwitch` and `finishCalendarRecordingSwitch` into one pending switch with a kind (calendar event, detected call), keeping the 30 second window at `:5175`.
 - `meeting-monitor.swift`: emit the next candidate with its own identity while the previous recording stops, so the handoff starts the next meeting with the right title and source.
 - `meeting-prompt-state-machine.swift:80`: no change to prompt suppression. A second call is a boundary, never a second prompt.
 
@@ -198,14 +198,14 @@ The class is a property of the observed signals. A reliable source that stops yi
 - The transcript format is absolute clock time (`transcript-formatter.swift:70-78`), so a line needs no rebasing; it belongs to the segment whose window contains its stamp. A line exactly on a cut goes to the later segment.
 - The original `.m4a` is never deleted. Q5 decides whether the original row is replaced by the segments or kept as a parent.
 
-**New CLI command**: `muesli-cli meetings split --id N (--at HH:mm:ss,HH:mm:ss | --detect-silence --min-silence 90) [--dry-run|--apply] [--force]`.
+**New CLI command**: `transcriber-cli meetings split --id N (--at HH:mm:ss,HH:mm:ss | --detect-silence --min-silence 90) [--dry-run|--apply] [--force]`.
 - Dry run writes nothing and prints the cuts, the segment counts, the line counts and the estimated file sizes.
 - `--apply` refuses a recording that is `meeting_status = recording`, a missing file, a one-line transcript, or a cut that leaves under 60 seconds on a side without `--force`.
 - Exit shape follows the other commands: `ok`, `data`, `meta`.
 
 **App**: one "Split recording" item on the meeting action panel, the same service, a progress row and a kept-versus-moved count. No summary is regenerated.
 
-**Tests** `MeetingSplitServiceTests`, `MuesliCLITests` extension: dry run equals apply, a second apply is a no-op, the four refusals, a line on the cut, a meeting with no system route, and a plan whose segments rejoin to the original duration.
+**Tests** `MeetingSplitServiceTests`, `TranscriberCLITests` extension: dry run equals apply, a second apply is a no-op, the four refusals, a line on the cut, a meeting with no system route, and a plan whose segments rejoin to the original duration.
 
 ### Phase 5: The notices, visual
 
@@ -256,7 +256,7 @@ Browser window URL ────────┘                          MeetingC
 | Whether that means the call ended | `meeting-call-end-policy.swift` | Pure, no timers, no CoreAudio, testable with values |
 | Whether a next call is a new meeting | `meeting-call-boundary-policy.swift` | Pure, one gap and two thresholds |
 | Both signals in one place | `meeting-monitor.swift` | It already merges the sources and owns the cadence |
-| The stop and the handoff | `muesli-controller.swift` | It already owns `stopMeetingRecording` and the calendar switch |
+| The stop and the handoff | `controller.swift` | It already owns `stopMeetingRecording` and the calendar switch |
 | Stored-recording repair | `MeetingSplitService` plus the CLI | The store and the CLI own writes; the app calls the same service |
 <!-- /ANCHOR:architecture -->
 
@@ -273,7 +273,7 @@ Browser window URL ────────┘                          MeetingC
 | Attribution stream | `ControlCenterSensorAttributionMonitor(initialSnapshot:)` (`control-center-sensor-attribution-monitor.swift:31-33`) and `SensorAttributionSnapshot` | A stale positive cannot keep a released source alive |
 | Assertion reader | `MeetingAutoStopObserver(readAssertion:)` (`meeting-assertion-auto-stop.swift:186-226`) | The gate order and each grace are tested without IOKit |
 | Browser window probe | `BrowserMeetingActivityCollector(documentURLProbeProvider:)` (`browser-meeting-activity-collector.swift:26`, `:122`) | A closed tab's URL leaves while the browser process lives on |
-| Recording handoff | The controller's pending switch, already closure-driven at `muesli-controller.swift:5153-5192` | The first meeting is transcribed before the second starts, and no audio is lost |
+| Recording handoff | The controller's pending switch, already closure-driven at `controller.swift:5153-5192` | The first meeting is transcribed before the second starts, and no audio is lost |
 | Silence meter | Injected tick values with an injected clock, as `MeetingAutoStopObserver` already does (`meeting-assertion-auto-stop.swift:205-226`) | Both-stream quiet stops, one-stream quiet does not |
 
 ### Suites and filters
@@ -285,7 +285,7 @@ Browser window URL ────────┘                          MeetingC
 | `MeetingCallBoundaryPolicyTests` | New | Add |
 | `MeetingSilenceAutoStopTests` | New | Add |
 | `MeetingSplitServiceTests` | New | Add |
-| `MuesliCLITests` | Exists, extended | Present |
+| `TranscriberCLITests` | Exists, extended | Present |
 | `MeetingNotificationControllerTests` | Exists, extended | Present |
 
 ### What is not a test
@@ -338,7 +338,7 @@ The split between the owners is one file line: Opus medium owns the notice views
 <!-- ANCHOR:dependencies -->
 ## 10. DEPENDENCIES
 
-- Packet 062, for sequencing only: it edits the same capture session lifecycle in `muesli-controller.swift`, so the two must not land in parallel on the same functions.
+- Packet 062, for sequencing only: it edits the same capture session lifecycle in `controller.swift`, so the two must not land in parallel on the same functions.
 - The operator's answers to Q1 to Q12, and the Phase 0 captures, with Q1 and Q9 as explicit measurements or waivers.
 - No worker agents beyond the logic and visual split in section 9.
 <!-- /ANCHOR:dependencies -->

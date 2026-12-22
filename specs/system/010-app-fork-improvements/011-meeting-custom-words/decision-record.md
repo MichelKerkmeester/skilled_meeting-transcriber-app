@@ -27,7 +27,7 @@ _memory:
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
-Paths are relative to `muesli-app/native/MuesliNative/Sources/MuesliNativeApp` unless a row says otherwise. Line numbers were read at the pin `v0.8.6` with patches 0001 and 0002.
+Paths are relative to `transcriber-app/native/TranscriberNative/Sources/TranscriberApp` unless a row says otherwise. Line numbers were read at the pin `v0.8.6` with patches 0001 and 0002.
 
 ---
 
@@ -47,13 +47,13 @@ Paths are relative to `muesli-app/native/MuesliNative/Sources/MuesliNativeApp` u
 <!-- ANCHOR:adr-001-context -->
 ### Context
 
-Meetings skip the dictionary on purpose (`TranscriptionRuntime.swift:1567,1626`). Both pipelines compare chunk texts: `MeetingRecordingTranscriber.removingOverlap` at `MeetingRecordingTranscriber.swift:261-276` and `dedupeSystemSegments` at `TranscriptReconciler.swift:222-250`. The formatter then joins the segments of one speaker into one line (`TranscriptFormatter.swift:97-125`) and writes `[HH:mm:ss] Speaker: text` (line 70). The matcher splits on spaces only (`MuesliCore/CustomWordMatcher.swift:89`).
+Meetings skip the dictionary on purpose (`TranscriptionRuntime.swift:1567,1626`). Both pipelines compare chunk texts: `MeetingRecordingTranscriber.removingOverlap` at `MeetingRecordingTranscriber.swift:261-276` and `dedupeSystemSegments` at `TranscriptReconciler.swift:222-250`. The formatter then joins the segments of one speaker into one line (`TranscriptFormatter.swift:97-125`) and writes `[HH:mm:ss] Speaker: text` (line 70). The matcher splits on spaces only (`TranscriberCore/CustomWordMatcher.swift:89`).
 
 ### Constraints
 
 - Stitching and reconciliation must read the engine's own text
 - A timestamp, a speaker label and a line break must survive
-- `MeetingSession.swift`, `MuesliController.swift` and `AudioFileImportController.swift` are in upstream PRs #642, #644 and #648, so each hunk stays small
+- `MeetingSession.swift`, `TranscriberController.swift` and `AudioFileImportController.swift` are in upstream PRs #642, #644 and #648, so each hunk stays small
 <!-- /ANCHOR:adr-001-context -->
 
 ---
@@ -63,7 +63,7 @@ Meetings skip the dictionary on purpose (`TranscriptionRuntime.swift:1567,1626`)
 
 **We chose**: One pure function, `MeetingVocabulary.apply(to:customWords:)`, called on the final transcript string in the three places that save a meeting transcript.
 
-**How it works**: The function splits the transcript on line breaks, sets each line's timestamp and speaker prefix aside, runs `CustomWordMatcher.apply` on the rest and joins the lines again. The live session calls it on the output of `TranscriptFormatter.merge` (`MeetingSession.swift:1025-1031`), re-transcription on `diarization.transcript` (`MuesliController.swift:7193`) and audio import on its diarized transcript (`AudioFileImportController.swift:195-215`). The segments that the reconciler and the formatter receive are never changed. Re-transcription runs in a task on the main actor (`MuesliController.swift:7104`), so it awaits `MeetingVocabulary.applyOffMain`, which runs the same function in a detached task. The final review of 2026-12-05 added this, after its scratch run took 2.0 seconds for 37,500 words against 101 entries. The live session and the import already run off the main actor.
+**How it works**: The function splits the transcript on line breaks, sets each line's timestamp and speaker prefix aside, runs `CustomWordMatcher.apply` on the rest and joins the lines again. The live session calls it on the output of `TranscriptFormatter.merge` (`MeetingSession.swift:1025-1031`), re-transcription on `diarization.transcript` (`TranscriberController.swift:7193`) and audio import on its diarized transcript (`AudioFileImportController.swift:195-215`). The segments that the reconciler and the formatter receive are never changed. Re-transcription runs in a task on the main actor (`TranscriberController.swift:7104`), so it awaits `MeetingVocabulary.applyOffMain`, which runs the same function in a detached task. The final review of 2026-12-05 added this, after its scratch run took 2.0 seconds for 37,500 words against 101 entries. The live session and the import already run off the main actor.
 <!-- /ANCHOR:adr-001-decision -->
 
 ---
@@ -124,7 +124,7 @@ Meetings skip the dictionary on purpose (`TranscriptionRuntime.swift:1567,1626`)
 
 **What changes**:
 - `MeetingVocabulary.swift`: `apply`, `applyOffMain`, `splitSpeakerPrefix` and the `Replacement` type
-- `MeetingSession.swift:1025-1031`, `MuesliController.swift:7193` and `AudioFileImportController.swift:215`: one call each
+- `MeetingSession.swift:1025-1031`, `TranscriberController.swift:7193` and `AudioFileImportController.swift:215`: one call each
 
 **How to roll back**: Reverse patch 0013. Transcripts saved while it was installed keep their replaced text until they are re-transcribed.
 <!-- /ANCHOR:adr-001-impl -->
@@ -148,7 +148,7 @@ Meetings skip the dictionary on purpose (`TranscriptionRuntime.swift:1567,1626`)
 <!-- ANCHOR:adr-002-context -->
 ### Context
 
-The live transcript is built in one callback (`MuesliController.swift:9035-9080`). It writes checkpoint entries to the store at line 9066 and appends display lines at lines 9072-9073. Recovery after a crash reads the checkpoints (`MuesliCore/DictationStore.swift:4056-4070`).
+The live transcript is built in one callback (`TranscriberController.swift:9035-9080`). It writes checkpoint entries to the store at line 9066 and appends display lines at lines 9072-9073. Recovery after a crash reads the checkpoints (`TranscriberCore/DictationStore.swift:4056-4070`).
 
 ### Constraints
 
@@ -196,7 +196,7 @@ The live transcript is built in one callback (`MuesliController.swift:9035-9080`
 | Risk | Impact | Mitigation |
 |------|--------|------------|
 | The live line and the saved line differ for one word, because the saved line is matched after segments are joined | L | Both use the same function and the same entries. The saved transcript is the record |
-| The live line is built on the main actor, inside the callback's `Task { @MainActor` at `MuesliController.swift:9037` | L | It holds one chunk. The review's scratch run took 7.1 milliseconds for 150 words against 101 entries, under one frame |
+| The live line is built on the main actor, inside the callback's `Task { @MainActor` at `TranscriberController.swift:9037` | L | It holds one chunk. The review's scratch run took 7.1 milliseconds for 150 words against 101 entries, under one frame |
 | The live line reads the controller's current dictionary and the saved transcript reads the dictionary the session copied at its start | L | They differ only when the dictionary is edited during a meeting. The saved transcript is the record |
 <!-- /ANCHOR:adr-002-consequences -->
 
@@ -223,7 +223,7 @@ The live transcript is built in one callback (`MuesliController.swift:9035-9080`
 
 **What changes**:
 - `MeetingVocabulary.swift`: `liveLine`
-- `MuesliController.swift:9072`: the display line
+- `TranscriberController.swift:9072`: the display line
 
 **How to roll back**: Reverse patch 0013. No stored data changes.
 <!-- /ANCHOR:adr-002-impl -->
@@ -247,7 +247,7 @@ The live transcript is built in one callback (`MuesliController.swift:9035-9080`
 <!-- ANCHOR:adr-003-context -->
 ### Context
 
-The operator asked for a check of whether the Parakeet engine supports word boosting. The pin uses FluidAudio at exactly 0.17.3 (`muesli-app/native/MuesliNative/Package.swift:26`, revision `a6b826ce` in `Package.resolved`). That version ships CTC keyword boosting: `VocabularyBoostingSession.rescore(text:tokenTimings:audioSamples:)` at `VocabularyBoostingSession.swift:98` of the package, `CustomVocabularyContext` at `CustomVocabularyContext.swift:96` and `CtcModels.downloadAndLoad` at `CtcModels.swift:241`. The package guide says it works with Parakeet TDT 0.6B v2 and v3 through a separate CTC 110M encoder of 97.5 MB, at about 26 times real time and about 130 MB peak memory (`Documentation/ASR/CustomVocabulary.md:135-147`). The app calls the engine at `FluidAudioBackend.swift:154-166` and already receives token timings.
+The operator asked for a check of whether the Parakeet engine supports word boosting. The pin uses FluidAudio at exactly 0.17.3 (`transcriber-app/native/TranscriberNative/Package.swift:26`, revision `a6b826ce` in `Package.resolved`). That version ships CTC keyword boosting: `VocabularyBoostingSession.rescore(text:tokenTimings:audioSamples:)` at `VocabularyBoostingSession.swift:98` of the package, `CustomVocabularyContext` at `CustomVocabularyContext.swift:96` and `CtcModels.downloadAndLoad` at `CtcModels.swift:241`. The package guide says it works with Parakeet TDT 0.6B v2 and v3 through a separate CTC 110M encoder of 97.5 MB, at about 26 times real time and about 130 MB peak memory (`Documentation/ASR/CustomVocabulary.md:135-147`). The app calls the engine at `FluidAudioBackend.swift:154-166` and already receives token timings.
 
 ### Constraints
 
@@ -423,8 +423,8 @@ The Whisper decode call builds its options at `WhisperCppBackend.swift:131` and 
 **What changes**:
 - `MeetingVocabulary.swift`: `hintTerms`, `promptTokens` and `activeHintTerms`
 - `TranscriptionRuntime.swift:478-483,1568,1640` and `WhisperCppBackend.swift:131`
-- `MuesliController.swift:7149,9000` and `AudioFileImportController.swift:171`: the setter calls
-- `muesli-app/fork/README.md`: the patch row names Meeting Transcriber, its MIT licence, the licence's copyright line `Copyright (c) 2025 pasrom` and the function the budget follows
+- `TranscriberController.swift:7149,9000` and `AudioFileImportController.swift:171`: the setter calls
+- `transcriber-app/fork/README.md`: the patch row names Meeting Transcriber, its MIT licence, the licence's copyright line `Copyright (c) 2025 pasrom` and the function the budget follows
 - `MeetingVocabulary.swift`: two comment lines above `promptTokens` carry the same origin and copyright line, because the MIT licence asks that its notice travels with the code
 
 **How to roll back**: Reverse patch 0013. No stored data changes.

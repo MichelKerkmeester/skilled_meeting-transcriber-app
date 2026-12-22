@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The muesli People screen joins the Raycast layout: one keyboard list of named and unnamed voices, a 330 point pane with samples and meetings, the action bar and Command-K with Play sample, Rename, Merge and Forget voice, matched to the mockup's numbers, revised after the design review and handed back as a patch on 31e36ad."
+description: "The Skilled Transcriber People screen joins the Raycast layout: one keyboard list of named and unnamed voices, a 330 point pane with samples and meetings, the action bar and Command-K with Play sample, Rename, Merge and Forget voice, matched to the mockup's numbers, revised after the design review and handed back as a patch on 31e36ad."
 trigger_phrases:
   - "raycast layout people implementation summary"
 importance_tier: "normal"
@@ -14,10 +14,10 @@ _memory:
     next_safe_action: "Design review of the comparison images, then apply the patch on main and commit"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/people-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/people-list-layout.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-core/speaker-identity-store.swift"
+      - "transcriber-app/native/sources/native-app/people-view.swift"
+      - "transcriber-app/native/sources/native-app/people-list-layout.swift"
+      - "transcriber-app/native/sources/native-app/person-voice-detail-view.swift"
+      - "transcriber-app/native/sources/transcriber-core/speaker-identity-store.swift"
     completion_pct: 95
     open_questions: []
     answered_questions: []
@@ -94,7 +94,7 @@ The mockup CSS and the Raycast Style Reference gave every value, under the value
 | Final gate 1 | `Test run with 2068 tests in 191 suites passed after 46.639 seconds.` (+13 tests, +2 suites, no baseline name missing) |
 | Final gate 2 | `Test run with 2068 tests in 191 suites passed after 52.122 seconds.` |
 | Flaky runs | Two full runs from the same tree failed only in the dictionary relay and external-change tests, the known load flakes, with the load average near 36; those suites passed alone (`57 tests in 2 suites passed`) |
-| Build | `ok    .../muesli-fork-recovery-048/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Build | `ok    .../transcriber-fork-recovery-048/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Checkers | anchors 42 (sorted findings equal to `31e36ad`), playbook 0, convention 21 and 0 |
 | Render | `wrote 105 pictures`; 3 copied |
 | Patch | `git apply --check` on a clean `31e36ad`: exit 0 |

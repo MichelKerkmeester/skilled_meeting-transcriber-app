@@ -1,19 +1,19 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/061-component-library",
-  "description": "The Muesli fork already has a token file (`muesli-theme.swift`) and a shared style layer (`muesli-control-styles.swift`",
+  "description": "The Skilled Transcriber fork already has a token file (`theme.swift`) and a shared style layer (`control-styles.swift`",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "fork",
     "already",
     "token",
     "file",
-    "muesli-theme",
+    "transcriber-theme",
     "swift",
     "shared",
     "style",
     "layer",
-    "muesli-control-styles"
+    "transcriber-control-styles"
   ],
   "lastUpdated": "2026-12-19T10:46:23.162Z",
   "specId": "061",

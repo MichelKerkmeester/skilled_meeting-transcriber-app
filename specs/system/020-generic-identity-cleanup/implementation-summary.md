@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The public Muesli repository now uses generic operator wording, neutral examples and fixtures, local folder settings and home-relative paths instead of organization and operator identifiers."
+description: "The public Skilled Transcriber repository now uses generic operator wording, neutral examples and fixtures, local folder settings and home-relative paths instead of organization and operator identifiers."
 trigger_phrases:
   - "generic identity cleanup implementation summary"
 importance_tier: "normal"
@@ -56,10 +56,10 @@ The public skill repository now calls the user "the operator" and uses neutral o
 | File | Action | Purpose |
 |------|--------|---------|
 | `AGENTS.md`, `SKILL.md`, `USER-GUIDE.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/` | Modified | Generic operator wording, neutral examples, generic playbook scenario |
-| `scripts/file_new_meeting.py`, `local-settings.json` | Modified | Rule 9 folder comes from `company_folder` / `MUESLI_COMPANY_FOLDER` |
+| `scripts/file_new_meeting.py`, `local-settings.json` | Modified | Rule 9 folder comes from `company_folder` / `TRANSCRIBER_COMPANY_FOLDER` |
 | `assets/config-snapshot/custom-words.json`, `assets/config-snapshot/README.md` | Modified | Neutral example vocabulary entries |
 | `specs/system/` packets and workflow scripts | Modified | Generic parent-repo wording, neutral fixtures, `~` and `$HOME` paths |
-| `muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift` | Modified | Neutral dictionary test fixture |
+| `transcriber-app/native/tests/transcriber-tests/dictionary-browser-tests.swift` | Modified | Neutral dictionary test fixture |
 | `changelog/v1.1.8.0.md`, `changelog/README.md`, `references/history-and-open-items.md` | Created, Modified | Release note, version record and timeline |
 <!-- /ANCHOR:what-built -->
 
@@ -106,6 +106,6 @@ Applied exact generic replacements by category, updated the filing hook to read 
 ## Known Limitations
 
 1. **Legal and external identity identifiers remain** - copyright lines, repository URLs, external handles and license references keep the owner name where required.
-2. **Live library folder stays unchanged** - Muesli never creates or renames folders; the live rule 9 folder name sits in git-ignored `local-settings.json`.
+2. **Live library folder stays unchanged** - Skilled Transcriber never creates or renames folders; the live rule 9 folder name sits in git-ignored `local-settings.json`.
 3. **Example vocabulary snapshot is not the live dictionary** - the snapshot holds neutral examples for public readers; the live library keeps its own words.
 <!-- /ANCHOR:limitations -->

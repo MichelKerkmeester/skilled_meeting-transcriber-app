@@ -14,11 +14,11 @@ _memory:
     next_safe_action: "Operator items listed in the closure section"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift"
-      - "app/muesli-native/sources/muesli-native-app/meetings-column.swift"
-      - "app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/people-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift"
+      - "app/native/sources/native-app/meetings-list-layout.swift"
+      - "app/native/sources/native-app/meetings-column.swift"
+      - "app/native/sources/native-app/meeting-recording-player-view.swift"
+      - "app/native/sources/native-app/people-view.swift"
+      - "app/native/sources/native-app/meeting-notes-view.swift"
     completion_pct: 100
     open_questions: []
     answered_questions:
@@ -46,13 +46,13 @@ _memory:
 
 ### Closure in the recD lane (2026-12-18)
 
-Closed as superseded by operator decision (Q001 and ADR-001 to ADR-003 in `decision-record.md`). What survives at HEAD: the pane draws the whole notes through the page renderer at `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift:669` with the compact renderer option at `app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift:21`, the meetings column stands at `app/muesli-native/sources/muesli-native-app/meetings-column.swift:18,25,30` (260 points wide, the 900 point page rule, the stored hide choice), and the player structure stands at `app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift:546-583`. What later packets deliberately undid, recorded as superseded and not as open work: the People hero blocks were removed on purpose by 089-people-inline-fields (ADR-001, its acceptance test at `specs/system/010-app-fork-improvements/089-people-inline-fields/spec.md:61`, no PeopleSectionHero, mostHeard or ACTION NEEDED string remains under `app/muesli-native/sources/`), and the player's Info Blue was reversed to Mist by a later pass (ADR-002, `app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift:551-555`, asserted at `app/muesli-native/tests/muesli-tests/meeting-playback-model-tests.swift:79-80`, recorded at `app/design-system/styles/mapping.md:142,193` and `app/changelog/v0.1.0.0.md:193`). Nothing is restored.
+Closed as superseded by operator decision (Q001 and ADR-001 to ADR-003 in `decision-record.md`). What survives at HEAD: the pane draws the whole notes through the page renderer at `app/native/sources/native-app/meetings-list-layout.swift:669` with the compact renderer option at `app/native/sources/native-app/meeting-notes-view.swift:21`, the meetings column stands at `app/native/sources/native-app/meetings-column.swift:18,25,30` (260 points wide, the 900 point page rule, the stored hide choice), and the player structure stands at `app/native/sources/native-app/meeting-recording-player-view.swift:546-583`. What later packets deliberately undid, recorded as superseded and not as open work: the People hero blocks were removed on purpose by 089-people-inline-fields (ADR-001, its acceptance test at `specs/system/010-app-fork-improvements/089-people-inline-fields/spec.md:61`, no PeopleSectionHero, mostHeard or ACTION NEEDED string remains under `app/native/sources/`), and the player's Info Blue was reversed to Mist by a later pass (ADR-002, `app/native/sources/native-app/meeting-recording-player-view.swift:551-555`, asserted at `app/native/tests/transcriber-tests/meeting-playback-model-tests.swift:79-80`, recorded at `app/design-system/styles/mapping.md:142,193` and `app/changelog/v0.1.0.0.md:193`). Nothing is restored.
 
 Operator items left:
 
-1. The design review of the side-by-side images in `~/muesli-recovery/052-work/sbs/`, outside this repo.
+1. The design review of the side-by-side images in `~/transcriber-recovery/052-work/sbs/`, outside this repo.
 2. The live-window checks no render shows: hover scrubbing on the player and the focused column search.
-3. Nothing to restore. Restoring the heroes would revert 089-people-inline-fields and restoring Info Blue would break the test at `app/muesli-native/tests/muesli-tests/meeting-playback-model-tests.swift:79-80`.
+3. Nothing to restore. Restoring the heroes would revert 089-people-inline-fields and restoring Info Blue would break the test at `app/native/tests/transcriber-tests/meeting-playback-model-tests.swift:79-80`.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -64,7 +64,7 @@ Operator items left:
 
 **Quotes.** A line starting with `>` draws as a 2 point `borderStrong` bar with its text 12 points in, on the meeting page and in the pane; consecutive quote lines share one unbroken bar.
 
-**2. Meetings column.** A meeting opened from the Meetings list sits beside a 240 point column: the Meetings list's own search bar (`muesliField` with the lens, `chrome: .bare`, inside `.muesliListSearchBar()`, caret only, no focus ring, the list's own placeholder), the same `MuesliListRow` rows and day groups in the list's own filter and sort, each row's Recording, Processing or Failed chip and its start time, the open meeting on the selection plate. Option-Command-Up and Down open the meeting before or after in the drawn order; in the search field the arrows step and Return opens the first match. Option-Command-L, the column's hide button (`rectangle.leadinghalf.inset.filled`, apart from the sidebar's glyph), "Hide meetings list" or "Show meetings list" in Command-K, and a small show button before "Meetings ›" while the column is folded away all toggle it; the choice is stored under `meetings_column_hidden`. Under a 900 point page it steps aside by itself and the key leaves the choice alone. A meeting opened from a chat citation has no column and keeps "Back to Chat".
+**2. Meetings column.** A meeting opened from the Meetings list sits beside a 240 point column: the Meetings list's own search bar (`transcriberField` with the lens, `chrome: .bare`, inside `.transcriberListSearchBar()`, caret only, no focus ring, the list's own placeholder), the same `TranscriberListRow` rows and day groups in the list's own filter and sort, each row's Recording, Processing or Failed chip and its start time, the open meeting on the selection plate. Option-Command-Up and Down open the meeting before or after in the drawn order; in the search field the arrows step and Return opens the first match. Option-Command-L, the column's hide button (`rectangle.leadinghalf.inset.filled`, apart from the sidebar's glyph), "Hide meetings list" or "Show meetings list" in Command-K, and a small show button before "Meetings ›" while the column is folded away all toggle it; the choice is stored under `meetings_column_hidden`. Under a 900 point page it steps aside by itself and the key leaves the choice alone. A meeting opened from a chat citation has no column and keeps "Back to Chat".
 
 **3. Player row.** Back 15, a 30 point filled Info Blue circle with a dark play glyph (10.07:1), forward 15 as one group; the waveform; "0:12" in white and "/ 0:30" in the tertiary gray; the speed as the search bar's scope chip; the `space` key cap. Played bars and the playhead are Info Blue (9.42:1 on the well), unplayed bars white at 36 percent (3.32:1), the hover preview at 50 percent, the hover line white at 50 percent. No coral. Space is unchanged. The new played-media role is a row of the color ledger in `mapping.md`.
 
@@ -103,9 +103,9 @@ Built by hand in the clone at `d81a564`, no worker agents. Values come from the 
 
 | Check | Result |
 |-------|--------|
-| Gate 1 (final tree) | `~/muesli-recovery/052-work/loop/r1-gate1.log`: `Test run with 2110 tests in 194 suites passed`, 11 more than the 2099 at the base |
-| Gate 2 (final tree) | `~/muesli-recovery/052-work/loop/r1-gate2.log`: `Test run with 2110 tests in 194 suites passed` |
-| Build | `build.log`: `ok    .../muesli-fork-recovery-052/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, newer than every Swift file |
+| Gate 1 (final tree) | `~/transcriber-recovery/052-work/loop/r1-gate1.log`: `Test run with 2110 tests in 194 suites passed`, 11 more than the 2099 at the base |
+| Gate 2 (final tree) | `~/transcriber-recovery/052-work/loop/r1-gate2.log`: `Test run with 2110 tests in 194 suites passed` |
+| Build | `build.log`: `ok    .../transcriber-fork-recovery-052/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, newer than every Swift file |
 | Checkers | anchors 42 (867 anchors, 5 new), playbook 0, convention 21 and 0, as at `d81a564` |
 | Screenshot set | `check_set.py`: `RESULT: PASS`, 117 pictures, none blank; 20 changed or new pictures copied, `19d` and `23` left out as run-dependent text |
 | Patch | `git apply --check scratch/052.patch` on a clean `d81a564`: exit 0, 73 files |

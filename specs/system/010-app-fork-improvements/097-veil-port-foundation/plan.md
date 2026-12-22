@@ -56,9 +56,9 @@ Records and tokens first, feature code later, with a test that fails when the co
 ### Key Components
 - **Provenance record**: `D/styles/veil-provenance.md`, new. Names the source path, the permission and the line convention.
 - **Token mapping rows**: `D/styles/mapping.md:33-54`, extended with the Veil rows from `R` section Q2.
-- **Motion and artwork tokens**: `D/tokens/` and `S/design-system/tokens/muesli-theme.swift`, extended.
+- **Motion and artwork tokens**: `D/tokens/` and `S/design-system/tokens/theme.swift`, extended.
 - **Provenance grep test**: `T/veil-provenance-tests.swift`, new. Fails when a ported file lacks the line.
-- **Token role tests**: `T/design-token-role-tests.swift`, new, on the `MuesliModeStyleTests` pattern at `scripts/fork.sh:247`.
+- **Token role tests**: `T/design-token-role-tests.swift`, new, on the `TranscriberModeStyleTests` pattern at `scripts/fork.sh:247`.
 
 ### Data Flow
 Every later phase reads mapping.md for colour roles and the provenance record for the licence line. A ported file carries one comment line naming its Veil source, and the grep test fails the gate when the line is missing.

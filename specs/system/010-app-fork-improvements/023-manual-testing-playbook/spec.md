@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 23: manual-testing-playbook"
-description: "Write a manual testing playbook for the whole Muesli app in muesli-app/manual-testing-playbook, one scenario per catalog entry, each with preconditions, steps, expected result, fail condition and needs."
+description: "Write a manual testing playbook for the whole Skilled Transcriber app in transcriber-app/manual-testing-playbook, one scenario per catalog entry, each with preconditions, steps, expected result, fail condition and needs."
 trigger_phrases:
   - "manual testing playbook"
   - "phase 23 manual testing playbook"
@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 23 of 26 |
 | **Predecessor** | 022-feature-catalog |
 | **Successor** | 024-conversation-scenarios |
-| **Handoff Criteria** | The phase's commit is on `main`, `muesli-app/manual-testing-playbook/manual-testing-playbook.md` exists, every catalog entry has a scenario, `check_playbook_scenarios.py` ends with `violations=0`, the sk-doc validator passes and `scratch/sample.txt` names the scenarios for install point E |
+| **Handoff Criteria** | The phase's commit is on `main`, `transcriber-app/manual-testing-playbook/manual-testing-playbook.md` exists, every catalog entry has a scenario, `check_playbook_scenarios.py` ends with `violations=0`, the sk-doc validator passes and `scratch/sample.txt` names the scenarios for install point E |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 23** of the Muesli app fork improvements specification. The operator asked on 2026-12-06 for manual testing scenarios for the whole app. This phase writes one scenario per entry of the catalog of phase 022. The operator runs a sample of them by hand at install point E, in phase 026.
+This is **Phase 23** of the Skilled Transcriber app fork improvements specification. The operator asked on 2026-12-06 for manual testing scenarios for the whole app. This phase writes one scenario per entry of the catalog of phase 022. The operator runs a sample of them by hand at install point E, in phase 026.
 
-**Scope Boundary**: New Markdown files under `muesli-app/manual-testing-playbook/`, one checker with its tests under `muesli-app/fork/conversion/` and two lines in existing documents. No Swift file changes. No scenario is run in this phase, since the converted app is installed only at point E.
+**Scope Boundary**: New Markdown files under `transcriber-app/manual-testing-playbook/`, one checker with its tests under `transcriber-app/fork/conversion/` and two lines in existing documents. No Swift file changes. No scenario is run in this phase, since the converted app is installed only at point E.
 
 **Dependencies**:
 - Phase 022 for the catalog, since every scenario links to one entry
@@ -45,9 +45,9 @@ This is **Phase 23** of the Muesli app fork improvements specification. The oper
 - Phase 013 for the conventions file
 
 **Deliverables**:
-- `muesli-app/manual-testing-playbook/manual-testing-playbook.md`, the root file
+- `transcriber-app/manual-testing-playbook/manual-testing-playbook.md`, the root file
 - The same 16 category folders as the catalog, with one scenario file per feature, about 175 files
-- `muesli-app/fork/conversion/check_playbook_scenarios.py` with tests
+- `transcriber-app/fork/conversion/check_playbook_scenarios.py` with tests
 - `scratch/sample.txt`, the scenarios the operator runs at install point E
 
 **Swarm**: 20 workers at most: 7 on `go`, 7 on `vibe`, 6 on `devin` and 0 on `codex`. Work units: about 26 slices, two waves. One slice of at most eight scenario files per worker, grouped by category, each with the catalog entries of its features inlined. The counts follow the independent slices of this phase, one file in exactly one slice and one slice in one worktree, with a cap of 20. No route documents a rate limit, so the first wave starts half the workers.
@@ -112,12 +112,12 @@ screen memory and feedback capture                   9  none
 typing suggestions                                   4  none
 computer use                                         4  none
 export, import and hooks                             8  0003, 0009, 0013
-muesli-cli leaf commands                            21  0005
+transcriber-cli leaf commands                            21  0005
 app shell and settings                              20  0002 (README only)
 total                                        about 175  20 fork-touched: 10 added, 10 changed
 
 Needs by group, from the same reading: dictation needs a microphone and a downloaded model. Meeting capture needs a recording. Detection needs a calendar event. Summaries and chat need the network backend. Cloud transcription needs an API key. The CLI and most of the app shell need nothing.
-Existing playbooks: root `manual-testing-playbook/` holds 16 files for the skill. `muesli-app/manual-testing-playbook` does not exist.
+Existing playbooks: root `manual-testing-playbook/` holds 16 files for the skill. `transcriber-app/manual-testing-playbook` does not exist.
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -138,20 +138,20 @@ Existing playbooks: root `manual-testing-playbook/` holds 16 files for the skill
 - Running the scenarios. Phase 026 runs the sample
 - Conversation scenarios for the skill. Phase 024
 - Automated UI tests
-- Any scenario that reads or changes the library by any way other than the app or `muesli-cli` itself
+- Any scenario that reads or changes the library by any way other than the app or `transcriber-cli` itself
 - Real meetings, real names, real addresses or real keys in any scenario
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/muesli-native/sources` and `$T` is `muesli-app/native/muesli-native/tests/muesli-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/manual-testing-playbook/manual-testing-playbook.md` | Create | Root file with the scenario index, the fixtures and the run rules |
-| `muesli-app/manual-testing-playbook/<category>/<feature>.md`, about 175 files in 16 folders | Create | One scenario per catalog entry |
-| `muesli-app/fork/conversion/check_playbook_scenarios.py` | Create | The scenario checker |
-| `muesli-app/fork/conversion/test_check_playbook_scenarios.py` | Create | Its tests |
-| `muesli-app/fork/README.md` | Modify | One line that names the playbook and the checker |
+| `transcriber-app/manual-testing-playbook/manual-testing-playbook.md` | Create | Root file with the scenario index, the fixtures and the run rules |
+| `transcriber-app/manual-testing-playbook/<category>/<feature>.md`, about 175 files in 16 folders | Create | One scenario per catalog entry |
+| `transcriber-app/fork/conversion/check_playbook_scenarios.py` | Create | The scenario checker |
+| `transcriber-app/fork/conversion/test_check_playbook_scenarios.py` | Create | Its tests |
+| `transcriber-app/fork/README.md` | Modify | One line that names the playbook and the checker |
 | `USER-GUIDE.md` | Modify | A short procedure: how to run a scenario and where the result goes |
 <!-- /ANCHOR:scope -->
 
@@ -169,7 +169,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-002 | Every scenario has the five sk-doc sections in order, the nine fields, a `Preconditions` list and a `Needs:` line whose values come from the fixed list. |
 | REQ-003 | Every scenario states one `FAIL when` sentence or more that an observer can decide without reading code. |
 | REQ-004 | No scenario holds an email address, a key, a real name or real meeting content. Fixtures are invented and say so. |
-| REQ-005 | No scenario tells the operator to write the database, to edit `config.json` or to open the support folder. Every step goes through the app or one `muesli-cli` command. |
+| REQ-005 | No scenario tells the operator to write the database, to edit `config.json` or to open the support folder. Every step goes through the app or one `transcriber-cli` command. |
 | REQ-006 | Scenario ids are unique and run `MUE-001` upward with no gap. |
 | REQ-007 | The playbook passes the sk-doc playbook validator with `--coverage`, or the fallback named in `scratch/validator.txt`. |
 | REQ-009 | No Swift file changes, and the gate and the build pass. |
@@ -189,7 +189,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `python3 -I muesli-app/fork/conversion/check_playbook_scenarios.py --playbook muesli-app/manual-testing-playbook --catalog muesli-app/feature-catalog | tail -1` ends with `violations=0`
+- **SC-001**: `python3 -I transcriber-app/fork/conversion/check_playbook_scenarios.py --playbook transcriber-app/manual-testing-playbook --catalog transcriber-app/feature-catalog | tail -1` ends with `violations=0`
 - **SC-002**: the count of scenario files equals the count of catalog entries
 - **SC-003**: the validator passes
 - **SC-004**: the operator can run a scenario from its file alone
@@ -204,7 +204,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |------|------|--------|------------|
 | Risk | A scenario expects something the app does not do | High | The brief inlines the catalog entry and its anchored code. The orchestrator reads two scenarios per slice in full. The sample at E finds the rest, and a wrong scenario found there is a fix to the scenario, recorded as such |
 | Risk | A scenario leaks private content through an example | High | The brief forbids real content and gives the invented fixtures. The checker searches for address and key patterns, and the review reads for names |
-| Risk | A scenario asks for a step that changes the library in a way the operator did not want | Medium | Scenarios that change something use the test recording of the fixtures and say how to undo. The checker refuses `sqlite3`, `muesli.db` and `config.json` in a step |
+| Risk | A scenario asks for a step that changes the library in a way the operator did not want | Medium | Scenarios that change something use the test recording of the fixtures and say how to undo. The checker refuses `sqlite3`, `transcriber.db` and `config.json` in a step |
 | Risk | The sk-doc validator refuses a folder outside a skill | Medium | The first task tries it. The fallback is `validate_document.py` per file plus the checker |
 | Dependency | The catalog of phase 022 | High | The phase starts only on its commit |
 <!-- /ANCHOR:risks -->
@@ -231,7 +231,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - A feature this setup keeps off: the scenario exists, its preconditions name the setting that must be on, and the run result at E is `SKIP` with that reason.
 - A feature that needs a paid key the operator does not hold: `Needs: api-key`, and the result is `SKIP` with that reason.
-- A feature with no visible result, such as a background cleanup: the expected signal is a line of `muesli-cli` output or a visible state in the app.
+- A feature with no visible result, such as a background cleanup: the expected signal is a line of `transcriber-cli` output or a visible state in the app.
 - A destructive feature, such as deleting a meeting: the scenario uses only the test recording made from the fixture script.
 - A CLI command: the step is one line, and the expected signal is its exit status and one line of output.
 <!-- /ANCHOR:edge-cases -->

@@ -20,7 +20,7 @@
       "raycast layout timeline dictations tasks",
       "raycast layout timeline dictations acceptance criteria",
       "raycast layout timeline dictations implementation summary",
-      "muesli timeline dictations keyboard summary"
+      "Skilled Transcriber timeline dictations keyboard summary"
     ],
     "key_topics": [
       "raycast",
@@ -43,10 +43,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/045.patch.files.txt",
-      "scripts/fork.sh",
-      "scratch/045.patch"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -80,25 +77,13 @@
         "source": "derived"
       },
       {
-        "name": "045.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/045.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "045.patch",
-        "kind": "file",
-        "path": "scratch/045.patch",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -123,12 +108,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The Timeline",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +171,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Timeline and Dictations pages are still documents: a page title, four stat tiles, two invitation cards and rows 56 to 110 points tall with copy and trash icons",
     "created_at": "2026-12-12T02:32:14.478Z",
-    "last_save_at": "2026-12-14T19:59:22.155Z",
+    "last_save_at": "2026-12-21T23:51:01.140Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +203,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ca1a7fbcbf84d5d002beac5e7ef701bfce8f7bea6acc04baa7610c10c23366f9",
+    "source_fingerprint": "sha256:6371df66d4aa0479c9e0b611528fb5ae5d1a8bb52a8f8e0e7bb7be2ebac5d9f4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "16cec800931b4717f13890d97b444bc0dd0d18f431e2398444624adeb4ca435d",
-      "plan.md": "3ab6c10f77997a96be0f4555e1291e5ba1d070e5bfb67b9c8fc6374c6f42a94a",
-      "tasks.md": "fcbd76f03890f736e49350ae3d5d54736b868959608430ae7017fbfd81f4b3cc",
-      "implementation-summary.md": "a6a766be8d9ac63be57f6178d2acc6c12beaa40638b65bc33a2d65cf330e2b1d"
+      "spec.md": "4d98b586381e3fef919b8c85b828ffd59dd7b4b14cb3f5ea19f4fac43359ed58",
+      "plan.md": "c33459b55c0c119f2aed688267c303290b5ab5d40aa6ba1eb91d12ba06650b99",
+      "tasks.md": "0803d04f7ffd486991469498ab84d59bb575f6660d7cbead827902ebade05c38",
+      "implementation-summary.md": "7dfbc4581466b44e8bee2eb795323c913f9b993094334972abe18d72b2e2aede"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -41,19 +41,19 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: everything that exists for repinning or merging upstream Muesli, and the documents that describe that flow. It covers `muesli-app/fork/UPSTREAM.json`, the repin-only tools and tests under `muesli-app/fork/conversion/`, the `repin` and upstream-base parts of `scripts/fork.sh`, the fork docs, the skill references, the catalog and playbook entries that mention the fork build or the upstream base, and the set of legal notices that must stay. It adds one light `references/upstream-ideas.md` note for reviewing upstream changes for ideas.
+**Scope Boundary**: everything that exists for repinning or merging the upstream project, and the documents that describe that flow. It covers `transcriber-app/fork/UPSTREAM.json`, the repin-only tools and tests under `transcriber-app/fork/conversion/`, the `repin` and upstream-base parts of `scripts/fork.sh`, the fork docs, the skill references, the catalog and playbook entries that mention the fork build or the upstream base, and the set of legal notices that must stay. It adds one light `references/upstream-ideas.md` note for reviewing upstream changes for ideas.
 
 It does **not** change app behavior, Swift source code, tests of the app, the database, models, settings, the installed app or any meeting. It does not rewrite completed spec packets or timeline rows. It does not change the validators that stay: `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py`, their tests, `fork/markers.json`, `fork/features.tsv` or `fork/settings.json`. It does not duplicate the version work of 073 or the docs deletion work of 072.
 
 **Dependencies**:
 
 - The operator decision of 2026-12-14, quoted below.
-- `074-flatten-app-layout`, which moves `muesli-app/native/*` to `muesli-app/*`; this packet should land before it so the flatten does not rewrite paths in files about to be deleted.
-- `072-app-docs-to-skill-references`, which moves 8 and deletes 48 items under `muesli-app/docs/`; this packet touches no file in that folder.
-- `073-prerelease-version-renumber`, which owns the app changelog scheme and any bundle version move; this packet only removes repin wording from `muesli-app/changelog/README.md` after 073 settles it.
+- `074-flatten-app-layout`, which moves `transcriber-app/native/*` to `transcriber-app/*`; this packet should land before it so the flatten does not rewrite paths in files about to be deleted.
+- `072-app-docs-to-skill-references`, which moves 8 and deletes 48 items under `transcriber-app/docs/`; this packet touches no file in that folder.
+- `073-prerelease-version-renumber`, which owns the app changelog scheme and any bundle version move; this packet only removes repin wording from `transcriber-app/changelog/README.md` after 073 settles it.
 - `075-sk-code-alignment`, whose Track B fixes upstream-derived code as our own code; this packet retires the merge tools that created the old exclusion question.
-- `muesli-app/LICENSE`, `muesli-app/NOTICE`, `muesli-app/DCO` and the other legal notices, which stay byte-identical; after 074 and 078 the same files live under `app/`.
-- `078-fork-rebrand-and-sponsor-removal`, which names the app Skilled Transcriber and renames `muesli-app/` to `app/` with 074; this packet lands before both under its recommended order and its rewrites are path-updated by 074.
+- `transcriber-app/LICENSE`, `transcriber-app/NOTICE`, `transcriber-app/DCO` and the other legal notices, which stay byte-identical; after 074 and 078 the same files live under `app/`.
+- `078-fork-rebrand-and-sponsor-removal`, which names the app Skilled Transcriber and renames `transcriber-app/` to `app/` with 074; this packet lands before both under its recommended order and its rewrites are path-updated by 074.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -69,15 +69,15 @@ It does **not** change app behavior, Swift source code, tests of the app, the da
 
 > "Skilled Transcriber will be the name of our app."
 
-> "when we renamed we should also rename muesli-app folder to /app"
+> "when we renamed we should also rename transcriber-app folder to /app"
 
 > "And ofcourse update all path references"
 
-The product is Skilled Transcriber, its short label is Transcriber and its CLI is `skilled-transcriber`; the bundle ID, the `muesli-cli` binary, the skill name and the repository names stay open (078 Q2 to Q5). The app folder becomes `app/` with every path reference updated in 074 and 078. This packet is recommended to land before 074 and 078, so the inventory paths below are today's `muesli-app/` paths; after the coordinated rename the same items live under `app/` and the docs rewritten here are updated by 074.
+The product is Skilled Transcriber, its short label is Transcriber and its CLI is `skilled-transcriber`; the bundle ID, the `transcriber-cli` binary, the skill name and the repository names stay open (078 Q2 to Q5). The app folder becomes `app/` with every path reference updated in 074 and 078. This packet is recommended to land before 074 and 078, so the inventory paths below are today's `transcriber-app/` paths; after the coordinated rename the same items live under `app/` and the docs rewritten here are updated by 074.
 
 ### Problem Statement
 
-The fork still carries the machinery of a source it no longer merges. `muesli-app/fork/UPSTREAM.json` pins upstream `v0.8.6`, `scripts/fork.sh` carries `repin`, `status` reports the upstream base and newest tag, and `muesli-app/fork/conversion/` holds a merge engine, a rename map, a fork delta, three one-time conversion tools and their tests. The docs explain a merge procedure, a `remove` list and a merge-conflict protocol for a flow the operator does not expect to use again.
+The fork still carries the machinery of a source it no longer merges. `transcriber-app/fork/UPSTREAM.json` pins upstream `v0.8.6`, `scripts/fork.sh` carries `repin`, `status` reports the upstream base and newest tag, and `transcriber-app/fork/conversion/` holds a merge engine, a rename map, a fork delta, three one-time conversion tools and their tests. The docs explain a merge procedure, a `remove` list and a merge-conflict protocol for a flow the operator does not expect to use again.
 
 That machinery is dead weight. It keeps a constraint on every future layout or naming change, keeps a `repin` command that would have to be maintained, and carries docs and CI weight for tests that protect a retired flow. Upstream stays useful as a reference for ideas and logic, so the retirement keeps the licences, notices, attribution, the fork feature list, the marker check and a short note on how to review upstream changes for ideas.
 
@@ -95,18 +95,18 @@ Retire the repin and merge tooling cleanly: delete the pin and the repin-only to
 Read on 2026-12-14 from the working tree, planning only, no file moved or deleted:
 
 ```text
-$ ls muesli-app/fork
+$ ls transcriber-app/fork
 code-conventions.md  conversion  features.tsv  markers.json  README.md  settings.json  UPSTREAM.json
 
-$ ls muesli-app/fork/conversion | wc -l
+$ ls transcriber-app/fork/conversion | wc -l
 21
 
-$ wc -l muesli-app/fork/UPSTREAM.json muesli-app/fork/conversion/renames.json \
-    muesli-app/fork/conversion/fork-delta.txt muesli-app/fork/conversion/testdata/swift-files.txt
-34 muesli-app/fork/UPSTREAM.json
-859 muesli-app/fork/conversion/renames.json
-225 muesli-app/fork/conversion/fork-delta.txt
-715 muesli-app/fork/conversion/testdata/swift-files.txt
+$ wc -l transcriber-app/fork/UPSTREAM.json transcriber-app/fork/conversion/renames.json \
+    transcriber-app/fork/conversion/fork-delta.txt transcriber-app/fork/conversion/testdata/swift-files.txt
+34 transcriber-app/fork/UPSTREAM.json
+859 transcriber-app/fork/conversion/renames.json
+225 transcriber-app/fork/conversion/fork-delta.txt
+715 transcriber-app/fork/conversion/testdata/swift-files.txt
 
 $ grep -n "repin" scripts/fork.sh | wc -l
 23
@@ -122,11 +122,11 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 
 ### In Scope
 
-- Delete `muesli-app/fork/UPSTREAM.json` and the repin-only files under `muesli-app/fork/conversion/`.
+- Delete `transcriber-app/fork/UPSTREAM.json` and the repin-only files under `transcriber-app/fork/conversion/`.
 - Simplify `scripts/fork.sh` to `status`, `build` and `install`; keep build, test gate, install, `verify_app`, `verify_markers` and `verify_shortcuts`.
 - Rewrite the docs that describe the repin, the pin, the merge and the `remove` list.
 - Keep the three validation tools and their tests: `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py`.
-- Keep `muesli-app/fork/markers.json`, `features.tsv`, `settings.json`, the marker check and the code-convention documents as the fork's own records.
+- Keep `transcriber-app/fork/markers.json`, `features.tsv`, `settings.json`, the marker check and the code-convention documents as the fork's own records.
 - Keep every legal notice byte-identical: `LICENSE`, `NOTICE`, `DCO`, package licences, model attribution and upstream credit sentences.
 - Add `references/upstream-ideas.md`, a light note on how to review upstream changes for ideas without merging.
 - Add one dated row to `references/history-and-open-items.md`, update the CI workflow wording if needed, and update the catalog and playbook entries that name the fork build or upstream base.
@@ -135,7 +135,7 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 ### Out of Scope
 
 - App source, app tests, app behavior, the installed app, database, settings, models or meeting data.
-- The version scheme and bundle version decisions of 073, except removing repin wording from `muesli-app/changelog/README.md` once 073 lands.
+- The version scheme and bundle version decisions of 073, except removing repin wording from `transcriber-app/changelog/README.md` once 073 lands.
 - The docs moves and deletes of 072.
 - The layout move of 074.
 - Rewriting completed spec packets or old timeline rows; they record what happened.
@@ -147,27 +147,27 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 
 | Path | Lines | Why it goes |
 |------|-------|-------------|
-| `muesli-app/fork/UPSTREAM.json` | 1-34 | The upstream pin: repository, tag `v0.8.6`, commit, dates, `remove` list; nothing reads it after `repin` is gone |
-| `muesli-app/fork/conversion/upstream_merge.py` | 1-868 | The merge engine; its entry points at 850-867 serve `repin` only |
-| `muesli-app/fork/conversion/test_upstream_merge.py` | 1-1251 | Tests of the merge engine on synthetic upstream repositories |
-| `muesli-app/fork/conversion/renames.json` | 1-859 | Upstream-to-tree path map; 857 entries for the merge and path rewrite |
-| `muesli-app/fork/conversion/fork-delta.txt` | 1-225 | Delta list against the upstream base used by `repin` fidelity |
-| `muesli-app/fork/conversion/apply_mechanical.py` | 1-1473 | One-time conversion pass; `repin` calls it at `scripts/fork.sh:610-612` |
-| `muesli-app/fork/conversion/test_apply_mechanical.py` | 1-1435 | Tests of the mechanical pass |
-| `muesli-app/fork/conversion/plan_slices.py` | 1-547 | Slice lister for the conversion pass; `repin` flow includes it, no gate calls it |
-| `muesli-app/fork/conversion/test_plan_slices.py` | 1-511 | Tests of the slice lister |
-| `muesli-app/fork/conversion/kebab_names.py` | 1-782 | Rename-map builder and rewriter; `repin` calls it at `scripts/fork.sh:632-633` |
-| `muesli-app/fork/conversion/test_kebab_names.py` | 1-819 | Tests of the rename tool and `testdata/swift-files.txt` |
-| `muesli-app/fork/conversion/logic_diff.py` | 1-1122 | Logic diff against the upstream base; `repin` calls it at `scripts/fork.sh:638-640`; Q3 decides whether it stays as a separate guard |
-| `muesli-app/fork/conversion/test_logic_diff.py` | 1-777 | Tests of `logic_diff.py` |
-| `muesli-app/fork/conversion/testdata/swift-files.txt` | 1-715 | Swift path list read by `test_kebab_names.py` at `:207` and `:661` |
-| `muesli-app/fork/conversion/testdata/samples/` | 3 files | Shell samples read by `test_logic_diff.py:300-301` |
+| `transcriber-app/fork/UPSTREAM.json` | 1-34 | The upstream pin: repository, tag `v0.8.6`, commit, dates, `remove` list; nothing reads it after `repin` is gone |
+| `transcriber-app/fork/conversion/upstream_merge.py` | 1-868 | The merge engine; its entry points at 850-867 serve `repin` only |
+| `transcriber-app/fork/conversion/test_upstream_merge.py` | 1-1251 | Tests of the merge engine on synthetic upstream repositories |
+| `transcriber-app/fork/conversion/renames.json` | 1-859 | Upstream-to-tree path map; 857 entries for the merge and path rewrite |
+| `transcriber-app/fork/conversion/fork-delta.txt` | 1-225 | Delta list against the upstream base used by `repin` fidelity |
+| `transcriber-app/fork/conversion/apply_mechanical.py` | 1-1473 | One-time conversion pass; `repin` calls it at `scripts/fork.sh:610-612` |
+| `transcriber-app/fork/conversion/test_apply_mechanical.py` | 1-1435 | Tests of the mechanical pass |
+| `transcriber-app/fork/conversion/plan_slices.py` | 1-547 | Slice lister for the conversion pass; `repin` flow includes it, no gate calls it |
+| `transcriber-app/fork/conversion/test_plan_slices.py` | 1-511 | Tests of the slice lister |
+| `transcriber-app/fork/conversion/kebab_names.py` | 1-782 | Rename-map builder and rewriter; `repin` calls it at `scripts/fork.sh:632-633` |
+| `transcriber-app/fork/conversion/test_kebab_names.py` | 1-819 | Tests of the rename tool and `testdata/swift-files.txt` |
+| `transcriber-app/fork/conversion/logic_diff.py` | 1-1122 | Logic diff against the upstream base; `repin` calls it at `scripts/fork.sh:638-640`; Q3 decides whether it stays as a separate guard |
+| `transcriber-app/fork/conversion/test_logic_diff.py` | 1-777 | Tests of `logic_diff.py` |
+| `transcriber-app/fork/conversion/testdata/swift-files.txt` | 1-715 | Swift path list read by `test_kebab_names.py` at `:207` and `:661` |
+| `transcriber-app/fork/conversion/testdata/samples/` | 3 files | Shell samples read by `test_logic_diff.py:300-301` |
 
 #### B. Simplify: `scripts/fork.sh`
 
 | Location | What it is | Verdict |
 |----------|------------|---------|
-| `scripts/fork.sh:6-17`, `:23`, `:31` | Header and usage describe upstream base, `repin`, `MUESLI_FORK_CACHE` repin rehearsals and exit 2 for repin refusals | Rewrite to `status`, `build`, `install` and the remaining cache text |
+| `scripts/fork.sh:6-17`, `:23`, `:31` | Header and usage describe upstream base, `repin`, `TRANSCRIBER_FORK_CACHE` repin rehearsals and exit 2 for repin refusals | Rewrite to `status`, `build`, `install` and the remaining cache text |
 | `scripts/fork.sh:44`, `:75-76` | `PIN_FILE` and `pin_get()` | Delete |
 | `scripts/fork.sh:47`, `:366-397`, `:441` | `MARKERS_FILE`, `verify_markers()` and its call in `verify_app` | Keep; proves each fork feature is in the staged binary after a build |
 | `scripts/fork.sh:79-85` | `latest_release_tag()` | Delete |
@@ -184,51 +184,51 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 
 | Path | Lines | Verdict |
 |------|-------|---------|
-| `muesli-app/fork/conversion/convention_check.py` | 1-862 | Keep; gate checker; reads `exclusions.txt` at `:780` |
-| `muesli-app/fork/conversion/check_catalog_anchors.py` | 1-437 | Keep; catalog checker |
-| `muesli-app/fork/conversion/check_playbook_scenarios.py` | 1-469 | Keep; playbook checker |
-| `muesli-app/fork/conversion/test_convention_check.py`, `test_check_catalog_anchors.py`, `test_check_playbook_scenarios.py` | 831, 549, 542 lines | Keep; tests of the surviving validators |
-| `muesli-app/fork/conversion/exclusions.txt` | 1-7 | Keep; read by `convention_check.py`; Q3/075 decide its entries |
-| `muesli-app/fork/features.tsv` | 1-39 | Keep; fork feature list and provenance names |
-| `muesli-app/fork/markers.json` | 1-31 | Keep with the marker check; Q2 decides if the check stays |
-| `muesli-app/fork/settings.json` | 1-4 | Keep; checked by `verify_app` in `scripts/fork.sh:439` |
-| `muesli-app/fork/code-conventions.md` | 1-381 | Keep as the repo rule document; rewrite the repin-only lines at `:79`, `:276`, `:300` with 075's pointer |
+| `transcriber-app/fork/conversion/convention_check.py` | 1-862 | Keep; gate checker; reads `exclusions.txt` at `:780` |
+| `transcriber-app/fork/conversion/check_catalog_anchors.py` | 1-437 | Keep; catalog checker |
+| `transcriber-app/fork/conversion/check_playbook_scenarios.py` | 1-469 | Keep; playbook checker |
+| `transcriber-app/fork/conversion/test_convention_check.py`, `test_check_catalog_anchors.py`, `test_check_playbook_scenarios.py` | 831, 549, 542 lines | Keep; tests of the surviving validators |
+| `transcriber-app/fork/conversion/exclusions.txt` | 1-7 | Keep; read by `convention_check.py`; Q3/075 decide its entries |
+| `transcriber-app/fork/features.tsv` | 1-39 | Keep; fork feature list and provenance names |
+| `transcriber-app/fork/markers.json` | 1-31 | Keep with the marker check; Q2 decides if the check stays |
+| `transcriber-app/fork/settings.json` | 1-4 | Keep; checked by `verify_app` in `scripts/fork.sh:439` |
+| `transcriber-app/fork/code-conventions.md` | 1-381 | Keep as the repo rule document; rewrite the repin-only lines at `:79`, `:276`, `:300` with 075's pointer |
 | `LICENSE` | 1-21 | Keep; root MIT terms |
-| `muesli-app/LICENSE` | 1-21 | Keep; upstream MIT terms, Copyright (c) 2026 Pranav Hari |
-| `muesli-app/NOTICE` | 1-58 | Keep; FluidAudio Apache-2.0, AI Elements Swift, SwiftTerm and model attributions |
-| `muesli-app/DCO` | 1-31 | Keep; Developer Certificate of Origin |
-| `muesli-app/AGENTS.md:202` | one line | Keep; "Preserve upstream credits/licenses" |
-| `muesli-app/README.md:249-250`, `:265-267` | attribution and license lines | Keep |
-| `muesli-app/fork/README.md:27`, `:298-299`, `:311-313` | upstream licence, notice and attribution statements | Keep the legal sentences and links through the rewrite |
-| `muesli-app/native/ai-elements-swift/` | `LICENSE`, `NOTICE`, `licenses/*`, `sources/.../resources/NOTICE`, `licenses/*` | Keep byte-identical |
-| `muesli-app/native/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0` | Apache-2.0 notice | Keep byte-identical |
-| Other tracked licences | `muesli-app/native/**/LICENSE*`, `NOTICE*`, `resources/licenses/*` | Keep byte-identical |
+| `transcriber-app/LICENSE` | 1-21 | Keep; upstream MIT terms, Copyright (c) 2026 Pranav Hari |
+| `transcriber-app/NOTICE` | 1-58 | Keep; FluidAudio Apache-2.0, AI Elements Swift, SwiftTerm and model attributions |
+| `transcriber-app/DCO` | 1-31 | Keep; Developer Certificate of Origin |
+| `transcriber-app/AGENTS.md:202` | one line | Keep; "Preserve upstream credits/licenses" |
+| `transcriber-app/README.md:249-250`, `:265-267` | attribution and license lines | Keep |
+| `transcriber-app/fork/README.md:27`, `:298-299`, `:311-313` | upstream licence, notice and attribution statements | Keep the legal sentences and links through the rewrite |
+| `transcriber-app/native/ai-elements-swift/` | `LICENSE`, `NOTICE`, `licenses/*`, `sources/.../resources/NOTICE`, `licenses/*` | Keep byte-identical |
+| `transcriber-app/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0` | Apache-2.0 notice | Keep byte-identical |
+| Other tracked licences | `transcriber-app/native/**/LICENSE*`, `NOTICE*`, `resources/licenses/*` | Keep byte-identical |
 
 #### D. Rewrite: docs, catalog and playbook entries
 
 | File and line | What it says today | Verdict |
 |---------------|--------------------|---------|
 | `scripts/README.md:26`, `:50` | `fork.sh` shows the upstream base; `repin` refuses; exit 2 is every repin | Rewrite to `status`, `build`, `install` and exit codes without `repin` |
-| `USER-GUIDE.md:75` | A new Muesli release is taken with `fork.sh repin latest` | Replace with an "upstream is an ideas reference" sentence; no merge command |
+| `USER-GUIDE.md:75` | A new Skilled Transcriber release is taken with `fork.sh repin latest` | Replace with an "upstream is an ideas reference" sentence; no merge command |
 | `references/system-map.md:41` | Build paragraph names `UPSTREAM.json`, `remove` list and `fork.sh repin` | Rewrite: tree is the source, upstream is an ideas reference, base `v0.8.6` noted once |
 | `references/history-and-open-items.md:81-83`, `:123-126`, `:136`, `:146-151`, `:161-163` | History rows about repin and the pin | Keep the rows; append one dated row for this retirement and any settled open item |
-| `muesli-app/fork/README.md:1-313` | Whole file describes upstream base, `repin`, `markers`, conversion tools, merge procedure, conflicts, upkeep | Rewrite: fork source tree, `features.tsv`, `markers.json`, `settings.json`, commands `status`/`build`/`install`, validators, legal notices, one link to the upstream-ideas note; keep the phase-history rows as history |
-| `muesli-app/fork/conversion/README.md:1-224` | Describes eight tools incl. merge engine, rename map and repin | Rewrite to the three surviving validators and `exclusions.txt`; drop trigger phrases about upstream merge |
-| `muesli-app/fork/code-conventions.md:79`, `:276`, `:300` | Names `renames.json`, mechanical tool, slice lister, rename tool | Point to 075's Swift surface and the surviving checker; remove repin-only tool names |
-| `muesli-app/ARCHITECTURE.md:190`, `:200`, `:226`, `:228` | Conversion tools list; ADR-001 says `repin` refuses; README summary names upstream base | Update for the three surviving checkers and the retired repin |
-| `muesli-app/changelog/README.md:27`, `:31`, `:33`, `:35`, `:66` | No version of its own; repin resets fork counter; related link names upstream base | Remove repin wording and reflect 073's scheme; keep upstream base once if 073 chooses option (a) |
-| `muesli-app/feature-catalog/feature-catalog.md:23` | Origin line names `fork/features.tsv` | Keep; `features.tsv` stays |
-| `muesli-app/feature-catalog/app-shell/app-intents.md:27` | Names the xcodebuild build with Shortcuts metadata | Check wording only; no repin mention |
-| `muesli-app/manual-testing-playbook/app-shell/app-intents.md:22` | Build precondition and `MUESLI_USE_XCODE_BUILD=0` | Check wording only; no repin mention |
-| `muesli-app/feature-catalog/app-shell/updates.md:24`, `:58` | Sparkle feed and local-build setting | Keep; no repin mention |
-| `muesli-app/manual-testing-playbook/app-shell/updates.md:23-24`, `:69` | Local build has no update feed | Keep; no repin mention |
-| `muesli-app/README.md:285` | Link to fork changelog beside upstream's release history | Keep or reword to "fork release history" only |
+| `transcriber-app/fork/README.md:1-313` | Whole file describes upstream base, `repin`, `markers`, conversion tools, merge procedure, conflicts, upkeep | Rewrite: fork source tree, `features.tsv`, `markers.json`, `settings.json`, commands `status`/`build`/`install`, validators, legal notices, one link to the upstream-ideas note; keep the phase-history rows as history |
+| `transcriber-app/fork/conversion/README.md:1-224` | Describes eight tools incl. merge engine, rename map and repin | Rewrite to the three surviving validators and `exclusions.txt`; drop trigger phrases about upstream merge |
+| `transcriber-app/fork/code-conventions.md:79`, `:276`, `:300` | Names `renames.json`, mechanical tool, slice lister, rename tool | Point to 075's Swift surface and the surviving checker; remove repin-only tool names |
+| `transcriber-app/ARCHITECTURE.md:190`, `:200`, `:226`, `:228` | Conversion tools list; ADR-001 says `repin` refuses; README summary names upstream base | Update for the three surviving checkers and the retired repin |
+| `transcriber-app/changelog/README.md:27`, `:31`, `:33`, `:35`, `:66` | No version of its own; repin resets fork counter; related link names upstream base | Remove repin wording and reflect 073's scheme; keep upstream base once if 073 chooses option (a) |
+| `transcriber-app/feature-catalog/feature-catalog.md:23` | Origin line names `fork/features.tsv` | Keep; `features.tsv` stays |
+| `transcriber-app/feature-catalog/app-shell/app-intents.md:27` | Names the xcodebuild build with Shortcuts metadata | Check wording only; no repin mention |
+| `transcriber-app/manual-testing-playbook/app-shell/app-intents.md:22` | Build precondition and `TRANSCRIBER_USE_XCODE_BUILD=0` | Check wording only; no repin mention |
+| `transcriber-app/feature-catalog/app-shell/updates.md:24`, `:58` | Sparkle feed and local-build setting | Keep; no repin mention |
+| `transcriber-app/manual-testing-playbook/app-shell/updates.md:23-24`, `:69` | Local build has no update feed | Keep; no repin mention |
+| `transcriber-app/README.md:285` | Link to fork changelog beside upstream's release history | Keep or reword to "fork release history" only |
 | `.github/workflows/README.md:16-18`, `.github/workflows/conversion-tools.yml:3-9` | Says the workflow runs conversion tool tests | Update wording after repin tools leave; keep the workflow running the surviving tests |
 | `.github/PULL_REQUEST_TEMPLATE.md:13` | Requires `logic_changes=0` from `logic_diff.py` | Update or remove with Q3 |
 
 #### E. Create: upstream ideas note
 
-`references/upstream-ideas.md`: short, no merge steps. It names the upstream repository and base `v0.8.6` once, says to read upstream release notes, issues and diffs occasionally for ideas or logic worth adapting, says to port an idea by hand into the fork's own code and tests, to keep the fork's conventions and legal notices, and to leave a trace in the feature catalog, playbook and changelog when an idea lands. It links `references/system-map.md` and `muesli-app/fork/README.md`. Q5 decides its exact path and index row.
+`references/upstream-ideas.md`: short, no merge steps. It names the upstream repository and base `v0.8.6` once, says to read upstream release notes, issues and diffs occasionally for ideas or logic worth adapting, says to port an idea by hand into the fork's own code and tests, to keep the fork's conventions and legal notices, and to leave a trace in the feature catalog, playbook and changelog when an idea lands. It links `references/system-map.md` and `transcriber-app/fork/README.md`. Q5 decides its exact path and index row.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -241,7 +241,7 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | Every item in the inventory has one verdict: Delete, Simplify, Keep or Rewrite, with its `file:line` recorded |
-| REQ-002 | `muesli-app/fork/UPSTREAM.json`, the repin-only tools, their tests and `testdata/` are deleted, and no tracked file still imports or calls them |
+| REQ-002 | `transcriber-app/fork/UPSTREAM.json`, the repin-only tools, their tests and `testdata/` are deleted, and no tracked file still imports or calls them |
 | REQ-003 | `scripts/fork.sh` has no `repin` command, no pin helpers, no `UPSTREAM.json` reads and no upstream base line in `status`; `status`, `build` and `install` work and `verify_app`, `verify_markers` and `verify_shortcuts` still run |
 | REQ-004 | `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py`, their tests, `exclusions.txt`, `features.tsv`, `markers.json` and `settings.json` remain |
 | REQ-005 | Every legal notice is byte-identical: root and app `LICENSE`, `NOTICE`, `DCO`, package licences and notices, model attribution and upstream credit sentences |
@@ -267,7 +267,7 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `ls muesli-app/fork` shows no `UPSTREAM.json`; `muesli-app/fork/conversion/` holds the three validators, their tests, `exclusions.txt` and no repin-only tool, map, delta or test data.
+- **SC-001**: `ls transcriber-app/fork` shows no `UPSTREAM.json`; `transcriber-app/fork/conversion/` holds the three validators, their tests, `exclusions.txt` and no repin-only tool, map, delta or test data.
 - **SC-002**: `rg -n "repin|UPSTREAM\\.json" scripts/fork.sh` returns nothing, and `bash scripts/fork.sh status`, `build` and `install` still behave as documented.
 - **SC-003**: Every legal notice file has an empty diff against HEAD, and the licence, notice and attribution sentences in the docs are unchanged.
 - **SC-004**: `references/upstream-ideas.md` exists and is listed in `references/README.md`; no other doc describes a merge procedure.
@@ -288,8 +288,8 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 | Risk | Deleting a validator with the repin tools | The gate or catalog/playbook check loses its checker | Keep `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py` and their tests explicitly |
 | Risk | `scripts/fork.sh` loses a helper `build` or `install` still needs | The build or install breaks | Simplify only after `rg` shows each helper's callers; run the build and status after the edit |
 | Risk | 076 runs after 074 and rewrites paths in files 074 just flattened | Double work and conflicts | Recommended order is 076 then 074; if the operator reverses it, rebase the inventory paths first |
-| Risk | 073 and 076 edit `muesli-app/changelog/README.md` at once | Conflicting version scheme and repin wording | 076 touches only the repin wording after 073's scheme decision, or leaves the file to 073 with a follow-up |
-| Risk | 072 and 076 touch overlapping docs | Merge conflicts | 072 owns `muesli-app/docs`; 076 owns `muesli-app/fork` docs; land 072 before or after without interleaving |
+| Risk | 073 and 076 edit `transcriber-app/changelog/README.md` at once | Conflicting version scheme and repin wording | 076 touches only the repin wording after 073's scheme decision, or leaves the file to 073 with a follow-up |
+| Risk | 072 and 076 touch overlapping docs | Merge conflicts | 072 owns `transcriber-app/docs`; 076 owns `transcriber-app/fork` docs; land 072 before or after without interleaving |
 | Risk | A fork marker check is removed with the merge rationale | Build verification loses proof that fork features are in the binary | Q2 decides; default keeps `verify_markers`, `markers.json` and `features.tsv` |
 | Dependency | Operator answers Q1 to Q5 | Deletion, marker and ideas-note scope | Answer before phase 2 |
 | Dependency | `074-flatten-app-layout` | Ordering and paths | Recommended after this packet |
@@ -315,7 +315,7 @@ If the operator prefers 074 first, 076 must re-read the inventory's file paths a
 
 | ID | Question | Why it matters | Proposed default |
 |----|----------|----------------|------------------|
-| Q1 | Delete `muesli-app/fork/UPSTREAM.json` fully, or keep a tiny provenance file with the upstream repository and base `v0.8.6`? | The base is useful history and the legal notices already name upstream | Delete it; note upstream `v0.8.6` once in `references/upstream-ideas.md` and `muesli-app/fork/README.md`, and keep the history rows |
+| Q1 | Delete `transcriber-app/fork/UPSTREAM.json` fully, or keep a tiny provenance file with the upstream repository and base `v0.8.6`? | The base is useful history and the legal notices already name upstream | Delete it; note upstream `v0.8.6` once in `references/upstream-ideas.md` and `transcriber-app/fork/README.md`, and keep the history rows |
 | Q2 | Does the fork marker check (`verify_markers`, `markers.json`, `features.tsv`) stay? | It no longer protects against a merge, but it still proves each fork feature is in the staged binary after a build | Keep it and rewrite the README rationale from "after an upstream merge" to "after every build"; drop only the merge wording |
 | Q3 | Do the one-time conversion tools (`logic_diff.py`, `apply_mechanical.py`, `plan_slices.py`, `kebab_names.py`) and their tests all go, or does `logic_diff.py` stay as a comment-only change guard? | `logic_diff.py` is cited in `.github/PULL_REQUEST_TEMPLATE.md:13` and in `075-sk-code-alignment` rollback, while the other three serve the finished conversion and repin only | Retire all four with `upstream_merge.py`, their tests and `testdata/`; update the PR template and the 075 rollback wording. If the operator wants a comment-only guard, keep only `logic_diff.py` and its test, simplify its folder mode, and remove `UPSTREAM.json` coupling |
 | Q4 | Do `features.tsv` and `settings.json` stay? | `features.tsv` is the fork feature list used by markers and catalog origin; `settings.json` is checked by the build | Keep both; they are not repin data |
@@ -323,7 +323,7 @@ If the operator prefers 074 first, 076 must re-read the inventory's file paths a
 
 ### Decisions
 
-- **2026-12-16, operator decision: "Mixed".** The exclusions list keeps its five paths, and its two comment lines now say only that `convention_check.py` leaves them out. `done-check.sh` no longer requires `exclusions.txt` to be byte-identical to base and keeps the other six conversion files in that check. Its leftover search excludes `changelog/v1.1.4.0.md` and `muesli-app/native/muesli-native/tests/muesli-tests/fork-query-plan-tests.swift`, an old release note and test comments kept unchanged.
+- **2026-12-16, operator decision: "Mixed".** The exclusions list keeps its five paths, and its two comment lines now say only that `convention_check.py` leaves them out. `done-check.sh` no longer requires `exclusions.txt` to be byte-identical to base and keeps the other six conversion files in that check. Its leftover search excludes `changelog/v1.1.4.0.md` and `transcriber-app/native/tests/transcriber-tests/fork-query-plan-tests.swift`, an old release note and test comments kept unchanged.
 <!-- /ANCHOR:questions -->
 
 ---
@@ -335,14 +335,14 @@ If the operator prefers 074 first, 076 must re-read the inventory's file paths a
 
 | Source | What it establishes |
 |--------|----------------------|
-| `muesli-app/fork/UPSTREAM.json` | The pin and the `remove` list, 34 lines |
+| `transcriber-app/fork/UPSTREAM.json` | The pin and the `remove` list, 34 lines |
 | `scripts/fork.sh` | The `repin` command, pin helpers, status base line, marker check and build/install flow |
-| `muesli-app/fork/conversion/*` | Eight tools, eight tests, `exclusions.txt`, `renames.json`, `fork-delta.txt`, `testdata/` |
-| `muesli-app/fork/README.md`, `muesli-app/fork/code-conventions.md`, `muesli-app/fork/conversion/README.md` | The fork docs and merge procedure |
-| `muesli-app/ARCHITECTURE.md`, `muesli-app/AGENTS.md` and `muesli-app/README.md` | App-side docs naming the conversion tools, upstream base and credits |
+| `transcriber-app/fork/conversion/*` | Eight tools, eight tests, `exclusions.txt`, `renames.json`, `fork-delta.txt`, `testdata/` |
+| `transcriber-app/fork/README.md`, `transcriber-app/fork/code-conventions.md`, `transcriber-app/fork/conversion/README.md` | The fork docs and merge procedure |
+| `transcriber-app/ARCHITECTURE.md`, `transcriber-app/AGENTS.md` and `transcriber-app/README.md` | App-side docs naming the conversion tools, upstream base and credits |
 | `USER-GUIDE.md:75`, `references/system-map.md:41`, `scripts/README.md:26,50`, `references/history-and-open-items.md` | Skill and operator docs describing a repin |
-| `muesli-app/feature-catalog/`, `muesli-app/manual-testing-playbook/` | Entries checked for repin wording |
-| `LICENSE`, `muesli-app/LICENSE`, `muesli-app/NOTICE`, `muesli-app/DCO`, native licence files | Legal notices that must stay |
+| `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/` | Entries checked for repin wording |
+| `LICENSE`, `transcriber-app/LICENSE`, `transcriber-app/NOTICE`, `transcriber-app/DCO`, native licence files | Legal notices that must stay |
 | `.github/workflows/conversion-tools.yml`, `.github/workflows/README.md`, `.github/PULL_REQUEST_TEMPLATE.md` | CI and review references to the tools |
 | Operator decision, 2026-12-14 | Upstream is an ideas reference only |
 
@@ -350,13 +350,13 @@ If the operator prefers 074 first, 076 must re-read the inventory's file paths a
 
 | Check | Baseline |
 |-------|----------|
-| `muesli-app/fork/UPSTREAM.json` | 34 lines, pin `v0.8.6` |
-| `muesli-app/fork/conversion/` | 21 entries: 8 tools, 8 tests, README, `exclusions.txt`, `renames.json`, `fork-delta.txt`, `testdata/` |
+| `transcriber-app/fork/UPSTREAM.json` | 34 lines, pin `v0.8.6` |
+| `transcriber-app/fork/conversion/` | 21 entries: 8 tools, 8 tests, README, `exclusions.txt`, `renames.json`, `fork-delta.txt`, `testdata/` |
 | Repin-only files to delete | 10 tools and tests (5 tools, 5 tests), `UPSTREAM.json`, `renames.json`, `fork-delta.txt` and 4 `testdata` files, with Q3 covering `logic_diff.py` |
 | `scripts/fork.sh` | 816 lines, `repin` command lines 478-714 |
 | Fork markers | `markers.json` 31 lines, 27 entries; caller `scripts/fork.sh:441` |
 | History rows naming repin | `references/history-and-open-items.md:81-83`, `:123-126`, `:136`, `:146-151`, `:161-163` |
 | Legal notices | Root and app `LICENSE`, `NOTICE`, `DCO`, native licence and notice files; all stay |
 
-No screenshot or meeting sample sits in this packet. Every fact above comes from a path, a line or a command in this repository. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`.
+No screenshot or meeting sample sits in this packet. Every fact above comes from a path, a line or a command in this repository. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:context -->

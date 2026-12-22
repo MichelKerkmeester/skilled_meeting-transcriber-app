@@ -1,8 +1,8 @@
 ---
-title: "Privacy Scan: Muesli Spec Packets"
-description: "What the move of the Muesli spec packets into the tracked system track removed, and the scan that proves it."
+title: "Privacy Scan: Skilled Transcriber Spec Packets"
+description: "What the move of the Skilled Transcriber spec packets into the tracked system track removed, and the scan that proves it."
 trigger_phrases:
-  - "muesli spec privacy scan"
+  - "Skilled Transcriber spec privacy scan"
   - "spec packet privacy"
 importance_tier: "normal"
 contextType: "general"
@@ -18,7 +18,7 @@ contextType: "general"
 
 The scan covers every file under `specs/system/` that git will track after the `.gitignore` rules: 755 files including this report. The heavy evidence stays on the machine: logs, patches, screenshots, recordings, clones, review lineages and research iteration folders.
 
-The two input lists came from the live library through `muesli-cli` and were read into temporary files outside the repository. Neither list is written here.
+The two input lists came from the live library through `transcriber-cli` and were read into temporary files outside the repository. Neither list is written here.
 
 ---
 
@@ -64,7 +64,7 @@ No requirement, decision or evidence was deleted. Sentences that read badly afte
 
 | Packet folder | Files | Hits |
 | --- | --- | --- |
-| `001-muesli-meetings-skill` | 8 | 0 |
+| `001-skilled-transcriber-meetings-skill` | 8 | 0 |
 | `002-skill-upgrade-cli-and-workflows` | 25 | 0 |
 | `003-library-open-items` | 7 | 0 |
 | `004-external-style-readme` | 7 | 0 |
@@ -88,7 +88,7 @@ Every file is at zero. The table groups the files by packet because a 754-row ta
 
 ## 5. HOW TO RERUN
 
-1. Build the name and title lists from `muesli-cli speakers people` and `muesli-cli meetings list`, into files outside the repository.
+1. Build the name and title lists from `transcriber-cli speakers people` and `transcriber-cli meetings list`, into files outside the repository.
 2. List the tracked candidates with `git status --porcelain --untracked-files=all -- specs/system`.
 3. Search each file for the names, the titles, an address pattern, the company domain and the distinctive folder names.
 4. Expect zero. A hit is a person name or a meeting title that belongs in a role placeholder, not in the repository.

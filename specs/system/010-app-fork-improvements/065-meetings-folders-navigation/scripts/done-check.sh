@@ -23,18 +23,18 @@ trap cleanup EXIT
 
 # The layout is flattened by an earlier item, so resolve paths from the
 # flattened tree rather than the old package nesting.
-if [ -d "app/muesli-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say_fail "layout is not flattened yet: app/muesli-native is missing"
+  say_fail "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
 base_commit="f7f3560"
 pkt="specs/system/010-app-fork-improvements/065-meetings-folders-navigation"
-app_src="$PKG/muesli-native/sources/muesli-native-app"
-app_tests="$PKG/muesli-native/tests/muesli-tests"
+app_src="$PKG/native/sources/native-app"
+app_tests="$PKG/native/tests/transcriber-tests"
 scratch="$pkt/scratch"
 summary_rel="$pkt/implementation-summary.md"
 layout_rel="$app_src/meetings-list-layout.swift"
@@ -356,22 +356,22 @@ leg2() {
   grep -Eq '@AppStorage\([^)]*[Gg]roup' <<< "$view_blob" || return 1
   grep -Eq 'MeetingsGrouping\.date|grouping[[:space:]]*(:[^=]+)?=[[:space:]]*\.date' <<< "$view_blob" || return 1
   grep -Eq 'MeetingsListLogic\.sections\(' <<< "$view_blob" || return 1
-  printf '%s' "$view_blob" | perl -0777 -ne 'exit(0) if /MuesliListSectionHeader\s*\(\s*title\s*:\s*[A-Za-z_][A-Za-z0-9_]*\.header\s*[,)]/s; exit(1)' || return 1
+  printf '%s' "$view_blob" | perl -0777 -ne 'exit(0) if /TranscriberListSectionHeader\s*\(\s*title\s*:\s*[A-Za-z_][A-Za-z0-9_]*\.header\s*[,)]/s; exit(1)' || return 1
   grep -q 'Group by' <<< "$view_blob" || return 1
   grep -q 'MeetingsGrouping' <<< "$view_blob" || return 1
   grep -q 'groupingUnavailable' <<< "$view_blob" || return 1
   grep -Eq 'folderAccessoryHidden|section\.folderID|sectionFolderID' <<< "$view_blob" || return 1
   today_line="$(printf '%s\n' "$view_blob" | grep -n 'todayBand(' | head -n 1 | cut -d: -f1)"
-  header_line="$(printf '%s\n' "$view_blob" | grep -n 'MuesliListSectionHeader' | head -n 1 | cut -d: -f1)"
+  header_line="$(printf '%s\n' "$view_blob" | grep -n 'TranscriberListSectionHeader' | head -n 1 | cut -d: -f1)"
   [ -n "$today_line" ] && [ -n "$header_line" ] || return 1
   [ "$today_line" -lt "$header_line" ] || return 1
-  if ! grep -q 'MuesliListSelection\.reconciled' <<< "$view_blob"; then
+  if ! grep -q 'TranscriberListSelection\.reconciled' <<< "$view_blob"; then
     grep -q 'MeetingsListLogic\.selectionAfterFinishedCollapse(' <<< "$view_blob" || return 1
     layout_blob="$(landed_show "$layout_rel")" || return 1
     local collapse_body=""
     collapse_body="$(printf '%s' "$layout_blob" | perl -0777 -ne 'if (/static func selectionAfterFinishedCollapse\b[^{]*\{(.*?)\n    \}/s) { print $1 }')"
     [ -n "$collapse_body" ] || return 1
-    grep -q 'MuesliListSelection\.reconciled(' <<< "$collapse_body" || return 1
+    grep -q 'TranscriberListSelection\.reconciled(' <<< "$collapse_body" || return 1
   fi
   grep -Eq 'onChange\(of:[[:space:]]*(order|grouping|groupingPreference)' <<< "$view_blob" || return 1
   nav_suite_passed "$g1" || return 1
@@ -686,9 +686,9 @@ leg5() {
   playbook_out="$(python3 -I "$check_dir/$APP/fork/conversion/check_playbook_scenarios.py" \
     --playbook "$check_dir/$APP/manual-testing-playbook" --catalog "$check_dir/$APP/feature-catalog" 2>/dev/null | tail -n 1 || true)"
   conv_src_out="$(python3 -I "$check_dir/$APP/fork/conversion/convention_check.py" \
-    "$check_dir/$APP/muesli-native/sources" 2>/dev/null | tail -n 1 || true)"
+    "$check_dir/$APP/native/sources" 2>/dev/null | tail -n 1 || true)"
   conv_tests_out="$(python3 -I "$check_dir/$APP/fork/conversion/convention_check.py" \
-    "$check_dir/$APP/muesli-native/tests" 2>/dev/null | tail -n 1 || true)"
+    "$check_dir/$APP/native/tests" 2>/dev/null | tail -n 1 || true)"
   rm -rf "$check_dir"
   python3 - "$baseline_path" "$catalog_out" "$playbook_out" "$conv_src_out" "$conv_tests_out" <<'PY' || return 1
 import re
@@ -833,7 +833,7 @@ gate_log_ok() {
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     case "$name" in
-      "Muesli list selection"|"Muesli key routing"|"Muesli action panel"|"Today overview"|"Meetings bottom edge"|"Meetings preview copy"|"Meetings figures line")
+      "Skilled Transcriber list selection"|"Skilled Transcriber key routing"|"Skilled Transcriber action panel"|"Today overview"|"Meetings bottom edge"|"Meetings preview copy"|"Meetings figures line")
         ;;
       *)
         grep -qF "Suite \"$name\" passed" "$log" || return 1
@@ -866,7 +866,7 @@ leg6() {
   materialize_scratch "$scratch/gate1.log" "$gate1" || return 1
   materialize_scratch "$scratch/gate2.log" "$gate2" || return 1
   [ -s "$build" ] || return 1
-  grep -Eq '^ok    .*: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
+  grep -Eq '^ok    .*: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
   log_head_valid "$build" || return 1
   gate_log_ok "$gate1" || return 1
   gate_log_ok "$gate2" || return 1
@@ -904,7 +904,7 @@ leg7() {
   summary_blob="$(landed_show "$summary_rel")" || return 1
   [ -n "$summary_blob" ] || return 1
   grep -q 'open -g -j' <<< "$summary_blob" || return 1
-  grep -q 'muesli-cli' <<< "$summary_blob" || return 1
+  grep -q 'transcriber-cli' <<< "$summary_blob" || return 1
   grep -Eqi 'nothing[^.]*recording|no-recording|no recording|not recording' <<< "$summary_blob" || return 1
   grep -Eqi 'install' <<< "$summary_blob" || return 1
   return 0

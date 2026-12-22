@@ -8,7 +8,7 @@ $ check_doc_checkers   # baseline tree
 GATE_PASS
 exit=0
 
-$ # one temporary Swift fixture with one lowercase comment added at app/muesli-native/sources/muesli-core/zz-s075-lowercase-fixture.swift
+$ # one temporary Swift fixture with one lowercase comment added at app/native/sources/transcriber-core/zz-s075-lowercase-fixture.swift
 FAIL: convention comment-lowercase is 1, ceiling 0
 exit=1
 

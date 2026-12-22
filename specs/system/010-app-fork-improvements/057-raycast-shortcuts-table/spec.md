@@ -24,7 +24,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | main, built in the clone `~/muesli-recovery/057` at `40385e5`, rebased onto `d81a564`, handed back as `scratch/057.patch`, and landed in the fresh public history `6ebeae95` with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97 |
+| **Branch** | main, built in the clone `~/transcriber-recovery/057` at `40385e5`, rebased onto `d81a564`, handed back as `scratch/057.patch`, and landed in the fresh public history `6ebeae95` with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97 |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 57 of 57 |
 | **Predecessor** | 049-raycast-layout-settings-models |
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Shortcuts page (screen 22, its full-height picture and three new shots), the recorder it drives, its tests, screenshots and records. The tint (053) and the search bars (054) are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the Shortcuts page (screen 22, its full-height picture and three new shots), the recorder it drives, its tests, screenshots and records. The tint (053) and the search bars (054) are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `d81a564` (built from `40385e5`, then rebased).
@@ -116,7 +116,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The comparison images in `~/muesli-recovery/057-work/sbs/` show the default, recording, conflict and search states next to the 4A mockup.
+- **SC-001**: The comparison images in `~/transcriber-recovery/057-work/sbs/` show the default, recording, conflict and search states next to the 4A mockup.
 - **SC-002**: `git apply --check` of `scratch/057.patch` exits 0 on a fresh `d81a564`.
 <!-- /ANCHOR:success-criteria -->
 
@@ -127,7 +127,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Risk | `muesli-list-components.swift` is shared with every list screen | A rebase conflict with 054 | The change is one optional `closeLabel` with the old default |
+| Risk | `list-components.swift` is shared with every list screen | A rebase conflict with 054 | The change is one optional `closeLabel` with the old default |
 | Risk | Delete during recording now clears | A user could turn a shortcut off by accident | Only Delete pressed alone, only while recording, and the switch turns it back on |
 | Dependency | Patch on `d81a564` | Applies only there | `git apply --check` on a fresh checkout |
 <!-- /ANCHOR:risks -->
@@ -137,6 +137,6 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Answered by `093-settings-modal`: Shortcuts moved into the Settings window as a tab (`app/muesli-native/sources/muesli-native-app/settings-window.swift:333-334`), it is no longer a sidebar destination. The 109 responsive sidebar overlay work left the page unchanged.
+- Answered by `093-settings-modal`: Shortcuts moved into the Settings window as a tab (`app/native/sources/native-app/settings-window.swift:333-334`), it is no longer a sidebar destination. The 109 responsive sidebar overlay work left the page unchanged.
 - What still differs from the mockup is listed in `implementation-summary.md` and `audit.md`.
 <!-- /ANCHOR:questions -->

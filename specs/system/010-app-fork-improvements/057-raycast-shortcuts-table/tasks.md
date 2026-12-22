@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/057`. `W` is the work folder `~/muesli-recovery/057-work`.
+`C` is the clone `~/transcriber-recovery/057`. `W` is the work folder `~/transcriber-recovery/057-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -45,7 +45,7 @@ contextType: "general"
 
 - [x] T010 Table, search and conflict logic (`shortcuts-table-layout.swift`).
 - [x] T011 Page as search bar, pinned column header, table, Options group, action bar and Command-K (`shortcuts-view.swift`).
-- [x] T012 Recorder: held modifiers and Delete to clear (`hotkey-shortcut-recorder.swift`); `closeLabel` on the action bar (`muesli-list-components.swift`).
+- [x] T012 Recorder: held modifiers and Delete to clear (`hotkey-shortcut-recorder.swift`); `closeLabel` on the action bar (`list-components.swift`).
 - [x] T013 Tests (`shortcuts-table-tests.swift`) and the suite in `scripts/fork.sh`.
 - [x] T014 Render harness: preview value, conflict seed and reset, three new shots, full height 3000.
 - [x] T015 Catalog, playbooks, folder READMEs, the app changelog entry; three shifted anchors moved.
@@ -134,7 +134,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; the pictures use the harness fixtures
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

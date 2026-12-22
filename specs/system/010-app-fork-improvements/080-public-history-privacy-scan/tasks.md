@@ -37,7 +37,7 @@ contextType: "implementation"
 - [x] T001 L Record the before-state: HEAD, branches, tags, remote refs and `git status --porcelain` (`W/baseline.txt`). Verify: the file names HEAD `154` commits on main, the worktree refs, zero tags and a clean status. Evidence 2026-12-16: HEAD had grown to 163 commits since planning, and the status held one modified file from a peer session, which the after-state matches.
 - [x] T002 [D] L Answer Q1 to Q5 and record them in `spec.md` section 11 (`spec.md`). Verify: each question has a dated answer or accepted default, including the secret scanner install choice in Q1.
 - [x] T003 L Create the temp output folder outside the repository and prove it is outside (`W/temp-path.txt`). Verify: the path starts with `${TMPDIR}` or another operator-approved location outside `R`.
-- [x] T004 L Record tool and blocklist preconditions (`W/preconditions.txt`). Verify: `muesli-cli` exists at `/Applications/Muesli.app/Contents/MacOS/muesli-cli`, and the approved scanner is installed outside the repository only after Q1 says yes.
+- [x] T004 L Record tool and blocklist preconditions (`W/preconditions.txt`). Verify: `transcriber-cli` exists at `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`, and the approved scanner is installed outside the repository only after Q1 says yes.
 <!-- /ANCHOR:phase-0 -->
 
 ---
@@ -55,7 +55,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Email, name, title and path scan
 
-- [x] T020 L Build the temp blocklist at run time from `/Applications/Muesli.app/Contents/MacOS/muesli-cli speakers people` and `muesli-cli meetings list` outside the repository (`W/blocklist/`). Verify: both temp files exist outside `R`, are unreadable in the report, and no blocklist word was written under `R`.
+- [x] T020 L Build the temp blocklist at run time from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli speakers people` and `transcriber-cli meetings list` outside the repository (`W/blocklist/`). Verify: both temp files exist outside `R`, are unreadable in the report, and no blocklist word was written under `R`.
 - [x] T021 L Run the email pattern over history, commit author and committer headers and the current tracked tree (`W/email-summary.txt`). Verify: counts, commit ids and triage classes are recorded; public GitHub noreply and `example.com` fixtures are classed harmless and personal addresses private.
 - [x] T022 L Run the person, meeting title and company domain blocklist over every commit tree and the current tracked tree (`W/name-summary.txt`). Verify: counts and commit ids only are recorded, and zero raw names or titles appear.
 - [x] T023 L Run the path and asset check for private local paths, screenshots and audio in history (`W/path-summary.txt`). Verify: count and commit ids only; known leads `aa87809`, `fad49d6` and the older history file titles are explicitly accounted for.
@@ -168,7 +168,7 @@ Closure note, 2026-12-18 (recD lane): the packet closes on the fresh public hist
 ## Security
 
 - [x] CHK-030 [P0] No secret, email address or real person is added to the packet; fixtures only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`
 - [x] CHK-032 [P1] Any live secret is rotated first through its provider and its value never enters a tracked file
 <!-- /ANCHOR:security -->
 

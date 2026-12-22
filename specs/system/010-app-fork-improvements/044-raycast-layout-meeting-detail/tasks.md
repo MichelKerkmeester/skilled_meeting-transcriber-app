@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/044`. `W` is the work folder `~/muesli-recovery/044-work` with its render script, gate logs, renders and build log.
+`C` is the clone `~/transcriber-recovery/044`. `W` is the work folder `~/transcriber-recovery/044-work` with its render script, gate logs, renders and build log.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone the nested repo at `b0a1090` into C and a clean copy into `~/muesli-recovery/044-base`; use the cache `~/Library/Caches/muesli-fork-recovery-044`. Verify: `W/gate-baseline.log` prints `1983 tests in 173 suites passed`.
+- [x] T001 Clone the nested repo at `b0a1090` into C and a clean copy into `~/transcriber-recovery/044-base`; use the cache `~/Library/Caches/transcriber-fork-recovery-044`. Verify: `W/gate-baseline.log` prints `1983 tests in 173 suites passed`.
 - [x] T002 Take the checker baseline on the clean copy. Verify: anchors `violations=42`, playbook 0, convention 21 and 0.
 - [x] T003 Write the pure seams and seven suites, registered in `TEST_FILTERS` (`meeting-detail-chrome.swift`, `meeting-detail-chrome-tests.swift`, `scripts/fork.sh`). Verify: the focused run passes once the expected short time reads `9:00`.
 <!-- /ANCHOR:phase-1 -->
@@ -45,8 +45,8 @@ contextType: "general"
 
 - [x] T010 Slim header, page keys, panel, pages and alerts; old header removed (`meeting-detail-view.swift`).
 - [x] T011 Player row and key cap; a people popover a key can open (`meeting-recording-player-view.swift`, `meeting-participants-view.swift`).
-- [x] T012 Floating composer, shared panel state, saved recording symbol, folder band, chevron, card actions (`dashboard-root-view.swift`, `meeting-chat-view.swift`, `meetings-view.swift`, `meetings-list-layout.swift`, `muesli-list-components.swift`, `meetings-today-overview.swift`).
-- [x] T013 Today wording (`settings-view.swift`, `meeting-join-default-action.swift`, `muesli-controller.swift` comments).
+- [x] T012 Floating composer, shared panel state, saved recording symbol, folder band, chevron, card actions (`dashboard-root-view.swift`, `meeting-chat-view.swift`, `meetings-view.swift`, `meetings-list-layout.swift`, `list-components.swift`, `meetings-today-overview.swift`).
+- [x] T013 Today wording (`settings-view.swift`, `meeting-join-default-action.swift`, `controller.swift` comments).
 - [x] T014 Screenshot fixtures and three new shots (`screenshot-reference-render-tests.swift`).
 - [x] T015 Catalog: meeting detail rewritten, 30 more entries edited, origin row moved to the new feature, anchors repointed.
 - [x] T016 Playbook: MUE-082 rewritten and 70 more files edited by hand and by two reviewed replacement passes; index summaries synced.
@@ -136,7 +136,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

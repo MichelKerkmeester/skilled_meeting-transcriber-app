@@ -102,7 +102,7 @@ Add `fork.sh previews` and the `gate.sh` call, the `.gitignore` line, the user g
 ## 6. DEPENDENCIES
 
 - 087 to 095 landed. 087 and 090 rebuild Meetings and Templates, 091 and 093 touch the dashboard root and move Settings into a window, 088 and 089 rebuild Dictionary and People, 092 and 094 touch Chat and recording, and 095 restyles every icon.
-- Xcode with the `MuesliNativeAppCore` scheme for the gate leg.
+- Xcode with the `TranscriberAppCore` scheme for the gate leg.
 <!-- /ANCHOR:dependencies -->
 
 ---

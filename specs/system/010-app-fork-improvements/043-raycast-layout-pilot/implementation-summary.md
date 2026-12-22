@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "The Meetings list of muesli is a Raycast keyboard list with shared pieces, a search-first top, one-line rows, a detail pane, an action bar, a Command-K action panel, the composer behind Command-J and a Today band, handed back as a patch on top of 041."
+description: "The Meetings list of Skilled Transcriber is a Raycast keyboard list with shared pieces, a search-first top, one-line rows, a detail pane, an action bar, a Command-K action panel, the composer behind Command-J and a Today band, handed back as a patch on top of 041."
 trigger_phrases:
   - "raycast layout pilot implementation summary"
-  - "muesli meetings keyboard list summary"
+  - "Skilled Transcriber meetings keyboard list summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,10 +15,10 @@ _memory:
     next_safe_action: "Apply 041.patch then 043.patch, build, install"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-view.swift"
+      - "transcriber-app/native/sources/native-app/list-components.swift"
+      - "transcriber-app/native/sources/native-app/list-keyboard.swift"
+      - "transcriber-app/native/sources/native-app/meetings-today-overview.swift"
+      - "transcriber-app/native/sources/native-app/meetings-view.swift"
     completion_pct: 100
     open_questions: []
     answered_questions: []
@@ -89,7 +89,7 @@ Pure seams and tests first, then the views by hand in the clone, then records. T
 | Baseline gate at the base | `Test run with 1958 tests in 168 suites passed after 49.256 seconds.` |
 | Final gates | `Test run with 1980 tests in 173 suites passed after 55.123 seconds.` and `after 52.458 seconds.` (+22 tests, +5 suites: the five new suites; no baseline name missing) |
 | Earlier full run | `1980 tests in 173 suites failed with 1 issue`: the dictionary CLI test "the live write environment posts the notice the app's relay listens for", which passed alone and in both final runs |
-| Build | `fork.sh build` with the 043 cache: `ok    .../muesli-fork-recovery-043/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`; the first try failed fetching packages while the route ran over a VPN |
+| Build | `fork.sh build` with the 043 cache: `ok    .../transcriber-fork-recovery-043/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`; the first try failed fetching packages while the route ran over a VPN |
 | Checkers | anchors 1, playbook 0 (269 for 269), convention 21 and 0, as at baseline |
 | Render | `wrote 97 pictures`; the meeting shots reviewed |
 | Patch | `git apply --check` on a fresh `250fa18` with `041.patch` applied: exit 0 |

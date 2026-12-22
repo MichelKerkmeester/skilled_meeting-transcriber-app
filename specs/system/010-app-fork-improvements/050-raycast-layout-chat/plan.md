@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/050` at `40385e5` (moved from `31e36ad` through `855f64e` and `4391285`); `~/muesli-recovery/050-base` is a clean `40385e5` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-050`, seeded from the 048 SwiftPM cache |
-| **Work folder** | `~/muesli-recovery/050-work`: scripts, gate, build and render logs, before and after renders, comparison images |
+| **Clone** | `~/transcriber-recovery/050` at `40385e5` (moved from `31e36ad` through `855f64e` and `4391285`); `~/transcriber-recovery/050-base` is a clean `40385e5` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-050`, seeded from the 048 SwiftPM cache |
+| **Work folder** | `~/transcriber-recovery/050-work`: scripts, gate, build and render logs, before and after renders, comparison images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
-`MeetingChatView` serves both the Chat page and the floating composer. The page gets its own top bar and composer bottom line behind `docked == false`, built from the shared pieces (`muesliListSearchBar`, `muesliScopeChip`, `MuesliShortcutHint`). The floating panel keeps its header and footer unchanged.
+`MeetingChatView` serves both the Chat page and the floating composer. The page gets its own top bar and composer bottom line behind `docked == false`, built from the shared pieces (`transcriberListSearchBar`, `transcriberScopeChip`, `TranscriberShortcutHint`). The floating panel keeps its header and footer unchanged.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -52,8 +52,8 @@ contextType: "general"
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `ChatIndexLogic` and `ChatIndexShortcuts` (new, `chat-index-layout.swift`): day sections, search, selection, row accessories and the list keys; `MeetingChatStore.messageCounts` counts questions and answers per chat. The list reuses `ActivityListModel`, `MuesliListRow`, `MuesliListSectionHeader`, `ActivityActionPanelOverlay` and `MuesliActionBar`.
-- `MuesliKeyedSegments` (new, `muesli-keyed-segments.swift`): the meeting header's segment drawing, now used by the meeting header and the Chat page.
+- `ChatIndexLogic` and `ChatIndexShortcuts` (new, `chat-index-layout.swift`): day sections, search, selection, row accessories and the list keys; `MeetingChatStore.messageCounts` counts questions and answers per chat. The list reuses `ActivityListModel`, `TranscriberListRow`, `TranscriberListSectionHeader`, `ActivityActionPanelOverlay` and `TranscriberActionBar`.
+- `TranscriberKeyedSegments` (new, `transcriber-keyed-segments.swift`): the meeting header's segment drawing, now used by the meeting header and the Chat page.
 - `ChatTerminalPage` hands the Chat and Terminal switch to the chat view as `pageBarAccessory`, and draws a bar with only the switch on the Terminal face.
 - `MeetingChatView.pageBar`: the 48 point line. `pageFooter`: the action-bar-style bottom line. `dockedFooter`: the floating composer's footer, moved unchanged.
 - `MeetingChatComposerKeys.key(keyCode:flags:)`: one key press to a composer key; `escapeAction(isAnswering:closesPanel:)`: stop, close or nothing. `MeetingChatShortcuts.send` is `⌘↵`, `stop` is `esc`.

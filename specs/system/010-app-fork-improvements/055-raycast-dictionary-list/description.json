@@ -3,7 +3,7 @@
   "description": "The Dictionary as the approved option 2A: a Raycast one-line list with a plain search bar and scope chip, inline editing on Return, a Command-K panel per word and multi-select with a bulk bar",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "dictionary",
     "one-line list",
     "inline edit",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-dictionary-list",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

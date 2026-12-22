@@ -73,8 +73,8 @@ _memory:
 5. **Heading helper.** `promptHeadings` reads `##` and `###` headings and skips fenced examples. The layout it builds keeps each heading at its level. A callout states how many headings it found and how many sections would keep only the text written under them, with "Create layout from headings" and "Keep instructions only".
 6. **Preview.** With no layout the preview lists the sections the instructions ask for and says the output depends on the meeting. "Instruction tail" reads "What is sent to the model".
 7. **Starters.** The detail carries Starter and, for Auto, Fallback badges, the Auto callout and the starter callout, and labels its blocks Instructions and Output layout.
-8. **No native dropdown.** "Start from a starter" moved from a SwiftUI `Menu` to `MuesliMenuButton`, which opens the Menu panel anchored under the button.
-9. **Shared parts.** `muesli-form-parts.swift` adds `MuesliFormSectionHeader`, `MuesliCallout`, `MuesliTagGroup` with `MuesliInsertTag`, and `MuesliPopoverTitle`. The design-system README, the HTML Guided Form entry and two mapping rows document them with the Untitled UI and React Aria references. No color role was added.
+8. **No native dropdown.** "Start from a starter" moved from a SwiftUI `Menu` to `TranscriberMenuButton`, which opens the Menu panel anchored under the button.
+9. **Shared parts.** `form-parts.swift` adds `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup` with `TranscriberInsertTag`, and `TranscriberPopoverTitle`. The design-system README, the HTML Guided Form entry and two mapping rows document them with the Untitled UI and React Aria references. No color role was added.
 10. **Docs.** The templates-manager and template-export-import catalog entries and anchors, the MUE-105 and template transfer playbook scenarios, the pending changelog `v0.1.1.0.md` and the skill reference `templates-and-vocabulary.md`.
 11. **Screenshots.** 57 to 57f re-taken, `57g-templates-instructions-only` and the `form-parts` gallery new, and the whole set of 199 pictures redrawn at `32062b37`.
 
@@ -82,9 +82,9 @@ _memory:
 
 A design review of the built page against the approved design, the design system and macOS conventions made four changes, in `fb845298`:
 
-1. **Shared top edge.** Beside the list the detail started at the window's top while the list's first heading sat 14 points lower. The detail now starts on the line of that heading, read from `MuesliListSectionHeader.topInset`.
+1. **Shared top edge.** Beside the list the detail started at the window's top while the list's first heading sat 14 points lower. The detail now starts on the line of that heading, read from `TranscriberListSectionHeader.topInset`.
 2. **Starter detail matches the editor.** A starter labelled its blocks with a caption inside a card in 16 point reading type, while its empty Output layout used the editor's block header. It now uses the editor's block headers, text area and 12 point type, sans for Instructions and fixed pitch for the layout. Its badges read Default before Fallback, as the list row does.
-3. **Shared text area.** The editor's page-local text well became `MuesliTextAreaChrome` in `muesli-form-parts.swift`, applied with `muesliTextArea(isFocused:isInvalid:)`. The `form-parts` gallery shows it at rest, focused and invalid.
+3. **Shared text area.** The editor's page-local text well became `TranscriberTextAreaChrome` in `form-parts.swift`, applied with `transcriberTextArea(isFocused:isInvalid:)`. The `form-parts` gallery shows it at rest, focused and invalid.
 4. **References.** The design-system README and HTML name the open-source component each guided form part follows, with links and what came from it: Untitled UI's input label and hint text, section headers, Alert, Tags, Dropdown and Textarea, and React Aria's TagGroup, MenuTrigger, Popover and Dialog.
 
 The done-check now binds to the newest app code commit with the packet trailer, a `feat`, `fix` or `style` commit, and checks the text area part and a linked reference for every part.
@@ -116,7 +116,7 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 | `###` headings in scope | `decision.md` section 1.6 names the fix and the build plan step 6 lists it |
 | Start from a starter on the Menu panel | The operator's dropdown rule: a native dropdown that is being rebuilt moves to the custom menu |
 | Chips without token styling inside the editor | `TextEditor` cannot style ranges, as `decision.md` step 4 allowed. The chips carry the token look |
-| One shared `MuesliCallout` with two tones that change only the glyph | A callout explains or offers, so it carries no status hue, as the color ledger rations hue for state |
+| One shared `TranscriberCallout` with two tones that change only the glyph | A callout explains or offers, so it carries no status hue, as the color ledger rations hue for state |
 <!-- /ANCHOR:decisions -->
 
 ---

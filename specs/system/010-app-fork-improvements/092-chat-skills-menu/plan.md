@@ -39,7 +39,7 @@ The rules live in a pure type: `ChatSkillsMenu` groups the catalog by source, ap
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] 091 passed its gates, per `~/muesli-recovery/builds/q091-summary.md`: 2984 tests in 257 suites twice
+- [x] 091 passed its gates, per `~/transcriber-recovery/builds/q091-summary.md`: 2984 tests in 257 suites twice
 - [x] Option A of `decision.md` approved by the operator with the design system instruction
 - [x] Defaults named in the brief: hiding is menu only, Meeting and Daily sit in Yours, the proposed lines are used
 - [x] The operator's dropdown and component-reference rules read, and the c107 reference read for 092
@@ -58,15 +58,15 @@ The rules live in a pure type: `ChatSkillsMenu` groups the catalog by source, ap
 
 | Layer | Owner | Change |
 |-------|-------|--------|
-| Catalog | `MuesliHistoryTask.catalog(custom:)` | `Source`, `imported` and a real line for every template |
+| Catalog | `TranscriberHistoryTask.catalog(custom:)` | `Source`, `imported` and a real line for every template |
 | Templates | `MeetingTemplateDefinition.summary`, `CustomMeetingTemplate.summary` and `origin` | Built-in lines, optional custom description and origin, kept by a merge |
 | Config | `AppConfig.chatHiddenSkillIDs`, `chatSkillOrder` | Two optional stored lists |
 | Model | `ChatSkillsMenu`, `ChatSkillGroup` | Groups, order, moves, drops, hiding, matching, preview, badges, editor draft |
-| Menu panel | `MuesliAction`, `MuesliActionSection`, `MuesliActionPanel`, `MuesliContextMenuLayout`, `MuesliMenuTrigger` | Description line, note, search-only rows, notice, preview, shared row and header, estimate and height cap |
+| Menu panel | `TranscriberAction`, `TranscriberActionSection`, `TranscriberActionPanel`, `TranscriberContextMenuLayout`, `TranscriberMenuTrigger` | Description line, note, search-only rows, notice, preview, shared row and header, estimate and height cap |
 | Chat view | `MeetingChatView`, `ChatSkillsButtonLabel` | Sparkle trigger, "/" list, plus page, sheet |
 | Sheet | `ChatSkillsManagerView`, `ChatSkillsManagerKeys` | List, detail pane, drag and keys, edit, duplicate, delete, open in Templates |
-| Editor | `SkillEditorDraft`, `MeetingTemplatesManagerView`, `MuesliController` | Description field, import keeps the description, origin on create |
-| Design system | `README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
+| Editor | `SkillEditorDraft`, `MeetingTemplatesManagerView`, `TranscriberController` | Description field, import keeps the description, origin on create |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -113,7 +113,7 @@ The rules live in a pure type: `ChatSkillsMenu` groups the catalog by source, ap
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-This packet builds on the 091 commit `11c23777` and its `MuesliMenuTrigger`, row badges and wider panel.
+This packet builds on the 091 commit `11c23777` and its `TranscriberMenuTrigger`, row badges and wider panel.
 <!-- /ANCHOR:dependencies -->
 
 ---

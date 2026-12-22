@@ -15,7 +15,7 @@
     "trigger_phrases": [
       "app docs to skill references",
       "phase 72 app docs",
-      "muesli app references",
+      "Skilled Transcriber app references",
       "references app folder",
       "docs audit verdicts",
       "app docs move",
@@ -32,43 +32,43 @@
       "skill",
       "references",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "folder",
       "audit",
       "verdicts",
       "move",
-      "plan",
-      "rewrite"
+      "plan"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "references/README.md",
-      "references/system-map.md",
-      "references/app/README.md",
-      "app/ARCHITECTURE.md",
-      "app/README.md",
+      "implementation-summary.md",
       "app/database-schema.md",
-      "app/AGENTS.md",
       "app/CONTRIBUTING.md",
-      "app/muesli-native/README.md",
-      "changelog/README.md",
-      "app/muesli-native/sources/muesli-native-app/models.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-row-layout.swift",
-      "app/scripts/cleanup_model_catalog.py",
-      "scripts/fork.sh",
-      "references/app/cleanup-model-updates.md"
+      "app/ARCHITECTURE.md",
+      "app/AGENTS.md",
+      "app/design-system/styles/mapping.md",
+      "app/design-system/README.md",
+      "app/docs/dictation-recovery-dev-testing.md",
+      "app/docs/models/cleanup-models.json",
+      "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/spec.md",
+      "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/tasks.md",
+      "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/checklist.md",
+      "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/implementation-summary.md",
+      "specs/system/010-app-fork-improvements/spec.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/spec.md",
         "source": "derived"
       },
       {
@@ -80,13 +80,13 @@
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "tasks.md",
+        "path": "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/tasks.md",
         "source": "derived"
       },
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "acceptance-criteria.md",
+        "path": "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/acceptance-criteria.md",
         "source": "derived"
       },
       {
@@ -96,21 +96,9 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "references/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
+        "path": "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/implementation-summary.md",
         "source": "derived"
       },
       {
@@ -120,49 +108,61 @@
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "app/AGENTS.md",
-        "source": "derived"
-      },
-      {
         "name": "CONTRIBUTING.md",
         "kind": "doc",
         "path": "app/CONTRIBUTING.md",
         "source": "derived"
       },
       {
-        "name": "models.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
-        "source": "derived"
-      },
-      {
-        "name": "settings-row-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-row-layout.swift",
-        "source": "derived"
-      },
-      {
-        "name": "cleanup_model_catalog.py",
-        "kind": "file",
-        "path": "app/scripts/cleanup_model_catalog.py",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cleanup-model-updates.md",
+        "name": "ARCHITECTURE.md",
         "kind": "doc",
-        "path": "references/app/cleanup-model-updates.md",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-recovery-dev-testing.md",
+        "kind": "doc",
+        "path": "app/docs/dictation-recovery-dev-testing.md",
+        "source": "derived"
+      },
+      {
+        "name": "cleanup-models.json",
+        "kind": "config",
+        "path": "app/docs/models/cleanup-models.json",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/072-app-docs-to-skill-references/checklist.md",
         "source": "derived"
       },
       {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,12 +192,6 @@
         "source": "derived"
       },
       {
-        "name": "Skilled Transcriber",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -208,11 +202,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Overview Nothing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Every tracked markdown document reaches one sk-doc target",
     "created_at": "2026-12-14T18:37:07.724Z",
-    "last_save_at": "2026-12-17T00:48:46.719Z",
+    "last_save_at": "2026-12-21T23:51:07.264Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,15 +220,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:eba05bc1f50604e2f4b26ec948263e83e86f7aa80ce66d10e029a46c121a5dbd",
+    "source_fingerprint": "sha256:e2c1bb40cd3767d26e012c5323db6e9afcd85ca36a4057804d14e3142d0f0898",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "044f1e177c643b1ff5ebe126430e29f0d53397a3ba4fc1965fe16c43df568a65",
-      "plan.md": "a3eeaa89958db52caf69e346e8cd62da48d6ff1fe7688e5cd0423e57fb6280f9",
-      "tasks.md": "ba2b900fb949f7e47cebbd3547c7b471b28373ae7bd982b9bd0f61a737aa6ba1"
+      "spec.md": "2ab6bfda5ce84d7b1d82848bc7ac0bda418f2b98788e5c8c9c81d0394f64292c",
+      "plan.md": "4c77cce49dfe7409b7270c5273fc9678d29c6aac63611e761dbb8fadd1921fd3",
+      "tasks.md": "d7ef1d28ed42fc61b83b0b788b7cb829952c63e248c32aa4b4b26035d1366a06",
+      "implementation-summary.md": "c76844c440ce11889e6cc5da4167edcd75f2a855a3e4a9ebb63c042a9c46b863"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

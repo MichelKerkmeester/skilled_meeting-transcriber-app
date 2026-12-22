@@ -47,8 +47,8 @@ It does **not** change the model catalog, the download engine, the model store, 
 **Dependencies**:
 
 - `056-raycast-models-list`, whose row order and status chip this packet restates.
-- `MuesliSettingControl(controller:id:)` for `bodhan_language`, `cohere_language` and `qwen_language` (`muesli-settings-definitions.swift:590`), and the Bodhan precision picker that selects a variant (`models-view.swift:1863-1879`).
-- `MuesliListMetrics.rowHeight` at 36 points (`muesli-list-components.swift:159`), which the chips must respect or change deliberately.
+- `TranscriberSettingControl(controller:id:)` for `bodhan_language`, `cohere_language` and `qwen_language` (`settings-definitions.swift:590`), and the Bodhan precision picker that selects a variant (`models-view.swift:1863-1879`).
+- `TranscriberListMetrics.rowHeight` at 36 points (`list-components.swift:159`), which the chips must respect or change deliberately.
 - `scripts/fork.sh` `TEST_FILTERS` for the suite this packet extends.
 <!-- /ANCHOR:phase-context -->
 
@@ -102,22 +102,22 @@ the two detail pane defects in the same pass, because they are the same control 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-Read on 2026-12-14 from `muesli-app/native/muesli-native`, planning only, no app run:
+Read on 2026-12-14 from `transcriber-app/native`, planning only, no app run:
 
 ```text
-$ grep -n "static let rowHeight" sources/muesli-native-app/muesli-list-components.swift
+$ grep -n "static let rowHeight" sources/native-app/list-components.swift
 159:    static let rowHeight: CGFloat = 36
 
-$ grep -n "ModelsStatusChip(status\|Text(entry.title)\|Text(entry.size)" sources/muesli-native-app/models-list-layout.swift
+$ grep -n "ModelsStatusChip(status\|Text(entry.title)\|Text(entry.size)" sources/native-app/models-list-layout.swift
 334:            Text(entry.title)
 345:                Text(entry.size)
 353:            ModelsStatusChip(status: entry.status)
 
-$ grep -n "Text(\"Precision\")\|frame(width: rem(100))" sources/muesli-native-app/models-view.swift
+$ grep -n "Text(\"Precision\")\|frame(width: rem(100))" sources/native-app/models-view.swift
 1864:                        Text("Precision")
 1877:                        .frame(width: rem(100))
 
-$ grep -n "let title: String\|let size: String\|var status" sources/muesli-native-app/models-list-layout.swift
+$ grep -n "let title: String\|let size: String\|var status" sources/native-app/models-list-layout.swift
 103:    let title: String
 104:    let size: String
 107:    var status: ModelsListStatus
@@ -217,7 +217,7 @@ has no width frame, while the Language label above it has `.frame(width: rem(64)
 | Risk | Chips make the 36 point row taller | Fewer rows fit and the list rhythm changes | One chip row at metadata size inside the same height, proven by the render; a taller row needs a decision |
 | Risk | A chip's menu opens over the next row | The list jumps when a menu closes | The menu is a popover anchored to the chip, as the model picker already is in chat |
 | Risk | The row becomes three tap targets | Double click to open stops working | The body keeps its select and activate gestures; each chip consumes only its own click, pinned by a hit test |
-| Dependency | `MuesliSettingControl` and the Bodhan precision picker | The chips must use the existing setters | Reuse both; no new setting and no second write path |
+| Dependency | `TranscriberSettingControl` and the Bodhan precision picker | The chips must use the existing setters | Reuse both; no new setting and no second write path |
 | Dependency | `scripts/fork.sh` `TEST_FILTERS` | A suite not listed never runs in the gate | Add the suite in the same commit as the test |
 <!-- /ANCHOR:risks -->
 
@@ -231,7 +231,7 @@ has no width frame, while the Language label above it has `.frame(width: rem(64)
 | Q1 | What fixed width does the status column take? | Too narrow truncates "Downloaded, update available", too wide pushes the name | Measure the widest label at the metadata size and fix the column to that, around 96 points. The pill stays left-aligned inside it | default taken under the overnight directive, 2026-12-17: fixed 96 point column in `ModelsListRowLayout.statusColumnWidth`, pinned by `widestStatusLabelFitsTheFixedColumn` in `models-list-layout-tests.swift`. revised by the UI review fixes, 2026-12-17: the status copy "Not downloaded" as plain tertiary text keeps the pill's padding so every label starts at one x, and at Inter Medium 11 it measures 86.5 points, so `ModelsListRowLayout.statusColumnWidth` moved from 96 to 100 points and the width test adds the dot only for Active. Default taken under the review-fix pass, 2026-12-17: the review's suggested copy, reversible by one label and one constant, and the operator can still pick other copy |
 | Q2 | Does the row show a chip when the model has one value only? | A chip that opens a one-item menu is noise, but an empty space is worse | Show the chip, disabled, with its single value, so the column reads consistently | default taken under the overnight directive, 2026-12-17: one-value setting draws a disabled chip with its value and the reason "Only one value is available." |
 | Q3 | Does a Precision change from a row ask before it downloads or switches? | The variant is a different model file, and the active model may change | Yes for a download, no for a variant already on disk. The pane's existing confirmation is reused | default taken under the overnight directive, 2026-12-17: `ModelsRowChipResolver.precisionChoice` selects an on-disk variant without a prompt and asks before downloading a missing variant |
-| Q4 | Does the row keep 36 points with chips? | Row density is the list's whole rhythm | Yes: chips at metadata size on the row's trailing group, no second line. Q4 is settled by the first render | default taken under the overnight directive, 2026-12-17: `ModelsListRowLayout.rowHeight` stays at `MuesliListMetrics.rowHeight` of 36 points, pinned by `rowOrderAndStatusColumn` |
+| Q4 | Does the row keep 36 points with chips? | Row density is the list's whole rhythm | Yes: chips at metadata size on the row's trailing group, no second line. Q4 is settled by the first render | default taken under the overnight directive, 2026-12-17: `ModelsListRowLayout.rowHeight` stays at `TranscriberListMetrics.rowHeight` of 36 points, pinned by `rowOrderAndStatusColumn` |
 | Q5 | Where does the status column start, before the glyph or inside a section inset? | It decides whether the column is part of the row or of the list | Part of the row, so selection and hover cover it and the alignment survives a window resize | default taken under the overnight directive, 2026-12-17: the fixed status cell is the first element inside `ModelsListRow`, before the glyph |
 | Q6 | Does the detail pane's Download button shrink, or does the pane's button group become full width? | The screenshot shows an oversized button, but a full-width primary is also a valid pattern | Shrink to the card's control height at `rem(28)` and its 10 point padding, beside the other actions. Do not widen the group | default taken under the overnight directive, 2026-12-17: the Precision label takes the 64 point label column and Download uses `modelCardButton` at `rem(28)` beside the other actions. revised by the UI review fixes, 2026-12-17: `git show 91a8fce3` has no change to `modelCardButton`, which already had `minHeight: rem(28)` before the work, so the Download button fix is recorded as not reproduced and no code change was made. The Bodhan Flex pane now puts the Precision label on its own line under Language in the same 64 point label column, so the Language picker shows its value again |
 <!-- /ANCHOR:questions -->

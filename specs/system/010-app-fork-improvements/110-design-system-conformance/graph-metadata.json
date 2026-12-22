@@ -58,20 +58,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/manual.md",
       "specs/system/010-app-fork-improvements/107-component-library-reference/decision.md",
       "app/design-system/components.json",
       "app/design-system/component-entry-template.md",
       "app/design-system/tokens/tokens.json",
-      "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
+      "app/native/tests/transcriber-tests/design-system-manifest-tests.swift",
       "scripts/done-check.sh",
-      "app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-slider.swift"
+      "app/native/sources/native-app/inline-table-layout.swift",
+      "app/native/sources/native-app/dictionary-view.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/tests/transcriber-tests/inline-table-tests.swift",
+      "app/native/tests/transcriber-tests/design-system-components-tests.swift",
+      "app/feature-catalog/app-shell/theme.md",
+      "app/design-system/README.md"
     ],
     "entities": [
       {
@@ -111,36 +111,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
         "name": "decision.md",
         "kind": "doc",
         "path": "specs/system/010-app-fork-improvements/107-component-library-reference/decision.md",
@@ -167,7 +137,7 @@
       {
         "name": "design-system-manifest-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
+        "path": "app/native/tests/transcriber-tests/design-system-manifest-tests.swift",
         "source": "derived"
       },
       {
@@ -177,21 +147,51 @@
         "source": "derived"
       },
       {
-        "name": "muesli-inline-table-layout.swift",
+        "name": "inline-table-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift",
+        "path": "app/native/sources/native-app/inline-table-layout.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-inline-table.swift",
+        "name": "dictionary-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
+        "path": "app/native/sources/native-app/dictionary-view.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-slider.swift",
+        "name": "people-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
+        "path": "app/native/sources/native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "inline-table-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/inline-table-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-components-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/design-system-components-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "theme.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/theme.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
         "source": "derived"
       },
       {
@@ -221,7 +221,7 @@
     ],
     "causal_summary": "The contract scaffold of 107 left four pieces open",
     "created_at": "2026-12-17T13:03:00Z",
-    "last_save_at": "2026-12-18T23:18:26.139Z",
+    "last_save_at": "2026-12-21T23:51:17.852Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -232,13 +232,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bcb69ccd0913557d6cca2401c50bab6e45aa6ecf6e1f74edf23381daec5b3368",
+    "source_fingerprint": "sha256:175102a26783fb4c5012260da9250774c516005d21d65561dc7384d5f6edcad8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d2c314f1a6e5649f0b5c0a6d8571129898248af06d768afd2319eaaffae880e8",
-      "plan.md": "d7f35a662fc98080448aeb7088a17f2b3c8a5de1cc128fd51cb65f7699d29424",
-      "tasks.md": "9cb73bbde4561325146d87328db8fe063a11672f0404212e26f02e0a1913db6a",
-      "implementation-summary.md": "ec2e0ec07796eba16de03c64fda2b6ac7cf780e06fe2433709feb0ec8ab35b51"
+      "spec.md": "c55b42f82545751ec730a12115aad9b04ea95e0745a479860e193d7cee711413",
+      "plan.md": "bfa27bcbf6bc7493f0114e49ed6fb17cf3b21ab8837866312846612fb62016b8",
+      "tasks.md": "2dcfe10a8af8955f363bbf55ce3b54e8a036662da8e20336142a25aeb4d504e0",
+      "implementation-summary.md": "22134ba2d98b4f229e1c406e8de209f8c7fdbc006b4c180daa7f4e8d232ef531"
     },
     "last_active_child_id": null,
     "last_active_at": null

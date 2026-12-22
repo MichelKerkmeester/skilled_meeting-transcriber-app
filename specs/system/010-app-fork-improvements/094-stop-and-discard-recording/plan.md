@@ -23,13 +23,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
-| **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/muesli-recovery/q061-work/bin/gate.sh` |
-| **Clone** | `~/muesli-recovery/land/q094b/src`, branch `q094b` from the q095 head `5a5d227e` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
+| **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` |
+| **Clone** | `~/transcriber-recovery/land/q094b/src`, branch `q094b` from the q095 head `5a5d227e` |
 
 ### Overview
 
-`muesli-menu-panel.swift` holds the variant, placement, keyboard, accessibility, model, window and host of the Menu panel v2, plus `MuesliPopUpButton`. `muesli-date-field.swift` adds the custom date field, calendar logic, model, panel view and host. `muesli-custom-panel.swift` and `muesli-folder-sections.swift` serve the custom picker content and the one folder list. `status-panel-menu.swift` builds the status panel pages. Every call site in the conversion map is converted in its B commit, the guard test's allowlist shrinks after each commit, and the final docs and renders pass closes the packet.
+`menu-panel.swift` holds the variant, placement, keyboard, accessibility, model, window and host of the Menu panel v2, plus `TranscriberPopUpButton`. `date-field.swift` adds the custom date field, calendar logic, model, panel view and host. `custom-panel.swift` and `folder-sections.swift` serve the custom picker content and the one folder list. `status-panel-menu.swift` builds the status panel pages. Every call site in the conversion map is converted in its B commit, the guard test's allowlist shrinks after each commit, and the final docs and renders pass closes the packet.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -38,7 +38,7 @@ contextType: "implementation"
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] q095 passed its gates at `5a5d227e`, per `~/muesli-recovery/builds/q095-summary.md`
+- [x] q095 passed its gates at `5a5d227e`, per `~/transcriber-recovery/builds/q095-summary.md`
 - [x] `decision.md` section 7, `round-4/menu-panel-v2.md`, `round-4/conversion-map.md`, `round-3/inventory.md`, `round-3/ordering.md`, `round-3/design-system-menu.md` and the 107 architecture analysis read before writing code
 - [x] The round-three inventory search re-run on the q095 clone and the guard allowlist seeded with today's offenders
 
@@ -55,28 +55,28 @@ contextType: "implementation"
 ## 3. ARCHITECTURE
 
 ```text
-MuesliActionPanel (muesli-list-components.swift)
-  MuesliAction, MuesliActionSection, MuesliActionMark, MuesliActionGroupKind
-  MuesliActionPanelState, MuesliActionPanelLogic, MuesliTypeToSelect
+TranscriberActionPanel (list-components.swift)
+  TranscriberAction, TranscriberActionSection, TranscriberActionMark, TranscriberActionGroupKind
+  TranscriberActionPanelState, TranscriberActionPanelLogic, TranscriberTypeToSelect
   Mark column, back row, value on a row, chevron beside key cap, accentText check
         |
-MuesliMenuPanelModel + MuesliMenuPanelLayout + MuesliMenuPanelKeyboard
-  + MuesliMenuPanelAccessibilityView + MuesliMenuPanelWindow + MuesliMenuPanelHost
-  (muesli-menu-panel.swift, floating borderless non-activating NSPanel at popUpMenu)
+TranscriberMenuPanelModel + TranscriberMenuPanelLayout + TranscriberMenuPanelKeyboard
+  + TranscriberMenuPanelAccessibilityView + TranscriberMenuPanelWindow + TranscriberMenuPanelHost
+  (menu-panel.swift, floating borderless non-activating NSPanel at popUpMenu)
         |
-Triggers: MuesliPopUpButton | MuesliMenuButton | MuesliMenuTrigger | muesliMenuButton | muesliScopeChip
+Triggers: TranscriberPopUpButton | TranscriberMenuButton | TranscriberMenuTrigger | transcriberMenuButton | transcriberScopeChip
         |
 Surfaces: Command-K panels (in-window) | context menus (floating) | status panel (floating)
   | settings and pickers (Pop-up) | chips and inline menus (pull-down) | folder list | tag and
-  speaker and icon panels (MuesliCustomPanelHost)
+  speaker and icon panels (TranscriberCustomPanelHost)
         |
-Date family: MuesliCalendarLogic + MuesliDatePickerModel + MuesliCalendarPanelView
-  + MuesliDatePanelHost + MuesliDateField (muesli-date-field.swift)
+Date family: TranscriberCalendarLogic + TranscriberDatePickerModel + TranscriberCalendarPanelView
+  + TranscriberDatePanelHost + TranscriberDateField (date-field.swift)
         |
 NativeDropdownGuardTests: scans sources, allowlist shrinks to the menu bar and content popovers
 ```
 
-The Menu panel is Tier 2: a pure value model and logic plus a data-driven Root with named slots. `MuesliPopUpButton`, `MuesliMenuButton` and `MuesliMenuTrigger` are the trigger controls. The date field and calendar are Tier 2 in the same family.
+The Menu panel is Tier 2: a pure value model and logic plus a data-driven Root with named slots. `TranscriberPopUpButton`, `TranscriberMenuButton` and `TranscriberMenuTrigger` are the trigger controls. The date field and calendar are Tier 2 in the same family.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -85,7 +85,7 @@ The Menu panel is Tier 2: a pure value model and logic plus a data-driven Root w
 ## 4. IMPLEMENTATION PHASES
 
 1. B1: Menu panel v2 core (marks, groups, back row, value, type-to-select, keyboard table, accessibility tree, floating host), round-three row changes and the guard test.
-2. B2: `MuesliPopUpButton`, `MuesliMenuButton` and the `muesliMenuButton` modifier.
+2. B2: `TranscriberPopUpButton`, `TranscriberMenuButton` and the `transcriberMenuButton` modifier.
 3. B3: context menus move to the floating host at the pointer, item outline and showMenu action.
 4. B4: status bar panel replaces the status item `NSMenu`.
 5. B5: native App menu About and Services and order fixes.
@@ -94,7 +94,7 @@ The Menu panel is Tier 2: a pure value model and logic plus a data-driven Root w
 8. B8: export format moved to the Export page and `ExportFormatAccessory` removed.
 9. B9: scope chips and the shared table sort chip.
 10. B10: remaining inline menus.
-11. B11: pickers to `MuesliPopUpButton`, the custom date field and calendar and every `DatePicker`.
+11. B11: pickers to `TranscriberPopUpButton`, the custom date field and calendar and every `DatePicker`.
 12. B12: folder list builder, speaker picker, tag picker, template icon grid, chat history list and recap sources checkbox pull-down.
 13. B13: narrow meeting header Actions button and M23 to M26 removal, wide re-transcribe pull-down.
 14. B14: Command-K copy and order pass P1 to P11 and context menu copy.

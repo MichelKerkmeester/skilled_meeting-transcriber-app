@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/046`. `W` is the work folder `~/muesli-recovery/046-work` with its render script, set check, gate logs, renders and build log.
+`C` is the clone `~/transcriber-recovery/046`. `W` is the work folder `~/transcriber-recovery/046-work` with its render script, set check, gate logs, renders and build log.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone the nested repo at `d5120de` into C and a clean copy into `~/muesli-recovery/046-base`; use the cache `~/Library/Caches/muesli-fork-recovery-046`. Verify: `W/gate-baseline.log` prints `2034 tests in 184 suites passed`.
+- [x] T001 Clone the nested repo at `d5120de` into C and a clean copy into `~/transcriber-recovery/046-base`; use the cache `~/Library/Caches/transcriber-fork-recovery-046`. Verify: `W/gate-baseline.log` prints `2034 tests in 184 suites passed`.
 - [x] T002 Take the checker baseline on the clean tree. Verify: anchors `violations=42`, playbook 0, convention 21 and 0.
 - [x] T003 Write the pure seams and five suites, registered in `TEST_FILTERS` (`global-search-layout.swift`, `sidebar-order.swift`, `global-search-layout-tests.swift`, `sidebar-layout-tests.swift`, `scripts/fork.sh`). Verify: `W/gate-new2.log` prints `81 tests in 11 suites passed`.
 <!-- /ANCHOR:phase-1 -->
@@ -43,9 +43,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Search panel: scope menu, one-line result and person rows, action bar, action panel and its keys, caret back to the field (`global-search-panel.swift`, `muesli-list-components.swift`).
+- [x] T010 Search panel: scope menu, one-line result and person rows, action bar, action panel and its keys, caret back to the field (`global-search-panel.swift`, `list-components.swift`).
 - [x] T011 Sidebar: sections, 32 point rows, Search row, count and hover key, tooltips, drops and moves within a section (`sidebar-view.swift`, `sidebar-order.swift`).
-- [x] T012 View menu from `SidebarShortcuts` and the route it calls (`app-delegate.swift`, `muesli-controller.swift`).
+- [x] T012 View menu from `SidebarShortcuts` and the route it calls (`app-delegate.swift`, `controller.swift`).
 - [x] T013 Gray New tag (`new-feature-badge.swift`).
 - [x] T014 Screenshot fixtures: 46 at the panel's size, 46b and 46c new (`screenshot-reference-render-tests.swift`).
 - [x] T015 Catalog: global search, sidebar, sidebar order, app menus, people directory and the root catalog edited, four fork rows added, anchors repointed; 10 catalog files.
@@ -136,7 +136,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

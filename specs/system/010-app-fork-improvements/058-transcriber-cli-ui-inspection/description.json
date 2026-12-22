@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/058-transcriber-cli-ui-inspection",
+  "description": "Agents checked the real Skilled Transcriber window with macOS computer-use tools",
+  "keywords": [
+    "agents",
+    "checked",
+    "real",
+    "Skilled Transcriber",
+    "window",
+    "macos",
+    "computer-use",
+    "tools"
+  ],
+  "lastUpdated": "2026-12-18T19:59:10.274Z",
+  "specId": "058",
+  "folderSlug": "transcriber-cli-ui-inspection",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

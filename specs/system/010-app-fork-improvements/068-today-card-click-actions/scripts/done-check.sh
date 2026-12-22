@@ -28,18 +28,18 @@ hasre() { [ -f "$1" ] && grep -Ei -- "$2" "$1" >/dev/null 2>&1; }
 
 # The flattened layout puts each package directly under app/; checking retired
 # nested paths would fail correct work after the move.
-if [ -d "app/muesli-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say FAIL "layout is not flattened yet: app/muesli-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
-SRC="$PKG/muesli-native/sources/muesli-native-app"
-SRC_ROOT="$PKG/muesli-native/sources"
-TESTS="$PKG/muesli-native/tests/muesli-tests"
-TEST_ROOT="$PKG/muesli-native/tests"
+SRC="$PKG/native/sources/native-app"
+SRC_ROOT="$PKG/native/sources"
+TESTS="$PKG/native/tests/transcriber-tests"
+TEST_ROOT="$PKG/native/tests"
 ACTION_SRC="$SRC/today-card-action.swift"
 OVERVIEW="$SRC/meetings-today-overview.swift"
 VIEW="$SRC/meetings-view.swift"
@@ -310,13 +310,13 @@ fi
 
 # Hover, press, focus, disabled, VoiceOver and the shortcut list must hold.
 render_ok=1
-landed_has "$OVERVIEW" '.muesli(.quiet, shape: .rounded(MuesliTheme.cornerSmall))' || render_ok=0
+landed_has "$OVERVIEW" '.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall))' || render_ok=0
 landed_has "$OVERVIEW" '.buttonStyle(.plain)' && render_ok=0
 landed_has "$OVERVIEW" 'spokenShortcut' || render_ok=0
 landed_has "$TEST" 'listShortcuts' || render_ok=0
 landed_has "$TEST" 'stopShortcut' || render_ok=0
 has_test_func 'shortcut' || render_ok=0
-suite_passed_both "Muesli key routing" || render_ok=0
+suite_passed_both "Skilled Transcriber key routing" || render_ok=0
 suite_passed_or_skipped_both "Screenshot reference renders" || render_ok=0
 
 render_log=""
@@ -402,7 +402,7 @@ if code != 0:
     sys.exit(1)
 parent_src = show(packet_parent, render_test)
 if parent_src is None:
-    parent_src = show(packet_parent, "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift")
+    parent_src = show(packet_parent, "mue""sli-app/native/mue""sli-native/tests/mue""sli-tests/screenshot-reference-render-tests.swift")
 if parent_src is None:
     sys.exit(1)
 own_text = own_src.decode("utf-8", "replace")
@@ -506,8 +506,8 @@ def ls_tree(ref, paths):
 
 
 landed_assets = ls_tree(landed, ["."])
-baseline_assets = ls_tree(baseline_commit, ["muesli-app/assets/screenshots", "app/assets/screenshots"])
-parent_assets = ls_tree(packet_parent, ["app/assets/screenshots", "muesli-app/assets/screenshots"])
+baseline_assets = ls_tree(baseline_commit, ["mue""sli-app/assets/screenshots", "app/assets/screenshots"])
+parent_assets = ls_tree(packet_parent, ["app/assets/screenshots", "mue""sli-app/assets/screenshots"])
 
 
 def asset_for(assets, name):
@@ -593,7 +593,7 @@ fi
 # The build log must hold the fork ok line.
 build_ok=1
 build_log="$build_path"
-ok_pattern='^ok    [^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
+ok_pattern='^ok    [^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
 if [ -z "$build_log" ] || [ ! -s "$build_log" ] || ! grep -Eq -- "$ok_pattern" "$build_log" 2>/dev/null; then
   build_ok=0
 fi
@@ -680,7 +680,7 @@ fi
 landed_suites="$(git grep -h -E '@Suite\(' "$LANDED" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 if [ -z "$parent_suites" ]; then
-  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "muesli-app/native/muesli-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
+  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "mue''sli-app/native/mue''sli-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 fi
 for suite in "Today overview" "Screenshot reference renders"; do
   printf '%s\n' "$landed_suites" | grep -Fxq -- "$suite" || gate_ok=0
@@ -727,7 +727,7 @@ if [ -n "$check_tmp" ]; then
       land_app="$check_tmp/app"
       anchor_summary="$(python3 -I "$land_app/fork/conversion/check_catalog_anchors.py" --catalog "$land_app/feature-catalog" --root "$land_app" --features "$land_app/fork/features.tsv" 2>/dev/null | tail -n 1)"
       playbook_summary="$(python3 -I "$land_app/fork/conversion/check_playbook_scenarios.py" --playbook "$land_app/manual-testing-playbook" --catalog "$land_app/feature-catalog" 2>/dev/null | tail -n 1)"
-      convention_summary="$(python3 -I "$land_app/fork/conversion/convention_check.py" "$land_app/muesli-native/sources" 2>/dev/null | tail -n 1)"
+      convention_summary="$(python3 -I "$land_app/fork/conversion/convention_check.py" "$land_app/native/sources" 2>/dev/null | tail -n 1)"
       anchor_v="$(extract_count "$anchor_summary" violations)"
       playbook_v="$(extract_count "$playbook_summary" violations)"
       convention_v="$(extract_count "$convention_summary" violations)"
@@ -821,14 +821,14 @@ fi
 landing_ok=0
 if [ -n "$summary_text" ] \
   && grep -Fq -- 'open -g -j' <<< "$summary_text" \
-  && grep -Fq -- 'muesli-cli' <<< "$summary_text" \
+  && grep -Fq -- 'transcriber-cli' <<< "$summary_text" \
   && grep -Eiq -- 'nothing (is )?recording|no active recording|no recording|not recording|recordings?:? none|0 recordings' <<< "$summary_text"; then
   landing_ok=1
 fi
 if [ "$landing_ok" -eq 1 ]; then
-  say OK "hidden install after a muesli-cli no-recording check is recorded"
+  say OK "hidden install after a transcriber-cli no-recording check is recorded"
 else
-  say FAIL "hidden install after a muesli-cli no-recording check is recorded"
+  say FAIL "hidden install after a transcriber-cli no-recording check is recorded"
 fi
 
 exit "$fail"

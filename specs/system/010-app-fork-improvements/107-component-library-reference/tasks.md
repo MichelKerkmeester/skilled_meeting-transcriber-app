@@ -26,7 +26,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is `specs/system/context/component-libraries/`, `DS` is `app/design-system/` and `T` is `app/muesli-native/tests/muesli-tests/`.
+`C` is `specs/system/context/component-libraries/`, `DS` is `app/design-system/` and `T` is `app/native/tests/transcriber-tests/`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -37,7 +37,7 @@ contextType: "implementation"
 - [x] T001 Confirm the context folder is ignored before writing (`C`). Verify: `git check-ignore -v specs/system/context/component-libraries/x` prints `.gitignore:43:/specs/system/**/context/`.
 - [x] T002 [P] Clone the eight web libraries and CodeEdit sparsely (`C/*`). Verify: each folder holds a LICENSE file and its component sources.
 - [x] T003 [P] Fetch the Untitled UI docs as Markdown (`C/untitled-ui-docs/`). Verify: 23 component pages start with `export const title`.
-- [x] T012 Clone q094a at `9cbcaefb` into `~/muesli-recovery/land/q107s/src` on branch `q107s` and read the checker baselines. Verify: catalog `violations=1`, playbook `scenarios=277 entries=277 violations=0`, convention `violations=0`, README images `RESULT: PASS`.
+- [x] T012 Clone q094a at `9cbcaefb` into `~/transcriber-recovery/land/q107s/src` on branch `q107s` and read the checker baselines. Verify: catalog `violations=1`, playbook `scenarios=277 entries=277 violations=0`, convention `violations=0`, README images `RESULT: PASS`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -51,11 +51,11 @@ contextType: "implementation"
 - [x] T007 Read the 087 to 095 decisions and the 088 and 089 landing trees. Verify: 088 `0c96770d` and 089 `4e94fe1d` exist.
 - [x] T008 Write the architecture and per-packet changes (`decision.md`, `research/architecture-analysis.md`). Verify: the Operator decisions record "Adopt D + scaffold".
 - [x] T013 Write the manifest from the Swift sources (`DS/components.json`). Verify: the unlisted report prints `0 finding(s)`.
-- [x] T014 Write the token export and golden test (`T/design-token-export-tests.swift`, `DS/tokens/tokens.json`). Verify: a run with `MUESLI_WRITE_TOKENS=1` writes the file and a plain run passes.
+- [x] T014 Write the token export and golden test (`T/design-token-export-tests.swift`, `DS/tokens/tokens.json`). Verify: a run with `TRANSCRIBER_WRITE_TOKENS=1` writes the file and a plain run passes.
 - [x] T015 Write the manifest guard tests in report mode (`T/design-system-manifest-tests.swift`). Verify: `DESIGN-SYSTEM-MANIFEST parity` and `unlisted` lines print and the suite passes.
 - [x] T016 Register both suites (`scripts/fork.sh`). Verify: `DesignTokenExportTests` and `DesignSystemManifestTests` sit in `TEST_FILTERS`.
 - [x] T017 Write the template and the Badge entry (`DS/component-entry-template.md`, `DS/README.md`). Verify: the template holds the five headings and `#### Badge` has all five.
-- [x] T018 [P] Add the HTML entry with the Badge specimen (`DS/muesli-design-system.html`). Verify: ids `component-manifest` and `badge` exist, and a headless browser capture shows the specimen with no console error.
+- [x] T018 [P] Add the HTML entry with the Badge specimen (`DS/design-system.html`). Verify: ids `component-manifest` and `badge` exist, and a headless browser capture shows the specimen with no console error.
 - [x] T019 [P] Describe the contract in the catalog, changelog and architecture. Verify: checkers keep their baselines.
 <!-- /ANCHOR:phase-2 -->
 

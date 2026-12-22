@@ -128,20 +128,13 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scratch/baseline-gate.log",
-      "app/muesli-native/sources/muesli-native-app/sample-library.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scripts/fork.sh",
+      "app/native/sources/native-app/sample-library.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-      "references/user-guide.md",
       "app/changelog/v0.1.1.0.md",
-      "scratch/build.log",
-      "scratch/render-before.log",
-      "scratch/render-after.log",
-      "scratch/pixel-compare.log",
-      "scratch/previews-cold.log",
-      "scratch/previews-warm1.log",
-      "scratch/previews-warm2.log"
+      "app/native/Package.swift",
+      "app/xcode/project.yml",
+      "app/CONTRIBUTING.md"
     ],
     "entities": [
       {
@@ -181,27 +174,15 @@
         "source": "derived"
       },
       {
-        "name": "baseline-gate.log",
-        "kind": "file",
-        "path": "scratch/baseline-gate.log",
-        "source": "derived"
-      },
-      {
         "name": "sample-library.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/sample-library.swift",
+        "path": "app/native/sources/native-app/sample-library.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -211,57 +192,27 @@
         "source": "derived"
       },
       {
-        "name": "user-guide.md",
-        "kind": "doc",
-        "path": "references/user-guide.md",
-        "source": "derived"
-      },
-      {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
-        "name": "build.log",
+        "name": "Package.swift",
         "kind": "file",
-        "path": "scratch/build.log",
+        "path": "app/native/Package.swift",
         "source": "derived"
       },
       {
-        "name": "render-before.log",
-        "kind": "file",
-        "path": "scratch/render-before.log",
+        "name": "project.yml",
+        "kind": "config",
+        "path": "app/xcode/project.yml",
         "source": "derived"
       },
       {
-        "name": "render-after.log",
-        "kind": "file",
-        "path": "scratch/render-after.log",
-        "source": "derived"
-      },
-      {
-        "name": "pixel-compare.log",
-        "kind": "file",
-        "path": "scratch/pixel-compare.log",
-        "source": "derived"
-      },
-      {
-        "name": "previews-cold.log",
-        "kind": "file",
-        "path": "scratch/previews-cold.log",
-        "source": "derived"
-      },
-      {
-        "name": "previews-warm1.log",
-        "kind": "file",
-        "path": "scratch/previews-warm1.log",
-        "source": "derived"
-      },
-      {
-        "name": "previews-warm2.log",
-        "kind": "file",
-        "path": "scratch/previews-warm2.log",
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
         "source": "derived"
       },
       {
@@ -287,11 +238,53 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Move",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Onlook",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The app target has no `#Preview` blocks, so Xcode's canvas has nothing to draw",
     "created_at": "2026-12-17T12:00:00.000Z",
-    "last_save_at": "2026-12-18T23:16:02.904Z",
+    "last_save_at": "2026-12-21T23:51:12.843Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -302,13 +295,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:19b8a447f0aa6789273c5dc2a16653e2f16d5ee96e0ed403ca3291447f83c561",
+    "source_fingerprint": "sha256:1d6f7864e18cb702dc14feaf3e362735dd7b5d767746dc9cd1af96902847a24e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dfd96cba61da7236e2bc69197d413519d623ae2f8f72f8cd04df17ec5334e068",
-      "plan.md": "3cbf3a0088b2b01c2ad228e589754309a57f20dcb4da391ce880f940b0cc7978",
-      "tasks.md": "4522f4f05f87ff39a4d2730bd9250dbdaa539023984633672734bd3e08092c69",
-      "implementation-summary.md": "f250289cb5a91945ec9ed2d717f179f9b8f254061f5b96fff75b16bebd834b41"
+      "spec.md": "9f9cc4ba6eed423d864f137ac4fc4c3890a8a9e012beb6af6ab8012fa91f50bd",
+      "plan.md": "3db500f09f61643fa4d96cac478109ed7b37b04aed7287f393615a38f29137e7",
+      "tasks.md": "37229c9026e60ef3b90bf93e6b85ca65305ddf00f132ab40c112ddb5b5b2bc9c",
+      "implementation-summary.md": "62a48d3f137cfe09d62255fd8a2aeedf8585d520c1c0d7f2a2504488d22681e7"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -42,8 +42,8 @@ _memory:
 |----|----------|
 | D1 | The grouping switch, key, hint and preference are removed. The browser is the only Meetings view |
 | D2 | `FolderBrowserSettings.pickedView` is nil until the person picks, and `defaultView(width:zoom:)` resolves Columns or List on every layout |
-| D3 | `MuesliPathBar` is the one 40 point header, and its parts open the app's own Menu panel |
-| D4 | `MuesliPersonCard` opens from avatar stacks and preview chips through the Menu panel, after a 500 ms hover or the Control-Command-P key |
+| D3 | `TranscriberPathBar` is the one 40 point header, and its parts open the app's own Menu panel |
+| D4 | `TranscriberPersonCard` opens from avatar stacks and preview chips through the Menu panel, after a 500 ms hover or the Control-Command-P key |
 | D5 | Work stays local on branch `q112` from `40697b68`. No push and no install, because the operator may be recording |
 <!-- /ANCHOR:directive -->
 

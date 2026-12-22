@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Muesli library optimize and export"
+title: "Implementation Plan: Skilled Transcriber library optimize and export"
 description: "Re-transcribe the app's meetings through Code Mode, review every summary through cli-codex with a checker in front of every write, and export all notes into a mirrored tree that the post-meeting hook keeps current."
 trigger_phrases:
   - "library optimize and export plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Muesli library optimize and export
+# Implementation Plan: Skilled Transcriber library optimize and export
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -21,12 +21,12 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3.9 (macOS), bash, Code Mode TypeScript chains |
-| **Framework** | None; Muesli 0.8.6 and its `muesli-cli` |
-| **Storage** | Muesli's SQLite library, read-only except through `update-notes`; Markdown files under `meeting-notes/` |
+| **Framework** | None; Skilled Transcriber 0.8.6 and its `transcriber-cli` |
+| **Storage** | Skilled Transcriber's SQLite library, read-only except through `update-notes`; Markdown files under `meeting-notes/` |
 | **Testing** | Playbook scenarios FIL-003 and FIL-004, `status.sh`, read-backs |
 
 ### Overview
-Three streams: re-transcribe in the app, review summaries, export the tree. Each change to Muesli is backed up first and read back after. The export is a new script that the post-meeting hook starts, so it stays current without a session.
+Three streams: re-transcribe in the app, review summaries, export the tree. Each change to Skilled Transcriber is backed up first and read back after. The export is a new script that the post-meeting hook starts, so it stays current without a session.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -54,12 +54,12 @@ Three streams: re-transcribe in the app, review summaries, export the tree. Each
 Scripted operator workflow with a check before every write.
 
 ### Key Components
-- **Re-transcribe driver** (session scratch): opens each meeting through Peekaboo in Code Mode, picks the model, confirms Muesli's dialog through System Events, polls the database.
+- **Re-transcribe driver** (session scratch): opens each meeting through Peekaboo in Code Mode, picks the model, confirms Skilled Transcriber's dialog through System Events, polls the database.
 - **Review pipeline** (`context/review-005/`, git-ignored): `prep.py` writes inputs, `dispatch.sh` runs one cli-codex batch, `check.py` refuses unproven changes, `apply.py` backs up, writes with `update-notes` and reads back. `orchestrate.py` runs four batches at once.
-- **`scripts/export_notes.py`**: renders Muesli's export format and places each file by its meeting's folder path.
+- **`scripts/export_notes.py`**: renders Skilled Transcriber's export format and places each file by its meeting's folder path.
 
 ### Data Flow
-Muesli database -> review inputs -> Codex output -> checker -> `update-notes` -> Muesli. Muesli database -> `export_notes.py` -> `meeting-notes/<folder path>/`.
+Skilled Transcriber database -> review inputs -> Codex output -> checker -> `update-notes` -> Skilled Transcriber. Skilled Transcriber database -> `export_notes.py` -> `meeting-notes/<folder path>/`.
 <!-- /ANCHOR:architecture -->
 
 
@@ -76,7 +76,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-FIL-003 runs the hook on a database copy and checks that the export move stays out of the live folder. FIL-004 rebuilds the tree in a scratch folder and compares a file with Muesli's own export. Each re-transcription is checked for coverage against the original transcript, window by window.
+FIL-003 runs the hook on a database copy and checks that the export move stays out of the live folder. FIL-004 rebuilds the tree in a scratch folder and compares a file with Skilled Transcriber's own export. Each re-transcription is checked for coverage against the original transcript, window by window.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -92,8 +92,8 @@ Code Mode needs Node 24 (`>=24.22.1 <25`, because `isolated-vm` 6 has no Node 26
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-- Re-transcription: `muesli-backup-2026-12-03-111022-before-retranscribe.db`, and `transcript-backup-ID-2026-12-03.txt` per meeting. Restoring a transcript is a database write with Muesli closed and needs the operator's yes.
-- Summaries: `muesli-cli meetings update-notes ID --file notes-backup-ID-2026-12-03.md` (or `-before-review.md` where a regenerated summary was saved).
+- Re-transcription: `transcriber-backup-2026-12-03-111022-before-retranscribe.db`, and `transcript-backup-ID-2026-12-03.txt` per meeting. Restoring a transcript is a database write with Skilled Transcriber closed and needs the operator's yes.
+- Summaries: `transcriber-cli meetings update-notes ID --file notes-backup-ID-2026-12-03.md` (or `-before-review.md` where a regenerated summary was saved).
 - Export tree: rebuild with `export_notes.py --all`; remove the hook's `start_export_move` call to turn the move off.
 - Tooling: `nvm uninstall 24`; remove the `peekaboo` manual from `.utcp_config.json`.
 <!-- /ANCHOR:rollback -->

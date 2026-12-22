@@ -56,12 +56,11 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
-      "app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
-      "app/muesli-native/tests/muesli-tests/meetings-navigation-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/tests/transcriber-tests/meetings-list-layout-tests.swift",
+      "app/native/tests/transcriber-tests/meetings-navigation-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/feature-catalog/meetings-library/meeting-folders.md",
       "app/feature-catalog/meetings-library/meetings-screen.md",
       "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
@@ -69,7 +68,8 @@
       "app/manual-testing-playbook/meetings-library/meeting-folders.md",
       "app/changelog/v0.1.1.0.md",
       "app/changelog/README.md",
-      "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/plan.md"
+      "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/plan.md",
+      "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/acceptance-criteria.md"
     ],
     "entities": [
       {
@@ -93,7 +93,7 @@
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "acceptance-criteria.md",
+        "path": "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/acceptance-criteria.md",
         "source": "derived"
       },
       {
@@ -109,39 +109,33 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "meetings-list-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "path": "app/native/sources/native-app/meetings-list-layout.swift",
         "source": "derived"
       },
       {
         "name": "meetings-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "path": "app/native/sources/native-app/meetings-view.swift",
         "source": "derived"
       },
       {
         "name": "meetings-list-layout-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
+        "path": "app/native/tests/transcriber-tests/meetings-list-layout-tests.swift",
         "source": "derived"
       },
       {
         "name": "meetings-navigation-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/meetings-navigation-tests.swift",
+        "path": "app/native/tests/transcriber-tests/meetings-navigation-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -215,11 +209,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Meetings page gains a Group by Date or Folder switch in its search row, and the sidebar folders stay as filters.",
     "created_at": "2026-12-14T13:30:00.000Z",
-    "last_save_at": "2026-12-17T07:39:44.802Z",
+    "last_save_at": "2026-12-21T23:51:06.884Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -230,14 +230,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:775cc3ad02b56e955715c1cc9a476a70e9e0e61953d771860547587a1265501a",
+    "source_fingerprint": "sha256:5a04220694e13d0dbf35ad52f510353374b84a53ddb766c64a6694f004e8c6fa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0685e321520d71d5987a59298a7f7eb6cd728573d04e3c1805e603d961aafc96",
-      "plan.md": "20e17009cd3e656a31390c52baa89cf86a5803821b611f84a854d8412640d558",
-      "tasks.md": "cc9d5e0ea95aab8c0d80d345881998dff6efb4c74f3866530137ffd0844d2935",
-      "implementation-summary.md": "3c4a2bb371a30600829849c676e2033b069ba3bf683189a14f15da6ba9456f44"
+      "spec.md": "8d8f9960c508f329cf399debebb19690c19dde64c381ba1ad78e40ec93f481e3",
+      "plan.md": "8ed4ed68dc27776100238e686302783d9788db736a4920b27e1cd41150f0d5ba",
+      "tasks.md": "f00c5e4ddfc5cd9f48aec02991605957d03c98942f567c1538e00d087d8f0fef",
+      "implementation-summary.md": "a8e7eb794667c6beed4cc0ca1f5051ba05731150e34e2bb3433d300f9e29d037"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

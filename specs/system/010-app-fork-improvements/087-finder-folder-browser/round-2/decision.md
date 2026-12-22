@@ -67,14 +67,14 @@ Files, with the round-one names kept. Each was checked to exist on 2026-12-17.
 
 | Area | Files | Change |
 | --- | --- | --- |
-| Folder summaries and sort | `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | As round one: a pure `FolderSummary` (rolled-up count, newest date, summed duration, distinct people, subfolder count, newest three meetings) and the five sort keys in both directions, folders first, Unfiled last |
-| Browse state | `app/muesli-native/sources/muesli-native-app/app-state.swift` | As round one: the browsed folder, a back and forward stack, view and sort per folder |
-| Browser view | new `app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | Icon grid with `FolderGlyph` and `MeetingThumbnail`, list view with sortable headers and disclosure triangles, the foot path bar with segment menus, the location row |
-| Meetings page | `app/muesli-native/sources/muesli-native-app/meetings-view.swift` | Folder mode draws the browser. Stats strip hidden in Folder mode. Keys as in section 1. Selection reveal |
-| Today band | `app/muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | One-line folded form in Folder mode |
-| Sidebar | `app/muesli-native/sources/muesli-native-app/sidebar-view.swift`, `sidebar-order.swift` | A folder click navigates the browser instead of filtering. View keys stay clear of the sidebar's Command-1, 2, 3 |
+| Folder summaries and sort | `app/native/sources/native-app/meetings-list-layout.swift` | As round one: a pure `FolderSummary` (rolled-up count, newest date, summed duration, distinct people, subfolder count, newest three meetings) and the five sort keys in both directions, folders first, Unfiled last |
+| Browse state | `app/native/sources/native-app/app-state.swift` | As round one: the browsed folder, a back and forward stack, view and sort per folder |
+| Browser view | new `app/native/sources/native-app/meetings-folder-browser.swift` | Icon grid with `FolderGlyph` and `MeetingThumbnail`, list view with sortable headers and disclosure triangles, the foot path bar with segment menus, the location row |
+| Meetings page | `app/native/sources/native-app/meetings-view.swift` | Folder mode draws the browser. Stats strip hidden in Folder mode. Keys as in section 1. Selection reveal |
+| Today band | `app/native/sources/native-app/meetings-today-overview.swift` | One-line folded form in Folder mode |
+| Sidebar | `app/native/sources/native-app/sidebar-view.swift`, `sidebar-order.swift` | A folder click navigates the browser instead of filtering. View keys stay clear of the sidebar's Command-1, 2, 3 |
 | Detail pane | the existing meeting detail pane (its file is not confirmed in this design pass) | A folder summary variant |
-| Tests | `app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift`, `meetings-navigation-tests.swift`, `sidebar-layout-tests.swift`, `screenshot-reference-render-tests.swift` | Summaries, sort order, the navigation stack, the sidebar click, path-bar menus, and render declarations for the six mocked states |
+| Tests | `app/native/tests/transcriber-tests/meetings-list-layout-tests.swift`, `meetings-navigation-tests.swift`, `sidebar-layout-tests.swift`, `screenshot-reference-render-tests.swift` | Summaries, sort order, the navigation stack, the sidebar click, path-bar menus, and render declarations for the six mocked states |
 | Docs | `app/assets/screenshots/`, the feature catalog, the manual testing playbook, the pending app changelog | New screenshots and entries, per the packet rule that docs move with the code |
 
 The design-system mapping gains one ledger line: folder glyphs use the Graphite greys, with no hue.

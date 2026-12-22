@@ -22,9 +22,9 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift 5.9, SwiftUI and AppKit on macOS, Swift Testing, JSON, Markdown and HTML |
-| **Framework** | SwiftPM package `app/muesli-native`, design system under `app/design-system` |
+| **Framework** | SwiftPM package `app/native`, design system under `app/design-system` |
 | **Storage** | `app/design-system/components.json`, `app/design-system/tokens/tokens.json` (unchanged), packet records |
-| **Testing** | `MuesliInlineTableTests`, `DesignSystemComponentsTests`, `DesignSystemManifestTests`, `DesignTokenExportTests`, the fork build, two gate runs and `scripts/done-check.sh` |
+| **Testing** | `TranscriberInlineTableTests`, `DesignSystemComponentsTests`, `DesignSystemManifestTests`, `DesignTokenExportTests`, the fork build, two gate runs and `scripts/done-check.sh` |
 
 ### Overview
 
@@ -62,16 +62,16 @@ The design system is a tiered contract. Tier 1 controls are single configurable 
 
 ### Key Components
 
-- **Content-aware layout**: `MuesliInlineTableLayout.layout(_:tableWidth:scale:measuredWidths:)` is a pure function. `MuesliTableMeasurement` measures text at the current zoom. `MuesliTableColumn` loses `fraction` and keeps `minWidth` and `dropOrder`. The page views compute measurements from all rows in the current list and pass them in.
-- **Merged segmented control**: `MuesliSegmentedControl` with `Style` (`switch`, `keyed`), `Size` and `selectedKind`, the `MuesliSegmentedControlLogic` radio group keys, the keyed `matchedGeometryEffect` indicator and the existing call sites converted.
-- **Tag group model**: `MuesliTagGroup` gains the `removable` style, `MuesliTagGroupLogic` and `MuesliRemovableTag`, while the Templates insert tags keep their behaviour.
-- **Range slider**: `MuesliSlider` gains the `Double` range initializer, `MuesliSliderMark` and a continuous track drawn in theme roles, replacing the private `ThresholdSlider`.
-- **Manifest completion**: `MuesliEditableTable` Root, `MuesliUnderlineTabsLogic`, the renamed Segmented control entry, the Tag group and Underline tabs models, and dedicated README and HTML anchors for every component.
+- **Content-aware layout**: `TranscriberInlineTableLayout.layout(_:tableWidth:scale:measuredWidths:)` is a pure function. `TranscriberTableMeasurement` measures text at the current zoom. `TranscriberTableColumn` loses `fraction` and keeps `minWidth` and `dropOrder`. The page views compute measurements from all rows in the current list and pass them in.
+- **Merged segmented control**: `TranscriberSegmentedControl` with `Style` (`switch`, `keyed`), `Size` and `selectedKind`, the `TranscriberSegmentedControlLogic` radio group keys, the keyed `matchedGeometryEffect` indicator and the existing call sites converted.
+- **Tag group model**: `TranscriberTagGroup` gains the `removable` style, `TranscriberTagGroupLogic` and `TranscriberRemovableTag`, while the Templates insert tags keep their behaviour.
+- **Range slider**: `TranscriberSlider` gains the `Double` range initializer, `TranscriberSliderMark` and a continuous track drawn in theme roles, replacing the private `ThresholdSlider`.
+- **Manifest completion**: `TranscriberEditableTable` Root, `TranscriberUnderlineTabsLogic`, the renamed Segmented control entry, the Tag group and Underline tabs models, and dedicated README and HTML anchors for every component.
 - **Docs**: the five-heading README entries and HTML anchors each name a linked open-source reference, with Untitled UI first where it has a counterpart.
 
 ### Data Flow
 
-Rows and headers in the current list flow into `MuesliTableMeasurement` at the current zoom, then into `MuesliInlineTableLayout.layout`, then into the header and row widths. The measurement is recomputed when rows, sort, zoom or window width change because it is computed from the current state and measured over the whole list rather than the visible lazy rows.
+Rows and headers in the current list flow into `TranscriberTableMeasurement` at the current zoom, then into `TranscriberInlineTableLayout.layout`, then into the header and row widths. The measurement is recomputed when rows, sort, zoom or window width change because it is computed from the current state and measured over the whole list rather than the visible lazy rows.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -79,10 +79,10 @@ Rows and headers in the current list flow into `MuesliTableMeasurement` at the c
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-1. **Held items and shared controls**: verify 088 to 093, lift the threshold slider into `MuesliSlider`, add the removable tag group and model, merge the segmented controls and convert call sites, dedupe the Escape rule.
+1. **Held items and shared controls**: verify 088 to 093, lift the threshold slider into `TranscriberSlider`, add the removable tag group and model, merge the segmented controls and convert call sites, dedupe the Escape rule.
 2. **Content-aware layout**: rewrite the layout and measurement helper, remove fractions from all three tables at the same time, add the helpers and wire the views.
 3. **Manifest and docs**: update `components.json`, add the Root and models, write every README entry and HTML anchor, switch the guard to enforced.
-4. **Tests**: extend `MuesliInlineTableTests`, create `DesignSystemComponentsTests`, update the manifest tests and register the suite.
+4. **Tests**: extend `TranscriberInlineTableTests`, create `DesignSystemComponentsTests`, update the manifest tests and register the suite.
 5. **Build, gate, render and docs**: run the fork build, two gates, the screenshot harness, `check_set.py`, the four checkers, the catalog anchor repoint, then write the packet records and validate.
 
 The ordered task checkboxes live in `tasks.md`.
@@ -105,7 +105,7 @@ The ordered task checkboxes live in `tasks.md`.
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-The existing SwiftPM target compiles every source in `app/muesli-native/sources/muesli-native-app`, the test target already reads repo files through `#filePath`, and the screenshot harness writes under a synthetic `CFFIXED_USER_HOME`. No new package, script or build step is added beyond the test suite listed in `scripts/fork.sh` `TEST_FILTERS`.
+The existing SwiftPM target compiles every source in `app/native/sources/native-app`, the test target already reads repo files through `#filePath`, and the screenshot harness writes under a synthetic `CFFIXED_USER_HOME`. No new package, script or build step is added beyond the test suite listed in `scripts/fork.sh` `TEST_FILTERS`.
 <!-- /ANCHOR:dependencies -->
 
 ---

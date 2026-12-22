@@ -25,13 +25,13 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-Run every command from the system folder. Paste this block into the shell first. Every source edit is made in a slice worktree under `$W`, never in `$A` by hand and never straight in `muesli-app/`. The tree under `muesli-app/` changes only when `land` applies a proven change from the work copy. Run one fork command at a time, because they share one cache.
+Run every command from the system folder. Paste this block into the shell first. Every source edit is made in a slice worktree under `$W`, never in `$A` by hand and never straight in `transcriber-app/`. The tree under `transcriber-app/` changes only when `land` applies a proven change from the work copy. Run one fork command at a time, because they share one cache.
 
 Rules for the orchestrating session:
 
 - **Work in number order.** Paste the block again in every new shell. Read the Design Contract in `plan.md` before the first Implementation task. Its names and wording are binding.
 - **`scratch/` means the `scratch/` folder of this phase folder**, never a folder in the system root.
-- **The tree is the source from phase 014 on.** After that phase nothing rebuilds `muesli-app/` from upstream and patches. The work copy `$A` is a throwaway git folder seeded from the tree by `work_copy`. It holds no history that matters.
+- **The tree is the source from phase 014 on.** After that phase nothing rebuilds `transcriber-app/` from upstream and patches. The work copy `$A` is a throwaway git folder seeded from the tree by `work_copy`. It holds no history that matters.
 - **The swarm edits, the orchestrator proves.** A worker reads and edits the files of its slice and runs no shell command. The orchestrator alone runs `slice_check`, `slice_merge`, `gate`, `land`, `delta_check` and `bash scripts/fork.sh build`.
 - **One file, one worker.** `scratch/slices.tsv` assigns every file of this phase to exactly one slice and every slice to one executor. Two workers never hold the same file. A file that needs several runs gets them one after another from the same slice.
 - **A slice counts only when four marks hold**: the executor's outcome record says finished, `git -C "$W/<slice>" status --porcelain` lists only files of the slice, `slice_check` prints `logic_changes=0` and it prints `violations=0`.
@@ -39,40 +39,40 @@ Rules for the orchestrating session:
 - **A failed slice is retried once on another route**, with the checker's output in the brief. A second failure leaves the files of that slice with the mechanical layer only, and `scratch/slices.tsv` records it.
 - **`gate` is quiet.** It writes the whole output to `$C/gate-last.log` and prints only failure lines, the result line and `gate exit=<code>`. Never print that log whole.
 - **A passing gate has three marks**: the result line reads `Test run with <N> tests in <M> suites passed`, the next line reads `gate exit=0` and N and M equal the baseline that phase 013 recorded in its `scratch/baseline.txt`. This phase adds no test, so a different N is a failure.
-- **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `muesli-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
+- **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `transcriber-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
 - **Nothing is committed in this repository before the commit task.** `land` changes the working tree only. The carried artifact of the phase is the commit that the last task makes on `main`.
 - **Dispatch prompts hold no private data.** A brief names source paths of the app and the convention rules. It never holds meeting content, a personal name, an email address or a key.
-- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Muesli`, `meeting-notes/` or `local-settings.json`.
+- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`.
 - **The commit task waits for a go-ahead.** Do every other task that is yours first, then report and stop. The next phase starts after this commit, so the tree never holds the uncommitted work of two phases.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
 ```bash
-S=muesli-app/native/muesli-native/sources
-T=muesli-app/native/muesli-native/tests/muesli-tests
-C="$HOME/Library/Caches/muesli-fork"
+S=transcriber-app/native/sources
+T=transcriber-app/native/tests/transcriber-tests
+C="$HOME/Library/Caches/transcriber-fork"
 A="$C/work/src"
 W="$C/work/wt"
 U="$C/upstream/base"
-K="$PWD/muesli-app/fork/conversion"
+K="$PWD/transcriber-app/fork/conversion"
 
 work_copy() {
   rm -rf "$C/work"
   mkdir -p "$A"
-  rsync -a --exclude=/fork/ muesli-app/ "$A/" &&
+  rsync -a --exclude=/fork/ transcriber-app/ "$A/" &&
     git -C "$A" init -q &&
     git -C "$A" add -A -f &&
-    git -C "$A" -c user.name=muesli-fork -c user.email=muesli-fork@localhost commit -qm base
+    git -C "$A" -c user.name=transcriber-fork -c user.email=transcriber-fork@localhost commit -qm base
 }
 
 upstream_base() {
   rm -rf "$U"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' muesli-app/fork/UPSTREAM.json)" https://github.com/Muesli-HQ/muesli.git "$U"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$U"
 }
 
 gate() {
   mkdir -p "$C/src"
-  rsync -a --delete --filter='P native/muesli-native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-muesli-app}/" "$C/src/" || return 1
-  swift test --package-path "$C/src/native/muesli-native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
+  rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
+  swift test --package-path "$C/src/native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
   gate_rc=$?
   grep -E ': error:|recorded an issue|Test .* failed after' "$C/gate-last.log" | sort -u | head -n 40
   tail -n 1 "$C/gate-last.log"
@@ -85,7 +85,7 @@ gate_list() {
 }
 
 same_tree() {
-  diff -rq -x .git -x fork "$A" muesli-app && echo tree-ok
+  diff -rq -x .git -x fork "$A" transcriber-app && echo tree-ok
 }
 
 land() {
@@ -95,14 +95,14 @@ land() {
     echo "land: the work copy holds no change" >&2
     return 1
   fi
-  git -C "$A" -c user.name=muesli-fork -c user.email=muesli-fork@localhost commit -qm "$1" &&
+  git -C "$A" -c user.name=transcriber-fork -c user.email=transcriber-fork@localhost commit -qm "$1" &&
     git -C "$A" diff --binary --full-index HEAD~1 HEAD > "$C/work/land.diff" &&
-    git apply --directory=muesli-app "$C/work/land.diff" &&
+    git apply --directory=transcriber-app "$C/work/land.diff" &&
     same_tree
 }
 
 delta_check() {
-  python3 -I "$K/logic_diff.py" --old-dir "$U" --new-dir "${1:-muesli-app}" --renames "$K/renames.json" --expect "$K/fork-delta.txt"
+  python3 -I "$K/logic_diff.py" --old-dir "$U" --new-dir "${1:-transcriber-app}" --renames "$K/renames.json" --expect "$K/fork-delta.txt"
 }
 
 slice_open() {
@@ -150,7 +150,7 @@ slice_merge() {
 - [x] T004 Read the skill and write the rule list, one row per scenario with the rule's file and section, the existing id prefix and the catalog entry to link (`specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/rules.tsv`). Verify: `wc -l < specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/rules.tsv` prints 13 with the header.
   Evidence: `scratch/rules.tsv` has 13 lines.
 - [x] T005 Make the scratch git folder with a copy of the tracked files `AGENTS.md`, `SKILL.md`, `ROUTER.md`, `references/`, `manual-testing-playbook/` and `feature-catalog/` (`$C/work/skill`). Verify: `git -C "$C/work/skill" status --porcelain | wc -l` prints 0 and the folder holds no `meeting-notes`, no `local-settings.json` and no `specs`.
-  Evidence: The copy sits at `/private/tmp/muesli-024/skill`, not under `$C/work`, so no brief holds an account name. `scripts/` was added to it.
+  Evidence: The copy sits at `/private/tmp/Skilled Transcriber-024/skill`, not under `$C/work`, so no brief holds an account name. `scripts/` was added to it.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -177,7 +177,7 @@ slice_merge() {
 
 - [x] T011 Run the sk-doc playbook validator on the root playbook. Verify: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package manual-testing-playbook --repo-root . --coverage` prints a line that starts with `PASS` and ends with `violations=0`.
   Evidence: `PASS ... scenarios=27 categories=6 ... violations=0 warnings=0`.
-- [x] T012 Confirm what did not change. Verify: `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing.
+- [x] T012 Confirm what did not change. Verify: `git status --short -- transcriber-app SKILL.md ROUTER.md references scripts` prints nothing.
   Evidence: Printed nothing before the timeline line. Afterwards only `references/history-and-open-items.md` shows, from T014.
 - [x] T013 Run the short deep review with two lineages of three iterations on the 12 scenarios, each read against the rule file it names (`specs/system/013-phase-reviews/review/`). Verify: the new part's `orchestration-summary.json` lists two lineages with three iterations each and `review-report.md` names a verdict. A P0 or P1 finding is fixed through a slice and one more `land`, and the checks of this phase run again.
   Evidence: Part `013-phase-reviews-pt-18`: two lineages of three iterations, merged FAIL with P0=0 P1=3 P2=14. One P1 fixed, two answered, triage in its `review-report.md`. Fixes were made in the tree, with no `land`, because no app file is involved.
@@ -185,7 +185,7 @@ slice_merge() {
   Evidence: `grep -c 'conversation scenarios' references/history-and-open-items.md` printed 1.
 - [x] T015 Validate this folder (`specs/system/010-app-fork-improvements/024-conversation-scenarios`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/024-conversation-scenarios --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link.
   Evidence: `validate.sh --recursive --strict` on the parent printed `RESULT: PASSED`.
-- [x] T016 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Evidence: the 12 scenario files and the playbook changes are tracked at HEAD, landed through the 2026-12-17 fresh-history root `6ebeae95` (packet 108 republished the repository with the operator's approval). The phase's own commit id was orphaned by that rewrite, so `scratch/commit.txt` cannot be re-verified in this clone. Closed in the recB lane on 2026-12-18. Report the proof, the gate and the build first and wait. After the go-ahead, stage only the new files under `manual-testing-playbook/conversations/`, the root playbook file, the new or changed files under `feature-catalog/`, `USER-GUIDE.md` and `references/history-and-open-items.md`. Suggested subject: `docs(playbook): add conversation scenarios for the meeting agent`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- muesli-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
+- [x] T016 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Evidence: the 12 scenario files and the playbook changes are tracked at HEAD, landed through the 2026-12-17 fresh-history root `6ebeae95` (packet 108 republished the repository with the operator's approval). The phase's own commit id was orphaned by that rewrite, so `scratch/commit.txt` cannot be re-verified in this clone. Closed in the recB lane on 2026-12-18. Report the proof, the gate and the build first and wait. After the go-ahead, stage only the new files under `manual-testing-playbook/conversations/`, the root playbook file, the new or changed files under `feature-catalog/`, `USER-GUIDE.md` and `references/history-and-open-items.md`. Suggested subject: `docs(playbook): add conversation scenarios for the meeting agent`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- transcriber-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -240,7 +240,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [x] CHK-010 [P0] Nothing under `muesli-app/` and no skill file changed: `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added. Evidence: printed nothing before the timeline line
+- [x] CHK-010 [P0] Nothing under `transcriber-app/` and no skill file changed: `git status --short -- transcriber-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added. Evidence: printed nothing before the timeline line
 - [x] CHK-011 [P1] No document holds an em dash, a semicolon in prose or a measured count that sk-doc forbids. Evidence: scan of every added line: no dash, no semicolon in prose
 <!-- /ANCHOR:code-quality -->
 

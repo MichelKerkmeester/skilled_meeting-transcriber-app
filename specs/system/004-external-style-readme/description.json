@@ -1,9 +1,9 @@
 {
   "level": "1",
   "specFolder": "system/004-external-style-readme",
-  "description": "The Muesli Meetings README is a skill README for the operator",
+  "description": "The Skilled Transcriber Meetings README is a skill README for the operator",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "meetings",
     "readme",
     "skill",
@@ -14,11 +14,11 @@
   "folderSlug": "external-style-readme",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 4,
   "memoryNameHistory": [
-    "02-12-26_08-59__rewrote-the-muesli-meetings-readme-as-a-public.md",
+    "02-12-26_08-59__rewrote-the-transcriber-meetings-readme-as-a-public.md",
     "02-12-26_10-17__external-style-readme-follow-up-for-a-public-repo.md",
     "02-12-26_10-36__external-style-readme-packet-for-a-public-repo.md",
     "02-12-26_10-43__external-style-readme-packet-hook-and-export.md"

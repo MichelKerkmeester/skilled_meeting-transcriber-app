@@ -1,13 +1,13 @@
 ---
-title: "Implementation Plan: Muesli library open items"
-description: "Build and test the filing hook on a copy, run the model clips in $TMPDIR, then make every library change in one window with Muesli closed and read each one back."
+title: "Implementation Plan: Skilled Transcriber library open items"
+description: "Build and test the filing hook on a copy, run the model clips in $TMPDIR, then make every library change in one window with Skilled Transcriber closed and read each one back."
 trigger_phrases:
   - "library open items plan"
 importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Muesli library open items
+# Implementation Plan: Skilled Transcriber library open items
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -22,11 +22,11 @@ contextType: "implementation"
 |--------|-------|
 | **Language/Stack** | Python 3.9 (system), Bash |
 | **Framework** | None |
-| **Storage** | Muesli's SQLite `muesli.db` and `config.json` |
+| **Storage** | Skilled Transcriber's SQLite `transcriber.db` and `config.json` |
 | **Testing** | A replay of the rules over a database copy, end-to-end runs on the copy, one live run |
 
 ### Overview
-One new script files a finished meeting by the standing rules when Muesli calls it. The other answers are a guarded move, a vocabulary entry and two settings, made together with the app closed. The model comparison runs read-only on clips in `$TMPDIR`.
+One new script files a finished meeting by the standing rules when Skilled Transcriber calls it. The other answers are a guarded move, a vocabulary entry and two settings, made together with the app closed. The model comparison runs read-only on clips in `$TMPDIR`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -36,7 +36,7 @@ One new script files a finished meeting by the standing rules when Muesli calls 
 
 ### Definition of Ready
 - [x] The operator's answers recorded for every open item
-- [x] Muesli's hook contract read from its source (`MeetingHookRunner.swift`)
+- [x] Skilled Transcriber's hook contract read from its source (`MeetingHookRunner.swift`)
 - [x] No meeting recording: every meeting reads `completed`
 
 ### Definition of Done
@@ -58,7 +58,7 @@ Single hook script.
 - **`scripts/status.sh`**: fails on a hook or export path other than the approved one.
 
 ### Data Flow
-Muesli finishes a meeting, starts the hook with `{"id":N,...}` on stdin, the hook reads the title and participants, picks a folder or none, writes `folder_id` when the meeting has none and appends one line to `meeting-hook-filing.jsonl`.
+Skilled Transcriber finishes a meeting, starts the hook with `{"id":N,...}` on stdin, the hook reads the title and participants, picks a folder or none, writes `folder_id` when the meeting has none and appends one line to `meeting-hook-filing.jsonl`.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -82,7 +82,7 @@ Replay `decide()` over every meeting of a database copy and compare with the ope
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-`/usr/bin/python3` (3.9.6), `sqlite3`, `afconvert` and `muesli-cli` from Muesli 0.8.6. No new package.
+`/usr/bin/python3` (3.9.6), `sqlite3`, `afconvert` and `transcriber-cli` from Skilled Transcriber 0.8.6. No new package.
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -90,7 +90,7 @@ Replay `decide()` over every meeting of a database copy and compare with the ope
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-The decided meeting: quit Muesli, copy `muesli-backup-2026-12-01-232219-before-move.db` over `muesli.db` and delete the `-wal` and `-shm` files. Settings: quit Muesli and copy `config-backup-2026-12-01-232220.json` over `config.json`. A hook decision: the meeting had no folder before, so move it back with `move_meetings.py` or in the app.
+The decided meeting: quit Skilled Transcriber, copy `transcriber-backup-2026-12-01-232219-before-move.db` over `transcriber.db` and delete the `-wal` and `-shm` files. Settings: quit Skilled Transcriber and copy `config-backup-2026-12-01-232220.json` over `config.json`. A hook decision: the meeting had no folder before, so move it back with `move_meetings.py` or in the app.
 <!-- /ANCHOR:rollback -->
 
 ---

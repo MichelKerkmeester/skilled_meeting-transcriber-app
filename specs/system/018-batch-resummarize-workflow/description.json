@@ -1,9 +1,9 @@
 {
   "specFolder": "system/018-batch-resummarize-workflow",
-  "description": "Add the reusable Muesli batch resummarize workflow, helper script, router intent and tests",
+  "description": "Add the reusable Skilled Transcriber batch resummarize workflow, helper script, router intent and tests",
   "keywords": [
     "reusable",
-    "muesli",
+    "Skilled Transcriber",
     "batch",
     "resummarize",
     "workflow",

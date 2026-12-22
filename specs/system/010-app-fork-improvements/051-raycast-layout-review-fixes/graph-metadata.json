@@ -15,28 +15,28 @@
     "trigger_phrases": [
       "raycast layout review fixes",
       "phase 51 raycast",
-      "muesli design review fixes",
+      "Skilled Transcriber design review fixes",
       "selection plate ash accessories",
       "search panel 620",
       "raycast layout review fixes plan",
       "raycast layout review fixes tasks",
       "raycast layout review fixes acceptance criteria",
       "raycast layout review fixes implementation summary",
-      "muesli design review fixes summary"
+      "Skilled Transcriber design review fixes summary"
     ],
     "key_topics": [
       "raycast",
       "layout",
       "review",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "design",
       "selection",
       "plate",
       "ash",
       "accessories",
-      "search",
-      "panel"
+      "search"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -45,8 +45,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -80,13 +79,13 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -111,12 +110,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +185,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The fidelity pass came close but an Opus high review measured gaps a person sees: the live Today card wrapped \"Stop\" in every committed picture, a blank titlebar band sat above the search bar in the real window, an iCloud ring button was the brightest thing in the top row, the search panel was a fixed 780 by 580 window with mostly empty space, the sidebar was 240 points against 196, the selection plate was brighter than the mockup and dropped row accessories below 4.5:1, the notes kept the wrong rhythm, search dates were long and subtitles repeated titles, and Timeline rows carried two chips",
     "created_at": "2026-12-12T16:00:00.000Z",
-    "last_save_at": "2026-12-18T20:09:59.307Z",
+    "last_save_at": "2026-12-21T23:51:01.316Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +205,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6177597c3bf4e0377c71788d569eb48a5c05d5d3308271f8424fc9395af55fb0",
+    "source_fingerprint": "sha256:1cbed3f44874cec54f194d614ca4aea2a413281524b9b1bc9aa7f30759f65550",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c911fa21fe35c74f2ab2ae82d5c0b764d66cb37ed9bb116ccfdbaa9184d66484",
-      "plan.md": "1b3c1a3e5b1887481833b7cfef631496835e81b2e9f4303528e5b619c0893084",
-      "tasks.md": "73d8fff92dfa4a624f5a426151bfc1847f22434794a9b2332c612eb9c1e4de82",
-      "implementation-summary.md": "e07e90da04ebd6a97dfbc9b9f5271b78f49088628031ec1aa7bb9f648705d7b0"
+      "spec.md": "25ae5739d78b8cf9172f00d4490c732fb02e96c8364e4e03c8bb86e7daad8e7a",
+      "plan.md": "9adec36e6956bc15c606bd29e314e17c260a1fb0ac5799c8097afbc1e2fba875",
+      "tasks.md": "395e851d69eb876c4d04b8ba1aee7e8d991058ecf2188414be4e7e37c7209268",
+      "implementation-summary.md": "b3c9444ab4f9bf770e83aeeb4aef1f6196ad18d02f5f9eae1c37dbfc78b135eb"
     },
     "last_active_child_id": null,
     "last_active_at": null

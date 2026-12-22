@@ -28,7 +28,7 @@ contextType: "general"
 | **Testing** | The gate, the screenshot render, the catalog and playbook checkers |
 
 ### Overview
-The operator chose option C on 2026-12-14. The plan records the current folder model, the three options, the recommendation and the build plan for C. This build adds one grouping enum and one sections function to `meetings-list-layout.swift`, reads them in `meetings-view.swift`, and draws folder sections with the existing `MuesliListSectionHeader`. The sidebar keeps folders as filters and their counts unchanged; keyboard order follows the sections on screen.
+The operator chose option C on 2026-12-14. The plan records the current folder model, the three options, the recommendation and the build plan for C. This build adds one grouping enum and one sections function to `meetings-list-layout.swift`, reads them in `meetings-view.swift`, and draws folder sections with the existing `TranscriberListSectionHeader`. The sidebar keeps folders as filters and their counts unchanged; keyboard order follows the sections on screen.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -56,8 +56,8 @@ The operator chose option C on 2026-12-14. The plan records the current folder m
 
 ### Decision Research
 - The folder tree is `appState.folders`, and a meeting carries `folderID` (`app-state.swift:199-207`).
-- The sidebar owns folder navigation: a row calls `showMeetingsHome(folderID:)` (`muesli-controller.swift:6741-6748`), and the count comes from `meetingCountsByFolder` (`muesli-controller.swift:2073`, `sidebar-view.swift:568`).
-- The list is one flat set of day groups (`meetings-view.swift:161-193`), drawn under `MuesliListSectionHeader` (`meetings-view.swift:956-957`).
+- The sidebar owns folder navigation: a row calls `showMeetingsHome(folderID:)` (`controller.swift:6741-6748`), and the count comes from `meetingCountsByFolder` (`controller.swift:2073`, `sidebar-view.swift:568`).
+- The list is one flat set of day groups (`meetings-view.swift:161-193`), drawn under `TranscriberListSectionHeader` (`meetings-view.swift:956-957`).
 - The scope chip already lists every folder (`meetings-view.swift:872-900`), and the row accessory already knows how to render a path (`meetings-list-layout.swift:147-160`).
 - The Today band and the list filters share the same presentation (`meetings-view.swift:626-636`), so any grouping has to sit after filtering and sorting.
 
@@ -77,8 +77,8 @@ The operator chose option C on 2026-12-14. The plan records the current folder m
 
 **2. The view, `meetings-view.swift`**
 
-- Read the preference with `@AppStorage(MeetingsListLogic.groupingKey) private var groupingStored = MeetingsGrouping.date.rawValue` at `meetings-view.swift:375`, beside the column preferences. The `grouping` and `effectiveGrouping` helpers sit at `meetings-view.swift:394-403`. This is a view filter, not a config setting, so it does not enter `muesli-settings-definitions.swift` (`app/AGENTS.md:245-248`).
-- Replace the `groups` local at `meetings-view.swift:627` with `sections` from `MeetingsListLogic.sections` at `meetings-view.swift:644`, and replace `ForEach(groups)` at `meetings-view.swift:959-960` with one `MuesliListSectionHeader` per section at `meetings-view.swift:997`. The optional per-folder count line stays deferred: the header reads the path only.
+- Read the preference with `@AppStorage(MeetingsListLogic.groupingKey) private var groupingStored = MeetingsGrouping.date.rawValue` at `meetings-view.swift:375`, beside the column preferences. The `grouping` and `effectiveGrouping` helpers sit at `meetings-view.swift:394-403`. This is a view filter, not a config setting, so it does not enter `settings-definitions.swift` (`app/AGENTS.md:245-248`).
+- Replace the `groups` local at `meetings-view.swift:627` with `sections` from `MeetingsListLogic.sections` at `meetings-view.swift:644`, and replace `ForEach(groups)` at `meetings-view.swift:959-960` with one `TranscriberListSectionHeader` per section at `meetings-view.swift:997`. The optional per-folder count line stays deferred: the header reads the path only.
 - Add Group by Date and Group by Folder rows to the action panel's View section in `viewActions` at `meetings-view.swift:1185`, next to the sort order, with the current choice checked and Folder disabled when no folder exists. The scope chip repeats the same two choices in `scopeMenu` at `meetings-view.swift:898`, with the Group by section at `meetings-view.swift:921`.
 - In Folder mode, pass the section's `folderID` through `MeetingsListLogic.folderAccessoryHidden` at `meetings-view.swift:1100` so the path is hidden inside its own section, and keep it visible everywhere else.
 - Keep the Today band above the sections in both modes (`todayBand` at `meetings-view.swift:1020`, drawn above `listScroll` at `meetings-view.swift:680`).
@@ -105,11 +105,11 @@ A single decision page at `specs/system/context/screenshots/decision-pages/meeti
 
 | Surface | File | Change under C | Risk |
 |---------|------|----------------|------|
-| Grouping logic | `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | New enum (line 769), section type (line 802), sections function (line 832), order overload (line 889), accessory and unavailable helpers (lines 896 and 825) | Low |
-| Meetings view | `app/muesli-native/sources/muesli-native-app/meetings-view.swift` | Section drawing (line 997), Group by rows in the scope chip (line 921) and View section (line 1185), accessory scope (line 1100) | Medium, list behavior |
-| Tests | `app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift` | Grouping, order, Unfiled, path hiding, preference fallback | Low |
-| Navigation tests | `app/muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Selection reconcile across a grouping change | Low |
-| Renders | `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Four pages: grouped by folder, Unfiled, grouped narrow and the Group by rows in the action panel | Low |
+| Grouping logic | `app/native/sources/native-app/meetings-list-layout.swift` | New enum (line 769), section type (line 802), sections function (line 832), order overload (line 889), accessory and unavailable helpers (lines 896 and 825) | Low |
+| Meetings view | `app/native/sources/native-app/meetings-view.swift` | Section drawing (line 997), Group by rows in the scope chip (line 921) and View section (line 1185), accessory scope (line 1100) | Medium, list behavior |
+| Tests | `app/native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Grouping, order, Unfiled, path hiding, preference fallback | Low |
+| Navigation tests | `app/native/tests/transcriber-tests/meetings-navigation-tests.swift` | Selection reconcile across a grouping change | Low |
+| Renders | `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Four pages: grouped by folder, Unfiled, grouped narrow and the Group by rows in the action panel | Low |
 | Catalog | `app/feature-catalog/meetings-library/meeting-folders.md`, `meetings-screen.md` | Current behavior and the grouping | Low |
 | Playbook | `app/manual-testing-playbook/meetings-library/meeting-folders.md` | One scenario with the folder filter, search, deleted folder, narrow window and VoiceOver check verdicts | Low |
 | Changelog | `app/changelog/v0.1.1.0.md` | One pending line | Low |

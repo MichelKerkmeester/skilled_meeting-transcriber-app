@@ -101,9 +101,9 @@ Catalog, playbook and changelog, then the gate twice, the build and the checkers
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-- `MuesliSettingControl` for `bodhan_language`, `cohere_language` and `qwen_language`.
+- `TranscriberSettingControl` for `bodhan_language`, `cohere_language` and `qwen_language`.
 - The Bodhan variant table (`BackendOption.bodhanFamily`) for the precision chip.
-- The screenshot harness (`MUESLI_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`).
+- The screenshot harness (`TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`).
 <!-- /ANCHOR:dependencies -->
 
 ---

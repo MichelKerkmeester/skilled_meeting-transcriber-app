@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/041`. `W` is the work folder `~/muesli-recovery/041-work` with its scripts, briefs, worker logs, gate logs and renders.
+`C` is the clone `~/transcriber-recovery/041`. `W` is the work folder `~/transcriber-recovery/041-work` with its scripts, briefs, worker logs, gate logs and renders.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,8 +34,8 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Read the Raycast `DESIGN.md` in full, the mapping ledger, the theme and the cli-pi SKILL.md. Verify: `route -n get default` shows `en0`.
-- [x] T002 Clone main at `250fa18` into C and APFS-copy the 039 cache to `~/Library/Caches/muesli-fork-recovery-041` without its module caches. Verify: `W/logs/gate-baseline.log` prints `1958 tests in 167 suites passed`.
-- [x] T003 Write `muesli-neutral-accent-tests.swift` and register it in `TEST_FILTERS`, the core CI shard, the tests README and `fork-delta.txt`; run it on the old source. Verify: `W/logs/red.log` fails with 30 issues in 4 tests.
+- [x] T002 Clone main at `250fa18` into C and APFS-copy the 039 cache to `~/Library/Caches/transcriber-fork-recovery-041` without its module caches. Verify: `W/logs/gate-baseline.log` prints `1958 tests in 167 suites passed`.
+- [x] T003 Write `neutral-accent-tests.swift` and register it in `TEST_FILTERS`, the core CI shard, the tests README and `fork-delta.txt`; run it on the old source. Verify: `W/logs/red.log` fails with 30 issues in 4 tests.
 - [x] T004 Write the sidebar edge test; run it on the old layout. Verify: `W/logs/red-sidebar.log` fails with 4 issues, the content starting at -72 points.
 <!-- /ANCHOR:phase-1 -->
 
@@ -44,14 +44,14 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Theme: Mist accent, Iron label, Ash switch, coral, amber, green and blue roles; palette without overrides (`muesli-theme.swift`, `muesli-accent-palette.swift`).
-- [x] T011 Remove the presets, the setting, the config key, the picker and their wiring (`models.swift`, `muesli-settings-options.swift`, `muesli-settings-definitions.swift`, `muesli-controller.swift`, `settings-view.swift`).
+- [x] T010 Theme: Mist accent, Iron label, Ash switch, coral, amber, green and blue roles; palette without overrides (`theme.swift`, `accent-palette.swift`).
+- [x] T011 Remove the presets, the setting, the config key, the picker and their wiring (`models.swift`, `settings-options.swift`, `settings-definitions.swift`, `controller.swift`, `settings-view.swift`).
 - [x] T012 Replace every raw system hue on a view with a ledger role; coral for the indicator and notch live state (`recording-indicator-palette.swift` and 15 views). Verify: the grep audit prints no system hue.
 - [x] T013 Bundle Inter 4.1, register it with tabular figures, move the scale to Raycast sizes and cap weight at semibold (`app-fonts.swift`, `resources/fonts/`).
 - [x] T014 Pin the sidebar column behind a hairline (`dashboard-root-view.swift`). Verify: the sidebar test passes.
-- [x] T015 Rewrite `mapping.md` (22-role map, color ledger, type scale, rule ledger) and append the Muesli extension to `raycast/DESIGN.md`.
+- [x] T015 Rewrite `mapping.md` (22-role map, color ledger, type scale, rule ledger) and append the Skilled Transcriber extension to `raycast/DESIGN.md`.
 - [x] T016 Move the existing tests to the single neutral accent (color roles, mode style, window appearance, models, indicator, metrics, typography).
-- [x] T017 [P] Worker B updates `muesli-design-system.html`. Verify: no old hex, Nunito or preset left; em dash entity count unchanged at 9.
+- [x] T017 [P] Worker B updates `design-system.html`. Verify: no old hex, Nunito or preset left; em dash entity count unchanged at 9.
 - [x] T018 By hand: catalog and playbook theme entries, `AGENTS.md`, `docs/typography.md`, design README, source and script READMEs, screenshot indexes, fork records, history.
 - [x] T019 Review fixes: the green success button kind removed; Processing status amber, not accent; meeting media glyph on a text role.
 <!-- /ANCHOR:phase-2 -->
@@ -140,7 +140,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

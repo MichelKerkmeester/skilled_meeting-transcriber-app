@@ -9,7 +9,7 @@ contextType: "decision"
 ---
 # Stop and discard: decision and build plan
 
-> Design and plan only. No app source was changed. Line numbers were read on 2026-12-17 from `app/muesli-native/sources/muesli-native-app/` unless another root is named. The code map behind every reference is in the packet's local research notes (`research/research.md`, kept out of the published tree), and the mockups are in [`mockups/`](./mockups/index.html).
+> Design and plan only. No app source was changed. Line numbers were read on 2026-12-17 from `app/native/sources/native-app/` unless another root is named. The code map behind every reference is in the packet's local research notes (`research/research.md`, kept out of the published tree), and the mockups are in [`mockups/`](./mockups/index.html).
 
 ---
 
@@ -33,11 +33,11 @@ The app already has a working live discard, inherited from upstream. It is not i
 | Status bar menu | "Discard Meeting Recording...", at the bottom of the recording group | `status-bar-controller.swift:197` |
 | Notch and floating pill | "Discard meeting…" button | `notch-indicator-controller.swift:880-881`, `floating-indicator-controller.swift:1918` |
 
-All of them call `MuesliController.discardMeetingWithConfirmation()` (`muesli-controller.swift:10048`), which already skips the whole pipeline: it calls `MeetingSession.discard()` (`meeting-session.swift:850`) instead of `stop()`, so no transcript, summary, hook or export ever starts. Three defects stand in its way:
+All of them call `TranscriberController.discardMeetingWithConfirmation()` (`controller.swift:10048`), which already skips the whole pipeline: it calls `MeetingSession.discard()` (`meeting-session.swift:850`) instead of `stop()`, so no transcript, summary, hook or export ever starts. Three defects stand in its way:
 
 1. It is absent from the panel the operator uses and has no key.
-2. Its alert puts the destructive button first (`muesli-controller.swift:10071-10073`), and the first `NSAlert` button answers Return. A stray Return discards. The 068 Stop warning was fixed for exactly this (`muesli-controller.swift:16370-16376`: Cancel takes Return, Stop needs Command-Backspace). Discard never got the same fix.
-3. Once a plain Stop is confirmed there is no way back. The stop runs in an unretained `Task` (`muesli-controller.swift:10489`), and `canDeleteMeeting` refuses a meeting in `.processing` (`muesli-controller.swift:8598`). The operator waits for the full pipeline, including the summary call to the backend and the filing hook, and only then can use Delete meeting, which leaves the notes export behind.
+2. Its alert puts the destructive button first (`controller.swift:10071-10073`), and the first `NSAlert` button answers Return. A stray Return discards. The 068 Stop warning was fixed for exactly this (`controller.swift:16370-16376`: Cancel takes Return, Stop needs Command-Backspace). Discard never got the same fix.
+3. Once a plain Stop is confirmed there is no way back. The stop runs in an unretained `Task` (`controller.swift:10489`), and `canDeleteMeeting` refuses a meeting in `.processing` (`controller.swift:8598`). The operator waits for the full pipeline, including the summary call to the backend and the filing hook, and only then can use Delete meeting, which leaves the notes export behind.
 
 ---
 
@@ -75,7 +75,7 @@ Moving the audio to the macOS Trash was considered. The live audio is a set of c
 
 ### 4.1 Shortcut
 
-**Option-Command-period**, `MuesliShortcut(".", [.command, .option])`.
+**Option-Command-period**, `TranscriberShortcut(".", [.command, .option])`.
 
 - It pairs with Stop (Command-period) and reads as "Stop, with a modifier".
 - Collision check, run with `rg` over `sources/`: the only period binding in the app is `MeetingsBottomEdge.stopShortcut` (`meetings-list-layout.swift:343`) and the Meeting menu item (`app-delegate.swift:351`). No list, page, chat or people key uses period. The global meeting hotkey default is Command-Shift-R (`models.swift:2113-2117`).
@@ -118,32 +118,32 @@ enum MeetingStopPhase: Equatable {
 
 **Live discard (the operator's main request)**
 
-1. `meetings-list-layout.swift:336-351`: add `static let discardShortcut = MuesliShortcut(".", [.command, .option])` beside `stopShortcut`, with a comment that the Meeting menu owns it.
+1. `meetings-list-layout.swift:336-351`: add `static let discardShortcut = TranscriberShortcut(".", [.command, .option])` beside `stopShortcut`, with a comment that the Meeting menu owns it.
 2. `meetings-view.swift` `meetingActions(_:)` (`:1340-1384`): after the `"stop"` action at `:1362-1364`, append
-   `MuesliAction(id: "discard", title: "Stop and discard…", symbol: "xmark.bin", shortcut: MeetingsBottomEdge.discardShortcut, role: .destructive, isEnabled: appState.isMeetingRecording, shortcutIsMenuOwned: true) { controller.discardMeetingWithConfirmation() }`.
+   `TranscriberAction(id: "discard", title: "Stop and discard…", symbol: "xmark.bin", shortcut: MeetingsBottomEdge.discardShortcut, role: .destructive, isEnabled: appState.isMeetingRecording, shortcutIsMenuOwned: true) { controller.discardMeetingWithConfirmation() }`.
    For a meeting whose status is `.processing` and whose stop is still before the persist gate, append the same row titled "Discard and stop processing…" calling `controller.discardProcessingMeetingWithConfirmation(id:)`.
 3. `meeting-detail-chrome.swift`: add `static let discard = MeetingsBottomEdge.discardShortcut` to `MeetingDetailShortcuts` (`:15-35`). In `recordingItems` (`:185-215`), move the `.discardRecording` item from the end to directly after `.stopRecording`, retitle it "Stop and discard…", give it `shortcut: MeetingDetailShortcuts.discard` and `shortcutIsMenuOwned: true`. Add the processing variant for `state.status == .processing`.
 4. `app-delegate.swift:355-361`: retitle the Meeting menu item "Stop and Discard Recording…", set `keyEquivalent: "."` and `keyEquivalentModifierMask = [.command, .option]`. `validateMenuItem` (`:172-176`) and `meetingCommandsEnabled` (`:220-224`) already gate it on recording and on no open sheet. Extend the enable rule so the item is also enabled while a stop is before its persist gate, routing to the processing discard.
 5. `status-bar-controller.swift:187-197`: move the discard item to sit right after "Stop Meeting Recording" and retitle it "Stop and Discard Recording…". Status bar items cannot show the key reliably, so the key stays in the app menu only.
 6. `notch-indicator-controller.swift:880-881`, `:970-971` and `floating-indicator-controller.swift:1918`: change the help and accessibility text to "Stop and discard…". No behavior change.
-7. `muesli-controller.swift` `discardMeetingWithConfirmation()` (`:10048-10076`):
+7. `controller.swift` `discardMeetingWithConfirmation()` (`:10048-10076`):
    - Message: `Stop and discard “<title>”?`. Informative text: "Recording stops now and nothing is processed: no transcript, no summary, no notes export, no filing hook. The audio and live transcript are deleted. This cannot be undone."
    - Buttons in this order: "Cancel" (Return), "Stop and discard" (`hasDestructiveAction`, Command-Backspace, `keyEquivalent = "\u{8}"` with `.command`), then "Stop and process instead". This mirrors `stopRecordingAlert(for:)` (`:16365-16378`), and the response mapping in `discardResolution(for:deleteManualNotes:)` (`:10155-10161`) moves from `.alertFirstButtonReturn` to `.alertSecondButtonReturn`, with `.alertThirdButtonReturn` calling `stopMeetingRecording()`.
    - Keep the manual-notes accessory (`makeDiscardMeetingAccessoryView`, `:10078-10101`) and relabel its checkbox "Keep my written notes as a note-only meeting", with the meaning inverted so the box is off and the default deletes the draft, as today.
    - Add an `isPresentingDiscardWarning` guard like `isPresentingStopRecordingWarning` (`:16353`), because the panel path does not pass `meetingCommandsEnabled` and two quick presses could stack sheets.
    - Add the Escape monitor `beginStopRecordingAlert` installs (`:16385-16392`) so Escape cancels on this sheet too.
-8. `today-card-action.swift` section 3 (`:140-170`): add `case discard` to `StopRecordingConfirmation`, `static let discardTitle = "Discard instead…"` to `StopRecordingWarning`, and a `discardMeetingRecording` closure to `StopRecordingWarningPresenter` that runs on `.discard`. In `muesli-controller.swift` `stopRecordingAlert(for:)` add the third button, and in `stopWarningConfirmation(for:)` (`:16380-16382`) map `.alertThirdButtonReturn` to `.discard`. `beginStopRecordingAlert` (`:16393-16401`) presents the discard sheet on the next main-actor turn, after the Stop sheet has ended, so the two never stack.
-9. `finishDiscardMeetingRecording()` (`:10199-10208`): today it calls `meetingMonitor.resumeAfterCooldown()`, which re-arms detection after 15 seconds (`meeting-monitor.swift:488-491`) while the call is still running. When the discarded capture came from a detected call or a calendar event, call `meetingMonitor.suppress(for:)` (`meeting-monitor.swift:102`) for the rest of the event, as `joinOnly(meetingURL:endDate:)` does (`muesli-controller.swift:10014-10016`), or the 120 second default when no end is known. The calendar key in `autoRecordedCalendarEventIDs` and `autoRecordAttemptedSuppressionID` already stop an automatic second start for the same event or detected session (`muesli-controller.swift:5206`, `:12216`). The suppression stops the "Record this meeting?" prompt from coming back seconds after a deliberate discard.
+8. `today-card-action.swift` section 3 (`:140-170`): add `case discard` to `StopRecordingConfirmation`, `static let discardTitle = "Discard instead…"` to `StopRecordingWarning`, and a `discardMeetingRecording` closure to `StopRecordingWarningPresenter` that runs on `.discard`. In `controller.swift` `stopRecordingAlert(for:)` add the third button, and in `stopWarningConfirmation(for:)` (`:16380-16382`) map `.alertThirdButtonReturn` to `.discard`. `beginStopRecordingAlert` (`:16393-16401`) presents the discard sheet on the next main-actor turn, after the Stop sheet has ended, so the two never stack.
+9. `finishDiscardMeetingRecording()` (`:10199-10208`): today it calls `meetingMonitor.resumeAfterCooldown()`, which re-arms detection after 15 seconds (`meeting-monitor.swift:488-491`) while the call is still running. When the discarded capture came from a detected call or a calendar event, call `meetingMonitor.suppress(for:)` (`meeting-monitor.swift:102`) for the rest of the event, as `joinOnly(meetingURL:endDate:)` does (`controller.swift:10014-10016`), or the 120 second default when no end is known. The calendar key in `autoRecordedCalendarEventIDs` and `autoRecordAttemptedSuppressionID` already stop an automatic second start for the same event or detected session (`controller.swift:5206`, `:12216`). The suppression stops the "Record this meeting?" prompt from coming back seconds after a deliberate discard.
 
 **Mistaken-Stop discard (processing already started)**
 
-10. `muesli-controller.swift` `stopMeetingRecording(...)` (`:10439-10643`): keep the stop task and its phase per meeting.
+10. `controller.swift` `stopMeetingRecording(...)` (`:10439-10643`): keep the stop task and its phase per meeting.
     - Add `private var meetingStopsInFlight: [Int64: MeetingStopInFlight]`, where `MeetingStopInFlight` holds the `Task`, the `processingID` and a `MeetingStopPhase`.
     - Store the task created at `:10489` under `liveMeetingID`, phase `.processing(.stoppingCapture)`. The `onProgress` closure at `:10466-10476` also updates the phase stage.
     - Before the persist step at `:10565`, inside the same `MainActor.run` that persists, check the phase: if `.discardRequested`, throw `MeetingLifecycleError.discardedDuringProcessing` instead of persisting. Otherwise set `.committed` and persist. Because the check and the commit run in one main-actor turn, a discard can never land between them.
     - In the final `MainActor.run` (`:10614-10641`), remove the entry.
 11. `meeting-session.swift`: add `var shouldAbandonStop: (() async -> Bool)?` beside `summaryLeftToCaller` (`:328`). In `stop(template:onRecordingReady:)` (`:903`), check it and throw `MeetingLifecycleError.discardedDuringProcessing` at four gates: before `onRecordingReady` (`:988`, so the retained audio is never saved), before diarization (`:1086`), before title generation (`:1180`), and before the summary call (`:1208-1226`). The summary gate is the one that matters most: it is the only step that sends meeting content to the outside backend. On a throw, the session's existing `defer` blocks already delete the streaming mic file and the diarization temp file.
-12. New `muesli-controller.swift` entry `discardProcessingMeetingWithConfirmation(id:)`: the same sheet as 7, titled "Discard “<title>” and stop processing?", saying "Processing stops before notes are saved. The audio and transcript are deleted." On confirm, set the phase to `.discardRequested` and also `task.cancel()`, so any `Task.isCancelled` check in the summary client stops early. If the phase is already `.committed`, show nothing and let the row turn into Delete meeting.
+12. New `controller.swift` entry `discardProcessingMeetingWithConfirmation(id:)`: the same sheet as 7, titled "Discard “<title>” and stop processing?", saying "Processing stops before notes are saved. The audio and transcript are deleted." On confirm, set the phase to `.discardRequested` and also `task.cancel()`, so any `Task.isCancelled` check in the summary client stops early. If the phase is already `.committed`, show nothing and let the row turn into Delete meeting.
 13. Catch branch of the stop task (`:10589-10612`): when the error is `.discardedDuringProcessing`, do not record a diagnostic incident and do not show an error alert. Call a new `resolveProcessingMeetingAfterDiscard(id:earlyRecordingPath:resolution:)` instead of `resolveLiveMeetingAfterStopFailure` (`:10307`). It:
     - deletes the early saved recording if `onRecordingReady` already ran (`earlyRecordingSave?.path`), its recovery reference (`MeetingRecordingRecoveryReference.url(for:)`, used at `:10577`) and its waveform cache (through `deleteSavedMeetingRecording(at:)`, `:11310`).
     - deletes the screen clips through `visualMemory.discardSession(_:)` (`visual-memory-controller.swift:435`), because `visualMemory.stopRecording()` at `:10504` already ran.
@@ -178,7 +178,7 @@ Nothing goes to the macOS Trash. This matches Delete meeting today, which remove
 
 ### 4.6 Tests to add
 
-All in `app/muesli-native/tests/muesli-tests/`, Swift Testing, pure values where possible.
+All in `app/native/tests/transcriber-tests/`, Swift Testing, pure values where possible.
 
 1. `meetings-list-layout-tests.swift`
    - The live meeting actions include `"discard"` directly after `"stop"`, destructive, menu-owned, with `MeetingsBottomEdge.discardShortcut`.
@@ -242,11 +242,11 @@ Rules and their HIG basis (Human Interface Guidelines, Menus):
 
 ### 5.2 Native or custom: the finding
 
-- **The status bar menu is a native `NSMenu`.** `status-bar-controller.swift:48` holds `private let menu = NSMenu()`, `rebuildMenu()` (`:171`) fills it with plain `NSMenuItem`s, and `build()` sets `statusItem.menu = menu` (`:127`). There is no custom panel. It is dark because `applyAppThemeAppearance()` (`muesli-controller.swift:2441-2448`) sets `NSApp.appearance` to `.darkAqua`.
+- **The status bar menu is a native `NSMenu`.** `status-bar-controller.swift:48` holds `private let menu = NSMenu()`, `rebuildMenu()` (`:171`) fills it with plain `NSMenuItem`s, and `build()` sets `statusItem.menu = menu` (`:127`). There is no custom panel. It is dark because `applyAppThemeAppearance()` (`controller.swift:2441-2448`) sets `NSApp.appearance` to `.darkAqua`.
 - **The app Meeting menu is a native `NSMenu`** in the main menu (`app-delegate.swift:346-364`).
-- **Both confirmation sheets are native `NSAlert`s** (`discardMeetingWithConfirmation`, `muesli-controller.swift:10048`, and `stopRecordingAlert(for:)`, `:16365`). The app's own reference render of the Stop warning (`app/assets/screenshots/components/dark/today-card-stop-warning.png`) shows the AppKit layout.
+- **Both confirmation sheets are native `NSAlert`s** (`discardMeetingWithConfirmation`, `controller.swift:10048`, and `stopRecordingAlert(for:)`, `:16365`). The app's own reference render of the Stop warning (`app/assets/screenshots/components/dark/today-card-stop-warning.png`) shows the AppKit layout.
 - **The notch and the floating pill are custom panels** (SwiftUI in `notch-indicator-controller.swift`, AppKit in `floating-indicator-controller.swift`). Neither has a menu: each is a pair of icon buttons, with Discard (x) on the left and Stop on the right.
-- **The two actions panels are custom SwiftUI** (`MuesliActionPanel`, `muesli-list-components.swift:809`) and already draw in design-system tokens.
+- **The two actions panels are custom SwiftUI** (`TranscriberActionPanel`, `list-components.swift:809`) and already draw in design-system tokens.
 
 What round one got wrong in its frame 4: it drew one menu that mixed the status bar menu and the Meeting menu, showed key equivalents the status menu does not have, and drew the confirmation sheet with custom buttons and key caps that `NSAlert` never draws. The blue highlight is real, but it is the person's system accent colour, not the app's. The app has no accent colour asset (no `NSAccentColorName`, no `.xcassets`), and a Mist accent would fail contrast under the white text macOS draws on a highlighted row.
 
@@ -262,11 +262,11 @@ The sheets stay `NSAlert`, so they match the 068 Stop warning and keep the windo
 
 These replace the matching parts of 4.3.
 
-1. **Meetings actions panel** (`meetings-view.swift` `meetingActions(_:)` and its callers at `:1223`, `:1232`, `:1303`): return sections instead of one flat list. The first keeps the meeting title (Open, Copy). Then "Recording" (Stop, Pause, capture mode, in that order, so Stop moves above Pause), "Organize" (Rename, Move) and "Delete" (Stop and discard… with `MeetingsBottomEdge.discardShortcut`, then Delete meeting…). The processing variant puts "Discard and stop processing…" in the same slot. `MuesliActionPanelLogic.filtered` already drops empty sections.
+1. **Meetings actions panel** (`meetings-view.swift` `meetingActions(_:)` and its callers at `:1223`, `:1232`, `:1303`): return sections instead of one flat list. The first keeps the meeting title (Open, Copy). Then "Recording" (Stop, Pause, capture mode, in that order, so Stop moves above Pause), "Organize" (Rename, Move) and "Delete" (Stop and discard… with `MeetingsBottomEdge.discardShortcut`, then Delete meeting…). The processing variant puts "Discard and stop processing…" in the same slot. `TranscriberActionPanelLogic.filtered` already drops empty sections.
 2. **Meeting page panel** (`meeting-detail-chrome.swift`): remove `.discardRecording` from `recordingItems` (`:213-214`) and insert it as the first item of the `danger` group in `groups(_:)` (`:154-158`), retitled "Stop and discard…", symbol `xmark.bin`, key `MeetingDetailShortcuts.discard`, `shortcutIsMenuOwned: true`. Add the processing variant there too. The Recording group order (Stop first) is unchanged.
 3. **App Meeting menu** (`app-delegate.swift:355-361`): add `meetingMenu.addItem(.separator())` before the discard item, title "Stop and Discard Recording…", key `.` with `[.command, .option]`. Never set `isAlternate`. While a stop is before its persist gate, retitle it "Discard and Stop Processing…".
 4. **Status bar menu** (`status-bar-controller.swift:178-198`): add a separator after "Open …", then in this order: Keep Recording (countdown only, retitled from "Keep recording"), Stop Meeting Recording, Pause Meeting Recording, the screen items, then a separator, then "Stop and Discard Recording…" alone, then the existing separator. No key equivalent and no image.
-5. **Discard sheet** (`discardMeetingWithConfirmation`): buttons in the order Cancel (Return), "Stop and process instead", "Stop and discard" (destructive, Command-Backspace), so the destructive button is last. `discardResolution` maps `.alertThirdButtonReturn` to discard and `.alertSecondButtonReturn` to stop and process. Set Cancel's `bezelColor` to `MuesliTheme` `surfacePrimary` as an `NSColor`. Keep the app icon.
+5. **Discard sheet** (`discardMeetingWithConfirmation`): buttons in the order Cancel (Return), "Stop and process instead", "Stop and discard" (destructive, Command-Backspace), so the destructive button is last. `discardResolution` maps `.alertThirdButtonReturn` to discard and `.alertSecondButtonReturn` to stop and process. Set Cancel's `bezelColor` to `TranscriberTheme` `surfacePrimary` as an `NSColor`. Keep the app icon.
 6. **068 Stop warning** (`stopRecordingAlert(for:)`): add "Discard instead…" as the third button, plain, after Stop recording. Apply the same `bezelColor` to Cancel.
 7. **Notch and pill**: help and accessibility text only, "Stop and discard…". Layout unchanged, because Discard and Stop already sit on opposite ends.
 
@@ -296,8 +296,8 @@ The operator, verbatim: "regarding 094 optimsie zort order for all dropdowns in 
 | Native pop-up buttons (hosts) | 4 |
 | SwiftUI menus, AppKit-drawn | 35 |
 | SwiftUI pickers in menu style | 14 |
-| `MuesliActionPanel`, Command-K | 11 |
-| `MuesliActionPanel`, anchored context menus | 21 |
+| `TranscriberActionPanel`, Command-K | 11 |
+| `TranscriberActionPanel`, anchored context menus | 21 |
 | Other custom popover pickers | 8 |
 
 Three findings change earlier rounds:
@@ -319,7 +319,7 @@ Three findings change earlier rounds:
    - R13: one object gets the same verbs and the same order everywhere.
    - R14: a key is shown only where it works.
    - R5 gains one clause: a row that opens a page shows a chevron and no ellipsis.
-2. **Component.** `MuesliActionPanel` becomes the design system's one custom menu, named Menu panel.
+2. **Component.** `TranscriberActionPanel` becomes the design system's one custom menu, named Menu panel.
    - It gets a written spec and a list variant without the filter field.
    - The folder popovers, `AIModelSelector` rows and the speaker and tag popover rows take its row spec.
    - The narrow header menus are replaced by the Command-K panel.
@@ -328,7 +328,7 @@ Three findings change earlier rounds:
    - It cannot control the highlight colour, which is the person's system accent. It also cannot control row metrics, material or shadow.
    - Inter is not forced onto native menus through `NSMenu.font`, because the system would still draw keys and checkmarks in SF.
 4. **Design-system docs.**
-   - A Menus subsection goes into `README.md` and a Menu panel entry into `muesli-design-system.html`.
+   - A Menus subsection goes into `README.md` and a Menu panel entry into `design-system.html`.
    - The shadow row of `styles/mapping.md` is corrected.
    - The stale Status Bar Menu table in the HTML is rewritten.
 
@@ -354,15 +354,15 @@ Step A's tests are those of 4.6 and 5.4, unchanged.
    - N7: "Record as" becomes a `sectionHeader`.
    - A status menu test asserts the order of the titles.
 2. **Chosen marks.** C3, C4, C8, M1, M4 and M9 move to `Picker` or `Toggle` inside their `Menu`. The menus that swap icons (C1, C5) keep their icons and gain the system mark.
-3. **Copy pass.** It covers casing and ellipsis on every row listed in `design-system-menu.md` section 3 items 4 to 6, and one name per object (item 6). A test scans `MuesliAction` titles: no `...`, no title case in a window, and no `…` on a row with `children`.
+3. **Copy pass.** It covers casing and ellipsis on every row listed in `design-system-menu.md` section 3 items 4 to 6, and one name per object (item 6). A test scans `TranscriberAction` titles: no `...`, no title case in a window, and no `…` on a row with `children`.
 4. **Order pass.** The per-item orders of `ordering.md` 2.3 and 2.4 for chips, inline menus, panels and context menus. Context menus pass `meetingActions` and the other row builders unchanged, so R13 holds by construction. Existing order tests in `meetings-list-layout-tests.swift` and `meeting-detail-chrome-tests.swift` are updated.
 5. **One folder picker.**
-   - Add a `muesliMenuButton(sections:)` modifier that opens the anchored Menu panel on a primary click through `MuesliContextMenuCoordinator.open`.
+   - Add a `transcriberMenuButton(sections:)` modifier that opens the anchored Menu panel on a primary click through `TranscriberContextMenuCoordinator.open`.
    - Q1, Q2 and the P1 and P2 folder pages all build their list from one `folderSections` function.
-   - Add the list variant (no filter field, width fits content) to `MuesliActionPanel`.
+   - Add the list variant (no filter field, width fits content) to `TranscriberActionPanel`.
    - Panel rows change: chosen check in `accentText`, and the submenu chevron beside the key cap.
 6. **Narrow meeting header.** Remove M23 to M26 from `compactQuickNotesHeader` and show the Actions ⌘K button. Verify at the narrow width on the manual pass.
-7. **Settings definitions.** A test over `muesliSettingDefinitions` checks that every choice list leads with Off, Automatic or All when it has one, and that scales ascend.
+7. **Settings definitions.** A test over `transcriberSettingDefinitions` checks that every choice list leads with Off, Automatic or All when it has one, and that scales ascend.
 8. **Design-system docs** (section 6.2 item 4) and a fresh `action-panel.png` reference render.
 
 Packet 095 (Phosphor icons) owns every icon. Step B leaves symbols as they are and keeps the icon slot, so 095 can land before or after it.
@@ -419,9 +419,9 @@ Round four also found two choice lists the inventory missed: the compact chat hi
 3. **Full keyboard**: arrows with wrap, ⌥ arrows, Home, End, Page keys, → and ← for pages, Escape and ⌘. back or close, Tab ignored.
 4. **VoiceOver menu roles** through an AppKit accessibility bridge on the host, because SwiftUI has no menu role: menu, menu item with mark character, pop-up button, menu button, the menu opened and closed notifications, and `showMenu` on every item with a context menu.
 5. **A mark column** in front of the icon slot for radio groups, checkbox rows and mixed state, so a chosen row keeps its icon.
-6. **Two triggers**: `MuesliPopUpButton`, which shows the current value and opens with the chosen row over it, and `MuesliMenuButton`, the pull-down.
+6. **Two triggers**: `TranscriberPopUpButton`, which shows the current value and opens with the chosen row over it, and `TranscriberMenuButton`, the pull-down.
 7. **Context menus open at the pointer** and outline their item.
-8. **One floating host**, `MuesliMenuPanelWindow`: a borderless, non-activating child `NSPanel` at the pop-up menu level, so a menu can extend past its window as a native one does.
+8. **One floating host**, `TranscriberMenuPanelWindow`: a borderless, non-activating child `NSPanel` at the pop-up menu level, so a menu can extend past its window as a native one does.
 9. **The status bar panel**: `statusItem.menu` goes. The button opens the host on the clicked item's screen, joins every space including full-screen ones, takes the keyboard without activating the app, and closes on a second click, Escape, any outside click, a leaf row, a space or screen change and sleep. It uses sentence case, since it is now the app's own surface.
 
 ### 7.4 Step B, rescoped
@@ -429,7 +429,7 @@ Round four also found two choice lists the inventory missed: the compact chat hi
 Step B starts after Step A is merged and after 087, 091, 092, 093 and 095 land. It replaces 6.3's Step B. Each commit carries its own tests.
 
 1. **B1 Menu panel v2 core.** Mark column, radio and checkbox groups, back row, value on a row, type-to-select, the keyboard table, the accessibility bridge, and the floating host. Round three's row changes (Mist check, chevron beside the key). A **guard test** that scans `sources/` for `NSMenu(`, `NSPopUpButton`, `Menu {`, `Menu(`, `.pickerStyle(.menu)`, `.popover(` used for a choice list and `statusItem.menu`, with an allowlist of today's offenders by file. Each later commit removes its entries, so the list only shrinks, and a new native dropdown from any packet fails the build.
-2. **B2 Triggers.** `MuesliPopUpButton`, `MuesliMenuButton` and the `muesliMenuButton(sections:)` modifier.
+2. **B2 Triggers.** `TranscriberPopUpButton`, `TranscriberMenuButton` and the `transcriberMenuButton(sections:)` modifier.
 3. **B3 Context menus.** X1 to X21 move to the floating host and open at the pointer.
 4. **B4 Status bar panel.** N6 and its pages, with the round-three order. Step A's recording block carries over unchanged.
 5. **B5 Menu bar fixes.** N1 About and Services, the other round-three N1 to N5 items. These stay native.
@@ -449,8 +449,8 @@ Step B starts after Step A is merged and after 087, 091, 092, 093 and 095 land. 
 | Risk | Guard |
 | --- | --- |
 | VoiceOver no longer hears a menu: SwiftUI rows read as buttons | B1 accessibility test: walk the host's accessibility tree and assert the roles, mark characters and child counts. Manual VoiceOver pass on the status panel, a pop-up and a context menu |
-| Keyboard gaps: a key `NSMenu` handled is lost | B1 logic tests over `MuesliActionPanelLogic` for every row of the keyboard table, including wrap, disabled skip and page back. Type-to-select tests for prefix, diacritics, wrap and the one-second reset |
-| Settings pop-ups pick the wrong value, the old label collision | B7 test for every `muesliSettingDefinitions` choice list: the sections equal the choices in order, the disabled custom value comes first, and selection maps by index, never by title |
+| Keyboard gaps: a key `NSMenu` handled is lost | B1 logic tests over `TranscriberActionPanelLogic` for every row of the keyboard table, including wrap, disabled skip and page back. Type-to-select tests for prefix, diacritics, wrap and the one-second reset |
+| Settings pop-ups pick the wrong value, the old label collision | B7 test for every `transcriberSettingDefinitions` choice list: the sections equal the choices in order, the disabled custom value comes first, and selection maps by index, never by title |
 | A settings pop-up is cut off in 093's smaller window | The floating host is not clipped. B2 placement tests: chosen row over the trigger, clamping to the screen's visible frame, scrolling when the list is taller than the screen |
 | The status panel stays open or opens on the wrong display | B4 tests with injected events for each close trigger. Manual pass on two displays and a full-screen space, because headless tests cannot drive the menu bar |
 | The status panel steals activation from the front app | Manual check that the front app keeps its menu bar while the panel is open |

@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator amendment A4 "get rid of app/ai-elements-swift if possible" and "as we have our own design system" |
-| **Status** | Planned: child planned in the identity lane on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-21 in the identity lane at head `c3fe1b92`, build and both gates green, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `identity-004` |
 | **Parent Spec** | `../spec.md` |
@@ -62,17 +62,19 @@ $ wc -l $(find app/ai-elements-swift -name '*.swift') | tail -1
 23570 total
 $ rg -l '^import AIElementsSwift' app --glob '*.swift' -g '!ai-elements-swift/**' | wc -l
 22
-$ rg -l '^import AIElementsSwift' app/muesli-native/sources --glob '*.swift' | wc -l
+$ rg -l '^import AIElementsSwift' app/oldname-native/sources --glob '*.swift' | wc -l
 16
-$ rg -l '^import AIElementsSwift' app/muesli-native/tests --glob '*.swift' | wc -l
+$ rg -l '^import AIElementsSwift' app/oldname-native/tests --glob '*.swift' | wc -l
 6
 $ rg -n '^(public |internal )?(struct|enum|class|protocol|actor|typealias) ' app/ai-elements-swift/sources --glob '*.swift' | wc -l
 44
-$ rg -n 'ai-elements-swift' app/muesli-native/Package.swift
+$ rg -n 'ai-elements-swift' app/oldname-native/Package.swift
 24:        .package(path: "../ai-elements-swift"),
 73:                .product(name: "AIElementsSwift", package: "ai-elements-swift"),
 173:            dependencies: ["GemmaAudioEvaluation", .product(name: "MLXNN", package: "mlx-swift"), .product(name: "AIElementsSwift", package: "ai-elements-swift"), ...
 ```
+
+Deviations from the plan, all recorded at close: the live tree at the child start head 4c5ab0d3 holds 33 Swift importers (25 sources, 8 tests) and 47 declared types, against the 22 importers (16 sources, 6 tests) and 44 types measured at planning head fb963158, because work landed between planning and the lane. The map in scratch/ai-callsite-map.tsv records 47 type rows (37 rebuilt, 4 kept, 6 deleted), 33 importer rows and the deleted showcase file row, and its importer rows match the live tree exactly. The convention gate failed twelve issues in six tests after the fold (raw layout literals in the folded files, an SF Symbols checkmark, two .secondary inks and one .red ink), and the fix went into the code in ad90355a instead of raising the baseline, because the 2026-12-20 baseline header records the merged design wave bringing font, radius, padding, spacing and color raw literals to zero and the packet requires the rebuilt components on our tokens. The composer field insets moved into ChatPopoverMetrics as unscaled properties, deliberately preserving the exact rendering aa698627 documented, following the file's own unscaled line fragment padding precedent. The baseline header totals were recomputed from the rows, which corrected two stale numbers (the old header said shorthandColor 17 and plain 67 while the rows summed 15 and 66). Four chromeless hit areas joined the plain allowlist with durable reasons and baseline rows. Eighteen renders were re-taken in c3fe1b92 after the convention fix changed captured pixels, and eleven of the fifteen screens also refreshed old app and CLI names (Paste into Orca, oldname-cli) that the rename children had left in the rendered fixture text, because the operator rule holds that a render showing an old name is a defect to fix. The re-take set was chosen with a profile-aware pixel comparison, because each PNG embeds its display's ICC profile and raw pixel values differ between render sessions on different displays even when the code is unchanged.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -94,7 +96,7 @@ $ rg -n 'ai-elements-swift' app/muesli-native/Package.swift
 - Port the kept tests from `app/ai-elements-swift/tests/ai-elements-swift-tests/` to `app/native/tests/transcriber-tests/`: markdown block (13 tests), icon geometry (5 tests), reasoning duration (4 tests) for kept code, and skip the 4 thinking slider tests that cover deleted code. Register the ported suites in `scripts/gate-config.sh`.
 - Move and retain licence notices: the Vercel AI Elements Apache-2.0 notice (`AI-Elements-LICENSE`, `NOTICE`, `Apache-2.0.txt`) and Phosphor MIT (`Phosphor-Icons-MIT.txt`) into `THIRD-PARTY-NOTICES` and the renamed licence folder `app/native/sources/native-app/resources/licenses/`. Update `app/NOTICE`, `scripts/check_licenses.sh` and `about-acknowledgements.swift`. Add component folders, relative Swift and gallery symlinks, dedicated gallery renders, `components.json` entries, README index and HTML catalogue entries and DESIGN.md sections for every rebuilt component following the 115 A1 layout.
 
-**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/`) and the code skill at `local-skills/local-skilled-transcriber/`. The root skill paths in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and carries these references to the new paths.
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/`) and the code skill at `local-skills/local-skilled-transcriber/`. The root skill paths in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-cli--skilled-transcriber/` and the code skill to `sk-code--skilled-transcriber/` at the repository root and carries these references to the new paths.
 
 ### Out of Scope
 

@@ -1,16 +1,16 @@
 ---
-title: "Feature Specification: Muesli improvement research"
-description: "The Muesli Meetings system has grown through seven packets and no one had ranked what to improve next. A ten-iteration research run ranked the work. This packet also plans the five cheapest fixes from that ranking: a guarded export move, a complete rollback rule, a warning for unread action sections, a safe folder path and a database-safe gitignore."
+title: "Feature Specification: Skilled Transcriber improvement research"
+description: "The Skilled Transcriber Meetings system has grown through seven packets and no one had ranked what to improve next. A ten-iteration research run ranked the work. This packet also plans the five cheapest fixes from that ranking: a guarded export move, a complete rollback rule, a warning for unread action sections, a safe folder path and a database-safe gitignore."
 trigger_phrases:
-  - "muesli improvement research"
-  - "muesli improvements ranked"
-  - "muesli quick wins"
-  - "muesli export move failed filing"
+  - "Skilled Transcriber improvement research"
+  - "Skilled Transcriber improvements ranked"
+  - "Skilled Transcriber quick wins"
+  - "Skilled Transcriber export move failed filing"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Muesli improvement research
+# Feature Specification: Skilled Transcriber improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -33,10 +33,10 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The Muesli Meetings system has grown through seven packets. The research run in `research/research.md` ranked what to improve and found twelve headline items. Five of them are small, local and need no build or operator decision, and each one is a live defect or a gap:
+The Skilled Transcriber Meetings system has grown through seven packets. The research run in `research/research.md` ranked what to improve and found twelve headline items. Five of them are small, local and need no build or operator decision, and each one is a live defect or a gap:
 
 1. `scripts/file_new_meeting.py` starts the export move from a `finally` block, so a filing that raised still starts the move.
-2. `SKILL.md` step 4 names a rollback but gives no restore recipe, so a session that follows `SKILL.md` alone can leave `muesli.db-wal` and `muesli.db-shm` beside a restored database.
+2. `SKILL.md` step 4 names a rollback but gives no restore recipe, so a session that follows `SKILL.md` alone can leave `transcriber.db-wal` and `transcriber.db-shm` beside a restored database.
 3. `scripts/collect_meetings.py` reads one heading, `Action Items`, so open items under `Commitments`, `Next Steps` or `Decision and Next Steps` vanish with no sign.
 4. `scripts/export_notes.py` joins folder names into a filesystem path, and a folder named `..` writes outside the export folder.
 5. `.gitignore` does not ignore database copies or a copied `config.json`.
@@ -62,7 +62,7 @@ dry run: 3 changes, 0 left in place
 $ python3 -I scripts/collect_meetings.py --open-actions --db $FX/fx.db --from 2026-11-30 --to 2026-12-02 2>&1 >/dev/null | wc -l
 0
 
-$ git check-ignore -v muesli.db muesli.db-wal muesli.db-shm config.json | wc -l
+$ git check-ignore -v transcriber.db transcriber.db-wal transcriber.db-shm config.json | wc -l
 0
 ```
 The first line pair shows a failed filing still starting one export move. The second block shows a folder named `..` exporting to a path outside the export folder. The third shows meeting 1, which holds an open item under `Commitments`, producing no warning. The fourth shows no ignore rule for any of the four paths. `$FX` is a temp folder built by `scratch/build-fixture.py`.
@@ -88,7 +88,7 @@ The first line pair shows a failed filing still starting one export move. The se
 - `folder_paths` in `scripts/move_meetings.py` and `scripts/collect_meetings.py`. Both build a display string joined with ` / `, and neither touches the filesystem, so a `..` part is harmless there.
 - Recognising the extra action headings as open items. The ask is a warning only.
 - A version bump or a changelog entry. Unshipped work folds into the pending version, which the operator names.
-- Reading meeting-notes/, local-settings.json, other specs/personal/ packets or the Muesli application data folder, and running muesli-cli or any Muesli database command. Meeting content and names must not reach an outside service.
+- Reading meeting-notes/, local-settings.json, other specs/personal/ packets or the Skilled Transcriber application data folder, and running transcriber-cli or any Skilled Transcriber database command. Meeting content and names must not reach an outside service.
 
 ### Files to Change
 
@@ -124,7 +124,7 @@ The first line pair shows a failed filing still starting one export move. The se
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-002 | Every ranked improvement carries file and line evidence. | Each entry in research/research.md names at least one path:line. |
-| REQ-004 | `SKILL.md` step 4 names the backup filename pattern and the `-wal` and `-shm` removal. | Line 58 of `SKILL.md` holds `muesli-backup-<date>-before-<reason>.db`, `muesli.db-wal` and `muesli.db-shm`. |
+| REQ-004 | `SKILL.md` step 4 names the backup filename pattern and the `-wal` and `-shm` removal. | Line 58 of `SKILL.md` holds `transcriber-backup-<date>-before-<reason>.db`, `transcriber.db-wal` and `transcriber.db-shm`. |
 | REQ-005 | The collector warns once per meeting and heading that holds an unread action section, and its stdout stays unchanged. | The fixture run prints one warning naming `Commitments` on stderr and the same two meetings on stdout. |
 | REQ-007 | The four ignore rules apply and no tracked file becomes ignored. | `git check-ignore -v` prints four lines and `git ls-files -ci --exclude-standard` prints nothing. |
 | REQ-008 | The three docs that describe the changed behavior match the code. | Each `rg` check in tasks T006, T008 and T009 prints its expected count. |

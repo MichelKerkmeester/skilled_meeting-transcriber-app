@@ -71,20 +71,20 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       "scripts/done-check.sh",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/board-check.md",
-      "scratch/manual.md",
-      "scratch/review-component-architecture.md",
-      "scratch/review-code-style.md",
-      "scratch/review-comments.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
       "app/assets/screenshots/screens/dark/26f-settings-search-shortcuts.png",
       "app/assets/screenshots/screens/dark/28-settings-meetings.png",
-      "app/assets/screenshots/screens/dark/22c-shortcuts-conflict.png",
-      "app/assets/screenshots/screens/dark/34-models-quill.png"
+      "app/assets/screenshots/screens/dark/34-models-quill.png",
+      "app/assets/screenshots/screens/dark/23e-sidebar-settings-update.png",
+      "app/assets/screenshots/screens/dark/23f-settings-window-about-update.png",
+      "app/feature-catalog/app-shell/agent-terminal.md",
+      "app/design-system/tokens/tokens.json",
+      "app/design-system/README.md",
+      "app/design-system/design-system.html",
+      "app/design-system/DESIGN.md",
+      "app/native/tests/transcriber-tests/settings-review-tests.swift",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md"
     ],
     "entities": [
       {
@@ -124,60 +124,6 @@
         "source": "derived"
       },
       {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "board-check.md",
-        "kind": "doc",
-        "path": "scratch/board-check.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
-        "name": "review-component-architecture.md",
-        "kind": "doc",
-        "path": "scratch/review-component-architecture.md",
-        "source": "derived"
-      },
-      {
-        "name": "review-code-style.md",
-        "kind": "doc",
-        "path": "scratch/review-code-style.md",
-        "source": "derived"
-      },
-      {
-        "name": "review-comments.md",
-        "kind": "doc",
-        "path": "scratch/review-comments.md",
-        "source": "derived"
-      },
-      {
         "name": "board-ledger.json",
         "kind": "config",
         "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
@@ -196,15 +142,69 @@
         "source": "derived"
       },
       {
-        "name": "22c-shortcuts-conflict.png",
-        "kind": "file",
-        "path": "app/assets/screenshots/screens/dark/22c-shortcuts-conflict.png",
-        "source": "derived"
-      },
-      {
         "name": "34-models-quill.png",
         "kind": "file",
         "path": "app/assets/screenshots/screens/dark/34-models-quill.png",
+        "source": "derived"
+      },
+      {
+        "name": "23e-sidebar-settings-update.png",
+        "kind": "file",
+        "path": "app/assets/screenshots/screens/dark/23e-sidebar-settings-update.png",
+        "source": "derived"
+      },
+      {
+        "name": "23f-settings-window-about-update.png",
+        "kind": "file",
+        "path": "app/assets/screenshots/screens/dark/23f-settings-window-about-update.png",
+        "source": "derived"
+      },
+      {
+        "name": "agent-terminal.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/agent-terminal.md",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "design-system.html",
+        "kind": "file",
+        "path": "app/design-system/design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "settings-review-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/settings-review-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
@@ -234,7 +234,7 @@
     ],
     "causal_summary": "The settings review of 2026-12-19 read 38 dark renders and recorded 6 High, 23 Medium and 7 Low findings across Settings, Shortcuts, Models, About, notices and the sidebar",
     "created_at": "2026-12-19T07:05:10.797Z",
-    "last_save_at": "2026-12-20T04:02:04.230Z",
+    "last_save_at": "2026-12-21T23:51:18.296Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -244,13 +244,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2ec900dfccf78568084e6fd3e5633364ed7d53967d4bdfde69a11d3b9afd7b67",
+    "source_fingerprint": "sha256:def2c135dd187317a0ebc8373a6a00a191eb73b52fa610f6afbff80c5e2fe429",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1bb508bff39a10a628dc650ec2f4522baaf56912296b06a8327e81a5864fef4e",
-      "plan.md": "8b6a18dfcaafa4ef3bb9dd926211eeb146a8d57a684a8f7f53fa0418ad0f02fe",
-      "tasks.md": "cfbb7d234758b8b3c6061e643fbcfbbc07c6a8eb67b51d2f4fe37c5358f64c2d",
-      "implementation-summary.md": "4c1e15bc4cd5933416bbfbb728ba6aa7a92283abaedbba321b052d33db183704"
+      "spec.md": "2c837ab4714bc5f3caf718e9365d84050f134d60fdf155190538d307dbd9541e",
+      "plan.md": "3cf1a4583f6b29da85f8665a27bb142311cce90bf0b4ff8a1bba7c77859bb906",
+      "tasks.md": "cc06c3a3ad4a739405bca71a0ace67599d4c57475745a70efb23408bb6c996df",
+      "implementation-summary.md": "75e6095a305e98f6065698711cc28e95d0763407c8b25533d7dec1023ad6be58"
     },
     "last_active_child_id": null,
     "last_active_at": null

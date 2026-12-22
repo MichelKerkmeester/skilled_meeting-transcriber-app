@@ -23,7 +23,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "0207b86a-a9f1-4645-83d1-aad41cf0211e"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-08T20:33:19Z"
       locatorKind: "transcript_path"
       version: 1
@@ -63,10 +63,10 @@ A manual testing playbook with one scenario for each of the 229 catalog entries,
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/manual-testing-playbook/` | Created | The root file and 229 scenarios in 16 folders |
-| `muesli-app/fork/conversion/check_playbook_scenarios.py` | Created | Checks the playbook against the catalog |
-| `muesli-app/fork/conversion/test_check_playbook_scenarios.py` | Created | 23 tests of the checker |
-| `muesli-app/fork/README.md` | Modified | One row in the change table |
+| `transcriber-app/manual-testing-playbook/` | Created | The root file and 229 scenarios in 16 folders |
+| `transcriber-app/fork/conversion/check_playbook_scenarios.py` | Created | Checks the playbook against the catalog |
+| `transcriber-app/fork/conversion/test_check_playbook_scenarios.py` | Created | 23 tests of the checker |
+| `transcriber-app/fork/README.md` | Modified | One row in the change table |
 | `USER-GUIDE.md` | Modified | How to run a scenario and where the result goes |
 | `references/history-and-open-items.md` | Modified | One timeline line |
 <!-- /ANCHOR:what-built -->

@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:23Z"
       locatorKind: "transcript_path"
       version: 1
@@ -58,7 +58,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` (32,069 bytes) is saved on top of patches 0001 to 0005 and applied to the tree.
+Patch `transcriber-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` (32,069 bytes) is saved on top of patches 0001 to 0005 and applied to the tree.
 
 ### Phase 4: template-transfer-snapshot-fallback
 
@@ -68,15 +68,15 @@ The templates manager now has Import and Export buttons. Export writes the custo
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `$S/MuesliCore/CustomMeetingTemplateCodec.swift` | Created | `package enum` with `decode`, `encode` and `merge`. The first template of a name wins, both in the stored list and inside one file |
-| `$S/MuesliNativeApp/MeetingTemplateFileOperations.swift` | Created | `MuesliController` extension with `importTemplates(from:read:completion:)` and `exportTemplates(to:completion:)`. No `appState` and no `MuesliController.swift` hunk |
-| `$S/MuesliNativeApp/MeetingTemplatesManagerView.swift` | Modified | Import and Export buttons beside New template, two file panels, a private `presentFilePanel` and a result alert held in view state |
-| `$S/MuesliCore/MeetingTemplates.swift` | Modified | `snapshot(for:)` keeps a stored prompt when the stored name is empty |
+| `$S/TranscriberCore/CustomMeetingTemplateCodec.swift` | Created | `package enum` with `decode`, `encode` and `merge`. The first template of a name wins, both in the stored list and inside one file |
+| `$S/TranscriberApp/MeetingTemplateFileOperations.swift` | Created | `TranscriberController` extension with `importTemplates(from:read:completion:)` and `exportTemplates(to:completion:)`. No `appState` and no `TranscriberController.swift` hunk |
+| `$S/TranscriberApp/MeetingTemplatesManagerView.swift` | Modified | Import and Export buttons beside New template, two file panels, a private `presentFilePanel` and a result alert held in view state |
+| `$S/TranscriberCore/MeetingTemplates.swift` | Modified | `snapshot(for:)` keeps a stored prompt when the stored name is empty |
 | `$T/CustomMeetingTemplateCodecTests.swift` | Created | Six tests |
 | `$T/MeetingTemplateFileOperationsTests.swift` | Created | Five tests |
 | `$T/MeetingTemplatesDefaultFallbackTests.swift` | Modified | `storedPromptSurvivesMissingName` |
 | `scripts/fork.sh` | Modified | Three suites added to `TEST_FILTERS` |
-| `muesli-app/fork/README.md` | Modified | Patch row and `6 patch(es)` in the status example |
+| `transcriber-app/fork/README.md` | Modified | Patch row and `6 patch(es)` in the status example |
 | `references/history-and-open-items.md` | Modified | Dated timeline row |
 <!-- /ANCHOR:what-built -->
 
@@ -97,7 +97,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 
 | Decision | Why |
 |----------|-----|
-| Put the file operations in a new extension file and keep the message in the view | `MuesliController.swift` and `AppState.swift` are both changed by the upstream speaker stack, and a new file cannot conflict |
+| Put the file operations in a new extension file and keep the message in the view | `TranscriberController.swift` and `AppState.swift` are both changed by the upstream speaker stack, and a new file cannot conflict |
 | The first template of a name wins, in the stored list and inside one file | The app allows two templates of one name. Last-wins would overwrite one of them when an own export is re-imported |
 | Add 4 tests beyond the planned 8 | The edge inputs of `spec.md` (500 templates, a wrong file, an empty export) and the review findings each needed a test |
 <!-- /ANCHOR:decisions -->
@@ -114,8 +114,8 @@ The build ran after the gates and staged the app. Install point B is not part of
 | Mutants in the clone, each restored byte for byte | 13 mutants, each failed at least one named test. Examples: the encoder writing an id failed `encodeWritesPortableArrayWithoutIDs`, an update with a fresh id failed `mergeAddsUpdatesAndSkips`, the snapshot branch removed failed `storedPromptSurvivesMissingName`, the repeat guard off failed `mergeKeepsFirstOfRepeatedNames` |
 | Warnings in the four changed source files | 0 each |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | No output, exit 0 |
-| Patch checks | `git apply --reverse --check` exit 0, 0 hits for `REQ-` or `specs/personal`, 0 hits for `MuesliController.swift`, 0 hits for `public ` in the codec |
-| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings` |
+| Patch checks | `git apply --reverse --check` exit 0, 0 hits for `REQ-` or `specs/personal`, 0 hits for `TranscriberController.swift`, 0 hits for `public ` in the codec |
+| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings` |
 | Strict validation of this folder | See the last row of the report that closed this pass |
 <!-- /ANCHOR:verification -->
 
@@ -133,7 +133,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The codec, the controller import and export operations, the Templates manager and page wiring, the snapshot fallback and the three suites in `scripts/fork.sh` `TEST_FILTERS` are present at HEAD. The bare-array export named by REQ-001 was replaced on purpose by the version 2 envelope of packet 083, and the patch-file deliverable and install point B were retired on purpose by packet 076. Re-verified in code at `app/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift:56`, `app/muesli-native/sources/muesli-core/meeting-templates.swift:539`, `app/muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift:17` and `app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift:682`.
+Closed in the recA lane after the 2026-12-18 audit. The codec, the controller import and export operations, the Templates manager and page wiring, the snapshot fallback and the three suites in `scripts/fork.sh` `TEST_FILTERS` are present at HEAD. The bare-array export named by REQ-001 was replaced on purpose by the version 2 envelope of packet 083, and the patch-file deliverable and install point B were retired on purpose by packet 076. Re-verified in code at `app/native/sources/transcriber-core/custom-meeting-template-codec.swift:56`, `app/native/sources/transcriber-core/meeting-templates.swift:539`, `app/native/sources/native-app/meeting-template-file-operations.swift:17` and `app/native/sources/native-app/meeting-templates-view.swift:682`.
 
 Operator item: run the export and import check on the current Templates page in the installed Skilled Transcriber app and record the result. The push of the landed feature also stays with the operator.
 <!-- /ANCHOR:limitations -->

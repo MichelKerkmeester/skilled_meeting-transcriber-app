@@ -26,18 +26,18 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="5d53b507"
 MIN_TESTS=2928
 RENDER_COUNT=202
-SRC="app/muesli-native/sources/muesli-native-app"
-CORE="app/muesli-native/sources/muesli-core"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 VIEW="$SRC/meeting-chat-view.swift"
 CHROME="$SRC/chat-popover-chrome.swift"
 METRICS="$SRC/chat-popover-metrics.swift"
 CATALOG="$SRC/chat-model-catalog.swift"
 PICKER="$SRC/chat-model-picker.swift"
 PANEL="$SRC/chat-settings-inspector.swift"
-SLIDER="$SRC/muesli-stepped-slider.swift"
-LIST="$SRC/muesli-list-components.swift"
-MENU="$SRC/muesli-item-context-menu.swift"
+SLIDER="$SRC/stepped-slider.swift"
+LIST="$SRC/list-components.swift"
+MENU="$SRC/item-context-menu.swift"
 NEW_TESTS="$TESTS/chat-settings-and-model-selector-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -81,17 +81,17 @@ report "$leg" "per-chat settings ride in the session JSON, chat_default is store
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "var badges: [MuesliActionBadge] = []" "var alternate: MuesliActionAlternate? = nil" "var detail: MuesliActionDetail? = nil" \
-              "static let pickerPanelWidth: CGFloat = 420" "mutating func openPage(title: String, sections: [MuesliActionSection])"; do
+  for want in "var badges: [TranscriberActionBadge] = []" "var alternate: TranscriberActionAlternate? = nil" "var detail: TranscriberActionDetail? = nil" \
+              "static let pickerPanelWidth: CGFloat = 420" "mutating func openPage(title: String, sections: [TranscriberActionSection])"; do
     has "$CODE" "$LIST" "$want" || leg=0
   done
-  has "$CODE" "$MENU" "struct MuesliMenuTrigger<Label: View>: View" || leg=0
-  has "$CODE" "$MENU" "if shortcut == MuesliShortcut(key: .returnKey, [.command])" || leg=0
+  has "$CODE" "$MENU" "struct TranscriberMenuTrigger<Label: View>: View" || leg=0
+  has "$CODE" "$MENU" "if shortcut == TranscriberShortcut(key: .returnKey, [.command])" || leg=0
   has "$CODE" "$MENU" "takesSideArrows: coordinator.panel.query.isEmpty" || leg=0
-  has "$CODE" "$SLIDER" "struct MuesliSteppedSlider<Value: Hashable>: View" || leg=0
+  has "$CODE" "$SLIDER" "struct TranscriberSteppedSlider<Value: Hashable>: View" || leg=0
   has "$CODE" "$PANEL" "struct ChatSettingsInspector: View" || leg=0
 fi
-report "$leg" "Menu panel badges, Command-Return, Right-arrow pages, picker width, MuesliMenuTrigger, the stepped slider and the side panel are in the code commit"
+report "$leg" "Menu panel badges, Command-Return, Right-arrow pages, picker width, TranscriberMenuTrigger, the stepped slider and the side panel are in the code commit"
 
 # 3. The chat in code: chip, picker, keys, composer fix and no native menu on the new surfaces.
 leg=0
@@ -104,8 +104,8 @@ if [ -n "$CODE" ]; then
   done
   has "$CODE" "$CHROME" ".padding(.bottom, metrics.composerButtonBottomInset)" || leg=0
   has "$CODE" "$METRICS" "var placeholderTop: CGFloat { composerTextInset }" || leg=0
-  has "$CODE" "$METRICS" 'static let modelPicker = MuesliShortcut("m", [.command, .option])' || leg=0
-  has "$CODE" "$METRICS" 'static let chatSettings = MuesliShortcut("i", [.command, .option])' || leg=0
+  has "$CODE" "$METRICS" 'static let modelPicker = TranscriberShortcut("m", [.command, .option])' || leg=0
+  has "$CODE" "$METRICS" 'static let chatSettings = TranscriberShortcut("i", [.command, .option])' || leg=0
   has "$CODE" "$SRC/dashboard-root-view.swift" "ChatPopoverMetrics.dockedComposerFillOpacity(floats: floats, collapsed: collapsed)" || leg=0
   has "$CODE" "$SRC/shortcuts-table-layout.swift" 'row(.chat, "Choose the chat model", ChatPopoverKeys.modelPicker)' || leg=0
   has "$CODE" "$SRC/settings-view.swift" '"Chat default model",' || leg=0
@@ -141,9 +141,9 @@ leg=0
 if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Pickers, steps and side panels" || leg=0
-  has "$CODE" app/design-system/README.md "- **Stepped slider.** \`MuesliSteppedSlider\`" || leg=0
+  has "$CODE" app/design-system/README.md "- **Stepped slider.** \`TranscriberSteppedSlider\`" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI's select with a combobox" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html '<h3 id="model-picker">Model Picker and Side Panel</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="model-picker">Model Picker and Side Panel</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Command menu, as a model picker" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Slider, as a stepped slider" || leg=0
   # The additions add no color: the role map is unchanged from the base.
@@ -195,7 +195,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

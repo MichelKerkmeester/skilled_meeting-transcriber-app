@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 44: raycast-layout-meeting-detail"
-description: "Second layout step of the Raycast redesign of muesli: the meeting page gets a slim header, an action bar with Return, Command-J and Command-K, a panel with every former header action and its key, coral and amber status tags and a key-cap player, and the gaps the first step left in the Meetings list are closed."
+description: "Second layout step of the Raycast redesign of Skilled Transcriber: the meeting page gets a slim header, an action bar with Return, Command-J and Command-K, a panel with every former header action and its key, coral and amber status tags and a key-cap player, and the gaps the first step left in the Meetings list are closed."
 trigger_phrases:
   - "raycast layout meeting detail"
   - "phase 44 raycast"
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/044` at `b0a1090` and handed back as `scratch/044.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/044` at `b0a1090` and handed back as `scratch/044.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 44 of 44 |
 | **Predecessor** | 043-raycast-layout-pilot |
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the meeting detail page, its player and people control, the floating composer, the list row accessory, the Today band scope, the scope menu chevron, the upcoming card actions and the Settings wording for the join default; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, READMEs and fork records. Other screens are not started. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the meeting detail page, its player and people control, the floating composer, the list row accessory, the Today band scope, the scope menu chevron, the upcoming card actions and the Settings wording for the join default; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, READMEs and fork records. Other screens are not started. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `b0a1090`, which carries the first layout step.
@@ -67,7 +67,7 @@ These came with the brief and bind the build:
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ gate.sh ~/muesli-recovery/044   (b0a1090)
+$ gate.sh ~/transcriber-recovery/044   (b0a1090)
 Test run with 1983 tests in 173 suites passed after 55.022 seconds.
 $ checkers (same tree)
 anchors: violations=42   playbook: violations=0   convention sources: violations=21   tests: 0
@@ -96,8 +96,8 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 | `meeting-detail-chrome.swift` | Create | Shortcuts, Return action, panel groups, key routing, crumb and meta line |
 | `meeting-detail-view.swift` | Modify | Slim header, page keys, panel, pages, alerts; old header removed |
 | `meeting-recording-player-view.swift`, `meeting-participants-view.swift` | Modify | Key-cap player row; a people popover that a key can open |
-| `meetings-view.swift`, `meetings-list-layout.swift`, `muesli-list-components.swift`, `meetings-today-overview.swift`, `dashboard-root-view.swift`, `meeting-chat-view.swift` | Modify | Panel state, floating composer, row symbol, band scope, chevron, card actions |
-| `settings-view.swift`, `meeting-join-default-action.swift`, `muesli-controller.swift` | Modify | Today wording in text and comments |
+| `meetings-view.swift`, `meetings-list-layout.swift`, `list-components.swift`, `meetings-today-overview.swift`, `dashboard-root-view.swift`, `meeting-chat-view.swift` | Modify | Panel state, floating composer, row symbol, band scope, chevron, card actions |
+| `settings-view.swift`, `meeting-join-default-action.swift`, `controller.swift` | Modify | Today wording in text and comments |
 | `meeting-detail-chrome-tests.swift`, `screenshot-reference-render-tests.swift`, `scripts/fork.sh` | Create / Modify | Seven suites, fixtures and shots, suites registered |
 | Catalog, playbook, design reference, user guide, READMEs, fork records, screenshots | Modify / Create | Records |
 <!-- /ANCHOR:scope -->

@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 25** of the Muesli app fork improvements specification. It gives the fork its way to take an upstream release again. The tree is the source, its Swift files are renamed and its comments are converted, so an update is a three-way merge per file through the rename map. This phase builds that as a tool and a command. Phase 026 runs it as a drill against upstream `main`.
+This is **Phase 25** of the Skilled Transcriber app fork improvements specification. It gives the fork its way to take an upstream release again. The tree is the source, its Swift files are renamed and its comments are converted, so an update is a three-way merge per file through the rename map. This phase builds that as a tool and a command. Phase 026 runs it as a drill against upstream `main`.
 
-**Scope Boundary**: One new tool and its test file in `muesli-app/fork/conversion/`, the `cmd_repin` function and one helper of `scripts/fork.sh`, one line of `cmd_status` and the fork README. No file of the app tree changes, and no upstream release is taken.
+**Scope Boundary**: One new tool and its test file in `transcriber-app/fork/conversion/`, the `cmd_repin` function and one helper of `scripts/fork.sh`, one line of `cmd_status` and the fork README. No file of the app tree changes, and no upstream release is taken.
 
 **Dependencies**:
 - Phase 013 for `logic_diff.py`, `kebab_names.py` and `apply_mechanical.py`
@@ -45,9 +45,9 @@ This is **Phase 25** of the Muesli app fork improvements specification. It gives
 - Phase 015 for `renames.json` with its 710 entries
 
 **Deliverables**:
-- `muesli-app/fork/conversion/upstream_merge.py` and `test_upstream_merge.py`
+- `transcriber-app/fork/conversion/upstream_merge.py` and `test_upstream_merge.py`
 - `scripts/fork.sh` with the new `cmd_repin`, `swap_tree` and the usage text
-- `muesli-app/fork/README.md` section 4 with the procedure, and section 6
+- `transcriber-app/fork/README.md` section 4 with the procedure, and section 6
 - One line in `USER-GUIDE.md`
 - No new Swift test suite, so `TEST_FILTERS` stays unchanged
 
@@ -91,7 +91,7 @@ modified Swift files the tree holds: 201. Byte-identical to the base in the tree
 conflicts with the tree as it is today: 14 files, 34 hunks
 conflicts with a simulated conversion (header, capital, trailing comment, numbered labels): 39 files, 67 hunks
 of those 39 files: 26 with one hunk, 8 with two, 5 with three or more
-most hunks: DictionaryView.swift 8, CustomWordDictionary.swift 7, MuesliController.swift 4
+most hunks: DictionaryView.swift 8, CustomWordDictionary.swift 7, TranscriberController.swift 4
 not simulated: the judgement layer of the swarm, which rewrites and deletes comments
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -120,18 +120,18 @@ not simulated: the judgement layer of the swarm, which rewrites and deletes comm
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/muesli-native/sources` and `$T` is `muesli-app/native/muesli-native/tests/muesli-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/fork/conversion/upstream_merge.py` | Create | Three-way merge of upstream's changes into the tree, through the rename map |
-| `muesli-app/fork/conversion/test_upstream_merge.py` | Create | One test per file kind on synthetic repositories |
-| `muesli-app/fork/conversion/README.md` | Modify | Two key file rows |
+| `transcriber-app/fork/conversion/upstream_merge.py` | Create | Three-way merge of upstream's changes into the tree, through the rename map |
+| `transcriber-app/fork/conversion/test_upstream_merge.py` | Create | One test per file kind on synthetic repositories |
+| `transcriber-app/fork/conversion/README.md` | Modify | Two key file rows |
 | `scripts/fork.sh` | Modify | New `cmd_repin`, `swap_tree` back, one `cmd_status` line, usage and exit codes. Also `status` with upstream unreachable and the stale comment in `verify_app`, both moved here from phase 014 by the operator on 2026-12-06 |
-| `muesli-app/fork/conversion/logic_diff.py` | Modify | Folder mode also finds `UPSTREAM.json` under `fork/`. Moved here from phase 014 by the operator on 2026-12-06 |
-| `muesli-app/fork/conversion/test_logic_diff.py` | Modify | One test for a pin file under `fork/`. Moved here from phase 014 by the operator on 2026-12-06 |
-| `muesli-app/fork/conversion/fork-delta.txt` | Modify | Loses the one `only-old` line for the script under `skills/`. Moved here from phase 014 by the operator on 2026-12-06 |
-| `muesli-app/fork/README.md` | Modify | Section 4 with the procedure, section 3 and section 6, one line in the change table |
+| `transcriber-app/fork/conversion/logic_diff.py` | Modify | Folder mode also finds `UPSTREAM.json` under `fork/`. Moved here from phase 014 by the operator on 2026-12-06 |
+| `transcriber-app/fork/conversion/test_logic_diff.py` | Modify | One test for a pin file under `fork/`. Moved here from phase 014 by the operator on 2026-12-06 |
+| `transcriber-app/fork/conversion/fork-delta.txt` | Modify | Loses the one `only-old` line for the script under `skills/`. Moved here from phase 014 by the operator on 2026-12-06 |
+| `transcriber-app/fork/README.md` | Modify | Section 4 with the procedure, section 3 and section 6, one line in the change table |
 | `USER-GUIDE.md` | Modify | One line: how an upstream release is taken now |
 | `references/history-and-open-items.md` | Modify | One dated timeline line |
 <!-- /ANCHOR:scope -->
@@ -148,7 +148,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-001 | `upstream_merge.py` handles a modified, an added, a deleted, a renamed, a skipped and a binary file as the Design Contract states, each proven by a test on a synthetic repository. |
 | REQ-002 | The tool writes only inside `--tree`, the rename map and the report, and never touches a path under `fork/` or of the `remove` list. |
-| REQ-003 | `bash scripts/fork.sh repin v0.8.6` prints `Already at v0.8.6.` and exits 0, and `repin` on a tree with an uncommitted change under `muesli-app/` exits 2. Neither changes a file. |
+| REQ-003 | `bash scripts/fork.sh repin v0.8.6` prints `Already at v0.8.6.` and exits 0, and `repin` on a tree with an uncommitted change under `transcriber-app/` exits 2. Neither changes a file. |
 | REQ-004 | A rehearsal with a conflict exits 1, prints `Nothing in this repo changed.` and leaves `git status --short` as it was. This is shown in a scratch copy of this repository with its own cache folder. |
 | REQ-005 | The fidelity check fails a merge result in which an upstream change is missing, shown by a test that drops one merged hunk. |
 | REQ-006 | `sync_build_src`, `run_tests`, `verify_app`, `verify_markers`, `cmd_build` and `cmd_install` are byte-identical to the commit before, and `bash scripts/fork.sh build` ends with the unchanged `ok` line. |
@@ -172,7 +172,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py' 2>&1 | tail -n 1` prints `OK`.
+- **SC-001**: `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py' 2>&1 | tail -n 1` prints `OK`.
 - **SC-002**: `bash scripts/fork.sh repin v0.8.6; echo "exit=$?"` prints `Already at v0.8.6.` and `exit=0`.
 <!-- /ANCHOR:success-criteria -->
 
@@ -188,7 +188,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | A file is merged under the wrong name because the rename map is stale | High | The tool refuses when a path of the map does not exist in the tree. Every added and renamed file updates the map in the same run |
 | Risk | The tool is tested on synthetic repositories only and meets something else on real upstream | Medium | Phase 026 runs it against upstream `main` in a scratch copy and records the result before the block is closed |
 | Risk | `git merge-file` reports a conflict where two edits are next to each other, so comment conversions conflict more than they must | Medium | Measured in planning: 25 more files than today. The procedure says how to resolve a comment conflict in a minute. A smarter merge is not built |
-| Dependency | Network access to `github.com/Muesli-HQ/muesli` | A rehearsal cannot clone | `repin` dies before it changes a file, as today |
+| Dependency | Network access to `github.com/the upstream project` | A rehearsal cannot clone | `repin` dies before it changes a file, as today |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -244,7 +244,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - Mentions of `LLM.swift` are not rewritten, because it is also an outside library's name. Taken as recommended under the operator's overnight instruction.
 - A conflict that leaves no marker does not block `--resume`, since keeping the file can be the right answer. `repin` names each one at the stop and again on `--resume`. Taken as recommended under the operator's overnight instruction.
 - An earlier rehearsal of the same tag is numbered and never deleted. The plan kept one. The review showed that a second retry deleted hand work. Taken as recommended under the operator's overnight instruction.
-- `--resume` refuses when `muesli-app/` changed since the rehearsal, or when a state file is missing. Taken as recommended under the operator's overnight instruction.
+- `--resume` refuses when `transcriber-app/` changed since the rehearsal, or when a state file is missing. Taken as recommended under the operator's overnight instruction.
 - The swap and the gate inside `repin` run in a subshell that keeps errexit, so `swap_tree` and `run_tests` stay as the plan requires and a failed step still stops the run. Taken as recommended under the operator's overnight instruction.
 - `fork-delta.txt` loses 15 `only-old` lines, not 1, because all of them are in the remove list. Taken as recommended under the operator's overnight instruction.
 - The runs of T013 to T015 are made in a scratch clone with the phase files committed there. Taken as recommended under the operator's overnight instruction.

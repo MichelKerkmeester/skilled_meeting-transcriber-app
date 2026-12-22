@@ -52,7 +52,7 @@ _memory:
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every field of a word shows and Heard as, Write as and Match change where they sit, proven by `DictionaryTableTests` and `MuesliInlineTableTests` in `TEST_FILTERS`
+- [ ] Every field of a word shows and Heard as, Write as and Match change where they sit, proven by `DictionaryTableTests` and `TranscriberInlineTableTests` in `TEST_FILTERS`
 - [ ] Header sorting, the sort chip and the narrow window rules work at every zoom, proven by the same suites and renders `17` to `17g`
 - [ ] The shared component and its Editable Table entry exist in code and in the design system with tokens only
 - [ ] Build prints `ok`, two gate runs pass at or above 2928 tests, checkers keep their baselines and `check_set.py` passes

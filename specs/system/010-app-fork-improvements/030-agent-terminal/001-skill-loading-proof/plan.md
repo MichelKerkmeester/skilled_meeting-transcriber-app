@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 1: skill-loading-proof"
-description: "One idempotent shell recipe prepares a folder outside the repository, three Terminal.app launchers start each CLI there with a typescript, and the logs say whether the Muesli skill was listed."
+description: "One idempotent shell recipe prepares a folder outside the repository, three Terminal.app launchers start each CLI there with a typescript, and the logs say whether the Skilled Transcriber skill was listed."
 trigger_phrases:
   - "skill loading proof plan"
 importance_tier: "normal"
@@ -35,7 +35,7 @@ Change nothing in the repository. Prepare one folder with the skill linked three
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] `sed -n 2p SKILL.md` prints `name: sk-muesli-meetings`
+- [x] `sed -n 2p SKILL.md` prints `name: sk-cli-skilled-transcriber`
 - [x] `ls ~/.local/bin | grep -E '^(claude|opencode|pi)$'` prints all three names
 - [x] The operator is at the Mac for trust and sign-in prompts
 
@@ -55,7 +55,7 @@ Prepared folder with links.
 
 ### Key Components
 - **The prepared folder `F`**: holds `AGENTS.md`, `CLAUDE.md` with `@AGENTS.md` and three project skill folders. It is not under the repository, so no CLI loads the repository's own agent framework.
-- **Three skill links**: `F/.claude/skills/sk-muesli-meetings`, `F/.opencode/skills/sk-muesli-meetings` and `F/.pi/skills/sk-muesli-meetings`, each a link to the skill root. A link keeps `scripts/` working, because they find files from their own path.
+- **Three skill links**: `F/.claude/skills/sk-cli-skilled-transcriber`, `F/.opencode/skills/sk-cli-skilled-transcriber` and `F/.pi/skills/sk-cli-skilled-transcriber`, each a link to the skill root. A link keeps `scripts/` working, because they find files from their own path.
 - **Three launchers**: each a `.command` file that runs `cd "$F" && script -q <log> zsh -l -i -c '<cli> "<prompt>"'`, opened with `open`, so Terminal.app owns the session as the app's sign-in launcher does (`claude-code-sign-in-launcher.swift:24-37`).
 
 ### Fallback per CLI

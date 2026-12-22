@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:30Z"
       locatorKind: "transcript_path"
       version: 1
@@ -68,14 +68,14 @@ The question and each of its two prior questions are detected on their own with 
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` | Created | The fork patch |
-| `$S/MuesliCore/MeetingChatRetrieval.swift` | Modified | `questionStopWords(languageCode:)` and `questionTokens(question:priorQuestions:)` |
-| `$S/MuesliCore/InsightsWordAnalyzer.swift` | Modified | A Dutch list, written as one string literal so the build check can find it |
+| `transcriber-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` | Created | The fork patch |
+| `$S/TranscriberCore/MeetingChatRetrieval.swift` | Modified | `questionStopWords(languageCode:)` and `questionTokens(question:priorQuestions:)` |
+| `$S/TranscriberCore/InsightsWordAnalyzer.swift` | Modified | A Dutch list, written as one string literal so the build check can find it |
 | `$T/MeetingChatRetrievalTests.swift` | Modified | Five tests: English tokens unchanged, stop words by language, Dutch removal, low confidence, prior questions by their own language |
 | `$T/InsightsTests.swift` | Modified | Dutch function words are left out of word frequencies |
 | `scripts/fork.sh` | Modified | Three suites added to the test list |
-| `muesli-app/fork/README.md` | Modified | Patch row and counts |
-| `muesli-app/fork/markers.json` | Modified | Marker `aan als bij dan dat de die dit` |
+| `transcriber-app/fork/README.md` | Modified | Patch row and counts |
+| `transcriber-app/fork/markers.json` | Modified | Marker `aan als bij dan dat de die dit` |
 | `references/history-and-open-items.md` | Modified | Dated timeline line |
 <!-- /ANCHOR:what-built -->
 
@@ -112,7 +112,7 @@ Mutants, each run against the three suites `MeetingChatRetrievalTests`, `Meeting
 | `gate 'MeetingChatClientTests|MeetingChatReviewTests'` | 75 tests in 2 suites passed, the same as at the pin |
 | Whole list from `scripts/fork.sh` | 697 tests in 30 suites passed, baseline 610 in 27 |
 | `bash scripts/fork.sh build` | ok, with `fork settings, fork markers` |
-| Patches 0001 to 0011 | `git diff --quiet` on `muesli-app/fork/patches` exits 0 |
+| Patches 0001 to 0011 | `git diff --quiet` on `transcriber-app/fork/patches` exits 0 |
 
 Review notes left open as P2: an all function word foreign question falls back to one LIKE term, the 28 word literal sits in three places, the Dutch list is asserted by three words, the tests depend on this Mac's recognizer, the gate has no test count floor, tokens are computed on the broad recap path and the table is rebuilt per question.
 <!-- /ANCHOR:verification -->
@@ -127,7 +127,7 @@ Review notes left open as P2: an all function word foreign question falls back t
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The per-language stop word functions, the 0.6 confidence threshold, the Dutch list and all six tests are present at HEAD at `app/muesli-native/sources/muesli-core/meeting-chat-retrieval.swift:33`, `app/muesli-native/sources/muesli-core/insights-word-analyzer.swift:14`, `app/muesli-native/tests/muesli-tests/meeting-chat-retrieval-tests.swift:425` and `app/muesli-native/tests/muesli-tests/insights-tests.swift:777`. The patch file and install point C were retired on purpose by packets 076 and 078. The documented P2 notes remain design notes: the 28 word literal sits in the source and the language detection depends on the macOS recognizer.
+Closed in the recA lane after the 2026-12-18 audit. The per-language stop word functions, the 0.6 confidence threshold, the Dutch list and all six tests are present at HEAD at `app/native/sources/transcriber-core/meeting-chat-retrieval.swift:33`, `app/native/sources/transcriber-core/insights-word-analyzer.swift:14`, `app/native/tests/transcriber-tests/meeting-chat-retrieval-tests.swift:425` and `app/native/tests/transcriber-tests/insights-tests.swift:777`. The patch file and install point C were retired on purpose by packets 076 and 078. The documented P2 notes remain design notes: the 28 word literal sits in the source and the language detection depends on the macOS recognizer.
 
 Operator items: run the Dutch and English question checks in the installed Skilled Transcriber app and record the outcome. Confirm the phase commit was pushed from the working repository.
 <!-- /ANCHOR:limitations -->

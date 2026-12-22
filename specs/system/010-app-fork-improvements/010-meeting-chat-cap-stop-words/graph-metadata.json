@@ -47,10 +47,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "scripts/file_new_meeting.py"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -96,24 +93,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -138,13 +117,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -196,11 +175,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Setup",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`MeetingChatRetrieval.retrieve` filters the question's tokens with 28 English words (`MeetingChatRetrieval.swift:32-34`), so a question in another language keeps all its function words, and those match almost every passage",
     "created_at": "2026-12-05T11:11:26Z",
-    "last_save_at": "2026-12-18T21:27:54.855Z",
+    "last_save_at": "2026-12-21T23:50:51.367Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +209,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dc49918fdf7abf12edd7a86fa02d24f5aead78c1cf3d7087f595530aca7cd047",
+    "source_fingerprint": "sha256:d0fccc44c50eb4aa96e7f535ea9dffee791ab9128141fd2e312449f3d8f6b27b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8d841e2b0521e216912956687e51c9a0a554925f58b5c871013232de064bb64e",
-      "plan.md": "8b1f50bbd03abe59ae597c48cc64138e8018849f4ae480991b37312828d2262b",
-      "tasks.md": "601d633838b4c8e7252ce13f861d46fdba2917abf8e83e697d4733ffb7340fd7",
+      "spec.md": "4dbb4bf42ed74121a110950875472e6d0650e5dfd65a03a74b4793661d1024ee",
+      "plan.md": "d28d264af0b1376a2f7f292447cccf2def16e5e786bdfc29d42bd2132f19cb86",
+      "tasks.md": "f31d130a4476829729cc7785f69f0a46ca4399f4737af6913e99aa6775bc9e33",
       "decision-record.md": "dfc8d369614f659ee4b80772ea6f513c746f0a5017ec8a1e292c793f22f0ad97",
-      "implementation-summary.md": "e3af37183c7c3d46aac2434bf2fd5d8864a0c744cc37ae44cd2ff1b67f65453a"
+      "implementation-summary.md": "53057e8fce7f2b2b739d15eb2d95503a2da575a6711b54453d03fa80686a02eb"
     },
     "last_active_child_id": null,
     "last_active_at": null

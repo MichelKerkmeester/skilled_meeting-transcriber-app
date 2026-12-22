@@ -1,10 +1,10 @@
 {
   "specFolder": "system/005-library-optimize-and-export",
-  "description": "Re-transcribe the new Muesli meetings, review every summary, export all notes into a folder tree that mirrors Muesli",
+  "description": "Re-transcribe the new Skilled Transcriber meetings, review every summary, export all notes into a folder tree that mirrors Skilled Transcriber",
   "keywords": [
     "re-transcribe",
     "new",
-    "muesli",
+    "Skilled Transcriber",
     "meetings",
     "review",
     "every",
@@ -20,7 +20,7 @@
   "folderSlug": "library-optimize-and-export",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

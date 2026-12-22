@@ -41,7 +41,8 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/assets/screenshots/screens/index.md"
     ],
     "entities": [
       {
@@ -72,6 +73,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
         "source": "derived"
       },
       {
@@ -181,17 +188,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Models is one searchable list grouped by category, with a status pill in a fixed 100 point column before the glyph, setting chips after the name and the selected model in a detail pane",
     "created_at": "2026-12-12T16:40:00.000Z",
-    "last_save_at": "2026-12-18T22:57:04.569Z",
+    "last_save_at": "2026-12-21T23:51:01.117Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,13 +202,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:274095da5e60a84c762a083c8828a937cd0a93705e0bf1d26774832edcb6b3f7",
+    "source_fingerprint": "sha256:3f9e6d82d1b6685d387fa4e193e7a47a709d3af22727b18c1030a913d3360c38",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "bbcc909890dd2fafc40cb1d45f04b99997b9c4c3660e38aa8b0e07e6088ce65b",
-      "plan.md": "e09eda8f3fdeeb416abc79ac2f2d415e5cad0252f71dbd622d229e514c19f83e",
-      "tasks.md": "a24f3534e07b3edde3df4b291e46a070fc7e58a30a7891604c64ec331aab3ab7",
-      "implementation-summary.md": "96f774f606a328c2886c0d775417df9351a4ddb8d0b609e75a19b70d5da329f0"
+      "plan.md": "c815550c2ff811ae24e8af07133d676d4e6b3093d1e72734898cb76650e22842",
+      "tasks.md": "5f91a30e6fbf54b6edfac965db6382ad1d2ab762775ffaaaedfa3bcd40f846c1",
+      "implementation-summary.md": "8c55e5cda5cb9838bc2f70ed97e8a2cb18bb3677383bbd2fb4a33987734b357b"
     },
     "last_active_child_id": null,
     "last_active_at": null

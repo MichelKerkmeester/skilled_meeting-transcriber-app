@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:26Z"
       locatorKind: "transcript_path"
       version: 1
@@ -54,7 +54,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-Code, tests and feature records are at HEAD: the index read and write sit at `app/muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift:15-51,89-95,424-444`, `place` and its guards at `:217-337`, `claim` and `record` at `:341-422`, the bounded sweep at `:448-469`, the hidden PDF temporary at `:190-196`, log rotation at `:71,503-557`, the suite at `app/muesli-native/tests/muesli-tests/meeting-markdown-auto-exporter-tests.swift` holds 57 `@Test` cases including the rewritten `collisionAppendsSuffix` and `concurrentExportsReserveDistinctDestinations` at `:114,143`, and is listed at `scripts/fork.sh:113` and `app/scripts/ci_unsharded_test_suites.txt:28`, the feature record is `app/fork/features.tsv:10`, `app/fork/markers.json:7` and `app/fork/README.md:58`. The patch file `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the paths moved by 015, 074 and 078, and the old history commit `163ddd5` was replaced by the fresh publish `6ebeae95`. The parent phase map records Done, 163ddd5 (`specs/system/010-app-fork-improvements/spec.md:236`).
+Code, tests and feature records are at HEAD: the index read and write sit at `app/native/sources/native-app/meeting-markdown-auto-exporter.swift:15-51,89-95,424-444`, `place` and its guards at `:217-337`, `claim` and `record` at `:341-422`, the bounded sweep at `:448-469`, the hidden PDF temporary at `:190-196`, log rotation at `:71,503-557`, the suite at `app/native/tests/transcriber-tests/meeting-markdown-auto-exporter-tests.swift` holds 57 `@Test` cases including the rewritten `collisionAppendsSuffix` and `concurrentExportsReserveDistinctDestinations` at `:114,143`, and is listed at `scripts/fork.sh:113` and `app/scripts/ci_unsharded_test_suites.txt:28`, the feature record is `app/fork/features.tsv:10`, `app/fork/markers.json:7` and `app/fork/README.md:58`. The patch file `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the paths moved by 015, 074 and 078, and the old history commit `163ddd5` was replaced by the fresh publish `6ebeae95`. The parent phase map records Done, 163ddd5 (`specs/system/010-app-fork-improvements/spec.md:236`).
 
 Operator items left unticked:
 
@@ -69,7 +69,7 @@ Operator items left unticked:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` (110,847 bytes) is saved on top of patches 0001 to 0008 and applied to the tree.
+Patch `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` (110,847 bytes) is saved on top of patches 0001 to 0008 and applied to the tree.
 
 ### Phase 7: auto-export-overwrite-log-rotation
 
@@ -88,10 +88,10 @@ A second export of the same meeting now replaces its earlier export file, so a r
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `$S/MuesliNativeApp/MeetingMarkdownAutoExporter.swift` | Modified | Typed index entry, the `place` helper both formats use, the replace guards, the PDF move, bounded index sweep, log rotation |
+| `$S/TranscriberApp/MeetingMarkdownAutoExporter.swift` | Modified | Typed index entry, the `place` helper both formats use, the replace guards, the PDF move, bounded index sweep, log rotation |
 | `$T/MeetingMarkdownAutoExporterTests.swift` | Modified | 45 new tests (57 in the suite), two upstream tests rewritten on purpose and an `id` parameter on `makeMeeting` |
 | `scripts/fork.sh` | Modified | `MeetingMarkdownAutoExporterTests` added to `TEST_FILTERS` |
-| `muesli-app/fork/README.md` | Modified | Patch row that says `diverges from upstream`, with the final behavior and its limits, and `9 patch(es)` |
+| `transcriber-app/fork/README.md` | Modified | Patch row that says `diverges from upstream`, with the final behavior and its limits, and `9 patch(es)` |
 | `references/history-and-open-items.md` | Modified | Dated timeline line |
 <!-- /ANCHOR:what-built -->
 
@@ -143,7 +143,7 @@ The first build of the patch was written by DeepSeek V4.1 Flash at max thinking 
 4. **External or network volume** A Markdown replace stages the new bytes in the system replacement folder of the export volume. A volume where the app cannot create that folder makes the replace fail. The failure is logged, the old entry stays and the export goes to a numbered copy. A PDF does not use that folder. No test runs here, because a test needs a second volume.
 5. **Failed replace repeats** While a replace keeps failing, each export adds one numbered copy and one log line, as every export did before this patch.
 6. **Rotation blocked** When `.log.1` cannot be replaced, each log write retries the rotation and adds one failure line, so the log grows until the cause is fixed.
-7. **Interrupted PDF render** An app killed during a PDF render can leave a hidden `.muesli-export-<id>.pdf.partial` file in the export folder. The exporter never reads or deletes files it did not create.
+7. **Interrupted PDF render** An app killed during a PDF render can leave a hidden `.transcriber-export-<id>.pdf.partial` file in the export folder. The exporter never reads or deletes files it did not create.
 8. **Operator items** Install point B, the user check of resuming one meeting and the original push are operator items left unticked in `scratch/install-B.txt` and `scratch/user-check.txt`.
 <!-- /ANCHOR:limitations -->
 

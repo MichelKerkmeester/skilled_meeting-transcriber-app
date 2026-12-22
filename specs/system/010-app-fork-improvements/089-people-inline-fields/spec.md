@@ -53,9 +53,9 @@ Show every field of every person on the row, sort by any field the Finder way, e
 ### Measured Behavior
 
 ```text
-$ git grep -n 'struct PersonVoiceDetailView\|struct PeopleSectionHero' f207cbc5 -- app/muesli-native/sources
-f207cbc5:app/muesli-native/sources/muesli-native-app/people-view.swift:912:struct PeopleSectionHero: View {
-f207cbc5:app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift:13:struct PersonVoiceDetailView: View {
+$ git grep -n 'struct PersonVoiceDetailView\|struct PeopleSectionHero' f207cbc5 -- app/native/sources
+f207cbc5:app/native/sources/native-app/people-view.swift:912:struct PeopleSectionHero: View {
+f207cbc5:app/native/sources/native-app/person-voice-detail-view.swift:13:struct PersonVoiceDetailView: View {
 ```
 
 At the base the page draws a hero block over each section and a detail pane for the selected person. REQ-001 and REQ-002 are met when the same search at the code commit finds neither, because the fields sit on the row and the pane is gone.
@@ -91,20 +91,20 @@ At the base the page draws a hero block over each section and a detail pane for 
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-core/speaker-identity-store.swift` | `MeetingPersonSource`, `MeetingPersonFacts` and the read-only `meetingPersonFacts()` |
-| `app/muesli-native/sources/muesli-native-app/people-table-layout.swift` | New: sort keys, `PeopleSort` with memory, `PeopleTable` columns, sort, cell words, fold and key rules |
-| `app/muesli-native/sources/muesli-native-app/people-table.swift` | New: the person row, the voice cell and the unnamed voice row |
-| `app/muesli-native/sources/muesli-native-app/people-view.swift` | The table, inline name editing, playback, folding, keys and bar. The hero and the rename alert are gone |
-| `app/muesli-native/sources/muesli-native-app/people-view-model.swift` | Email and source per person, unnamed voice sample ranges, folded meetings and the sample a row plays |
-| `app/muesli-native/sources/muesli-native-app/people-list-layout.swift` | Search by email, the Return words, the render environment for a mid-edit name and a fold. Hero and accessory words removed |
-| `app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift` | The pane retired. The sample bars, the pane pieces the Models pane borrows and Forget all voices stay |
-| `app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift`, `muesli-inline-table-layout.swift` | Shared group line, disclosure, child row and sort memory |
-| `app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift`, `muesli-list-components.swift` | Opt-in side arrows and a Space key cap |
-| `app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift` | The new People keys in the shortcut reference |
-| `app/muesli-native/tests/muesli-tests/people-table-tests.swift` | New `PeopleTableTests` and `PeopleFactsReadTests` |
-| `app/muesli-native/tests/muesli-tests/` other files | Updated People, routing, shared table and render tests |
+| `app/native/sources/transcriber-core/speaker-identity-store.swift` | `MeetingPersonSource`, `MeetingPersonFacts` and the read-only `meetingPersonFacts()` |
+| `app/native/sources/native-app/people-table-layout.swift` | New: sort keys, `PeopleSort` with memory, `PeopleTable` columns, sort, cell words, fold and key rules |
+| `app/native/sources/native-app/people-table.swift` | New: the person row, the voice cell and the unnamed voice row |
+| `app/native/sources/native-app/people-view.swift` | The table, inline name editing, playback, folding, keys and bar. The hero and the rename alert are gone |
+| `app/native/sources/native-app/people-view-model.swift` | Email and source per person, unnamed voice sample ranges, folded meetings and the sample a row plays |
+| `app/native/sources/native-app/people-list-layout.swift` | Search by email, the Return words, the render environment for a mid-edit name and a fold. Hero and accessory words removed |
+| `app/native/sources/native-app/person-voice-detail-view.swift` | The pane retired. The sample bars, the pane pieces the Models pane borrows and Forget all voices stay |
+| `app/native/sources/native-app/transcriber-inline-table.swift`, `inline-table-layout.swift` | Shared group line, disclosure, child row and sort memory |
+| `app/native/sources/native-app/list-keyboard.swift`, `list-components.swift` | Opt-in side arrows and a Space key cap |
+| `app/native/sources/native-app/shortcuts-table-layout.swift` | The new People keys in the shortcut reference |
+| `app/native/tests/transcriber-tests/people-table-tests.swift` | New `PeopleTableTests` and `PeopleFactsReadTests` |
+| `app/native/tests/transcriber-tests/` other files | Updated People, routing, shared table and render tests |
 | `scripts/fork.sh` | `PeopleTableTests` and `PeopleFactsReadTests` in `TEST_FILTERS` |
-| `app/design-system/README.md`, `muesli-design-system.html`, `styles/mapping.md` | The People parts of the Editable Table |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The People parts of the Editable Table |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `README.md`, `app/fork/README.md` | Docs aligned with the table |
 | `app/assets/screenshots/` | People renders, three new screens and two galleries |
 <!-- /ANCHOR:scope -->
@@ -163,13 +163,13 @@ The layout follows `mockups/option-a-finder-list.html`. Values come from the des
 
 | Part | Values |
 |------|--------|
-| Header and rows | The shared Editable Table: 28 point header, 36 point rows, 8 point inset and gaps, `MuesliSelectionPlate` |
+| Header and rows | The shared Editable Table: 28 point header, 36 point rows, 8 point inset and gaps, `TranscriberSelectionPlate` |
 | Name cell | 16 point disclosure slot, 22 point `PeopleMonogram`, the shared text cell in 13 medium, or plain text with a 9 point `lock.fill` in `textTertiary` for a Contacts name |
 | Email | Plain `textSecondary`, "No email" in `textTertiary`, never a field |
-| Source | Neutral `MuesliBadge` with the secondary ink |
+| Source | Neutral `TranscriberBadge` with the secondary ink |
 | Voice | 20 point round play button on `surfacePrimary` with a `listBorder` edge, `PeopleSampleBars` 32 by 12, the count in the metadata ink |
-| Pinned group | `MuesliTableGroupHeader` in `warningText` with a 6 point dot, other groups in `textTertiary` |
-| Folded meeting | `MuesliTableChildRow`, indented past the triangle and the initials |
+| Pinned group | `TranscriberTableGroupHeader` in `warningText` with a 6 point dot, other groups in `textTertiary` |
+| Folded meeting | `TranscriberTableChildRow`, indented past the triangle and the initials |
 | Columns | Name 1.4 over 170, Email 1.3 over 120 dropping second, Source 0.2 over 76 dropping first, Meetings 0.1 over 72 dropping fourth, Last met 0.2 over 88 dropping third, Voice 0.5 over 104 |
 
 Keyboard: Return edits the name, as Finder renames on Return. Space plays, as Quick Look previews. The arrows fold as Finder's list view opens a folder. The shared key monitor hands Space and the side arrows to the table only while the search field is empty, so a query keeps its caret keys.

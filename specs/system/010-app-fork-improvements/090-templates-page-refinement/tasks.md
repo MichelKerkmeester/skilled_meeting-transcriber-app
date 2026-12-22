@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline
 
-- [x] T001 089 passed its gates: 2957 tests in 253 suites twice, per `~/muesli-recovery/builds/q089-summary.md`. The clone starts from its head `51f7b1a2`
+- [x] T001 089 passed its gates: 2957 tests in 253 suites twice, per `~/transcriber-recovery/builds/q089-summary.md`. The clone starts from its head `51f7b1a2`
 - [x] T002 Checker baseline at `51f7b1a2`: catalog entries 276 with one known finding, playbook 276 and 0, convention 0, README images PASS
 - [x] T003 `decision.md` section 1.6 confirms the `###` heading fix is in scope
 <!-- /ANCHOR:phase-1 -->
@@ -49,8 +49,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Shared parts and design system
 
-- [x] T007 `muesli-form-parts.swift`: `MuesliFormSectionHeader`, `MuesliCallout`, `MuesliTagGroup`, `MuesliInsertTag`, `MuesliPopoverTitle`
-- [x] T008 `MuesliMenuButton` in `muesli-item-context-menu.swift`, and the `editorColumnMaxWidth` token
+- [x] T007 `form-parts.swift`: `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle`
+- [x] T008 `TranscriberMenuButton` in `item-context-menu.swift`, and the `editorColumnMaxWidth` token
 - [x] T009 Design system README Guided forms section, the HTML Guided Form entry and two mapping rows
 <!-- /ANCHOR:phase-3 -->
 
@@ -63,7 +63,7 @@ contextType: "implementation"
 - [x] T011 Page against the sidebar with the page inset, editor capped at 760 points
 - [x] T012 Editor: icon button with titled popover, status line, default switch card, Instructions, Output layout with chips, heading helper callout, Preview with the outline
 - [x] T013 Starter detail: Starter and Fallback badges, Auto and starter callouts, Instructions and Output layout reading cards
-- [x] T014 The native insert menu and the native Start from a starter menu removed, the latter rebuilt on `MuesliMenuButton`
+- [x] T014 The native insert menu and the native Start from a starter menu removed, the latter rebuilt on `TranscriberMenuButton`
 <!-- /ANCHOR:phase-4 -->
 
 ---

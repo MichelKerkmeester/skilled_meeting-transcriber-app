@@ -4,7 +4,7 @@ description: "Fixes for the gaps an independent design review found in the lande
 trigger_phrases:
   - "raycast layout review fixes"
   - "phase 51 raycast"
-  - "muesli design review fixes"
+  - "Skilled Transcriber design review fixes"
   - "selection plate ash accessories"
   - "search panel 620"
 importance_tier: "normal"
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recB lane, the real-window titlebar strip check on macOS 14 and the side-by-side image review deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/051`, first at the fidelity pass and then rebased onto People at `855f64e`, and handed back as `scratch/051.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/051`, first at the fidelity pass and then rebased onto People at `855f64e`, and handed back as `scratch/051.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 51 of 51 |
 | **Predecessor** | 047-raycast-layout-fidelity |
@@ -38,11 +38,11 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the gaps listed in `047-raycast-layout-fidelity/review.md`, in the shared list pieces, the sidebar, the dashboard layout, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. People, Settings and Models, and Chat are built in parallel by other designers and are not restyled here. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the gaps listed in `047-raycast-layout-fidelity/review.md`, in the shared list pieces, the sidebar, the dashboard layout, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. People, Settings and Models, and Chat are built in parallel by other designers and are not restyled here. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `855f64e` (rewritten history; the same tree as People plus the calendar crop), which carries the fidelity pass and People.
-- The approved mockups in `~/muesli-recovery/mockups/` and the review in the 047 folder.
+- The approved mockups in `~/transcriber-recovery/mockups/` and the review in the 047 folder.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -114,7 +114,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The side-by-side images in `~/muesli-recovery/051-work/sbs/` show each changed screen next to its mockup at one scale.
+- **SC-001**: The side-by-side images in `~/transcriber-recovery/051-work/sbs/` show each changed screen next to its mockup at one scale.
 - **SC-002**: `git apply --check` of `scratch/051.patch` exits 0 on a fresh `855f64e`.
 <!-- /ANCHOR:success-criteria -->
 

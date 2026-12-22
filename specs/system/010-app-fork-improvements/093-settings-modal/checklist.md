@@ -21,7 +21,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-005 One search finds settings and shortcuts with counts on the tabs, and Command-F focuses it while the window is in front. Met: `SettingsWindowSearchTests`, `findTarget`, `resultInset`, renders `26d-settings-search-floating` and `26f-settings-search-shortcuts`.
 - [x] CHK-006 The sidebar keeps the main pages, Chat and Terminal, and one Settings row at the foot with the badge. Met: `grouping`, `viewMenuBindsEveryHint`, `updateBadgeRoute`, render `23e-sidebar-settings-update`.
 - [x] CHK-007 The window follows the zoom within the screen. Met: `zoomedSize`, render `26e-settings-window-zoom`.
-- [x] CHK-008 The tab list has keys and VoiceOver reading. Met: `MuesliToolbarTabsKeysTests`.
+- [x] CHK-008 The tab list has keys and VoiceOver reading. Met: `TranscriberToolbarTabsKeysTests`.
 - [x] CHK-009 No new native dropdown, and the section menu is gone. Met: `customControlsOnly`, done-check leg 2.
 
 ## Build and docs

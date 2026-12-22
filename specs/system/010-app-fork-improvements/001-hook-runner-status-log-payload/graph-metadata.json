@@ -45,13 +45,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift",
       "app/assets/screenshots/screens/index.md",
-      "scripts/file_new_meeting.py",
-      "app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift"
+      "app/native/sources/native-app/meeting-hook-runner.swift",
+      "app/native/sources/native-app/controller.swift"
     ],
     "entities": [
       {
@@ -91,21 +88,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "meeting-hook-runner-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift",
+        "path": "app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift",
         "source": "derived"
       },
       {
@@ -115,21 +100,15 @@
         "source": "derived"
       },
       {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
         "name": "meeting-hook-runner.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
+        "path": "app/native/sources/native-app/meeting-hook-runner.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-controller.swift",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "app/native/sources/native-app/controller.swift",
         "source": "derived"
       },
       {
@@ -157,13 +136,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "See Research Claims Checked",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -197,11 +176,29 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The hook runner copies the child's exit status into a local variable from a termination handler on another thread and reads it later (`MeetingHookRunner.swift:129-131,169`)",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-18T20:00:07.066Z",
+    "last_save_at": "2026-12-21T23:50:51.593Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ec32178760b3124a938afcee7a64509546115b2cf439cd76dbd594ab4856ed65",
+    "source_fingerprint": "sha256:b7d9a4d7aaea5d1d1213d6318a9d52f07462142d36c799d2eed6ff9fc633c266",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9ad082b86864c63cb19b7349b926f9f67600df9c0c29fc4470e41822b29a3832",
-      "plan.md": "ccbc9cd913e016d3c5b62551684d6aa85274c5f8f88d85de9104f17c3d0dfd62",
-      "tasks.md": "87099872b869dec1ac03425f86c4ed033bd90900ce2b51e04e3c36faceca298c",
-      "implementation-summary.md": "c681b932a8344eec12b94ebdf75c739738a8a9c60ee672ec57177cea9564351b"
+      "spec.md": "6e89aab0bb863eedb72c99036efcc53fa236d3d238b232a68ac1c43afa740dc2",
+      "plan.md": "8d6b0ff4a630e510d3059bdf2773b759480696e11389b3745a3c4f813bc75253",
+      "tasks.md": "28a6ae6e59920aff5ce75e2f38c9c589d3689faadb265b393f4df10b2676f11c",
+      "implementation-summary.md": "e4fd31ccde870d46e3696589e4e8ea04cee2884bd5fc52f3d1e321c393faa963"
     },
     "last_active_child_id": null,
     "last_active_at": null

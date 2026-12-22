@@ -42,15 +42,13 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift",
+      "app/native/sources/native-app/agent-terminal-start-policy.swift",
       "app/feature-catalog/app-shell/agent-terminal.md",
       "app/manual-testing-playbook/app-shell/agent-terminal.md",
-      "scripts/fork.sh",
       "app/feature-catalog/feature-catalog.md",
       "app/feature-catalog/app-shell/zoom.md",
       "app/manual-testing-playbook/manual-testing-playbook.md",
-      "references/history-and-open-items.md",
-      "app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift"
+      "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift"
     ],
     "entities": [
       {
@@ -92,19 +90,13 @@
       {
         "name": "agent-terminal-start-policy.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift",
+        "path": "app/native/sources/native-app/agent-terminal-start-policy.swift",
         "source": "derived"
       },
       {
         "name": "agent-terminal.md",
         "kind": "doc",
         "path": "app/feature-catalog/app-shell/agent-terminal.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -126,15 +118,9 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "agent-terminal-guardrail-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift",
+        "path": "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift",
         "source": "derived"
       },
       {
@@ -162,7 +148,7 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Agent",
+        "name": "Skilled Transcriber Agent",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -196,11 +182,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Pattern Pure",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Line 13 of the root `AGENTS.md` says meeting content never goes into a request to an outside service, with one exception, Muesli's own summary call to the backend the operator set",
+    "causal_summary": "Line 13 of the root `AGENTS.md` says meeting content never goes into a request to an outside service, with one exception, Skilled Transcriber's own summary call to the backend the operator set",
     "created_at": "2026-12-09T07:53:57Z",
-    "last_save_at": "2026-12-20T07:10:18.422Z",
+    "last_save_at": "2026-12-21T23:50:56.272Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:81e17807fcee3273317366dc0b5ad28cb14968a14009c34f498487886533c366",
+    "source_fingerprint": "sha256:d471c7b827aa174427c83c0c96cd55023a950ac98902025ea30b0f0815da5a0f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a1a255547ab02bc1046d7112ab39a102e3efcb195aae838852f33b24c42d31cb",
-      "plan.md": "2be1b82eb7dc6cbc06a6d2f427ada829f8df214a1f98cc3e70de7b353e4f23a2",
-      "tasks.md": "cdf4ea35098d9bad926a3c357631c3da13791f7fb5ad9565104c806f2177838b",
-      "implementation-summary.md": "4215370de436f22ffaebe22eaa17f70a2eb3e8e908a587fd94dcb858ab8b9638"
+      "spec.md": "389351b14d711f7d1701894cd0e87313cfe0e8b1e330c612629f20fdf480c7aa",
+      "plan.md": "e7fb4395e7f2a5bc633359faf6a232236638c1e1148bc5f8fc4c2e40a1193956",
+      "tasks.md": "9290c4d167a6a0c080948e909273731749164e6bf7ac6baedbf0a3d27dd8e139",
+      "implementation-summary.md": "f405c9d9f10ea4993777929215fa0f5a2aef27d25982dbb0c663eafe41151023"
     },
     "last_active_child_id": null,
     "last_active_at": null

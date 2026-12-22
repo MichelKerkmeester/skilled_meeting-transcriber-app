@@ -1,0 +1,21 @@
+{
+  "specFolder": "system/001-skilled-transcriber-meetings-skill",
+  "description": "Skilled Transcriber Meetings system and operator skill",
+  "keywords": [
+    "Skilled Transcriber",
+    "meetings",
+    "system",
+    "operator",
+    "skill"
+  ],
+  "lastUpdated": "2026-11-28T14:22:25.223Z",
+  "specId": "001",
+  "folderSlug": "transcriber-meetings-skill",
+  "parentChain": [
+    "personal",
+    "Skilled Transcriber"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

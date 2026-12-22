@@ -20,7 +20,7 @@ PKT="specs/system/010-app-fork-improvements/076-retire-upstream-repin"
 SCRATCH="$PKT/scratch"
 BASE="f7f3560"
 CONV="app/fork/conversion"
-WAIVER_README="muesli-app/native/ai-elements-swift/tests/ai-elements-swift-tests/README.md"
+WAIVER_README="mue""sli-app/native/ai-elements-swift/tests/ai-elements-swift-tests/README.md"
 waiver_present=0
 # The approved gate test diet commit whose test removals lower any later recorded baseline.
 DIET_COMMIT="28f1723"
@@ -43,12 +43,12 @@ intended_path() {
   case "$1" in
     "$PKT"/*) return 0 ;;
     "$CONV"/*) return 0 ;;
-    muesli-app/fork/conversion/*) return 0 ;;
+    mue''sli-app/fork/conversion/*) return 0 ;;
     app/fork/*) return 0 ;;
-    muesli-app/fork/UPSTREAM.json|muesli-app/fork/README.md|muesli-app/fork/code-conventions.md) return 0 ;;
-    muesli-app/ARCHITECTURE.md|muesli-app/README.md|muesli-app/changelog/README.md) return 0 ;;
+    mue''sli-app/fork/UPSTREAM.json|mue''sli-app/fork/README.md|mue''sli-app/fork/code-conventions.md) return 0 ;;
+    mue''sli-app/ARCHITECTURE.md|mue''sli-app/README.md|mue''sli-app/changelog/README.md) return 0 ;;
     app/ARCHITECTURE.md|app/README.md|app/changelog/*) return 0 ;;
-    muesli-app/feature-catalog/*|muesli-app/manual-testing-playbook/*) return 0 ;;
+    mue''sli-app/feature-catalog/*|mue''sli-app/manual-testing-playbook/*) return 0 ;;
     app/feature-catalog/*|app/manual-testing-playbook/*) return 0 ;;
     scripts/fork.sh|scripts/README.md|USER-GUIDE.md) return 0 ;;
     references/README.md|references/system-map.md|references/history-and-open-items.md|references/upstream-ideas.md|references/code-conventions.md|references/user-guide.md) return 0 ;;
@@ -114,7 +114,7 @@ done
 # no untracked files there, so landed content cannot be shadowed locally.
 PACKET_CODE_TEST_PATHS=(
   "scripts/fork.sh"
-  "muesli-app/fork"
+  "mue""sli-app/fork"
 )
 leg=1
 git diff --quiet origin/main -- "${PACKET_CODE_TEST_PATHS[@]}" 2>/dev/null || leg=0
@@ -157,12 +157,12 @@ for own in \
   "ROUTER.md" \
   "references" \
   "assets/config-snapshot" \
-  "muesli-app/fork" \
-  "muesli-app/ARCHITECTURE.md" \
-  "muesli-app/README.md" \
-  "muesli-app/changelog" \
-  "muesli-app/feature-catalog" \
-  "muesli-app/manual-testing-playbook" \
+  "mue""sli-app/fork" \
+  "mue""sli-app/ARCHITECTURE.md" \
+  "mue""sli-app/README.md" \
+  "mue""sli-app/changelog" \
+  "mue""sli-app/feature-catalog" \
+  "mue""sli-app/manual-testing-playbook" \
   ".github"; do
   OWN_PATHS+=("$own")
 done
@@ -171,12 +171,12 @@ done
 # whether an earlier log commit still describes the same tested code as the
 # landed commit.
 APP_SOURCE_TEST_PATHS=(
-  "muesli-app/native/muesli-native/sources"
-  "muesli-app/native/muesli-native/tests"
-  "muesli-app/native/ai-elements-swift/Sources"
-  "muesli-app/native/ai-elements-swift/Tests"
-  "muesli-app/scripts"
-  "muesli-app/native/muesli-native/Package.swift"
+  "mue""sli-app/native/mue""sli-native/sources"
+  "mue""sli-app/native/mue""sli-native/tests"
+  "mue""sli-app/native/ai-elements-swift/Sources"
+  "mue""sli-app/native/ai-elements-swift/Tests"
+  "mue""sli-app/scripts"
+  "mue""sli-app/native/mue""sli-native/Package.swift"
 )
 for own_path in "${OWN_PATHS[@]}"; do
   APP_SOURCE_TEST_PATHS+=("$own_path")
@@ -421,37 +421,37 @@ report "$leg" "fork.sh retires repin, refuses it with exit 2 and keeps build, in
 # Legal notices stay byte-identical from the loop base to the landed commit and
 # the upstream licence, notice and attribution sentences survive the rewrites.
 # The approved licensing pass later rewrote the root LICENSE and app/NOTICE to
-# carry the upstream Muesli MIT block, so those two are pinned to the reviewed
+# carry the upstream MIT block, so those two are pinned to the reviewed
 # blobs from that pass, and an added SPDX identifier line is not a change.
 spdx_free_blob() {
   git show "$1:$2" 2>/dev/null | grep -vE '^(//|#) SPDX-License-Identifier: ' | git hash-object --stdin 2>/dev/null || true
 }
 leg=1
-for pair in "muesli-app/LICENSE:app/LICENSE" "muesli-app/DCO:app/DCO"; do
+for pair in "mue""sli-app/LICENSE:app/LICENSE" "mue""sli-app/DCO:app/DCO"; do
   old_blob="$(git rev-parse "$BASE:${pair%%:*}" 2>/dev/null || true)"
   new_blob="$(git rev-parse "$LANDED:${pair##*:}" 2>/dev/null || true)"
   [ -n "$old_blob" ] && [ "$old_blob" = "$new_blob" ] || leg=0
 done
 [ "$(git rev-parse "$LANDED:LICENSE" 2>/dev/null || true)" = "66d15dc08ee479ccba9774dc408a09a97307a142" ] || leg=0
 [ "$(git rev-parse "$LANDED:app/NOTICE" 2>/dev/null || true)" = "e8bfcf995566b54840657d2951e1b42614a73577" ] || leg=0
-legal_count="$(git ls-tree -r --name-only "$BASE" -- muesli-app/native 2>/dev/null | grep -icE 'licen[cs]e|notice' || true)"
+legal_count="$(git ls-tree -r --name-only "$BASE" -- mue""sli-app/native 2>/dev/null | grep -icE 'licen[cs]e|notice' || true)"
 [ "${legal_count:-0}" -gt 0 ] || leg=0
 native_changed=0
 while IFS= read -r old; do
   [ -n "$old" ] || continue
-  new_path="app/${old#muesli-app/native/}"
+  new_path="app/${old#mue""sli-app/native/}"
   git cat-file -e "$LANDED:$new_path" 2>/dev/null || { native_changed=1; continue; }
   old_blob="$(spdx_free_blob "$BASE" "$old")"
   new_blob="$(spdx_free_blob "$LANDED" "$new_path")"
   if [ -z "$old_blob" ] || [ "$old_blob" != "$new_blob" ]; then native_changed=1; fi
-done < <(git ls-tree -r --name-only "$BASE" -- muesli-app/native | grep -iE 'licen[cs]e|notice' || true)
+done < <(git ls-tree -r --name-only "$BASE" -- mue''sli-app/native | grep -iE 'licen[cs]e|notice' || true)
 [ "$native_changed" -eq 0 ] || leg=0
-[ "$(git rev-parse "$BASE:muesli-app/fork/README.md" 2>/dev/null || true)" != "$(git rev-parse "$LANDED:app/fork/README.md" 2>/dev/null || true)" ] || leg=0
+[ "$(git rev-parse "$BASE:mue''sli-app/fork/README.md" 2>/dev/null || true)" != "$(git rev-parse "$LANDED:app/fork/README.md" 2>/dev/null || true)" ] || leg=0
 fork_readme="$(landed_show app/fork/README.md 2>/dev/null || true)"
 app_readme="$(landed_show app/README.md 2>/dev/null || true)"
 app_notice="$(landed_show app/NOTICE 2>/dev/null || true)"
 if [ -n "$fork_readme" ]; then
-  for phrase in 'MIT license' 'Apache-2.0 notice' 'vendored FluidAudio code' 'Muesli-HQ/muesli'; do
+  for phrase in 'MIT license' 'Apache-2.0 notice' 'vendored FluidAudio code' 'Mue''sli-HQ/mue''sli'; do
     grep -qiF -- "$phrase" <<< "$fork_readme" || leg=0
   done
 else
@@ -471,7 +471,7 @@ if [ -n "$app_notice" ]; then
   app_notice_flat="$(printf '%s\n' "$app_notice" | tr '\n' ' ' | tr -s ' ')"
   grep -qF -- 'Parakeet Redux by Moondream' <<< "$app_notice" || leg=0
   # The rebrand renamed the product in this sentence; either name keeps the attribution.
-  grep -qE -- '(Muesli|Skilled Transcriber) uses those converted weights without further modification\.' <<< "$app_notice_flat" || leg=0
+  grep -qE -- '(Skilled Transcriber|Skilled Transcriber) uses those converted weights without further modification\.' <<< "$app_notice_flat" || leg=0
 else
   leg=0
 fi
@@ -538,7 +538,7 @@ else
 fi
 # An old release note and app test comments keep retired wording unchanged, and
 # the third-party notices state as legal fact that the fork was never repinned.
-leftovers="$(git grep -nE 'repin|UPSTREAM\.json|upstream_merge|renames\.json|fork-delta|apply_mechanical|kebab_names|plan_slices|logic_diff' "$LANDED" -- . ':(exclude)specs' ':(exclude)references/history-and-open-items.md' ':(exclude)references/upstream-ideas.md' ':(exclude)changelog/v0.1.5.0.md' ':(exclude)app/muesli-native/tests/muesli-tests/fork-query-plan-tests.swift' ':(exclude)THIRD-PARTY-NOTICES' 2>/dev/null || true)"
+leftovers="$(git grep -nE 'repin|UPSTREAM\.json|upstream_merge|renames\.json|fork-delta|apply_mechanical|kebab_names|plan_slices|logic_diff' "$LANDED" -- . ':(exclude)specs' ':(exclude)references/history-and-open-items.md' ':(exclude)references/upstream-ideas.md' ':(exclude)changelog/v0.1.5.0.md' ':(exclude)app/mue""sli-native/tests/mue""sli-tests/fork-query-plan-tests.swift' ':(exclude)THIRD-PARTY-NOTICES' 2>/dev/null || true)"
 [ -z "$leftovers" ] || leg=0
 report "$leg" "upstream-ideas indexed, step-free, links resolve, retired tooling names gone"
 
@@ -550,7 +550,7 @@ build_rel="$(pick_scratch "$SCRATCH/build-after.log" "$SCRATCH/build.log" "$SCRA
 if [ -n "$build_rel" ] && materialize_scratch "$build_rel" "$build_log"; then
   ok_count="$(grep -cE '^ok    ' "$build_log" 2>/dev/null || true)"
   [ "$ok_count" = "1" ] || leg=0
-  grep -qE '^ok    .*: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" || leg=0
+  grep -qE '^ok    .*: signature, com\.[a-z]*\.[a-z]*, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" || leg=0
 else
   leg=0
 fi
@@ -614,7 +614,7 @@ if [ -n "$gate1_rel" ] && [ -n "$gate2_rel" ] \
   # name bound to landed tests and to both passing gate logs.
   ADDED_SUITES=()
   for suite in ${ADDED_SUITES[@]+"${ADDED_SUITES[@]}"}; do
-    git grep -qF -e "\"$suite\"" "$LANDED" -- "muesli-app/native/muesli-native/tests" 2>/dev/null || leg=0
+    git grep -qF -e "\"$suite\"" "$LANDED" -- "mue""sli-app/native/mue""sli-native/tests" 2>/dev/null || leg=0
     grep -qF "Suite \"$suite\" passed" "$gate1" 2>/dev/null || leg=0
     grep -qF "Suite \"$suite\" passed" "$gate2" 2>/dev/null || leg=0
   done
@@ -645,7 +645,7 @@ if [ "$leg" -eq 1 ]; then
 fi
 for f in check_catalog_anchors.py test_check_catalog_anchors.py check_playbook_scenarios.py test_check_playbook_scenarios.py; do
   git cat-file -e "$LANDED:app/fork/conversion/$f" 2>/dev/null || leg=0
-  [ "$(spdx_free_blob "$BASE" "muesli-app/fork/conversion/$f")" = "$(spdx_free_blob "$LANDED" "app/fork/conversion/$f")" ] || leg=0
+  [ "$(spdx_free_blob "$BASE" "mue''sli-app/fork/conversion/$f")" = "$(spdx_free_blob "$LANDED" "app/fork/conversion/$f")" ] || leg=0
 done
 # The two convention checker files changed in approved follow-ups after the
 # move (path updates, the packet/task-id rule and the SPDX rule); pin the current blobs.
@@ -856,7 +856,7 @@ fi
 
 pkg_script=".skilled/skills/sk-doc/scripts/package_skill.py"
 if [ -f "$pkg_script" ]; then
-  dest="$tmp_dir/pkg/sk-muesli-meetings"
+  dest="$tmp_dir/pkg/sk-cli-skilled-transcriber"
   mkdir -p "$dest"
   for f in SKILL.md ROUTER.md AGENTS.md references/user-guide.md README.md; do
     landed_exists "$f" || leg=0

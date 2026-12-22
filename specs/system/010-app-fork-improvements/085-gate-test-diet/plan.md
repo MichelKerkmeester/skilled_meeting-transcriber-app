@@ -55,11 +55,11 @@ The plan implements all eight proposals of `scratch/report.md` as one phase befo
 Deterministic test seams over wall-clock waits, with named surviving coverage for each removed check
 
 ### Key Components
-- **`DictionaryExternalChangeRelay` seam**: `sources/muesli-native-app/dictionary-external-change-relay.swift:22-31`. The test captures the registered handler and calls it directly.
-- **`DictionaryWriteEnvironment.live` `Poster` seam**: `sources/muesli-cli/dictionary-command.swift:392`. `RecordingPoster` pins the live notice.
-- **`MeetingHookRunner` stdin writer**: `sources/muesli-native-app/meeting-hook-runner.swift:172-189`. Normal priority and still asynchronous.
-- **`StreamingVadController` injected clock and timer**: `sources/muesli-native-app/streaming-vad-controller.swift:83-191, 253-269`, using the pattern at `tests/muesli-tests/computer-use-settings-tests.swift:663`.
-- **`CapturingDistributedCenter`**: `tests/muesli-tests/speaker-cross-process-tests.swift:225`. Drives speaker notices without the system bus.
+- **`DictionaryExternalChangeRelay` seam**: `sources/native-app/dictionary-external-change-relay.swift:22-31`. The test captures the registered handler and calls it directly.
+- **`DictionaryWriteEnvironment.live` `Poster` seam**: `sources/transcriber-cli/dictionary-command.swift:392`. `RecordingPoster` pins the live notice.
+- **`MeetingHookRunner` stdin writer**: `sources/native-app/meeting-hook-runner.swift:172-189`. Normal priority and still asynchronous.
+- **`StreamingVadController` injected clock and timer**: `sources/native-app/streaming-vad-controller.swift:83-191, 253-269`, using the pattern at `tests/transcriber-tests/computer-use-settings-tests.swift:663`.
+- **`CapturingDistributedCenter`**: `tests/transcriber-tests/speaker-cross-process-tests.swift:225`. Drives speaker notices without the system bus.
 - **`scripts/fork.sh` per-tree cache**: the `CACHE` at line 48. The gate runner `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` reads `TEST_FILTERS` from `scripts/fork.sh` and runs tests on `${cache}/spm/test`.
 
 ### Data Flow

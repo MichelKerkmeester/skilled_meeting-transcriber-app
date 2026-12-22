@@ -25,7 +25,7 @@
       },
       {
         "packet_id": "system/010-app-fork-improvements/061-component-library",
-        "reason": "The row reuses the shared MuesliButtonStyle quiet kind, and a forced hover render hook would live in that shared chrome.",
+        "reason": "The row reuses the shared TranscriberButtonStyle quiet kind, and a forced hover render hook would live in that shared chrome.",
         "source": "plan.md",
         "spec_folder": "system/010-app-fork-improvements/061-component-library",
         "title": "component-library"
@@ -69,34 +69,34 @@
       "state"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "scripts/fork.sh",
-      "muesli-app/design-system/styles/raycast/DESIGN.md",
-      "muesli-app/design-system/styles/mapping.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-view.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "muesli-app/feature-catalog/meetings-library/today-overview.md",
-      "muesli-app/feature-catalog/meetings-library/meetings-list-keyboard.md",
-      "muesli-app/feature-catalog/feature-catalog.md",
-      "muesli-app/manual-testing-playbook/meetings-library/today-overview.md",
-      "context/README.md",
-      "context/CleanShot 2026-12-14 at 16.23.52.png",
-      "context/CleanShot 2026-12-14 at 10.28.46.png",
-      "muesli-app/AGENTS.md"
+      "implementation-summary.md",
+      "app/native/sources/native-app/today-card-action.swift",
+      "app/native/tests/transcriber-tests/meetings-list-layout-tests.swift",
+      "app/feature-catalog/meetings-library/today-overview.md",
+      "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+      "app/feature-catalog/feature-catalog.md",
+      "app/manual-testing-playbook/meetings-library/today-overview.md",
+      "app/changelog/v0.1.1.0.md",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "app/assets/screenshots/components/index.md",
+      "specs/system/010-app-fork-improvements/068-today-card-click-actions/spec.md",
+      "specs/system/010-app-fork-improvements/068-today-card-click-actions/tasks.md",
+      "specs/system/010-app-fork-improvements/068-today-card-click-actions/checklist.md",
+      "specs/system/010-app-fork-improvements/068-today-card-click-actions/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/068-today-card-click-actions/implementation-summary.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/068-today-card-click-actions/spec.md",
         "source": "derived"
       },
       {
@@ -108,13 +108,13 @@
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "tasks.md",
+        "path": "specs/system/010-app-fork-improvements/068-today-card-click-actions/tasks.md",
         "source": "derived"
       },
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "acceptance-criteria.md",
+        "path": "specs/system/010-app-fork-improvements/068-today-card-click-actions/acceptance-criteria.md",
         "source": "derived"
       },
       {
@@ -124,87 +124,57 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "DESIGN.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "muesli-app/design-system/styles/raycast/DESIGN.md",
+        "path": "specs/system/010-app-fork-improvements/068-today-card-click-actions/implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "mapping.md",
-        "kind": "doc",
-        "path": "muesli-app/design-system/styles/mapping.md",
-        "source": "derived"
-      },
-      {
-        "name": "meetings-today-overview.swift",
+        "name": "today-card-action.swift",
         "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meetings-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "path": "app/native/sources/native-app/today-card-action.swift",
         "source": "derived"
       },
       {
         "name": "meetings-list-layout-tests.swift",
         "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "path": "app/native/tests/transcriber-tests/meetings-list-layout-tests.swift",
         "source": "derived"
       },
       {
         "name": "today-overview.md",
         "kind": "doc",
-        "path": "muesli-app/feature-catalog/meetings-library/today-overview.md",
+        "path": "app/feature-catalog/meetings-library/today-overview.md",
         "source": "derived"
       },
       {
         "name": "meetings-list-keyboard.md",
         "kind": "doc",
-        "path": "muesli-app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+        "path": "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
         "source": "derived"
       },
       {
         "name": "feature-catalog.md",
         "kind": "doc",
-        "path": "muesli-app/feature-catalog/feature-catalog.md",
+        "path": "app/feature-catalog/feature-catalog.md",
         "source": "derived"
       },
       {
-        "name": "README.md",
+        "name": "v0.1.1.0.md",
         "kind": "doc",
-        "path": "context/README.md",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
-        "name": "CleanShot 2026-12-14 at 16.23.52.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 16.23.52.png",
-        "source": "derived"
-      },
-      {
-        "name": "CleanShot 2026-12-14 at 10.28.46.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 10.28.46.png",
-        "source": "derived"
-      },
-      {
-        "name": "AGENTS.md",
+        "name": "index.md",
         "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
+        "path": "app/assets/screenshots/components/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/068-today-card-click-actions/checklist.md",
         "source": "derived"
       },
       {
@@ -236,11 +206,41 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Both Today band action rows become real buttons with hover and pressed states; Stop asks for confirmation and Join runs the armed action.",
     "created_at": "2026-12-14T15:25:52Z",
-    "last_save_at": "2026-12-16T05:00:10.645Z",
+    "last_save_at": "2026-12-21T23:51:07.119Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -248,15 +248,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:55d18c85d97b3b6e8d4b1897a4be34eb33147ba62aa8ea3068ca493942f73151",
+    "source_fingerprint": "sha256:3e56433c3f2ece64364b869a0d0b3a2ff433f63798e9a4d2244ef96cfb5e4cee",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fa1aa16e57aa41d70da69234da7311e8c2aa5fac2d79e0f1fa6086ed1c9ffc6a",
-      "plan.md": "2406b52d20fc844e098f9fdb543afd46b44e77416e360e3281e1b82f623808b6",
-      "tasks.md": "05c328c349d40d8110dfb01442b54ac63774907680d7fc58a2f98d9e8660a893"
+      "spec.md": "d00abc5cd30e93c497d7038882bc07d8f2af0e5ce0f795b352c6f2cb4edbabcf",
+      "plan.md": "d2eb660f52d091cda796cf6d7a5dec3cd64116504bd243f6124163471ebc2eb5",
+      "tasks.md": "f89f9f7d5d133e47a44cf540e6b4e03f09d7c5b8a739049e55947707935a33e4",
+      "implementation-summary.md": "f282985337a17962e9397b988449e8dbc3b06236ed67a3e4c69f80862e5b736e"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

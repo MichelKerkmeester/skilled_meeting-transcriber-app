@@ -49,7 +49,7 @@ This is **Phase 097** of the app fork improvements specification, port phase 1 o
 - The Q2 token mapping of `R` written into `D/styles/mapping.md` as Veil rows beside the existing role map at lines 33-54
 - New motion and artwork tokens (durations, easing, glow, shader quality tiers) in `D/tokens/` and `S/design-system/tokens/`
 - The per-ported-file provenance line convention, one comment line naming the Veil source file and line range
-- Test scaffolding: a provenance grep test and token role tests on the `MuesliModeStyleTests` pattern
+- Test scaffolding: a provenance grep test and token role tests on the `TranscriberModeStyleTests` pattern
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -72,7 +72,7 @@ Veil root holds no LICENSE file (ls of the tree root, 2026-12-18).
 Veil bundled fonts: 6 OFL families under Resources/Fonts with OFL-*.txt texts.
 Our design system: one Dark appearance, role map at app/design-system/styles/mapping.md:33-54.
 Our component manifest: 44 components in app/design-system/components.json.
-Our token files: muesli-theme.swift and muesli-palette.swift under app/muesli-native/sources/muesli-native-app/design-system/tokens/.
+Our token files: theme.swift and palette.swift under app/native/sources/native-app/design-system/tokens/.
 No app source changed by this packet yet: tree clean at head 2a15bfa9 on 2026-12-18.
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -87,7 +87,7 @@ No app source changed by this packet yet: tree clean at head 2a15bfa9 on 2026-12
 2. The Q2 token mapping of `R` written into `D/styles/mapping.md` as Veil rows beside the existing role map at lines 33-54
 3. New motion and artwork tokens (durations, easing, glow, shader quality tiers) in `D/tokens/` and `S/design-system/tokens/`
 4. The per-ported-file provenance line convention, one comment line naming the Veil source file and line range
-5. Test scaffolding: a provenance grep test and token role tests on the `MuesliModeStyleTests` pattern
+5. Test scaffolding: a provenance grep test and token role tests on the `TranscriberModeStyleTests` pattern
 
 ### Out of Scope
 - Any ported feature code. Phases 098 to 106 own that
@@ -97,16 +97,16 @@ No app source changed by this packet yet: tree clean at head 2a15bfa9 on 2026-12
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `D/styles/veil-provenance.md` | New | The provenance and licence record |
 | `D/styles/mapping.md` | Modify | The Veil token rows beside the role map at lines 33-54 |
 | `D/tokens/` | Modify | Motion and artwork token collections |
-| `S/design-system/tokens/muesli-theme.swift` | Modify | The Swift side of the new tokens |
+| `S/design-system/tokens/theme.swift` | Modify | The Swift side of the new tokens |
 | `T/veil-provenance-tests.swift` | New | The provenance grep test |
-| `T/design-token-role-tests.swift` | New | Token role tests on the MuesliModeStyleTests pattern |
+| `T/design-token-role-tests.swift` | New | Token role tests on the TranscriberModeStyleTests pattern |
 | `scripts/fork.sh` | Modify | The new suites registered in TEST_FILTERS per D3 |
 <!-- /ANCHOR:scope -->
 

@@ -49,19 +49,16 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
-      "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
-      "app/muesli-native/sources/muesli-native-app/people-view.swift",
-      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
-      "scripts/fork.sh",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/list-components.swift",
+      "app/native/sources/transcriber-core/speaker-identity-store.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/shortcuts-table-layout.swift",
       "app/changelog/v0.1.1.0.md",
       "app/changelog/README.md",
       "app/ARCHITECTURE.md",
-      "app/fork/markers.json",
-      "app/fork/README.md",
-      "app/muesli-native/sources/muesli-native-app/README.md",
+      "app/native/sources/native-app/README.md",
       "scripts/done-check.sh"
     ],
     "entities": [
@@ -104,43 +101,37 @@
       {
         "name": "meetings-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "path": "app/native/sources/native-app/meetings-view.swift",
         "source": "derived"
       },
       {
         "name": "meetings-list-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "path": "app/native/sources/native-app/meetings-list-layout.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-list-components.swift",
+        "name": "list-components.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "path": "app/native/sources/native-app/list-components.swift",
         "source": "derived"
       },
       {
         "name": "speaker-identity-store.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+        "path": "app/native/sources/transcriber-core/speaker-identity-store.swift",
         "source": "derived"
       },
       {
         "name": "people-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "path": "app/native/sources/native-app/people-view.swift",
         "source": "derived"
       },
       {
         "name": "shortcuts-table-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/sources/native-app/shortcuts-table-layout.swift",
         "source": "derived"
       },
       {
@@ -159,12 +150,6 @@
         "name": "ARCHITECTURE.md",
         "kind": "doc",
         "path": "app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "app/fork/markers.json",
         "source": "derived"
       },
       {
@@ -208,11 +193,23 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Meetings page had two modes behind a Date and Folder switch: a day-grouped list with the Today band, and a Finder-style folder browser that opened in Icons and drew meetings inside folders as page thumbnails",
     "created_at": "2026-12-18T15:00:00Z",
-    "last_save_at": "2026-12-20T12:03:35.312Z",
+    "last_save_at": "2026-12-21T23:51:17.896Z",
     "save_lineage": "description_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +220,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:92831b3d6215b69e1490eecd89c87a140d49198c34191795337b498cd3030e8e",
+    "source_fingerprint": "sha256:65bf620581c7b51f93ace205435eff0292234fc13359a57f7cb4ef3af183ecbf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a6d68e0c60baafbda235daa11d54daca0d599dc344a7cbc77253a67239281438",
-      "plan.md": "427a480a629f1d41102fc60ce331de431bf4bcc26e35c18ec4c71b5cd88c53f1",
-      "tasks.md": "57d4e5e5501e7d968cc456159acf8f4451b5288be8e1212bece5c0f9e9b533eb",
-      "implementation-summary.md": "38eea657b5527af045e771c1907f3b3375e5a2b692aded4dba353206226f2356"
+      "spec.md": "a79b017defb057791b30c92342c34760adb32b529604043f24c3cc042bc9019f",
+      "plan.md": "f60849d7d61e6f85d0afe54c006047e86ce7b96d97e63769e1f630573589673a",
+      "tasks.md": "9c4669d90d4e1be0e86fd4d0a4651fd48ba4c208bbad1f88eefb43b2556b0640",
+      "implementation-summary.md": "2ec2220af9a7d2853ad027a85360e358bf2664176ad783cffc6d91df63e0fea4"
     },
     "last_active_child_id": null,
     "last_active_at": null

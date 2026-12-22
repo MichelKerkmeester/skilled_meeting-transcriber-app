@@ -2,7 +2,7 @@
 """Collect every string literal in the app's Swift sources that could name an SF Symbol."""
 import json, os, re, sys
 root = sys.argv[1]
-dirs = ["muesli-native/sources", "ai-elements-swift/sources"]
+dirs = ["native/sources", "ai-elements-swift/sources"]
 lit = re.compile(r'"([a-z][a-z0-9]*(?:\.[a-z0-9]+)*)"')
 out = []
 for d in dirs:

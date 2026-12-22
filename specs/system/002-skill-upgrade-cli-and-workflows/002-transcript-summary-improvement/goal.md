@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "muesli-skill-upgrade-2026-12-01"
+      session_id: "transcriber-skill-upgrade-2026-12-01"
       parent_session_id: null
     completion_pct: 100
     open_questions: []

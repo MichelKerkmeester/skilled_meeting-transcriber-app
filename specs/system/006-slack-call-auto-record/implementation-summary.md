@@ -22,7 +22,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "54adbd39-f3c4-40f7-9ff5-7ea510705cba"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T06:48:44Z"
       locatorKind: "transcript_path"
       version: 1
@@ -57,7 +57,7 @@ _memory:
 
 [YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
 
-### Fork Muesli so a detected Slack huddle starts recording without a click
+### Fork Skilled Transcriber so a detected Slack huddle starts recording without a click
 
 [What this feature does and why it exists. 1-2 paragraphs. Use direct address.
 Explain what the user gains, not what files you touched.]

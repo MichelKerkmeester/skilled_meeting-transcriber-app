@@ -14,12 +14,12 @@
       "mode restyle",
       "phase 38 mode restyle",
       "granola raycast warp",
-      "muesli style references",
+      "Skilled Transcriber style references",
       "mode restyle plan",
       "mode restyle tasks",
       "mode restyle acceptance criteria",
       "mode restyle implementation summary",
-      "muesli mode restyle"
+      "Skilled Transcriber mode restyle"
     ],
     "key_topics": [
       "mode",
@@ -28,12 +28,12 @@
       "granola",
       "raycast",
       "warp",
-      "muesli",
+      "skilled",
+      "transcriber",
       "style",
       "references",
       "plan",
-      "tasks",
-      "acceptance"
+      "tasks"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -42,20 +42,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "muesli-app/AGENTS.md",
-      "scripts/fork.sh",
-      "muesli-app/scripts/run_ci_test_shard.sh",
-      "references/history-and-open-items.md",
-      "scratch/resume.md",
-      "scratch/038.patch",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/muesli-color-roles-tests.swift",
-      "muesli-app/design-system/muesli-design-system.html",
-      "scratch/contrast.py",
-      "scratch/contrast-table.tsv"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -89,84 +76,6 @@
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "run_ci_test_shard.sh",
-        "kind": "script",
-        "path": "muesli-app/scripts/run_ci_test_shard.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "resume.md",
-        "kind": "doc",
-        "path": "scratch/resume.md",
-        "source": "derived"
-      },
-      {
-        "name": "038.patch",
-        "kind": "file",
-        "path": "scratch/038.patch",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-theme.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-notification-controller.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-mode-style-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-color-roles-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/muesli-color-roles-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-design-system.html",
-        "kind": "file",
-        "path": "muesli-app/design-system/muesli-design-system.html",
-        "source": "derived"
-      },
-      {
-        "name": "contrast.py",
-        "kind": "file",
-        "path": "scratch/contrast.py",
-        "source": "derived"
-      },
-      {
-        "name": "contrast-table.tsv",
-        "kind": "file",
-        "path": "scratch/contrast-table.tsv",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -185,6 +94,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -197,15 +112,87 @@
         "source": "derived"
       },
       {
-        "name": "Phase Context",
+        "name": "Implementation Plan",
         "kind": "proper_noun",
-        "path": "spec.md",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Style References",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Style Reference",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Nunito Sans",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The three appearance modes share one generic palette with no stated source, so there is no reference a new screen can take a value from, and a change can drift from the intended look without any test noticing",
     "created_at": "2026-12-11T07:54:28Z",
-    "last_save_at": "2026-12-14T19:59:22.265Z",
+    "last_save_at": "2026-12-21T23:51:01.013Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,14 +202,15 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:84737fec7cd5db891d5b647e5019ee699ed3258a1fe7a8efa47fd97dd98fe016",
+    "source_fingerprint": "sha256:b7de4123a2ede2481f2b99fb931730b83890b730f2d82629264d72d53287fbd8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "86cb58eaf7bc14472d7895755774b6d464e9bf11ee68044fdfff199819f4a467",
-      "plan.md": "e371f50998e3ee92b1332cf38a78250f6f1f1ff3d8487a5d4fa674fc1c08a57e",
-      "tasks.md": "c056b774a7ae674a1c7149d235ae306806091d61a9b38a2851aaa35616c011bf",
-      "implementation-summary.md": "b0b0d81e5bac32a1f4b9f3248db5bda14c2b6951cb81507b5baf32343ee969f0"
+      "spec.md": "ad01eef0020291b1dcd3f0c3e9e30a0f920625ef8e7927056e82c7b9225f1e5d",
+      "plan.md": "241e0f3be6dada7f2a9fdfeca844c92fb1cc99eeb552961e702371caba2f2b13",
+      "tasks.md": "cb95d5aa0c469c12dae0a917ee6f7bca717513486e5b83da91a447791fc00faa",
+      "implementation-summary.md": "416cfd1519b6f9cb0fdc30e526fed2d1cea6a762b9ea53f86130ec767918db41"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

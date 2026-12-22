@@ -12,18 +12,19 @@
   "derived": {
     "trigger_phrases": [
       "competitor research",
-      "competitor research what muesli can learn from open",
+      "competitor research what Skilled Transcriber can learn from open",
       "competitor research plan",
       "competitor research tasks",
       "competitor research implementation summary",
-      "muesli competitor ideas",
+      "Skilled Transcriber competitor ideas",
       "meeting app comparison",
-      "ranked ideas for the muesli fork"
+      "ranked ideas for the Skilled Transcriber fork"
     ],
     "key_topics": [
       "competitor",
       "research",
-      "muesli",
+      "skilled",
+      "transcriber",
       "learn",
       "open",
       "plan",
@@ -31,8 +32,7 @@
       "implementation",
       "summary",
       "ideas",
-      "meeting",
-      "app"
+      "meeting"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -42,15 +42,8 @@
       "tasks.md",
       "implementation-summary.md",
       "research/research.md",
-      "research/findings-registry.json",
       "research/resource-map.md",
-      "research/orchestration-summary.json",
-      "specs/system/014-competitor-research/research/research.md",
-      "research/frontier-seed.json",
-      "research/deep-research-config.json",
-      "references/templates-and-vocabulary.md",
-      "references/improving-meetings.md",
-      "references/recaps-and-actions.md"
+      "specs/system/014-competitor-research/research/research.md"
     ],
     "entities": [
       {
@@ -84,55 +77,19 @@
         "source": "derived"
       },
       {
-        "name": "findings-registry.json",
-        "kind": "config",
-        "path": "research/findings-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "orchestration-summary.json",
-        "kind": "config",
-        "path": "research/orchestration-summary.json",
-        "source": "derived"
-      },
-      {
-        "name": "frontier-seed.json",
-        "kind": "config",
-        "path": "research/frontier-seed.json",
-        "source": "derived"
-      },
-      {
-        "name": "deep-research-config.json",
-        "kind": "config",
-        "path": "research/deep-research-config.json",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
-        "name": "recaps-and-actions.md",
-        "kind": "doc",
-        "path": "references/recaps-and-actions.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Muesli Meetings",
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber Meetings",
         "kind": "proper_noun",
         "path": "research/research.md",
         "source": "derived"
@@ -144,19 +101,13 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement Muesli",
+        "name": "Problem Statement Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
         "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,15 +143,57 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow Each",
+        "name": "Task Format",
         "kind": "proper_noun",
-        "path": "plan.md",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Clone Meeting Transcriber",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "What Was Built",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "Muesli records and transcribes meetings on the Mac, and the Muesli Meetings skill files the notes",
+    "causal_summary": "Skilled Transcriber records and transcribes meetings on the Mac, and the Skilled Transcriber Meetings skill files the notes",
     "created_at": "2026-12-05T11:11:41Z",
-    "last_save_at": "2026-12-14T19:59:29.488Z",
+    "last_save_at": "2026-12-21T23:51:22.801Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,15 +203,16 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:bb954daaae0edcc82f94f976a772640b396e8462b6e91cdc57e36d2c53ed3bef",
+    "source_fingerprint": "sha256:632e017c68abfca5608787f96695025516f62111ba6678fb80c2741832ab5a75",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b153121acb3a74ef4510477bee9937279fae77c7e84ce764538a130096ace292",
-      "plan.md": "1605ae359734866ea1319dc985f112aedf3174886036aa4c8ddfa5d6c74d6c50",
-      "tasks.md": "4e66b0f297c67111e2c30a795174b6bac62c3fb75d3f60c4aa3276dee9e7b576",
-      "implementation-summary.md": "0d0f7f98b442ff2209517ce9dad1beabc8f74cf181b391457c779d9854ce51fc",
-      "research/research.md": "7b86abb1b600fd3d2627d8be507af9ccfc104be41f33f2e9de0b03d417ba4117"
+      "spec.md": "9bd5c06ece2128856e8ce30470d33642a24ba8b655bda93c043bc79e3d8bfcda",
+      "plan.md": "bc2a3f52b249a193e85168fe8ad576e88801650044c1c036d12646b93c660477",
+      "tasks.md": "d5e371643eeea4e0f852c6b05c7b1ce5d03096bafb4f7eb01c0dc48704d61d90",
+      "implementation-summary.md": "a8bdfa68ac5875fee88a9cdb1f78e8bf8cbdae425f77f1db6e15ec92abd054de",
+      "research/research.md": "4f709119d75ef685f7df325cfec6723b1a5a66fa9e045375b42187ab572a963b"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

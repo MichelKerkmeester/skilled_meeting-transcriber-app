@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 88: dictionary-inline-fields"
-description: "How the Dictionary editable table and the shared inline-table component are built: sort model in muesli-core, pure table rules with tests, shared views and design-system entry, the Dictionary page rewrite, renders, docs and the build and gate runs."
+description: "How the Dictionary editable table and the shared inline-table component are built: sort model in transcriber-core, pure table rules with tests, shared views and design-system entry, the Dictionary page rewrite, renders, docs and the build and gate runs."
 trigger_phrases:
   - "dictionary inline fields plan"
   - "inline table plan"
@@ -23,9 +23,9 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS 14.2 and later, Swift Testing |
-| **Files** | `muesli-core/dictionary-browser.swift`, new `muesli-inline-table-layout.swift` and `muesli-inline-table.swift`, `dictionary-list-layout.swift`, `dictionary-view.swift`, `muesli-control-styles.swift`, tests, renders, design system, catalog, playbook, changelog and README |
+| **Files** | `transcriber-core/dictionary-browser.swift`, new `inline-table-layout.swift` and `transcriber-inline-table.swift`, `dictionary-list-layout.swift`, `dictionary-view.swift`, `control-styles.swift`, tests, renders, design system, catalog, playbook, changelog and README |
 | **Storage** | None. Cells save through the existing `updateCustomWord` path |
-| **Testing** | New `DictionaryTableTests` and `MuesliInlineTableTests` in `scripts/fork.sh` `TEST_FILTERS`, updated Dictionary browser and layout suites, `ScreenshotReferenceRenderTests` fixture renders |
+| **Testing** | New `DictionaryTableTests` and `TranscriberInlineTableTests` in `scripts/fork.sh` `TEST_FILTERS`, updated Dictionary browser and layout suites, `ScreenshotReferenceRenderTests` fixture renders |
 | **Workers** | None. The session wrote and reviewed everything itself |
 
 ### Overview
@@ -57,11 +57,11 @@ The sort becomes a key and a direction so every column can sort, while the four 
 
 | Layer | Owner | Change |
 |-------|-------|--------|
-| Sort model | `DictionarySortKey`, `DictionarySort` in `muesli-core` | Key and direction, header click, words, missing values last |
-| Table rules | `MuesliInlineTableLayout`, `MuesliInlineTableFocus`, `MuesliInlineEdit` | Pure and tested, no SwiftUI |
-| Table views | `MuesliInlineTextCell`, `MuesliTableHeader`, `MuesliTableSortChip`, `MuesliInlineMeter`, `muesliInlineCell` | Theme roles and `rem` only |
+| Sort model | `DictionarySortKey`, `DictionarySort` in `transcriber-core` | Key and direction, header click, words, missing values last |
+| Table rules | `TranscriberInlineTableLayout`, `TranscriberInlineTableFocus`, `TranscriberInlineEdit` | Pure and tested, no SwiftUI |
+| Table views | `TranscriberInlineTextCell`, `TranscriberTableHeader`, `TranscriberTableSortChip`, `TranscriberInlineMeter`, `transcriberInlineCell` | Theme roles and `rem` only |
 | Page | `DictionaryView` with `DictionaryTableRow`, `DictionaryMatchCell`, `DictionaryTagsCell` | Focus moves commit, Escape reverts, filters stay |
-| Design system | `README.md`, `muesli-design-system.html`, `styles/mapping.md` | Editable Table entry with tokens, states and usage |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | Editable Table entry with tokens, states and usage |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -70,7 +70,7 @@ The sort becomes a key and a direction so every column can sort, while the four 
 ## 4. IMPLEMENTATION PHASES
 
 1. Baseline: gate, checkers and screenshot counts at `b57d455b`.
-2. Sort model and table rules, with `MuesliInlineTableTests` and `DictionaryTableTests`.
+2. Sort model and table rules, with `TranscriberInlineTableTests` and `DictionaryTableTests`.
 3. Shared views and the design-system entry.
 4. Dictionary page rewrite on the shared parts.
 5. Fixture renders of the changed screens and a full re-render so the README check sees a current index.
@@ -87,10 +87,10 @@ The sort becomes a key and a direction so every column can sort, while the four 
 |---------|------|
 | Every column sorts, missing values last | `DictionaryTableTests.everyColumnSorts` |
 | Old sorts unchanged | `DictionaryTableTests.legacySortsStay` |
-| Header click and reverse | `MuesliInlineTableTests.headerClickSortsAndReverses`, `DictionaryTableTests.headerClicks` |
-| Commit and revert | `MuesliInlineTableTests.commitSavesChangedText`, `emptyCells`, `escapeRevertsThenLeaves`, `DictionaryTableTests.commitAndRevert` |
-| Keyboard | `MuesliInlineTableTests.tabOrder`, `DictionaryTableTests.tabWalksTheTable`, `cellKeys`, `thresholdSteps` |
-| Narrow window and zoom | `MuesliInlineTableTests.narrowTableDropsInOrder`, `zoomScalesTheBreakpoints`, `DictionaryTableTests.narrowWindowKeepsTheEditableCells` |
+| Header click and reverse | `TranscriberInlineTableTests.headerClickSortsAndReverses`, `DictionaryTableTests.headerClicks` |
+| Commit and revert | `TranscriberInlineTableTests.commitSavesChangedText`, `emptyCells`, `escapeRevertsThenLeaves`, `DictionaryTableTests.commitAndRevert` |
+| Keyboard | `TranscriberInlineTableTests.tabOrder`, `DictionaryTableTests.tabWalksTheTable`, `cellKeys`, `thresholdSteps` |
+| Narrow window and zoom | `TranscriberInlineTableTests.narrowTableDropsInOrder`, `zoomScalesTheBreakpoints`, `DictionaryTableTests.narrowWindowKeepsTheEditableCells` |
 <!-- /ANCHOR:testing -->
 
 ---

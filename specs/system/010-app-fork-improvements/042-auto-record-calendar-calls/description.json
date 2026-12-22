@@ -6,7 +6,7 @@
     "record",
     "calendar",
     "calls",
-    "muesli",
+    "Skilled Transcriber",
     "aside",
     "browser",
     "detection"
@@ -16,7 +16,7 @@
   "folderSlug": "auto-record-calendar-calls",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

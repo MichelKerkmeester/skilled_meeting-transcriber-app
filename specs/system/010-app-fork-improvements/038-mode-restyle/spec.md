@@ -5,7 +5,7 @@ trigger_phrases:
   - "mode restyle"
   - "phase 38 mode restyle"
   - "granola raycast warp"
-  - "muesli style references"
+  - "Skilled Transcriber style references"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -24,7 +24,7 @@ contextType: "general"
 | **Priority** | P2 |
 | **Status** | Complete |
 | **Created** | 2026-12-11 |
-| **Branch** | none; built in the clone `~/muesli-recovery/038` on its local branch `work-038` and handed back as `scratch/038.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/038` on its local branch `work-038` and handed back as `scratch/038.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 38 of 38 |
 | **Predecessor** | 037-screenshot-reference |
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the color values of `MuesliTheme`, one comment in the notification controller, the new `design-system/styles/` folder, one new test file and an edit to the color roles tests, the gate and CI shard lists, the design reference, the design rules in `muesli-app/AGENTS.md`, the theme catalog entry and playbook scenario, the fork records and the history file. Nothing is committed on main, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the color values of `TranscriberTheme`, one comment in the notification controller, the new `design-system/styles/` folder, one new test file and an edit to the color roles tests, the gate and CI shard lists, the design reference, the design rules in `transcriber-app/AGENTS.md`, the theme catalog entry and playbook scenario, the fork records and the history file. Nothing is committed on main, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main at `cb13941`, the commit 037 drew the screenshot reference from.
@@ -59,14 +59,14 @@ Map each reference onto the existing color roles, keep the references and the ma
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ gate.sh ~/muesli-recovery/038   (clone at cb13941, before any change)
+$ gate.sh ~/transcriber-recovery/038   (clone at cb13941, before any change)
 Test run with 1955 tests in 165 suites passed after 45.037 seconds.
-$ docchecks.sh ~/muesli-recovery/038
+$ docchecks.sh ~/transcriber-recovery/038
 anchors: entries=267 anchors=811 violations=1
 playbook: scenarios=267 entries=267 violations=0
 convention sources: violations=21
 convention tests: violations=0
-$ bash muesli-app/scripts/test_ci_test_shards.sh
+$ bash transcriber-app/scripts/test_ci_test_shards.sh
 New test suites missing from every required CI shard: (112 suites listed), exit 1
 ```
 At `cb13941` the Light tertiary text reads 4.45:1 on `surfaceSelected` `#D6DFFE` and 4.50:1 on `surfacePrimary`, which the new contrast test reports on the old theme.
@@ -78,9 +78,9 @@ At `cb13941` the Light tertiary text reads 4.45:1 on `surfaceSelected` `#D6DFFE`
 ## 3. SCOPE
 
 ### In Scope
-- Map each style's canvas, surface steps, text levels, borders and accent onto the `MuesliTheme` roles per mode, keeping role names and structure.
+- Map each style's canvas, surface steps, text levels, borders and accent onto the `TranscriberTheme` roles per mode, keeping role names and structure.
 - Decide how the style accent relates to the user's accent presets, and decide the typography, with evidence.
-- Add the three `DESIGN.md` files with their `source.md` and a mapping doc to `muesli-app/design-system/styles/`, and point the design README and `AGENTS.md` at it.
+- Add the three `DESIGN.md` files with their `source.md` and a mapping doc to `transcriber-app/design-system/styles/`, and point the design README and `AGENTS.md` at it.
 - Add a test that pins every role per mode to the mapping and checks contrast, test first, with mutants.
 - Compute every contrast pair in all modes for all accents; redraw the screenshot set and keep a before set in this folder.
 
@@ -93,14 +93,14 @@ At `cb13941` the Light tertiary text reads 4.45:1 on `surfaceSelected` `#D6DFFE`
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift` | Modify | Mode values and default accents |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Modify | Comment names the new contrast |
-| `muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift` | Create | Pinning and contrast suite |
-| `muesli-app/native/muesli-native/tests/muesli-tests/muesli-color-roles-tests.swift` | Modify | Ultra Dark surfaces read from the theme |
-| `muesli-app/design-system/styles/` | Create | Three references and `mapping.md` |
-| `muesli-app/design-system/muesli-design-system.html`, `README.md`, `muesli-app/AGENTS.md` | Modify | Reference values and pointers to the mapping |
-| `scripts/fork.sh`, `muesli-app/scripts/run_ci_test_shard.sh` | Modify | Register the new suite |
-| `muesli-app/feature-catalog/`, `muesli-app/manual-testing-playbook/`, `muesli-app/fork/`, `references/history-and-open-items.md` | Modify | Catalog, playbook, fork and history records |
+| `transcriber-app/native/sources/native-app/theme.swift` | Modify | Mode values and default accents |
+| `transcriber-app/native/sources/native-app/meeting-notification-controller.swift` | Modify | Comment names the new contrast |
+| `transcriber-app/native/tests/transcriber-tests/mode-style-tests.swift` | Create | Pinning and contrast suite |
+| `transcriber-app/native/tests/transcriber-tests/color-roles-tests.swift` | Modify | Ultra Dark surfaces read from the theme |
+| `transcriber-app/design-system/styles/` | Create | Three references and `mapping.md` |
+| `transcriber-app/design-system/design-system.html`, `README.md`, `transcriber-app/AGENTS.md` | Modify | Reference values and pointers to the mapping |
+| `scripts/fork.sh`, `transcriber-app/scripts/run_ci_test_shard.sh` | Modify | Register the new suite |
+| `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/`, `transcriber-app/fork/`, `references/history-and-open-items.md` | Modify | Catalog, playbook, fork and history records |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -120,7 +120,7 @@ At `cb13941` the Light tertiary text reads 4.45:1 on `surfaceSelected` `#D6DFFE`
 
 | ID | Requirement |
 |----|-------------|
-| REQ-004 | The references, their provenance and the mapping live in `muesli-app/design-system/styles/`, and the design README and `AGENTS.md` send future work there |
+| REQ-004 | The references, their provenance and the mapping live in `transcriber-app/design-system/styles/`, and the design README and `AGENTS.md` send future work there |
 | REQ-005 | The accent and typography decisions are recorded with their evidence |
 | REQ-006 | The screenshot set is redrawn after the change, a before set from `cb13941` is kept in this folder, and the renders are compared with the Refero previews |
 | REQ-007 | Catalog, playbook, fork records and history follow, and the checkers hold the baseline |
@@ -134,7 +134,7 @@ At `cb13941` the Light tertiary text reads 4.45:1 on `surfaceSelected` `#D6DFFE`
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `MuesliModeStyleTests` fails on the theme at `cb13941`, passes after the change, and catches one theme mutant and one mapping mutant.
+- **SC-001**: `TranscriberModeStyleTests` fails on the theme at `cb13941`, passes after the change, and catches one theme mutant and one mapping mutant.
 - **SC-002**: The gate prints `1961 tests in 166 suites passed` twice, against 1955 in 165 before, and no baseline test name is missing.
 - **SC-003**: `git apply --check` of `scratch/038.patch` on main exits 0.
 <!-- /ANCHOR:success-criteria -->

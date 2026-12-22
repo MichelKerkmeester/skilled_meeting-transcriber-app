@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/048`. `W` is the work folder `~/muesli-recovery/048-work`.
+`C` is the clone `~/transcriber-recovery/048`. `W` is the work folder `~/transcriber-recovery/048-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone at `31e36ad` into C, a clean checkout in `~/muesli-recovery/048-base`, the cache `~/Library/Caches/muesli-fork-recovery-048` with its package checkouts copied from the 038 cache. Verify: `W/render-before.log` prints `wrote 105 pictures`.
+- [x] T001 Clone at `31e36ad` into C, a clean checkout in `~/transcriber-recovery/048-base`, the cache `~/Library/Caches/transcriber-fork-recovery-048` with its package checkouts copied from the 038 cache. Verify: `W/render-before.log` prints `wrote 105 pictures`.
 - [x] T002 Take the checker baseline on the clean tree. Verify: anchors `violations=42`, playbook 0, convention 21 and 0.
 - [x] T003 Read the mockup CSS, section 3.4 of the layout proposal and the Raycast Style Reference through `sk-design`.
 <!-- /ANCHOR:phase-1 -->
@@ -47,7 +47,7 @@ contextType: "general"
 - [x] T011 List logic, scope and keys (`people-list-layout.swift`).
 - [x] T012 View model: counts, Contacts flag, meetings, merge candidates, rename, merge (`people-view-model.swift`).
 - [x] T013 Screen, panel, dialogs and the voice settings sheet (`people-view.swift`, `dashboard-root-view.swift`, `meetings-list-layout.swift`).
-- [x] T014 Pane and its pieces (`person-voice-detail-view.swift`); Iron token, 22 point avatar and the swatch icon (`muesli-theme.swift`, `muesli-list-components.swift`).
+- [x] T014 Pane and its pieces (`person-voice-detail-view.swift`); Iron token, 22 point avatar and the swatch icon (`theme.swift`, `list-components.swift`).
 - [x] T015 Tests: `people-list-layout-tests.swift` (two suites, added to `TEST_FILTERS`), the render and screenshot tests updated.
 - [x] T016 Catalog, playbook, user guide, fork README and the `people-page` build marker; anchors moved only where this change shifted them.
 - [x] T018 Design review fixes: pane title ink, Ash labels, empty state, rename wording and tests, selection after a merge, sequential sheets, switches in Settings only (`review.md`).
@@ -135,7 +135,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret, real person or real meeting in the code, docs or pictures; fixture names only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; no screen capture; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; no screen capture; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

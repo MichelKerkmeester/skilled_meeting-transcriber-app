@@ -41,7 +41,7 @@ contextType: "implementation"
 | AC-005 | REQ-005 | Given a query, When typed, Then settings and shortcuts list with counts on the tabs and Return opens the first | `SettingsWindowSearchTests`, render `26d-settings-search-floating` | Met | - |
 | AC-006 | REQ-006 | Given the sidebar, When drawn, Then it holds the main pages, Chat, Terminal and one Settings row with the badge | `grouping`, `viewMenuBindsEveryHint`, `updateBadgeRoute`, render `23e-sidebar-settings-update` | Met | - |
 | AC-007 | REQ-007 | Given a zoom step, When the window opens, Then it grows with the zoom within the screen | `zoomedSize`, render `26e-settings-window-zoom` | Met | - |
-| AC-008 | REQ-008 | Given the tab list, When the keys or VoiceOver are used, Then tabs move and read their place | `MuesliToolbarTabsKeysTests` | Met | - |
+| AC-008 | REQ-008 | Given the tab list, When the keys or VoiceOver are used, Then tabs move and read their place | `TranscriberToolbarTabsKeysTests` | Met | - |
 | AC-009 | REQ-009 | Given the new and changed files, When read, Then none uses a native dropdown | `customControlsOnly`, done-check leg 2 | Met | - |
 | AC-010 | REQ-010 | Given the design system, When read, Then the tab list is documented with tokens only and the reference named | done-check leg 5 | Met | - |
 | AC-011 | REQ-011 | Given the final app tree, When built and gated twice, Then the build prints `ok` and both runs pass at or above 2928 tests | done-check legs 8 and 9 | Met | build `ok` at `378ffc22`, 3012 tests in 264 suites passed twice |

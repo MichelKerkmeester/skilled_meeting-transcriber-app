@@ -52,17 +52,15 @@
       "app/feature-catalog/app-shell/item-context-menu.md",
       "app/manual-testing-playbook/app-shell/item-context-menu.md",
       "app/changelog/v0.1.1.0.md",
-      "app/fork/features.tsv",
-      "app/fork/markers.json",
       "app/ARCHITECTURE.md",
-      "references/user-guide.md",
-      "references/system-map.md",
       "app/assets/screenshots/screens/index.md",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "specs/system/010-app-fork-improvements/069-item-context-menus/spec.md",
-      "scripts/fork.sh",
       "specs/system/010-app-fork-improvements/069-item-context-menus/tasks.md",
-      "specs/system/010-app-fork-improvements/069-item-context-menus/checklist.md"
+      "specs/system/010-app-fork-improvements/069-item-context-menus/checklist.md",
+      "specs/system/010-app-fork-improvements/069-item-context-menus/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/069-item-context-menus/implementation-summary.md",
+      "specs/system/010-app-fork-improvements/spec.md"
     ],
     "entities": [
       {
@@ -86,7 +84,7 @@
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "acceptance-criteria.md",
+        "path": "specs/system/010-app-fork-improvements/069-item-context-menus/acceptance-criteria.md",
         "source": "derived"
       },
       {
@@ -98,7 +96,7 @@
       {
         "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "implementation-summary.md",
+        "path": "specs/system/010-app-fork-improvements/069-item-context-menus/implementation-summary.md",
         "source": "derived"
       },
       {
@@ -114,33 +112,9 @@
         "source": "derived"
       },
       {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "app/fork/markers.json",
-        "source": "derived"
-      },
-      {
         "name": "ARCHITECTURE.md",
         "kind": "doc",
         "path": "app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "user-guide.md",
-        "kind": "doc",
-        "path": "references/user-guide.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
         "source": "derived"
       },
       {
@@ -152,13 +126,7 @@
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -208,11 +176,41 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Right clicking an item opens that item's own actions in a panel anchored below it, and Command-K separates item actions from page actions.",
     "created_at": "2026-12-14T18:20:00.000Z",
-    "last_save_at": "2026-12-17T08:53:37.808Z",
+    "last_save_at": "2026-12-21T23:51:07.134Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,14 +221,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:02794dcd4a3c3a7895c1ef160d379b85fc330642ac3f104beb0d7137a7610783",
+    "source_fingerprint": "sha256:495c2ac5fa3f3ff6a3b3c43d5b6ba7f070ba2162f2f4bfcf504fdb44eff9ddf8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0cd43c58dd48d1cb69e86c7930766dde65158d88ede595c1ad89dde96190768a",
-      "plan.md": "6d431fa077930f6c03e67fef7a65a8793b5f1a06639889e501b74686e16719ae",
-      "tasks.md": "cf34859d465d1d4a24b485bff9bf5696375b946a56b10cb76bf2d14dc1e0bf77",
-      "implementation-summary.md": "e691cec212dde4744e685ca47d1a7582475fb5d91e550bd47a8f98b556007bee"
+      "spec.md": "8f04afdbdf976fda600af72951ed6624f545f19322c48ebc1693b3ec4f9d4ddb",
+      "plan.md": "420b4ef840cb0173058ac0412122322f9293e717c4f2a0ec5f0386cb4f365936",
+      "tasks.md": "85030c2cb4521e29018cb0cba3949a3e3f39a739c41e17de5d33e37d5814f489",
+      "implementation-summary.md": "3f45ad4ed88ce3d3742fa3847d1ad60eb649f383dfc0111cb0ea9e1f636bd9c7"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

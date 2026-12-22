@@ -57,8 +57,8 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Superseded on purpose by packets 076 and 108: `logic_diff.py` is retired and the commit-based check cannot rerun. The phase recorded `logic_changes=0 files_checked=108` on 2026-12-07, and the tree at HEAD passes `convention_check.py`
-- [x] `python3 -I muesli-app/fork/conversion/convention_check.py` over the 108 files of this phase prints `violations=0`. Observed 2026-12-07 on the tree after landing 1: `violations=0`
-- [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
+- [x] `python3 -I transcriber-app/fork/conversion/convention_check.py` over the 108 files of this phase prints `violations=0`. Observed 2026-12-07 on the tree after landing 1: `violations=0`
+- [x] `python3 -I transcriber-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `transcriber-app` with `--expect transcriber-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the test and suite counts that phase 013 recorded as its baseline
 - [x] `bash scripts/fork.sh build` ends with its `ok` line
 - [ ] Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
@@ -102,7 +102,7 @@ and findings belong here.
 | Slice moves | s004 and s012 were planned for `go` and ran on `devin`. s006 was planned for `go` and ran on `vibe`. Every other slice ran on its planned route |
 | Long file | `settings-view.swift` (s006) ran on `vibe` in two runs, not on `go` |
 | Briefs | 14 briefs for 13 slices, because the long file has one brief per run. The brief carries the label rules of `code-conventions.md` as six short rules, with the unit-comment sentence and more examples of it. The sentence of phase 018 about code names in labels is gone |
-| Worktrees | Slice worktrees under `/private/tmp/muesli-fork-019/wt`, so no brief holds the account name. The work copy under the cache |
+| Worktrees | Slice worktrees under `/private/tmp/transcriber-fork-019/wt`, so no brief holds the account name. The work copy under the cache |
 | Warnings | CHK-012 rests on a recompile of the app target, not a full recompile, by the orchestrator ruling |
 | No `devin` edit canary | Its edit shape was proven in phase 018, and both `devin` slices were verified by their diff |
 | Delta count | `delta=same files=68`, not 54, since the cleanup commit `efe597a` listed 14 deleted scripts as `only-old` |

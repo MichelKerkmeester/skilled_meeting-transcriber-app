@@ -57,11 +57,11 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Each of the 19 folders named in this phase's `plan.md` holds a `README.md` for which `python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py` reports no blocking error
-- [x] `grep -c '^## [1-8]\. ' muesli-app/ARCHITECTURE.md` prints 8
+- [x] `grep -c '^## [1-8]\. ' transcriber-app/ARCHITECTURE.md` prints 8
 - [ ] `scratch/manifest_proof.py` prints `equal-after-strip` for both manifests of the commit in `scratch/commit.txt` of this phase
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the baseline counts of phase 013, and its log holds as many `unhandled` lines as before the phase, 2
 - [x] `bash scripts/fork.sh build` ends with its `ok` line and the staged app holds as many `README.md` files as before the phase
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more
+- [ ] After the operator's go-ahead for this phase, `git status --short -- transcriber-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more
 <!-- /ANCHOR:completion -->
 
 ---

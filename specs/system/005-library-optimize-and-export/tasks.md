@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Muesli library optimize and export"
+title: "Tasks: Skilled Transcriber library optimize and export"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "library optimize and export tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Muesli library optimize and export
+# Tasks: Skilled Transcriber library optimize and export
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Back up the library before any change (`~/Library/Application Support/Muesli/`). Verify: `muesli-backup-2026-12-03-111022-before-retranscribe.db` passes `quick_check` and holds 147 live meetings.
+- [x] T001 Back up the library before any change (`~/Library/Application Support/Skilled Transcriber/`). Verify: `transcriber-backup-2026-12-03-111022-before-retranscribe.db` passes `quick_check` and holds 147 live meetings.
 - [x] T002 Save every summary and the 14 transcripts. Verify: 144 `notes-backup-ID-2026-12-03.md` and 14 `transcript-backup-ID-2026-12-03.txt` files exist.
 - [x] T003 Bring Code Mode back with a desktop tool, on the operator's yes. Verify: the Code Mode server answers `tools/list`, and `search_tools` returns the `peekaboo` tools.
 <!-- /ANCHOR:phase-1 -->
@@ -43,7 +43,7 @@ contextType: "general"
 
 - [x] T004 Re-transcribe the 14 meetings with audio through Peekaboo and System Events. Verify: each reads `meeting_status = completed` with a changed transcript.
 - [x] T005 Review every summary through cli-codex behind `check.py` and `apply.py` (`context/review-005/`). Verify: `apply.jsonl` shows 128 applied and 14 unchanged, every applied one with `notes_match` and `transcript_unchanged` true.
-- [x] T006 Add `scripts/export_notes.py` and `assets/export-footer.txt`. Verify: a rewritten export of an unchanged meeting is byte-identical to Muesli's.
+- [x] T006 Add `scripts/export_notes.py` and `assets/export-footer.txt`. Verify: a rewritten export of an unchanged meeting is byte-identical to Skilled Transcriber's.
 - [x] T007 Make the hook start the export move, kept out of the live folder when testing on a copy (`scripts/file_new_meeting.py`). Verify: FIL-003 leaves `meeting-notes/` untouched.
 - [x] T008 Update references, guide, SKILL, AGENTS, README, changelog, catalog, playbook and history. Verify: `validate_document.py` reports 0 issues with each document's type.
 <!-- /ANCHOR:phase-2 -->

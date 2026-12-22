@@ -58,12 +58,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] Adding one raw `cornerRadius: 9` to a main-window view makes `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` fail; removing it passes.
+- [x] Adding one raw `cornerRadius: 9` to a main-window view makes `swift test --filter DesignSystemConventionTests` in `transcriber-app/native` fail; removing it passes.
 - [x] Every raw-value rule reports zero main-window sites outside the allowlist, and the raw literal total reaches zero outside the allowlist. Evidence: the z061 sweep closed the baseline at `font 0, radius 0, padding 0, spacing 0, color 0 = 0 raw literals`, both gate runs report `current=0 baseline=0` for all five rules, and the AFTER render set has no token-driven pixel difference against the before set.
 - [x] A planted badge recipe and a planted card recipe each fail the suite.
 - [x] Every allowlist entry carries a reason string and the suite prints the allowlist size.
 - [x] `decision-record.md` names whether the layer moves to its own SwiftPM target, with reasons.
-- [x] `swift test` in `muesli-app/native/muesli-native` passes with the new suite enabled.
+- [x] `swift test` in `transcriber-app/native` passes with the new suite enabled.
 <!-- /ANCHOR:completion -->
 
 ---

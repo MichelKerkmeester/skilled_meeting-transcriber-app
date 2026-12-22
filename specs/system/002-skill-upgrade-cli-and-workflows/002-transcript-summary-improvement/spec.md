@@ -4,7 +4,7 @@ description: "The skill has no procedure for improving a meeting after it is rec
 trigger_phrases:
   - "transcript summary improvement"
   - "phase 2 transcript summary improvement"
-  - "improve muesli transcript"
+  - "improve Skilled Transcriber transcript"
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -36,7 +36,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the Muesli skill upgrade: CLI capabilities and improvement workflows specification.
+This is **Phase 2** of the Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
 
 **Scope Boundary**: Workflows for one meeting's transcript, speaker names and summary. Vocabulary and folders belong to phase 3.
 
@@ -136,7 +136,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | `muesli-cli transcribe` on a saved `.m4a` | Without it there is no reading copy | Fall back to the stored transcript and name the gap |
+| Dependency | `transcriber-cli transcribe` on a saved `.m4a` | Without it there is no reading copy | Fall back to the stored transcript and name the gap |
 | Risk | A reading copy written to a shared folder leaks meeting content | High | The workflow writes to `$TMPDIR` and deletes it after use |
 <!-- /ANCHOR:risks -->
 

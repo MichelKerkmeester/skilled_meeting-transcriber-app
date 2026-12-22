@@ -47,10 +47,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "scripts/file_new_meeting.py",
-      "references/history-and-open-items.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -96,24 +93,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -138,13 +117,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Upstream Reuse",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -180,12 +159,6 @@
         "source": "derived"
       },
       {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -196,11 +169,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Setup",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`MeetingSession` runs speaker diarization on the system audio with `try?` (`MeetingSession.swift:937`)",
     "created_at": "2026-12-05T11:11:24Z",
-    "last_save_at": "2026-12-18T21:27:52.632Z",
+    "last_save_at": "2026-12-21T23:50:51.455Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +209,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9871b4d4495923c7c9c83270b7e0edfb55564c87b5add48c9008b88aaa405e8d",
+    "source_fingerprint": "sha256:a038d81557a872a7898f659544f10cb7ddd9959d026e3c166fce174810bff54e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "25bdf28fcc0dea61c4f41d0838c8e11e90affc3db3d2688ed67ba2c193ca6f84",
-      "plan.md": "aa453e0013b95cd9c6e1c44a20700ec1bc937df6b7ef2c0c8a86f67fa3ef4ebe",
-      "tasks.md": "0d8693e7f40fbf8486f5f79da30dbd2db618d1229b620826f85024b554d0ab37",
+      "spec.md": "4708c96a66347970c6ca3077db69945214f3feecd86f128cd72f5547c35d6b60",
+      "plan.md": "b6a99f6465c99a334316144226b4b4b8a1af9b147e8d2f7dbe833edf00c8bb16",
+      "tasks.md": "95d4deedf048085088dbe1533e1d824e76e5540e350ea8ec06d1954440f3681c",
       "decision-record.md": "4a125b872b2fe1c6183c6d536788fba0abfa980946897c6b5b3e273a14be1f89",
-      "implementation-summary.md": "799f3d6c76418ac1d031df461416454367d2fee562ea8396350fbc2e610b340c"
+      "implementation-summary.md": "5a94e7097477f93980991226d7cc6c434beb1f44bc9c71da19fc8b98e724d1c1"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,9 +1,9 @@
 {
   "specFolder": "system/010-app-fork-improvements/038-mode-restyle",
-  "description": "Restyle Muesli Light, Dark and Ultra Dark from the Granola, Raycast and Warp Style References",
+  "description": "Restyle Skilled Transcriber Light, Dark and Ultra Dark from the Granola, Raycast and Warp Style References",
   "keywords": [
     "restyle",
-    "muesli",
+    "Skilled Transcriber",
     "light",
     "dark",
     "ultra",
@@ -18,7 +18,7 @@
   "folderSlug": "mode-restyle",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 45: raycast-layout-timeline-dictations"
-description: "Third layout step of the Raycast redesign of muesli: the Timeline and Dictations pages become keyboard lists with the search field on top, the stat tiles as one gray line, one-line rows, Return to copy, Command-Return to paste into the front app and the two invitation cards as a dismissible notice in the action bar."
+description: "Third layout step of the Raycast redesign of Skilled Transcriber: the Timeline and Dictations pages become keyboard lists with the search field on top, the stat tiles as one gray line, one-line rows, Return to copy, Command-Return to paste into the front app and the two invitation cards as a dismissible notice in the action bar."
 trigger_phrases:
   - "raycast layout timeline dictations"
   - "phase 45 raycast"
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/045` at `b7ab1e9` and handed back as `scratch/045.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/045` at `b7ab1e9` and handed back as `scratch/045.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 45 of 45 |
 | **Predecessor** | 044-raycast-layout-meeting-detail |
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Timeline and Dictations pages, their rows, header line, notice and keys; the shared row, bar and menu check they need; a paste to the front app and a dictation search in the controller; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, READMEs and fork records. Other screens are not started. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the Timeline and Dictations pages, their rows, header line, notice and keys; the shared row, bar and menu check they need; a paste to the front app and a dictation search in the controller; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, READMEs and fork records. Other screens are not started. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `b7ab1e9`, which carries the first two layout steps.
@@ -67,7 +67,7 @@ These came with the brief and bind the build:
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ gate.sh ~/muesli-recovery/045   (b7ab1e9)
+$ gate.sh ~/transcriber-recovery/045   (b7ab1e9)
 Test run with 2012 tests in 180 suites passed after 54.124 seconds.
 $ checkers (same tree)
 anchors: violations=42   playbook: violations=0   convention sources: violations=21   tests: 0
@@ -96,7 +96,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 | `activity-list-layout.swift` | Create | Shortcuts, rows, Return action, panel actions, key routing, stats line, notice, paste policy |
 | `activity-list-components.swift` | Create | List model with its key handling, row view, details under a row, panel overlay |
 | `timeline-view.swift`, `dictations-view.swift`, `dictation-row-view.swift` | Modify | Keyboard list pages; the old rows removed; dictation details kept |
-| `muesli-list-components.swift`, `meetings-list-layout.swift`, `dashboard-root-view.swift`, `iphone-bridge-card.swift`, `muesli-controller.swift` | Modify | Leading time, bar notice, Return in the menu check, bottom edge, compact sync card, paste and dictation search |
+| `list-components.swift`, `meetings-list-layout.swift`, `dashboard-root-view.swift`, `iphone-bridge-card.swift`, `controller.swift` | Modify | Leading time, bar notice, Return in the menu check, bottom edge, compact sync card, paste and dictation search |
 | `activity-list-layout-tests.swift`, `meetings-list-layout-tests.swift`, `screenshot-reference-render-tests.swift`, `scripts/fork.sh` | Create / Modify | Four suites, the bottom edge test, fixtures and shots, suites registered |
 | Catalog, playbook, design reference, user guide, READMEs, fork records, screenshots | Modify / Create | Records |
 <!-- /ANCHOR:scope -->
@@ -145,7 +145,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Risk | A list key takes a key a menu item owns | A menu shortcut breaks | A test compares every list key with `AppDelegate().standardMenus().mainMenu`; the menu check now reads Return key equivalents too, proven with a probe menu |
-| Risk | Paste fires into muesli itself | Text lands in the search field | muesli hides first and pastes only once another app is in front, else the text stays on the clipboard |
+| Risk | Paste fires into Skilled Transcriber itself | Text lands in the search field | Skilled Transcriber hides first and pastes only once another app is in front, else the text stays on the clipboard |
 | Risk | Rows lose the full text, the trace and the Quill conversation | Long text cannot be read | Command-Y shows them under the row; a right click keeps "Copy CUA Trace" |
 | Dependency | Patch on `b7ab1e9` | Applies only there | `git apply --check` on a fresh checkout |
 <!-- /ANCHOR:risks -->

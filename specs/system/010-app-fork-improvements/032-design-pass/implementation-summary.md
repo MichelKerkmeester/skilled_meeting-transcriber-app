@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "71283804-784e-44b8-aa38-7af3b7cd352c"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-10T17:24:57Z"
       locatorKind: "transcript_path"
       version: 1
@@ -57,20 +57,20 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The main tree now holds the design pass that was built and gated in clones. The People page lists the voices first, the Dictionary page splits into a Suggestions section and a Words table, and one muesli-style switch replaces the system segmented pickers.
+The main tree now holds the design pass that was built and gated in clones. The People page lists the voices first, the Dictionary page splits into a Suggestions section and a Words table, and one transcriber-style switch replaces the system segmented pickers.
 
 ### Phase 32: design-pass
 
-On the People page the voices and the unnamed voices come first, and the switches, the review of older meetings, the calibration table and the forget control follow below a rule. Each person row has a monogram, a "Last heard" line and the sample count at its right edge. The calibration table marks the current threshold with the word "Current". On the Dictionary page the suggestions switch sits in its own Suggestions section, the word table has the heads Word, Replace with, Threshold and Tags, and each suggested correction has Add and Dismiss buttons. The Chat / Terminal switch, the record source filter and 11 former system pickers now use `MuesliSegmentedSwitch`, which is drawn from the app's own buttons.
+On the People page the voices and the unnamed voices come first, and the switches, the review of older meetings, the calibration table and the forget control follow below a rule. Each person row has a monogram, a "Last heard" line and the sample count at its right edge. The calibration table marks the current threshold with the word "Current". On the Dictionary page the suggestions switch sits in its own Suggestions section, the word table has the heads Word, Replace with, Threshold and Tags, and each suggested correction has Add and Dismiss buttons. The Chat / Terminal switch, the record source filter and 11 former system pickers now use `TranscriberSegmentedSwitch`, which is drawn from the app's own buttons.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift` | Created | The shared switch |
-| 18 Swift files in `muesli-app/native/muesli-native/sources/muesli-native-app/` | Modified | People, Dictionary, Chat / Terminal, record source and the 11 pickers |
-| `muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift` | Modified | Presses the segment by its accessibility label |
-| `muesli-app/fork/conversion/fork-delta.txt` | Modified | 13 design-pass lines |
+| `transcriber-app/native/sources/native-app/transcriber-segmented-switch.swift` | Created | The shared switch |
+| 18 Swift files in `transcriber-app/native/sources/native-app/` | Modified | People, Dictionary, Chat / Terminal, record source and the 11 pickers |
+| `transcriber-app/native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | Modified | Presses the segment by its accessibility label |
+| `transcriber-app/fork/conversion/fork-delta.txt` | Modified | 13 design-pass lines |
 | 44 catalog files and 8 playbook files | Modified | Stale sentences and moved line anchors |
 | `references/history-and-open-items.md` | Modified | One timeline row |
 
@@ -86,10 +86,10 @@ The View menu gained "Zoom In" (Command = or Command Shift =), "Zoom Out" (Comma
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-zoom.swift` | Created | The zoom model and the clamped window sizes |
+| `transcriber-app/native/sources/native-app/zoom.swift` | Created | The zoom model and the clamped window sizes |
 | 88 more source files | Modified | `rem` sizes, the View menu, the exempt surfaces, the People UI patch |
 | 8 zoom and picker test files, `speaker-surface-state-tests.swift`, `onboarding-flow-tests.swift` | Created and modified | Ladder, persistence, menu, metrics, editor, process-wide state, dashboard window, picker keyboard, onboarding scroll rule |
-| `scripts/fork.sh`, `muesli-app/scripts/run_ci_test_shard.sh` | Modified | The zoom suites join the gate and the CI core shard |
+| `scripts/fork.sh`, `transcriber-app/scripts/run_ci_test_shard.sh` | Modified | The zoom suites join the gate and the CI core shard |
 | Catalog, playbook, `USER-GUIDE.md`, design system, fork bookkeeping, history | Modified | The zoom entry and scenario, refreshed anchors, the People UI lines |
 <!-- /ANCHOR:what-built -->
 
@@ -133,7 +133,7 @@ The zoom work was built on the main tree by a headless worker, which died in a r
 | `check_catalog_anchors.py` | `violations=1`, the pre-existing agent terminal line |
 | `git apply -R --check scratch/032.patch` | PASS: exit 0 |
 | Zoom, 100% renders against the pre-zoom tree | PASS: 34 of 34 byte-identical, 0 problems. Re-run after the review fixes against a baseline rendered in the same session (`Z/logs/compare-100-review-samerun.txt`). The baseline from earlier in the day no longer matches itself on 26 files, so renderer drift, not code, separates it (`Z/logs/compare-baseline-drift.txt`) |
-| Zoom, renders at 67, 150 and 200 percent | 102 pictures, plus 34 at 100 percent, in `~/muesli-recovery/032z/renders/` |
+| Zoom, renders at 67, 150 and 200 percent | 102 pictures, plus 34 at 100 percent, in `~/transcriber-recovery/032z/renders/` |
 | Zoom, process-wide state suite | PASS: 9 tests passed, synthetic home (`Z/logs/global-zoom-review.log`) |
 | Gate after zoom and the review fixes | PASS: 1586 tests in 132 suites passed, exit 0, `baseline names: 1547 missing: 0 new: 356` (`Z/logs/gate-review-final-2.log`). A first run hit one timing issue at `speaker-sources-refresh-tests.swift:158`; both speaker suites pass alone, 9 tests. Before the review the gate ran 1575 tests in 130 suites with the `speaker-cross-process-tests.swift:68` flake |
 | `fork.sh build` after zoom and the review fixes | PASS: `ok` line, exit 0, staged only (`Z/logs/fork-build-review.log`) |
@@ -156,7 +156,7 @@ The one open doc item from the audit of this packet was closed in the fixA lane.
 1. **The redesign has not been seen in the installed app with the switch change.** The installed build has the People and Dictionary redesign without the 11 switches. The operator installs with `bash scripts/fork.sh install` when they choose to.
 2. **`fork-delta.txt` was retired on purpose.** The file and `logic_diff.py` were deleted by 076-retire-upstream-repin, so the delta the limitation tracked no longer exists and nothing regenerates it
 3. **`features.tsv` names no catalog entry for `agent-terminal`.** The catalog anchor checker reports it until the agent terminal phase adds that entry.
-4. **The six P2 findings from the review were fixed after this packet.** Verified in the fixA lane on 2026-12-18: the fixed-pixel thumbnail decode budget and the sheet minimums against the presenting window in `app/muesli-native/sources/muesli-native-app/muesli-zoom.swift:70-90`, the feedback window default size at high zoom in `feedback-capture-window-controller.swift:19-37`, the Granola guide bitmap size in `granola-import-view.swift:22-30` (rem-based), the message bubble padding in `transcript-bubble.swift:45-46` (rem-based), and the Time Turner focus panel on a zoom change in `time-turner-focus-presenter.swift:66,106-108`. The onboarding scroll fix and the Q013 timing-test fix landed with them. The second review lens was the reviewer's own read, not an Opus run, as the brief directed
+4. **The six P2 findings from the review were fixed after this packet.** Verified in the fixA lane on 2026-12-18: the fixed-pixel thumbnail decode budget and the sheet minimums against the presenting window in `app/native/sources/native-app/zoom.swift:70-90`, the feedback window default size at high zoom in `feedback-capture-window-controller.swift:19-37`, the Granola guide bitmap size in `granola-import-view.swift:22-30` (rem-based), the message bubble padding in `transcript-bubble.swift:45-46` (rem-based), and the Time Turner focus panel on a zoom change in `time-turner-focus-presenter.swift:66,106-108`. The onboarding scroll fix and the Q013 timing-test fix landed with them. The second review lens was the reviewer's own read, not an Opus run, as the brief directed
 5. **Four weaker forms of zoom are accepted.** Native AppKit controls step through control sizes, the window minimum stops at 90 percent of the screen, a zoom change clears an Agent terminal selection, and scroll offsets stay while the top row shifts (ADR-002).
 6. **`app/fork/README.md` had no zoom rows.** Fixed in the fixA lane on 2026-12-18: the `main-window-zoom` row was added to the Fork features table and to the Change phases table. The table still lags for later features, which is not this packet's alone
 <!-- /ANCHOR:limitations -->

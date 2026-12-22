@@ -48,8 +48,6 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
       ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/python-checklist.md"
     ],
     "entities": [
@@ -96,18 +94,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "python-checklist.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/python-checklist.md",
@@ -138,13 +124,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -196,11 +182,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "A three-way merge needs three versions of each file: upstream at the base, upstream at the new release and the file here",
     "created_at": "2026-12-06T15:19:22Z",
-    "last_save_at": "2026-12-18T19:57:31.661Z",
+    "last_save_at": "2026-12-21T23:50:56.509Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +210,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6933c811997537fadacb55dc76d64081cdf168ccf2bc43148d16dbeb57e9fff5",
+    "source_fingerprint": "sha256:1f2b488a2ac8c668d2d7c0368b92bfd58d89765cb52ac4ed59c2db0d20089c9f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "44c1560bbcbdaf1884dc5c99ffa2d17ac6344e7ea0f40911ef5fdcc430d2a95f",
-      "plan.md": "240f2493dd2df9281d03fbca9f48818c15a74b0cb2db2556bfc44ed5a7c36859",
-      "tasks.md": "492bf6b11604b79f6e3736ef26326dcbd6a338587303632255bba5ca6624518e",
+      "spec.md": "c6d983112b3127620a684b1aeb8424a334c603694a4e4af9420c6a4361d6aaab",
+      "plan.md": "72a77f266f5c2ea501482fa7b769e0cf5abc2f85fe389333bae7fe439bbfa4b4",
+      "tasks.md": "f0d7e8a14b2351076f0bfe0ede1bf9e82f2f173322e04447498a13b8b672fa61",
       "decision-record.md": "f860f58daed44f5b44a1438b20006af5a3cad76756132204bd511bc90cdcecff",
-      "implementation-summary.md": "59759174a5696e7084cd893a9a6e2e4c9c46e67a23645e6d1faa998c937df025"
+      "implementation-summary.md": "a0fa13014162042f7695f017a1100f45d8e54882e300e2bad06b743f20110e4e"
     },
     "last_active_child_id": null,
     "last_active_at": null

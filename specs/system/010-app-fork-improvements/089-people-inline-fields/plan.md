@@ -39,7 +39,7 @@ The table rules that are People's own live in one pure file: the columns and the
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] 088 passed its gates, per `~/muesli-recovery/builds/q088-summary.md`: 2947 tests in 251 suites twice
+- [x] 088 passed its gates, per `~/transcriber-recovery/builds/q088-summary.md`: 2947 tests in 251 suites twice
 - [x] Option A of `decision.md` approved by the operator with the design system instruction
 - [x] Defaults for the open questions named in the brief: Return edits, Space plays, same people, emails read-only, in-place naming only if the API allows
 
@@ -57,12 +57,12 @@ The table rules that are People's own live in one pure file: the columns and the
 
 | Layer | Owner | Change |
 |-------|-------|--------|
-| Store read | `meetingPersonFacts()` in `muesli-core` | First email and strongest source per person, read only |
+| Store read | `meetingPersonFacts()` in `transcriber-core` | First email and strongest source per person, read only |
 | Table rules | `PeopleSortKey`, `PeopleSort`, `PeopleTable` | Pure and tested, no SwiftUI |
 | Row views | `PeopleTableRow`, `PeopleVoiceCell`, `PeopleVoiceTableRow` | Shared cells, theme roles and `rem` only |
 | Page | `PeopleView`, `PeopleViewModel` | Inline name edit, Space playback, folds, keys, bar |
-| Shared component | `MuesliTableGroupHeader`, `MuesliTableDisclosure`, `MuesliTableChildRow`, `MuesliTableSortMemory`, side arrows on the key monitor | Added once for every table |
-| Design system | `README.md`, `muesli-design-system.html`, `styles/mapping.md` | People parts of the Editable Table |
+| Shared component | `TranscriberTableGroupHeader`, `TranscriberTableDisclosure`, `TranscriberTableChildRow`, `TranscriberTableSortMemory`, side arrows on the key monitor | Added once for every table |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | People parts of the Editable Table |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -88,9 +88,9 @@ The table rules that are People's own live in one pure file: the columns and the
 |---------|------|
 | Every column sorts both ways, empty email last, ties by name | `PeopleTableTests.everyColumnSorts`, `emailsAndTies` |
 | Unnamed voices pinned | `PeopleTableTests.unnamedStayPinned` |
-| Header click and reverse, sort kept | `PeopleTableTests.headerClicks`, `sortMemory`, `MuesliInlineTableTests.pinnedGroupAndSortMemory` |
+| Header click and reverse, sort kept | `PeopleTableTests.headerClicks`, `sortMemory`, `TranscriberInlineTableTests.pinnedGroupAndSortMemory` |
 | Name commit and revert | `PeopleTableTests.commitAndRevert` |
-| Keyboard | `PeopleTableTests.keys`, `bareKeys`, `tabWalksNames`, `MuesliKeyRoutingTests.sideArrowsAreOptIn` |
+| Keyboard | `PeopleTableTests.keys`, `bareKeys`, `tabWalksNames`, `TranscriberKeyRoutingTests.sideArrowsAreOptIn` |
 | Narrow window and zoom | `PeopleTableTests.narrowWindowKeepsNameAndVoice` |
 | Email and source read | `PeopleFactsReadTests.factsPerPerson` |
 <!-- /ANCHOR:testing -->

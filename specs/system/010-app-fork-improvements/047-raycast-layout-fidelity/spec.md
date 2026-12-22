@@ -1,10 +1,10 @@
 ---
 title: "Feature Specification: Phase 47: raycast-layout-fidelity"
-description: "Fidelity pass of the Raycast redesign of muesli: the sidebar, search bars, Today band, list rows, action bar, action panel, meeting header and notes and the global search panel are brought to the sizes, spacing, type and colors of the approved mockups, checked picture by picture."
+description: "Fidelity pass of the Raycast redesign of Skilled Transcriber: the sidebar, search bars, Today band, list rows, action bar, action panel, meeting header and notes and the global search panel are brought to the sizes, spacing, type and colors of the approved mockups, checked picture by picture."
 trigger_phrases:
   - "raycast layout fidelity"
   - "phase 47 raycast"
-  - "muesli mockup fidelity"
+  - "Skilled Transcriber mockup fidelity"
   - "one key cap per shortcut"
   - "today band one row"
 importance_tier: "normal"
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recB lane, the real-window and VoiceOver checks in the installed app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/047` at `459bdae` and handed back as `scratch/047.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/047` at `459bdae` and handed back as `scratch/047.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 47 of 47 |
 | **Predecessor** | 046-raycast-layout-search-sidebar |
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: every gap the Phase 1 audit (`audit.md`) found between the approved mockups (option A of the 041 layout proposal) and what muesli draws, in the shared list pieces, the sidebar, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: every gap the Phase 1 audit (`audit.md`) found between the approved mockups (option A of the 041 layout proposal) and what Skilled Transcriber draws, in the shared list pieces, the sidebar, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `459bdae`, which carries the search and sidebar step.

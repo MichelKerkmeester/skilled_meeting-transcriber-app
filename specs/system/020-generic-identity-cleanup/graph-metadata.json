@@ -38,14 +38,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "scripts/file_new_meeting.py",
-      "assets/config-snapshot/custom-words.json",
-      "assets/config-snapshot/README.md",
-      "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift",
-      "changelog/v1.1.8.0.md",
-      "changelog/README.md",
-      "references/history-and-open-items.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -73,43 +66,13 @@
         "source": "derived"
       },
       {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "custom-words.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/custom-words.json",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "assets/config-snapshot/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "dictionary-browser-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.8.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.8.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -134,12 +97,6 @@
       },
       {
         "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "File Path",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -175,12 +132,6 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -191,11 +142,53 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 3: Verification",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "What Was Built The",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The public skill repository still named the operator and one organization in instruction prose, examples, vocabulary snapshots, filing rules, test fixtures, paths and tracked spec records",
     "created_at": "2026-12-15T22:18:41Z",
-    "last_save_at": "2026-12-15T22:21:33.068Z",
+    "last_save_at": "2026-12-21T23:51:24.781Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +197,15 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e6fc5583764ade20971dc8ecfa6e7fa6929b7d5dcdd3fcbc9161baf744ffa7d0",
+    "source_fingerprint": "sha256:96bd20209f934ff5f5dbb150b871669c982a89d5700819940814d65b6805416d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5bd7fff56f0940de35f4b388b031f9130c58e2652664a1bb75e09f67b36cd5d1",
-      "plan.md": "2cfc90da9e17407f2a0d206108f2c6be6f50cd37a9bab1903754803e7971b145",
-      "tasks.md": "83c5fb9cc92c8744ec3392d15499c75c3d4710f036c448081a6c642c46bda80a",
-      "implementation-summary.md": "8375bda141af18aefa69ee56a55e28e36c87718e991bff60a60b7feda6855499"
+      "spec.md": "f51a295aa9cdb74fa2e79a31d2379fa06892a7eb1ddec96a3d751f1cbedad56e",
+      "plan.md": "38dff985601caa2662f3525c2ded811445d4b4dbd078b8b3e6d014a18f31e619",
+      "tasks.md": "e93c492b9b9afc4a9f5927ace7d371b3f04ad296fc30fecfe8da833f6e1b6ac1",
+      "implementation-summary.md": "aa72b1115328b6930e03eba50a7cfd0eaa23c6b0e1fe5d2f7dcf317fdae9e2fb"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

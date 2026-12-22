@@ -1,11 +1,11 @@
 ---
 title: "Feature Specification: Phase 37: screenshot-reference"
-description: "A redrawable picture of every screen, panel and shared component of the installed Muesli build, drawn from invented fixture data in Light, Dark and Ultra Dark and kept in the app's assets folder."
+description: "A redrawable picture of every screen, panel and shared component of the installed Skilled Transcriber build, drawn from invented fixture data in Light, Dark and Ultra Dark and kept in the app's assets folder."
 trigger_phrases:
   - "screenshot reference"
   - "phase 37 screenshot reference"
-  - "muesli screenshots"
-  - "muesli component pictures"
+  - "Skilled Transcriber screenshots"
+  - "Skilled Transcriber component pictures"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -24,7 +24,7 @@ contextType: "general"
 | **Priority** | P2 |
 | **Status** | Complete |
 | **Created** | 2026-12-11 |
-| **Branch** | none; the harness is built in the clone `~/muesli-recovery/shots`, the pictures land uncommitted in the main tree |
+| **Branch** | none; the harness is built in the clone `~/transcriber-recovery/shots`, the pictures land uncommitted in the main tree |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 37 of 37 |
 | **Predecessor** | 036-merge-and-land |
@@ -37,11 +37,11 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: one render harness test file and its `TEST_FILTERS` entry in `scripts/fork.sh`, and the new folder `muesli-app/assets/screenshots/` with its pictures, two index files and a contact sheet. Nothing else in the main tree changes. Nothing is committed, pushed or installed.
+**Scope Boundary**: one render harness test file and its `TEST_FILTERS` entry in `scripts/fork.sh`, and the new folder `transcriber-app/assets/screenshots/` with its pictures, two index files and a contact sheet. Nothing else in the main tree changes. Nothing is committed, pushed or installed.
 
 **Dependencies**:
 - Phase 036 lands the merged 034 and 035 work on main and installs it. The pictures are drawn from that exact HEAD, so they match the installed build.
-- The render cache `~/Library/Caches/muesli-fork-recovery-shots`, an APFS clone of the 036 cache.
+- The render cache `~/Library/Caches/transcriber-fork-recovery-shots`, an APFS clone of the 036 cache.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -59,12 +59,12 @@ Draw every page and component from code with invented data, in the layout the Sk
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ ls muesli-app/assets/screenshots   (main at 62dd209, before this packet)
-ls: muesli-app/assets/screenshots: No such file or directory
+$ ls transcriber-app/assets/screenshots   (main at 62dd209, before this packet)
+ls: transcriber-app/assets/screenshots: No such file or directory
 $ gate.sh on main's code, without the new filter
 Test run with 1954 tests in 164 suites passed after 47.182 seconds.
 ```
-The only earlier renders were the 035 build's private check pictures under `~/muesli-recovery/035-work/renders/`, eight pages at two sizes, drawn by a harness that was never part of the repo.
+The only earlier renders were the 035 build's private check pictures under `~/transcriber-recovery/035-work/renders/`, eight pages at two sizes, drawn by a harness that was never part of the repo.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -73,7 +73,7 @@ The only earlier renders were the 035 build's private check pictures under `~/mu
 ## 3. SCOPE
 
 ### In Scope
-- Add `screenshot-reference-render-tests.swift`, a suite that is off unless `MUESLI_SCREENSHOT_RENDER=1`, and name it in `TEST_FILTERS`.
+- Add `screenshot-reference-render-tests.swift`, a suite that is off unless `TRANSCRIBER_SCREENSHOT_RENDER=1`, and name it in `TEST_FILTERS`.
 - Draw every main window page in each of its states, every Settings section, every Models category, the onboarding steps, the sheets and the floating surfaces the harness can host, in Light, Dark and Ultra Dark.
 - Draw a gallery of every shared component in its states.
 - Write `screens/index.md`, `screens/contact-sheet.html` and `components/index.md` with a provenance header that names the captured HEAD and the installed build.
@@ -87,9 +87,9 @@ The only earlier renders were the 035 build's private check pictures under `~/mu
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Create | The render harness |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Create | The render harness |
 | `scripts/fork.sh` | Modify | `ScreenshotReferenceRenderTests` in `TEST_FILTERS` |
-| `muesli-app/assets/screenshots/` | Create | Pictures, indexes and the contact sheet |
+| `transcriber-app/assets/screenshots/` | Create | Pictures, indexes and the contact sheet |
 <!-- /ANCHOR:scope -->
 
 ---

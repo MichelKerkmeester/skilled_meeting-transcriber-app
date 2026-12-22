@@ -26,15 +26,15 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="11c23777"
 MIN_TESTS=2928
 RENDER_COUNT=205
-SRC="app/muesli-native/sources/muesli-native-app"
-CORE="app/muesli-native/sources/muesli-core"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 VIEW="$SRC/meeting-chat-view.swift"
 CHROME="$SRC/chat-popover-chrome.swift"
 MODEL="$SRC/chat-skills-menu.swift"
 SHEET="$SRC/chat-skills-manager-view.swift"
-LIST="$SRC/muesli-list-components.swift"
-MENU="$SRC/muesli-item-context-menu.swift"
+LIST="$SRC/list-components.swift"
+MENU="$SRC/item-context-menu.swift"
 NEW_TESTS="$TESTS/chat-skills-menu-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -58,8 +58,8 @@ fi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" "$CORE/muesli-history-skill.swift" "public enum Source: String, CaseIterable, Sendable {" || leg=0
-  has "$CODE" "$CORE/muesli-history-skill.swift" "source: personal ? .yours : .template, imported: imported)" || leg=0
+  has "$CODE" "$CORE/history-skill.swift" "public enum Source: String, CaseIterable, Sendable {" || leg=0
+  has "$CODE" "$CORE/history-skill.swift" "source: personal ? .yours : .template, imported: imported)" || leg=0
   has "$CODE" "$CORE/meeting-templates.swift" 'case summary = "description"' || leg=0
   has "$CODE" "$CORE/meeting-templates.swift" 'summary: "Candidate summary: strengths, concerns and a clear signal."' || leg=0
   has "$CODE" "$CORE/custom-meeting-template-codec.swift" "summary: importedTemplate.summary ?? template.summary," || leg=0
@@ -76,13 +76,13 @@ leg=0
 if [ -n "$CODE" ]; then
   leg=1
   for want in "var subtitle: String? = nil" "var preview: String? = nil" "var isSearchOnly = false" "var note: String? = nil" \
-              "struct MuesliActionPanelNotice {" "struct MuesliActionRow: View {" "struct MuesliActionSectionHeader: View {" \
-              "struct MuesliActionPanelPreview: View {" "static let describedPanelWidth: CGFloat = 440" \
+              "struct TranscriberActionPanelNotice {" "struct TranscriberActionRow: View {" "struct TranscriberActionSectionHeader: View {" \
+              "struct TranscriberActionPanelPreview: View {" "static let describedPanelWidth: CGFloat = 440" \
               "static let actionPanelTwoLineRowHeight: CGFloat = 46"; do
     has "$CODE" "$LIST" "$want" || leg=0
   done
-  has "$CODE" "$MENU" "static func extraHeight(of sections: [MuesliActionSection], hasNotice: Bool) -> CGFloat {" || leg=0
-  has "$CODE" "$MENU" "var notice: MuesliActionPanelNotice? = nil" || leg=0
+  has "$CODE" "$MENU" "static func extraHeight(of sections: [TranscriberActionSection], hasNotice: Bool) -> CGFloat {" || leg=0
+  has "$CODE" "$MENU" "var notice: TranscriberActionPanelNotice? = nil" || leg=0
 fi
 report "$leg" "the Menu panel has the description line, group note, search-only rows, notice, preview footer, shared row and header and the described width in the code commit"
 
@@ -90,9 +90,9 @@ report "$leg" "the Menu panel has the description line, group note, search-only 
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "MuesliMenuTrigger(itemID: \"chat.skills.\" + surfaceID" "ChatSkillsButtonLabel(isOpen: skillsMenuOpen)" \
-              "private var skillsMenuSections: [MuesliActionSection] {" "ChatSkillsMenu.slashGroups(query.query" \
-              "MuesliActionRow(" "ChatSkillsManagerView(appState: appState, controller: controller" \
+  for want in "TranscriberMenuTrigger(itemID: \"chat.skills.\" + surfaceID" "ChatSkillsButtonLabel(isOpen: skillsMenuOpen)" \
+              "private var skillsMenuSections: [TranscriberActionSection] {" "ChatSkillsMenu.slashGroups(query.query" \
+              "TranscriberActionRow(" "ChatSkillsManagerView(appState: appState, controller: controller" \
               "ChatSkillsMenu.groups(catalog, order: appState.config.chatSkillOrder,"; do
     has "$CODE" "$VIEW" "$want" || leg=0
   done
@@ -136,8 +136,8 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Described lists and the skills menu" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI's advanced dropdown search" || leg=0
-  has "$CODE" app/design-system/README.md "- **Preview footer.** \`MuesliAction.preview\`" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html '<h3 id="skills-menu">Described List and Skills Menu</h3>' || leg=0
+  has "$CODE" app/design-system/README.md "- **Preview footer.** \`TranscriberAction.preview\`" || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="skills-menu">Described List and Skills Menu</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Command menu, as a described list" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -189,7 +189,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

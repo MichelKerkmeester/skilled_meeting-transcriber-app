@@ -34,7 +34,7 @@ contextType: "implementation"
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the packet, When a reader checks the premise correction, Then it cites `app/LICENSE:1-3` (measured as `muesli-app/LICENSE:1-3`), `UPSTREAM.json:2-4`, `NOTICE:1-17`, root `LICENSE:1-3` and the `PUBLIC` `gh` output with dates | Document read and `gh repo view` evidence in spec section 2 | Unmet | - |
+| AC-001 | REQ-001 | Given the packet, When a reader checks the premise correction, Then it cites `app/LICENSE:1-3` (measured as `transcriber-app/LICENSE:1-3`), `UPSTREAM.json:2-4`, `NOTICE:1-17`, root `LICENSE:1-3` and the `PUBLIC` `gh` output with dates | Document read and `gh repo view` evidence in spec section 2 | Unmet | - |
 | AC-002 | REQ-002 | Given the inventory tables, When a component is looked up, Then its path, license, obligations, modification status and evidence are present or an explicit phase 0 task is named | Inventory walk against the tracked license files and `Package.resolved` | Unmet | - |
 | AC-003 | REQ-003 | Given the license layout, When the plan is read, Then root LICENSE with upstream notice, retained Apache LICENSE/NOTICE files, top-level `THIRD-PARTY-NOTICES` and SPDX rules including the comment-hygiene rule are specified | Spec section 5 and plan section 3 read | Unmet | - |
 | AC-004 | REQ-004 | Given the originality analysis, When the blame table is read, Then it explains derivatives plainly, states the import baseline and classifies nineteen areas with line counts and class counts | Spec section 6 table and class counts | Unmet | - |

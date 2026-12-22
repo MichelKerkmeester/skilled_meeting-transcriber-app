@@ -11,14 +11,14 @@ contextType: "research"
 
 # Research: capture mode switch
 
-Clone `~/muesli-recovery/cm` at `db2ba09` on branch `capture-mode`, app sources under
-`muesli-app/native/muesli-native/sources/`. Every line below was read in that tree.
+Clone `~/transcriber-recovery/cm` at `db2ba09` on branch `capture-mode`, app sources under
+`transcriber-app/native/sources/`. Every line below was read in that tree.
 
 ## 1. How a meeting records the call and the mic
 
 A meeting capture is two drivers under one lifecycle:
 
-- `MeetingCaptureLifecycle.start(timeout:)` (`muesli-native-app/meeting-capture-lifecycle.swift:144`)
+- `MeetingCaptureLifecycle.start(timeout:)` (`native-app/meeting-capture-lifecycle.swift:144`)
   runs mic prepare, then the system audio start, then the mic start, and only then moves the
   phase to `.capturing` (lines 159 to 172 before this change).
 - The system driver is `SystemAudioCapturing` (`system-audio-recorder.swift:20`):
@@ -68,7 +68,7 @@ the whole transcript, and the existing in-room speaker work applies when it is e
 - `MeetingJoinDefaultAction` (`meeting-join-default-action.swift:9`) arms one of Join & Transcribe,
   Join Only, Transcribe Only on the notification panel and on the Today band cards, and falls back
   to Transcribe Only when the event has no join affordance (`:43`).
-- `MuesliController.joinAndRecord` (`muesli-controller.swift:9493`) opens the URL and starts the
+- `TranscriberController.joinAndRecord` (`controller.swift:9493`) opens the URL and starts the
   recording through `startMeetingRecordingFromEntryPoint` (`:8456`);
   `recordOnly` (`:9519`) starts without opening anything. Both reach
   `startMeetingRecording` (`:8503`), which creates the row, then installs the session

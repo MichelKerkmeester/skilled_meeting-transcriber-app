@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/081-public-readme-and-docs-marketing",
   "spec_folder": "system/010-app-fork-improvements/081-public-readme-and-docs-marketing",
   "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
   "children_ids": [],
   "migrated": true,
   "migration_source": "legacy",
@@ -85,33 +86,34 @@
       "image"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "muesli-app/assets/screenshots/screens/index.md",
-      "muesli-app/AGENTS.md",
-      "muesli-app/README.md",
-      "muesli-app/CONTRIBUTING.md",
-      "changelog/README.md",
-      "muesli-app/changelog/README.md",
+      "implementation-summary.md",
+      ".github/workflows/docs-check.yml",
       ".github/PULL_REQUEST_TEMPLATE.md",
-      ".github/workflows/README.md",
-      ".github/workflows/conversion-tools.yml",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/about-view.swift",
-      "assets/export-footer.txt",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+      "app/native/sources/native-app/about-view.swift",
+      "app/scripts/run_ci_test_shard.sh",
+      "app/README.md",
+      "app/CONTRIBUTING.md",
+      "app/changelog/README.md",
+      "app/changelog/v0.1.1.0.md",
+      "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/spec.md",
+      "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/tasks.md",
+      "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/checklist.md",
+      "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/implementation-summary.md",
+      "specs/system/010-app-fork-improvements/spec.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/spec.md",
         "source": "derived"
       },
       {
@@ -123,13 +125,13 @@
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "tasks.md",
+        "path": "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/tasks.md",
         "source": "derived"
       },
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "acceptance-criteria.md",
+        "path": "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/acceptance-criteria.md",
         "source": "derived"
       },
       {
@@ -139,27 +141,15 @@
         "source": "derived"
       },
       {
-        "name": "index.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "muesli-app/assets/screenshots/screens/index.md",
+        "path": "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "CONTRIBUTING.md",
-        "kind": "doc",
-        "path": "muesli-app/CONTRIBUTING.md",
+        "name": "docs-check.yml",
+        "kind": "config",
+        "path": ".github/workflows/docs-check.yml",
         "source": "derived"
       },
       {
@@ -169,39 +159,39 @@
         "source": "derived"
       },
       {
-        "name": "conversion-tools.yml",
-        "kind": "config",
-        "path": ".github/workflows/conversion-tools.yml",
-        "source": "derived"
-      },
-      {
         "name": "about-view.swift",
         "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/about-view.swift",
+        "path": "app/native/sources/native-app/about-view.swift",
         "source": "derived"
       },
       {
-        "name": "export-footer.txt",
-        "kind": "file",
-        "path": "assets/export-footer.txt",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
+        "name": "run_ci_test_shard.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/scripts/run_ci_test_shard.sh",
         "source": "derived"
       },
       {
-        "name": "gate.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "wednesday-queue.md",
+        "name": "README.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/081-public-readme-and-docs-marketing/checklist.md",
         "source": "derived"
       },
       {
@@ -251,11 +241,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The repository is public on GitHub as `MichelKerkmeester/meeting-transcription-agent-cli-skill`, and its front page does not advertise the product",
     "created_at": "2026-12-14T23:40:00.000Z",
-    "last_save_at": "2026-12-16T16:42:43.124Z",
+    "last_save_at": "2026-12-21T23:51:12.545Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T23:40:00.000Z",
     "source_docs": [
@@ -263,15 +265,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9439d6aef6a8528c01c92d4060045f48a3dd9ca943e96d826f624776c2ebe938",
+    "source_fingerprint": "sha256:77952e8061da08e493853a99799f40f284b77aee08575c12549aa8a7387d1bae",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "af2390c4e028ac2c64a6a3f27a73dd79155d00307bbe5dc9a25645215504b45e",
-      "plan.md": "d7636fe78c699948c1b8af1041b3c741cc7f85a6bb9fed537597738b270bbf33",
-      "tasks.md": "0ab77d002f24c500a2aa4261af84369d19cdbd95c3a33cb99ffac4bbd90af871"
+      "spec.md": "82893f4ca148d9ad2273c68c4463df9860d82278ff49af94545ab964273f462c",
+      "plan.md": "719eb36cc69622c97e9d16014c676d0d36e942d276fde4da1395ce46267a1f5c",
+      "tasks.md": "99c4c3c1dc1a2e9cec46d6d281e6fd3b8de1f6ec52131ad3090484c23b7c50ef",
+      "implementation-summary.md": "cbe500bd5bccc4f5c095bda0c8f12c22ed03d0ea5b577950ffbc863312cb40a1"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

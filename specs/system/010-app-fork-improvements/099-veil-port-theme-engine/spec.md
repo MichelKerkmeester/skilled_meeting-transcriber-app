@@ -67,12 +67,12 @@ Give the port phases a theme engine that speaks Veil's format but resolves every
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our appearance today: one Dark appearance, role map at app/design-system/styles/mapping.md:33-54, Inter only at app/muesli-native/sources/muesli-native-app/app-fonts.swift:13.
+Our appearance today: one Dark appearance, role map at app/design-system/styles/mapping.md:33-54, Inter only at app/native/sources/native-app/app-fonts.swift:13.
 Veil theme tiers: designed, minimal, custom at Veil/Sources/Veil/Theme.swift:5.
 Veil layouts: fourteen at Veil/Sources/Veil/Theme.swift:25-69.
 Veil theme file: CustomTheme, ThemeLibrary, ThemeFile at Veil/Sources/Veil/ThemeSharing.swift:8-363.
 Veil bundled fonts: 6 OFL families under Veil/Sources/Veil/Resources/Fonts/.
-No theme engine code exists under app/muesli-native/sources beyond the single dark theme (rg verified 2026-12-18).
+No theme engine code exists under app/native/sources beyond the single dark theme (rg verified 2026-12-18).
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -95,7 +95,7 @@ No theme engine code exists under app/muesli-native/sources beyond the single da
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

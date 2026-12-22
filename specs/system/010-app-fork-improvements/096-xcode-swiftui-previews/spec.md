@@ -41,17 +41,17 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: debug-only preview support in `app/muesli-native`: one shared invented library in the app target, the screenshot render tests rebased on it, `#Preview` blocks for the pages the redesign wave rebuilt, one gate leg that builds the Debug preview code with `xcodebuild`, one `.gitignore` line and one user guide section.
+**Scope Boundary**: debug-only preview support in `app/native`: one shared invented library in the app target, the screenshot render tests rebased on it, `#Preview` blocks for the pages the redesign wave rebuilt, one gate leg that builds the Debug preview code with `xcodebuild`, one `.gitignore` line and one user guide section.
 
-It does **not** change app behavior, release builds, any page's layout, the screenshot PNGs, the build scripts' release path or any other packet. It reads no live library, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`.
+It does **not** change app behavior, release builds, any page's layout, the screenshot PNGs, the build scripts' release path or any other packet. It reads no live library, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 **Origin**: an uncommitted Onlook worktree session on 2026-12-17 built a first version. Its findings, what applies to `b57d455b` and what the wave breaks are in `research/analysis.md`. This phase reuses its approach, not its files.
 
 **Dependencies**:
 
-- `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift:134-490`: the `Fixture` this phase moves into the app target.
-- `app/muesli-native/tests/muesli-tests/test-credential-vault.swift:51`: `makeTestConfigStore`, the test vault the shared builder must accept.
-- `scripts/fork.sh:79` `TEST_FILTERS` and `:484` `MUESLI_TRUST_PACKAGE_PLUGINS`, and `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh`, the gate runner.
+- `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift:134-490`: the `Fixture` this phase moves into the app target.
+- `app/native/tests/transcriber-tests/test-credential-vault.swift:51`: `makeTestConfigStore`, the test vault the shared builder must accept.
+- `scripts/fork.sh:79` `TEST_FILTERS` and `:484` `TRANSCRIBER_TRUST_PACKAGE_PLUGINS`, and `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh`, the gate runner.
 - `app/fork/conversion/convention_check.py:68`: the `spdx-missing` baseline a new source file must not raise.
 - `app/CONTRIBUTING.md:156-172`: DCO sign-off.
 <!-- /ANCHOR:phase-context -->
@@ -71,7 +71,7 @@ The app target has no `#Preview` blocks, so Xcode's canvas has nothing to draw. 
 
 ### Purpose
 
-The operator opens `app/muesli-native/Package.swift` in Xcode, picks one of the wave's pages and sees it in the canvas, filled with the same invented library the screenshot reference uses, and the gate keeps that true.
+The operator opens `app/native/Package.swift` in Xcode, picks one of the wave's pages and sees it in the canvas, filled with the same invented library the screenshot reference uses, and the gate keeps that true.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -87,7 +87,7 @@ preview-fixture.swift                 new, 145 lines, #if DEBUG, no SPDX header
 dashboard-root-view.swift             +8 lines at end, one #Preview
 sidebar-view.swift                    +8 lines at end, one #Preview
 meeting-templates-view.swift          +9 lines at end, one #Preview
-muesli-design-system.html             7 h2 ids added
+design-system.html             7 h2 ids added
 git apply --cached --check vs b57d455b    exit 0, offsets 22, 249 and 1 lines
 
 # Live tree at b57d455b
@@ -95,7 +95,7 @@ screenshot-reference-render-tests.swift:134-490   Fixture, the source the previe
 screenshot-reference-render-tests.swift:15-17,75  CFFIXED_USER_HOME required, pages scan the home folder
 ai-elements-showcase.swift:8,49                   two #Preview blocks the gate already compiles
 convention_check.py:68                            spdx-missing baseline 1
-git check-ignore app/muesli-native/.swiftpm/x     exit 1, not ignored
+git check-ignore app/native/.swiftpm/x     exit 1, not ignored
 last 8 commits                                    no Signed-off-by trailer
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -109,8 +109,8 @@ last 8 commits                                    no Signed-off-by trailer
 
 - A shared invented library in the app target, behind `#if DEBUG`, that both `#Preview` blocks and `ScreenshotReferenceRenderTests` build on. One source of meetings, folders, people, templates, dictionary words, calendars and dates.
 - `#Preview` blocks, each at the end of its own view file, for the sidebar and the pages the wave rebuilt: Meetings with the folder browser, Dictionary, People, Templates, Chat and the Settings window.
-- A gate leg that runs a Debug `xcodebuild` build of the `MuesliNativeAppCore` scheme with the same trust flags the release build uses.
-- `app/muesli-native/.swiftpm/` in the repository `.gitignore`.
+- A gate leg that runs a Debug `xcodebuild` build of the `TranscriberAppCore` scheme with the same trust flags the release build uses.
+- `app/native/.swiftpm/` in the repository `.gitignore`.
 - A one-time Xcode setup section in `references/user-guide.md`.
 - The operator's manual canvas check, written in `checklist.md` and `acceptance-criteria.md`.
 
@@ -118,7 +118,7 @@ last 8 commits                                    no Signed-off-by trailer
 
 - The design-system anchor ids from the Onlook session. They land as their own tiny `docs(app)` change, independent of this phase (`research/analysis.md` section 6).
 - Previews of the notch, the floating indicator, onboarding and the Models page. The Models page scans folders under the home directory.
-- Any change to how a page looks or behaves, to release builds or to `app/muesli-xcode/project.yml`.
+- Any change to how a page looks or behaves, to release builds or to `app/xcode/project.yml`.
 - Onlook canvas frames.
 - Running or scripting Xcode's GUI from an agent.
 
@@ -126,12 +126,12 @@ last 8 commits                                    no Signed-off-by trailer
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/sample-library.swift` | New, `#if DEBUG`. The invented content and the controller builder moved from the test `Fixture`, with an SPDX header |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | `Fixture` builds on the shared library and keeps only its per-shot state and `reset` |
+| `app/native/sources/native-app/sample-library.swift` | New, `#if DEBUG`. The invented content and the controller builder moved from the test `Fixture`, with an SPDX header |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | `Fixture` builds on the shared library and keeps only its per-shot state and `reset` |
 | `meetings-view.swift`, `dictionary-view.swift`, `people-view.swift`, `meeting-templates-view.swift`, `sidebar-view.swift`, `meeting-chat-view.swift` and `settings-window.swift` | One `// MARK: - XCODE PREVIEW` block each at the end |
 | `scripts/fork.sh` | A `previews` command that runs the Debug `xcodebuild` into the per-tree cache |
 | `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` | Calls the preview build once before the test run and logs its exit |
-| `.gitignore` | `app/muesli-native/.swiftpm/` |
+| `.gitignore` | `app/native/.swiftpm/` |
 | `references/user-guide.md` | One section: preview a screen in Xcode |
 | `app/changelog/v0.1.1.0.md` | One line naming Xcode previews |
 <!-- /ANCHOR:scope -->
@@ -143,7 +143,7 @@ last 8 commits                                    no Signed-off-by trailer
 
 ### 4.1 One shared library
 
-The test `Fixture` is the richer and maintained one, so it is the source. Its static content (titles, people, notes, transcripts, calendars, templates, dictionary words, the fixed `base` date) and its controller construction move into `sample-library.swift` in the app target behind `#if DEBUG`. Tests compile Debug, so the test target sees it through its existing `@testable import MuesliNativeApp`.
+The test `Fixture` is the richer and maintained one, so it is the source. Its static content (titles, people, notes, transcripts, calendars, templates, dictionary words, the fixed `base` date) and its controller construction move into `sample-library.swift` in the app target behind `#if DEBUG`. Tests compile Debug, so the test target sees it through its existing `@testable import TranscriberApp`.
 
 The builder takes the credential vault as a parameter. Tests pass their `TestCredentialVault`. Previews pass an in-memory vault defined in the same file. Neither ever reaches the login Keychain.
 
@@ -162,10 +162,10 @@ A page that reads folders under the home directory is not previewed unless the s
 `fork.sh previews` runs:
 
 ```bash
-xcodebuild -scheme MuesliNativeAppCore -configuration Debug -destination 'platform=macOS,arch=arm64' -skipPackagePluginValidation -skipMacroValidation -derivedDataPath "${CACHE}/xcodebuild/previews" build
+xcodebuild -scheme TranscriberAppCore -configuration Debug -destination 'platform=macOS,arch=arm64' -skipPackagePluginValidation -skipMacroValidation -derivedDataPath "${CACHE}/xcodebuild/previews" build
 ```
 
-The skip flags match the trust `fork.sh build` already grants with `MUESLI_TRUST_PACKAGE_PLUGINS=1`. The gate runner calls it once per run and records its exit and seconds in the log. A cold first run compiles MLX in Debug and takes minutes. Warm runs are measured in the baseline task, and if the warm leg costs more than 60 s the operator decides whether it runs every gate or only at landing.
+The skip flags match the trust `fork.sh build` already grants with `TRANSCRIBER_TRUST_PACKAGE_PLUGINS=1`. The gate runner calls it once per run and records its exit and seconds in the log. A cold first run compiles MLX in Debug and takes minutes. Warm runs are measured in the baseline task, and if the warm leg costs more than 60 s the operator decides whether it runs every gate or only at landing.
 
 The gate's `swift test` already compiles the app target in Debug, so `#Preview` bodies type-check there too. The `xcodebuild` leg adds what `swift test` does not cover: Xcode's build system, the scheme and the macro and plugin trust path the canvas uses.
 
@@ -173,10 +173,10 @@ The gate's `swift test` already compiles the app target in Debug, so `#Preview` 
 
 The user guide section, in operator steps:
 
-1. Open `app/muesli-native/Package.swift` in Xcode.
+1. Open `app/native/Package.swift` in Xcode.
 2. Wait for package resolution to finish.
 3. Trust `LLMMacrosImplementation`, `MLXHuggingFaceMacros` and `SwiftTermBuildInfoPlugin` when Xcode asks. Each is asked once.
-4. Pick the `MuesliNativeAppCore` scheme. Package resolution resets it to `MuesliNative-Package`, so check it after every resolve.
+4. Pick the `TranscriberAppCore` scheme. Package resolution resets it to `TranscriberNative-Package`, so check it after every resolve.
 5. Open a view file and show the canvas. The first preview build compiles the whole package and takes minutes.
 6. "Unable to resolve module dependency" means packages are not resolved yet. It is not a code error.
 <!-- /ANCHOR:design -->
@@ -201,7 +201,7 @@ The user guide section, in operator steps:
 | ID | Requirement | Acceptance |
 |----|-------------|------------|
 | REQ-006 | Previews exist for the sidebar, Meetings with folders, Dictionary, People, Templates, Chat and the Settings window | One `#Preview` per surface at the end of its view file |
-| REQ-007 | `.swiftpm/` is ignored | `git check-ignore app/muesli-native/.swiftpm/x` exits 0 |
+| REQ-007 | `.swiftpm/` is ignored | `git check-ignore app/native/.swiftpm/x` exits 0 |
 | REQ-008 | The one-time Xcode setup is documented | `references/user-guide.md` carries the six steps in section 4.4 |
 | REQ-009 | Each preview draws in the canvas | The operator's manual check in `checklist.md`, Deferred to the operator until done |
 

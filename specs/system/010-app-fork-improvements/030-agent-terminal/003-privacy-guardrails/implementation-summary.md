@@ -16,10 +16,10 @@ _memory:
       - "Manual check in the running app deferred to the operator"
       - "Root AGENTS.md amendment is the operator's to apply or reject"
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift"
-      - "app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift"
-      - "app/muesli-native/sources/muesli-native-app/agent-terminal-view.swift"
-      - "app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift"
+      - "app/native/sources/native-app/agent-terminal-start-policy.swift"
+      - "app/native/sources/native-app/agent-terminal-screen.swift"
+      - "app/native/sources/native-app/agent-terminal-view.swift"
+      - "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift"
       - "app/feature-catalog/app-shell/agent-terminal.md"
       - "app/manual-testing-playbook/app-shell/agent-terminal.md"
     session_dedup:
@@ -57,9 +57,9 @@ The three guardrails the operator chose on 2026-12-09 live in code a test reache
 
 ### Phase 3: privacy-guardrails
 
-`AgentTerminalStartPolicy` in `app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` is a pure function over the trigger and the private-mode flag. Only `operatorAction` is allowed and only while private mode is off. App launch, tab open, folder preparation, setting change, restored state and an unknown trigger value are refused, and private mode is named first. The screen's Start and Restart buttons call `start()`, which asks the policy before it builds the launch plan.
+`AgentTerminalStartPolicy` in `app/native/sources/native-app/agent-terminal-start-policy.swift` is a pure function over the trigger and the private-mode flag. Only `operatorAction` is allowed and only while private mode is off. App launch, tab open, folder preparation, setting change, restored state and an unknown trigger value are refused, and private mode is named first. The screen's Start and Restart buttons call `start()`, which asks the policy before it builds the launch plan.
 
-`AgentTerminalContentNotice.text` is the one notice constant. It says that an agent in the terminal reads files and `muesli-cli` output and sends them to that agent's own model provider and not to the backend set for summaries, that the prepared folder links the whole meeting library folder, and that a process the app starts probably inherits the app's microphone, contacts, calendar and automation permissions. It claims no enforcement because a shell can run anything. `AgentTerminalScreenPolicy.noticeVisible(in:)` returns true for every face and the screen draws the notice above its face switch, with no dismiss control.
+`AgentTerminalContentNotice.text` is the one notice constant. It says that an agent in the terminal reads files and `transcriber-cli` output and sends them to that agent's own model provider and not to the backend set for summaries, that the prepared folder links the whole meeting library folder, and that a process the app starts probably inherits the app's microphone, contacts, calendar and automation permissions. It claims no enforcement because a shell can run anything. `AgentTerminalScreenPolicy.noticeVisible(in:)` returns true for every face and the screen draws the notice above its face switch, with no dismiss control.
 
 `AgentTerminalScreenPolicy` also decides the face and the sidebar row. While private mode is on the face is `disabledPrivateMode` whatever the session holds, the screen shows a disabled message that names private mode first, and `sidebar-view.swift` hides the Terminal row in both the expanded sidebar and the collapsed rail. `ContentPrivacy.setEnabled` posts `didChangeNotification` on every real change after the lock releases, and `AgentTerminalSession` observes it, so a running shell ends in the same main-actor turn private mode turns on, whether or not the terminal screen is visible.
 
@@ -113,7 +113,7 @@ The earlier worker of the t030 lane wrote the guardrail suite, the start policy,
 
 | Check | Result |
 |-------|--------|
-| Build | `build rc=0`, log ends `ok    .../Skilled Transcriber.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` at head `b7ca949c`, with the code tree of `97ee3cc5` |
+| Build | `build rc=0`, log ends `ok    .../Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` at head `b7ca949c`, with the code tree of `97ee3cc5` |
 | Gate run 1 | `gate exit=0 seconds=120, Test run with 3194 tests in 291 suites passed after 51.057 seconds` at head `97ee3cc5` |
 | Gate run 2 | `gate exit=0 seconds=61, Test run with 3194 tests in 291 suites passed after 50.449 seconds` at head `97ee3cc5` |
 | Guardrail suite | `AgentTerminalGuardrailTests`, 15 tests, passed in both gate runs |
@@ -135,7 +135,7 @@ The earlier worker of the t030 lane wrote the guardrail suite, the start policy,
 2. Run the manual check in the built app and fill `scratch/manual-check.txt` with the four pass lines: the notice is visible, Start works only from the button, turning private mode on ends a running session and hides the Terminal row, and switching private mode off brings the row back. The four lines stay pending and are never ticked here.
 3. Approve the final notice wording. The draft with the three facts and the no-enforcement line is in `scratch/notice-draft.txt` and the constant is pinned by test.
 4. Confirm whether the 2026-12-10 installs recorded in `references/history-and-open-items.md` supersede the phase 002 manual check, and install only after the line 13 decision.
-5. Re-point or re-prepare `~/muesli-agent-folder` if it should be used, because its three skill links point at a folder that is gone on this Mac.
+5. Re-point or re-prepare `~/transcriber-agent-folder` if it should be used, because its three skill links point at a folder that is gone on this Mac.
 6. Confirm the phase 001 proof logs and `result.txt` still exist in the git-ignored scratch folder of the original checkout if that record needs to stand.
 <!-- /ANCHOR:operator-items -->
 
@@ -146,6 +146,6 @@ The earlier worker of the t030 lane wrote the guardrail suite, the start policy,
 
 1. **The catalog baseline in the brief did not reproduce.** The brief expected the catalog checker to print `violations=0` after the known `agent-terminal` row cleared, while this head already carried 147 stale anchors in unrelated files. This lane cleared the one known finding and added none, and left the unrelated anchors untouched. The same measurement was recorded by lane `fixA` at a nearby head.
 2. **The notice is a warning, not a control.** A shell can run any program and read any file the operator can, and the app cannot block the network without a sandbox.
-3. **The live prepared folder links are broken today.** Phase 001's `~/muesli-agent-folder` points at a target that no longer exists, so an agent started there would not find the skill until the operator re-points it.
+3. **The live prepared folder links are broken today.** Phase 001's `~/transcriber-agent-folder` points at a target that no longer exists, so an agent started there would not find the skill until the operator re-points it.
 4. **Private mode ends a running shell by SIGHUP and escalates when it is ignored.** A shell that ignores the hangup is force-ended with SIGKILL after a short wait and the disabled face records that the shell was still running. The guardrail tests cover both the normal shell and the stubborn shell.
 <!-- /ANCHOR:limitations -->

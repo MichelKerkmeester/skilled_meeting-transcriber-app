@@ -66,12 +66,12 @@ One browser shows every place. Column 1 always lists All meetings, Unfiled and t
 
 ```text
 # At the o109 head 40697b68
-$ git show 40697b68:app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift | rg -n 'enum MeetingsGrouping|var view: FolderBrowserViewMode = '
+$ git show 40697b68:app/native/sources/native-app/meetings-list-layout.swift | rg -n 'enum MeetingsGrouping|var view: FolderBrowserViewMode = '
 921:enum MeetingsGrouping: String, CaseIterable, Hashable, Sendable {
 1495:    var view: FolderBrowserViewMode = .icons
 
 # At the q112 head
-$ rg -n 'enum MeetingsGrouping|static func defaultView|get \{ pickedView' app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift
+$ rg -n 'enum MeetingsGrouping|static func defaultView|get \{ pickedView' app/native/sources/native-app/meetings-list-layout.swift
 1318:        get { pickedView ?? .columns }
 2061:    static func defaultView(width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {
 ```
@@ -90,9 +90,9 @@ Before the change the page had a grouping switch and the browser defaulted to Ic
 - Column 1 with All meetings, Unfiled, the Folders header and the top-level folders in every Columns view, with day groups for All meetings and Unfiled and week and month groups inside a folder.
 - Meetings as 44 point rows in every view, never tiles, with compact rows in a column that is not the last.
 - `FolderBrowserLogic.defaultView(width:zoom:)`, the picked view in `FolderBrowserSettings`, and a one-time migration of `meetings.folderBrowser.v1` that drops stored views and the grouping preference.
-- One header row (`MuesliPathBar`) and no foot path bar or location row.
+- One header row (`TranscriberPathBar`) and no foot path bar or location row.
 - The sidebar's Meetings row without folder sub-rows. Folder create, rename, delete, reorder and drop move into column 1.
-- `MuesliAvatarStack`, `MuesliPersonTrigger` and `MuesliPersonCard` with the person filter chip, Open in People and Rename speaker through the existing people model and rename path.
+- `TranscriberAvatarStack`, `TranscriberPersonTrigger` and `TranscriberPersonCard` with the person filter chip, Open in People and Rename speaker through the existing people model and rename path.
 - Design-system entries and manifest rows for Columns browser, Path bar, Avatar stack and Person card, docs, tests and renders.
 
 ### Out of Scope
@@ -105,21 +105,21 @@ Before the change the page had a grouping switch and the browser defaulted to Ic
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/meetings-view.swift` | The merged browser page, column 1, date-grouped rows, person links, the filter chip, the figures line kept |
-| `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Grouping removed, All meetings place, default view, migration, sections, library summary, person key |
-| `app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | `MuesliPathBar` header, columns, thumbnails, location row and foot path bar removed |
-| `app/muesli-native/sources/muesli-native-app/muesli-person-card.swift` | New: metrics, avatar stack, person trigger and card |
-| `app/muesli-native/sources/muesli-native-app/sidebar-view.swift` | Folder tree removed from the sidebar |
-| `app/muesli-native/sources/muesli-native-app/muesli-list-components.swift`, `muesli-menu-panel.swift` | Row avatar slot and a Menu panel header slot |
-| `app/muesli-native/sources/muesli-core/speaker-identity-store.swift`, `muesli-controller.swift`, `app-state.swift` | Browser participants with person ids, People destination |
-| `app/muesli-native/sources/muesli-native-app/people-view.swift`, `people-view-model.swift` | Land on a linked person and start the rename |
-| `app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift` | Show person card row |
-| `app/muesli-native/tests/muesli-tests/*` | `MergedMeetingsBrowserTests`, grouping tests retired, renders |
+| `app/native/sources/native-app/meetings-view.swift` | The merged browser page, column 1, date-grouped rows, person links, the filter chip, the figures line kept |
+| `app/native/sources/native-app/meetings-list-layout.swift` | Grouping removed, All meetings place, default view, migration, sections, library summary, person key |
+| `app/native/sources/native-app/meetings-folder-browser.swift` | `TranscriberPathBar` header, columns, thumbnails, location row and foot path bar removed |
+| `app/native/sources/native-app/person-card.swift` | New: metrics, avatar stack, person trigger and card |
+| `app/native/sources/native-app/sidebar-view.swift` | Folder tree removed from the sidebar |
+| `app/native/sources/native-app/list-components.swift`, `menu-panel.swift` | Row avatar slot and a Menu panel header slot |
+| `app/native/sources/transcriber-core/speaker-identity-store.swift`, `controller.swift`, `app-state.swift` | Browser participants with person ids, People destination |
+| `app/native/sources/native-app/people-view.swift`, `people-view-model.swift` | Land on a linked person and start the rename |
+| `app/native/sources/native-app/shortcuts-table-layout.swift` | Show person card row |
+| `app/native/tests/transcriber-tests/*` | `MergedMeetingsBrowserTests`, grouping tests retired, renders |
 | `scripts/fork.sh` | `MergedMeetingsBrowserTests` in `TEST_FILTERS` in place of `MeetingsListLayoutTests` |
 | `app/design-system/*`, `app/feature-catalog/*`, `app/manual-testing-playbook/*`, `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md` | Docs, including the calendar and detection playbooks that pointed at the Today band |
 | `app/assets/screenshots/*` | Re-taken renders |
 | `app/fork/markers.json`, `app/fork/README.md` | The layout pilot's build marker moves to its Command-J action, Ask about meetings, since the Today band's empty line is no longer drawn |
-| `README.md`, `app/muesli-native/sources/muesli-native-app/README.md` | The meetings browser section, alt texts and the person card file row |
+| `README.md`, `app/native/sources/native-app/README.md` | The meetings browser section, alt texts and the person card file row |
 <!-- /ANCHOR:scope -->
 
 ---

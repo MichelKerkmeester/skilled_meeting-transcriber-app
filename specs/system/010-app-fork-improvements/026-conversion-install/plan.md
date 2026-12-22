@@ -46,8 +46,8 @@ Compare the tree with the last generated commit in one pass. Run the delta check
 
 ### Definition of Ready
 - [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/025-upstream-update/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`, and phase 029 is committed: `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/029-app-intents-build/scratch/commit.txt)" HEAD && echo prev29-ok` prints `prev29-ok`. Evidence: tasks.md T001 records `prev-ok`, `prev29-ok` and 0 status lines on 2026-12-09. The 2026-12-17 fresh-history rewrite orphaned the old commit ids, so the command cannot re-run in this clone
-- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`. Evidence: implementation-summary.md Verification records 318 tool tests `OK` on 2026-12-09. The conversion tools were retired by 076-retire-upstream-repin, so the command cannot re-run at HEAD
-- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Evidence: tasks.md T001 records 0 status lines on 2026-12-09
+- [x] `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` ends with `OK`. Evidence: implementation-summary.md Verification records 318 tool tests `OK` on 2026-12-09. The conversion tools were retired by 076-retire-upstream-repin, so the command cannot re-run at HEAD
+- [x] `git status --short -- transcriber-app scripts/fork.sh` prints nothing. Evidence: tasks.md T001 records 0 status lines on 2026-12-09
 
 ### Definition of Done
 - [ ] All acceptance criteria met. Open at the recB head: AC-007 and AC-009 are Deferred to the operator (install point E, the user check, the 46-scenario sample). Every other row is Met or Superseded by ADR-001
@@ -77,18 +77,18 @@ Whole-app comparison, then delta and convention checks, then full test delta, th
 
 The names and the wording below are binding.
 
-- **Whole-app comparison.** The base is `last_generated_commit` of `UPSTREAM.json`, the commit at which the tree still equalled the tag plus the patches. `python3 -I "$K/logic_diff.py" --repo "$PWD" --base <that commit> --head HEAD --path muesli-app/native --path muesli-app/scripts --renames "$K/renames.json"` must name only the two manifests. The tool prints each under its path at the base, `native/MuesliNative/Package.swift` and `native/AIElementsSwift/Package.swift`. In the tree they are `native/muesli-native/Package.swift` and `native/ai-elements-swift/Package.swift`. Their differing lines must be `exclude` entries, in the first the eleven test file names of the `sources:` list and in the second the two `path:` arguments that phase 028 adds. `scratch/whole-app.txt` holds the last line and the two file names.
-- **Delta and coverage.** `delta_check | tail -n 1` prints `delta=same`. `python3 -I "$K/convention_check.py" muesli-app | tail -n 1` prints `violations=0`. The file also lists every path that a phase left with the mechanical layer only, read from the `slices.tsv` of phases 016 to 020.
-- **Names.** `git ls-files 'muesli-app/*.swift' | sed 's#.*/##' | grep -vxE 'main\.swift|Package\.swift' | grep -c '[A-Z_]'` prints 0 and `python3 -I "$K/kebab_names.py" refs "$K/renames.json" . | grep -vc 'fork/patches/\|history-and-open-items.md'` prints 0.
+- **Whole-app comparison.** The base is `last_generated_commit` of `UPSTREAM.json`, the commit at which the tree still equalled the tag plus the patches. `python3 -I "$K/logic_diff.py" --repo "$PWD" --base <that commit> --head HEAD --path transcriber-app/native --path transcriber-app/scripts --renames "$K/renames.json"` must name only the two manifests. The tool prints each under its path at the base, `native/TranscriberNative/Package.swift` and `native/AIElementsSwift/Package.swift`. In the tree they are `native/Package.swift` and `native/ai-elements-swift/Package.swift`. Their differing lines must be `exclude` entries, in the first the eleven test file names of the `sources:` list and in the second the two `path:` arguments that phase 028 adds. `scratch/whole-app.txt` holds the last line and the two file names.
+- **Delta and coverage.** `delta_check | tail -n 1` prints `delta=same`. `python3 -I "$K/convention_check.py" transcriber-app | tail -n 1` prints `violations=0`. The file also lists every path that a phase left with the mechanical layer only, read from the `slices.tsv` of phases 016 to 020.
+- **Names.** `git ls-files 'transcriber-app/*.swift' | sed 's#.*/##' | grep -vxE 'main\.swift|Package\.swift' | grep -c '[A-Z_]'` prints 0 and `python3 -I "$K/kebab_names.py" refs "$K/renames.json" . | grep -vc 'fork/patches/\|history-and-open-items.md'` prints 0.
 - **Full test delta.** One `swift test` with no filter, as in phase 013. `scratch/whole-app.txt` holds its result line and the list of tests that fail here and passed there. That list must be empty.
-- **Drill.** In a scratch folder from `mktemp -d`, outside every checkout: a shallow clone of upstream at the base tag with `main` fetched, and a copy of `muesli-app/` made with `rsync`. Then `python3 -I "$K/upstream_merge.py" --upstream <clone> --base v0.8.6 --target FETCH_HEAD --tree <copy> --renames <a copy of the map> --report <scratch>/report.txt`. `scratch/repin-drill.txt` records the upstream commit, the tool's last line and the report.
+- **Drill.** In a scratch folder from `mktemp -d`, outside every checkout: a shallow clone of upstream at the base tag with `main` fetched, and a copy of `transcriber-app/` made with `rsync`. Then `python3 -I "$K/upstream_merge.py" --upstream <clone> --base v0.8.6 --target FETCH_HEAD --tree <copy> --renames <a copy of the map> --report <scratch>/report.txt`. `scratch/repin-drill.txt` records the upstream commit, the tool's last line and the report.
 - **Conflict kinds.** Each conflicted file is sorted into one of three kinds by reading its hunks: `comment`, where the fork side of every hunk differs from the base in comments only, `feature`, where a hunk touches a line of `fork-delta.txt` logic, and `other`. The counts go into the file, next to the simulation's 39 files and 67 hunks.
 - **Three timed fixes.** One file of kind `comment`, one of kind `feature` and one test file. One worker each, in a scratch git folder that holds the conflicted file, the base version and upstream's version. The worker resolves the markers. The orchestrator checks that no marker line is left and that `logic_diff.py` finds no logic difference from upstream's version for the `comment` file. The minutes per file go into the record. The drill resolves no other conflict.
 - **Cost text for the fork README.** The number of files upstream changed, the number the tool merged with no conflict, the conflicted files by kind, the minutes per kind and the estimate that follows for a whole update. It says plainly what the conversion and the renames add over the feature conflicts the fork had before.
-- **Discard.** The scratch folder is deleted. `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git diff --quiet HEAD -- muesli-app/fork/UPSTREAM.json muesli-app/fork/conversion/renames.json muesli-app/fork/conversion/fork-delta.txt` exits 0.
-- **Install point E.** The operator quits Muesli and runs `bash scripts/fork.sh install`. No agent runs it. The undo line returns to the state of install D, because the conversion adds no setting and no data.
+- **Discard.** The scratch folder is deleted. `git status --short -- transcriber-app scripts/fork.sh` prints nothing and `git diff --quiet HEAD -- transcriber-app/fork/UPSTREAM.json transcriber-app/fork/conversion/renames.json transcriber-app/fork/conversion/fork-delta.txt` exits 0.
+- **Install point E.** The operator quits Skilled Transcriber and runs `bash scripts/fork.sh install`. No agent runs it. The undo line returns to the state of install D, because the conversion adds no setting and no data.
 - **Timeline.** One dated line with the measured cost.
-- **Proof without patch files.** The whole-app task also runs `test ! -e muesli-app/fork/patches` and the reader search of phase 014 again, so a later phase cannot have brought a reader back.
+- **Proof without patch files.** The whole-app task also runs `test ! -e transcriber-app/fork/patches` and the reader search of phase 014 again, so a later phase cannot have brought a reader back.
 
 ### Orchestration and Delegation
 
@@ -157,12 +157,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 <!-- /ANCHOR:architecture -->
 
@@ -173,12 +173,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `muesli-app/` as a whole | The converted, renamed tree | unchanged, compared with the last generated commit | The whole-app comparison names two manifests only |
+| `transcriber-app/` as a whole | The converted, renamed tree | unchanged, compared with the last generated commit | The whole-app comparison names two manifests only |
 | `upstream_merge.py` | The merge tool of phase 025, tested on synthetic repositories | run on a scratch copy against upstream `main` | Its last line is in `scratch/repin-drill.txt` |
 | `fork.sh repin` | Rehearses, merges, checks and swaps | not called by the drill | `git diff --quiet HEAD -- scripts/fork.sh` exits 0 |
-| `muesli-app/fork/README.md` section 4 | States the update procedure | gains the measured cost | `grep -c 'measured' muesli-app/fork/README.md` prints 1 or more |
-| `/Applications/Muesli.app` | The installed fork build of install D | replaced by the operator at install E | `bash scripts/fork.sh status` prints `fork build` |
-| `~/Library/Caches/muesli-fork` | The shared cache of every fork command | not used by the drill | The drill works in a folder from `mktemp -d` |
+| `transcriber-app/fork/README.md` section 4 | States the update procedure | gains the measured cost | `grep -c 'measured' transcriber-app/fork/README.md` prints 1 or more |
+| `/Applications/Skilled Transcriber.app` | The installed fork build of install D | replaced by the operator at install E | `bash scripts/fork.sh status` prints `fork build` |
+| `~/Library/Caches/transcriber-fork` | The shared cache of every fork command | not used by the drill | The drill works in a folder from `mktemp -d` |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -204,7 +204,7 @@ Three runs count: `gate "$(gate_list)"` from the tree, the full unfiltered `swif
 | Proof | The tree against the upstream base | `delta_check` |
 | Regression | The whole filter list and the full unfiltered suite against its baseline | Swift Testing |
 | Drill | The merge tool against upstream `main` and three timed fixes | `upstream_merge.py`, the three DeepSeek routes |
-| Manual | Start, one dictation and one recorded meeting after install point E | Muesli |
+| Manual | Start, one dictation and one recorded meeting after install point E | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -214,9 +214,9 @@ Three runs count: `gate "$(gate_list)"` from the tree, the full unfiltered `swif
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user check waits |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
-| Network access to `github.com/Muesli-HQ/muesli` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->
@@ -227,7 +227,7 @@ Three runs count: `gate "$(gate_list)"` from the tree, the full unfiltered `swif
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The installed app misbehaves, or the operator judges the measured cost of an upstream update too high.
-- **Procedure**: For the install: the operator quits Muesli and the session runs the undo line of `scratch/install-E.txt`, which restores the dated app backup and the config backup. For the conversion as a whole: on the operator's go-ahead revert the commits newest first with `git revert --no-edit`, from phase 021 down to the two commits of phase 015, then run the gate and `bash scripts/fork.sh build`. The ids are in each phase's `scratch/commit.txt`. The source-tree model of phase 014, the tools of phase 013 and the merge of phase 025 can stay.
+- **Procedure**: For the install: the operator quits Skilled Transcriber and the session runs the undo line of `scratch/install-E.txt`, which restores the dated app backup and the config backup. For the conversion as a whole: on the operator's go-ahead revert the commits newest first with `git revert --no-edit`, from phase 021 down to the two commits of phase 015, then run the gate and `bash scripts/fork.sh build`. The ids are in each phase's `scratch/commit.txt`. The source-tree model of phase 014, the tools of phase 013 and the merge of phase 025 can stay.
 <!-- /ANCHOR:rollback -->
 
 ---

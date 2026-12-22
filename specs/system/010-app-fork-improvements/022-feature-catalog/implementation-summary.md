@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "0207b86a-a9f1-4645-83d1-aad41cf0211e"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-08T17:15:42Z"
       locatorKind: "transcript_path"
       version: 1
@@ -56,7 +56,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-`muesli-app/feature-catalog/` lists what the forked app does: 229 entries in 16 category folders and a root file with one section per entry. A checker in the fork tool folder proves every source path, test path, line and symbol the entries name. Nothing is staged or committed.
+`transcriber-app/feature-catalog/` lists what the forked app does: 229 entries in 16 category folders and a root file with one section per entry. A checker in the fork tool folder proves every source path, test path, line and symbol the entries name. Nothing is staged or committed.
 
 ### Phase 22: feature-catalog
 
@@ -64,19 +64,19 @@ _memory:
 - The entries: 36 slices of at most 8 entries of one category, 18 written on `go` and 18 on `vibe`. Each entry states the behavior the code shows, lists its source and test files and carries at least one `line N: <symbol>` anchor, 510 in all.
 - The origin marks: 203 entries are upstream's, 11 are added by a fork feature and 15 are changed by one. All 13 fork features of kind `feature` are named.
 - The root file: generated from the entries by `scratch/make_root.py`, with 229 feature sections and a last section that links the 26 fork entries.
-- The checker: `muesli-app/fork/conversion/check_catalog_anchors.py` with 19 tests. `codex` wrote it from a contract, a `vibe` worker wrote the first 15 tests from the contract alone, and the orchestrator added four rules with a test each.
+- The checker: `transcriber-app/fork/conversion/check_catalog_anchors.py` with 19 tests. `codex` wrote it from a contract, a `vibe` worker wrote the first 15 tests from the contract alone, and the orchestrator added four rules with a test each.
 - The hand-written additions: one row in the fork README, two rows in the README of the tool folder, one row in the system map and a dated timeline line.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/feature-catalog/feature-catalog.md` | Created | The root file |
-| `muesli-app/feature-catalog/<category>/<feature>.md`, 229 files in 16 folders | Created | The entries |
-| `muesli-app/fork/conversion/check_catalog_anchors.py` | Created | The anchor checker |
-| `muesli-app/fork/conversion/test_check_catalog_anchors.py` | Created | Its tests |
-| `muesli-app/fork/conversion/README.md` | Modified | Two rows in the key files table |
-| `muesli-app/fork/README.md` | Modified | The row of this phase |
+| `transcriber-app/feature-catalog/feature-catalog.md` | Created | The root file |
+| `transcriber-app/feature-catalog/<category>/<feature>.md`, 229 files in 16 folders | Created | The entries |
+| `transcriber-app/fork/conversion/check_catalog_anchors.py` | Created | The anchor checker |
+| `transcriber-app/fork/conversion/test_check_catalog_anchors.py` | Created | Its tests |
+| `transcriber-app/fork/conversion/README.md` | Modified | Two rows in the key files table |
+| `transcriber-app/fork/README.md` | Modified | The row of this phase |
 | `references/system-map.md` | Modified | The `Feature catalog` row |
 | `references/history-and-open-items.md` | Modified | The timeline line of 2026-12-08 |
 <!-- /ANCHOR:what-built -->
@@ -143,7 +143,7 @@ A fifth follow-up of 2026-12-08, on the operator's answers to the fourth one. It
 
 | Decision | Why |
 |----------|-----|
-| The app catalog lives under `muesli-app/` | It describes that code and is checked against it by a relative path |
+| The app catalog lives under `transcriber-app/` | It describes that code and is checked against it by a relative path |
 | A project checker for `file:line` | sk-doc anchors are file paths only, and the operator asked for a line |
 | The root file is generated from the entries | No two workers share a file, and a section cannot drift from its entry |
 | Every slice gets a second reader | The pilot showed sentences the mechanical checks cannot see |

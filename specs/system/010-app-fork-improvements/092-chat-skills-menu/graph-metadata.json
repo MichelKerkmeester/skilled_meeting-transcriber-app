@@ -49,18 +49,18 @@
       "implementation-summary.md",
       "scripts/done-check.sh",
       "mockups/option-a-grouped-menu.html",
-      "app/muesli-native/sources/muesli-core/muesli-history-skill.swift",
-      "app/muesli-native/sources/muesli-core/meeting-templates.swift",
-      "app/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift",
-      "app/muesli-native/sources/muesli-native-app/models.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
-      "app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scripts/fork.sh"
+      "app/native/sources/transcriber-core/history-skill.swift",
+      "app/native/sources/transcriber-core/meeting-templates.swift",
+      "app/native/sources/transcriber-core/custom-meeting-template-codec.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/native-app/chat-skills-menu.swift",
+      "app/native/sources/native-app/chat-skills-manager-view.swift",
+      "app/native/sources/native-app/list-components.swift",
+      "app/native/sources/native-app/meeting-chat-view.swift",
+      "app/native/sources/native-app/meeting-templates-manager-view.swift",
+      "app/native/tests/transcriber-tests/chat-skills-menu-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/design-system/README.md"
     ],
     "entities": [
       {
@@ -112,75 +112,75 @@
         "source": "derived"
       },
       {
-        "name": "muesli-history-skill.swift",
+        "name": "history-skill.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/muesli-history-skill.swift",
+        "path": "app/native/sources/transcriber-core/history-skill.swift",
         "source": "derived"
       },
       {
         "name": "meeting-templates.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/meeting-templates.swift",
+        "path": "app/native/sources/transcriber-core/meeting-templates.swift",
         "source": "derived"
       },
       {
         "name": "custom-meeting-template-codec.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift",
+        "path": "app/native/sources/transcriber-core/custom-meeting-template-codec.swift",
         "source": "derived"
       },
       {
         "name": "models.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "path": "app/native/sources/native-app/models.swift",
         "source": "derived"
       },
       {
         "name": "chat-skills-menu.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift",
+        "path": "app/native/sources/native-app/chat-skills-menu.swift",
         "source": "derived"
       },
       {
         "name": "chat-skills-manager-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
+        "path": "app/native/sources/native-app/chat-skills-manager-view.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-list-components.swift",
+        "name": "list-components.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "path": "app/native/sources/native-app/list-components.swift",
         "source": "derived"
       },
       {
         "name": "meeting-chat-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
+        "path": "app/native/sources/native-app/meeting-chat-view.swift",
         "source": "derived"
       },
       {
         "name": "meeting-templates-manager-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
+        "path": "app/native/sources/native-app/meeting-templates-manager-view.swift",
         "source": "derived"
       },
       {
         "name": "chat-skills-menu-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift",
+        "path": "app/native/tests/transcriber-tests/chat-skills-menu-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The sparkle drew a native borderless menu of bare titles",
     "created_at": "2026-12-17T17:44:26.646Z",
-    "last_save_at": "2026-12-18T21:45:24.925Z",
+    "last_save_at": "2026-12-21T23:51:12.749Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:88c661ef06e60f4923c08f7bc9484e9d78148ef6a69d040c1601905b6ab62334",
+    "source_fingerprint": "sha256:975003a9665abc94fdfbd29766ae32b214e5eb31a880ab773cad3ef2dc7fc734",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2cf49774a809238d5b6de5cf0431cefc4bb9a7d2657781ab53e09d0b15f91a48",
-      "plan.md": "5364db1d8365d08f024a71e29b9ad54f2d8e69ee5432b6dc405d1d9598b338b4",
-      "tasks.md": "147a9333df4910bc4e647dfd6cb680fdb19349ae75964b13eccff1bf077e1019",
-      "implementation-summary.md": "23b54300ca2d513ad1a65cb70efc2ed23bdd4945ce9e663dd879fed285eeabbd"
+      "spec.md": "eb274d55dc0cba44614b1f75877ae5f5da02d6526b13bc7aa9b2d86ace3605ac",
+      "plan.md": "4417e118509dbf4661a37cb9f5345eacb6a10e11a9d5d122555664d9f3da3d89",
+      "tasks.md": "cfb9d55bb81bafa5b9b0e0036e37fa71d7a137f9ef75e6fa0203acf5ad5fa551",
+      "implementation-summary.md": "7c6bbb3fca8243eb3b06e3e4c8d6436e7a8e9191ad32ca8fb66d0a44f26f5578"
     },
     "last_active_child_id": null,
     "last_active_at": null

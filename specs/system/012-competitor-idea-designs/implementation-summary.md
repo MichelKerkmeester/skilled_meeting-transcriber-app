@@ -52,9 +52,9 @@ _memory:
 
 Thirteen unplanned competitor ideas now have concrete designs, a ranking and a plan-next order. The first thing to plan is one skill change that needs no app release.
 
-### Competitor idea designs for the Muesli fork
+### Competitor idea designs for the Skilled Transcriber fork
 
-Four research lineages ran five iterations each. Two ran DeepSeek V4.1 Flash through LLM Gateway on `cli-pi` and two ran `deepseek-flash` on `cli-mistral-vibe`. Each design names the Muesli source sites against the committed tree with fork patches 0001 to 0008 applied. Each also names the types or skill files, the data flow, the competitor code it learns from with its licence route, a test plan, effort, phase interaction and repin risk.
+Four research lineages ran five iterations each. Two ran DeepSeek V4.1 Flash through LLM Gateway on `cli-pi` and two ran `deepseek-flash` on `cli-mistral-vibe`. Each design names the Skilled Transcriber source sites against the committed tree with fork patches 0001 to 0008 applied. Each also names the types or skill files, the data flow, the competitor code it learns from with its licence route, a test plan, effort, phase interaction and repin risk.
 
 The run corrected eleven claims in the earlier competitor research. It also found that `meetings list` and `meetings get` run a migration before they read, so a read-only adapter must work on a database snapshot.
 

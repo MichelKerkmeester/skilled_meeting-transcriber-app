@@ -56,9 +56,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `python3 -I muesli-app/fork/conversion/logic_diff.py` from `last_generated_commit` of `UPSTREAM.json` to `HEAD`, over `muesli-app/native` and `muesli-app/scripts` with `--renames muesli-app/fork/conversion/renames.json`, names only the two `Package.swift` files
-- [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
-- [x] `python3 -I muesli-app/fork/conversion/convention_check.py muesli-app | tail -n 1` prints `violations=0`
+- [ ] `python3 -I transcriber-app/fork/conversion/logic_diff.py` from `last_generated_commit` of `UPSTREAM.json` to `HEAD`, over `transcriber-app/native` and `transcriber-app/scripts` with `--renames transcriber-app/fork/conversion/renames.json`, names only the two `Package.swift` files
+- [x] `python3 -I transcriber-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `transcriber-app` with `--expect transcriber-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
+- [x] `python3 -I transcriber-app/fork/conversion/convention_check.py transcriber-app | tail -n 1` prints `violations=0`
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the baseline counts of phase 013 and `bash scripts/fork.sh build` ends with its `ok` line
 - [x] `scratch/repin-drill.txt` of this phase holds a line that starts with `merged=`, a count per conflict kind and three timed fixes
 - [ ] `scratch/sample-run.txt` of this phase holds 46 lines, each a scenario id with `PASS` or `SKIP`, and the catalog and playbook checkers end with `violations=0`

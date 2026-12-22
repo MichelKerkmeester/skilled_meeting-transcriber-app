@@ -1,13 +1,13 @@
 {
   "level": "2",
   "specFolder": "system/016-speaker-identification",
-  "description": "Automatic person identification for the forked Muesli app: stored voiceprints, retroactive speaker assignment, a People page and live provisional name",
+  "description": "Automatic person identification for the forked Skilled Transcriber app: stored voiceprints, retroactive speaker assignment, a People page and live provisional name",
   "keywords": [
     "automatic",
     "person",
     "identification",
     "forked",
-    "muesli",
+    "Skilled Transcriber",
     "app",
     "stored",
     "voiceprints",
@@ -25,7 +25,7 @@
   "folderSlug": "speaker-identification",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 7,
   "memoryNameHistory": [

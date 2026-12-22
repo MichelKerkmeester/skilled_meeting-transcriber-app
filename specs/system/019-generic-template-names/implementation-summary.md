@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The two branded meeting templates are now the generic names Meeting and Daily across the skill repository, scripts, tests, snapshot, live Muesli metadata and exports."
+description: "The two branded meeting templates are now the generic names Meeting and Daily across the skill repository, scripts, tests, snapshot, live Skilled Transcriber metadata and exports."
 trigger_phrases:
   - "generic template names implementation summary"
 importance_tier: "normal"
@@ -49,7 +49,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The public skill and live Muesli library now use the generic template names **Meeting** (default) and **Daily**. Branded template names, identifiers, keywords and output keys are gone from tracked files.
+The public skill and live Skilled Transcriber library now use the generic template names **Meeting** (default) and **Daily**. Branded template names, identifiers, keywords and output keys are gone from tracked files.
 
 ### Files Changed
 
@@ -69,7 +69,7 @@ The public skill and live Muesli library now use the generic template names **Me
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Replaced branded template names with exact generic strings across the tracked skill files, then updated script logic and test fixtures. With Muesli closed, backed up `config.json` as `config-backup-2026-12-15-2304-before-template-rename.json` and `muesli.db` as `muesli-backup-2026-12-15-2304-before-template-rename.db`, renamed the two custom templates in config and updated 88 Meeting and 93 Daily `selected_template_name` rows in one transaction (`PRAGMA integrity_check` printed `ok`). Relaunched Muesli, refreshed exports and verified the status check.
+Replaced branded template names with exact generic strings across the tracked skill files, then updated script logic and test fixtures. With Skilled Transcriber closed, backed up `config.json` as `config-backup-2026-12-15-2304-before-template-rename.json` and `transcriber.db` as `transcriber-backup-2026-12-15-2304-before-template-rename.db`, renamed the two custom templates in config and updated 88 Meeting and 93 Daily `selected_template_name` rows in one transaction (`PRAGMA integrity_check` printed `ok`). Relaunched Skilled Transcriber, refreshed exports and verified the status check.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -109,6 +109,6 @@ Replaced branded template names with exact generic strings across the tracked sk
 ## Known Limitations
 
 1. **One pre-existing unmatched export remains** - `meeting-notes/2026-12-04-meeting-notes.md` matches no meeting header and still shows the old template label; it was left in place as before.
-2. **Skill package validator folder-name mismatch remains** - `validate_skill_package.py` still reports the pre-existing `sk-muesli-meetings` vs folder name mismatch.
+2. **Skill package validator folder-name mismatch remains** - `validate_skill_package.py` still reports the pre-existing `sk-cli-skilled-transcriber` vs folder name mismatch.
 3. **Other organization-specific library data stays** - folders, custom words and historical meeting content are operator data outside the template-name rename.
 <!-- /ANCHOR:limitations -->

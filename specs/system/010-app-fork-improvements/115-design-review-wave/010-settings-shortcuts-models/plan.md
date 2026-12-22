@@ -24,10 +24,10 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice, floor 3179 tests in 290 suites |
-| **Clone** | `/Users/michelkerkmeester/muesli-recovery/lanes/design-010/src`, branch `design-010` for planning. Build lane cuts its branch from the landed 011 head |
-| **Sources** | `/Users/michelkerkmeester/muesli-recovery/builds/audit-settings` (`AUDIT.md`, 6 boards in `png/` and `project/`, `DESIGN-NOTES.md`) |
+| **Clone** | `/Users/michelkerkmeester/transcriber-recovery/lanes/design-010/src`, branch `design-010` for planning. Build lane cuts its branch from the landed 011 head |
+| **Sources** | `/Users/michelkerkmeester/transcriber-recovery/builds/audit-settings` (`AUDIT.md`, 6 boards in `png/` and `project/`, `DESIGN-NOTES.md`) |
 
 ### Overview
 
@@ -63,41 +63,41 @@ The packet builds the six approved settings review boards and all 36 findings on
 
 ### Settings search and definitions
 
-- `SettingsSearchIndex` and `SettingsSearchResults` in `settings-section-list.swift` gain a grouping model that returns one `SettingsSearchGroup` per source tab with its tab path, count and matching rows, plus the total count, query and Return target. The view draws the named header, source group headings from `MuesliListSectionHeader`, the 011 shared highlight for title and detail and the shared `MuesliMatchCount` wording.
-- The top hit renders the same `MuesliSettingDefinition` and `MuesliSettingControl` as its tab. Missing grants come from the setting's availability snapshot, so "Allow microphone access to use Quill for voice edits." pairs with one "Review access" action. The writing model row reads the model label and opens the model destination through the existing settings route.
-- `muesli-settings-definitions.swift`, `muesli-settings-options.swift` and `settings-model-availability.swift` become the one source for availability state, unlock reason and recovery action in both the settings form and search. This covers the Appearance hover-shortcut rule, the Dictation locked values and the Experimental prerequisite reason.
+- `SettingsSearchIndex` and `SettingsSearchResults` in `settings-section-list.swift` gain a grouping model that returns one `SettingsSearchGroup` per source tab with its tab path, count and matching rows, plus the total count, query and Return target. The view draws the named header, source group headings from `TranscriberListSectionHeader`, the 011 shared highlight for title and detail and the shared `TranscriberMatchCount` wording.
+- The top hit renders the same `TranscriberSettingDefinition` and `TranscriberSettingControl` as its tab. Missing grants come from the setting's availability snapshot, so "Allow microphone access to use Quill for voice edits." pairs with one "Review access" action. The writing model row reads the model label and opens the model destination through the existing settings route.
+- `settings-definitions.swift`, `settings-options.swift` and `settings-model-availability.swift` become the one source for availability state, unlock reason and recovery action in both the settings form and search. This covers the Appearance hover-shortcut rule, the Dictation locked values and the Experimental prerequisite reason.
 - `settings-window.swift` uses the same shared highlight for shortcut result titles and the shared count style for its group and total counts.
 
 ### Settings pages
 
 - `settings-view.swift` keeps the eight stable tabs and changes section contents: the General permission and history copy, Dictation locked values and provider menu focus and App formatting placement, Meetings provider block, section jump, bleed threshold and Muted apps disclosure, Appearance wrapping icon grid and preview margins, and Experimental Vidshot start grouping and backend readiness split.
 - Meetings provider disclosure is computed from the selected summary backend and current context state (`MeetingSummaryBackendOption`, the summary context switch). The notice names the provider, transcripts, notes, participant names and whether screen context is on or off, updates on change and sits above the API key field. `Configured` reflects a stored key only.
-- Jump to section uses one `MuesliActionPanel` section list built from the Meetings page headings. Choosing a section scrolls to its heading, moves focus to it and keeps the scroll position. Escape restores focus to the trigger. The threshold reads `Int(round(value * 100))` percent with one explanation. The negative app checklist becomes a `Muted apps` disclosure with its count.
+- Jump to section uses one `TranscriberActionPanel` section list built from the Meetings page headings. Choosing a section scrolls to its heading, moves focus to it and keeps the scroll position. Escape restores focus to the trigger. The threshold reads `Int(round(value * 100))` percent with one explanation. The negative app checklist becomes a `Muted apps` disclosure with its count.
 
 ### Shortcuts
 
 - `ShortcutConflictLogic`, `ShortcutFeatureEnablementPolicy` and `ShortcutsTableLogic` return a per-row `ShortcutRowState`: availability word, optional reason, recovery action, switch state, conflict note and replacement state. The view draws the row from that state. Global rows own their switch and Review access action, and binding edit is separate from activation.
 - The conflict count is a warning action that selects and focuses the first conflicted row. The selected conflicted row names the fixed competing action, offers Replace shortcut and keeps the competing action fixed. Escape during capture cancels the capture before any search clear. `matches` includes the parent area name, so the parent group is part of shortcut search.
-- The Shortcuts table search result row and settings shortcut result row both use the 011 shared highlight and `MuesliMatchCount`. The quiet Fixed availability stays in its own column.
+- The Shortcuts table search result row and settings shortcut result row both use the 011 shared highlight and `TranscriberMatchCount`. The quiet Fixed availability stays in its own column.
 
 ### Models
 
-- `ModelsListLogic` and a small `ModelsUseLogic` derive every use of an installed model file from the model library and feature settings, so the inspector's Model uses list and the category status columns read one source. The new `MuesliModelUseList` renders each feature with its glyph and state badge, such as Quill Active, Dictation Downloaded and Cleanup Downloaded.
+- `ModelsListLogic` and a small `ModelsUseLogic` derive every use of an installed model file from the model library and feature settings, so the inspector's Model uses list and the category status columns read one source. The new `TranscriberModelUseList` renders each feature with its glyph and state badge, such as Quill Active, Dictation Downloaded and Cleanup Downloaded.
 - A removal policy computes whether removal is allowed (no active use), the disabled reason, and the confirmation content: shared file, affected features and disk space. Change Quill model stays a separate picker. When no replacement is installed, the picker offers downloads.
 - Download state comes from one progress source. The list shows one whole percent and the pane shows transferred size and progress bar. The disabled precision chip shows its unlock reason. The update notice names the installed build as the alternative ("Use Legacy for Cleanup") and whether updating activates it. Pause stays on Return.
-- The model inspector and variant, language and precision controls share one field column. Destructive actions sit in their own group. Each chip chevron has its own hit target. The language `MuesliActionPanel` opens on the checked value, fits whole rows, shows a scroll indicator and traps focus. System Language reads `System` in the row and the full resolved language on a second pane line. The Recommended badge repeats in the row when width allows and model counting follows feature availability.
+- The model inspector and variant, language and precision controls share one field column. Destructive actions sit in their own group. Each chip chevron has its own hit target. The language `TranscriberActionPanel` opens on the checked value, fits whole rows, shows a scroll indicator and traps focus. System Language reads `System` in the row and the full resolved language on a second pane line. The Recommended badge repeats in the row when width allows and model counting follows feature availability.
 
 ### About, notices and sidebar
 
-- `SidebarView` keeps the Settings label on one line and uses the shared `MuesliUpdateBadge` with accessible name "View available update". The badge routes directly to About. The About tab dot stays. This builds on the 007 sidebar change.
-- `AboutView` uses `MuesliPaneHeader`, one version card with installed and available versions and a light "Open updater" action that calls the existing updater path, a compact Support card and a Local data and licenses card. Full acknowledgements stay reachable through a disclosure or sheet.
-- `AboutNoticesView` pins Done with a comfortable target, shows the current section in its header, adds a `MuesliActionPanel` jump menu and separates external Open links from inline disclosures. The fixture description lists Apache 2.0 first. Expansion wrapping and focus return are tested.
+- `SidebarView` keeps the Settings label on one line and uses the shared `TranscriberUpdateBadge` with accessible name "View available update". The badge routes directly to About. The About tab dot stays. This builds on the 007 sidebar change.
+- `AboutView` uses `TranscriberPaneHeader`, one version card with installed and available versions and a light "Open updater" action that calls the existing updater path, a compact Support card and a Local data and licenses card. Full acknowledgements stay reachable through a disclosure or sheet.
+- `AboutNoticesView` pins Done with a comfortable target, shows the current section in its header, adds a `TranscriberActionPanel` jump menu and separates external Open links from inline disclosures. The fixture description lists Apache 2.0 first. Expansion wrapping and focus return are tested.
 
 ### Design system and shared components
 
-- One shared component per pattern, no page-local copies. New components: `Model uses` (`MuesliModelUseList`, tier 1) in `design-system/molecules/muesli-model-use-list.swift` and `Update badge` (`MuesliUpdateBadge`, tier 1) in `design-system/atoms/muesli-update-badge.swift`. Changed entries: `Notice` gains the `warning` style, `Setting control` carries the label-column reason and inline recovery action, and `Sidebar` documents the one-line Settings row and Update badge slot.
-- Tokens come from `MuesliTheme` roles. A role the boards need that does not exist is added to the theme, exported to `app/design-system/tokens/tokens.json` through the token export test, and mapped in `app/design-system/styles/mapping.md` where the style reference requires it. No raw colour, radius, spacing, type or motion value is introduced.
-- `app/design-system/components.json`, one A1 component folder page `app/design-system/components/<name>/README.md` for each new or changed component with relative symlinks with Git mode 120000 to its Swift files and dedicated gallery PNG, a dedicated gallery render for each new component, `app/design-system/README.md`, `app/design-system/muesli-design-system.html` and the touched sections of `app/design-system/DESIGN.md` are updated with each component. The 011 shared search highlight and match count entries are consumed, not recreated.
+- One shared component per pattern, no page-local copies. New components: `Model uses` (`TranscriberModelUseList`, tier 1) in `design-system/molecules/model-use-list.swift` and `Update badge` (`TranscriberUpdateBadge`, tier 1) in `design-system/atoms/update-badge.swift`. Changed entries: `Notice` gains the `warning` style, `Setting control` carries the label-column reason and inline recovery action, and `Sidebar` documents the one-line Settings row and Update badge slot.
+- Tokens come from `TranscriberTheme` roles. A role the boards need that does not exist is added to the theme, exported to `app/design-system/tokens/tokens.json` through the token export test, and mapped in `app/design-system/styles/mapping.md` where the style reference requires it. No raw colour, radius, spacing, type or motion value is introduced.
+- `app/design-system/components.json`, one A1 component folder page `app/design-system/components/<name>/README.md` for each new or changed component with relative symlinks with Git mode 120000 to its Swift files and dedicated gallery PNG, a dedicated gallery render for each new component, `app/design-system/README.md`, `app/design-system/design-system.html` and the touched sections of `app/design-system/DESIGN.md` are updated with each component. The 011 shared search highlight and match count entries are consumed, not recreated.
 
 ### Board ledger
 
@@ -147,7 +147,7 @@ No tests were run for this planning packet. The build lane records the measured 
 | Existing shortcut conflict and policy logic | Internal | Enablement and conflict rows build on it |
 | Model library state and feature availability | Internal | Shared uses, removal guard and model count derive from it |
 | Existing updater path and About acknowledgements | Internal | About version card and notices changes call them, not a new updater |
-| Board sources in `/Users/michelkerkmeester/muesli-recovery/builds/audit-settings` | External reference | Visual truth for the six boards and findings |
+| Board sources in `/Users/michelkerkmeester/transcriber-recovery/builds/audit-settings` | External reference | Visual truth for the six boards and findings |
 <!-- /ANCHOR:dependencies -->
 
 ---

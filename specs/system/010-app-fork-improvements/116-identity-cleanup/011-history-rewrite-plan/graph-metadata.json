@@ -20,7 +20,9 @@
       "pinned hash remap steps",
       "history rewrite plan tasks",
       "git filter-repo planning tasks",
-      "history rewrite plan acceptance criteria"
+      "history rewrite plan acceptance criteria",
+      "phase 011 implementation summary",
+      "history rewrite plan implementation summary"
     ],
     "key_topics": [
       "history",
@@ -37,14 +39,21 @@
       "steps"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/history-rewrite-plan.md",
       "scripts/done-check.sh",
-      "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md"
+      "scratch/history-replacement-rules.tsv",
+      "scratch/commit-hash-remap.tsv",
+      "scratch/commit-id-remap.tsv",
+      "scratch/operator-push-yes.md",
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md",
+      "scratch/history-rewrite-command-sequence.md"
     ],
     "entities": [
       {
@@ -72,9 +81,51 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-rewrite-plan.md",
+        "kind": "doc",
+        "path": "scratch/history-rewrite-plan.md",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-replacement-rules.tsv",
+        "kind": "file",
+        "path": "scratch/history-replacement-rules.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "commit-hash-remap.tsv",
+        "kind": "file",
+        "path": "scratch/commit-hash-remap.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "commit-id-remap.tsv",
+        "kind": "file",
+        "path": "scratch/commit-id-remap.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "operator-push-yes.md",
+        "kind": "doc",
+        "path": "scratch/operator-push-yes.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-rewrite-command-sequence.md",
+        "kind": "doc",
+        "path": "scratch/history-rewrite-command-sequence.md",
         "source": "derived"
       },
       {
@@ -148,67 +199,27 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "When Commit",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Children 001 to 010 remove the inherited name from the final tree, paths and current content included, child 012 later deletes the one-time migration code and encoded legacy table before the final head, but the public repository history still carries the name in every earlier commit path, blob and commit message",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T08:08:35.820Z",
+    "last_save_at": "2026-12-22T01:04:11.765Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:70c5fabf95879a6dcf5933ae895f856c84ec40ca92a7389f0b665eccb647db84",
+    "source_fingerprint": "sha256:7b318d1c1d9226fa69e2341b7c57da912664fc85f107d55bd9889640dc9459ab",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9a3886b2c153f02bc462d7bca288f6205929dddcdc9f88c3cf1d8f7e8a7f973a",
-      "plan.md": "11cacbe7224b16cd86f7260225f6c24bb56c2b57a8a343d16c491855f21a90a7",
-      "tasks.md": "5cab81d56aaf19250068807575a801eabfd7dad38e0794c09ba65ab28ad8407b"
+      "spec.md": "0c009375b460d78e91df509b8bcb4cf264551ac6bfb173916345c3d7b72afbf5",
+      "plan.md": "49a2c25c45ecb9825b0ce390ecbd6d153baabddffd2f9e3765b4af546f3c0f21",
+      "tasks.md": "2a94ed594ad3123f94781feff0ed1e57dd7d747921b24d2f6554fb0eabf02767",
+      "implementation-summary.md": "86362bdfe775fedf914d592bcc2ba4af0ab3ab42d3984ab056306d12febd002c"
     },
     "last_active_child_id": null,
     "last_active_at": null

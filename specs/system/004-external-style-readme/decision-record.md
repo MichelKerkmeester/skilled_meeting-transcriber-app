@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Muesli external-style README"
+title: "Decision Record: Skilled Transcriber external-style README"
 description: "Operator decisions and their verbatim answers for this packet."
 trigger_phrases:
   - "004-external-style-readme operator decisions"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Decision Record: Muesli external-style README
+# Decision Record: Skilled Transcriber external-style README
 
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -36,7 +36,7 @@ _memory:
 |----|---------|-----|------------|------------|
 | Q001 | The README is written for a future public repository, naming nothing private, while publishing waits for the private files to be split out. | Not stated. | None | REQ-001, T003, README.md |
 | Q002 | Scrub meeting details from every spec doc now and move the scratch copies of old references out of the packets. | Not stated. | None | T009, T010, spec.md scope |
-| Q003 | Fix both: update the AI Systems gitignore line now and repoint the hook and export paths in Muesli's settings once it is closed, after a dated backup. | Not stated. | None | T012, T013, history open item 3 |
+| Q003 | Fix both: update the AI Systems gitignore line now and repoint the hook and export paths in Skilled Transcriber's settings once it is closed, after a dated backup. | Not stated. | None | T012, T013, history open item 3 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -51,7 +51,7 @@ Each appendix item uses the same id as its operator decision. The options are in
 
 Question:
 ```text
-Muesli Meetings must never be published (AGENTS.md line 35), but the Product Owner, Prompt Improver and Media Editor READMEs are front pages for public GitHub repos. What is the new Muesli README for?
+Skilled Transcriber Meetings must never be published (AGENTS.md line 35), but the Product Owner, Prompt Improver and Media Editor READMEs are front pages for public GitHub repos. What is the new Skilled Transcriber README for?
 ```
 
 Options:
@@ -90,7 +90,7 @@ Scrub them now (Recommended)
 
 Question:
 ```text
-You renamed the Muesli folder to 'Muesli Meeting Transcriptions'. Now the AI Systems .gitignore no longer covers it (git shows it as untracked), and Muesli's hook and notes export still point at the old path, so the next meeting won't file or export. Fix that?
+You renamed the Skilled Transcriber folder to 'Skilled Transcriber Meeting Transcriptions'. Now the AI Systems .gitignore no longer covers it (git shows it as untracked), and Skilled Transcriber's hook and notes export still point at the old path, so the next meeting won't file or export. Fix that?
 ```
 
 Options:

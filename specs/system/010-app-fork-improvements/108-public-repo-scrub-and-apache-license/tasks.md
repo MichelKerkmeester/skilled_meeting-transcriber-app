@@ -32,7 +32,7 @@ contextType: "implementation"
 
 - [x] T001 Move the title and folder rules into `filing_rules` in `local-settings.json` (`scripts/file_new_meeting.py`). Verify: the old and new `decide()` over 1656 cases print `differences 0`, and with no settings every outcome is `unmatched`.
 - [x] T002 Add `local-settings.example.json` and `tests/test_file_new_meeting.py`, and swap the folders in `tests/test_resummarize_meetings.py`. Verify: root tests print `Ran 28 tests` and `OK`.
-- [x] T003 Write the operator's rules and both names to `~/muesli-recovery/builds/pub-local-settings.json`. Verify: the file holds ten rules, both names, and mode 600.
+- [x] T003 Write the operator's rules and both names to `~/transcriber-recovery/builds/pub-local-settings.json`. Verify: the file holds ten rules, both names, and mode 600.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -153,7 +153,7 @@ contextType: "implementation"
 - [x] CHK-130 [P0] No real meeting title, folder name, meeting id, transcript quote, colleague name, email address or company name remains in the committed tree, per the final scan in `implementation-summary.md` and done-check leg 4.
 - [x] CHK-131 [P0] With no settings or broken settings the filing hook files nothing and never crashes, covered by the side-by-side `unmatched` run and `FallbackTests`.
 - [x] CHK-132 [P1] `.gitignore` ignores the local runtime links `/.opencode`, `/.pi`, `/.skilled` and `/.vibe`, per done-check leg 7.
-- [x] CHK-133 [P1] The operator's real filing rules sit in `~/muesli-recovery/builds/pub-local-settings.json` outside every repository, hold ten rules and both names, and have mode 600, per T003 and done-check leg 11.
+- [x] CHK-133 [P1] The operator's real filing rules sit in `~/transcriber-recovery/builds/pub-local-settings.json` outside every repository, hold ten rules and both names, and have mode 600, per T003 and done-check leg 11.
 <!-- /ANCHOR:security -->
 
 ---
@@ -171,7 +171,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] The real filing rules file lives at `~/muesli-recovery/builds/pub-local-settings.json` outside every repository, and the tracked `local-settings.example.json` sits at the repository root, per done-check legs 2 and 11.
+- [x] CHK-150 [P1] The real filing rules file lives at `~/transcriber-recovery/builds/pub-local-settings.json` outside every repository, and the tracked `local-settings.example.json` sits at the repository root, per done-check legs 2 and 11.
 - [x] CHK-151 [P1] This packet holds its documents and `scripts/done-check.sh`, and the build and gate logs it names are `logs/build.log`, `logs/gate1.log` and `logs/gate2.log`, per T011, T012 and AC-005.
 <!-- /ANCHOR:file-org -->
 

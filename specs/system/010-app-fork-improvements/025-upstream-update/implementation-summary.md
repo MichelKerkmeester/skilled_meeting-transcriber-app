@@ -55,14 +55,14 @@ _memory:
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/fork/conversion/upstream_merge.py` | Created | The merge and the fidelity check |
-| `muesli-app/fork/conversion/test_upstream_merge.py` | Created | 28 tests on synthetic repositories |
+| `transcriber-app/fork/conversion/upstream_merge.py` | Created | The merge and the fidelity check |
+| `transcriber-app/fork/conversion/test_upstream_merge.py` | Created | 28 tests on synthetic repositories |
 | `scripts/fork.sh` | Modified | The new `repin`, `swap_tree`, offline `status`, one comment |
-| `muesli-app/fork/conversion/logic_diff.py` | Modified | Finds the pin file under `fork/`, builds its rename matcher once |
-| `muesli-app/fork/conversion/test_logic_diff.py` | Modified | One test for the pin file |
-| `muesli-app/fork/conversion/fork-delta.txt` | Modified | 15 `only-old` lines gone |
-| `muesli-app/fork/README.md` | Modified | The procedure and the new command |
-| `muesli-app/fork/conversion/README.md` | Modified | The new tool |
+| `transcriber-app/fork/conversion/logic_diff.py` | Modified | Finds the pin file under `fork/`, builds its rename matcher once |
+| `transcriber-app/fork/conversion/test_logic_diff.py` | Modified | One test for the pin file |
+| `transcriber-app/fork/conversion/fork-delta.txt` | Modified | 15 `only-old` lines gone |
+| `transcriber-app/fork/README.md` | Modified | The procedure and the new command |
+| `transcriber-app/fork/conversion/README.md` | Modified | The new tool |
 | `USER-GUIDE.md` | Modified | One paragraph on a new release |
 | `references/history-and-open-items.md` | Modified | One dated line |
 All of these files were deleted on purpose by 076-retire-upstream-repin (the operator's decision of 2026-12-14). At the recB head `grep -nE 'repin|UPSTREAM\.json|upstream_merge' scripts/fork.sh` prints nothing, `scripts/fork.sh:589-592` dispatches only `status`, `build` and `install`, `app/fork/conversion/` holds only the four checkers, their tests, `exclusions.txt` and the README, and `app/fork/README.md:185-187` carries "UPSTREAM AS AN IDEAS REFERENCE" instead of the procedure.

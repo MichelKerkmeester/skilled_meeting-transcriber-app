@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:22Z"
       locatorKind: "transcript_path"
       version: 1
@@ -58,7 +58,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` is saved (15,592 bytes) and applied to the tree. The code was written by DeepSeek V4.1 Flash at max thinking through the Mistral Vibe CLI in the authoring clone, then checked by the gate. Nothing was hand-fixed.
+Patch `transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` is saved (15,592 bytes) and applied to the tree. The code was written by DeepSeek V4.1 Flash at max thinking through the Mistral Vibe CLI in the authoring clone, then checked by the gate. Nothing was hand-fixed.
 
 ### Phase 2: dictionary-threshold-import-diagnostics
 
@@ -68,15 +68,15 @@ The slider, the text field and the model share one range of 70 to 95 percent. `C
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift` | Modified | Public `thresholdRange` and a clamp that reads it |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift` | Modified | Slider bounds and end label read the model range |
-| `muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordDictionary.swift` | Modified | `DecodeResult`, `decodeReportingAdjustments` and the error cases `notJSON` and `invalidEntry(index:field:)` |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryFileOperations.swift` | Modified | The `read` closure returns a `DecodeResult` and the message carries the adjusted sentence |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/CustomWordDictionaryTests.swift` | Modified | Five new tests |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/CustomWordMatcherTests.swift` | Modified | One new test |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/DictionaryFileOperationsTests.swift` | Modified | Two new tests and the changed `read` closure |
-| `muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` | Added | The saved patch |
-| `muesli-app/fork/README.md` | Modified | Patch row and patch count |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift` | Modified | Public `thresholdRange` and a clamp that reads it |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift` | Modified | Slider bounds and end label read the model range |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift` | Modified | `DecodeResult`, `decodeReportingAdjustments` and the error cases `notJSON` and `invalidEntry(index:field:)` |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryFileOperations.swift` | Modified | The `read` closure returns a `DecodeResult` and the message carries the adjusted sentence |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CustomWordDictionaryTests.swift` | Modified | Five new tests |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CustomWordMatcherTests.swift` | Modified | One new test |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/DictionaryFileOperationsTests.swift` | Modified | Two new tests and the changed `read` closure |
+| `transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` | Added | The saved patch |
+| `transcriber-app/fork/README.md` | Modified | Patch row and patch count |
 | `scripts/fork.sh` | Modified | Three suites added to `TEST_FILTERS` |
 | `references/history-and-open-items.md` | Modified | Dated timeline row |
 <!-- /ANCHOR:what-built -->
@@ -113,9 +113,9 @@ Edited in the authoring clone through six `cli-mistral-vibe` dispatches (`deepse
 | Same gate against the clone after the edits | `Test run with 41 tests in 4 suites passed`, `gate exit=0`, `warn_count` 0 for the seven changed files |
 | Same gate from the tree | `Test run with 41 tests in 4 suites passed`, `gate exit=0` |
 | Whole `TEST_FILTERS` list from the tree | `Test run with 109 tests in 7 suites passed`, `gate exit=0` |
-| `bash scripts/fork.sh build` | `ok` line names signature, com.muesli.app, no update feed, LocalVQE and fork settings |
+| `bash scripts/fork.sh build` | `ok` line names signature, com.skilled.transcriber, no update feed, LocalVQE and fork settings |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | Prints nothing, exit 0 |
-| `git apply --directory=muesli-app --reverse --check` on the patch | Exit 0 |
+| `git apply --directory=transcriber-app --reverse --check` on the patch | Exit 0 |
 | `grep -c 'TranscribeCommand.swift'` and `grep -c 'REQ-\|specs/personal'` on the patch | 0 and 0 |
 | Read-only review by a DeepSeek flash max dispatch | `COMMENTED`, no P0 and no P1. Five P2 notes. Two were fixed afterwards (null threshold, singular wording with a tighter test) and three stay, see Known Limitations. The two new tests failed on the first patch (the plural test already passed) and pass now |
 | Strict validation of this folder | `RESULT: PASSED`, Errors 0 and Warnings 0, after `repair-derived.cjs --apply` |
@@ -125,7 +125,7 @@ Edited in the authoring clone through six `cli-mistral-vibe` dispatches (`deepse
 
 ## Closed in the fixA lane (2026-12-18)
 
-The one open test item from the audit of this packet was closed in the fixA lane. The empty-import edge case of `spec.md` had no test: `importReportsAnEmptyDictionary` in `app/muesli-native/tests/muesli-tests/dictionary-file-operations-tests.swift` now imports a `DecodeResult` with no words and asserts the exact message `The selected dictionary did not contain any entries.` and that the stored word list is unchanged, because a fresh `AppConfig` carries its built-in word and an empty import must add nothing rather than empty the dictionary. The test passed in the fixA gate run of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
+The one open test item from the audit of this packet was closed in the fixA lane. The empty-import edge case of `spec.md` had no test: `importReportsAnEmptyDictionary` in `app/native/tests/transcriber-tests/dictionary-file-operations-tests.swift` now imports a `DecodeResult` with no words and asserts the exact message `The selected dictionary did not contain any entries.` and that the stored word list is unchanged, because a fresh `AppConfig` carries its built-in word and an empty import must add nothing rather than empty the dictionary. The test passed in the fixA gate run of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
 
 ---
 
@@ -133,7 +133,7 @@ The one open test item from the audit of this packet was closed in the fixA lane
 ## Known Limitations
 
 1. **Not installed** The user-visible check (T020) waits for install point A, which the operator performs.
-2. **Boolean threshold** A JSON boolean in `matching_threshold` passes the entry check and falls to the generic `The file is not a valid muesli dictionary.` Left as it is on the coordinator's instruction.
+2. **Boolean threshold** A JSON boolean in `matching_threshold` passes the entry check and falls to the generic `The file is not a valid Skilled Transcriber dictionary.` Left as it is on the coordinator's instruction.
 3. **Repeat import wording** Importing a file again whose entries are all present prints `All dictionary entries were already present.` followed by the adjusted sentence when the file still holds out of range thresholds. Left as it is.
 4. **Lower bound label** The slider start label still reads `70%` as a literal, as the Design Contract leaves it. Left as it is.
 <!-- /ANCHOR:limitations -->

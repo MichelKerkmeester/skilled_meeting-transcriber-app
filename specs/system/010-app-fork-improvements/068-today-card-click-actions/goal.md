@@ -44,12 +44,12 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | Both Today action rows are real buttons on the shared `.muesli(.quiet, shape: .rounded(rem(5)))` style: Stop on a live card, the armed `TodayEventPrimary` action on an upcoming card. The card body stays selection only, a double click and Return keep today's per-state activation, and there is no card-wide button. |
+| D1 | Both Today action rows are real buttons on the shared `.Skilled Transcriber(.quiet, shape: .rounded(rem(5)))` style: Stop on a live card, the armed `TodayEventPrimary` action on an upcoming card. The card body stays selection only, a double click and Return keep today's per-state activation, and there is no card-wide button. |
 | D2 | Stop from the row and from Command-period opens one warning sheet that names the meeting and says the recording will be finalized; Confirm calls `stopMeetingRecording()` once, and Cancel or Escape changes nothing. A join is not guarded. |
 | D3 | The capture mode control keeps its own hit area and is not edited (`meeting-capture-mode-control.swift`); the action row, the capture control and the card body resolve to separate hit targets. |
 | D4 | VoiceOver names one action per card with its shortcut in words ("Stop recording, Command-period", "Join Only, Return") and the visible row is not read twice. No new shortcut, setting or stored field is added; `listShortcuts` gains no key, and the row adds no coral or bespoke hover color. |
 | D5 | Open questions Q1 and Q3 to Q7 take the packet's recommended defaults; Q2 is answered as "Stop should give warning modal" (operator, 2026-12-14). This packet holds no one-way decision: it rewrites no history, changes no bundle ID, renames no repository or folder, and deletes no user data. |
-| D6 | The packet runs inside the 010 parent's `/deep:loop` graph loop. Done means the build, both gate runs from the final tree, strict packet validation and the closing `/local-skilled-alignment` report-only run pass. It lands by commit, push to the public repository, AI Systems mirror and push, and a hidden install with `open -g -j` after `muesli-cli` shows nothing recording. No real meeting is joined, stopped or read; manual passes use disposable dev-lane fixtures. |
+| D6 | The packet runs inside the 010 parent's `/deep:loop` graph loop. Done means the build, both gate runs from the final tree, strict packet validation and the closing `/local-skilled-alignment` report-only run pass. It lands by commit, push to the public repository, AI Systems mirror and push, and a hidden install with `open -g -j` after `transcriber-cli` shows nothing recording. No real meeting is joined, stopped or read; manual passes use disposable dev-lane fixtures. |
 | D7 | Tests live in the already-filtered `TodayOverviewTests` and `ScreenshotReferenceRenderTests`; no suite is added and `scripts/fork.sh` `TEST_FILTERS` is unchanged. |
 
 <!-- /ANCHOR:directive -->
@@ -65,7 +65,7 @@ Frozen choices. Changing one is an amendment.
 - [ ] `ScreenshotReferenceRenderTests` passes in both gate runs and the render log writes rest, hover and pressed pages for both rows (or Q5's recorded fallback); `scratch/manual-after.md` records the hover, press, focus and disabled states, one VoiceOver action per card named "Stop recording, Command-period" or "Join Only, Return" with the visible row not read twice, and `listShortcuts` still excludes `stopShortcut`.
 - [ ] `bash scripts/fork.sh build` prints its `ok` line into `scratch/build.log`; two runs of `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` from the final tree into `scratch/gate1.log` and `scratch/gate2.log` pass with zero failures, both including `TodayOverviewTests` and `ScreenshotReferenceRenderTests`, and the catalog anchor, playbook and convention checker counts equal `scratch/baseline.txt`.
 - [ ] The two catalog entries, the catalog line, the playbook scenario and the pending changelog name the action row and its two actions; strict validation of this packet prints `RESULT: PASSED`; and `implementation-summary.md` records the closing `/local-skilled-alignment` report-only report path after landing, with every P0 and P1 finding fixed or recorded.
-- [ ] The packet's commit is pushed to the public repository, mirrored and pushed to the AI Systems repository, and the app was installed hidden with `open -g -j` after `muesli-cli` showed nothing recording.
+- [ ] The packet's commit is pushed to the public repository, mirrored and pushed to the AI Systems repository, and the app was installed hidden with `open -g -j` after `transcriber-cli` showed nothing recording.
 
 <!-- /ANCHOR:completion -->
 

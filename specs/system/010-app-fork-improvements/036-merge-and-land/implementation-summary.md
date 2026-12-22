@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The 034 recording and models build and the 035 UI build are merged in a scratch clone, gated twice, built, landed on main in the Muesli repo and mirrored into AI Systems, and installed with a backup."
+description: "The 034 recording and models build and the 035 UI build are merged in a scratch clone, gated twice, built, landed on main in the Skilled Transcriber repo and mirrored into AI Systems, and installed with a backup."
 trigger_phrases:
   - "merge and land implementation summary"
 importance_tier: "normal"
@@ -65,7 +65,7 @@ The merged diff landed on main as five commits grouped by the last phase that to
 
 | Decision | Why |
 |----------|-----|
-| New clone at `~/muesli-recovery/merge-036` | `~/muesli-recovery/merge` already held a clone from 2026-12-10, and overwriting it could not be undone |
+| New clone at `~/transcriber-recovery/merge-036` | `~/transcriber-recovery/merge` already held a clone from 2026-12-10, and overwriting it could not be undone |
 | Gate cache cloned from 035, module caches removed | The first gate run failed because the Clang module caches held the 035 path; nothing in the merged code was at fault |
 | Name baseline from 035's `refine/gate-final2.log` | The first comparison used the log from before 035's verify pass (1880 tests) and showed 13 new names; the final log (1886) matches exactly |
 | `Spec:` without the `specs/` prefix | The hook and every earlier commit use `<track>/<packet>/<phase>` |

@@ -62,24 +62,24 @@ One packet restores the sidebar folder tree under Meetings with folder click, se
 
 ```text
 # At the 117 base head 4f407c7c
-$ rg -n 'static let defaults' -A 2 app/muesli-native/sources/muesli-native-app/sidebar-order.swift
+$ rg -n 'static let defaults' -A 2 app/native/sources/native-app/sidebar-order.swift
 16:    static let defaults: [DashboardTab] = [
 17:        .timeTurner, .dictations, .vidshots, .meetings, .templates, .people, .meetingChat, .dictionary
 18:    ]
 
-$ rg -n 'otherMouseDown|swipe|folderBrowserBack' app/muesli-native/sources/muesli-native-app/
-app/muesli-native/sources/muesli-native-app/muesli-controller.swift:6921:    func folderBrowserBack() {
-app/muesli-native/sources/muesli-native-app/muesli-controller.swift:6928:    func folderBrowserForward() {
+$ rg -n 'otherMouseDown|swipe|folderBrowserBack' app/native/sources/native-app/
+app/native/sources/native-app/controller.swift:6921:    func folderBrowserBack() {
+app/native/sources/native-app/controller.swift:6928:    func folderBrowserForward() {
 (no app-level mouse or swipe monitor)
 
-$ rg -n 'SettingsWindowController|presentSettingsWindow' app/muesli-native/sources/muesli-native-app/muesli-controller.swift
+$ rg -n 'SettingsWindowController|presentSettingsWindow' app/native/sources/native-app/controller.swift
 7037:    private var settingsWindowController: SettingsWindowController?
 7047:    func openSettings(_ destination: SettingsDestination? = nil, anchor: String? = nil, source: String? = nil) {
 
-$ rg -n 'isMovableByWindowBackground' app/muesli-native/sources/muesli-native-app/chat-window-controller.swift
+$ rg -n 'isMovableByWindowBackground' app/native/sources/native-app/chat-window-controller.swift
 287:        window.isMovableByWindowBackground = true
 
-$ rg -n 'screenFrame = frame' app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift
+$ rg -n 'screenFrame = frame' app/native/sources/native-app/design-system/organisms/menu-panel.swift
 1003:        screenFrame = frame
 ```
 
@@ -112,21 +112,21 @@ Before the change the sidebar listed no folder rows, `SidebarOrder.defaults` omi
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Restored folder tree, folder rows, rename field, folder menu, meeting drops and folder reorder; Settings row selected state |
-| `app/muesli-native/sources/muesli-native-app/sidebar-order.swift` | Insights added to the Capture defaults |
-| `app/muesli-native/sources/muesli-native-app/page-history-routing.swift` | New: pure mouse button, swipe, active page and action routing |
-| `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | App-level history monitor, `backFromMeetingDocument`, Settings page routing and section history, folder browser tab routing, Settings page presenter |
-| `app/muesli-native/sources/muesli-native-app/app-state.swift` | `settingsSectionHistory`, computed `selectedSettingsTab`, Settings page back and forward |
-| `app/muesli-native/sources/muesli-native-app/settings-page.swift` | Renamed from `settings-window.swift`: Settings page with in-page section navigation, history and no separate window |
-| `app/muesli-native/sources/muesli-native-app/settings-section-list.swift` | Deep links open the Settings page and select history-tracked sections |
-| `app/muesli-native/sources/muesli-native-app/settings-view.swift` | Page visibility follows `selectedTab == .settings` |
-| `app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Settings, Models, Shortcuts and About render `SettingsPageView` |
-| `app/muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Settings window selector maps to the main window |
-| `app/muesli-native/sources/muesli-native-app/chat-window-controller.swift` | Root window drag strip behind the chat window content |
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift` | Live anchor frame, zoom-scaled placement, anchor screen visible frame |
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | Trigger frame read once per open |
-| `app/muesli-native/sources/muesli-native-app/muesli-custom-panel.swift`, `design-system/organisms/muesli-date-field.swift` | Shared anchor screen visible frame and zoom-scaled placement |
-| `app/muesli-native/tests/muesli-tests/*` | `PageHistoryRoutingTests`, updated sidebar, settings, menu placement, chat drag, screenshot render and convention tests |
+| `app/native/sources/native-app/design-system/organisms/sidebar-view.swift` | Restored folder tree, folder rows, rename field, folder menu, meeting drops and folder reorder; Settings row selected state |
+| `app/native/sources/native-app/sidebar-order.swift` | Insights added to the Capture defaults |
+| `app/native/sources/native-app/page-history-routing.swift` | New: pure mouse button, swipe, active page and action routing |
+| `app/native/sources/native-app/controller.swift` | App-level history monitor, `backFromMeetingDocument`, Settings page routing and section history, folder browser tab routing, Settings page presenter |
+| `app/native/sources/native-app/app-state.swift` | `settingsSectionHistory`, computed `selectedSettingsTab`, Settings page back and forward |
+| `app/native/sources/native-app/settings-page.swift` | Renamed from `settings-window.swift`: Settings page with in-page section navigation, history and no separate window |
+| `app/native/sources/native-app/settings-section-list.swift` | Deep links open the Settings page and select history-tracked sections |
+| `app/native/sources/native-app/settings-view.swift` | Page visibility follows `selectedTab == .settings` |
+| `app/native/sources/native-app/dashboard-root-view.swift` | Settings, Models, Shortcuts and About render `SettingsPageView` |
+| `app/native/sources/native-app/ui-inspection-server.swift` | Settings window selector maps to the main window |
+| `app/native/sources/native-app/chat-window-controller.swift` | Root window drag strip behind the chat window content |
+| `app/native/sources/native-app/design-system/organisms/menu-panel.swift` | Live anchor frame, zoom-scaled placement, anchor screen visible frame |
+| `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | Trigger frame read once per open |
+| `app/native/sources/native-app/custom-panel.swift`, `design-system/organisms/date-field.swift` | Shared anchor screen visible frame and zoom-scaled placement |
+| `app/native/tests/transcriber-tests/*` | `PageHistoryRoutingTests`, updated sidebar, settings, menu placement, chat drag, screenshot render and convention tests |
 | `scripts/fork.sh` | `PageHistoryRoutingTests` in `TEST_FILTERS` |
 | `app/design-system/*`, `app/feature-catalog/*`, `app/manual-testing-playbook/*`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Docs for the changed surfaces |
 | `app/assets/screenshots/*` | Re-taken fixture renders and updated indexes and contact sheets |
@@ -179,7 +179,7 @@ Before the change the sidebar listed no folder rows, `SidebarOrder.defaults` omi
 <!-- ANCHOR:design -->
 ## 7. DESIGN
 
-The sidebar folder rows follow the shared Raycast sidebar row anatomy with the design-system tokens and `MuesliIcon`, `MuesliStoredIcon`, `MuesliRowFeedback`, `MuesliActionPanel` context menus and `MuesliMotion`. The settings page uses the shared `MuesliToolbarTabs` as its in-page section navigation over the existing panes, Models, Shortcuts and About. Dropdowns keep the one `MuesliMenuPanelLayout` placement table. No new native menu, picker or popover is added.
+The sidebar folder rows follow the shared Raycast sidebar row anatomy with the design-system tokens and `TranscriberIcon`, `TranscriberStoredIcon`, `TranscriberRowFeedback`, `TranscriberActionPanel` context menus and `TranscriberMotion`. The settings page uses the shared `TranscriberToolbarTabs` as its in-page section navigation over the existing panes, Models, Shortcuts and About. Dropdowns keep the one `TranscriberMenuPanelLayout` placement table. No new native menu, picker or popover is added.
 <!-- /ANCHOR:design -->
 
 ---

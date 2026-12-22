@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/cm`. `W` is the work folder `~/muesli-recovery/cm-work`.
+`C` is the clone `~/transcriber-recovery/cm`. `W` is the work folder `~/transcriber-recovery/cm-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -44,25 +44,25 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 The mode, the configured default, the segment and the trace (`muesli-core/meeting-capture-mode.swift`).
-- [x] T011 `capture_mode` and `capture_mode_segments`, the create, complete and live-update methods, the record fields (`muesli-core/dictation-store.swift`, `storage-models.swift`).
-- [x] T012 The setting and its menu definition (`models.swift`, `muesli-settings-definitions.swift`).
+- [x] T010 The mode, the configured default, the segment and the trace (`transcriber-core/meeting-capture-mode.swift`).
+- [x] T011 `capture_mode` and `capture_mode_segments`, the create, complete and live-update methods, the record fields (`transcriber-core/dictation-store.swift`, `storage-models.swift`).
+- [x] T012 The setting and its menu definition (`models.swift`, `settings-definitions.swift`).
 - [x] T013 `includeSystemAudio:` and `setSystemAudioActive(_:)`, and the `skip(seconds:)` clock advance (`meeting-capture-lifecycle.swift`, `meeting-chunk-timing-tracker.swift`).
 - [x] T014 `setCaptureMode(_:)`, the trace, the diarization map and the result fields (`meeting-session.swift`).
 - [x] T015 The per-event memory (`meeting-capture-mode-choices.swift`).
-- [x] T016 Resolution, the hook API and persistence (`muesli-controller.swift`, `app-state.swift`, `speaker-resume-labels.swift`).
-- [x] T017 The mode and the ledger in the CLI payload (`muesli-cli/muesli-cli.swift`).
-- [x] T018 Three suites (`tests/muesli-tests/meeting-capture-mode-tests.swift`).
+- [x] T016 Resolution, the hook API and persistence (`controller.swift`, `app-state.swift`, `speaker-resume-labels.swift`).
+- [x] T017 The mode and the ledger in the CLI payload (`transcriber-cli/cli.swift`).
+- [x] T018 Three suites (`tests/transcriber-tests/meeting-capture-mode-tests.swift`).
 
 UI step, built on the hook in `plan.md` section 5:
 
 - [x] T030 The control, its copy and the live switch state: two icon segments (`person.2.wave.2`, `person.2`), Command-L, the pending and refused state (`meeting-capture-mode-control.swift`).
 - [x] T031 Today band: upcoming and live cards end their time line with the mini control, the footer keeps its action and key cap (`meetings-today-overview.swift`, `meetings-view.swift`).
 - [x] T032 Command K and Command-L: "Switch to In person" or "Switch to Live meeting" on a focused card and a live meeting, on the list and the meeting page (`meetings-view.swift`, `meetings-list-layout.swift`, `meeting-detail-chrome.swift`).
-- [x] T033 Live meeting page: the control beside Stop, the mode on the recording tag, a refusal in the bar and an amber mark (`meeting-detail-view.swift`, `app-state.swift`, `muesli-controller.swift`).
+- [x] T033 Live meeting page: the control beside Stop, the mode on the recording tag, a refusal in the bar and an amber mark (`meeting-detail-view.swift`, `app-state.swift`, `controller.swift`).
 - [x] T034 Floating and notch live transcript: the control beside Pause with matching AppKit hit zones; the pill itself has no meeting buttons, so its panel carries the control (`floating-meeting-transcript-panel.swift`, `floating-indicator-controller.swift`, `notch-indicator-controller.swift`).
 - [x] T035 Meeting header: the stored mode and a one-switch ledger in the meta line, every stretch in its tooltip (`meeting-detail-view.swift`, `meeting-detail-chrome.swift`).
-- [x] T036 Notification: a Record as section in the chevron menu, because the 344 by 60 card has no room beside its 144 point text column and split button (`meeting-notification-controller.swift`, `muesli-controller.swift`).
+- [x] T036 Notification: a Record as section in the chevron menu, because the 344 by 60 card has no room beside its 144 point text column and split button (`meeting-notification-controller.swift`, `controller.swift`).
 - [x] T037 Settings: Capture mode under Meetings, Recording, rendered from the existing definition; Shortcuts rows (`settings-view.swift`, `settings-section-list.swift`, `shortcuts-table-layout.swift`).
 - [x] T038 Tests and gate filter: `MeetingCaptureModeControlTests` for the control state, the refused-switch readback, resolution, summary, key, actions, panel zones and notification menu (`meeting-capture-mode-control-tests.swift`, `scripts/fork.sh`).
 - [x] T039 Docs: catalog entry, playbook MUE-271, Today and floating transcript entries, user guide, Shortcuts page and the pending app changelog.
@@ -73,10 +73,10 @@ UI step, built on the hook in `plan.md` section 5:
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T020 SwiftPM build of the package. Verify: `cd muesli-app/native/muesli-native && nice -n 10 swift build` exits 0.
-- [x] T021 Gate twice from this tree into `W/gate1.log` and `W/gate2.log`, with `~/Library/Caches/muesli-fork-recovery-cm`. Verify: each log's last line reads `gate exit=0`.
-- [x] T022 Release build. Verify: `MUESLI_FORK_CACHE=~/Library/Caches/muesli-fork-recovery-cm bash scripts/fork.sh build` prints its ok line.
-- [x] T023 Commit on branch `capture-mode`. Verify: `git -C ~/muesli-recovery/cm log --oneline -1` names this change.
+- [x] T020 SwiftPM build of the package. Verify: `cd transcriber-app/native && nice -n 10 swift build` exits 0.
+- [x] T021 Gate twice from this tree into `W/gate1.log` and `W/gate2.log`, with `~/Library/Caches/transcriber-fork-recovery-cm`. Verify: each log's last line reads `gate exit=0`.
+- [x] T022 Release build. Verify: `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-cm bash scripts/fork.sh build` prints its ok line.
+- [x] T023 Commit on branch `capture-mode`. Verify: `git -C ~/transcriber-recovery/cm log --oneline -1` names this change.
 - [x] T040 Screenshots from the fixture harness only (`W/render.sh`, synthetic `CFFIXED_USER_HOME`). Verify: `W/rb-render-full.log` prints `wrote 149 pictures` and `render exit=0`; `W/rb-check_set.log` prints `pngs=149 linked=149` and `RESULT: PASS`.
 - [x] T041 UI build, gates and release on the tree rebased onto main `1f54674`. Verify: `W/rb-build1.log` `exit=0`; `W/rb-gate1.log` and `W/rb-gate2.log` end `gate exit=0`; `W/rb-build-release.log` prints the ok line.
 - [x] T042 Patch against main. Verify: `scratch/capture-mode.patch` passes `git apply --cached --check` on a temporary index of main and the applied tree equals the clone's `e2f116d`.
@@ -88,24 +88,24 @@ UI step, built on the hook in `plan.md` section 5:
 ## Verification Summary
 
 Every gate line, with the command that produced it. Rows are filled from the logs in
-`~/muesli-recovery/cm-work`, never from memory.
+`~/transcriber-recovery/cm-work`, never from memory.
 
 | Gate | Command | Expected |
 |------|---------|----------|
-| Build | `cd muesli-app/native/muesli-native && nice -n 10 swift build` | exit 0 |
-| Gate 1 | `gate.sh ~/muesli-recovery/cm ~/muesli-recovery/cm-work/gate1.log ~/Library/Caches/muesli-fork-recovery-cm` | `gate exit=0` |
+| Build | `cd transcriber-app/native && nice -n 10 swift build` | exit 0 |
+| Gate 1 | `gate.sh ~/transcriber-recovery/cm ~/transcriber-recovery/cm-work/gate1.log ~/Library/Caches/transcriber-fork-recovery-cm` | `gate exit=0` |
 | Gate 2 | the same with `gate2.log` | `gate exit=0` |
-| Release | `MUESLI_FORK_CACHE=~/Library/Caches/muesli-fork-recovery-cm bash scripts/fork.sh build` | the ok line |
+| Release | `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-cm bash scripts/fork.sh build` | the ok line |
 
 Observed: build `exit=0`; gate 1 `gate exit=0 seconds=364`, `Test run with 2287 tests in 209
 suites passed`; gate 2 `gate exit=0 seconds=79`, the same counts; release build
-`ok ... stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`.
+`ok ... stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`.
 The three capture-mode suites ran inside both gates alongside the rest of `TEST_FILTERS`.
 
 UI step, after rebasing both commits onto main `1f54674` (engine `ffa0ac2`, UI `367c366`): build
 `exit=0` (`rb-build1.log`); gate 1 `gate exit=0 seconds=77` and gate 2 `gate exit=0 seconds=47`,
 both `Test run with 2316 tests in 212 suites passed`, with the four capture-mode suites in each;
-release build `ok ... stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`
+release build `ok ... stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`
 (`rb-build-release.log`); screenshots `wrote 149 pictures`, `check_set.py` `RESULT: PASS`. Before
 the rebase, on `db2ba09`, gate 2 failed only in `Dictionary CLI write` and `Dictionary external
 change`, which passed in their `--rerun` logs (`ui-gate2-flakes*.log`).
@@ -116,7 +116,7 @@ change`, which passed in their `--rerun` logs (`ui-gate2-flakes*.log`).
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [x] The mode is stored on the meeting row and readable through `muesli-cli meetings`.
+- [x] The mode is stored on the meeting row and readable through `transcriber-cli meetings`.
 - [x] In person opens no system tap and records the mic alone.
 - [x] A live switch keeps both halves and records the boundary.
 - [x] The default rule, the per-event memory and the switch state machine have tests.
@@ -183,5 +183,5 @@ command that produced it.
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] One new `muesli-core` file, one new app file, one new test file; every other edit is in an existing file.
+- [x] One new `transcriber-core` file, one new app file, one new test file; every other edit is in an existing file.
 <!-- /ANCHOR:file-org -->

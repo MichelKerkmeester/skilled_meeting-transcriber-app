@@ -1,15 +1,15 @@
 ---
-title: "Tasks: Muesli improvement research"
-description: "Ordered tasks for the five Muesli quick wins. Each task names one file, its line range and a verify command with its expected output."
+title: "Tasks: Skilled Transcriber improvement research"
+description: "Ordered tasks for the five Skilled Transcriber quick wins. Each task names one file, its line range and a verify command with its expected output."
 trigger_phrases:
-  - "muesli quick wins tasks"
-  - "muesli export move tasks"
-  - "muesli gitignore database copies"
-  - "muesli quick wins"
+  - "Skilled Transcriber quick wins tasks"
+  - "Skilled Transcriber export move tasks"
+  - "Skilled Transcriber gitignore database copies"
+  - "Skilled Transcriber quick wins"
 importance_tier: "normal"
 contextType: "general"
 ---
-# Tasks: Muesli improvement research
+# Tasks: Skilled Transcriber improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
@@ -28,7 +28,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-Run every command from the system root. `$FX` is `${TMPDIR:-/tmp}/muesli-fx`, the fixture folder T001 builds. `$PK` is `specs/system/008-improvement-research`. No task opens the live library or runs `muesli-cli`.
+Run every command from the system root. `$FX` is `${TMPDIR:-/tmp}/transcriber-fx`, the fixture folder T001 builds. `$PK` is `specs/system/008-improvement-research`. No task opens the live library or runs `transcriber-cli`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -46,13 +46,13 @@ Run every command from the system root. `$FX` is `${TMPDIR:-/tmp}/muesli-fx`, th
 ## Phase 2: Implementation
 
 - [x] T003 Start the export move on the success path only: change `finally:` to `else:` and keep the indented `try` and `except OSError` body, with a one-line comment that the move starts only after a filing that returned (`scripts/file_new_meeting.py:414-419`). Verify: `python3 -I $PK/scratch/hook-order-check.py 2>&1 | tail -2` prints `failed filing (exit, moves started): (1, 0)` then `filed (exit, moves started): (0, 1)`, and `python3 -m py_compile scripts/file_new_meeting.py` exits 0. Evidence: hook check prints `(1, 0)` then `(0, 1)`, `py_compile` exit 0.
-- [x] T004 [P] Add the restore recipe to rollback step 4: quit Muesli, copy the dated backup (`muesli-backup-<date>-before-<reason>.db`, or the path `move_meetings.py` prints) over `muesli.db` and delete `muesli.db-wal` and `muesli.db-shm` beside it (`SKILL.md:58`). Verify: `sed -n 58p SKILL.md | rg -o 'muesli-backup-<date>-before-<reason>\.db|muesli\.db-wal|muesli\.db-shm' | sort -u | wc -l` prints 3. Evidence: the check prints 3.
+- [x] T004 [P] Add the restore recipe to rollback step 4: quit Skilled Transcriber, copy the dated backup (`transcriber-backup-<date>-before-<reason>.db`, or the path `move_meetings.py` prints) over `transcriber.db` and delete `transcriber.db-wal` and `transcriber.db-shm` beside it (`SKILL.md:58`). Verify: `sed -n 58p SKILL.md | rg -o 'transcriber-backup-<date>-before-<reason>\.db|Skilled Transcriber\.db-wal|Skilled Transcriber\.db-shm' | sort -u | wc -l` prints 3. Evidence: the check prints 3.
 - [x] T005 [P] Name the unread action headings in a constant `UNREAD_ACTION_SECTIONS = ("Commitments", "Next Steps", "Decision and Next Steps")` beside `RECAP_SECTIONS`, and after `split_sections(notes)` print one stderr line per meeting and present heading, reading `Warning: meeting <id> has a "<heading>" section that --open-actions does not read. Only "Action Items" is.` (`scripts/collect_meetings.py:40-46` and `:196-197`). Verify: `python3 -I scripts/collect_meetings.py --open-actions --db $FX/fx.db --from 2026-11-30 --to 2026-12-02 2>&1 >/dev/null | rg -c 'meeting 1 has a "Commitments"'` prints 1, and the same command with `2>/dev/null | rg -c '^### '` prints 2. Evidence: warning count 1, stdout `### ` count 2. Both failed before the edit.
 - [x] T006 [P] State the warning in the open-items feature entry, in the paragraph that says it reads the `Action Items` section (`feature-catalog/operations/open-action-items.md:24`). Verify: `rg -c 'Commitments' feature-catalog/operations/open-action-items.md` prints 1. Evidence: `rg -c Commitments` prints 1.
 - [x] T007 [P] Reject `.` and `..` parts in the export path builder: compute `part = name.replace("/", "-").strip()` and append `part` unless it is empty, `.` or `..`, in which case append `Untitled` (`scripts/export_notes.py:176-179`). Verify: `python3 -I scripts/export_notes.py --all --dry-run --db $FX/fx.db --out $FX/out | rg -c '^wrote   Untitled/'` prints 2, the same command piped to `rg -c '^wrote   \.'` prints 0, and `ls $FX/out | wc -l` prints 0 because a dry run writes nothing. Evidence: `Untitled/` count 2, no `wrote   .` line, `ls $FX/out | wc -l` prints 0, `py_compile` exit 0.
 - [x] T008 [P] State the `Untitled` rule in the guards section of the export entry (`feature-catalog/filing/notes-export-tree.md:31`). Verify: `rg -c 'Untitled' feature-catalog/filing/notes-export-tree.md` prints at least 1. Evidence: `rg -c Untitled` prints 1.
 - [x] T009 [P] State the guarded export start in the hook entry, in the paragraph that mentions the journal and `--dry-run` (`feature-catalog/filing/post-meeting-hook.md:33`). Verify: `rg -c 'only after the filing' feature-catalog/filing/post-meeting-hook.md` prints 1. Evidence: `rg -c "only after the filing"` prints 1.
-- [x] T010 [P] Add the four ignore rules in one commented block after the `meeting-notes/` block: `*.db`, `*.db-wal`, `*.db-shm` and `/config.json` (`.gitignore:13`). Verify: `git check-ignore -v muesli.db muesli.db-wal muesli.db-shm config.json | wc -l` prints 4, `git ls-files -ci --exclude-standard | wc -l` prints 0 and `git check-ignore scripts/config.json; echo $?` prints 1. Evidence: `git check-ignore -v` prints 4 lines, `git ls-files -ci --exclude-standard` prints 0, `scripts/config.json` exits 1.
+- [x] T010 [P] Add the four ignore rules in one commented block after the `meeting-notes/` block: `*.db`, `*.db-wal`, `*.db-shm` and `/config.json` (`.gitignore:13`). Verify: `git check-ignore -v transcriber.db transcriber.db-wal transcriber.db-shm config.json | wc -l` prints 4, `git ls-files -ci --exclude-standard | wc -l` prints 0 and `git check-ignore scripts/config.json; echo $?` prints 1. Evidence: `git check-ignore -v` prints 4 lines, `git ls-files -ci --exclude-standard` prints 0, `scripts/config.json` exits 1.
 
 <!-- /ANCHOR:phase-2 -->
 ---

@@ -3,7 +3,7 @@
   "description": "Second Raycast layout step: the meeting page with a slim header, action bar and Command-K panel, plus the list gaps of the first step",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "keyboard",
     "meeting detail",
     "action panel",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-meeting-detail",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

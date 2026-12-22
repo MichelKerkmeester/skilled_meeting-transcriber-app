@@ -1,6 +1,6 @@
 ---
 title: "Personal Spec Archive"
-description: "Archive for your own finished or dropped spec folders on the Muesli Meetings system. Git tracks only this README and .gitkeep."
+description: "Archive for your own finished or dropped spec folders on the Skilled Transcriber Meetings system. Git tracks only this README and .gitkeep."
 trigger_phrases:
   - "personal spec archive"
   - "archive my spec folders"

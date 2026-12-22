@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -171,7 +163,7 @@
     ],
     "causal_summary": "Our app reads the Mac calendars through EventKit and one Google account",
     "created_at": "2026-12-18T21:15:27.807Z",
-    "last_save_at": "2026-12-18T21:15:27.819Z",
+    "last_save_at": "2026-12-22T09:40:12.017Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -179,12 +171,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:6c267abda38aae93d6c7afe11e0e4e8cfcd53f5d20f47f4c7337499873d5c654",
+    "source_fingerprint": "sha256:ffde50dd97698b5682f13c66d76a1b6b6fe7f814ae240783d585b8a6b3e65d22",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "eef94cf4749359f0bea7f14c2c31f609959854df96a9c24f59a972552331d152",
+      "spec.md": "78e6f276298f5d55916eb88ae2a3f738a0d1875559954e44308b173e1eeec241",
       "plan.md": "250e46f9fac00f865ef123cfe4e3d8bb9e6e9083d9db18652c0834653bcaaa04",
-      "tasks.md": "112af8f7b18736f50f396f82bf26155b145ea30a1942da9143627f754ab0a93e"
+      "tasks.md": "a48f381ae808bc47a659a39a8ce716a61a833b11cc39dabd6cfe2a3f2fcef4c7"
     },
     "last_active_child_id": null,
     "last_active_at": null

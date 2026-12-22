@@ -1,10 +1,10 @@
 {
   "level": "2",
   "specFolder": "system/006-slack-call-auto-record",
-  "description": "Fork Muesli so a detected Slack huddle starts recording without a click",
+  "description": "Fork Skilled Transcriber so a detected Slack huddle starts recording without a click",
   "keywords": [
     "fork",
-    "muesli",
+    "Skilled Transcriber",
     "detected",
     "slack",
     "huddle",
@@ -18,7 +18,7 @@
   "folderSlug": "slack-call-auto-record",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 3,
   "memoryNameHistory": [

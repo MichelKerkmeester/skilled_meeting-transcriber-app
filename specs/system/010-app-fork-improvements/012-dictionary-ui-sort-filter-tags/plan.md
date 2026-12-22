@@ -20,19 +20,19 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
-| **Framework** | `Codable` in `MuesliCore`, SwiftUI in `MuesliNativeApp`, `Date.ISO8601FormatStyle` for the date string |
-| **Storage** | `custom_words` in the Muesli `config.json`. Each entry may gain `added_at` and `tags`. No new key at the top of the config, no `UserDefaults` key and no new file |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with `swift test --filter 'CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests'` |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
+| **Framework** | `Codable` in `TranscriberCore`, SwiftUI in `TranscriberApp`, `Date.ISO8601FormatStyle` for the date string |
+| **Storage** | `custom_words` in the Skilled Transcriber `config.json`. Each entry may gain `added_at` and `tags`. No new key at the top of the config, no `UserDefaults` key and no new file |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests'` |
 
 ### Overview
-The entry type gains two optional fields that decode leniently and are left out of the encoding when empty, so an entry without them is written exactly as before. One new file in `MuesliCore` holds tag normalization, the date format and the stamp. One new file in the app holds sorting, search, filters, labels, selection and the tag and delete edits as pure functions, and a second one holds the session state object, three controller functions and five views. `DictionaryView.swift` places those views and keeps a word's date and tags when a row is saved. The codec carries both fields through export and import. One line in `MuesliController.swift` stamps an accepted suggestion.
+The entry type gains two optional fields that decode leniently and are left out of the encoding when empty, so an entry without them is written exactly as before. One new file in `TranscriberCore` holds tag normalization, the date format and the stamp. One new file in the app holds sorting, search, filters, labels, selection and the tag and delete edits as pure functions, and a second one holds the session state object, three controller functions and five views. `DictionaryView.swift` places those views and keeps a word's date and tags when a row is saved. The codec carries both fields through export and import. One line in `TranscriberController.swift` stamps an accepted suggestion.
 
 ### Patch
-- **File**: `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch`
+- **File**: `transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch`
 - **Size estimate**: L by the parent's scale, about 700 source lines and 350 test lines in 4 changed source files, 3 new source files and 2 new test files. The final review's scratch build counted 706 added source lines and 353 test lines. 575 of the source lines are in the three new files
 - **Applies after**: every patch with a lower number. It is saved in the authoring clone on top of them.
-- **Earlier patches**: `CustomWordMatcher.swift`, `CustomWordDictionary.swift` and `DictionaryView.swift` are shared with patch 0004. `MuesliController.swift` is shared with patches 0001, 0003, 0007 and 0013, and this phase changes one line there, more than 390 lines from the nearest hunk of any of them. No file is shared with patch 0013 besides the controller.
+- **Earlier patches**: `CustomWordMatcher.swift`, `CustomWordDictionary.swift` and `DictionaryView.swift` are shared with patch 0004. `TranscriberController.swift` is shared with patches 0001, 0003, 0007 and 0013, and this phase changes one line there, more than 390 lines from the nearest hunk of any of them. No file is shared with patch 0013 besides the controller.
 
 ### Unknowns
 - Resolved by the final review of 2026-12-05: the view file, the six hunks in `DictionaryView.swift`, the controller line and both test files compile. A scratch copy of the tree with this contract applied built with no warning in a changed or new file, and all 24 new tests passed. The contract below holds the code that was built.
@@ -48,11 +48,11 @@ The entry type gains two optional fields that decode leniently and are left out 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `ls muesli-app/fork/patches | wc -l` prints 13, so every earlier patch is saved
-- [ ] `grep -c 'thresholdRange' muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift` prints 1 or more, so patch 0004 of phase 002 is in the tree
-- [ ] `ls muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingVocabulary.swift` prints the path, so patch 0013 of phase 011 is in the tree
+- [ ] `ls transcriber-app/fork/patches | wc -l` prints 13, so every earlier patch is saved
+- [ ] `grep -c 'thresholdRange' transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift` prints 1 or more, so patch 0004 of phase 002 is in the tree
+- [ ] `ls transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingVocabulary.swift` prints the path, so patch 0013 of phase 011 is in the tree
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
-- [ ] `git status --short -- muesli-app scripts/fork.sh` prints nothing, because every earlier phase is committed
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` prints nothing, because every earlier phase is committed
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -84,12 +84,12 @@ The config holds the word list. The screen reads it, asks `DictionaryBrowser.vis
 
 Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so the implementation needs no guesswork. The names, the wording and the code blocks below are binding.
 
-**What was run.** A scratch folder outside the repository held the tree's `CustomWordMatcher.swift` and `CustomWordDictionary.swift` with the changes below, the new `CustomWordMetadata.swift` and the new `DictionaryBrowser.swift`, each as the code blocks below give them. `swiftc` 6.3.3 compiled them and a scratch program checked 70 values, which are the values of tests 1 to 12 of the first suite and tests 1 to 10 of the second. All 70 held. A second scratch build of the two unchanged tree files gave the before values for the byte comparison. `scripts/vocabulary.py export` ran on a fixture config in the scratch folder. Nothing here read the Muesli support folder, `meeting-notes/` or `local-settings.json`, and `muesli-cli` was not run.
+**What was run.** A scratch folder outside the repository held the tree's `CustomWordMatcher.swift` and `CustomWordDictionary.swift` with the changes below, the new `CustomWordMetadata.swift` and the new `DictionaryBrowser.swift`, each as the code blocks below give them. `swiftc` 6.3.3 compiled them and a scratch program checked 70 values, which are the values of tests 1 to 12 of the first suite and tests 1 to 10 of the second. All 70 held. A second scratch build of the two unchanged tree files gave the before values for the byte comparison. `scripts/vocabulary.py export` ran on a fixture config in the scratch folder. Nothing here read the Skilled Transcriber support folder, `meeting-notes/` or `local-settings.json`, and `transcriber-cli` was not run.
 
-**What the final review ran.** On 2026-12-05 the review applied this whole contract to a scratch copy of the tree with patches 0001 to 0006, outside the repository and outside the shared cache, and built the test bundle with `swift build --build-tests` on Swift 6.3.3. Each test file failed to compile before its sources, as tasks T010 and T016 expect. With the sources in place `CustomWordMetadataTests` and `DictionaryBrowserTests` passed with 12 tests each and the phase filter passed with 65 tests in 6 suites. No changed or new file gave a warning and `MuesliController.swift` kept its 9. With the controller line taken out again, `acceptedSuggestionGetsAnAddedDate` failed and the 11 other tests of its suite passed. Every `grep` and `numstat` value in `tasks.md` and `acceptance-criteria.md` was read from that scratch tree. The views were compiled and not looked at, because no screen was opened.
+**What the final review ran.** On 2026-12-05 the review applied this whole contract to a scratch copy of the tree with patches 0001 to 0006, outside the repository and outside the shared cache, and built the test bundle with `swift build --build-tests` on Swift 6.3.3. Each test file failed to compile before its sources, as tasks T010 and T016 expect. With the sources in place `CustomWordMetadataTests` and `DictionaryBrowserTests` passed with 12 tests each and the phase filter passed with 65 tests in 6 suites. No changed or new file gave a warning and `TranscriberController.swift` kept its 9. With the controller line taken out again, `acceptedSuggestionGetsAnAddedDate` failed and the 11 other tests of its suite passed. Every `grep` and `numstat` value in `tasks.md` and `acceptance-criteria.md` was read from that scratch tree. The views were compiled and not looked at, because no screen was opened.
 
 - **Comments.** The patch adds no code comment. Several checks count words in the patch, and a comment would move those counts.
-- **Entry type.** In `$S/MuesliCore/CustomWordMatcher.swift` the struct `CustomWord` changes at five places and nowhere else. The lines of patch 0004, `thresholdRange` and `clampedThreshold`, stay as they are.
+- **Entry type.** In `$S/TranscriberCore/CustomWordMatcher.swift` the struct `CustomWord` changes at five places and nowhere else. The lines of patch 0004, `thresholdRange` and `clampedThreshold`, stay as they are.
   1. After `public var matchingThreshold: Double = 0.85` at line 9, two stored properties: `public var addedAt: Date?` and `public var tags: [String] = []`.
   2. In `CodingKeys`, after the `matchingThreshold` case at line 15: `case addedAt = "added_at"` and `case tags`.
   3. The initializer at line 18 gains two parameters with defaults at the end: `addedAt: Date? = nil, tags: [String] = []`. Its body gains two lines after the threshold line: `self.addedAt = addedAt.map(Self.wholeSecond)` and `self.tags = Self.normalizedTags(tags)`.
@@ -112,7 +112,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
           if !tags.isEmpty { try c.encode(tags, forKey: .tags) }
       }
   ```
-- **New core file.** `$S/MuesliCore/CustomWordMetadata.swift` holds exactly this:
+- **New core file.** `$S/TranscriberCore/CustomWordMetadata.swift` holds exactly this:
 
   ```swift
   import Foundation
@@ -150,18 +150,18 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
   }
   ```
   A date is always a whole second, so an entry is equal to itself after a save and a load. Tag identity ignores case and keeps the first spelling. `formatted(.iso8601)` gives `2027-01-15T08:00:00Z` for 1,800,000,000 seconds since 1970.
-- **Codec.** In `$S/MuesliCore/CustomWordDictionary.swift`:
+- **Codec.** In `$S/TranscriberCore/CustomWordDictionary.swift`:
   1. Line 121 becomes `public static func merge(_ imported: [CustomWord], into existing: [CustomWord], now: Date = Date()) -> MergeResult {`. Every call site keeps compiling, because the parameter has a default.
   2. The `normalizedWord` at lines 142-147 gains `addedAt: importedWord.addedAt` and `tags: importedWord.tags` after its `matchingThreshold` argument.
   3. The `updated` word at lines 152-157 gains `addedAt: existingWord.addedAt ?? normalizedWord.addedAt` and `tags: existingWord.tags + normalizedWord.tags`. The initializer removes the doubles, so the existing tags come first.
   4. The new word at lines 170-174 gains `addedAt: normalizedWord.addedAt ?? now` and `tags: normalizedWord.tags`.
   5. `PortableCustomWord` at lines 196-212 gains `let addedAt: String?` and `let tags: [String]?`, the coding keys `case addedAt = "added_at"` and `case tags`, and in its initializer `self.addedAt = word.addedAt.map(CustomWord.addedAtString(from:))` and `self.tags = word.tags.isEmpty ? nil : word.tags`. Its synthesized encoder leaves out a `nil`, so an entry without date and tags exports the same three keys as before.
   6. `decodeReportingAdjustments`, the error cases and the doc comments get no change. A wrong type in a new field is not an import error: the field reads as absent.
-- **New logic file.** `$S/MuesliNativeApp/DictionaryBrowser.swift` holds exactly this. The planner's scratch build compiled it in one module with the core files, so it ran without the `import MuesliCore` line. The final review built it with that line, inside the app module:
+- **New logic file.** `$S/TranscriberApp/DictionaryBrowser.swift` holds exactly this. The planner's scratch build compiled it in one module with the core files, so it ran without the `import TranscriberCore` line. The final review built it with that line, inside the app module:
 
   ```swift
   import Foundation
-  import MuesliCore
+  import TranscriberCore
 
   enum DictionarySort: String, CaseIterable, Identifiable, Sendable {
       case newest, oldest, alphabetical, reverseAlphabetical
@@ -381,11 +381,11 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
       }
   }
   ```
-- **New view file.** `$S/MuesliNativeApp/DictionaryBrowserViews.swift` holds exactly the block below, 322 lines. The final review wrote it from the planned interface and built it, so copy it as it stands. Each view is internal, not private, because `DictionaryView.swift` uses it. The state object follows `CotypistSetup.shared` at `ModelsView.swift:117`. It lives for the app session and writes nothing.
+- **New view file.** `$S/TranscriberApp/DictionaryBrowserViews.swift` holds exactly the block below, 322 lines. The final review wrote it from the planned interface and built it, so copy it as it stands. Each view is internal, not private, because `DictionaryView.swift` uses it. The state object follows `CotypistSetup.shared` at `ModelsView.swift:117`. It lives for the app session and writes nothing.
 
   ```swift
   import SwiftUI
-  import MuesliCore
+  import TranscriberCore
 
   enum DictionaryBrowserMetrics {
       static let selectionWidth: CGFloat = 22
@@ -400,7 +400,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
   }
 
   @MainActor
-  extension MuesliController {
+  extension TranscriberController {
       func removeCustomWords(ids: Set<UUID>) {
           guard !ids.isEmpty else { return }
           updateConfig { $0.customWords = DictionaryEdits.removing(ids: ids, from: $0.customWords) }
@@ -436,23 +436,23 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
           )
       }
 
-      private func barButton(_ title: String, tint: Color = MuesliTheme.textPrimary, action: @escaping () -> Void) -> some View {
+      private func barButton(_ title: String, tint: Color = TranscriberTheme.textPrimary, action: @escaping () -> Void) -> some View {
           Button(action: action) {
               Text(title)
-                  .font(MuesliTheme.caption())
+                  .font(TranscriberTheme.caption())
                   .foregroundStyle(tint)
-                  .padding(.horizontal, MuesliTheme.spacing8)
-                  .padding(.vertical, MuesliTheme.spacing4)
+                  .padding(.horizontal, TranscriberTheme.spacing8)
+                  .padding(.vertical, TranscriberTheme.spacing4)
           }
-          .buttonStyle(.muesli(.secondary))
+          .buttonStyle(.Skilled Transcriber(.secondary))
       }
 
       var body: some View {
-          VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-              HStack(spacing: MuesliTheme.spacing8) {
+          VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+              HStack(spacing: TranscriberTheme.spacing8) {
                   Image(systemName: "magnifyingglass")
                       .font(.system(size: 12, weight: .medium))
-                      .foregroundStyle(MuesliTheme.textTertiary)
+                      .foregroundStyle(TranscriberTheme.textTertiary)
                       .accessibilityHidden(true)
                   TextField("Search words and replacements", text: $query.search)
                       .textFieldStyle(.roundedBorder)
@@ -464,7 +464,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                   }
                   .fixedSize()
               }
-              HStack(spacing: MuesliTheme.spacing8) {
+              HStack(spacing: TranscriberTheme.spacing8) {
                   Picker("Replacement", selection: $query.replacement) {
                       ForEach(DictionaryReplacementFilter.allCases) { filter in
                           Text(filter.title).tag(filter)
@@ -491,17 +491,17 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                   if query.isFiltering {
                       barButton("Clear filters") { query.clearFilters() }
                   }
-                  Spacer(minLength: MuesliTheme.spacing8)
+                  Spacer(minLength: TranscriberTheme.spacing8)
                   Text(DictionaryBrowser.countLabel(visible: visibleCount, total: totalCount))
-                      .font(MuesliTheme.caption())
-                      .foregroundStyle(MuesliTheme.textSecondary)
+                      .font(TranscriberTheme.caption())
+                      .foregroundStyle(TranscriberTheme.textSecondary)
                       .lineLimit(1)
               }
               if selectedCount > 0 {
-                  HStack(spacing: MuesliTheme.spacing8) {
+                  HStack(spacing: TranscriberTheme.spacing8) {
                       Text("\(selectedCount) selected")
-                          .font(MuesliTheme.captionMedium())
-                          .foregroundStyle(MuesliTheme.textPrimary)
+                          .font(TranscriberTheme.captionMedium())
+                          .foregroundStyle(TranscriberTheme.textPrimary)
                       barButton("Add tag") { isAddingTag = true }
                           .popover(isPresented: $isAddingTag, arrowEdge: .bottom) {
                               DictionaryTagEditor(
@@ -514,14 +514,14 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                                   onRemove: { _ in }
                               )
                           }
-                      barButton("Delete", tint: MuesliTheme.recording, action: onDeleteSelection)
+                      barButton("Delete", tint: TranscriberTheme.recording, action: onDeleteSelection)
                       barButton("Clear selection", action: onClearSelection)
                       Spacer(minLength: 0)
                   }
               }
           }
-          .padding(.horizontal, MuesliTheme.spacing16)
-          .padding(.vertical, MuesliTheme.spacing12)
+          .padding(.horizontal, TranscriberTheme.spacing16)
+          .padding(.vertical, TranscriberTheme.spacing12)
       }
   }
 
@@ -534,7 +534,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
           Button(action: action) {
               Image(systemName: isOn ? "checkmark.square.fill" : "square")
                   .font(.system(size: 14))
-                  .foregroundStyle(isOn ? MuesliTheme.accent : MuesliTheme.textTertiary)
+                  .foregroundStyle(isOn ? TranscriberTheme.accent : TranscriberTheme.textTertiary)
                   .frame(width: DictionaryBrowserMetrics.selectionWidth, height: DictionaryBrowserMetrics.selectionWidth)
                   .contentShape(Rectangle())
           }
@@ -557,27 +557,27 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
           Button {
               isPresented = true
           } label: {
-              HStack(spacing: MuesliTheme.spacing4) {
+              HStack(spacing: TranscriberTheme.spacing4) {
                   if tags.isEmpty {
                       Image(systemName: "tag")
                           .font(.system(size: 11))
-                          .foregroundStyle(MuesliTheme.textTertiary)
+                          .foregroundStyle(TranscriberTheme.textTertiary)
                   } else {
                       ForEach(Array(tags.prefix(DictionaryBrowserMetrics.visibleChipLimit)), id: \.self) { tag in
                           Text(tag)
-                              .font(MuesliTheme.metadata())
-                              .foregroundStyle(MuesliTheme.textSecondary)
+                              .font(TranscriberTheme.metadata())
+                              .foregroundStyle(TranscriberTheme.textSecondary)
                               .lineLimit(1)
                               .truncationMode(.tail)
                               .padding(.horizontal, 6)
                               .padding(.vertical, 3)
-                              .background(MuesliTheme.surfacePrimary)
+                              .background(TranscriberTheme.surfacePrimary)
                               .clipShape(Capsule())
                       }
                       if tags.count > DictionaryBrowserMetrics.visibleChipLimit {
                           Text("+\(tags.count - DictionaryBrowserMetrics.visibleChipLimit)")
-                              .font(MuesliTheme.metadata())
-                              .foregroundStyle(MuesliTheme.textTertiary)
+                              .font(TranscriberTheme.metadata())
+                              .foregroundStyle(TranscriberTheme.textTertiary)
                               .fixedSize()
                       }
                   }
@@ -618,21 +618,21 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
       }
 
       var body: some View {
-          VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+          VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
               if !tags.isEmpty {
-                  VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                  VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                       ForEach(tags, id: \.self) { tag in
-                          HStack(spacing: MuesliTheme.spacing4) {
+                          HStack(spacing: TranscriberTheme.spacing4) {
                               Text(tag)
-                                  .font(MuesliTheme.caption())
-                                  .foregroundStyle(MuesliTheme.textPrimary)
+                                  .font(TranscriberTheme.caption())
+                                  .foregroundStyle(TranscriberTheme.textPrimary)
                                   .lineLimit(1)
                               Button {
                                   onRemove(tag)
                               } label: {
                                   Image(systemName: "xmark")
                                       .font(.system(size: 9, weight: .bold))
-                                      .foregroundStyle(MuesliTheme.textTertiary)
+                                      .foregroundStyle(TranscriberTheme.textTertiary)
                               }
                               .buttonStyle(.plain)
                               .help("Remove tag \(tag)")
@@ -640,7 +640,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                           }
                           .padding(.horizontal, 8)
                           .padding(.vertical, 4)
-                          .background(MuesliTheme.surfacePrimary)
+                          .background(TranscriberTheme.surfacePrimary)
                           .clipShape(Capsule())
                       }
                   }
@@ -650,8 +650,8 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                   .onSubmit(submitDraft)
               if !unusedTags.isEmpty {
                   Text("Existing tags")
-                      .font(MuesliTheme.caption())
-                      .foregroundStyle(MuesliTheme.textTertiary)
+                      .font(TranscriberTheme.caption())
+                      .foregroundStyle(TranscriberTheme.textTertiary)
                   ScrollView {
                       VStack(alignment: .leading, spacing: 2) {
                           ForEach(unusedTags, id: \.self) { tag in
@@ -659,8 +659,8 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                                   onAdd(tag)
                               } label: {
                                   Text(tag)
-                                      .font(MuesliTheme.caption())
-                                      .foregroundStyle(MuesliTheme.textPrimary)
+                                      .font(TranscriberTheme.caption())
+                                      .foregroundStyle(TranscriberTheme.textPrimary)
                                       .lineLimit(1)
                                       .frame(maxWidth: .infinity, alignment: .leading)
                                       .padding(.vertical, 3)
@@ -674,7 +674,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                   .frame(height: min(CGFloat(unusedTags.count) * 24, 168))
               }
           }
-          .padding(MuesliTheme.spacing16)
+          .padding(TranscriberTheme.spacing16)
           .frame(width: 240)
       }
   }
@@ -683,27 +683,27 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
       let onClear: () -> Void
 
       var body: some View {
-          VStack(spacing: MuesliTheme.spacing8) {
+          VStack(spacing: TranscriberTheme.spacing8) {
               Image(systemName: "line.3.horizontal.decrease.circle")
                   .font(.system(size: 28))
-                  .foregroundStyle(MuesliTheme.textTertiary)
+                  .foregroundStyle(TranscriberTheme.textTertiary)
               Text("No words match")
-                  .font(MuesliTheme.body())
-                  .foregroundStyle(MuesliTheme.textSecondary)
+                  .font(TranscriberTheme.body())
+                  .foregroundStyle(TranscriberTheme.textSecondary)
               Text("Change the search or clear the filters.")
-                  .font(MuesliTheme.caption())
-                  .foregroundStyle(MuesliTheme.textTertiary)
+                  .font(TranscriberTheme.caption())
+                  .foregroundStyle(TranscriberTheme.textTertiary)
               Button(action: onClear) {
                   Text("Clear filters")
-                      .font(MuesliTheme.caption())
-                      .foregroundStyle(MuesliTheme.textPrimary)
-                      .padding(.horizontal, MuesliTheme.spacing8)
-                      .padding(.vertical, MuesliTheme.spacing4)
+                      .font(TranscriberTheme.caption())
+                      .foregroundStyle(TranscriberTheme.textPrimary)
+                      .padding(.horizontal, TranscriberTheme.spacing8)
+                      .padding(.vertical, TranscriberTheme.spacing4)
               }
-              .buttonStyle(.muesli(.secondary))
+              .buttonStyle(.Skilled Transcriber(.secondary))
           }
           .frame(maxWidth: .infinity)
-          .padding(MuesliTheme.spacing32)
+          .padding(TranscriberTheme.spacing32)
       }
   }
   ```
@@ -711,12 +711,12 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
 
   | View | Shows and does |
   |------|----------------|
-  | `DictionaryBrowserBar` | Row 1: a magnifier icon, the search field with the prompt `Search words and replacements` and the `Sort` menu. Row 2: the `Replacement`, `Threshold` and `Tag` menus with hidden labels, a `Clear filters` button while a filter is active and the count. The `Tag` menu lists `All tags`, `Untagged` and one entry per tag written `Client (2)`. It binds through `DictionaryBrowser.displayedTagFilter`, so its selection is always one of its entries. Row 3 shows while words are selected: `3 selected` with the real count, `Add tag`, `Delete` in the color `MuesliTheme.recording` and `Clear selection`. `Add tag` opens the tag editor, and one pick or one typed tag tags the selection and closes the popover |
+  | `DictionaryBrowserBar` | Row 1: a magnifier icon, the search field with the prompt `Search words and replacements` and the `Sort` menu. Row 2: the `Replacement`, `Threshold` and `Tag` menus with hidden labels, a `Clear filters` button while a filter is active and the count. The `Tag` menu lists `All tags`, `Untagged` and one entry per tag written `Client (2)`. It binds through `DictionaryBrowser.displayedTagFilter`, so its selection is always one of its entries. Row 3 shows while words are selected: `3 selected` with the real count, `Add tag`, `Delete` in the color `TranscriberTheme.recording` and `Clear selection`. `Add tag` opens the tag editor, and one pick or one typed tag tags the selection and closes the popover |
   | `DictionarySelectionToggle` | A plain button `selectionWidth` wide with the symbol `checkmark.square.fill` when on and `square` when off. Its label is its help text and its accessibility label, and its accessibility value is `Selected` or `Not selected` |
   | `DictionaryTagsCell` | A cell `tagsWidth` wide. The first `visibleChipLimit` tags as chips on one line, each cut with an ellipsis when too long, then `+N` for the rest. With no tag it shows a `tag` symbol. The whole cell is a button with the help text and accessibility label `Edit tags` that opens the tag editor, and its accessibility value names the tags |
   | `DictionaryTagEditor` | A popover body 240 points wide. The word's tags, each with an `xmark` button whose accessibility label is `Remove tag` followed by the tag. A `New tag` field that adds on Return and ignores a blank entry. Under the caption `Existing tags` one button per tag in use that the word does not carry, compared without regard to case, in a list that scrolls past seven entries. The caption and the list are left out when no such tag exists |
   | `DictionaryFilterEmptyState` | The symbol `line.3.horizontal.decrease.circle`, the text `No words match`, the caption `Change the search or clear the filters.` and a button `Clear filters`, laid out like `emptyState` at `DictionaryView.swift:301-315` |
-- **View hunk 1, state.** In `$S/MuesliNativeApp/DictionaryView.swift`, after `@State private var suggestionPage = 0` at line 23:
+- **View hunk 1, state.** In `$S/TranscriberApp/DictionaryView.swift`, after `@State private var suggestionPage = 0` at line 23:
 
   ```swift
       @ObservedObject private var browser = DictionaryBrowserState.shared
@@ -780,14 +780,14 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                       onDeleteSelection: { isConfirmingBulkDelete = true },
                       onClearSelection: { selection = [] }
                   )
-                  Divider().background(MuesliTheme.surfaceBorder)
+                  Divider().background(TranscriberTheme.surfaceBorder)
               }
               columnHeader(shown: shown, chosen: chosen)
-              Divider().background(MuesliTheme.surfaceBorder)
+              Divider().background(TranscriberTheme.surfaceBorder)
 
               if isAdding {
                   addWordRow
-                  Divider().background(MuesliTheme.surfaceBorder)
+                  Divider().background(TranscriberTheme.surfaceBorder)
               }
 
               if words.isEmpty && !isAdding {
@@ -803,7 +803,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                           isSelected: chosen.contains(word.id),
                           onToggleSelection: { toggleSelection(word.id) }
                       )
-                      Divider().background(MuesliTheme.surfaceBorder)
+                      Divider().background(TranscriberTheme.surfaceBorder)
                   }
               }
           }
@@ -841,7 +841,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
 
   ```swift
       let word: CustomWord
-      let controller: MuesliController
+      let controller: TranscriberController
       let allTags: [String]
       let isSelected: Bool
       let onToggleSelection: () -> Void
@@ -850,7 +850,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
       @State private var draftReplacement: String
       @State private var draftThreshold: Double
 
-      init(word: CustomWord, controller: MuesliController, allTags: [String], isSelected: Bool, onToggleSelection: @escaping () -> Void) {
+      init(word: CustomWord, controller: TranscriberController, allTags: [String], isSelected: Bool, onToggleSelection: @escaping () -> Void) {
           self.word = word
           self.controller = controller
           self.allTags = allTags
@@ -872,22 +872,22 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
               )
   ```
   With the six hunks in place `git diff --numstat` reads 95 added and 9 removed lines for `DictionaryView.swift`, the count of the review's scratch build.
-- **Controller line.** In `$S/MuesliNativeApp/MuesliController.swift` the line `config.customWords.append(suggestion.customWord)`, near line 5289, becomes `config.customWords.append(suggestion.customWord.stamped(at: Date()))`. Both ways to accept a suggestion pass this line: the screen through `acceptDictionarySuggestion(id:)` and the prompt at line 5320. No other line of the controller changes. `addCustomWord`, `updateCustomWord` and `removeCustomWord` stay as they are.
+- **Controller line.** In `$S/TranscriberApp/TranscriberController.swift` the line `config.customWords.append(suggestion.customWord)`, near line 5289, becomes `config.customWords.append(suggestion.customWord.stamped(at: Date()))`. Both ways to accept a suggestion pass this line: the screen through `acceptDictionarySuggestion(id:)` and the prompt at line 5320. No other line of the controller changes. `addCustomWord`, `updateCustomWord` and `removeCustomWord` stay as they are.
 - **Not built.** No stored preference, no hunk in `Models.swift` or `AppState.swift`, no change to `DictionaryFileOperations.swift`, no tag rename and no change to the single delete button of a row.
-- **Tests, first file.** `$T/CustomWordMetadataTests.swift` with `import Foundation`, `import Testing` and `@testable import MuesliCore`. One suite, `@Suite("Custom word metadata") struct CustomWordMetadataTests`. It holds no comment. `t0` is `Date(timeIntervalSince1970: 1_800_000_000)`, whose string is `2027-01-15T08:00:00Z`. `one` is `UUID(uuidString: "00000000-0000-0000-0000-000000000001")!`. `sorted` is a `JSONEncoder` with `outputFormatting = [.sortedKeys]` and `decoder` a plain `JSONDecoder`. Both are built inside the tests that use them. `rich` is `CustomWord(id: one, word: "a", replacement: "b", addedAt: Date(timeIntervalSince1970: 1_800_000_000.75), tags: ["Client"])`. `x` in tests 9 and 10 is a `UUID()` made inside the test. The JSON texts are written as raw strings, `#"..."#`, and decoded with `JSONDecoder().decode(CustomWord.self, from: Data(text.utf8))`.
+- **Tests, first file.** `$T/CustomWordMetadataTests.swift` with `import Foundation`, `import Testing` and `@testable import TranscriberCore`. One suite, `@Suite("Custom word metadata") struct CustomWordMetadataTests`. It holds no comment. `t0` is `Date(timeIntervalSince1970: 1_800_000_000)`, whose string is `2027-01-15T08:00:00Z`. `one` is `UUID(uuidString: "00000000-0000-0000-0000-000000000001")!`. `sorted` is a `JSONEncoder` with `outputFormatting = [.sortedKeys]` and `decoder` a plain `JSONDecoder`. Both are built inside the tests that use them. `rich` is `CustomWord(id: one, word: "a", replacement: "b", addedAt: Date(timeIntervalSince1970: 1_800_000_000.75), tags: ["Client"])`. `x` in tests 9 and 10 is a `UUID()` made inside the test. The JSON texts are written as raw strings, `#"..."#`, and decoded with `JSONDecoder().decode(CustomWord.self, from: Data(text.utf8))`.
   1. `legacyEntryDecodesWithoutMetadata`: `{"word":"a"}` decodes to an entry with `addedAt == nil` and `tags == []`.
   2. `metadataDecodesAndNormalizes`: `{"word":"a","added_at":"2027-01-15T08:00:00Z","tags":[" Client ","client","Food  Drink",""]}` decodes to `addedAt == t0` and `tags == ["Client", "Food Drink"]`.
   3. `badMetadataNeverFailsDecoding`: each of `{"word":"a","added_at":12,"tags":"client"}`, `{"word":"a","added_at":"yesterday","tags":[1,2]}` and `{"word":"a","added_at":null,"tags":null}` decodes with `addedAt == nil` and `tags == []`. The list `[{"word":"a","tags":7},{"word":"b","added_at":false}]` decodes as `[CustomWord]` with the words `["a", "b"]`.
   4. `legacyEntryEncodesAsBefore`: `sorted` on `CustomWord(id: one, word: "a", replacement: nil)` gives the string `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"word":"a"}`. The scratch build of the unchanged tree file gave the same string.
   5. `metadataEncodesAsStringAndList`: `rich.addedAt == t0`. `sorted` on `rich` gives `{"added_at":"2027-01-15T08:00:00Z","id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"replacement":"b","tags":["Client"],"word":"a"}`. Decoding that string gives a value equal to `rich`.
-  6. `readerWithFixedKeysDropsMetadata`: the test declares `struct PinShaped: Codable` with `var id: UUID`, `var word: String`, `var replacement: String?` and `var matching_threshold: Double`. It decodes the string of test 5 without an error, and `sorted` on the result gives `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"replacement":"b","word":"a"}`. This is what a build without the patch and upstream Muesli do: they read the entry and write it back without date and tags.
-  7. `portableExportCarriesMetadataOnlyWhenPresent`: `CustomWordDictionaryCodec.encode` on `[CustomWord(word: "museli", replacement: "muesli", matchingThreshold: 0.9)]` gives exactly the seven lines `[`, `  {`, `    "matching_threshold" : 0.9,`, `    "replacement" : "muesli",`, `    "word" : "museli"`, `  }` and `]`, followed by one line break. `encode` on `[rich]` gives a text that holds `"added_at" : "2027-01-15T08:00:00Z"` and `"tags"` and does not hold `"id"`.
+  6. `readerWithFixedKeysDropsMetadata`: the test declares `struct PinShaped: Codable` with `var id: UUID`, `var word: String`, `var replacement: String?` and `var matching_threshold: Double`. It decodes the string of test 5 without an error, and `sorted` on the result gives `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"replacement":"b","word":"a"}`. This is what a build without the patch and the upstream project do: they read the entry and write it back without date and tags.
+  7. `portableExportCarriesMetadataOnlyWhenPresent`: `CustomWordDictionaryCodec.encode` on `[CustomWord(word: "museli", replacement: "Skilled Transcriber", matchingThreshold: 0.9)]` gives exactly the seven lines `[`, `  {`, `    "matching_threshold" : 0.9,`, `    "replacement" : "Skilled Transcriber",`, `    "word" : "museli"`, `  }` and `]`, followed by one line break. `encode` on `[rich]` gives a text that holds `"added_at" : "2027-01-15T08:00:00Z"` and `"tags"` and does not hold `"id"`.
   8. `portableAndConfigShapesCarryMetadata`: `decode` on the export of `[rich]` gives one entry with `addedAt == t0`, `tags == ["Client"]`, the word `a` and the replacement `b`. `decode` on `{"custom_words":[{"word":"a","tags":["t"],"added_at":"2027-01-15T08:00:00Z"}],"other":true}` gives `tags == ["t"]` and `addedAt == t0`. `decodeReportingAdjustments` on `[{"word":"a","tags":"x","added_at":5,"matching_threshold":0.99}]` gives an adjusted count of 1 and `tags == []`.
-  9. `mergeStampsNewEntriesAndKeepsExistingMetadata`: `existing` is `[CustomWord(id: x, word: "Muesli", replacement: "Muesli", tags: ["Brand"])]`. `imported` is `CustomWord(word: " muesli ", replacement: "Muesli", addedAt: t0, tags: ["brand", "Food"])`, `CustomWord(word: "kubernete", replacement: "Kubernetes")` and `CustomWord(word: "dated", replacement: nil, addedAt: t0.addingTimeInterval(-50), tags: ["Old"])`. `merge(imported, into: existing, now: t0.addingTimeInterval(500.9))` gives the counts added 2, updated 1 and skipped 0. Word 0 keeps the id `x`, has `addedAt == t0` and `tags == ["Brand", "Food"]`. Word 1 has `addedAt == t0.addingTimeInterval(500)` and no tag. Word 2 has `addedAt == t0.addingTimeInterval(-50)` and `tags == ["Old"]`.
+  9. `mergeStampsNewEntriesAndKeepsExistingMetadata`: `existing` is `[CustomWord(id: x, word: "Skilled Transcriber", replacement: "Skilled Transcriber", tags: ["Brand"])]`. `imported` is `CustomWord(word: " Skilled Transcriber ", replacement: "Skilled Transcriber", addedAt: t0, tags: ["brand", "Food"])`, `CustomWord(word: "kubernete", replacement: "Kubernetes")` and `CustomWord(word: "dated", replacement: nil, addedAt: t0.addingTimeInterval(-50), tags: ["Old"])`. `merge(imported, into: existing, now: t0.addingTimeInterval(500.9))` gives the counts added 2, updated 1 and skipped 0. Word 0 keeps the id `x`, has `addedAt == t0` and `tags == ["Brand", "Food"]`. Word 1 has `addedAt == t0.addingTimeInterval(500)` and no tag. Word 2 has `addedAt == t0.addingTimeInterval(-50)` and `tags == ["Old"]`.
   10. `legacyReimportKeepsMetadata`: `kept` is `[CustomWord(id: x, word: "a", replacement: nil, addedAt: t0, tags: ["x"])]`. Merging `[CustomWord(word: "a", replacement: nil)]` into it gives skipped 1, updated 0 and `words == kept`. Merging `[CustomWord(word: "a", replacement: nil, addedAt: t0.addingTimeInterval(900))]` gives skipped 1 and `addedAt == t0`.
-  11. `matcherIgnoresMetadata`: `plain` is `[CustomWord(word: "Caivex", replacement: "Caivex"), CustomWord(word: "muesli native", replacement: "Muesli Native", matchingThreshold: 0.9)]`. `tagged` holds the same four values per entry plus `addedAt: t0` and `tags: ["Caivex", "muesli"]`. `CustomWordMatcher.apply` on `"we talked to caivex, Kvex and museli native today."` gives `"we talked to Caivex, Kvex and Muesli Native today."` with `plain` and the same string with `tagged`.
+  11. `matcherIgnoresMetadata`: `plain` is `[CustomWord(word: "Caivex", replacement: "Caivex"), CustomWord(word: "Skilled Transcriber native", replacement: "Skilled Transcriber Native", matchingThreshold: 0.9)]`. `tagged` holds the same four values per entry plus `addedAt: t0` and `tags: ["Caivex", "Skilled Transcriber"]`. `CustomWordMatcher.apply` on `"we talked to caivex, Kvex and museli native today."` gives `"we talked to Caivex, Kvex and Skilled Transcriber Native today."` with `plain` and the same string with `tagged`.
   12. `stampSetsOnlyAMissingDate`: `CustomWord(word: "a", replacement: nil).stamped(at: t0.addingTimeInterval(500.9)).addedAt == t0.addingTimeInterval(500)`. A word with `addedAt: t0` keeps `t0` after `stamped(at:)`. `CustomWord.normalizedTags(["  a  b ", "A B", "", "c"]) == ["a b", "c"]`.
-- **Tests, second file.** `$T/DictionaryBrowserTests.swift` with `import Foundation`, `import Testing`, `import MuesliCore` and `@testable import MuesliNativeApp`. One suite, `@MainActor @Suite("Dictionary browser") struct DictionaryBrowserTests`. It holds no comment. The suite declares these members, and tests 1 to 10 use `words` and `shown`:
+- **Tests, second file.** `$T/DictionaryBrowserTests.swift` with `import Foundation`, `import Testing`, `import TranscriberCore` and `@testable import TranscriberApp`. One suite, `@MainActor @Suite("Dictionary browser") struct DictionaryBrowserTests`. It holds no comment. The suite declares these members, and tests 1 to 10 use `words` and `shown`:
 
   ```swift
       private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
@@ -913,18 +913,18 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
           return DictionaryBrowser.visible(words, query: query).map(\.word)
       }
 
-      private func fixture() throws -> (MuesliController, ConfigStore, URL) {
+      private func fixture() throws -> (TranscriberController, ConfigStore, URL) {
           let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
           try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
           let database = DictationStore(databaseURL: root.appendingPathComponent("test.db"))
           try database.migrateIfNeeded()
           let store = makeTestConfigStore(supportDirectory: root)
           store.save(AppConfig())
-          return (MuesliController(runtime: .init(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+          return (TranscriberController(runtime: .init(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
                                   dictationStore: database, configStore: store), store, root)
       }
   ```
-  `fixture` follows the one in `DictionaryFileOperationsTests.swift:10-19`. Its config store and its database live in a temp folder, so no test reads the Muesli support folder.
+  `fixture` follows the one in `DictionaryFileOperationsTests.swift:10-19`. Its config store and its database live in a temp folder, so no test reads the Skilled Transcriber support folder.
   1. `sortByDateTreatsUndatedWordsAsOldest`: the words of `DictionaryBrowser.sorted(words, by: .oldest)` are `["zebra", "Caivex", "beacon deal", "éclair", "Beacon"]` and by `.newest` `["Beacon", "éclair", "beacon deal", "Caivex", "zebra"]`. `DictionaryQuery().sort == .newest`. The titles of `DictionarySort.allCases` are `["Recently added", "Oldest first", "A to Z", "Z to A"]`.
   2. `sortByLetterIgnoresCaseAndDiacritics`: by `.alphabetical` the words are `["Beacon", "beacon deal", "Caivex", "éclair", "zebra"]` and by `.reverseAlphabetical` `["zebra", "éclair", "Caivex", "beacon deal", "Beacon"]`. The two words `Echo` and `echo` in that list order come back as `["Echo", "echo"]` in both letter sorts.
   3. `searchMatchesWordAndReplacement`: `shown { $0.search = "BEAC" }` is `["beacon deal", "Beacon"]`. With `" eclair "` it is `["éclair"]`. With `"Beacon"` it is `["beacon deal", "Beacon"]`. With three spaces it holds 5 words. With `"nomatch"` it is empty.
@@ -998,11 +998,11 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
 | `DictionaryView.swift:287` | The list of rows | update, shown words | `grep` in the task and the operator's check |
 | `DictionaryView.swift:358-365` | Producer of a new word | update, stamped | `grep` in the task |
 | `DictionaryView.swift:489-496` | Producer of a saved word, which rebuilt the entry from four values | update, keeps date and tags | `grep` in the task |
-| `MuesliController.swift:5289` | Producer of a word from a suggestion | update, stamped | Test `acceptedSuggestionGetsAnAddedDate` |
-| `MuesliController.swift:5199-5211,5403-5412` | Add, update and remove of one word | unchanged | `DictionaryFileOperationsTests` |
-| `MuesliController.swift:15462` and `TranscriptionRuntime.swift:348,1996-2004` | Consumers that copy word, replacement and threshold for dictation | unchanged | They read three named values |
+| `TranscriberController.swift:5289` | Producer of a word from a suggestion | update, stamped | Test `acceptedSuggestionGetsAnAddedDate` |
+| `TranscriberController.swift:5199-5211,5403-5412` | Add, update and remove of one word | unchanged | `DictionaryFileOperationsTests` |
+| `TranscriberController.swift:15462` and `TranscriptionRuntime.swift:348,1996-2004` | Consumers that copy word, replacement and threshold for dictation | unchanged | They read three named values |
 | `MeetingVocabulary.swift` of patch 0013 | Consumer of the entry type for meetings | unchanged | `MeetingVocabularyTests` in the baseline and the clone gate |
-| `MuesliCLI/TranscribeCommand.swift:436-451` | Consumer of a dictionary file | unchanged | It decodes through the codec, and `MuesliCLITests` runs in the guard gate |
+| `TranscriberCLI/TranscribeCommand.swift:436-451` | Consumer of a dictionary file | unchanged | It decodes through the codec, and `TranscriberCLITests` runs in the guard gate |
 | `scripts/vocabulary.py:44,62-63` | Consumer of `config.json` that copies three named fields | unchanged | Run on a fixture config in the scratch run, and again in a task |
 <!-- /ANCHOR:affected-surfaces -->
 
@@ -1027,9 +1027,9 @@ The one command is `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomW
 |-----------|-------|-------|
 | Unit | The 24 tests of the Design Contract in two new suites | Swift Testing with plain values, fixed ids and a fixed date |
 | Fail first | Each test file is added before its source, so the clone gate ends in a compile error that names the test file | `gate` on the clone |
-| Regression | The three dictionary suites of phase 002 and `MeetingVocabularyTests` with no test changed. `AppConfigTests`, `MuesliCLITests` and the two suggestion suites as a guard outside the phase filter | Swift Testing |
+| Regression | The three dictionary suites of phase 002 and `MeetingVocabularyTests` with no test changed. `AppConfigTests`, `TranscriberCLITests` and the two suggestion suites as a guard outside the phase filter | Swift Testing |
 | Format | `scripts/vocabulary.py export` on a fixture config with both fields, in a temp folder | `python3 -I` and `grep` |
-| Manual | The operator's check in the Dictionary screen after install point D | Muesli |
+| Manual | The operator's check in the Dictionary screen after install point D | Skilled Transcriber |
 
 **How the tests account for phases 002 and 011.** No existing test file changes, so the 41 tests of phase 002 and the 11 of phase 011 run as their phases left them. The clone gate runs them after the last source edit and must print the baseline count. Test 5 of the second suite builds entries at 0.70 and 0.92, which the clamp of patch 0004 leaves as they are.
 <!-- /ANCHOR:testing -->
@@ -1042,9 +1042,9 @@ The one command is `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomW
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Muesli-HQ/muesli` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | Patch 0004 of phase 002 | Internal | Committed | Three hunks land on other lines and the threshold filter loses its range |
 | Patch 0013 of phase 011 | Internal | Planned | Patch order only. The guard suite `MeetingVocabularyTests` does not exist without it |
 | The operator's amendment of parent decision D2 | Internal | Given on 2026-12-05 | Without it no field may be added to a dictionary entry |
@@ -1056,7 +1056,7 @@ The one command is `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomW
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The dictionary loads with fewer words than before. A word matches differently than before the patch. The screen does not open or a row cannot be saved. A bulk delete removes a word that was not shown.
-- **Procedure**: Run `git apply --directory=muesli-app --reverse muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, delete that patch file, remove this phase's two entries from the test filter list in `scripts/fork.sh` and its row in `muesli-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Muesli and runs the undo line that `fork.sh install` printed at install point D, which restores the dated app backup from `~/Library/Application Support/muesli-fork/backups/` and the dated config backup. Install point D holds patches 0013 and 0014, so that undo returns to the state of install point C and takes the meeting vocabulary of phase 011 with it. To drop this patch alone, reverse it as above, build and let the operator install again. No later patch depends on this one. A build without the patch reads every entry and ignores `added_at` and `tags`. It writes the entries back without them at its next save, so dates and tags are lost from then on, and no word, replacement or threshold is. An export made before the rollback keeps both fields.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, delete that patch file, remove this phase's two entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and runs the undo line that `fork.sh install` printed at install point D, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. Install point D holds patches 0013 and 0014, so that undo returns to the state of install point C and takes the meeting vocabulary of phase 011 with it. To drop this patch alone, reverse it as above, build and let the operator install again. No later patch depends on this one. A build without the patch reads every entry and ignores `added_at` and `tags`. It writes the entries back without them at its next save, so dates and tags are lost from then on, and no word, replacement or threshold is. An export made before the rollback keeps both fields.
 <!-- /ANCHOR:rollback -->
 
 ---

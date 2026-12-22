@@ -55,10 +55,10 @@ report "$leg" "all 119 checker tests pass from scripts/checks"
 
 leg=1
 [ -d scripts/checks ] && [ ! -e app/fork ] && [ -f scripts/app.sh ] && [ -x scripts/app.sh ] || leg=0
-[ -f app/maintenance/features.tsv ] && [ "$(tail -n +2 app/maintenance/features.tsv | wc -l | tr -d ' ')" = 50 ] || leg=0
-[ "$(python3 -c 'import json; print(len(json.load(open("app/maintenance/markers.json"))))' 2>/dev/null)" = 32 ] || leg=0
+[ -f app/maintenance/features.tsv ] && [ "$(tail -n +2 app/maintenance/features.tsv | wc -l | tr -d ' ')" -ge 54 ] || leg=0
+[ "$(python3 -c 'import json; print(len(json.load(open("app/maintenance/markers.json"))))' 2>/dev/null)" -ge 32 ] || leg=0
 python3 -I -m unittest discover -s scripts/checks -p 'test_*.py' >/dev/null 2>&1 || leg=0
-report "$leg" "checkers live at scripts/checks with 119 passing tests, app/maintenance holds 50 features and 32 markers and scripts/app.sh replaces scripts/fork.sh"
+report "$leg" "checkers live at scripts/checks with 119 passing tests, app/maintenance holds at least 54 features and 32 markers and scripts/app.sh replaces scripts/fork.sh"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "Every later port phase copies Veil behaviour into our app",
     "created_at": "2026-12-18T21:15:18.860Z",
-    "last_save_at": "2026-12-18T21:15:18.861Z",
+    "last_save_at": "2026-12-22T09:40:12.004Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:81ab84edcea4befb318ff0bda97a2280b4db1494b3ac78ac08e8f3ed9bc94af3",
+    "source_fingerprint": "sha256:a24320c1efc774dd67f3cd6f14d87fde66e3744137e50fcfac1a98ee2a865790",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b530e652daeb1e44865bf095e78720cd0213c219357c66309f61ebb09aa970a7",
-      "plan.md": "ce7f3797dc8ef1d04e8aba4227d1489ff940d0795ebfa49296ef7378ed40727b",
-      "tasks.md": "fcfbe55d93f0c64846ff0dba8ea14bf5974c404ee56a86f69df298aaaeee1c5f"
+      "spec.md": "7b8cb711a72da26556b7e0cfc60bf734b9e372131d321362f65062fa37f72e48",
+      "plan.md": "11afdf157b3c0cc71bbe378c4816d461f45d9087c1e238acaf49eac207d11b78",
+      "tasks.md": "83fc15ad0680489c2057e9ad4fb2e3603cf1b0b26836af6d4071b269385e34d8"
     },
     "last_active_child_id": null,
     "last_active_at": null

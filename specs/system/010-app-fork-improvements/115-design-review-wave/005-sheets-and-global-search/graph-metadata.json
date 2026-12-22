@@ -46,12 +46,12 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-core/global-search-index.swift",
-      "app/muesli-native/sources/muesli-native-app/global-search-worker.swift",
-      "app/muesli-native/sources/muesli-native-app/people-view.swift",
+      "app/native/sources/transcriber-core/global-search-index.swift",
+      "app/native/sources/native-app/global-search-worker.swift",
+      "app/native/sources/native-app/people-view.swift",
       "app/design-system/components.json",
       "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
+      "app/design-system/design-system.html",
       "app/design-system/DESIGN.md",
       "app/changelog/v0.1.1.0.md",
       "app/changelog/README.md",
@@ -96,19 +96,19 @@
       {
         "name": "global-search-index.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/global-search-index.swift",
+        "path": "app/native/sources/transcriber-core/global-search-index.swift",
         "source": "derived"
       },
       {
         "name": "global-search-worker.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/global-search-worker.swift",
+        "path": "app/native/sources/native-app/global-search-worker.swift",
         "source": "derived"
       },
       {
         "name": "people-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "path": "app/native/sources/native-app/people-view.swift",
         "source": "derived"
       },
       {
@@ -124,9 +124,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "design-system.html",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "app/design-system/design-system.html",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The audit of 14 Dark captures at their indexed point sizes recorded 22 findings across the sheets and global search, 3 High, 12 Medium and 7 Low",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-19T18:53:04.336Z",
+    "last_save_at": "2026-12-21T23:51:17.728Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:50e1726a33be83b04513585c575e1cdc5bc0bb61ee34e13d16d877e0a84b9ad5",
+    "source_fingerprint": "sha256:b5b97253c26e9d891674268417062143e597112827e5331d289fa5bdfcb2dda2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "17cf57bd7c58c30eef15633fa549633d379889bae8d02a225d0153c6a456c30a",
-      "plan.md": "58f8c67d28906d043cac18b920de741f6efca2ac9d29fd6ca5f71c83f59a2ced",
-      "tasks.md": "dc94cc9808420d836ba38560f044fea7a0f1c3d71acfe9f94e6a7a8ba68a4663",
-      "implementation-summary.md": "f43b06d11065749b1c6e1556d6b3b4d05935cccb369d299488b69419b707fe8c"
+      "spec.md": "09dc4048f05c098cce3db99a0d84a69f19a6d2cc292b433b836f2ef7aeaf0848",
+      "plan.md": "c29fef4d335b45aa9266af696605985fc052ff06b7f1c2133c52db686d57336c",
+      "tasks.md": "b260d3d28d68c33be603234bfebbde1149c5d38384067ae291510abf08c6c7b0",
+      "implementation-summary.md": "ad37339bc5759d70fe95ba56b2b888132ad094020b73cab3a5c5ad10f6897798"
     },
     "last_active_child_id": null,
     "last_active_at": null

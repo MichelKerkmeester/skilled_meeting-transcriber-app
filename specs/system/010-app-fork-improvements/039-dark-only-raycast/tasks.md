@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/039`. `W` is the work folder `~/muesli-recovery/039-work` with `bin/gate.sh`, `bin/docchecks.sh`, `bin/render.sh`, `bin/dispatch.sh`, the briefs, the worker logs and the gate logs.
+`C` is the clone `~/transcriber-recovery/039`. `W` is the work folder `~/transcriber-recovery/039-work` with `bin/gate.sh`, `bin/docchecks.sh`, `bin/render.sh`, `bin/dispatch.sh`, the briefs, the worker logs and the gate logs.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Read the cli-pi SKILL.md and dispatch envelope, the Raycast `DESIGN.md` in full, the app design rules and the 038 packet. Send an OpenScale canary. Verify: `W/worker-logs/canary.jsonl` answers `ready` in 7 s; `route -n get default` shows `en0`.
-- [x] T002 Clone main at `c0cfee8` into C and APFS-copy the 038 cache to `~/Library/Caches/muesli-fork-recovery-039` without its module caches. Verify: `W/logs/gate-baseline.log` prints `1961 tests in 166 suites passed`.
+- [x] T002 Clone main at `c0cfee8` into C and APFS-copy the 038 cache to `~/Library/Caches/transcriber-fork-recovery-039` without its module caches. Verify: `W/logs/gate-baseline.log` prints `1961 tests in 166 suites passed`.
 - [x] T003 Baseline checkers. Verify: `W/logs/docchecks-baseline.log` prints anchors 1, playbook 0, convention 21 and 0.
 <!-- /ANCHOR:phase-1 -->
 
@@ -44,15 +44,15 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T010 Compute the text hierarchy, border and accent pairs (`scratch/contrast.py`). Verify: `scratch/contrast-table.tsv` has 107 rows and 0 FAIL rows.
-- [x] T011 Rewrite `muesli-app/design-system/styles/mapping.md` as a one-column role map with the Raycast rule ledger; delete the Granola and Warp folders.
-- [x] T012 Worker A1 writes `muesli-dark-only-appearance-tests.swift` against the old API. Verify: `W/logs/gate-tests-first.log` fails with 35 issues in 4 tests.
-- [x] T013 Register `MuesliDarkOnlyAppearanceTests` in `TEST_FILTERS`, the core CI shard and `fork-delta.txt`.
+- [x] T011 Rewrite `transcriber-app/design-system/styles/mapping.md` as a one-column role map with the Raycast rule ledger; delete the Granola and Warp folders.
+- [x] T012 Worker A1 writes `dark-only-appearance-tests.swift` against the old API. Verify: `W/logs/gate-tests-first.log` fails with 35 issues in 4 tests.
+- [x] T013 Register `TranscriberDarkOnlyAppearanceTests` in `TEST_FILTERS`, the core CI shard and `fork-delta.txt`.
 - [x] T014 Apply the prepared theme and palette (`W/theme/after.swift`, `palette-after.swift`) by hand.
 - [x] T015 [P] Worker B removes the mode from the sources and applies the Raycast component changes. Verify: `swift build` of the sources completes.
 - [x] T016 [P] Worker A2 moves the existing tests to the Dark-only API. Two contract errors it left (the default accent's label ink, and accent tints measured over surfaces the palette does not tint) and a false positive in A1's choice check (a speech locale named `system`) were fixed by hand. Verify: `W/logs/gate-after-fix.log` prints `1958 tests in 167 suites passed`.
 - [x] T017 Mutants: a restored `dark_mode` key, Ash secondary text in the theme, a restored light choice, and a map cell moved three steps. Verify: `mutant-config.log` 10 issues, `mutant-theme.log` 2, `mutant-choice.log` 12, `mutant-map.log` 1; all reverted. A one-step map change is inside the suite's tolerance of one channel step and was not caught.
 - [x] T018 Worker C updates the theme catalog and playbook entries, root catalog and playbook, schema note, `features.tsv`, fork README, design reference page and tests README. The origin it wrote for two features was invalid for the checker; `dark-only-raycast` is named from the dashboard window entry instead, and 53 line anchors shifted by the source edits were repointed by a script.
-- [x] T019 By hand: `muesli-app/AGENTS.md` design rules, `design-system/README.md`, `docs/typography.md`, history, and one theme comment the convention checker read as an issue id.
+- [x] T019 By hand: `transcriber-app/AGENTS.md` design rules, `design-system/README.md`, `docs/typography.md`, history, and one theme comment the convention checker read as an issue id.
 - [x] T020 Redraw the Dark set and rewrite its indexes. Verify: `W/logs/render-after.log` prints `wrote 91 pictures`; `check_set.py` prints `RESULT: PASS`.
 <!-- /ANCHOR:phase-2 -->
 
@@ -139,7 +139,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

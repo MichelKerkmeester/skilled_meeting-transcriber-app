@@ -10,7 +10,7 @@ Round two's layout stays whole: the toolbar view switch, the sort button, the lo
 
 ## 2. What every tile shares
 
-- **A flat dark plate, no folder silhouette.** The plate is `backgroundRaised` with a white hairline at `opacitySubtle`, the same build as `muesliCard`. Its width-to-height ratio is 1 to 0.78.
+- **A flat dark plate, no folder silhouette.** The plate is `backgroundRaised` with a white hairline at `opacitySubtle`, the same build as `transcriberCard`. Its width-to-height ratio is 1 to 0.78.
 - **Radius by tier.** `cornerSmall` 6 at small, `cornerMedium` 8 at medium, `cornerLarge` 16 at large.
 - **Hover** lifts the plate to `backgroundHover` and the edge to `surfaceBorder`. **Selected** puts it on `surfaceSelected` with the `borderStrong` edge, and the name gets round three's pill. Each specimen sheet shows rest, hover, selected and selected large.
 - **Empty** is an unfilled plate with a dashed edge and the word "Empty" from medium up. **Unfiled** keeps the filled plate with a dashed edge and stays last.
@@ -81,7 +81,7 @@ Runner-up: A, for an operator who prefers the calmest grid over the richest prev
 
 ## 5. How each would be built
 
-All six are one SwiftUI view, `FolderTile(summary:width:state:)`, in the planned `meetings-folder-browser.swift`, with the tier picked from the unzoomed width as round three planned. The plate is a `RoundedRectangle` with `MuesliTheme.cornerSmall`, `cornerMedium` or `cornerLarge`, filled with `backgroundRaised`, `backgroundHover` or `surfaceSelected` and stroked with `Color.white.opacity(opacitySubtle)`, `surfaceBorder` or `borderStrong`. Text uses `MuesliTheme.metadata()` in `textSecondary` or `textTertiary`. Every length goes through `rem`. The planned `FolderSummary` in `meetings-list-layout.swift` feeds it.
+All six are one SwiftUI view, `FolderTile(summary:width:state:)`, in the planned `meetings-folder-browser.swift`, with the tier picked from the unzoomed width as round three planned. The plate is a `RoundedRectangle` with `TranscriberTheme.cornerSmall`, `cornerMedium` or `cornerLarge`, filled with `backgroundRaised`, `backgroundHover` or `surfaceSelected` and stroked with `Color.white.opacity(opacitySubtle)`, `surfaceBorder` or `borderStrong`. Text uses `TranscriberTheme.metadata()` in `textSecondary` or `textTertiary`. Every length goes through `rem`. The planned `FolderSummary` in `meetings-list-layout.swift` feeds it.
 
 | Tile | What the view draws | Extra tokens or data |
 | --- | --- | --- |

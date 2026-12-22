@@ -20,19 +20,19 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Foundation only. The policy is plain value logic |
 | **Storage** | None |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with `swift test --filter 'MeetingCandidateResolverTests|MeetingNotificationControllerTests|GoogleCalendarTests'` |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'MeetingCandidateResolverTests|MeetingNotificationControllerTests|GoogleCalendarTests'` |
 
 ### Overview
 Add a second grace constant for calendar auto-record and pass it at the two controller sites. Prove it with policy tests, then check a late start and a Slack huddle in the installed app. The Chime half of the first plan was dropped by the operator on 2026-12-05.
 
 ### Patch
-- **File**: `muesli-app/fork/patches/0007-late-calendar-auto-record.patch`
+- **File**: `transcriber-app/fork/patches/0007-late-calendar-auto-record.patch`
 - **Size estimate**: S, about 40 source lines and 160 test lines in 2 source files
 - **Applies after**: every patch with a lower number. It is saved in the authoring clone on top of them.
-- **Patch 0001**: This phase adds a new patch and does not amend 0001. Patch 0001 keeps its one purpose, the auto-record of detected meetings. This patch touches `MuesliController.swift` at lines 4876-4880 and 4897-4899. The nearest hunk of 0001 is at lines 4826-4830, 46 lines above, so no hunk overlaps. `Models.swift` is untouched.
+- **Patch 0001**: This phase adds a new patch and does not amend 0001. Patch 0001 keeps its one purpose, the auto-record of detected meetings. This patch touches `TranscriberController.swift` at lines 4876-4880 and 4897-4899. The nearest hunk of 0001 is at lines 4826-4830, 46 lines above, so no hunk overlaps. `Models.swift` is untouched.
 
 ### Unknowns
 - Whether calendar auto-record is on in the operator's config. The manual check only applies when it is.
@@ -44,9 +44,9 @@ Add a second grace constant for calendar auto-record and pass it at the two cont
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `ls muesli-app/fork/patches | wc -l` prints 6, so every earlier patch is saved
+- [ ] `ls transcriber-app/fork/patches | wc -l` prints 6, so every earlier patch is saved
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
-- [ ] `git status --short -- muesli-app scripts/fork.sh` shows only changes that earlier phases of this packet made
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` shows only changes that earlier phases of this packet made
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -65,7 +65,7 @@ Second grace period beside the first
 
 ### Key Components
 - **`ScheduledMeetingNotificationPolicy.autoRecordGracePeriod`**: Without a second constant, widening the window would also widen the start prompt.
-- **`MuesliController` calendar loop**: Two call sites pass the constant.
+- **`TranscriberController` calendar loop**: Two call sites pass the constant.
 
 ### Data Flow
 The calendar timer asks the policy for auto-record candidates with the wider window, the controller checks the window again after the call-assertion read and then asks or records.
@@ -93,7 +93,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | `autoRecordDetectedMeetingIfEnabled` from patch 0001 | Consumer of the raw value | unchanged | `AppConfigTests` and the Slack check |
-| `MuesliController.swift:5066` | Second consumer of `autoRecordCandidates`, for the conflict notice | unchanged, keeps 90 seconds | Test `startPromptKeepsNinetySecondWindow` |
+| `TranscriberController.swift:5066` | Second consumer of `autoRecordCandidates`, for the conflict notice | unchanged, keeps 90 seconds | Test `startPromptKeepsNinetySecondWindow` |
 | `MeetingAssertionAutoStop.swift:82` | Auto-stop targets | unchanged | Out of scope |
 <!-- /ANCHOR:affected-surfaces -->
 
@@ -104,7 +104,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 
 Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
 
-Setup rebuilds the authoring clone and re-reads `ScheduledMeetingNotificationPolicy.swift:21-22` and both controller sites. Implementation edits the policy and two sites in `MuesliController.swift`, then saves patch 0007. Verification runs the three suites and `bash scripts/fork.sh build`. The phase ends with a commit and push on the operator's go-ahead.
+Setup rebuilds the authoring clone and re-reads `ScheduledMeetingNotificationPolicy.swift:21-22` and both controller sites. Implementation edits the policy and two sites in `TranscriberController.swift`, then saves patch 0007. Verification runs the three suites and `bash scripts/fork.sh build`. The phase ends with a commit and push on the operator's go-ahead.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -119,7 +119,7 @@ The one command is `gate 'MeetingCandidateResolverTests|MeetingNotificationContr
 | Unit | Window, end bound and unchanged prompt in `MeetingNotificationControllerTests` | Swift Testing |
 | Regression | `MeetingCandidateResolverTests`, unchanged, as a guard that detection is left alone | Swift Testing |
 | Integration | `GoogleCalendarTests`, which already calls `autoRecordCandidates` at line 575 | Swift Testing |
-| Manual | Late app start and one Slack huddle after install point B | Muesli |
+| Manual | Late app start and one Slack huddle after install point B | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -130,9 +130,9 @@ The one command is `gate 'MeetingCandidateResolverTests|MeetingNotificationContr
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Muesli-HQ/muesli` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | Patch 0001 and phase 001 | Internal | Green | This patch cannot be saved on the right base |
 <!-- /ANCHOR:dependencies -->
 
@@ -142,7 +142,7 @@ The one command is `gate 'MeetingCandidateResolverTests|MeetingNotificationContr
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: A recording starts for a meeting the operator did not join, or a Slack huddle no longer auto-records.
-- **Procedure**: Run `git apply --directory=muesli-app --reverse muesli-app/fork/patches/0007-late-calendar-auto-record.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `muesli-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Muesli and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/muesli-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase changes these lines. Dropping this patch needs no other patch to be saved again.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0007-late-calendar-auto-record.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase changes these lines. Dropping this patch needs no other patch to be saved again.
 <!-- /ANCHOR:rollback -->
 
 ---

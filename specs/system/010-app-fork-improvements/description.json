@@ -1,34 +1,34 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements",
-  "description": "Fix all 18 Muesli app improvements from the app research as fork patches in muesli-app/fork/patches/",
+  "description": "Fix all 18 Skilled Transcriber app improvements from the app research as fork patches in transcriber-app/fork/patches/",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "app",
     "improvements",
     "research",
     "fork",
     "patches",
-    "muesli-app"
+    "transcriber-app"
   ],
   "lastUpdated": "2026-12-16T10:33:27.451Z",
   "specId": "010",
   "folderSlug": "app-fork-improvements",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 10,
   "memoryNameHistory": [
-    "06-12-26_21-20__phases-008-to-013-of-the-muesli-fork-packet-were.md",
+    "06-12-26_21-20__phases-008-to-013-of-the-transcriber-fork-packet-were.md",
     "08-12-26_07-58__phases-020-028-and-021-committed-and-pushed.md",
-    "08-12-26_07-58__muesli-app-fork-improvements-app-fork-conversion.md",
-    "08-12-26_07-58__muesli-app-fork-improvements-app-fork-conversion.md",
+    "08-12-26_07-58__transcriber-app-fork-improvements-app-fork-conversion.md",
+    "08-12-26_07-58__transcriber-app-fork-improvements-app-fork-conversion.md",
     "08-12-26_18-15__session-886692ef-finished-the-phase-022-catalog.md",
     "08-12-26_19-30__phase-023-started-headless-in-parallel-with-the.md",
     "08-12-26_21-33__phase-023-verified-committed-as-10cea73-with-the.md",
     "09-12-26_01-34__overnight-orchestration-phases-024-and-025.md",
-    "09-12-26_01-35__muesli-app-fork-improvements-app-fork-phases-024.md",
+    "09-12-26_01-35__transcriber-app-fork-improvements-app-fork-phases-024.md",
     "16-12-26_11-33__worked-the-wednesday-deep-loop-prepare-phase.md"
   ]
 }

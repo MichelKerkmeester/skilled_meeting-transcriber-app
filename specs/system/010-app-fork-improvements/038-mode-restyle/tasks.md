@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/038`. `W` is the work folder `~/muesli-recovery/038-work` with `bin/gate.sh`, `bin/docchecks.sh`, `bin/render.sh`, the briefs, the worker logs and the gate logs.
+`C` is the clone `~/transcriber-recovery/038`. `W` is the work folder `~/transcriber-recovery/038-work` with `bin/gate.sh`, `bin/docchecks.sh`, `bin/render.sh`, the briefs, the worker logs and the gate logs.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Read sk-design (SKILL.md, ROUTER.md), sk-code (frontend practice, quality standards), the cli-pi SKILL.md and the three bundles. Applying values to a product is sk-code's; Swift is an UNKNOWN surface there.
-- [x] T002 Clone main at `cb13941` into C, APFS-copy the cache to `~/Library/Caches/muesli-fork-recovery-038` and drop its module caches. Verify: `W/logs/gate-baseline.log` prints `1955 tests in 165 suites passed`.
+- [x] T002 Clone main at `cb13941` into C, APFS-copy the cache to `~/Library/Caches/transcriber-fork-recovery-038` and drop its module caches. Verify: `W/logs/gate-baseline.log` prints `1955 tests in 165 suites passed`.
 - [x] T003 Baseline checkers and CI shard guard. Verify: anchors 1, playbook 0, convention 21 and 0; `W/logs/ci-shards-baseline.log` lists 112 suites.
 - [x] T004 Draw the before set from `cb13941`. Verify: `W/logs/render-before.log` prints `wrote 273 pictures` and `render exit=0`; 273 PNGs copied to `scratch/screenshots-before/`.
 <!-- /ANCHOR:phase-1 -->
@@ -45,10 +45,10 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T010 Compute the role map and its contrast table (`scratch/contrast.py`). Verify: `scratch/contrast-table.tsv` has 301 rows and 6 FAIL rows, all the Amber and Green preset fills on Light surfaces.
-- [x] T011 Copy the three `DESIGN.md` and `source.md` files to `muesli-app/design-system/styles/` with em dashes turned into colons, and write `mapping.md`. Verify: `grep -rc` of the em dash prints 0 for all seven files.
-- [x] T012 [P] Worker A writes `muesli-mode-style-tests.swift` and moves the color roles tests off hard-coded Ultra Dark surfaces. Verify: both files pass `swiftc -parse`.
-- [x] T013 [P] Worker C updates `muesli-design-system.html`; four stale blue references it reported were fixed by hand. Verify: no `6BA3F7`, `2563EB` or `107,163,247` left; em dash count 5 as before.
-- [x] T014 Register `MuesliModeStyleTests` in `TEST_FILTERS` and the core CI shard; add the new test file and the upstream `MuesliColorRolesTests.swift` to `fork-delta.txt`.
+- [x] T011 Copy the three `DESIGN.md` and `source.md` files to `transcriber-app/design-system/styles/` with em dashes turned into colons, and write `mapping.md`. Verify: `grep -rc` of the em dash prints 0 for all seven files.
+- [x] T012 [P] Worker A writes `mode-style-tests.swift` and moves the color roles tests off hard-coded Ultra Dark surfaces. Verify: both files pass `swiftc -parse`.
+- [x] T013 [P] Worker C updates `design-system.html`; four stale blue references it reported were fixed by hand. Verify: no `6BA3F7`, `2563EB` or `107,163,247` left; em dash count 5 as before.
+- [x] T014 Register `TranscriberModeStyleTests` in `TEST_FILTERS` and the core CI shard; add the new test file and the upstream `TranscriberColorRolesTests.swift` to `fork-delta.txt`.
 - [x] T015 Run the two suites on the old theme. Verify: `W/logs/gate-tests-first.log` fails with 33 issues, 31 in the role map test and 2 in the text contrast test.
 - [x] T016 Apply the theme values and the notification comment. Verify: `W/logs/gate-after-theme.log` prints `20 tests in 2 suites passed`.
 - [x] T017 Mutants: Light tertiary back to Granola's raw Slate, and Dark `surfaceSelected` changed in the map. Verify: `W/logs/mutant-theme.log` fails with 6 issues, `W/logs/mutant-map.log` with 1; both reverted.
@@ -140,7 +140,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real name in the code, docs or pictures; the render uses invented fixtures and a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

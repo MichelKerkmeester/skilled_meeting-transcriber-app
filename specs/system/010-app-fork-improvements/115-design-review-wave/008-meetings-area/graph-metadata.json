@@ -49,8 +49,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       "scripts/check_set.py",
-      "app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift",
-      "scripts/fork.sh",
+      "app/native/tests/transcriber-tests/meetings-area-design-tests.swift",
       "app/design-system/components.json",
       "app/design-system/README.md",
       "app/assets/screenshots/components/index.md",
@@ -59,10 +58,11 @@
       "app/assets/screenshots/screens/index.md",
       "app/design-system/components/stats-line/README.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
-      "app/muesli-native/sources/muesli-native-app/search-results-view.swift",
+      "app/native/sources/native-app/search-results-view.swift",
       "scripts/done-check.sh",
       "app/design-system/DESIGN.md",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/spec.md"
+      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/spec.md",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/plan.md"
     ],
     "entities": [
       {
@@ -74,7 +74,7 @@
       {
         "name": "plan.md",
         "kind": "doc",
-        "path": "plan.md",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/plan.md",
         "source": "derived"
       },
       {
@@ -104,13 +104,7 @@
       {
         "name": "meetings-area-design-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/meetings-area-design-tests.swift",
         "source": "derived"
       },
       {
@@ -146,7 +140,7 @@
       {
         "name": "search-results-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/search-results-view.swift",
+        "path": "app/native/sources/native-app/search-results-view.swift",
         "source": "derived"
       },
       {
@@ -208,11 +202,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The approved meetings-area review covers six boards and 42 findings",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-20T04:37:38.520Z",
+    "last_save_at": "2026-12-21T23:51:17.972Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +222,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9a97cf69bafe6bac40dac82dbafca0f3e6f7e0ec708c05f282377b2798a857ec",
+    "source_fingerprint": "sha256:46c4e01841773fce12a1b871eaa48f9e7319f34f8f5aada160b6b9c637f39bc7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b43e143703b62fa9c75d8dcd9a9e73e4d7ea15add8a35823d6be1f7f5372771f",
-      "plan.md": "ab2fa53d3cea8bb71fe9616666b26ee3b7581c406603389b8a7794521ebedddc",
-      "tasks.md": "c34ef3bcd3a5664cd416079cec79c71397f5545783ab24bef3662adb9d545487",
-      "implementation-summary.md": "c3bda3964528bf9eaf1dde52e9b56a6cd38c8881d11b10941d992b1ca939f611"
+      "spec.md": "f1d9f08f6e73af5f7a7d36ab609ce57c8c2463af47d3cf7c7e02d09c6f4c1e8f",
+      "plan.md": "28eab82f29445379c7c19ba4747efa1fec7ca694d06cf7ca7f1d44a9b5e69437",
+      "tasks.md": "e8b20a7e6b50b0b5b29051cae0d0fe17234d1aa31d995d2ae88fc3ea0d9f709c",
+      "implementation-summary.md": "08a79d7f306c1e46c4369215240fe1b3984a4c26ad8f25c5cdb512351c9d566f"
     },
     "last_active_child_id": null,
     "last_active_at": null

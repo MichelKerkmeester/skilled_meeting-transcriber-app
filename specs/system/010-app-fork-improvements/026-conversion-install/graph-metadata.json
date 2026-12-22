@@ -47,9 +47,7 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "references/history-and-open-items.md",
-      ".skilled/skills/sk-code/sk-code-skilled/SKILL.md",
-      "scripts/fork.sh"
+      ".skilled/skills/sk-code/sk-code-skilled/SKILL.md"
     ],
     "entities": [
       {
@@ -95,21 +93,9 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-code/sk-code-skilled/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -137,13 +123,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement Phases",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -195,11 +181,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Phases 015 to 021 each prove one step",
     "created_at": "2026-12-06T15:19:37Z",
-    "last_save_at": "2026-12-18T20:09:39.238Z",
+    "last_save_at": "2026-12-21T23:50:56.363Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,14 +209,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:86ff54edb3bc2c00619f3b7150c8cefa71d13da6b3055b4deb8ed07447643620",
+    "source_fingerprint": "sha256:2cf19d7937e1ad0b86fad4a9dbef6941cfc82697d245ac1a441e72d9a5ace937",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9e2b4d883139b0729f3530b869f0424f5192ea00bde00018eac637e5589af3b2",
-      "plan.md": "3b1cb0978ff404afa8ff1b783c37843777e4d85ea43450ef3e9fffcae2ff012d",
-      "tasks.md": "c1b43d3b5e658d8d2a50210ecd4148dc8157b95944d145bbef824385824bd995",
+      "spec.md": "8d459505be0358cd9a328c9a9f1842cad7f4f1c556bcdd334da372eacc31bcbb",
+      "plan.md": "205302d80cba2e4c5bf2ff288b04306ea8cbea6d0dcf5a8898f4aca00fee6085",
+      "tasks.md": "7575e99549b7d9fdf00c336bcbe1f69e774c201dfe294bc3d419beca15808fba",
       "decision-record.md": "9f6d542f6dd524964a22adae32f667f68c92815fef085a5988492355fdd2c7c3",
-      "implementation-summary.md": "7c4c70023b3df0a423e8f727c4aa80020d8887d2200092737c53f5f27138486e"
+      "implementation-summary.md": "776c14108ed4746edd7cb3688d3642d8453d919948ccbb0cf03b354caff9e0b1"
     },
     "last_active_child_id": null,
     "last_active_at": null

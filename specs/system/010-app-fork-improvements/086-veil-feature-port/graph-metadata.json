@@ -17,12 +17,7 @@
       "veil feature port plan",
       "veil feature port tasks",
       "veil feature port implementation summary",
-      "phase 86 implementation summary",
-      "veil feature port research",
-      "veil feature inventory",
-      "veil gap table",
-      "veil token mapping",
-      "veil phased port plan"
+      "phase 86 implementation summary"
     ],
     "key_topics": [
       "veil",
@@ -35,8 +30,8 @@
       "tasks",
       "implementation",
       "summary",
-      "research",
-      "inventory"
+      "operator",
+      "request"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -44,21 +39,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "research/research.md",
-      "app/design-system/components.json",
-      "app/muesli-native/sources/muesli-native-app/google-calendar-auth-manager.swift",
-      "app/scripts/Muesli.entitlements",
-      "app/muesli-native/sources/muesli-native-app/calendar-integration-views.swift",
-      "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
-      "app/feature-catalog/app-shell/shortcuts-screen.md",
-      "app/feature-catalog/app-shell/menu-bar-icon.md",
-      "specs/system/010-app-fork-improvements/083-meeting-templates-page/spec.md",
-      "scripts/fork.sh",
-      "app/muesli-native/sources/muesli-native-app/accessibility-permission-guide-controller.swift",
-      "app/feature-catalog/app-shell/permissions.md",
-      "app/design-system/styles/mapping.md",
-      "app/feature-catalog/app-shell/sound-effects.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -86,84 +67,6 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "components.json",
-        "kind": "config",
-        "path": "app/design-system/components.json",
-        "source": "derived"
-      },
-      {
-        "name": "google-calendar-auth-manager.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/google-calendar-auth-manager.swift",
-        "source": "derived"
-      },
-      {
-        "name": "Muesli.entitlements",
-        "kind": "file",
-        "path": "app/scripts/Muesli.entitlements",
-        "source": "derived"
-      },
-      {
-        "name": "calendar-integration-views.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/calendar-integration-views.swift",
-        "source": "derived"
-      },
-      {
-        "name": "global-search-panel.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
-        "source": "derived"
-      },
-      {
-        "name": "shortcuts-screen.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/app-shell/shortcuts-screen.md",
-        "source": "derived"
-      },
-      {
-        "name": "menu-bar-icon.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/app-shell/menu-bar-icon.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "accessibility-permission-guide-controller.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/accessibility-permission-guide-controller.swift",
-        "source": "derived"
-      },
-      {
-        "name": "permissions.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/app-shell/permissions.md",
-        "source": "derived"
-      },
-      {
-        "name": "mapping.md",
-        "kind": "doc",
-        "path": "app/design-system/styles/mapping.md",
-        "source": "derived"
-      },
-      {
-        "name": "sound-effects.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/app-shell/sound-effects.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -172,7 +75,7 @@
       {
         "name": "Skilled Transcriber",
         "kind": "proper_noun",
-        "path": "research/research.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
@@ -204,28 +107,104 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Veil",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Static",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "scope",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Operator request, 2026-12-17, verbatim: \"I want to 1:1 port all it's features and ui/ux into our app but aligned with our design system, codebase, design.md, etc\"",
     "created_at": "2026-12-17T12:08:19.130Z",
-    "last_save_at": "2026-12-18T21:20:54.362Z",
+    "last_save_at": "2026-12-21T23:51:12.452Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6932ce8237abda9eb27a8268807dda2392d197dce39e4f52c971d9f75983d379",
+    "source_fingerprint": "sha256:cca6dda42af7ac272ea188f9e4f8f0ec507c258b474e51eef2ddbb1b28f1e1b7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c3faf602365e99e1abbf51006af7cb7c262c9f8c2a08a0e5be1917c011a01c5",
-      "plan.md": "ecbbc9670a52ff7ec256ea30c5ae547ef67c2878c1acf4ac5d6c2c79139116d9",
-      "tasks.md": "c33cf07a8e997d1ae6d4f42f0d47d48aee0209b965fd150364331274143828f6",
-      "implementation-summary.md": "f1e55be2c15cf7b764e39025af766dc4d0cb1701305b23d5f6db84b060a6c3ce",
-      "research/research.md": "2308eb4d1e7eeaa0221a0425369a1ccabd7892949a634c5c84486189193cf204"
+      "spec.md": "6276e75fa8933a2460f215e0ea7bb92efc6f13da620aa1adbedbc26d606b3c5f",
+      "plan.md": "96ac9609e19b76bbe9ab55c60f604c954b7a00b5b28e1a8aa21113e18ce110e8",
+      "tasks.md": "9acf3c1ee4506332d1aa55984b6c40af36118f6956581e4cc5e0c5f3e7209065",
+      "implementation-summary.md": "f1e55be2c15cf7b764e39025af766dc4d0cb1701305b23d5f6db84b060a6c3ce"
     },
     "last_active_child_id": null,
     "last_active_at": null

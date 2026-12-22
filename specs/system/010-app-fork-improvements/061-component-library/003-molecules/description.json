@@ -2,10 +2,10 @@
   "specFolder": "system/010-app-fork-improvements/061-component-library/003-molecules",
   "description": "Phase 3: Molecules. One shared row, section header, pane header, search bar, scope chip, menu label, notice and empty state, each consumed by every screen that shows that part.",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "molecule",
     "components",
-    "muesli",
+    "Skilled Transcriber",
     "component",
     "library"
   ],
@@ -14,7 +14,7 @@
   "folderSlug": "molecules",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements",
     "061-component-library"
   ],

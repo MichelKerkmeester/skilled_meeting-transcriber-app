@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/094-stop-and-discard-recording"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
 has_spec_trailer() {
@@ -64,7 +64,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -93,7 +93,7 @@ done
 for f in menu-panel-v2-tests.swift menu-panel-trigger-tests.swift menu-context-v2-tests.swift status-panel-menu-tests.swift notification-chevron-menu-tests.swift settings-definition-order-tests.swift export-format-tests.swift date-field-calendar-tests.swift folder-sections-tests.swift action-copy-order-tests.swift native-dropdown-guard-tests.swift; do
   [ -s "$TESTS/$f" ] || leg_tests=0
 done
-for term in 'MuesliMenuPanelHost' 'MuesliPopUpButton' 'MuesliCalendarLogic' 'MuesliDateField' 'MuesliFolderSections'; do
+for term in 'TranscriberMenuPanelHost' 'TranscriberPopUpButton' 'TranscriberCalendarLogic' 'TranscriberDateField' 'TranscriberFolderSections'; do
   grep -Rq "$term" "$SRC" || leg_tests=0
 done
 report "$leg_tests" "the eleven named suites exist and are registered, and the new shared components are present"
@@ -157,7 +157,7 @@ if 'Native switches, pickers and menus keep system rendering' in readme:
     sys.exit(1)
 if '### Menus' not in readme:
     sys.exit(1)
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="menu-panel"', 'id="pop-up-button"', 'id="pull-down-button"', 'id="date-field"', 'id="calendar"', 'id="status-panel"']:
     if anchor not in html:
         sys.exit(1)

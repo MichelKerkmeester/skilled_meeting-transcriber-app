@@ -40,7 +40,11 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift",
+      "app/native/sources/native-app/dictionary-external-change-relay.swift",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh"
     ],
     "entities": [
       {
@@ -65,6 +69,30 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-hook-runner-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-external-change-relay.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/dictionary-external-change-relay.swift",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "node-check.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh",
         "source": "derived"
       },
       {
@@ -162,35 +190,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "cli-opencode",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "no",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Summary",
-        "kind": "proper_noun",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "Spec Folder",
-        "kind": "proper_noun",
-        "path": "implementation-summary.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Operator answer, 2026-12-16, to the question which gate fixes become this phase: \"All proposals 1 to 8\"",
     "created_at": "2026-12-16T16:41:03Z",
-    "last_save_at": "2026-12-18T20:02:32.832Z",
+    "last_save_at": "2026-12-21T23:51:12.597Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -199,13 +203,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:20fb839317eb69c172b58fc0ab79731fed3d8384bf68ad4bdc65c316680f9786",
+    "source_fingerprint": "sha256:af56703a105af615d3c74f1a6df810aa7e5309a034d842b150953d0d32014f5b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "06f077727bf345754f7f39a3946ef260f4f67820476f6b8f6462e41280a3a19c",
-      "plan.md": "6ed43715e5a1449f534a7d0bbc1d1f18a86413736c8019f59236492f4c868424",
-      "tasks.md": "5ba77a084212c620886e2fe9d21bce8d0ebf6bdccfb2c3c9b355ddb0c604a541",
-      "implementation-summary.md": "eaec20758d42de19047a29e60a72ad3ea4f95fa914694ee19a9b35f3fef8f5c7"
+      "spec.md": "26622d6b79b5947908a3e9c695bed3bba196932e1f0d5c147bc3fdc5dc00861a",
+      "plan.md": "6f487221a952618603bbe8675d9ff1a2cebc365251bc5c9782911e23493e2609",
+      "tasks.md": "6a90441c65236d83eb22e4e170cb6f028a18990426351c76fdcad5c941c5d305",
+      "implementation-summary.md": "e53a9dc1f28b218ba2035587b7ee65a2e2cfe5165c64df2d23bb086833719445"
     },
     "last_active_child_id": null,
     "last_active_at": null

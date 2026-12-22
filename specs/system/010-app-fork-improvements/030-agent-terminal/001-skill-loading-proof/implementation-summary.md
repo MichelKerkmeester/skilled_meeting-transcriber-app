@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: skill-loading-proof"
-description: "claude, opencode and pi each list the Muesli skill from a prepared folder outside the repository, so the Agent terminal can start any of the three there."
+description: "claude, opencode and pi each list the Skilled Transcriber skill from a prepared folder outside the repository, so the Agent terminal can start any of the three there."
 trigger_phrases:
   - "skill loading proof implementation summary"
 importance_tier: "normal"
@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof"
     last_updated_at: "2026-12-09T08:35:00Z"
     last_updated_by: "skill-loading-proof"
-    recent_action: "All three CLIs listed sk-muesli-meetings from the prepared folder"
+    recent_action: "All three CLIs listed sk-cli-skilled-transcriber from the prepared folder"
     next_safe_action: "Plan phase 002, the terminal screen"
     blockers: []
     key_files:
@@ -47,7 +47,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-claude, opencode and pi each list `sk-muesli-meetings` when started in `~/muesli-agent-folder`, a folder outside the repository. The Agent terminal can start any of the three there and expect the skill, with no Swift written yet.
+claude, opencode and pi each list `sk-cli-skilled-transcriber` when started in `~/transcriber-agent-folder`, a folder outside the repository. The Agent terminal can start any of the three there and expect the skill, with no Swift written yet.
 
 ### Phase 1: skill-loading-proof
 
@@ -63,7 +63,7 @@ The folder holds `AGENTS.md`, a `CLAUDE.md` that imports it, and the skill linke
 | `scratch/launch-claude.command`, `launch-opencode.command`, `launch-pi.command`, `launch-pi-go.command` | Created | One launcher per CLI, each recording the screen with `script` |
 | `scratch/proof-claude.log`, `proof-opencode.log`, `proof-pi.log`, `proof-pi-credit-limit.log` | Created | The screen logs |
 | `scratch/result.txt` | Created | One result line per CLI |
-| `~/muesli-agent-folder/` | Created | The prepared folder, outside the repository |
+| `~/transcriber-agent-folder/` | Created | The prepared folder, outside the repository |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -92,10 +92,10 @@ The help came first, then the recipe, the folder and the launchers. The operator
 
 | Check | Result |
 |-------|--------|
-| `rg -ac 'sk-muesli-meetings'` per log | claude 1, opencode 1, pi 1 |
+| `rg -ac 'sk-cli-skilled-transcriber'` per log | claude 1, opencode 1, pi 1 |
 | `result.txt` | 3 lines, all `listed`, 0 fallback lines |
 | `find "$F" \( -name meeting-notes -o -name local-settings.json \)` | Prints nothing |
-| `rg -ac 'muesli-cli\|status.sh'` per log | 0 in every log, the credit-limit log included |
+| `rg -ac 'transcriber-cli\|status.sh'` per log | 0 in every log, the credit-limit log included |
 | Second run of `prepare-folder.sh` | `kept AGENTS.md`, `kept CLAUDE.md`, exit 0 |
 | `git status --short \| wc -l` | 1, the untracked competitor research folder that predates this phase |
 <!-- /ANCHOR:verification -->
@@ -115,5 +115,5 @@ The help came first, then the recipe, the folder and the launchers. The operator
 ## Operator Items Left
 
 - Confirm whether the phase 001 proof logs and `result.txt` still exist in the git-ignored scratch folder of the original checkout if that record needs to stand. They are outside this clone, and `.gitignore` excludes `specs/system/**/scratch/`.
-- Re-point or re-prepare `~/muesli-agent-folder` if the operator wants to use it: its three skill symlinks point at a folder that is gone on this Mac, so the linked `SKILL.md` does not resolve today.
+- Re-point or re-prepare `~/transcriber-agent-folder` if the operator wants to use it: its three skill symlinks point at a folder that is gone on this Mac, so the linked `SKILL.md` does not resolve today.
 <!-- /ANCHOR:operator-items -->

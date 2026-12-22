@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 22: feature-catalog"
-description: "Write a feature catalog for the whole Muesli app in muesli-app/feature-catalog, every entry anchored to a file and line of the converted tree, with fork features marked."
+description: "Write a feature catalog for the whole Skilled Transcriber app in transcriber-app/feature-catalog, every entry anchored to a file and line of the converted tree, with fork features marked."
 trigger_phrases:
   - "feature catalog"
   - "phase 22 feature catalog"
@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 22 of 26 |
 | **Predecessor** | 021-readmes-architecture |
 | **Successor** | 023-manual-testing-playbook |
-| **Handoff Criteria** | The phase's commit is on `main`, `muesli-app/feature-catalog/feature-catalog.md` exists, `check_catalog_anchors.py` ends with `violations=0`, the sk-doc validator passes, the whole filter list passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | The phase's commit is on `main`, `transcriber-app/feature-catalog/feature-catalog.md` exists, `check_catalog_anchors.py` ends with `violations=0`, the sk-doc validator passes, the whole filter list passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 22** of the Muesli app fork improvements specification. The operator asked on 2026-12-06 for feature catalogs, and answered that coverage is "The whole Muesli app": every feature, upstream's and the fork's own from the feature patches, with fork features marked. This phase writes that catalog. It comes before the playbook, because every test scenario links to a catalog entry.
+This is **Phase 22** of the Skilled Transcriber app fork improvements specification. The operator asked on 2026-12-06 for feature catalogs, and answered that coverage is "The whole Skilled Transcriber app": every feature, upstream's and the fork's own from the feature patches, with fork features marked. This phase writes that catalog. It comes before the playbook, because every test scenario links to a catalog entry.
 
-**Scope Boundary**: New Markdown files under `muesli-app/feature-catalog/`, one checker with its tests under `muesli-app/fork/conversion/` and two lines in existing documents. No Swift file, no manifest, no patch and no test changes. The root `feature-catalog/`, which describes the skill, is not touched here.
+**Scope Boundary**: New Markdown files under `transcriber-app/feature-catalog/`, one checker with its tests under `transcriber-app/fork/conversion/` and two lines in existing documents. No Swift file, no manifest, no patch and no test changes. The root `feature-catalog/`, which describes the skill, is not touched here.
 
 **Dependencies**:
 - Phase 015 for the final file names, since every anchor names a kebab-case path
@@ -46,9 +46,9 @@ This is **Phase 22** of the Muesli app fork improvements specification. The oper
 - Phase 014 for `fork-delta.txt` and `features.tsv`, which say which features are the fork's
 
 **Deliverables**:
-- `muesli-app/feature-catalog/feature-catalog.md`, the root file
+- `transcriber-app/feature-catalog/feature-catalog.md`, the root file
 - 16 category folders with one kebab-case file per feature, 229 files
-- `muesli-app/fork/conversion/check_catalog_anchors.py` with `test_check_catalog_anchors.py`
+- `transcriber-app/fork/conversion/check_catalog_anchors.py` with `test_check_catalog_anchors.py`
 - `scratch/inventory.tsv`, the feature list derived from code
 
 **Swarm**: 20 workers at most: 7 on `go`, 7 on `vibe`, 6 on `devin` and 0 on `codex`. Work units: about 26 slices, two waves. One slice of at most eight catalog entries per worker, grouped by category. `codex` stays out of the slices and checks a sample of anchors against the code, read-only. The counts follow the independent slices of this phase, one file in exactly one slice and one slice in one worktree, with a cap of 20. No route documents a rate limit, so the first wave starts half the workers.
@@ -83,7 +83,7 @@ Quoted from the skill files, with their paths.
 - Section 8: "Never use underscores in category folder or per-feature filename path segments."
 - Templates: `.skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md` and `feature-catalog-snippet-template.md`.
 - sk-doc has no rule that an anchor carries a line number. Its anchors are file paths in tables. The `file:line` proof of this phase is this project's own rule, and `check_catalog_anchors.py` enforces it.
-- The command `.skilled/commands/create/feature-catalog.md` only routes to the skill. Its package validator looks under a skills root, and its behaviour on `muesli-app/` was not tried. The first task of this phase tries it.
+- The command `.skilled/commands/create/feature-catalog.md` only routes to the skill. Its package validator looks under a skills root, and its behaviour on `transcriber-app/` was not tried. The first task of this phase tries it.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -110,7 +110,7 @@ total                          229          11            15
 
 The counts are the measured inventory of task T005 after its reconciliation and after the gate review moved three entries from upstream to fork-changed, read on 2026-12-08. The planning estimate of 2026-12-06 was about 175 entries.
 Settings panes: 5, with 27 `settingsSection(` calls. The exact count of settings features is not known yet.
-Existing catalogs: root `feature-catalog/` holds 15 files for the skill. `muesli-app/feature-catalog` does not exist.
+Existing catalogs: root `feature-catalog/` holds 15 files for the skill. `transcriber-app/feature-catalog` does not exist.
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -136,15 +136,15 @@ Existing catalogs: root `feature-catalog/` holds 15 files for the skill. `muesli
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/muesli-native/sources` and `$T` is `muesli-app/native/muesli-native/tests/muesli-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/feature-catalog/feature-catalog.md` | Create | Root file with one H3 per feature, grouped by category, and the fork index |
-| `muesli-app/feature-catalog/<category>/<feature>.md`, 229 files in 16 folders | Create | Per-feature entries in the sk-doc snippet shape |
-| `muesli-app/fork/conversion/check_catalog_anchors.py` | Create | The file and line checker |
-| `muesli-app/fork/conversion/test_check_catalog_anchors.py` | Create | Its tests, run with `python3 -I -m unittest` |
-| `muesli-app/fork/README.md` | Modify | One line that names the catalog and the checker |
+| `transcriber-app/feature-catalog/feature-catalog.md` | Create | Root file with one H3 per feature, grouped by category, and the fork index |
+| `transcriber-app/feature-catalog/<category>/<feature>.md`, 229 files in 16 folders | Create | Per-feature entries in the sk-doc snippet shape |
+| `transcriber-app/fork/conversion/check_catalog_anchors.py` | Create | The file and line checker |
+| `transcriber-app/fork/conversion/test_check_catalog_anchors.py` | Create | Its tests, run with `python3 -I -m unittest` |
+| `transcriber-app/fork/README.md` | Modify | One line that names the catalog and the checker |
 | `references/system-map.md` | Modify | One line that names the catalog |
 <!-- /ANCHOR:scope -->
 
@@ -158,11 +158,11 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | `scratch/inventory.tsv` lists every user-visible feature with id, category, name, origin, fork feature and anchor file, and every one of the 21 `muesli-cli` leaf commands and every row of kind `feature` in `muesli-app/fork/features.tsv` appears in it. |
+| REQ-001 | `scratch/inventory.tsv` lists every user-visible feature with id, category, name, origin, fork feature and anchor file, and every one of the 21 `transcriber-cli` leaf commands and every row of kind `feature` in `transcriber-app/fork/features.tsv` appears in it. |
 | REQ-002 | Each inventory row has exactly one per-feature file and one H3 in the root file. |
 | REQ-003 | Each per-feature file has the four numbered sections of the sk-doc shape and passes the sk-doc validator. |
 | REQ-004 | Each per-feature file has one or more implementation rows whose Role cell starts with `line N: <symbol>`, where the file exists in the converted tree, line N exists and the symbol stands on that line. |
-| REQ-005 | Each entry carries an `Origin` line. A fork entry names a fork feature of `muesli-app/fork/features.tsv`, and each row of kind `feature` there is named by one or more entries. |
+| REQ-005 | Each entry carries an `Origin` line. A fork entry names a fork feature of `transcriber-app/fork/features.tsv`, and each row of kind `feature` there is named by one or more entries. |
 | REQ-006 | No Swift file, manifest, patch or test changes, and the gate and the build pass. |
 | REQ-007 | No entry holds a personal name, an email address or meeting content. Examples use invented names. |
 
@@ -182,7 +182,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `python3 -I muesli-app/fork/conversion/check_catalog_anchors.py --catalog muesli-app/feature-catalog --root muesli-app | tail -1` ends with `violations=0`
+- **SC-001**: `python3 -I transcriber-app/fork/conversion/check_catalog_anchors.py --catalog transcriber-app/feature-catalog --root transcriber-app | tail -1` ends with `violations=0`
 - **SC-002**: the count of per-feature files equals the count of rows in `scratch/inventory.tsv`
 - **SC-003**: the sk-doc validator named in `scratch/validator.txt` passes
 - **SC-004**: the gate and the build pass with the catalog in the tree
@@ -249,7 +249,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Answered on 2026-12-06, N5: one entry per feature. The estimate then was about 175. The measured inventory holds 229, and the operator kept one entry per feature on 2026-12-08: `One per entry, 229`.
 - Open, not blocking: should features this setup keeps off be left out? The plan keeps them in.
-- Not known: whether `validate_catalog_package.py` accepts `--skills-root . --package muesli-app`. The first task finds out.
+- Not known: whether `validate_catalog_package.py` accepts `--skills-root . --package transcriber-app`. The first task finds out.
 <!-- /ANCHOR:questions -->
 
 ---

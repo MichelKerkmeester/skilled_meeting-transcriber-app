@@ -29,9 +29,9 @@
       "goal",
       "summary",
       "results",
-      "muesli",
-      "separates",
-      "speakers"
+      "skilled",
+      "transcriber",
+      "separates"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -40,11 +40,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md",
-      "research/fanout-config.json",
-      "research_archive/20261207T102000Z/research.md",
-      "muesli-app/database-schema.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -75,24 +71,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-config.json",
-        "kind": "config",
-        "path": "research/fanout-config.json",
-        "source": "derived"
-      },
-      {
-        "name": "database-schema.md",
-        "kind": "doc",
-        "path": "muesli-app/database-schema.md",
         "source": "derived"
       },
       {
@@ -190,11 +168,29 @@
         "kind": "key_phrase",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Muesli separates speakers in a meeting but does not know who they are",
+    "causal_summary": "Skilled Transcriber separates speakers in a meeting but does not know who they are",
     "created_at": "2026-12-07T09:52:34Z",
-    "last_save_at": "2026-12-14T19:59:19.527Z",
+    "last_save_at": "2026-12-21T23:50:56.346Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,18 +198,17 @@
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:517c9bb263f0d78df9edbebe125a06a0b7c4ab837d8da53747169889d4dac2dd",
+    "source_fingerprint": "sha256:8014c2f6c9ca69c1a1d896ada262a2951cd38032182e411b0338f4b45577feba",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5a373890311fb0c3e4bc8521be04a139ddaa2cb0f868a8bf55d527f84de50651",
+      "spec.md": "3d7185229b4459322beb483bfea11a01fe0f4f416a325f2a94bbe3e1b2c3b6c2",
       "plan.md": "a46d406562a989b81b18aa9f6dd5968655b8a552aea449f71d3333627af7427f",
       "tasks.md": "29bf384660197ade3f74c47e590f187a3003fa26993db18dadbcfa49cb9ecb66",
-      "implementation-summary.md": "28134ea8ed9d650d9b3f240e8b78ce82396d48b2e14e4860ad1959c8b5150fa4",
-      "research/research.md": "61585fb54f8cd3e5eb7acdd0d66077b86001c4abcfb36a525f9172b5fbf68f63"
+      "implementation-summary.md": "28134ea8ed9d650d9b3f240e8b78ce82396d48b2e14e4860ad1959c8b5150fa4"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

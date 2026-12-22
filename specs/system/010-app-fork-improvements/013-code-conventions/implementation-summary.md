@@ -64,9 +64,9 @@ The conversion has written Swift rules, a checker that fails on any logic change
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/fork/code-conventions.md` | Added | The rules every later phase follows |
-| `muesli-app/fork/conversion/` | Added | Five tools, five test files, `exclusions.txt`, `README.md` and `testdata/` |
-| `muesli-app/fork/README.md` | Changed | Two key file rows and the guard suite paragraph |
+| `transcriber-app/fork/code-conventions.md` | Added | The rules every later phase follows |
+| `transcriber-app/fork/conversion/` | Added | Five tools, five test files, `exclusions.txt`, `README.md` and `testdata/` |
+| `transcriber-app/fork/README.md` | Changed | Two key file rows and the guard suite paragraph |
 | `scripts/fork.sh` | Changed | Four suites added to `TEST_FILTERS` |
 | `references/history-and-open-items.md` | Changed | One timeline line |
 <!-- /ANCHOR:what-built -->
@@ -103,11 +103,11 @@ The orchestrator ran `/speckit:implement` in autonomous mode on 2026-12-06. Work
 | Tool tests | `Ran 220 tests`, `OK` |
 | Gate from the tree | `Test run with 906 tests in 43 suites passed`, `gate exit=0` |
 | Build | `build exit=0`, the `ok` line names `fork settings, fork markers` |
-| App tree untouched | `git status --short -- muesli-app/native muesli-app/scripts` prints 0 lines |
+| App tree untouched | `git status --short -- transcriber-app/native transcriber-app/scripts` prints 0 lines |
 | Pilot | Two slices of five files, both `logic_changes=0` and `violations=0`, no retry |
 | Merge spike | Mechanical layer over 190 upstream-changed files: 12 files conflict unconverted and 21 converted |
 | Fan-out review | Part 07, two lineages of three iterations. Verdict FAIL on the review's coverage gate, P0 0, P1 4, P2 28. The four P1 are fixed. The gate stays failed and no further part ran |
-| Review triage | 2026-12-06, each of the 28 P2 reproduced or refuted against the tools at `5b973c9`: 16 fixed, 4 duplicates, 2 already fixed, 1 false, 5 left. After the fixes: `Ran 235 tests`, `OK`. Checker totals over `muesli-app` unchanged at `violations=1259`. Gate `Test run with 906 tests in 43 suites passed`. The table is under Known Limitations |
+| Review triage | 2026-12-06, each of the 28 P2 reproduced or refuted against the tools at `5b973c9`: 16 fixed, 4 duplicates, 2 already fixed, 1 false, 5 left. After the fixes: `Ran 235 tests`, `OK`. Checker totals over `transcriber-app` unchanged at `violations=1259`. Gate `Test run with 906 tests in 43 suites passed`. The table is under Known Limitations |
 | Phase docs validate | See the validate task |
 <!-- /ANCHOR:verification -->
 

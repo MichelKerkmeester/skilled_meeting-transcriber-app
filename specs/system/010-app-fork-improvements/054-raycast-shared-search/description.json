@@ -3,7 +3,7 @@
   "description": "One shared search bar on every list screen with caret-only focus, per-item match counts from the search index, sentence excerpts that skip attendee lines, a Sort by matches option, and a global search panel that fades in over the window",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "search bar",
     "match counts",
     "excerpt",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-shared-search",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

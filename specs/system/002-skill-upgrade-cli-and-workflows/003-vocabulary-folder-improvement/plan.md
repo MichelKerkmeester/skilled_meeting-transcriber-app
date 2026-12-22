@@ -22,7 +22,7 @@ contextType: "implementation"
 |--------|-------|
 | **Language/Stack** | Python 3.9 from macOS, Markdown |
 | **Framework** | sk-doc skill format |
-| **Storage** | `muesli.db` read-only, `config.json` read for one key |
+| **Storage** | `transcriber.db` read-only, `config.json` read for one key |
 | **Testing** | Script runs against the live library, `validate_skill_package.py --strict`, `status.sh` |
 
 ### Overview
@@ -58,7 +58,7 @@ Read-only helper script
 - **`scripts/vocabulary.py scan`**: without it a vocabulary review is one grep per word per meeting with no per-meeting count.
 
 ### Data Flow
-`export` reads `custom_words` from `config.json` and writes three fields per entry to a path in `$TMPDIR`. `scan` reads the same entries, opens `muesli.db` in read-only mode, and counts each replacement entry's source form in the transcripts of the chosen range.
+`export` reads `custom_words` from `config.json` and writes three fields per entry to a path in `$TMPDIR`. `scan` reads the same entries, opens `transcriber.db` in read-only mode, and counts each replacement entry's source form in the transcripts of the chosen range.
 <!-- /ANCHOR:architecture -->
 
 

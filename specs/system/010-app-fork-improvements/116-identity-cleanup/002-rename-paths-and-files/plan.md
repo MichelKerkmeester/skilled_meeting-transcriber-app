@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 002: rename paths and files"
-description: "Rename the package tree, modules folders, Xcode spec, 118 file basenames, design-system and app assets, the design-system HTML, the SPM cache script and entitlements off muesli and fork with one deterministic collision-checked map, intermediate git moves and parity proof, and update every path reference."
+description: "Rename the package tree, modules folders, Xcode spec, 118 file basenames, design-system and app assets, the design-system HTML, the SPM cache script and entitlements off oldname and fork with one deterministic collision-checked map, intermediate git moves and parity proof, and update every path reference."
 trigger_phrases:
   - "rename paths and files plan"
   - "identity cleanup rename paths and files plan"
@@ -30,7 +30,7 @@ contextType: "implementation"
 ### Overview
 
 Apply a deterministic collision-checked rename to 9 directory names and 118 file basenames including 96 Swift files, assets, entitlements, design-system HTML and SPM cache script, use intermediate git moves and update every path reference.
-**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-cli--skilled-transcriber/` and `sk-code--skilled-transcriber/` at the repository root and updates the same references.
 
 <!-- /ANCHOR:summary -->
 
@@ -82,7 +82,7 @@ Generator maps old to new paths, checks collisions, drives git mv moves, then a 
 Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation and Verification checkbox and task state.
 
 1. Generate scratch/path-rename-map.tsv for 9 directory names and 118 file basenames with explicit exceptions.
-2. Move app/muesli-native to app/native and source and test directories to new module folder names.
+2. Move app/oldname-native to app/native and source and test directories to new module folder names.
 3. Update all path references in code, scripts, workflows, docs, feature catalog and playbook entries mechanically.
 4. Run land-116 path expression, NUL-safe symlink scan and strict validation.
 <!-- /ANCHOR:phases -->

@@ -38,9 +38,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "scripts/fork.sh",
-      "app/feature-catalog/app-shell/sound-effects.md",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md"
+      "app/feature-catalog/app-shell/sound-effects.md"
     ],
     "entities": [
       {
@@ -59,12 +57,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -184,7 +176,7 @@
     ],
     "causal_summary": "Our app has sound effects for recording events but no overlay chime system and no music control",
     "created_at": "2026-12-18T21:15:58.166Z",
-    "last_save_at": "2026-12-18T21:15:58.166Z",
+    "last_save_at": "2026-12-22T09:40:12.002Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -192,12 +184,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:b4f9a415edae0c3bd8350b1016a8889d4318e3c24b4c276cef6a5fab36f13fab",
+    "source_fingerprint": "sha256:53838a387baf131134f9a3144ac5097ccd49e2f1e3a34a0b8147dd9e31f7df50",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "94adab586ed7500e8f19c0302c898820dc396fda6d3354eec318b9037af8cddf",
+      "spec.md": "5468197f3e939e509bded4ab4f8db5e3d7f4758385811885ab24939f17988bee",
       "plan.md": "782227ff6ba86da18bebe6b8c2307042f68c23261312ede5f0917033deb92abf",
-      "tasks.md": "abe3f20ef75dde2c6e4a2eec73b1f15c7693a5ef4fb764a5d37dc6ec7e61b20b"
+      "tasks.md": "683c2f6ef5eadf1ce345bea41df0d902c6ea758960189830e3771586410b91b3"
     },
     "last_active_child_id": null,
     "last_active_at": null

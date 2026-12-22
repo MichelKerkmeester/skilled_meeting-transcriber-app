@@ -13,8 +13,8 @@
   "derived": {
     "trigger_phrases": [
       "library open items",
-      "muesli post-meeting filing hook",
-      "muesli notes auto-export",
+      "Skilled Transcriber post-meeting filing hook",
+      "Skilled Transcriber notes auto-export",
       "library open items plan",
       "library open items tasks",
       "003-library-open-items operator decisions",
@@ -24,15 +24,15 @@
       "library",
       "open",
       "items",
-      "muesli",
+      "skilled",
+      "transcriber",
       "post-meeting",
       "filing",
       "hook",
       "notes",
       "auto-export",
       "plan",
-      "tasks",
-      "003-library-open-items"
+      "tasks"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -41,17 +41,7 @@
       "plan.md",
       "tasks.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/file_new_meeting.py",
-      "scripts/status.sh",
-      "references/filing.md",
-      "references/history-and-open-items.md",
-      "references/templates-and-vocabulary.md",
-      "feature-catalog/filing/post-meeting-hook.md",
-      "manual-testing-playbook/filing/filing-hook.md",
-      "changelog/v1.1.2.0.md",
-      "assets/config-snapshot/custom-words.json",
-      "references/improving-meetings.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -85,67 +75,13 @@
         "source": "derived"
       },
       {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "filing.md",
-        "kind": "doc",
-        "path": "references/filing.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "post-meeting-hook.md",
-        "kind": "doc",
-        "path": "feature-catalog/filing/post-meeting-hook.md",
-        "source": "derived"
-      },
-      {
-        "name": "filing-hook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/filing/filing-hook.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.2.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.2.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "custom-words.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/custom-words.json",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -175,12 +111,6 @@
         "source": "derived"
       },
       {
-        "name": "Time Turner",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -197,11 +127,71 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "other",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber Meetings",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`references/history-and-open-items.md` listed six open items for the operator, and new meetings sat unfiled until someone asked",
     "created_at": "2026-12-01T22:16:47Z",
-    "last_save_at": "2026-12-14T19:59:16.328Z",
+    "last_save_at": "2026-12-21T23:50:51.477Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,15 +201,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ca0e1e010deae71b05caf00b71d9cae2b8989a7d779fe443ef262a77606389a2",
+    "source_fingerprint": "sha256:3020e0b17987113e9b45ba0791f4156c7ace77644f62c4990eedd11212024d58",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "476fc86a2b6798b130538570ed95d77daae7c3751313e5893264866bce3ba989",
-      "plan.md": "d1195885881df943c9ee408448f10cb2d35c96db2e0b61fc6c16d468efd3ced4",
-      "tasks.md": "38713c8936f58973f660349b67f288a2df72a57228821364d83c6ef9c8bbeb3f",
-      "decision-record.md": "ab1ec0af330a5d8d56f05f70e461ab5900cabfa1bde27db7eb8199d04a67c4fd",
-      "implementation-summary.md": "5efd7899814b64eb21da0dc31647a1dccc3f2f801912e6122c7b10b9ca448a27"
+      "spec.md": "4cf2f930884b419a05a0ecf5135442c2e1f509abb3901d25c1db19308ecce3fc",
+      "plan.md": "0ca1774bbc7adcf6a92bbabbf3aae0686c5d8904b861369e1a3bb72e8499607d",
+      "tasks.md": "3dcc3416c87d32f1d4ca8332430dd2a12893767c9980126536acd969446db57a",
+      "decision-record.md": "ae3db7860a0067653820caa34867b5cfbb52dac0c0f3c7a90c9bd4456c75ebea",
+      "implementation-summary.md": "f78fb4dfdb5f38551d22a56b358fe63e08033a7716e3a742e5b9073f84d4adb5"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

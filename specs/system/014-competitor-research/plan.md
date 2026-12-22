@@ -1,13 +1,13 @@
 ---
-title: "Implementation Plan: Competitor research: what Muesli can learn from open-source meeting apps"
-description: "Run one deep-research fan-out over seven competitor clones and the Muesli source, then merge the lineages into one ranked synthesis."
+title: "Implementation Plan: Competitor research: what Skilled Transcriber can learn from open-source meeting apps"
+description: "Run one deep-research fan-out over seven competitor clones and the Skilled Transcriber source, then merge the lineages into one ranked synthesis."
 trigger_phrases:
   - "competitor research plan"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Competitor research: what Muesli can learn from open-source meeting apps
+# Implementation Plan: Competitor research: what Skilled Transcriber can learn from open-source meeting apps
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -27,7 +27,7 @@ contextType: "general"
 | **Testing** | `validate.sh --strict` and a spot-check of cited lines |
 
 ### Overview
-Five lineages read the competitor clones and the Muesli source in parallel. Three run DeepSeek for ten iterations each and two run GPT Luna for five each. The merge step joins their findings and the synthesis ranks the ideas.
+Five lineages read the competitor clones and the Skilled Transcriber source in parallel. Three run DeepSeek for ten iterations each and two run GPT Luna for five each. The merge step joins their findings and the synthesis ranks the ideas.
 <!-- /ANCHOR:summary -->
 
 ---

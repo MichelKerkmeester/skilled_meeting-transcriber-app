@@ -46,14 +46,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/cli-capabilities.md",
-      "references/templates-and-vocabulary.md",
-      "references/history-and-open-items.md",
-      "scripts/vocabulary.py",
-      "assets/config-snapshot/custom-words.json",
-      "scripts/file_new_meeting.py"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -99,48 +92,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "vocabulary.py",
-        "kind": "file",
-        "path": "scripts/vocabulary.py",
-        "source": "derived"
-      },
-      {
-        "name": "custom-words.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/custom-words.json",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -171,7 +122,7 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -199,11 +150,53 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Pattern Optional",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Setup",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Dictionary screen lists every word in the order of the stored array (`DictionaryView.swift:287`)",
     "created_at": "2026-12-05T16:22:00.918Z",
-    "last_save_at": "2026-12-18T21:27:57.044Z",
+    "last_save_at": "2026-12-21T23:50:51.291Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,14 +208,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:66d7cecb1001c00e7a1c1c2d4b73530cea0145a203a84b6faf840d23ae2668d9",
+    "source_fingerprint": "sha256:92514102b77d85c48399ed540b035c4ea88f47a39753c6b01cc28beeb46368fd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "80acc347f4c4d5670848aec1508327f39c3fb09765be7a3e7c967d011ffc091b",
-      "plan.md": "976bce50fd3d67da3de508e825d685cdc3f4034df7e67d766887c2268a89cafe",
-      "tasks.md": "f52f0697dcf9432c976550887fe961274168b44a45eaeec04a37b82320644013",
-      "decision-record.md": "58d56c67adaccf5417ab7a5034322683c79451cff78cad2a0ee9526a15abc13a",
-      "implementation-summary.md": "12460f344640be28f2217db0fc358b185ca6f760ee7bfff7a46041f0ddc82620"
+      "spec.md": "4af25baf698d2fbae7a9690a2a23c1fc8f15969bda0b6d6da615ae14257a4ba2",
+      "plan.md": "4fa4629c1844e1258b7f654bbdcf45cb3b8e1cbdb76340e757f4bd18b2ec9db4",
+      "tasks.md": "d7717a553545e4c8df0f6fcb827c684c576eeced148339509f478cc2f43a33ae",
+      "decision-record.md": "a56336b80a0d1ef11dfc86d5550e909b3f4f82e96e27b212f314e266cd1a9754",
+      "implementation-summary.md": "751b7351492618d3e9e430229dba5ece8dc5798d20fc5e173c05303e8c6df591"
     },
     "last_active_child_id": null,
     "last_active_at": null

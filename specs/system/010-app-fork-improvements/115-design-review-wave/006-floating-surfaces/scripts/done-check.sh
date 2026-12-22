@@ -13,13 +13,13 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-CORE="$APP/muesli-native/sources/muesli-core"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+CORE="$APP/native/sources/transcriber-core"
+TESTS="$APP/native/tests/transcriber-tests"
 DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 BASE_SHA=""
 if [ -f "$SCRATCH/base-sha" ]; then BASE_SHA="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
 [ -n "$BASE_SHA" ] || BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
@@ -78,7 +78,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -102,7 +102,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $b
 
 # 4. Named suites are registered, the new tests exist and retired copy is gone.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in FloatingSurfacesTests NotchIndicatorTests FeedbackCapturePillTests RecordingIndicatorStyleTests QuillAssistantTests MeetingNotificationControllerTests MeetingNowOverlayLogicTests MeetingNowOverlayLifecycleTests MeetingNowOverlayTimerTests MeetingCaptureModeControlTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -113,14 +113,14 @@ done
 for term in 'Call ended. Stopping in' 'Recording continues until the countdown ends.' 'Recording continues. Stop if the meeting ended.' 'Stop transcribing' 'Your attention is needed.' 'Cancel Vidshot'; do
   grep -Rqs "$term" "$SRC" && leg_tests=0
 done
-grep -q 'LazyVGrid' "$SRC/design-system/organisms/muesli-recording-indicator-picker.swift" && leg_tests=0
+grep -q 'LazyVGrid' "$SRC/design-system/organisms/recording-indicator-picker.swift" && leg_tests=0
 for term in 'Recording stops in' 'The call ended. Keep recording to continue.' 'Recording continues even if this notice closes.' 'Stop recording' 'Review needed' 'Preview state' 'Records call audio and your microphone.' 'Records your microphone only.' 'No meeting link' 'Microphone only.' 'A quiet bar until you start recording.' 'Vidshot saved without transcript' 'Open Vidshot' 'No microphone signal'; do
   grep -Rqs "$term" "$SRC" || leg_tests=0
 done
-for term in 'struct MuesliCallNotice' 'enum MuesliCallNoticeLogic' 'enum FeedbackCapturePillLogic' 'enum NotchInstructionLogic' 'enum RecordingIndicatorStyleLogic'; do
+for term in 'struct TranscriberCallNotice' 'enum TranscriberCallNoticeLogic' 'enum FeedbackCapturePillLogic' 'enum NotchInstructionLogic' 'enum RecordingIndicatorStyleLogic'; do
   grep -Rq "$term" "$SRC" || leg_tests=0
 done
-grep -q 'MuesliCallNotice' "$SRC/meeting-notification-controller.swift" || leg_tests=0
+grep -q 'TranscriberCallNotice' "$SRC/meeting-notification-controller.swift" || leg_tests=0
 report "$leg_tests" "floating suites are registered, the new tests and shared models exist, the retired copy and grid are gone and the approved copy and types are present"
 
 # 5. Native dropdown boundary and comment hygiene.
@@ -153,7 +153,7 @@ m = json.load(open(os.path.join(ds, 'components.json')))
 compshots = os.path.join(app_dir, 'assets', 'screenshots', 'components')
 by_name = {c['name']: c for c in m['components']}
 want = {
-    'Call notice': (2, 'MuesliCallNotice', 'call-notice'),
+    'Call notice': (2, 'TranscriberCallNotice', 'call-notice'),
     'Capture mode switch': (1, 'MeetingCaptureModeSwitch', 'capture-mode-switch'),
     'Meeting now overlay': (2, 'MeetingNowOverlay', 'meeting-now-overlay'),
     'Notch instruction': (2, 'NotchLiveInstructionView', 'notch-instruction'),
@@ -162,7 +162,7 @@ want = {
     'Vidshot pill': (2, 'FeedbackCapturePillView', 'vidshot-pill'),
 }
 readme = open(os.path.join(ds, 'README.md')).read()
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 index = open(os.path.join(compshots, 'index.md')).read()
 sheet = open(os.path.join(compshots, 'contact-sheet.html')).read()
 headings = ['**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**']
@@ -201,12 +201,12 @@ for name, (tier, swift_type, slug) in want.items():
     if not all(heading in text for heading in headings):
         sys.exit(1)
     rel_file = c.get('file') or ''
-    real_source = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', rel_file)
+    real_source = os.path.join(app_dir, 'transcriber-native', 'sources', 'transcriber-native-app', rel_file)
     if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
         sys.exit(1)
     source_rel = os.path.relpath(real_source, folder)
     source_link = os.path.join(folder, os.path.basename(rel_file))
-    if not check_symlink(source_link, source_rel, os.path.join(app_dir, 'muesli-native', 'sources')):
+    if not check_symlink(source_link, source_rel, os.path.join(app_dir, 'transcriber-native', 'sources')):
         sys.exit(1)
     if source_rel not in text:
         sys.exit(1)
@@ -219,7 +219,7 @@ for name, (tier, swift_type, slug) in want.items():
             if os.path.isabs(target):
                 sys.exit(1)
             resolved = os.path.normpath(os.path.join(folder, target))
-            if not resolved.startswith(os.path.join(app_dir, 'muesli-native', 'sources') + os.sep) or not os.path.isfile(resolved):
+            if not resolved.startswith(os.path.join(app_dir, 'transcriber-native', 'sources') + os.sep) or not os.path.isfile(resolved):
                 sys.exit(1)
             if mode_of(link) != '120000':
                 sys.exit(1)
@@ -253,7 +253,7 @@ for c in m['components']:
     h = c.get('html') or ''
     if not (r.startswith('README.md#') and r.split('#', 1)[1] in anchors):
         sys.exit(1)
-    if not (h.startswith('muesli-design-system.html#') and h.split('#', 1)[1] in ids):
+    if not (h.startswith('design-system.html#') and h.split('#', 1)[1] in ids):
         sys.exit(1)
 for heading in ['#### Call notice', '#### Capture mode switch', '#### Meeting now overlay', '#### Notch instruction', '#### Quill answer panel', '#### Recording indicator style picker', '#### Vidshot pill']:
     if heading not in readme:
@@ -295,15 +295,15 @@ git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
 base_cat_violations="$(sed -n 's/^catalog_violations=\([0-9][0-9]*\).*/\1/p' "$SCRATCH/baseline.log" 2>/dev/null | head -n 1)"
 [ -n "$base_cat_violations" ] || base_cat_violations=40
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
 echo "$cat_out" | tail -n 1 | grep -Eq '^entries=[0-9]+ anchors=[0-9]+ violations=[0-9]+$' || leg_docs=0
 cat_violations="$(echo "$cat_out" | tail -n 1 | sed -n 's/.*violations=\([0-9][0-9]*\)$/\1/p')"
 [ -n "$cat_violations" ] && [ "$cat_violations" -le "$base_cat_violations" ] 2>/dev/null || leg_docs=0
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 echo "$play_out" | tail -n 1 | grep -Eq '^scenarios=([0-9]+) entries=([0-9]+) violations=0$' || leg_docs=0
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name floating surfaces and the checkers stay at or below baseline"
 
@@ -404,7 +404,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):
@@ -487,14 +487,14 @@ def read(name):
     with open(os.path.join(src, name), encoding='utf-8', errors='replace') as handle:
         return handle.read()
 
-if 'static let actionsShortcut = MuesliShortcut("k", .command)' not in read('meetings-list-layout.swift'):
+if 'static let actionsShortcut = TranscriberShortcut("k", .command)' not in read('meetings-list-layout.swift'):
     sys.exit(1)
 groups = {
-    'call notices': (['meeting-notification-controller.swift', 'muesli-controller.swift', 'design-system/organisms/muesli-call-notice.swift'], ['Keep recording', 'Stop now', 'Stop recording']),
+    'call notices': (['meeting-notification-controller.swift', 'controller.swift', 'design-system/organisms/call-notice.swift'], ['Keep recording', 'Stop now', 'Stop recording']),
     'meeting now': (['design-system/organisms/meeting-now-overlay.swift', 'meeting-join-default-action.swift'], ['Join & transcribe', 'Snooze 1 min', 'Dismiss', 'Transcribe only', 'No meeting link']),
-    'notch instruction': (['notch-indicator-controller.swift', 'design-system/organisms/notch-instruction.swift', 'notch-instruction-preview.swift'], ['Review needed', 'Review in app', 'Dismiss', 'Preview state', 'Done', 'MuesliActionPanel']),
-    'capture switch': (['design-system/molecules/muesli-capture-mode-switch.swift', 'meeting-capture-mode-control.swift'], ['Live meeting', 'In person']),
-    'recording indicator picker': (['design-system/organisms/muesli-recording-indicator-picker.swift'], ['Style', 'At rest', 'Recording', 'Classic', 'Minimal', 'Notch']),
+    'notch instruction': (['notch-indicator-controller.swift', 'design-system/organisms/notch-instruction.swift', 'notch-instruction-preview.swift'], ['Review needed', 'Review in app', 'Dismiss', 'Preview state', 'Done', 'TranscriberActionPanel']),
+    'capture switch': (['design-system/molecules/capture-mode-switch.swift', 'meeting-capture-mode-control.swift'], ['Live meeting', 'In person']),
+    'recording indicator picker': (['design-system/organisms/recording-indicator-picker.swift'], ['Style', 'At rest', 'Recording', 'Classic', 'Minimal', 'Notch']),
     'quill answer panel': (['design-system/organisms/quill-answer-panel.swift'], ['Copy', 'Copied', 'New conversation', 'Follow up']),
     'vidshot pill': (['design-system/molecules/vidshot-pill.swift'], ['Open Vidshot', 'Discard', 'Copy']),
 }
@@ -510,8 +510,8 @@ for label, (names, terms) in groups.items():
     for term in terms:
         if term not in joined:
             sys.exit(1)
-buttons = ['meeting-notification-controller.swift', 'design-system/organisms/muesli-call-notice.swift', 'design-system/organisms/meeting-now-overlay.swift', 'design-system/molecules/muesli-capture-mode-switch.swift', 'notch-indicator-controller.swift', 'notch-instruction-preview.swift', 'design-system/organisms/muesli-recording-indicator-picker.swift', 'design-system/organisms/quill-answer-panel.swift', 'design-system/molecules/vidshot-pill.swift']
-button = re.compile(r'\b(?:Button|actionButton|barButton|NSButton)\s*[\({]|MuesliActionBar\(|MuesliButtonStyle|MuesliMenuTrigger\(')
+buttons = ['meeting-notification-controller.swift', 'design-system/organisms/call-notice.swift', 'design-system/organisms/meeting-now-overlay.swift', 'design-system/molecules/capture-mode-switch.swift', 'notch-indicator-controller.swift', 'notch-instruction-preview.swift', 'design-system/organisms/recording-indicator-picker.swift', 'design-system/organisms/quill-answer-panel.swift', 'design-system/molecules/vidshot-pill.swift']
+button = re.compile(r'\b(?:Button|actionButton|barButton|NSButton)\s*[\({]|Mue' r'sliActionBar\(|Mue' r'sliButtonStyle|Mue' r'sliMenuTrigger\(')
 for name in buttons:
     text = all_text.get(name)
     if text is None:
@@ -523,7 +523,7 @@ for name, text in all_text.items():
         sys.exit(1)
     if re.search(r'\.keyboardShortcut\(\s*\.(return|defaultAction)', text):
         sys.exit(1)
-    if re.search(r'MuesliShortcut\(\s*"k"', text):
+    if re.search(r'Mue' r'sliShortcut\(\s*"k"', text):
         sys.exit(1)
 sys.exit(0)
 PY

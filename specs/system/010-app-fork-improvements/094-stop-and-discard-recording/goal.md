@@ -40,8 +40,8 @@ _memory:
 
 | ID | Decision |
 |----|----------|
-| D1 | Every menu, pop-up button, pull-down, chip, context menu, picker list and the status item panel is the custom Menu panel family, drawn by the floating `MuesliMenuPanelWindow` host |
-| D2 | Date fields and the graphical calendar are custom `MuesliDateField` and `MuesliCalendarPanelView` with the person's locale calendar and first weekday, keyboard entry, range and VoiceOver |
+| D1 | Every menu, pop-up button, pull-down, chip, context menu, picker list and the status item panel is the custom Menu panel family, drawn by the floating `TranscriberMenuPanelWindow` host |
+| D2 | Date fields and the graphical calendar are custom `TranscriberDateField` and `TranscriberCalendarPanelView` with the person's locale calendar and first weekday, keyboard entry, range and VoiceOver |
 | D3 | Remaining native exceptions only: the macOS menu bar menus, the system text editing menu, save and open panels, `NSAlert`, and the share and contact pickers. `NativeDropdownGuardTests` allowlists exactly those, with the content popovers recorded as non-choice content |
 | D4 | Follow the tiered hybrid in the 107 architecture analysis, register every new or changed component in `components.json` with tier and enum axes, and write README entries under the five headings naming Untitled UI first |
 | D5 | Work stays local on branch `q094b` from the q095 head `5a5d227e`. No push and no install, because the operator may be recording |

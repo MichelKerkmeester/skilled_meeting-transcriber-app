@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:28Z"
       locatorKind: "transcript_path"
       version: 1
@@ -54,7 +54,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-Code, tests and feature records are at HEAD: `hardLimitExtension` is 3.0 seconds at `app/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift:136,147`, the deferral during speech at `:237-243`, the forced second fire and timer reset at `:237-241,254-260`, the silence cut at `:237-241`, the flag resets at `:164-165,192-193,220` and the cut at speech end at `:319-323`. The suite at `app/muesli-native/tests/muesli-tests/streaming-vad-controller-tests.swift` holds 11 `@Test` cases including the five existing tests and the six later tests (`:162,195,234,271,319,359,405,451,482,531,580`), and is listed at `scripts/fork.sh:119`. The feature record is `app/fork/features.tsv:12`, `app/fork/markers.json:9` and `app/fork/README.md:60`. The saved patch `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the rest of the repin tooling by `076-retire-upstream-repin`, and the paths moved by 015, 074 and 078. The parent phase map records Done, 8888d38, ac95720 (`specs/system/010-app-fork-improvements/spec.md:238`).
+Code, tests and feature records are at HEAD: `hardLimitExtension` is 3.0 seconds at `app/native/sources/native-app/streaming-vad-controller.swift:136,147`, the deferral during speech at `:237-243`, the forced second fire and timer reset at `:237-241,254-260`, the silence cut at `:237-241`, the flag resets at `:164-165,192-193,220` and the cut at speech end at `:319-323`. The suite at `app/native/tests/transcriber-tests/streaming-vad-controller-tests.swift` holds 11 `@Test` cases including the five existing tests and the six later tests (`:162,195,234,271,319,359,405,451,482,531,580`), and is listed at `scripts/fork.sh:119`. The feature record is `app/fork/features.tsv:12`, `app/fork/markers.json:9` and `app/fork/README.md:60`. The saved patch `transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the rest of the repin tooling by `076-retire-upstream-repin`, and the paths moved by 015, 074 and 078. The parent phase map records Done, 8888d38, ac95720 (`specs/system/010-app-fork-improvements/spec.md:238`).
 
 Operator items left unticked:
 
@@ -69,7 +69,7 @@ Operator items left unticked:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` is saved and applied to the tree. A forced chunk cut at the 5 second maximum now waits for the next end of speech when speech is active, and is forced at most 3 seconds later. In silence it still cuts at once. A stop, a start or `notifyRotation` clears a waiting cut.
+Patch `transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` is saved and applied to the tree. A forced chunk cut at the 5 second maximum now waits for the next end of speech when speech is active, and is forced at most 3 seconds later. In silence it still cuts at once. A stop, a start or `notifyRotation` clears a waiting cut.
 
 ### Phase 9: chunk-rotation-word-splits
 
@@ -79,11 +79,11 @@ A word is no longer cut in half at a chunk boundary when speech ends within 3 se
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/StreamingVadController.swift` | Modified | Speech tracking, the deferred cut and the hard limit |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/StreamingVadControllerTests.swift` | Modified | Six new tests and a scripted event helper |
-| `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` | Created | The saved patch, 2 files |
-| `muesli-app/fork/markers.json` | Modified | Build marker `waiting for speech end` |
-| `muesli-app/fork/README.md` | Modified | Patch row, patch count, marker count |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/StreamingVadController.swift` | Modified | Speech tracking, the deferred cut and the hard limit |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/StreamingVadControllerTests.swift` | Modified | Six new tests and a scripted event helper |
+| `transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` | Created | The saved patch, 2 files |
+| `transcriber-app/fork/markers.json` | Modified | Build marker `waiting for speech end` |
+| `transcriber-app/fork/README.md` | Modified | Patch row, patch count, marker count |
 | `scripts/fork.sh` | Modified | `StreamingVadControllerTests` in the test filter list |
 | `references/history-and-open-items.md` | Modified | Timeline line |
 <!-- /ANCHOR:what-built -->
@@ -117,7 +117,7 @@ The source change went to cli-pi on `deepseek-v4.1-flash-1017` at max and the te
 |-------|--------|
 | `gate 'StreamingVadControllerTests'` | `Test run with 11 tests in 1 suite passed`, `gate exit=0` |
 | Whole test list | `Test run with 610 tests in 27 suites passed`, baseline 599 in 26 |
-| `bash scripts/fork.sh build` | `ok ... signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers` |
+| `bash scripts/fork.sh build` | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Patches 0001 to 0010 | `git diff --quiet` clean for each |
 | Mutants | Six scratch mutants each failed one test and were restored |
 | Deep review | Part 03: 0 P0, 2 P1 and 15 P2 after merge. Both P1 findings fixed, 4 P2 findings fixed, 9 are notes |

@@ -34,7 +34,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Build Option A of `decision.md`: Settings, Models, Shortcuts and About open in one separate Raycast-style window with a toolbar of eight tabs and one search, Command-comma opens it, Escape or Command-W closes it and it reopens on the last tab. Every deep link goes through one route, `muesli-cli ui navigate` included, and the sidebar keeps the main pages with one Settings row at the foot carrying the update badges, on a toolbar tab list added to the design system.
+**Objective:** Build Option A of `decision.md`: Settings, Models, Shortcuts and About open in one separate Raycast-style window with a toolbar of eight tabs and one search, Command-comma opens it, Escape or Command-W closes it and it reopens on the last tab. Every deep link goes through one route, `transcriber-cli ui navigate` included, and the sidebar keeps the main pages with one Settings row at the foot carrying the update badges, on a toolbar tab list added to the design system.
 
 ### Decisions
 

@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Generic identity cleanup"
-description: "Replace organization names, operator names, branded fixtures and personal paths across the public Muesli skill repository with generic wording, local settings and neutral examples."
+description: "Replace organization names, operator names, branded fixtures and personal paths across the public Skilled Transcriber skill repository with generic wording, local settings and neutral examples."
 trigger_phrases:
   - "generic identity cleanup"
   - "repository name cleanup"
@@ -61,7 +61,7 @@ meeting= 80
 ### In Scope
 - Replace operator-name prose with "the operator" in instructions, references, playbooks and history.
 - Replace organization-specific labels, vocabulary examples, test fixtures and historical mirror names with neutral placeholders and generic wording.
-- Move filing rule 9's folder name into the git-ignored `local-settings.json` under `company_folder` or `MUESLI_COMPANY_FOLDER`.
+- Move filing rule 9's folder name into the git-ignored `local-settings.json` under `company_folder` or `TRANSCRIBER_COMPANY_FOLDER`.
 - Replace absolute personal home paths in tracked docs with `~` and in workflow scripts with `$HOME`-derived values.
 - Update changelog, history and this packet.
 
@@ -78,7 +78,7 @@ meeting= 80
 | `scripts/file_new_meeting.py`, `local-settings.json` | Modify | Rule 9 folder configurable locally |
 | `assets/config-snapshot/custom-words.json`, `assets/config-snapshot/README.md` | Modify | Neutral example vocabulary snapshot |
 | `specs/system/` historical packets, `specs/system/020-generic-identity-cleanup/` | Modify, Create | Generic mirror names, fixtures, paths and cleanup record |
-| `muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift` | Modify | Neutral test fixture |
+| `transcriber-app/native/tests/transcriber-tests/dictionary-browser-tests.swift` | Modify | Neutral test fixture |
 | `references/history-and-open-items.md`, `changelog/` | Modify, Create | Timeline and release record |
 <!-- /ANCHOR:scope -->
 

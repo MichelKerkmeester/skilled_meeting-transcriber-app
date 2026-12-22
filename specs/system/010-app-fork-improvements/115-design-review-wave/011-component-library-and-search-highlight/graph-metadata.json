@@ -48,7 +48,6 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/findings-coverage.md",
       "app/design-system/tokens/tokens.json",
       "app/design-system/DESIGN.md",
       "app/DESIGN.md",
@@ -56,13 +55,14 @@
       "app/design-system/styles/mapping.md",
       "app/design-system/components.json",
       "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
-      "scratch/build_component_index.py",
-      "app/muesli-native/tests/muesli-tests/design-system-catalog-tests.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-text-button.swift",
+      "app/design-system/design-system.html",
+      "app/native/tests/transcriber-tests/design-system-catalog-tests.swift",
+      "app/native/sources/native-app/design-system/atoms/text-button.swift",
       "app/feature-catalog/app-shell/theme.md",
       "app/feature-catalog/search-and-insights/global-search.md",
-      "app/changelog/v0.1.1.0.md"
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/ARCHITECTURE.md"
     ],
     "entities": [
       {
@@ -96,12 +96,6 @@
         "source": "derived"
       },
       {
-        "name": "findings-coverage.md",
-        "kind": "doc",
-        "path": "scratch/findings-coverage.md",
-        "source": "derived"
-      },
-      {
         "name": "tokens.json",
         "kind": "config",
         "path": "app/design-system/tokens/tokens.json",
@@ -132,27 +126,21 @@
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "design-system.html",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
-        "source": "derived"
-      },
-      {
-        "name": "build_component_index.py",
-        "kind": "file",
-        "path": "scratch/build_component_index.py",
+        "path": "app/design-system/design-system.html",
         "source": "derived"
       },
       {
         "name": "design-system-catalog-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/design-system-catalog-tests.swift",
+        "path": "app/native/tests/transcriber-tests/design-system-catalog-tests.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-text-button.swift",
+        "name": "text-button.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-text-button.swift",
+        "path": "app/native/sources/native-app/design-system/atoms/text-button.swift",
         "source": "derived"
       },
       {
@@ -171,6 +159,12 @@
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
@@ -208,11 +202,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The component audit of the 66 Dark component galleries at 1x recorded 67 findings across recording alerts, capture mode, buttons and keyboard feedback, fields and editors, menus and navigation, lists and identity, headers, notices and playback",
     "created_at": "2026-12-19T12:00:00Z",
-    "last_save_at": "2026-12-19T14:06:38.000Z",
+    "last_save_at": "2026-12-21T23:51:18.094Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +222,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ccb738fdf7e27ceb64768e465ed9c69cdfa0f97fa99dc9ecde6c42228a217c5a",
+    "source_fingerprint": "sha256:7e1a1f80669390ca71b0fbb76ccec9ba3ef9d944d8933a79181e1e55118b3e57",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f22095798d894216743283278356c6355e5d5bf5e56b75083861b7284a22677f",
-      "plan.md": "a8e3984f7e96f40d9a55eed985a1b972e72279c26b821083e2de1825012792cc",
-      "tasks.md": "17a1135b8df3c752f97b1eb2f827b7dc4122309f126e2b72188974d83f04da12",
-      "implementation-summary.md": "87277f607fdb7a82d97387f82e318a64a4e86b5fc5b4cc222f36a340eab75961"
+      "spec.md": "ce76d3c1f220ba7b8fb8ceeec4f0ac207c5803dde22114cb248a5ce93b408229",
+      "plan.md": "90cfd10f16947e5ebaaeecfd4db0ff2cb289f8e7a08dc01548a3778669e25bf5",
+      "tasks.md": "dc70dc734eee0e19e420f33438ef1a56c3f9950e00d9ac72292e73d2ef5d4ce1",
+      "implementation-summary.md": "a42ef3b3757c26ac0805086b37e3ed2382f451ab8d81fffba99d797285fcb683"
     },
     "last_active_child_id": null,
     "last_active_at": null

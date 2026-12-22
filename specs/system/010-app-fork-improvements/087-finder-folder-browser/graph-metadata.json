@@ -50,19 +50,19 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-core/storage-models.swift",
-      "app/muesli-native/sources/muesli-core/dictation-store.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/app-state.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift"
+      "app/native/sources/transcriber-core/storage-models.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/list-keyboard.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "scripts/done-check.sh",
+      "round-2/decision.md"
     ],
     "entities": [
       {
@@ -110,79 +110,79 @@
       {
         "name": "storage-models.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/storage-models.swift",
+        "path": "app/native/sources/transcriber-core/storage-models.swift",
         "source": "derived"
       },
       {
         "name": "dictation-store.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/dictation-store.swift",
+        "path": "app/native/sources/transcriber-core/dictation-store.swift",
         "source": "derived"
       },
       {
         "name": "meetings-list-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "path": "app/native/sources/native-app/meetings-list-layout.swift",
         "source": "derived"
       },
       {
-        "name": "meetings-folder-browser.swift",
+        "name": "list-keyboard.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-tile-grid.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-slider.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-stepped-slider.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-sort-chip.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-segmented-switch.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-list-keyboard.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
+        "path": "app/native/sources/native-app/list-keyboard.swift",
         "source": "derived"
       },
       {
         "name": "meetings-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "path": "app/native/sources/native-app/meetings-view.swift",
         "source": "derived"
       },
       {
         "name": "app-state.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/app-state.swift",
+        "path": "app/native/sources/native-app/app-state.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-controller.swift",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "app/native/sources/native-app/controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-folder-browser-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "decision.md",
+        "kind": "doc",
+        "path": "round-2/decision.md",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "Folder mode drew one flat section per folder: a sidebar folder click filtered the page to that folder with no path, no siblings and no way back, folders spilled their meetings onto the page, every folder was a list header rather than something to open, and a folder with more than a few meetings pushed the rest of the library off screen",
     "created_at": "2026-12-17T22:30:00Z",
-    "last_save_at": "2026-12-18T21:44:56.396Z",
+    "last_save_at": "2026-12-21T23:51:12.572Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,14 +224,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2b02258bd07c495583b2644e0f695eb508220e74b0abcbe5125acdf142d242ab",
+    "source_fingerprint": "sha256:1f5c49baf76581438d4bcb116f651055b33d336b6766e80cd259b39456f36640",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "feddfdcf38207fbf68481575aef5db42315f0a57d5ef39164965966fc4b94cf1",
-      "plan.md": "1dfb0ab436e20edc493be6a288e88b0934aea989550e9cb3ba9c6d5f3dec3027",
-      "tasks.md": "b61c2cb5db6d1eb9bc9f4f02b84b3e01b354fc85028805edf66052151886885a",
-      "decision-record.md": "688874cce14c85b006bbae0d2f60dd0833c05e3ffe0fe0dddfdddc886575f45b",
-      "implementation-summary.md": "b5cbb927de2ce5ba3bc314a8ce4806bd44ec4fe98bc1c84ef1ab92e45ad9a787"
+      "spec.md": "fa915928a3dc8e80231a961aa811e4452cb8e083dec2015cee88620af282eb27",
+      "plan.md": "8a5d12119cc5dea639b9721315eb3a4da20993de425dbf7debef48f1772b11dd",
+      "tasks.md": "47a70ab1e514975e6dd92fca7b74434c65197cae78e9e7e57c864122b793d671",
+      "decision-record.md": "0e4e38896b5a7e54a0881d0880e46a6ce7411d10fd786227847472f72c05ebc1",
+      "implementation-summary.md": "778b19db2ceed289855773de9d7ac63d7b6c258ea8740d66bd60b94b3a22995e"
     },
     "last_active_child_id": null,
     "last_active_at": null

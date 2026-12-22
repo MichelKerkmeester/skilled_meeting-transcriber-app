@@ -1,7 +1,7 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/002-rename-paths-and-files",
-  "description": "Rename the package tree, modules folders, Xcode spec, 118 file basenames, design-system and app assets, the design-system HTML, the SPM cache script and entitlements off muesli and fork with one deterministic collision-checked map, intermediate git moves and parity proof, and update every path reference.",
+  "description": "Rename the package tree, modules folders, Xcode spec, 118 file basenames, design-system and app assets, the design-system HTML, the SPM cache script and entitlements off oldname and fork with one deterministic collision-checked map, intermediate git moves and parity proof, and update every path reference.",
   "keywords": [
     "rename paths and files",
     "rename",

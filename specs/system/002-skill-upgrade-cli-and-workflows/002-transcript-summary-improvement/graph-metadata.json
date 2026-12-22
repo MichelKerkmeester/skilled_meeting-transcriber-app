@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "transcript summary improvement",
       "phase 2 transcript summary improvement",
-      "improve muesli transcript",
+      "improve Skilled Transcriber transcript",
       "transcript summary improvement plan",
       "transcript summary improvement tasks",
       "transcript summary improvement goal",
@@ -25,13 +25,13 @@
       "improvement",
       "phase",
       "improve",
-      "muesli",
+      "skilled",
+      "transcriber",
       "plan",
       "tasks",
       "goal",
       "implementation",
-      "meeting",
-      "named"
+      "meeting"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -40,10 +40,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md",
-      "references/improving-meetings.md",
-      "scripts/vocabulary.py",
-      "references/cli-capabilities.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -77,25 +74,13 @@
         "source": "derived"
       },
       {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
-        "name": "vocabulary.py",
-        "kind": "file",
-        "path": "scripts/vocabulary.py",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -120,12 +105,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement On",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -189,11 +168,29 @@
         "kind": "key_phrase",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "On 2026-12-01 a meeting summary named people as \"Speaker 2\" and \"Speaker 3\", with a guessed and misspelled name, and the transcript held a misheard form of the operator's name",
     "created_at": "2026-12-01T17:58:07Z",
-    "last_save_at": "2026-12-14T19:59:14.220Z",
+    "last_save_at": "2026-12-21T23:50:51.238Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,14 +200,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:156c3fb78d8f91c03dd6f39a33095b88fb4c7c81d066a8d4fe6f0dfa2694bf2a",
+    "source_fingerprint": "sha256:26fe6274bb15a1346d73d2668c18d1c87f9929bd7b04ab0c7e830e6624ec028e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b4ba95efab06520820b0f057c00c4c58bca15e8050ca6576d1fa1cf91ad6ad47",
-      "plan.md": "ab2955d042def5362e35957b66801cfaa58adb60d648c5d5519b14bd651a1fb5",
+      "spec.md": "2df0c5c4f568f5db81f7ad0aa9c08996be65e1e75c4150360e2a4778be3ad382",
+      "plan.md": "28be31215dd29d5a9e16c7c578ca61203c80560e3cccec9453d00741c01bdef0",
       "tasks.md": "a301fe16802c9dbe5e23eb31b6588bd14e5a3c4e7ae2391c6881390d2ded44de",
-      "implementation-summary.md": "9271539d4258b5a48b69d583d6f6421ab49fda11a8df09bc0667b54ec503ff8b"
+      "implementation-summary.md": "6ace55fb1eae6a90474c7a719d3a1df100b2fc56a2d33c6a2d001518afb01e77"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

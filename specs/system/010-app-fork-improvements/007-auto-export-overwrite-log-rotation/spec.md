@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 7 of 10 |
 | **Predecessor** | 006-summary-language-length-guard |
 | **Successor** | 008-speaker-labels-diarization-signal |
-| **Handoff Criteria** | `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` is saved and applied to the tree, the gate filter `MeetingMarkdownAutoExporterTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` is saved and applied to the tree, the gate filter `MeetingMarkdownAutoExporterTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 7** of the Muesli app fork improvements specification. It covers research items 15 and 5 (auto-export log half) and ships as one fork patch.
+This is **Phase 7** of the Skilled Transcriber app fork improvements specification. It covers research items 15 and 5 (auto-export log half) and ships as one fork patch.
 
 **Scope Boundary**: `MeetingMarkdownAutoExporter.swift` and its test file. `MeetingExporter.swift`, which builds the Markdown, stays untouched.
 
@@ -43,11 +43,11 @@ This is **Phase 7** of the Muesli app fork improvements specification. It covers
 - Phase 006 only for patch order
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `MeetingMarkdownAutoExporterTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`.
+**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`.
 
 **Upstream overlap**: None of #638, #642, #644, #648, #611, #413 or #526. The research says the overwrite change interacts with #619. The overwrite rule itself is a deliberate divergence from upstream, recorded under Deliberate Divergence From Upstream below.
 
@@ -64,7 +64,7 @@ This is **Phase 7** of the Muesli app fork improvements specification. It covers
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`writeMarkdown` and `writeReservedFile` reserve a new path with `O_EXCL` and append `-2`, `-3` and so on when the name exists (`MeetingMarkdownAutoExporter.swift:107-134,155-180`). The exporter runs each time a meeting result is persisted (`MuesliController.swift:10063-10066`), and that call takes an `existingMeetingID` for a resumed meeting (`MuesliController.swift:10048-10050`), so the same meeting can be exported twice into two files. The export log `meeting-markdown-export.log` is appended forever (`MeetingMarkdownAutoExporter.swift:247-267`).
+`writeMarkdown` and `writeReservedFile` reserve a new path with `O_EXCL` and append `-2`, `-3` and so on when the name exists (`MeetingMarkdownAutoExporter.swift:107-134,155-180`). The exporter runs each time a meeting result is persisted (`TranscriberController.swift:10063-10066`), and that call takes an `existingMeetingID` for a resumed meeting (`TranscriberController.swift:10048-10050`), so the same meeting can be exported twice into two files. The export log `meeting-markdown-export.log` is appended forever (`MeetingMarkdownAutoExporter.swift:247-267`).
 
 ### Purpose
 A meeting has one export file per format in the export folder, and the export log stays under a fixed size.
@@ -73,7 +73,7 @@ A meeting has one export file per format in the export folder, and the export lo
 - Item 15, confirmed in the code and INFERRED for the trigger. Lines 113-131 never overwrite. That a resumed meeting reaches the exporter a second time is read from the `existingMeetingID` parameter and was not run. A test that persists the same meeting id twice and counts the files would confirm it, and Setup adds that test first.
 - The research cites lines 113-131, which cover the Markdown path. The PDF path at lines 155-180 has the same rule and must change with it.
 - Item 5 names the hook log and says the auto-exporter log has the same defect. Confirmed: `writeLog` at lines 247-267 only appends.
-- A re-summarize does not export again: `rg -n 'exportIfConfigured' Sources` finds one call, at `MuesliController.swift:10066`. So an edited summary leaves the first export stale. That is a separate gap and out of scope.
+- A re-summarize does not export again: `rg -n 'exportIfConfigured' Sources` finds one call, at `TranscriberController.swift:10066`. So an edited summary leaves the first export stale. That is a separate gap and out of scope.
 
 ### Deliberate Divergence From Upstream
 Upstream never overwrites an export. Its test `collisionAppendsSuffix` carries the display name `repeated exports do not overwrite, append numeric suffix` and exports one meeting twice into two files. Its test `concurrentExportsReserveDistinctDestinations` exports one meeting 8 times into 8 files. This fork replaces the earlier export of the same meeting id instead.
@@ -87,11 +87,11 @@ Upstream never overwrites an export. Its test `collisionAppendsSuffix` carries t
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c O_EXCL muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingMarkdownAutoExporter.swift
+$ grep -c O_EXCL transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMarkdownAutoExporter.swift
 2
-$ grep -n 'exportIfConfigured(meeting' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift | cut -d: -f1
+$ grep -n 'exportIfConfigured(meeting' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift | cut -d: -f1
 10066
-$ grep -c rotat muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingMarkdownAutoExporter.swift
+$ grep -c rotat transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMarkdownAutoExporter.swift
 0
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -115,14 +115,14 @@ $ grep -c rotat muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingMa
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/MeetingMarkdownAutoExporter.swift` | Modify | Lines 54-103 index read and write, 107-134 and 155-180 replace rule, 247-267 log rotation |
+| `$S/TranscriberApp/MeetingMarkdownAutoExporter.swift` | Modify | Lines 54-103 index read and write, 107-134 and 155-180 replace rule, 247-267 log rotation |
 | `$T/MeetingMarkdownAutoExporterTests.swift` | Modify | Tests for replace, no cross-meeting overwrite, moved file, bad index and rotation. Two upstream tests rewritten on purpose |
 | `scripts/fork.sh` | Modify | `MeetingMarkdownAutoExporterTests` added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 <!-- /ANCHOR:scope -->
 
 ---

@@ -38,10 +38,10 @@ contextType: "general"
 
 This is **Phase 27** of the app fork improvements packet. It is research only and runs beside the code convention conversion.
 
-**Scope Boundary**: reading public repositories, papers and docs, and the fork source read-only. No change to `muesli-app/` and no install.
+**Scope Boundary**: reading public repositories, papers and docs, and the fork source read-only. No change to `transcriber-app/` and no install.
 
 **Dependencies**:
-- The fork source under `muesli-app/native` as it stands on `main`, read-only
+- The fork source under `transcriber-app/native` as it stands on `main`, read-only
 
 **Deliverables**:
 - `research/research.md` with ranked approaches, their sources and a fit against the fork
@@ -54,7 +54,7 @@ This is **Phase 27** of the app fork improvements packet. It is research only an
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-Muesli separates speakers in a meeting but does not know who they are. The operator renames speakers by hand per meeting, and older meetings keep anonymous labels. Nothing in the app remembers a person's voice across meetings.
+Skilled Transcriber separates speakers in a meeting but does not know who they are. The operator renames speakers by hand per meeting, and older meetings keep anonymous labels. Nothing in the app remembers a person's voice across meetings.
 
 ### Purpose
 Know which open-source designs give automatic person detection in live meetings and live transcripts, retroactive assignment of people to old transcripts and a People page like Dictionary, and which of them fit this fork.
@@ -64,9 +64,9 @@ Know which open-source designs give automatic person detection in live meetings 
 ### Measured Behavior
 <!-- FILL: Run the command this change affects and paste the command and its verbatim output. Quote every number the spec states about current behavior from this block. Write `N/A:` and a reason when no command applies. GOOD: `bash scripts/rotate-logs.sh` with 10 archives, then `ls logs/archive | wc -l` prints 10. WEAK: The script deletes old logs. -->
 ```text
-$ grep -rli 'speaker' --include=*.swift muesli-app/native/MuesliNative/Sources | wc -l
+$ grep -rli 'speaker' --include=*.swift transcriber-app/native/TranscriberNative/Sources | wc -l
 30
-$ ls muesli-app/native/MuesliNative/Sources/MuesliNativeApp | grep -iE 'speaker|diariz|participant'
+$ ls transcriber-app/native/TranscriberNative/Sources/TranscriberApp | grep -iE 'speaker|diariz|participant'
 diarizer-runtime-policy.swift
 meeting-participants-view.swift
 speaker-attribution.swift

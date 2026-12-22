@@ -45,7 +45,15 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/done-check.sh"
+      "app/native/tests/transcriber-tests/identity-migration-tests.swift",
+      "scripts/gate-config.sh",
+      "app/native/sources/transcriber-core/model-source-table.swift",
+      "app/native/sources/native-app/moved-skill-paths.swift",
+      "app/native/sources/native-app/agent-terminal-folder-preparer.swift",
+      "app/native/sources/transcriber-core/identity-bootstrap.swift",
+      "scripts/app.sh",
+      "scripts/done-check.sh",
+      "app/native/tests/transcriber-tests/branding-tests.swift"
     ],
     "entities": [
       {
@@ -73,9 +81,57 @@
         "source": "derived"
       },
       {
+        "name": "identity-migration-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/identity-migration-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
+        "name": "model-source-table.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/model-source-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "moved-skill-paths.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/moved-skill-paths.swift",
+        "source": "derived"
+      },
+      {
+        "name": "agent-terminal-folder-preparer.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/agent-terminal-folder-preparer.swift",
+        "source": "derived"
+      },
+      {
+        "name": "identity-bootstrap.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/identity-bootstrap.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
+        "kind": "script",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "branding-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/branding-tests.swift",
         "source": "derived"
       },
       {
@@ -143,59 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "date",
-        "kind": "key_phrase",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Child 007 ships the one-time identity migration with an encoded legacy identity table, decoders, fixtures and `IdentityMigrationTests` so existing data moves from the inherited identity to `com.skilled.transcriber`",
     "created_at": "2026-12-20T12:00:00.000Z",
-    "last_save_at": "2026-12-20T08:08:04.372Z",
+    "last_save_at": "2026-12-22T06:14:12.138Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,12 +212,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:d5f57a4a96eead585ff7dd73524c9f873da20e31c1ad41c3e32e29a247590bf1",
+    "source_fingerprint": "sha256:ed8eb43b35fe49d6cc860d7ecea789157e393c0cc88862834c6cc1934f5e36e8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3958ed478fec5579715d0cac5118f470ff4a0665720bf4c83b2c269cce96f0d4",
-      "plan.md": "55b28216959f6bc4d376c39c6620611385315620c69a9c9e1449c9fd81cf1562",
-      "tasks.md": "0e9a9093ad7e6cc1b05f7d6af94bb1e36fcce378c0e3cb5d69734926cde52c41"
+      "spec.md": "67e0402fd880680f00234329797a4a02df87dbecf6fabcd77b9d88153b50abf6",
+      "plan.md": "82cb910890753f88258b21e4bffc033115ec538696b9be060a8f54d6200a433f",
+      "tasks.md": "1e62e296a32c420e7f3ad4add8049d7c4565a98f98d1f8315b5cf10de5d5cc8e"
     },
     "last_active_child_id": null,
     "last_active_at": null

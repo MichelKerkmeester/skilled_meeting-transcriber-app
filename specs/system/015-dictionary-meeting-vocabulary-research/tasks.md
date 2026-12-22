@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`P` is `specs/system/015-dictionary-meeting-vocabulary-research`. `M` is `muesli-app/native/MuesliNative`. `S` is `$M/Sources` and `T` is `$M/Tests/MuesliTests`. `GATE` is the loop at `scripts/fork.sh:166-167` over every name in `TEST_FILTERS`, and it passes when each suite prints a line that ends in `passed`. `CORPUS` is `swift test --filter CustomWordCorpus`, which prints one report row per class. A change id such as C03 points at its entry in the Change Catalog of `plan.md`. File names are those of commit `dce2325`. After the conversion in packet 010 a builder finds the file by the symbol the catalog names.
+`P` is `specs/system/015-dictionary-meeting-vocabulary-research`. `M` is `transcriber-app/native/TranscriberNative`. `S` is `$M/Sources` and `T` is `$M/Tests/TranscriberTests`. `GATE` is the loop at `scripts/fork.sh:166-167` over every name in `TEST_FILTERS`, and it passes when each suite prints a line that ends in `passed`. `CORPUS` is `swift test --filter CustomWordCorpus`, which prints one report row per class. A change id such as C03 points at its entry in the Change Catalog of `plan.md`. File names are those of commit `dce2325`. After the conversion in packet 010 a builder finds the file by the symbol the catalog names.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -51,19 +51,19 @@ contextType: "general"
 - [x] T009 [P] C02: write the meeting-layer corpus (`$T/MeetingVocabularyCorpusTests.swift`). Verify: on the unchanged matcher `swift test --filter MeetingVocabularyCorpus` prints a line that ends in `passed`.
 - [x] T010 C01 and C02: add both suite names to the gate list (`scripts/fork.sh`). Verify: `grep -c 'CustomWordCorpusTests\|MeetingVocabularyCorpusTests' scripts/fork.sh` prints 2 and `bash -n scripts/fork.sh` prints nothing.
 - [x] T011 C01: store the first corpus report as the baseline every later task compares with (`scratch/corpus-report-baseline.txt`). Verify: `rg -c '^\| ending ' $P/scratch/corpus-report-baseline.txt` prints 1.
-- [ ] T012 C03: split on any whitespace, write it back unchanged and remove one space on a delete (`$S/MuesliCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `whitespace` and every other class row equals the baseline file.
-- [ ] T013 C03: write a line break inside a replacement as a space on the meeting path (`$S/MuesliNativeApp/MeetingVocabulary.swift`). Verify: `swift test --filter MeetingVocabularyCorpus` prints `passed` and the line-break row holds one output line.
-- [ ] T014 C04: consume a tail the text already holds and write edge punctuation once (`$S/MuesliCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `doubled output`, and removing the look-ahead by hand makes it print a failure.
-- [ ] T015 [P] C05: keep the existing threshold when an import omits it (`$S/MuesliCore/CustomWordDictionary.swift`). Verify: `swift test --filter CustomWordDictionaryTests` prints `passed` with one more test than before, and the new test fails when the presence check is removed.
-- [ ] T016 [P] C06: give the two recovery functions a text transform that defaults to no change, applied to checkpoint text only (`$S/MuesliCore/DictationStore.swift`). Verify: a new store test with invented checkpoint rows prints `passed`, and it fails when the transform is applied to the joined text.
-- [ ] T017 C06: pass the dictionary as that transform at the recovery call site (`$S/MuesliNativeApp/MuesliController.swift`). Verify: `rg -c 'recoverLiveMeetingFromTranscriptCheckpoints\(id: meeting.id, ' $S/MuesliNativeApp/MuesliController.swift` prints 1 and `GATE` passes.
-- [ ] T018 C07: raise the first letter of a lowercase replacement when the text token starts with a capital (`$S/MuesliCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `capital` and every class row outside `capital` equals the baseline file.
+- [ ] T012 C03: split on any whitespace, write it back unchanged and remove one space on a delete (`$S/TranscriberCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `whitespace` and every other class row equals the baseline file.
+- [ ] T013 C03: write a line break inside a replacement as a space on the meeting path (`$S/TranscriberApp/MeetingVocabulary.swift`). Verify: `swift test --filter MeetingVocabularyCorpus` prints `passed` and the line-break row holds one output line.
+- [ ] T014 C04: consume a tail the text already holds and write edge punctuation once (`$S/TranscriberCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `doubled output`, and removing the look-ahead by hand makes it print a failure.
+- [ ] T015 [P] C05: keep the existing threshold when an import omits it (`$S/TranscriberCore/CustomWordDictionary.swift`). Verify: `swift test --filter CustomWordDictionaryTests` prints `passed` with one more test than before, and the new test fails when the presence check is removed.
+- [ ] T016 [P] C06: give the two recovery functions a text transform that defaults to no change, applied to checkpoint text only (`$S/TranscriberCore/DictationStore.swift`). Verify: a new store test with invented checkpoint rows prints `passed`, and it fails when the transform is applied to the joined text.
+- [ ] T017 C06: pass the dictionary as that transform at the recovery call site (`$S/TranscriberApp/TranscriberController.swift`). Verify: `rg -c 'recoverLiveMeetingFromTranscriptCheckpoints\(id: meeting.id, ' $S/TranscriberApp/TranscriberController.swift` prints 1 and `GATE` passes.
+- [ ] T018 C07: raise the first letter of a lowercase replacement when the text token starts with a capital (`$S/TranscriberCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `capital` and every class row outside `capital` equals the baseline file.
 - [ ] T019 C08: correct the five stale statements and the codec comment (`references/templates-and-vocabulary.md`). Verify: `rg -c 'does not apply them to meeting transcripts' references/templates-and-vocabulary.md` prints 0.
 - [ ] T020 First install, on the operator's yes: build, install and one live check (`references/history-and-open-items.md`). Verify: `bash scripts/fork.sh build` ends with its `ok` line and the timeline holds a dated line for the install.
-- [ ] T021 C09: fold accents on both sides of the compare with one shared helper (`$S/MuesliCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `accent` and no class row is below the baseline file.
+- [ ] T021 C09: fold accents on both sides of the compare with one shared helper (`$S/TranscriberCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `accent` and no class row is below the baseline file.
 - [ ] T022 Have a second model family try to break each rule of the C11 design contract against the corpus (`goal.md`). Verify: `rg -c '^\| Design contract review \|' $P/goal.md` prints 1 with the verdict and the inputs tried.
-- [ ] T023 C10: split a token at inner separators, write them back and leave addresses alone (`$S/MuesliCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for classes `separator`, `address` and `hyphen name`.
-- [ ] T024 C11: apply the six rules of the design contract in the match step (`$S/MuesliCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `ending` and no class row is below the baseline file.
+- [ ] T023 C10: split a token at inner separators, write them back and leave addresses alone (`$S/TranscriberCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for classes `separator`, `address` and `hyphen name`.
+- [ ] T024 C11: apply the six rules of the design contract in the match step (`$S/TranscriberCore/CustomWordMatcher.swift`). Verify: `CORPUS` prints 0 misses for class `ending` and no class row is below the baseline file.
 - [ ] T025 C11: collect the counterexamples of the read-only review workers, one per corpus class (`scratch/c11-counterexamples.md`). Verify: the file holds one section per class, and each counterexample is either a new corpus row or a line that says why it is accepted.
 - [ ] T026 Add one dated timeline line per committed change (`references/history-and-open-items.md`). Verify: `rg -c 'dictionary' references/history-and-open-items.md` prints at least 11 more than before T012.
 - [ ] T027 Write tasks for each of C12 to C17 whose question the operator answered with a yes (`tasks.md`). Verify: each such change has a task line that ends in a `Verify:` clause.
@@ -131,8 +131,8 @@ A task that waits for an operator answer is marked `[B]` with the question id, a
 
 - [ ] CHK-010 [P0] The package builds: `GATE` prints no line with `error:`
 - [x] CHK-011 [P0] `bash -n scripts/fork.sh` prints nothing
-- [x] CHK-012 [P1] `CustomWordMatcher.apply(text:customWords:)` keeps its signature: `rg -c 'public static func apply\(text: String, customWords: \[CustomWord\]\) -> String' $S/MuesliCore/CustomWordMatcher.swift` prints 1
-- [x] CHK-013 [P1] No code comment names a packet path, a requirement id or a task id: `rg -c 'REQ-|specs/personal|T0[0-9][0-9]' $S/MuesliCore/CustomWordMatcher.swift $T/CustomWordCorpusTests.swift` prints nothing
+- [x] CHK-012 [P1] `CustomWordMatcher.apply(text:customWords:)` keeps its signature: `rg -c 'public static func apply\(text: String, customWords: \[CustomWord\]\) -> String' $S/TranscriberCore/CustomWordMatcher.swift` prints 1
+- [x] CHK-013 [P1] No code comment names a packet path, a requirement id or a task id: `rg -c 'REQ-|specs/personal|T0[0-9][0-9]' $S/TranscriberCore/CustomWordMatcher.swift $T/CustomWordCorpusTests.swift` prints nothing
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
@@ -148,7 +148,7 @@ A task that waits for an operator answer is marked `[B]` with the question id, a
 ## FIX ADDENDUM: FIX COMPLETENESS
 
 - [ ] CHK-FIX-001 [P0] Each weak point of `research/research.md` section 2 names its class: weak points 1, 5 and 9 are `algorithmic`, 2, 3, 4 and 8 are `class-of-bug`, 7 and 10 are `instance-only`, 6, 11 and 12 are left to an operator decision.
-- [ ] CHK-FIX-002 [P0] Same-class producers found: `rg -n 'components\(separatedBy: " "\)' $S/MuesliCore/CustomWordMatcher.swift` prints nothing after C03.
+- [ ] CHK-FIX-002 [P0] Same-class producers found: `rg -n 'components\(separatedBy: " "\)' $S/TranscriberCore/CustomWordMatcher.swift` prints nothing after C03.
 - [ ] CHK-FIX-003 [P0] Consumers checked: the three call sites of `CustomWordMatcher.apply` and the two of `MeetingVocabulary.apply(to:` compile unchanged.
 - [x] CHK-FIX-004 [P0] The corpus holds an adversarial row for a line break, a tab, a slash, a dash, an at sign, a doubled tail and an empty replacement.
 - [x] CHK-FIX-005 [P1] The matrix axes of `plan.md` and the corpus row count are written in `scratch/corpus-report-baseline.txt`.
@@ -169,7 +169,7 @@ A task that waits for an operator answer is marked `[B]` with the question id, a
 
 - [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same eleven changes C01 to C11
 - [ ] CHK-041 [P1] `references/templates-and-vocabulary.md` says the dictionary applies to meetings
-- [ ] CHK-042 [P2] `muesli-app/fork/README.md` has a row or a line for each change
+- [ ] CHK-042 [P2] `transcriber-app/fork/README.md` has a row or a line for each change
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->

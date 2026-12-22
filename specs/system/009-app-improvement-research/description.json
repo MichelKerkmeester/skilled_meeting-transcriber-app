@@ -1,9 +1,9 @@
 {
   "level": "1",
   "specFolder": "system/009-app-improvement-research",
-  "description": "Muesli app improvement research",
+  "description": "Skilled Transcriber app improvement research",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "app",
     "improvement",
     "research"
@@ -13,7 +13,7 @@
   "folderSlug": "app-improvement-research",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

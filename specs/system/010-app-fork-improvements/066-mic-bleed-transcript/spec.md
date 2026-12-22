@@ -39,12 +39,12 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the microphone route of a meeting recording and the transcript it produces. It covers the echo reference in `meeting-neural-aec.swift`, the join point in `transcript-reconciler.swift`, the line cap in `transcript-formatter.swift`, one new filter file, one new repair service, one new `muesli-cli` command, two new command paths on the app side, and the tests, catalog, playbook and skill references.
+**Scope Boundary**: the microphone route of a meeting recording and the transcript it produces. It covers the echo reference in `meeting-neural-aec.swift`, the join point in `transcript-reconciler.swift`, the line cap in `transcript-formatter.swift`, one new filter file, one new repair service, one new `transcriber-cli` command, two new command paths on the app side, and the tests, catalog, playbook and skill references.
 
 It does **not** change the recording format, the retained `.m4a`, the system tap, the transcription model, the summary pipeline, the notes, the folders or the meeting list. It does not touch packet 062's capture-mode engine except to name the one resolution it needs.
 
 **Dependencies**:
-- The measured meeting in section 2, taken by the orchestrator from `muesli-cli`. No session reads the meeting itself.
+- The measured meeting in section 2, taken by the orchestrator from `transcriber-cli`. No session reads the meeting itself.
 - Packet `062-capture-mode-switch` for the In person mode that item (d) hangs on, and the session API it already added.
 - `scripts/fork.sh` `TEST_FILTERS` for every suite this packet adds or extends.
 - `MeetingAecDiagnosticsSnapshot` (`meeting-session-diagnostics.swift:187`) for the runtime facts this packet cannot measure statically.
@@ -81,7 +81,7 @@ Make the microphone route show what the room actually said. Stop the bleed where
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-Taken by the orchestrator through `muesli-cli meetings get`, not by this session:
+Taken by the orchestrator through `transcriber-cli meetings get`, not by this session:
 
 ```text
 lines                     45
@@ -99,13 +99,13 @@ shared timestamps         several You lines start on a system line's timestamp
 Code evidence from the tree, run before this packet was written:
 
 ```text
-$ grep -rn "setVoiceProcessingEnabled" native/muesli-native/sources
+$ grep -rn "setVoiceProcessingEnabled" native/sources
 (no matches)
 
-$ grep -rn "setPrefersEchoCancelledInput\|isVoiceProcessing" -i native/muesli-native/sources
+$ grep -rn "setPrefersEchoCancelledInput\|isVoiceProcessing" -i native/sources
 (no matches)
 
-$ grep -rn "trigram\|bleed" -i native/muesli-native/sources
+$ grep -rn "trigram\|bleed" -i native/sources
 cohere-transcribe-backend.swift:14   trigram index inside the ASR token merge, not a route filter
 audio-route-controller.swift:96      ducking comment about speaker bleed, not a transcript filter
 (no transcript-level bleed filter)
@@ -129,7 +129,7 @@ The fields below are what the app's own meeting diagnostics would print for the 
 - `meeting-neural-aec.swift` and `meeting-session.swift`: host-time anchored streams and a delay estimate for the active processor.
 - A default-off voice-processing experiment on the meeting input graph.
 - One settings definition for the filter, one for its threshold.
-- `muesli-cli meetings repair-transcript` with dry run, two modes, refusal guards and a transcript backup.
+- `transcriber-cli meetings repair-transcript` with dry run, two modes, refusal guards and a transcript backup.
 - The app's Repair transcript action and its progress and result.
 - Tests, feature catalog, manual playbook, changelog, fork marker, `ARCHITECTURE.md`, and the skill's `improving-meetings.md`, `cli-capabilities.md`, `history-and-open-items.md` and `references/user-guide.md`.
 
@@ -153,13 +153,13 @@ Five independent facts, each confirmed by reading the source. Separately, none i
 
 ### 4.1 No operating system echo cancellation is enabled
 
-The meeting microphone is `RouteAwareMeetingMicRecorder` (`meeting-mic-recording.swift:208`). With the input on Automatic it runs `StreamingMicRecorder`, which installs an `AVAudioEngine` input tap and starts the engine (`streaming-mic-recorder.swift:262-278`, tap through `MuesliAudioGraphInstallInputTap`, exception bridge `audio-graph-exception-bridge/AudioGraphExceptionBridge.m:79`). A chosen input device runs `AudioQueueInputRecorder` instead (`audio-queue-input-recorder.swift:34`), which has no voice-processing unit at all.
+The meeting microphone is `RouteAwareMeetingMicRecorder` (`meeting-mic-recording.swift:208`). With the input on Automatic it runs `StreamingMicRecorder`, which installs an `AVAudioEngine` input tap and starts the engine (`streaming-mic-recorder.swift:262-278`, tap through `TranscriberAudioGraphInstallInputTap`, exception bridge `audio-graph-exception-bridge/AudioGraphExceptionBridge.m:79`). A chosen input device runs `AudioQueueInputRecorder` instead (`audio-queue-input-recorder.swift:34`), which has no voice-processing unit at all.
 
 `AVAudioEngine.setVoiceProcessingEnabled` appears nowhere in `sources/`. The only echo section is the neural one, `MeetingNeuralAec` (`meeting-neural-aec.swift:106`), preloaded at `meeting-session.swift:464` and called on every mic block at `meeting-session.swift:1487`. It loads `LocalVQEAudioProcessor` first and falls back to DTLN (`meeting-neural-aec.swift:155-186`); with no processor loaded it passes the raw mic through (`meeting-neural-aec.swift:233-237`). The build prints its LocalVQE runtime check because `scripts/fork.sh` verifies the packaged local VQE files, not because the meeting used it.
 
 So the app has exactly one echo stage, and it is a learned suppressor, not the OS voice-processing unit. That stage can leave a residual that a speech recognizer still transcribes as words. That is the audio-side cause, and the diagnostics snapshot is what confirms it per meeting.
 
-What LocalVQE is, in this tree: a local neural voice-enhancement model, the `localvqe-v1.2-1.3M-f32.gguf` file whose sha256 is checked at load (`local-vqe-processor.swift:34-113`), run on the CPU through `liblocalvqe` and the C bridge (`sources/local-vqe-bridge/LocalVQEBridge.c`), in 256-sample frames at 16 kHz (`local-vqe-processor.swift:196-200`). It is not a service and makes no network call. Where it runs: `MeetingNeuralAec.preload` (`meeting-neural-aec.swift:155-186`) loads it as the preferred `MeetingAecProcessor`, and every cleaned mic frame goes `processStreamingMic` to `processQueuedFrames` to `LocalVQEAudioProcessor.processFrame(mic:reference:)` (`meeting-neural-aec.swift:256-308`, `local-vqe-processor.swift:214-239`), with the system tap audio as the reference. Whether it is on by default: yes. `MeetingAecProcessorSelection.environmentDefault` returns `.production` unless `MUESLI_AEC_PROCESSOR` is `dtln` or `localvqe-strict` (`meeting-neural-aec.swift:88-103`), `preload` is called before the meeting pipeline starts (`meeting-session.swift:464`), and DTLN is the fallback, not the first choice. The build's LocalVQE line is `verify_app`'s packaging check for the runtime files (`scripts/fork.sh`), so it proves the app *can* load the processor, not that a given meeting did. `aec.processor` in the diagnostics is the field that says which one ran.
+What LocalVQE is, in this tree: a local neural voice-enhancement model, the `localvqe-v1.2-1.3M-f32.gguf` file whose sha256 is checked at load (`local-vqe-processor.swift:34-113`), run on the CPU through `liblocalvqe` and the C bridge (`sources/local-vqe-bridge/LocalVQEBridge.c`), in 256-sample frames at 16 kHz (`local-vqe-processor.swift:196-200`). It is not a service and makes no network call. Where it runs: `MeetingNeuralAec.preload` (`meeting-neural-aec.swift:155-186`) loads it as the preferred `MeetingAecProcessor`, and every cleaned mic frame goes `processStreamingMic` to `processQueuedFrames` to `LocalVQEAudioProcessor.processFrame(mic:reference:)` (`meeting-neural-aec.swift:256-308`, `local-vqe-processor.swift:214-239`), with the system tap audio as the reference. Whether it is on by default: yes. `MeetingAecProcessorSelection.environmentDefault` returns `.production` unless `TRANSCRIBER_AEC_PROCESSOR` is `dtln` or `localvqe-strict` (`meeting-neural-aec.swift:88-103`), `preload` is called before the meeting pipeline starts (`meeting-session.swift:464`), and DTLN is the fallback, not the first choice. The build's LocalVQE line is `verify_app`'s packaging check for the runtime files (`scripts/fork.sh`), so it proves the app *can* load the processor, not that a given meeting did. `aec.processor` in the diagnostics is the field that says which one ran.
 
 ### 4.2 The echo reference is position assumed, not measured
 
@@ -203,7 +203,7 @@ With continuous bleed the mic never falls silent for 2 seconds, so three minutes
 
 ### 4.5 The mic route is labelled You unless diarization finds two local voices
 
-`diarizeMicrophoneAudio` defaults to `false` (`models.swift:2343`) and is turned on by the "Identify in-room speakers" toggle (`muesli-settings-definitions.swift:643`). When it is on, the session records a whole-meeting copy of the **cleaned** mic (`meeting-session.swift:1410-1421` and `1538`) and diarizes it after capture (`meeting-session.swift:977-995`). Its segments reach the formatter only when more than one speaker has at least 5 seconds (`speaker-attribution.swift:18-40`), otherwise `localDiarization` is nil and every mic line is You.
+`diarizeMicrophoneAudio` defaults to `false` (`models.swift:2343`) and is turned on by the "Identify in-room speakers" toggle (`settings-definitions.swift:643`). When it is on, the session records a whole-meeting copy of the **cleaned** mic (`meeting-session.swift:1410-1421` and `1538`) and diarizes it after capture (`meeting-session.swift:977-995`). Its segments reach the formatter only when more than one speaker has at least 5 seconds (`speaker-attribution.swift:18-40`), otherwise `localDiarization` is nil and every mic line is You.
 
 So a mic route of remote bleed is mislabelled twice: first as the local user, then as one person, because the bleed is the far side and there is no local speaker change to find. Running diarization on the mic cannot fix this transcript: it would either find the remote voices and label them as local speakers, or find one mixed voice and keep You. The fix has to remove the bleed before attribution, or attribute by route.
 
@@ -233,7 +233,7 @@ The transcript-level duplicate is guaranteed by code. The audio-level residual i
 | REQ-004 | The echo reference is anchored to host time, and the delay estimate applies to the active processor, with tests for a late tap and a late mic. |
 | REQ-005 | `AVAudioEngine` voice processing is available as a measured experiment behind a default-off flag, with a recorded verdict and no change to the default path until the verdict is read. |
 | REQ-006 | The filter switch and its threshold are one settings definition each, declared once and read back through `AppConfig`, following the Finite Settings rules. |
-| REQ-007 | `muesli-cli meetings repair-transcript` supports dry run, a filter mode and a recording mode, refuses an unsafe drop or a missing two-channel recording, and backs up the old transcript before writing. |
+| REQ-007 | `transcriber-cli meetings repair-transcript` supports dry run, a filter mode and a recording mode, refuses an unsafe drop or a missing two-channel recording, and backs up the old transcript before writing. |
 | REQ-008 | The app offers the same repair with progress and a kept-versus-dropped result, and does not regenerate the summary. |
 | REQ-009 | An In person capture diarizes the mic by default once packet 062 lands, without changing the stored global setting. |
 | REQ-010 | The diagnostics carry the filter counts and the reference state; the catalog, playbook, changelog, fork marker, architecture note and skill references follow the change. |
@@ -250,7 +250,7 @@ The transcript-level duplicate is guaranteed by code. The audio-level residual i
 - **SC-001**: On the synthetic bleed fixture, the filter drops every injected echo sentence and keeps every injected local sentence, with the counts reported, at the default threshold and at both sides of the boundary.
 - **SC-002**: A chained mic run of 60 chunks produces lines no longer than the cap, each starting at a monotonic time, with the text unchanged when the lines are joined.
 - **SC-003**: A meeting recorded with the tap starting late keeps its reference aligned, proven by a test with a 400 ms start skew and by `aecDelayEstimate` on a new recording.
-- **SC-004**: `muesli-cli meetings repair-transcript <id> --dry-run` prints the same counts as `--apply` would, `--apply` writes a backup and one transcript change, and a second apply is a no-op.
+- **SC-004**: `transcriber-cli meetings repair-transcript <id> --dry-run` prints the same counts as `--apply` would, `--apply` writes a backup and one transcript change, and a second apply is a no-op.
 
 <!-- /ANCHOR:success-criteria -->
 
@@ -284,7 +284,7 @@ The transcript-level duplicate is guaranteed by code. The audio-level residual i
 - **Q3. The "no text filtering" principle.** The four named tests stay green by construction, but the tree gains its first text-based filter on the mic route, which reverses the principle stated at `transcript-formatter-tests.swift:148-169` ("Capture/transcription owns source validity"). Is that principle change acceptable, with the word floor, the time window and the ratio as the guard rails? The change goes in the skill history either way.
   **Answer:** Accepted with the word floor, the time window and the ratio as guard rails. Default taken under the overnight directive, 2026-12-17. The principle change, the guard rails and why the four original tests stay green by construction are recorded in `references/history-and-open-items.md` at commit `573d5d87`, and this closing records commit appends the 2026-12-17 landing row.
 - **Q4. Repair default?** Filter mode is cheap but coarse, because consolidation already destroyed chunk boundaries; recording mode is exact but costs a full two-channel re-transcription and needs the `.m4a`. Which is the default in the app's Repair transcript item?
-  **Answer:** Filter mode is the default in the app's Repair transcript item and in `muesli-cli`, and recording mode stays available for a saved two-channel recording. Default taken under the overnight directive, 2026-12-17.
+  **Answer:** Filter mode is the default in the app's Repair transcript item and in `transcriber-cli`, and recording mode stays available for a saved two-channel recording. Default taken under the overnight directive, 2026-12-17.
 - **Q5. Where does a repaired transcript live?** The plan overwrites `raw_transcript` with a sidecar backup, which needs no schema change. A versioned field would keep both in the database and needs a migration. Does the operator want the versioned form?
   **Answer:** Keep the plan's design. Overwrite `raw_transcript` after a timestamped sidecar backup with no schema change and no versioned field. Default taken under the overnight directive, 2026-12-17.
 - **Q6. In person diarization (item d).** When packet 062 lands, should In person default to mic diarization on, or ask once per meeting? The global stored setting stays as the operator set it either way.
@@ -301,7 +301,7 @@ The transcript-level duplicate is guaranteed by code. The audio-level residual i
 | Q1 | Headphones are the immediate mitigation for calls, with the code fixes aimed at new meetings and the back catalogue | Default taken under the overnight directive | 2026-12-17 |
 | Q2 | On by default, threshold 0.6, word floor 4, 0.75 second padding and a per-meeting count in the log and diagnostics | Default taken under the overnight directive | 2026-12-17 |
 | Q3 | Accept the first text-based filter on the microphone route with the word floor, time window and ratio as guard rails, recorded in the skill history | Default taken under the overnight directive | 2026-12-17 |
-| Q4 | Filter mode is the default in the app and `muesli-cli`, recording mode stays available for a saved two-channel capture | Default taken under the overnight directive | 2026-12-17 |
+| Q4 | Filter mode is the default in the app and `transcriber-cli`, recording mode stays available for a saved two-channel capture | Default taken under the overnight directive | 2026-12-17 |
 | Q5 | Overwrite `raw_transcript` after a timestamped sidecar backup, no schema change and no versioned field | Default taken under the overnight directive | 2026-12-17 |
 | Q6 | In person defaults microphone diarization on for that meeting only while the stored global setting stays unchanged | Default taken under the overnight directive | 2026-12-17 |
 | Q7 | No stored snapshot was read by a session. The diagnostics carry the processor, reference frame counters, delay observations and filter counts, and the operator reads a new fixture recording in `scratch/manual.md` | Default taken under the overnight directive | 2026-12-17 |
@@ -332,7 +332,7 @@ The reported state is one screenshot, `context/CleanShot 2026-12-14 at 13.19.48.
 `context/` and is local-only, because it shows a real transcript; `context/README.md`
 describes it and the rule. It is evidence for the shape of the defect, not fixture data.
 
-The measured counts in section 2 came through `muesli-cli meetings get`, not from this
+The measured counts in section 2 came through `transcriber-cli meetings get`, not from this
 screenshot. No test, catalog entry, playbook scenario or committed file may quote the
 screenshot's text, and the synthetic bleed fixture is built from invented sentences.
 

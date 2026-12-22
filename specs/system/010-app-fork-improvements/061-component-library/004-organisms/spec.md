@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 4: Organisms"
 description: "The card modifier is used once while 18 views in the main-window set paint their own rounded surfaces and six custom card structs exist; the player has its own button style. This phase makes the action bar, action panel, player controls, list screen shell and cards one source each."
 trigger_phrases:
-  - "muesli organism components"
-  - "muesli action panel player cards"
+  - "Skilled Transcriber organism components"
+  - "Skilled Transcriber action panel player cards"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4** of the Muesli component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 4** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Organisms and the list screen template. Catalog and enforcement follow in phases 005 and 006.
 
@@ -43,16 +43,16 @@ This is **Phase 4** of the Muesli component library and design system setup spec
 - 003-molecules complete
 
 **Deliverables**:
-- `MuesliCard` with raised and inset styles, replacing `muesliCard` and the hand-built cards
-- `MuesliActionBar` and `MuesliActionPanel` in their own files
-- `MuesliPlayerControls` replacing `MeetingPlayButtonStyle`
-- `MuesliListScreen` shell (search bar, list, action bar)
+- `TranscriberCard` with raised and inset styles, replacing `transcriberCard` and the hand-built cards
+- `TranscriberActionBar` and `TranscriberActionPanel` in their own files
+- `TranscriberPlayerControls` replacing `MeetingPlayButtonStyle`
+- `TranscriberListScreen` shell (search bar, list, action bar)
 - Doc pages per organism
 
 **Acceptance criteria**:
-1. `MuesliCard` is the only card chrome in the main-window set, and the raised-fill plus `strokeBorder` recipe reports zero sites.
+1. `TranscriberCard` is the only card chrome in the main-window set, and the raised-fill plus `strokeBorder` recipe reports zero sites.
 2. The action bar and action panel each come from one source, and `ActivityActionPanelOverlay` is gone or is a thin use of the panel API.
-3. `MuesliPlayerControls` replaces `MeetingPlayButtonStyle`.
+3. `TranscriberPlayerControls` replaces `MeetingPlayButtonStyle`.
 4. At least the meetings, dictations and people screens use the list screen shell.
 5. Each organism has a gallery and a doc page.
 <!-- /ANCHOR:phase-context -->
@@ -63,7 +63,7 @@ This is **Phase 4** of the Muesli component library and design system setup spec
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`muesliCard(inset:)` has one call site (`about-view.swift:206`) while 18 views in the main-window set paint a raised fill in a rounded rectangle themselves, at radii of 10, 12, 14 and 16, and six custom card or tile structs exist. The player uses a private `MeetingPlayButtonStyle`, and one screen wraps the action panel in its own overlay.
+`transcriberCard(inset:)` has one call site (`about-view.swift:206`) while 18 views in the main-window set paint a raised fill in a rounded rectangle themselves, at radii of 10, 12, 14 and 16, and six custom card or tile structs exist. The player uses a private `MeetingPlayButtonStyle`, and one screen wraps the action panel in its own overlay.
 
 ### Purpose
 Cards, the action bar, the action panel, the player controls and the list screen shell each come from one component, and every hand-built copy is moved onto it.
@@ -71,10 +71,10 @@ Cards, the action bar, the action panel, the player controls and the list screen
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `muesli-app/native/muesli-native/sources/muesli-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
-$ grep -n "\.muesliCard(" *.swift | grep -v "func muesliCard"
-about-view.swift:206:        .muesliCard(inset: MuesliTheme.spacing20)
+$ grep -n "\.transcriberCard(" *.swift | grep -v "func transcriberCard"
+about-view.swift:206:        .transcriberCard(inset: TranscriberTheme.spacing20)
 $ grep -nE "struct (StatCard|InsightsStatTile|TodayCardView|DictationFormattingSetupCard|IPhoneBridgeCard|WordCloudPanel)\b" *.swift | wc -l
        6
 ```
@@ -86,7 +86,7 @@ $ grep -nE "struct (StatCard|InsightsStatTile|TodayCardView|DictationFormattingS
 ## 3. SCOPE
 
 ### In Scope
-- Create `MuesliCard` and move the 20 hand-built cards and six card structs onto it, snapping radii per the operator's decision.
+- Create `TranscriberCard` and move the 20 hand-built cards and six card structs onto it, snapping radii per the operator's decision.
 - Split the action bar and action panel into their own files and fold `ActivityActionPanelOverlay` into the panel API.
 - Build player controls on the atom button styles and remove `MeetingPlayButtonStyle`.
 - Extract the list screen shell that meetings, dictations, people and models share.
@@ -99,11 +99,11 @@ $ grep -nE "struct (StatCard|InsightsStatTile|TodayCardView|DictationFormattingS
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift` | Modify | `muesliCard` forwards to `MuesliCard` until its last caller moves |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift` | Modify | Cards onto `MuesliCard` |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Modify | Hand-built card onto `MuesliCard` |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift` | Modify | Player controls |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/stats-header-view.swift` | Modify | Stat cards onto `MuesliCard` |
+| `transcriber-app/native/sources/native-app/control-styles.swift` | Modify | `transcriberCard` forwards to `TranscriberCard` until its last caller moves |
+| `transcriber-app/native/sources/native-app/insights-view.swift` | Modify | Cards onto `TranscriberCard` |
+| `transcriber-app/native/sources/native-app/meeting-chat-view.swift` | Modify | Hand-built card onto `TranscriberCard` |
+| `transcriber-app/native/sources/native-app/meeting-recording-player-view.swift` | Modify | Player controls |
+| `transcriber-app/native/sources/native-app/stats-header-view.swift` | Modify | Stat cards onto `TranscriberCard` |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,14 +117,14 @@ REQ ids run in one sequence across the P0 and P1 tables.
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-001 | One card | The card look-alike rule (raised fill plus `strokeBorder` in a large rounded rectangle) reports zero main-window sites |
-| REQ-002 | One player control set | `rg -n MeetingPlayButtonStyle muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing |
+| REQ-002 | One player control set | `rg -n MeetingPlayButtonStyle transcriber-app/native/sources/native-app` prints nothing |
 | REQ-003 | Action bar and panel from one source | No screen wraps or re-implements the panel; `ActivityActionPanelOverlay` is gone or is a thin use of the panel API |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-004 | List screen shell | At least the meetings, dictations and people screens use `MuesliListScreen` |
+| REQ-004 | List screen shell | At least the meetings, dictations and people screens use `TranscriberListScreen` |
 <!-- /ANCHOR:requirements -->
 
 ---

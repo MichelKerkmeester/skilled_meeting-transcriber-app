@@ -47,7 +47,7 @@ _memory:
 
 The skill now has its v1.1.4.0 entry for the work since v1.1.3.0. The forked app has its own changelog folder, and its first entry covers the Raycast redesign.
 
-### Start tracking changelogs for the sk-muesli-meetings skill and the Muesli fork app
+### Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app
 
 The skill entry is compact, like the five before it. It covers the fork build script, the fork's CLI commands in the references, the guide, the catalog and playbook additions, the privacy cleanup and three script fixes. The app entry is expanded. It covers the Dark-only look, the shared list pieces, Meetings, meeting detail, Timeline and Dictations, search and the sidebar, People, Settings and Models, Chat, the review fixes and calendar calls that record without asking.
 
@@ -58,9 +58,9 @@ The skill entry is compact, like the five before it. It covers the fork build sc
 | `changelog/v1.1.4.0.md` | Created | The skill entry |
 | `changelog/README.md` | Modified | The v1.1.4.0 row, and one 23-word sentence split so the README passes |
 | `SKILL.md` | Modified | Version 1.1.4.0 |
-| `muesli-app/changelog/README.md` | Created | Scope, version scheme, contents and usage |
-| `muesli-app/changelog/v0.8.6-fork.1.md` | Created | The Raycast redesign entry |
-| `muesli-app/README.md` | Modified | A Fork changelog line under Resources |
+| `transcriber-app/changelog/README.md` | Created | Scope, version scheme, contents and usage |
+| `transcriber-app/changelog/v0.8.6-fork.1.md` | Created | The Raycast redesign entry |
+| `transcriber-app/README.md` | Modified | A Fork changelog line under Resources |
 | `README.md` | Modified | The app changelog in the tree and in Related Documents |
 <!-- /ANCHOR:what-built -->
 
@@ -69,7 +69,7 @@ The skill entry is compact, like the five before it. It covers the fork build sc
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Written by hand in the clone `~/muesli-recovery/060` at `85782c0`, then checked with the shape checker, the voice scan and the document validator. The patch `~/muesli-recovery/scratch/060.patch` passed `git apply --check` on a fresh clone at `85782c0`. Nothing was committed.
+Written by hand in the clone `~/transcriber-recovery/060` at `85782c0`, then checked with the shape checker, the voice scan and the document validator. The patch `~/transcriber-recovery/scratch/060.patch` passed `git apply --check` on a fresh clone at `85782c0`. Nothing was committed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -81,7 +81,7 @@ Written by hand in the clone `~/muesli-recovery/060` at `85782c0`, then checked 
 |----------|-----|
 | App versions are `v<upstream>-fork.<N>`, starting at `v0.8.6-fork.1` | The build script sets the app version from upstream (`DEFAULT_APP_VERSION="0.8.6"`), the installed app reports `0.8.6`, and the fork has no version of its own. The name keeps the base visible and never collides with an upstream tag |
 | The fork counter starts again at 1 after a repin | The upstream part already orders releases across bases |
-| The app entry starts at the Raycast work (`2b3b9e9` onward) | The brief asked for the redesign landed so far, and earlier fork history lives in `muesli-app/fork/README.md` |
+| The app entry starts at the Raycast work (`2b3b9e9` onward) | The brief asked for the redesign landed so far, and earlier fork history lives in `transcriber-app/fork/README.md` |
 | The skill entry stays compact | The folder README asks for the compact shape and all five earlier entries use it |
 <!-- /ANCHOR:decisions -->
 
@@ -92,10 +92,10 @@ Written by hand in the clone `~/muesli-recovery/060` at `85782c0`, then checked 
 
 | Check | Result |
 |-------|--------|
-| `check_changelog_shape.py` over `changelog/*.md` and `muesli-app/changelog/*.md` | `SUMMARY files=9 pass=9 fail=0`, exit 0 |
+| `check_changelog_shape.py` over `changelog/*.md` and `transcriber-app/changelog/*.md` | `SUMMARY files=9 pass=9 fail=0`, exit 0 |
 | `hvr_scan.py` on the four new or rewritten changelog files | `hard blockers: 0` on each |
 | `validate_document.py` on both entries | `VALID`, `Total issues: 0` |
-| `convention_check.py muesli-app` | `violations=0` |
+| `convention_check.py transcriber-app` | `violations=0` |
 | `git apply --check` of `060.patch` on a fresh clone at `85782c0` | exit 0 |
 <!-- /ANCHOR:verification -->
 

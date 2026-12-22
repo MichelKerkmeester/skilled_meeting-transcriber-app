@@ -14,9 +14,9 @@ _memory:
     next_safe_action: "Operator drags a sidebar row and runs a fresh gate at current HEAD"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/sidebar-order.swift"
-      - "app/muesli-native/sources/muesli-native-app/app-delegate.swift"
-      - "app/muesli-native/sources/muesli-native-app/sidebar-view.swift"
+      - "app/native/sources/native-app/sidebar-order.swift"
+      - "app/native/sources/native-app/app-delegate.swift"
+      - "app/native/sources/native-app/sidebar-view.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "fa537b32-b68f-43f1-ad68-a0a218887a3c"
@@ -46,7 +46,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-The work is at HEAD under `app/`: `SidebarShortcuts.destinations(in:)` at `app/muesli-native/sources/muesli-native-app/sidebar-order.swift:127-130` zips the saved display order plus the numbered footer with the row numbers, and the footer at `:48-52` now holds Chat and Settings because Models, Shortcuts and About moved into the Settings window. `app/muesli-native/sources/muesli-native-app/app-delegate.swift:276-283` observes `UserDefaults.didChangeNotification` and rebuilds the View menu items when the saved order changed. The full sidebar and the rail read the same function for hints and tooltips at `app/muesli-native/sources/muesli-native-app/sidebar-view.swift:223,576,781`. The tests sit at `app/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift:59-110` (`SidebarShortcutTests`) and `app/muesli-native/tests/muesli-tests/meetings-activity-tests.swift:153-170` (`noTimelineRow`, asserting exactly one Command-3 item across every menu). The docs follow at `app/feature-catalog/app-shell/sidebar.md`, `app/feature-catalog/app-shell/app-menus.md`, `app/design-system/README.md:1020`, `app/manual-testing-playbook/app-shell/sidebar.md:46-48` and `app/changelog/v0.1.0.0.md:285`. The work landed in the fresh public history `6ebeae95` and was adapted, not replaced, by `093-settings-modal` (eight numbered left-nav rows) and `109-responsive-sidebar-overlay` (rail and overlay presentations keep the saved-order keys).
+The work is at HEAD under `app/`: `SidebarShortcuts.destinations(in:)` at `app/native/sources/native-app/sidebar-order.swift:127-130` zips the saved display order plus the numbered footer with the row numbers, and the footer at `:48-52` now holds Chat and Settings because Models, Shortcuts and About moved into the Settings window. `app/native/sources/native-app/app-delegate.swift:276-283` observes `UserDefaults.didChangeNotification` and rebuilds the View menu items when the saved order changed. The full sidebar and the rail read the same function for hints and tooltips at `app/native/sources/native-app/sidebar-view.swift:223,576,781`. The tests sit at `app/native/tests/transcriber-tests/sidebar-layout-tests.swift:59-110` (`SidebarShortcutTests`) and `app/native/tests/transcriber-tests/meetings-activity-tests.swift:153-170` (`noTimelineRow`, asserting exactly one Command-3 item across every menu). The docs follow at `app/feature-catalog/app-shell/sidebar.md`, `app/feature-catalog/app-shell/app-menus.md`, `app/design-system/README.md:1020`, `app/manual-testing-playbook/app-shell/sidebar.md:46-48` and `app/changelog/v0.1.0.0.md:285`. The work landed in the fresh public history `6ebeae95` and was adapted, not replaced, by `093-settings-modal` (eight numbered left-nav rows) and `109-responsive-sidebar-overlay` (rail and overlay presentations keep the saved-order keys).
 
 Operator items left unticked:
 
@@ -70,12 +70,12 @@ You get Command-1 on the first row and the rest in order down to Command-9 on Sh
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `sources/muesli-native-app/sidebar-order.swift` | Modified | Keys from the saved order |
-| `sources/muesli-native-app/sidebar-view.swift` | Modified | Hints and tooltips read the saved order |
-| `sources/muesli-native-app/app-delegate.swift` | Modified | View menu rebuilds on an order change |
-| `tests/muesli-tests/sidebar-layout-tests.swift` | Modified | Position and renumber tests |
-| `tests/muesli-tests/meetings-activity-tests.swift` | Modified | Command-3 belongs to the third row only |
-| `tests/muesli-tests/zoom-menu-tests.swift`, `standard-menu-shortcut-tests.swift` | Modified | Dictations and Meetings keys follow the saved order |
+| `sources/native-app/sidebar-order.swift` | Modified | Keys from the saved order |
+| `sources/native-app/sidebar-view.swift` | Modified | Hints and tooltips read the saved order |
+| `sources/native-app/app-delegate.swift` | Modified | View menu rebuilds on an order change |
+| `tests/transcriber-tests/sidebar-layout-tests.swift` | Modified | Position and renumber tests |
+| `tests/transcriber-tests/meetings-activity-tests.swift` | Modified | Command-3 belongs to the third row only |
+| `tests/transcriber-tests/zoom-menu-tests.swift`, `standard-menu-shortcut-tests.swift` | Modified | Dictations and Meetings keys follow the saved order |
 | Catalog, playbook, design-system note, changelog | Modified | Describe the new numbering |
 <!-- /ANCHOR:what-built -->
 
@@ -109,7 +109,7 @@ The targeted sidebar suites ran first, then the build and two gate runs, then a 
 | Sidebar suites | PASS, 11 tests in 3 suites |
 | `fork.sh build` | PASS, `ok` with signature, markers and Shortcuts metadata |
 | Gate, first two runs | FAIL, both on `zoom-menu-tests.swift:86-87`, which pinned Dictations on 1 and Meetings on 2. Fixed with `standard-menu-shortcut-tests.swift`, which pinned the same keys outside the gate filter |
-| Gate, runs 3 and 4 | Not valid: `gate.sh` tests the `~/Library/Caches/muesli-fork/src` copy, which only `fork.sh build` refreshes, so both ran the old zoom test |
+| Gate, runs 3 and 4 | Not valid: `gate.sh` tests the `~/Library/Caches/transcriber-fork/src` copy, which only `fork.sh build` refreshes, so both ran the old zoom test |
 | Rebuild, then gate run 5 | PASS, 2317 tests in 212 suites, `gate exit=0` |
 | Gate run 6 | FAIL on the dictionary relay tests in `dictionary-external-change-tests.swift` and `dictionary-cli-write-tests.swift`. `gate.sh --rerun` passed that suite alone, 10 of 10, `gate exit=0`. The same known parallel flake as commit `80af3d2` |
 | `StandardMenuShortcutTests` alone | One failure, "meeting commands are blocked while a confirmation sheet is attached". It fails the same way on the committed HEAD before this change, and the gate filter does not run it |
@@ -121,7 +121,7 @@ The targeted sidebar suites ran first, then the build and two gate runs, then a 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Only the numbered left-nav rows get a key.** At HEAD the sidebar has eight numbered rows after `093-settings-modal` moved Models, Shortcuts and About into the Settings window (`app/muesli-native/sources/muesli-native-app/sidebar-order.swift:48-52`, `sidebar-layout-tests.swift:59-67`), and the keys count from the top in the saved order. Any row past the ninth would have none.
+1. **Only the numbered left-nav rows get a key.** At HEAD the sidebar has eight numbered rows after `093-settings-modal` moved Models, Shortcuts and About into the Settings window (`app/native/sources/native-app/sidebar-order.swift:48-52`, `sidebar-layout-tests.swift:59-67`), and the keys count from the top in the saved order. Any row past the ninth would have none.
 <!-- /ANCHOR:limitations -->
 
 ---

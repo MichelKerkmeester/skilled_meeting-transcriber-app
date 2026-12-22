@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/042`, a clone of the nested repo at `250fa18` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-042` |
-| **Work folder** | `~/muesli-recovery/042-work`: gate and build logs |
+| **Clone** | `~/transcriber-recovery/042`, a clone of the nested repo at `250fa18` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-042` |
+| **Work folder** | `~/transcriber-recovery/042-work`: gate and build logs |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`) through `039-work/bin/gate.sh`, `fork.sh build` |
 
 ### Overview

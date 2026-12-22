@@ -42,8 +42,8 @@ report "$leg" "the 086 research names $folder in the phased port plan"
 
 # 4. Build leg. Planned, not built.
 leg=0
-[ -s app/muesli-native/sources/muesli-cli/connector/server.swift ] && leg=1
-report "$leg" "the connector server exists at app/muesli-native/sources/muesli-cli/connector/server.swift (planned, not built)"
+[ -s app/native/sources/transcriber-cli/connector/server.swift ] && leg=1
+report "$leg" "the connector server exists at app/native/sources/transcriber-cli/connector/server.swift (planned, not built)"
 
 # 5. Build leg. Planned, not built.
 leg=0

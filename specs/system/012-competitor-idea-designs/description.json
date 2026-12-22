@@ -1,12 +1,12 @@
 {
   "level": "1",
   "specFolder": "system/012-competitor-idea-designs",
-  "description": "Competitor idea designs for the Muesli fork",
+  "description": "Competitor idea designs for the Skilled Transcriber fork",
   "keywords": [
     "competitor",
     "idea",
     "designs",
-    "muesli",
+    "Skilled Transcriber",
     "fork"
   ],
   "lastUpdated": "2026-12-05T19:33:35.638Z",
@@ -14,7 +14,7 @@
   "folderSlug": "competitor-idea-designs",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

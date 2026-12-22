@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`W` is `~/muesli-recovery/shots-work`, the work folder with the runner `bin/render.sh` and the logs. `S` is `muesli-app/assets/screenshots/` in the main tree.
+`W` is `~/transcriber-recovery/shots-work`, the work folder with the runner `bin/render.sh` and the logs. `S` is `transcriber-app/assets/screenshots/` in the main tree.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,8 +33,8 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Read the model set `.skilled/skills/system-skilled-bots/assets/screenshots/` and the 035 harness `~/muesli-recovery/035-work/bin/render-harness.swift`.
-- [x] T002 Clone main into `~/muesli-recovery/shots`, fetch the merged 036 tree from `~/muesli-recovery/merge-036` (`070873a`) for development, APFS-clone the 036 test cache to `~/Library/Caches/muesli-fork-recovery-shots` and drop its module caches.
+- [x] T001 Read the model set `.skilled/skills/system-skilled-bots/assets/screenshots/` and the 035 harness `~/transcriber-recovery/035-work/bin/render-harness.swift`.
+- [x] T002 Clone main into `~/transcriber-recovery/shots`, fetch the merged 036 tree from `~/transcriber-recovery/merge-036` (`070873a`) for development, APFS-clone the 036 test cache to `~/Library/Caches/transcriber-fork-recovery-shots` and drop its module caches.
 - [x] T003 Scaffold this packet. Verify: `ls` shows spec, plan, tasks, acceptance criteria and the summary, and `spec.md` is longer than its frontmatter.
 <!-- /ANCHOR:phase-1 -->
 
@@ -43,7 +43,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Write the render suite (`muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`): fixture, capture, screens, floating surfaces, component galleries. Verify: `W/logs/v1.log` prints `Test run with 1 test in 1 suite passed`.
+- [x] T010 Write the render suite (`transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`): fixture, capture, screens, floating surfaces, component galleries. Verify: `W/logs/v1.log` prints `Test run with 1 test in 1 suite passed`.
 - [x] T011 Review every Dark picture and fix what drew wrong: sheets clipped at a forced width now draw at their own size, the speaker sheet gets the height its list settles at, the search shot runs the real search, the sidebar gallery is wide enough for its labels. Verify: `W/out/v2` montages.
 - [x] T012 Add full-height pictures of the long pages, heights measured from where each page's content ends in a 3000 point render (`W/out/v2`).
 - [x] T013 Fix a theme leak found in the rehearsal: the first gallery of Ultra Dark kept the Dark background because a background reads its color when the view is built. The suite now sets the theme before it builds each shot.
@@ -136,7 +136,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, path of the operator's library or real name in the harness or the pictures; every fixture name is invented
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; `status.sh` was not run because it opens the library, and the installed app was read from its bundle the way `status.sh` reads it
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; `status.sh` was not run because it opens the library, and the installed app was read from its bundle the way `status.sh` reads it
 - [x] CHK-032 [P1] N/A: the harness has no auth surface
 <!-- /ANCHOR:security -->
 

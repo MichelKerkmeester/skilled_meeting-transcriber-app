@@ -50,27 +50,27 @@ This is a judgment from the research and the mockups, not from user testing. A q
 
 ## 5. Rough build plan for Option A
 
-All paths under `app/muesli-native/sources/`. Sizes are rough.
+All paths under `app/native/sources/`. Sizes are rough.
 
 1. **Data: source, description, hidden state and order** (small)
-   - `muesli-core/muesli-history-skill.swift`: add a `source` value (history, template, yours) derived from what already exists, and a `description` that prefers a real description over the category.
-   - `muesli-core/meeting-templates.swift`: add a description line to `auto` and the five `builtIns`.
-   - `CustomMeetingTemplate` in `muesli-core/meeting-templates.swift`, with its codec in `muesli-core/custom-meeting-template-codec.swift`: add optional `description` and `origin` (made or imported) fields, decoded with defaults so old configs load.
-   - `muesli-native-app/models.swift`: add `chat_hidden_skill_ids` and `chat_skill_order` to `AppConfig`, near `customMeetingTemplates`.
+   - `transcriber-core/history-skill.swift`: add a `source` value (history, template, yours) derived from what already exists, and a `description` that prefers a real description over the category.
+   - `transcriber-core/meeting-templates.swift`: add a description line to `auto` and the five `builtIns`.
+   - `CustomMeetingTemplate` in `transcriber-core/meeting-templates.swift`, with its codec in `transcriber-core/custom-meeting-template-codec.swift`: add optional `description` and `origin` (made or imported) fields, decoded with defaults so old configs load.
+   - `native-app/models.swift`: add `chat_hidden_skill_ids` and `chat_skill_order` to `AppConfig`, near `customMeetingTemplates`.
 2. **Import keeps the description** (small)
-   - `muesli-native-app/meeting-templates-manager-view.swift`, `SkillEditorDraft(importing:)`: read the `description:` frontmatter line as well as `name:`, and mark the origin as imported.
+   - `native-app/meeting-templates-manager-view.swift`, `SkillEditorDraft(importing:)`: read the `description:` frontmatter line as well as `name:`, and mark the origin as imported.
 3. **Grouped, searchable popover** (medium)
-   - `muesli-native-app/meeting-chat-view.swift`: replace `skillsMenuButton`'s `Menu` with a popover anchored to the same button. Build it from the row view in `skillSuggestions`, add section headers, the description line, the preview footer and a one-time tip stored in UserDefaults. Keep New skill…, Import SKILL.md… and add Manage skills….
-   - `muesli-native-app/muesli-skill-query.swift`: match on description too, and return grouped results in the user's order with hidden skills left out of the empty query.
+   - `native-app/meeting-chat-view.swift`: replace `skillsMenuButton`'s `Menu` with a popover anchored to the same button. Build it from the row view in `skillSuggestions`, add section headers, the description line, the preview footer and a one-time tip stored in UserDefaults. Keep New skill…, Import SKILL.md… and add Manage skills….
+   - `native-app/skill-query.swift`: match on description too, and return grouped results in the user's order with hidden skills left out of the empty query.
 4. **Manage skills sheet** (medium)
-   - New file `muesli-native-app/chat-skills-manager-view.swift`: list with groups, "Show in menu" checkboxes and drag to reorder, detail pane, Duplicate…, Edit…, Delete… and Open in Templates. Edit and Delete reuse `MeetingTemplatesManagerView` and `controller.deleteCustomMeetingTemplate(id:)`.
-   - `muesli-native-app/meeting-chat-view.swift`: present it with `.sheet`, next to the existing `skillEditor` sheet.
+   - New file `native-app/chat-skills-manager-view.swift`: list with groups, "Show in menu" checkboxes and drag to reorder, detail pane, Duplicate…, Edit…, Delete… and Open in Templates. Edit and Delete reuse `MeetingTemplatesManagerView` and `controller.deleteCustomMeetingTemplate(id:)`.
+   - `native-app/meeting-chat-view.swift`: present it with `.sheet`, next to the existing `skillEditor` sheet.
 5. **Chrome and copy** (small)
-   - `muesli-native-app/chat-popover-chrome.swift`: no layout change. Only copy and identifiers in `ChatPopoverCopy` and `ChatPopoverIdentifiers`.
+   - `native-app/chat-popover-chrome.swift`: no layout change. Only copy and identifiers in `ChatPopoverCopy` and `ChatPopoverIdentifiers`.
 6. **Model discovery** (decision first)
-   - `muesli-native-app/chat-skill-tool-session.swift`: leave as is if hidden means "menu only". Filter hidden ids out of the catalog if the operator wants hidden to mean unavailable.
+   - `native-app/chat-skill-tool-session.swift`: leave as is if hidden means "menu only". Filter hidden ids out of the catalog if the operator wants hidden to mean unavailable.
 7. **Tests and docs**
-   - Unit tests for grouping, description matching, hidden filtering and the import description. A screenshot reference for the popover and the sheet in `muesli-tests`.
+   - Unit tests for grouping, description matching, hidden filtering and the import description. A screenshot reference for the popover and the sheet in `transcriber-tests`.
    - Feature catalog entry `app/feature-catalog/meeting-chat/meeting-chat.md`, the manual testing playbook, and the app changelog, as fork packets require.
 
 Not in scope: the model selector and chat settings, which a parallel packet owns.

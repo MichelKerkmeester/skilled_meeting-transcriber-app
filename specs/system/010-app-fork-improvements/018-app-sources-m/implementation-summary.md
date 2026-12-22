@@ -15,9 +15,9 @@ _memory:
     packet_purpose: "Purpose: Every in-scope file of the app target whose file names start with m passes the convention check, and a token comparison proves that the commit changed no logic."
     blockers: []
     key_files:
-      - "muesli-app/fork/README.md"
+      - "transcriber-app/fork/README.md"
       - "references/history-and-open-items.md"
-      - "muesli-app/native/MuesliNative/Sources/MuesliNativeApp/muesli-controller.swift"
+      - "transcriber-app/native/TranscriberNative/Sources/TranscriberApp/controller.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-018-app-sources-m"
@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "60c74bf7-1713-4edd-869a-76682c3b9ac5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-07T10:55:49Z"
       locatorKind: "transcript_path"
       version: 1
@@ -66,7 +66,7 @@ The 106 files of the app target whose file names start with m follow the code co
 - 331 numbered dividers were added and 41 existing `// MARK:` labels were numbered. 4 comments were really reworded: three issue numbers removed, `#322`, `#632` and `#598`, and one history word removed, `historically`.
 - The workers deleted 8 comments that repeat the line below them. None gave a unit, a value or a limit. The three unit comments of the scope, `// US Letter`, `// 1 inch` and `// 20ms at 16kHz`, were moved up by the tool and are all still there.
 - 54 of the 106 files got the header and nothing else. All 50 files of 200 lines or more hold numbered dividers, numbered 1 to N with no gap and no repeated label.
-- After the review a second landing changed 11 files, 52 lines, comments only: 47 labels in 8 files are now in capital words, every extension label reads `X EXTENSION`, `2. MUESLI CONTROLLER` became `2. MUESLI CONTROLLER EXTENSION` in `muesli-settings-definitions.swift`, and one sentence got its article back: `The failed-start case ...`.
+- After the review a second landing changed 11 files, 52 lines, comments only: 47 labels in 8 files are now in capital words, every extension label reads `X EXTENSION`, `2. TRANSCRIBER CONTROLLER` became `2. TRANSCRIBER CONTROLLER EXTENSION` in `settings-definitions.swift`, and one sentence got its article back: `The failed-start case ...`.
 - The whole phase still holds 106 files, 720 lines added and 67 removed.
 - The checker over the whole app prints `violations=707`, down from 831.
 - Some workers wrote a new divider's label as the type name in its own spelling, such as `// MARK: - 2. MeetingHookRunner`, others in capital words, such as `// MARK: - 2. MEETING CHAT WORKER`. After the review the orchestrator rewrote the 47 labels of the 8 files in the first form to capital words, the form of phases 016 and 017.
@@ -76,8 +76,8 @@ The 106 files of the app target whose file names start with m follow the code co
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 106 Swift files under `muesli-app/native/MuesliNative/Sources/MuesliNativeApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
-| `muesli-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
+| 106 Swift files under `transcriber-app/native/TranscriberNative/Sources/TranscriberApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
+| `transcriber-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
 | `references/history-and-open-items.md` | Changed, not staged | One dated timeline line |
 | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `implementation-summary.md` and `goal.md` of this folder | Updated | The built state, the review, the evidence and the deviations. The packet docs are git-ignored |
 <!-- /ANCHOR:what-built -->
@@ -87,13 +87,13 @@ The 106 files of the app target whose file names start with m follow the code co
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The orchestrator ran every check itself on 2026-12-07. It seeded a work copy from the tree under `~/Library/Caches/muesli-fork`, applied the mechanical layer there and cut the file list into 19 slices. The two long files ran in several runs from their own slice: the 3,106-line `models.swift` in two and the 15,562-line `muesli-controller.swift` in six. So 25 briefs went out for 19 slices. Each run of `muesli-controller.swift` read its own 2,600 lines and not the whole file.
+The orchestrator ran every check itself on 2026-12-07. It seeded a work copy from the tree under `~/Library/Caches/transcriber-fork`, applied the mechanical layer there and cut the file list into 19 slices. The two long files ran in several runs from their own slice: the 3,106-line `models.swift` in two and the 15,562-line `controller.swift` in six. So 25 briefs went out for 19 slices. Each run of `controller.swift` read its own 2,600 lines and not the whole file.
 
 The preflight found all four routes in. `devin` had its quota back, replied to its canary and passed one edit canary in a throwaway git folder. `vibe` was dispatched first: 5 slices and the two long-file chains, then 3 more slices about 4 minutes later. 25 write dispatches ran and all finished: 16 on `vibe` for 10 slices, 6 on `go` for s002, s006, s010, s014, s016 and s018, and 3 on `devin` for s004, s008 and s012. Those three were planned for `go`. `go` never ran above 3 workers, and at most 10 workers ran at once. No route returned `429` or `402`, and no slice was retried. Every slice printed `logic_changes=0` and `violations=0` in `slice_check`, with 0 files outside its list. The LLM Gateway was not used.
 
 9 slices held reworded comments, 45 items in all, and were read on `codex`. It judged all 45 `same`, and all 9 control comments came back `changed`. All 10 read returns were valid by the four marks on the first return. s005 was read twice because the orchestrator numbered one label after the first read. 41 of the 45 items are existing `// MARK:` labels that got a number and capitals.
 
-The orchestrator made three comment edits itself, each inside a slice worktree before its read. It numbered the 8 existing `// MARK:` labels of `muesli-controller.swift` by script before the six runs, so the runs did rules 1 to 4 only. It renamed a repeated label in `meeting-participants-view.swift` to `3. UI IMPORTS`. It numbered the label `Markdown → HTML (kept for tests)` in `meeting-exporter.swift` as 5, with the two labels after it as 6 and 7, and that slice was read again.
+The orchestrator made three comment edits itself, each inside a slice worktree before its read. It numbered the 8 existing `// MARK:` labels of `controller.swift` by script before the six runs, so the runs did rules 1 to 4 only. It renamed a repeated label in `meeting-participants-view.swift` to `3. UI IMPORTS`. It numbered the label `Markdown → HTML (kept for tests)` in `meeting-exporter.swift` as 5, with the two labels after it as 6 and 7, and that slice was read again.
 
 After the merges the orchestrator folded the mechanical commit back, proved the whole phase, ran the license guard and the gate on the work copy, landed the change in the tree with `land` and ran the gate from the tree. Then it ran `bash scripts/fork.sh build` and the review.
 
@@ -111,11 +111,11 @@ The review ran in a scratch clone at `e393fbb` with the diff of the 108 paths ap
 | File-disjoint slices in worktrees of a work copy | Two workers never hold one file, and a bad run is dropped without touching the others or this repository |
 | Workers run no shell command | The orchestrator owns every check, so a worker cannot mark its own work as proven |
 | Worker ceiling 18, `go` capped at 3, `vibe` first | Deviation from the plan text of 6 on each route. It follows the orchestrator rulings of phase 017. At most 10 workers ran at once |
-| `muesli-controller.swift` on `vibe` in six runs | Deviation from the plan, which put it on `go`. Each run read its own 2,600 lines and not the whole file |
+| `controller.swift` on `vibe` in six runs | Deviation from the plan, which put it on `go`. Each run read its own 2,600 lines and not the whole file |
 | 25 briefs for 19 slices | Deviation from the plan. The two long files have one brief per run |
-| Slice worktrees under `/private/tmp` | Deviation from the plan. They sat under `/private/tmp/muesli-fork-018/wt`, so no brief holds the account name |
+| Slice worktrees under `/private/tmp` | Deviation from the plan. They sat under `/private/tmp/transcriber-fork-018/wt`, so no brief holds the account name |
 | Three more sentences in the brief | Keep a comment that gives a unit, a value or a limit, copy a label's words letter by letter, and a code name in a label keeps its spelling |
-| Three comment edits by the orchestrator | The numbering of the 8 labels in `muesli-controller.swift`, the repeated label in `meeting-participants-view.swift` and the unnumbered label in `meeting-exporter.swift`. Each was made inside a slice worktree before its read |
+| Three comment edits by the orchestrator | The numbering of the 8 labels in `controller.swift`, the repeated label in `meeting-participants-view.swift` and the unnumbered label in `meeting-exporter.swift`. Each was made inside a slice worktree before its read |
 | s005 read twice | Deviation from the plan. Its row in `scratch/reader.tsv` is the second read, of the final diff: 18 items, 18 `same`, control caught. The first return is kept as `scratch/reader/s005-r1.txt` |
 | CHK-012 on a recompile of the app target | Deviation from the plan, by the orchestrator ruling of phase 017. The warning count comes from a recompile of the app target and not from a full recompile |
 | Two landings, not one | Deviation from the plan. The second carried the review fixes. Four P2 findings were fixed, though the task names P0 and P1, because they were comment-only and cheap |
@@ -152,7 +152,7 @@ The review ran in a scratch clone at `e393fbb` with the diff of the 108 paths ap
 | Logic and checker, tree | `logic_changes=0 files_checked=106` from `logic_diff.py --repo . --base HEAD --worktree`, after landing 1 and after landing 2. `violations=0` over the 106 files. Whole app `violations=707`. Second tool pass `changed=0 headers=0 capitalized=0 moved=0 skipped=0` |
 | Gate, tree | `Test run with 906 tests in 43 suites passed after 21.319 seconds.`, `gate exit=0`, 904 names. After landing 2: `Test run with 906 tests in 43 suites passed after 22.584 seconds.`, `gate exit=0`, 904 names. `scratch/gate-names-diff.txt` is empty |
 | Scope | 0 changed files outside the list and the fork README. After landing 2, `git status` shows only the 108 paths of `scratch/commit-paths.txt` as changed. Nothing is staged |
-| Build | `build exit=0` and the last line `ok    ~/Library/Caches/muesli-fork/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers`, after landing 1 and after landing 2 |
+| Build | `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`, after landing 1 and after landing 2 |
 | License guard, tree | 0 on the tree diff after landing 2. The 19 lines with a license or provenance word in the 106 files are identical before and after |
 | Edge cases | Recorded in `scratch/baseline.txt`: empty input, maximum input and failure path |
 | Hygiene | 0 added lines hold a spec id, a spec path or a phase number. 0 changed lines hold a mail address. CHK-030 prints 1 for the source path `meeting-notes-view.swift` in the brief of s007, a file name and not private data |
@@ -168,9 +168,9 @@ The review verdict is FAIL from one terminal gate, `coverage`, which failed in t
 |---------|--------|----------|---------|--------|
 | New dividers name a declaration in two forms, capital words in 41 files and the type name in 8 | `vibe` | P2 | Holds | Fixed. 47 labels in 8 files are in capital words now |
 | 14 sampled labels write a brand word in capitals: `ICLOUD`, `COREML`, `OPENAI` | `go` | P2 | Holds as fact, accepted | None. Phases 016 and 017 do the same. Question for the operator |
-| A moved comment sits as the last line inside a `do` block, above its `catch`, in `muesli-controller.swift` | gate review | P2 | Holds as fact, accepted | None. It is the tool's placement rule |
+| A moved comment sits as the last line inside a `do` block, above its `catch`, in `controller.swift` | gate review | P2 | Holds as fact, accepted | None. It is the tool's placement rule |
 | `Failed-start case has no captured speech to recover.` lacks its article after the issue number was removed | gate review | P2 | Holds | Fixed: `The failed-start case ...`. `codex` read it as `same`, control caught |
-| `2. MUESLI CONTROLLER` stands above an extension in `muesli-settings-definitions.swift` | gate review | P2 | Holds | Fixed: `2. MUESLI CONTROLLER EXTENSION` |
+| `2. TRANSCRIBER CONTROLLER` stands above an extension in `settings-definitions.swift` | gate review | P2 | Holds | Fixed: `2. TRANSCRIBER CONTROLLER EXTENSION` |
 | Three word orders for an extension label | gate review | P2 | Holds | Fixed. All read `X EXTENSION` |
 <!-- /ANCHOR:verification -->
 
@@ -191,6 +191,6 @@ The review verdict is FAIL from one terminal gate, `coverage`, which failed in t
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 106 converted app source files are present at HEAD under `app/muesli-native/sources/muesli-native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. Packet 091 later replaced `meeting-chat-model-picker.swift` with `chat-model-picker.swift`. The recA lane changed no logic in this packet.
+Closed in the recA lane after the 2026-12-18 audit. The 106 converted app source files are present at HEAD under `app/native/sources/native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. Packet 091 later replaced `meeting-chat-model-picker.swift` with `chat-model-picker.swift`. The recA lane changed no logic in this packet.
 
 Operator item: confirm the push of the landed conversion from the working repository. This packet has no manual app check.

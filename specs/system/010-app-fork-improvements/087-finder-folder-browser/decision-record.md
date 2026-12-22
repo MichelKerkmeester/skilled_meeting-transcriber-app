@@ -34,7 +34,7 @@ _memory:
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| Q001 | Size table columns from the content they show rather than fixed minimum widths and fractions, so Latest gets spare room in a folder list and Name keeps long meeting titles readable. | Not stated. | The default to leave the Name and Latest minimum widths unchanged | MuesliInlineTableLayout, FolderBrowserLogic.listColumns, brief builds/q110.md |
+| Q001 | Size table columns from the content they show rather than fixed minimum widths and fractions, so Latest gets spare room in a folder list and Name keeps long meeting titles readable. | Not stated. | The default to leave the Name and Latest minimum widths unchanged | TranscriberInlineTableLayout, FolderBrowserLogic.listColumns, brief builds/q110.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---

@@ -45,9 +45,9 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Commit `55cb2cb9` splits the shared styles into `design-system/atoms/`: `muesli-button-style.swift` with `Size` (compact 22, regular 28, large 36) and destructive role mapping, `muesli-floating-glass-button-style.swift`, `muesli-icon-button.swift` with `MuesliIconButtonStyle`, `MuesliIconLabelStyle` and `MuesliPlayerButtonStyle`, `muesli-text-button.swift`, `muesli-field-style.swift` with `muesliField` and the new `muesliEditor` TextEditor chrome, `muesli-badge.swift` with the optional status dot and fill switch, `muesli-key-cap.swift`, `muesli-avatar.swift` (MuesliAvatar), `muesli-divider.swift`, the landed and reconciled `muesli-switch-style.swift`, and `muesli-screen-control-styles.swift` for the screen chrome button styles.
+Commit `55cb2cb9` splits the shared styles into `design-system/atoms/`: `button-style.swift` with `Size` (compact 22, regular 28, large 36) and destructive role mapping, `floating-glass-button-style.swift`, `icon-button.swift` with `TranscriberIconButtonStyle`, `TranscriberIconLabelStyle` and `TranscriberPlayerButtonStyle`, `text-button.swift`, `field-style.swift` with `transcriberField` and the new `transcriberEditor` TextEditor chrome, `badge.swift` with the optional status dot and fill switch, `key-cap.swift`, `avatar.swift` (TranscriberAvatar), `divider.swift`, the landed and reconciled `switch-style.swift`, and `screen-control-styles.swift` for the screen chrome button styles.
 
-`ModelsStatusChip` now draws `MuesliBadge` with a dot, `MuesliListAvatar` becomes `MuesliAvatar`, and `SettingsDivider` forwards to `MuesliDivider`. No ButtonStyle or ToggleStyle remains outside `design-system/`. Atom pages under `app/design-system/components/` follow the 107 entry template, and the manifest, README and HTML catalogue list them.
+`ModelsStatusChip` now draws `TranscriberBadge` with a dot, `TranscriberListAvatar` becomes `TranscriberAvatar`, and `SettingsDivider` forwards to `TranscriberDivider`. No ButtonStyle or ToggleStyle remains outside `design-system/`. Atom pages under `app/design-system/components/` follow the 107 entry template, and the manifest, README and HTML catalogue list them.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -67,9 +67,9 @@ Rebased onto the integration head `c65d86fb` in the `rc061` lane as `33885fd0` (
 
 | Decision | Why |
 |----------|-----|
-| Keep the existing `MuesliButtonStyle` call sites unchanged | `Size` is optional and the regular geometry stays with the label, so no screen moves a pixel |
-| Move screen chrome button styles into `design-system/atoms/muesli-screen-control-styles.swift` | The convention rule bans any ButtonStyle or ToggleStyle outside the design-system folder |
-| Keep the switch on `MuesliTheme.toggleAccent` (Success Green) | The theme role and `MuesliNeutralAccentTests` reconcile the track colour; the stale Ash wording in the old goal is superseded by that role |
+| Keep the existing `TranscriberButtonStyle` call sites unchanged | `Size` is optional and the regular geometry stays with the label, so no screen moves a pixel |
+| Move screen chrome button styles into `design-system/atoms/screen-control-styles.swift` | The convention rule bans any ButtonStyle or ToggleStyle outside the design-system folder |
+| Keep the switch on `TranscriberTheme.toggleAccent` (Success Green) | The theme role and `TranscriberNeutralAccentTests` reconcile the track colour; the stale Ash wording in the old goal is superseded by that role |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -79,7 +79,7 @@ Rebased onto the integration head `c65d86fb` in the `rc061` lane as `33885fd0` (
 
 | Check | Result |
 |-------|--------|
-| `DesignSystemAtomTests`, `DesignSystemMoleculeTests`, `DesignSystemManifestTests`, `UIPolishConventionTests`, `MuesliNeutralAccentTests` | Passed |
+| `DesignSystemAtomTests`, `DesignSystemMoleculeTests`, `DesignSystemManifestTests`, `UIPolishConventionTests`, `TranscriberNeutralAccentTests` | Passed |
 | Render and build logs | See `c061-summary.md` and `c061-work` logs |
 <!-- /ANCHOR:verification -->
 

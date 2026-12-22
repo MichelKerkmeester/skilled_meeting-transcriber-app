@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "raycast layout chat",
       "phase 50 raycast",
-      "muesli chat page raycast",
+      "Skilled Transcriber chat page raycast",
       "chat send command return",
       "raycast layout chat plan",
       "raycast layout chat tasks",
@@ -26,14 +26,14 @@
       "layout",
       "chat",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "page",
       "send",
       "command",
       "return",
       "plan",
-      "tasks",
-      "acceptance"
+      "tasks"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -43,9 +43,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "references/user-guide.md",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -85,18 +83,6 @@
         "source": "derived"
       },
       {
-        "name": "user-guide.md",
-        "kind": "doc",
-        "path": "references/user-guide.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -109,6 +95,18 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber Raycast",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -116,18 +114,6 @@
       },
       {
         "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -191,11 +177,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Chat page still looked like the old document pages: a centered Chat and Terminal switch above a second header row, a large \"Chat\" page title, the Skills menu in the header and a composer whose pickers and round send button only showed once the field had focus",
     "created_at": "2026-12-12T13:34:43.325Z",
-    "last_save_at": "2026-12-18T20:09:56.244Z",
+    "last_save_at": "2026-12-21T23:51:01.521Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +204,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:db70417f2af2277b214a58b8a78cf82ac36e9683f01483e350481c7d2511e6b4",
+    "source_fingerprint": "sha256:5e93269531cd509d3fe8aa712a08052a42d11a2061fc85c13ca6f797a7177764",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e11abbcaf0e86b35e0a6c27a11b3b8abc511b0bc34af8c91c99633a6900b41a7",
-      "plan.md": "6b5bf93387e9b4398185e8974e1d28f371ea28d108027eae73fbedffcb3ce2dd",
-      "tasks.md": "30cd87cadab369d928f396a8386e2d11e7abf7a62c8da71d477e3cba5e526c2d",
-      "decision-record.md": "4065499df1d6399c2531922bb94913d247457057d45a38e9f3e539acf0692d69",
-      "implementation-summary.md": "90abb17c0a0fe95205873088016e43f54123040eaadfecd0dc6005fa52c600de"
+      "spec.md": "dfa9e05b357b8f7cfdab48db038195dfa4c9a26dd01b2b582a69e467f1f9418c",
+      "plan.md": "fb9f24a8773f8f2daf24652f76c8232ff7a5e032ecc7d01e9a2248a5b7c27076",
+      "tasks.md": "590e04cf76f93aa097991bc972c96e8c344f9c4400dc8bc0b53b54af6338fd7b",
+      "decision-record.md": "4591dacf5d57e50ca46d984ac5b2c0438608fc8f0353bc4945c592518006e7ff",
+      "implementation-summary.md": "5fec4bbd6883fd9bd3756a5936c7af4721ea94063b7db968e2ee983f2506020c"
     },
     "last_active_child_id": null,
     "last_active_at": null

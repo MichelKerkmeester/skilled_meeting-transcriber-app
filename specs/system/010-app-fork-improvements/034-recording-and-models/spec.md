@@ -26,7 +26,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-10 |
-| **Branch** | none; built in the clone `~/muesli-recovery/034`, handed back as `scratch/034.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/034`, handed back as `scratch/034.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 34 |
 | **Predecessor** | 033-ui-references |
@@ -42,7 +42,7 @@ contextType: "general"
 **Scope Boundary**: the recording writer and its readers, the meeting stop and retranscription flow in the controller, the settings default and the fork settings file, the model catalog, backends and CLI model list for any model that can run here, their tests, `scripts/fork.sh` test filters, and the catalog, playbook, history and fork bookkeeping files those changes make stale. Nothing is installed, committed or pushed, and the main tree is not touched until the operator applies the patch.
 
 **Dependencies**:
-- The clone `~/muesli-recovery/034` at `a46e415`, gated with its own cache `~/Library/Caches/muesli-fork-034`
+- The clone `~/transcriber-recovery/034` at `a46e415`, gated with its own cache `~/Library/Caches/transcriber-fork-034`
 - DeepSeek V4.1 Flash workers through cli-pi on OpenScale, two at a time
 <!-- /ANCHOR:phase-context -->
 
@@ -79,7 +79,7 @@ The installed app's `mlx-swift_Cmlx.bundle` holds no `default.metallib`, which t
 ## 3. SCOPE
 
 ### In Scope
-- WAV (lossless) as the default of `MeetingRecordingFileFormat` and of `AppConfig`, plus `"meeting_recording_file_format": "wav"` in `muesli-app/fork/settings.json`, which `fork.sh install` adds only where the key is absent
+- WAV (lossless) as the default of `MeetingRecordingFileFormat` and of `AppConfig`, plus `"meeting_recording_file_format": "wav"` in `transcriber-app/fork/settings.json`, which `fork.sh install` adds only where the key is absent
 - A two-channel meeting writer: microphone in channel 0, system in channel 1, the missing side padded with silence; the narration writer of feedback capture stays mono
 - `WavWriter` headers and the incremental repair that know the channel count
 - M4A written with an explicit AAC bitrate: 64 kbps per channel, lowered to the highest rate the encoder accepts for the format
@@ -98,16 +98,16 @@ The installed app's `mlx-swift_Cmlx.bundle` holds no `default.metallib`, which t
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/wav-writer.swift` | Modify | Channel-aware header and repair |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Modify | Two-channel writer, WAV default, explicit AAC bitrate |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift` | Modify | The meeting writer is two-channel |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Modify | Mono chunks and channel selection |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift` | Modify | Per-channel full pass and the automatic pass after a meeting |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/models.swift`, `muesli-settings-definitions.swift` | Modify | Defaults and the new setting |
-| `muesli-app/native/muesli-native/tests/muesli-tests/` | Create/Modify | One suite per behavior |
+| `transcriber-app/native/sources/native-app/wav-writer.swift` | Modify | Channel-aware header and repair |
+| `transcriber-app/native/sources/native-app/meeting-recording-writer.swift` | Modify | Two-channel writer, WAV default, explicit AAC bitrate |
+| `transcriber-app/native/sources/native-app/meeting-session.swift` | Modify | The meeting writer is two-channel |
+| `transcriber-app/native/sources/native-app/meeting-recording-transcriber.swift` | Modify | Mono chunks and channel selection |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modify | Per-channel full pass and the automatic pass after a meeting |
+| `transcriber-app/native/sources/native-app/models.swift`, `settings-definitions.swift` | Modify | Defaults and the new setting |
+| `transcriber-app/native/tests/transcriber-tests/` | Create/Modify | One suite per behavior |
 | `scripts/fork.sh` | Modify | New suites join `TEST_FILTERS` |
-| `muesli-app/fork/settings.json`, `features.tsv`, `markers.json`, `conversion/fork-delta.txt` | Modify | Fork bookkeeping |
-| `muesli-app/feature-catalog/`, `muesli-app/manual-testing-playbook/`, `references/history-and-open-items.md` | Modify | Docs for every behavior change |
+| `transcriber-app/fork/settings.json`, `features.tsv`, `markers.json`, `conversion/fork-delta.txt` | Modify | Fork bookkeeping |
+| `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/`, `references/history-and-open-items.md` | Modify | Docs for every behavior change |
 
 `scratch/034.files` holds the exact list at handback.
 <!-- /ANCHOR:scope -->

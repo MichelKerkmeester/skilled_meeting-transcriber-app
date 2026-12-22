@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Commit `575dec87` adds `MuesliForcedInteractionState` in `design-system/tokens/muesli-forced-state.swift` and updates the button, icon, player, switch and row chrome to read it. The render sheet gains forced-state rows, size ladders and galleries for every remaining component. The debug-only `ComponentsScreen` is reachable from a DEBUG View menu item and excluded from release builds. `DesignSystemCatalogTests` audits every manifest component for a doc page with the five headings and a gallery linked under its tier and present on the contact sheet, fails on a removed page or picture, and proves forced state is read only by design-system chrome and the debug screen. `build_catalog.py` generates the tiered component index and both contact sheets from the render manifest.
+Commit `575dec87` adds `TranscriberForcedInteractionState` in `design-system/tokens/forced-state.swift` and updates the button, icon, player, switch and row chrome to read it. The render sheet gains forced-state rows, size ladders and galleries for every remaining component. The debug-only `ComponentsScreen` is reachable from a DEBUG View menu item and excluded from release builds. `DesignSystemCatalogTests` audits every manifest component for a doc page with the five headings and a gallery linked under its tier and present on the contact sheet, fails on a removed page or picture, and proves forced state is read only by design-system chrome and the debug screen. `build_catalog.py` generates the tiered component index and both contact sheets from the render manifest.
 <!-- /ANCHOR:what-built -->
 
 ---

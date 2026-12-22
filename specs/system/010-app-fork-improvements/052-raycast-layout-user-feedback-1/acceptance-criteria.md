@@ -35,9 +35,9 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the four requests, When the pass ends, Then each is built and shown before and after | Five images in `~/muesli-recovery/052-work/sbs/`, each viewed: pane notes, column, player, player row, People | Met | - |
+| AC-001 | REQ-001 | Given the four requests, When the pass ends, Then each is built and shown before and after | Five images in `~/transcriber-recovery/052-work/sbs/`, each viewed: pane notes, column, player, player row, People | Met | - |
 | AC-002 | REQ-002 | Given new keys, When they are checked, Then none belongs to a menu item or the page, and every old action stays | `columnKeysAvoidMenuAndPage` passes; the People and meeting panels are unchanged | Met | - |
-| AC-003 | REQ-003 | Given the final tree, When the gate and build run, Then both pass | Both gates: `Test run with 2110 tests in 194 suites passed` (base 2099), logs in `~/muesli-recovery/052-work/loop/`; `fork.sh build` printed its `ok` line | Met | - |
+| AC-003 | REQ-003 | Given the final tree, When the gate and build run, Then both pass | Both gates: `Test run with 2110 tests in 194 suites passed` (base 2099), logs in `~/transcriber-recovery/052-work/loop/`; `fork.sh build` printed its `ok` line | Met | - |
 | AC-004 | REQ-004 | Given the changed behavior, When the tests run, Then they cover it | 7 new tests, 1 replaced, 1 updated in five test files, all passing in both gates | Met | - |
 | AC-005 | REQ-005 | Given the change, When the set is redrawn, Then the changed shots are copied with fixtures only | `render-after.log`: `wrote 111 pictures` (108 at `d81a564`); 20 pictures copied (3 new); each added picture viewed, fixture names only | Met | - |
 | AC-006 | REQ-006 | Given the records, When the checkers run, Then they hold the baseline | anchors 42, playbook 0, convention 21 and 0; `check_set.py` prints `RESULT: PASS` | Met | - |

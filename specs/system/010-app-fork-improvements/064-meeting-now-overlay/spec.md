@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 64: meeting-now-overlay"
-description: "A full window overlay inside muesli for the meeting that is about to start or already running: a big title, time, people, a countdown, the Join and Transcribe split button, the Live meeting and In person capture switch, Dismiss with Escape and Snooze 1 minute, with a lead time setting."
+description: "A full window overlay inside Skilled Transcriber for the meeting that is about to start or already running: a big title, time, people, a countdown, the Join and Transcribe split button, the Live meeting and In person capture switch, Dismiss with Escape and Snooze 1 minute, with a lead time setting."
 trigger_phrases:
   - "meeting now overlay"
   - "phase 64 meeting overlay"
@@ -39,13 +39,13 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: one overlay surface inside the muesli dashboard window, the pure logic that decides when it is due, the setting that owns its lead time, and the hooks that reveal the window and suppress the duplicate scheduled-meeting panel. It changes the dashboard overlay layer, a new logic file, a new view file, the controller's calendar prompt path and `muesli-settings-definitions.swift`. It does not change the dashboard window chrome, the sidebar, the Meetings list, the capture engine, the notification panel's own design, or anything outside the muesli window.
+**Scope Boundary**: one overlay surface inside the Skilled Transcriber dashboard window, the pure logic that decides when it is due, the setting that owns its lead time, and the hooks that reveal the window and suppress the duplicate scheduled-meeting panel. It changes the dashboard overlay layer, a new logic file, a new view file, the controller's calendar prompt path and `settings-definitions.swift`. It does not change the dashboard window chrome, the sidebar, the Meetings list, the capture engine, the notification panel's own design, or anything outside the Skilled Transcriber window.
 
 **Dependencies**:
 
 - `063-transcript-bubbles` at `1f54674`, the current HEAD of the nested app tree.
 - `062-capture-mode-switch` for the Live meeting and In person switch. Its engine half documents the hook API at `specs/system/010-app-fork-improvements/062-capture-mode-switch/spec.md:49`: `appState.activeMeetingCaptureMode`, `appState.eventCaptureModes` and `controller.setCaptureMode(_:forEventID:)`. Until that branch lands, the overlay ships without the switch and the switch is added in the same packet after the rebase.
-- The screenshot reference harness in `muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`.
+- The screenshot reference harness in `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -54,23 +54,23 @@ contextType: "general"
 ## 2. PROBLEM AND PURPOSE
 
 ### Overview
-A full window overlay inside muesli carries the meeting about to start or already running, with title, time, people, a countdown and the join controls.
+A full window overlay inside Skilled Transcriber carries the meeting about to start or already running, with title, time, people, a countdown and the join controls.
 
 ### User Request (verbatim)
 
 > "a promiment full app window modal / overlay when a active meeting is now, that you have
-> to close to view muesli interface again. Similar to those apps out there that have
+> to close to view Skilled Transcriber interface again. Similar to those apps out there that have
 > dedicated apps for screen blocking if there is an active meeting"
 
 The request asks for the interruption strength of a screen-blocking app, then narrows it
-with the two decisions below: the block stays inside muesli, and it starts one minute before
+with the two decisions below: the block stays inside Skilled Transcriber, and it starts one minute before
 the meeting.
 
 ### Problem Statement
-A scheduled meeting reaches the person as a small non-activating panel in a screen corner (`meeting-notification-controller.swift:148-161`) that fades after 15 seconds (`meeting-notification-controller.swift:31`). It cannot bring muesli forward, it shows one line of title and time, and it is easy to miss while the person is in another app or on another Space. The person then joins late, or records nothing.
+A scheduled meeting reaches the person as a small non-activating panel in a screen corner (`meeting-notification-controller.swift:148-161`) that fades after 15 seconds (`meeting-notification-controller.swift:31`). It cannot bring Skilled Transcriber forward, it shows one line of title and time, and it is easy to miss while the person is in another app or on another Space. The person then joins late, or records nothing.
 
 ### Purpose
-Make the meeting moment the loudest thing in muesli: a full window overlay that covers the muesli interface, states the meeting and the choice in large type, and stays until the person joins, transcribes or dismisses it. The rest of the Mac stays usable, and muesli comes to the front when the overlay appears, one minute before the start.
+Make the meeting moment the loudest thing in Skilled Transcriber: a full window overlay that covers the Skilled Transcriber interface, states the meeting and the choice in large type, and stays until the person joins, transcribes or dismisses it. The rest of the Mac stays usable, and Skilled Transcriber comes to the front when the overlay appears, one minute before the start.
 
 The two decisions meet at the reveal moment: the quote names the start, while the overlay is due a minute earlier. The plan reveals when the overlay first appears and lists the moment as an open question, because a hidden window would otherwise hide the overlay.
 
@@ -78,7 +78,7 @@ The two decisions meet at the reveal moment: the quote names the start, while th
 
 | Decision | Verbatim | Consequence |
 |----------|----------|-------------|
-| Placement | "Inside Muesli window" | The overlay covers the whole muesli window. The rest of the Mac stays usable, and muesli comes to the front at the reveal moment. It is not a screen-blocking panel over other apps. |
+| Placement | "Inside Skilled Transcriber window" | The overlay covers the whole Skilled Transcriber window. The rest of the Mac stays usable, and Skilled Transcriber comes to the front at the reveal moment. It is not a screen-blocking panel over other apps. |
 | Timing | "1 min before, until joined" | It shows 1 minute before the start and stays until the person joins, transcribes or dismisses it. It hides when the meeting ends. The lead time is a setting. |
 
 ### Content The Overlay Must Carry
@@ -95,22 +95,22 @@ Current tree, before this change:
 
 ```text
 $ git log --oneline -1
-1f54674 feat(muesli-app): show the transcript as speaker bubbles with name chips
+1f54674 feat(transcriber-app): show the transcript as speaker bubbles with name chips
 
-$ grep -n "dismissDuration" native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift | head -2
+$ grep -n "dismissDuration" native/sources/native-app/meeting-notification-controller.swift | head -2
 31:    private static let dismissDuration: TimeInterval = 15
 92:        let duration = dismissAfter ?? Self.dismissDuration
 
-$ grep -n "collectionBehavior" native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift
+$ grep -n "collectionBehavior" native/sources/native-app/meeting-notification-controller.swift
 160:        panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
 
-$ grep -rn "MeetingNowOverlay" native/muesli-native/sources | wc -l
+$ grep -rn "MeetingNowOverlay" native/sources | wc -l
 0
 ```
 
 The existing panel is a non-activating `NSPanel` at `.screenSaver` level (`meeting-notification-controller.swift:148-161`). It never calls `NSApp.activate`, so it cannot pull the dashboard forward. The dashboard window is built and shown by `RecentHistoryWindowController.show`, which does call `makeKeyAndOrderFront`, `orderFrontRegardless` and `NSApplication.shared.activate(ignoringOtherApps: true)` (`recent-history-window-controller.swift:99-127`), but nothing on the calendar path calls it.
 
-The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-controller.swift:4867`), which reads the lead time at `muesli-controller.swift:4877`, builds an `UpcomingMeetingEvent` at `muesli-controller.swift:5022`, and hands it to `handleUpcomingMeeting` (`muesli-controller.swift:15664`). That handler computes the "starts in N min" label at `muesli-controller.swift:15679-15688` and shows the small panel at `muesli-controller.swift:15691`.
+The calendar prompt path is `checkUpcomingCalendarNotifications` (`controller.swift:4867`), which reads the lead time at `controller.swift:4877`, builds an `UpcomingMeetingEvent` at `controller.swift:5022`, and hands it to `handleUpcomingMeeting` (`controller.swift:15664`). That handler computes the "starts in N min" label at `controller.swift:15679-15688` and shows the small panel at `controller.swift:15691`.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -122,14 +122,14 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 - A new in-window overlay view and its pure logic, mounted in `DashboardRootView` above the content, the feature tour and the global search overlay layer.
 - A candidate and lifecycle model: lead time, start, snooze, dismiss, join, transcribe, meeting end, reschedule and delete.
 - The trigger from the existing calendar refresh path, and one timer that re-evaluates at the lead boundary and at the end boundary.
-- Bringing muesli to the front once per occurrence: hidden, minimized, closed window, another Space, Full Screen.
-- The setting: an on and off toggle plus a lead time menu under Meetings, defined once in `muesli-settings-definitions.swift` and read through the existing config setters.
+- Bringing Skilled Transcriber to the front once per occurrence: hidden, minimized, closed window, another Space, Full Screen.
+- The setting: an on and off toggle plus a lead time menu under Meetings, defined once in `settings-definitions.swift` and read through the existing config setters.
 - The relationship with the existing scheduled-meeting panel: one scheduler, the overlay replaces that panel for the same event, every other notification stays.
 - Tests, four screenshot states, the feature catalog entry, the manual playbook scenario and the changelog entry.
 - A visual design step owned by an Opus medium designer, before the view is built.
 
 ### Out of Scope
-- Covering other apps, screen blocking, a separate always-on-top window, or a menu bar countdown. The user chose "Inside Muesli window".
+- Covering other apps, screen blocking, a separate always-on-top window, or a menu bar countdown. The user chose "Inside Skilled Transcriber window".
 - The capture engine and the switch's stored ledger. Packet 062 owns both.
 - Redesigning the notification panel, the notch indicator or the menu bar item.
 - The Meetings list, folders and the Today band, except for reusing their join action rules.
@@ -145,10 +145,10 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | A full window overlay inside the muesli window shows the title, time, people, a countdown or "Started N min ago", the primary `MeetingJoinDefaultAction` split button, the capture mode switch when 062 is present, Dismiss and Snooze 1 minute (copy revised by the UI review fixes, 2026-12-17). |
+| REQ-001 | A full window overlay inside the Skilled Transcriber window shows the title, time, people, a countdown or "Started N min ago", the primary `MeetingJoinDefaultAction` split button, the capture mode switch when 062 is present, Dismiss and Snooze 1 minute (copy revised by the UI review fixes, 2026-12-17). |
 | REQ-002 | The overlay is due at the configured lead time (default 1 minute) for a calendar event that is not all day and not hidden, and stays until the person joins, transcribes, dismisses or snoozes it. It hides at the event end. |
 | REQ-003 | The overlay covers the whole dashboard window, including the sidebar and the bottom edge, and no dashboard control is reachable until it is closed or the person acts on it. |
-| REQ-004 | Muesli comes to the front once per occurrence, when the overlay first appears, including when the window is hidden, minimized or closed, and the Space switch the user asked for is documented and tested. |
+| REQ-004 | Skilled Transcriber comes to the front once per occurrence, when the overlay first appears, including when the window is hidden, minimized or closed, and the Space switch the user asked for is documented and tested. |
 | REQ-005 | Escape dismisses the overlay and never stops an established recording. Snooze hides it for 60 seconds and brings it back while the event is still running. |
 | REQ-006 | The trigger handles overlapping meetings, back-to-back meetings, an event with no link (Transcribe only), a rescheduled event and a deleted event, with one overlay at a time. |
 | REQ-007 | Tests cover the pure logic and the controller handoff, and the gate passes twice from the final tree. |
@@ -157,7 +157,7 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 
 | ID | Requirement |
 |----|-------------|
-| REQ-008 | The setting is defined once in `muesli-settings-definitions.swift`, appears under Meetings, reads back through `MuesliSettingControl`, and follows the Finite Settings rules in `muesli-app/AGENTS.md:228-282`. |
+| REQ-008 | The setting is defined once in `settings-definitions.swift`, appears under Meetings, reads back through `TranscriberSettingControl`, and follows the Finite Settings rules in `transcriber-app/AGENTS.md:228-282`. |
 | REQ-009 | Accessibility: VoiceOver lands on the title or the primary button, the dashboard beneath is hidden from VoiceOver while the overlay is up, Escape and Dismiss are both reachable, and Reduce Motion removes the fade. |
 | REQ-010 | The scheduled-meeting panel does not also appear for the same event while the overlay owns it. Every other notification (detected meeting, processing done, Time Turner, Vidshot) is unchanged. |
 | REQ-011 | Four screenshot states render from invented fixtures: before start, started, no link, narrow. |
@@ -193,7 +193,7 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 - Appearing must not block the main thread longer than one frame on the fixture render.
 
 ### Security
-- No new permission, no new network call and no new credential. The overlay reads the calendar snapshot muesli already has.
+- No new permission, no new network call and no new credential. The overlay reads the calendar snapshot Skilled Transcriber already has.
 - Attendee names come from EventKit or the Google calendar client. Email addresses are never drawn.
 - The overlay never starts a recording, joins a call or changes capture mode without a person's action.
 
@@ -205,7 +205,7 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 ### Accessibility
 - VoiceOver reads the title, time, people, countdown and both actions in a sensible order.
 - The dashboard beneath is removed from the accessibility tree while the overlay is up, as global search already does at `dashboard-root-view.swift:356-357`.
-- Every animation follows `MuesliMotion` and Reduce Motion (`muesli-control-styles.swift:19-37`).
+- Every animation follows `TranscriberMotion` and Reduce Motion (`control-styles.swift:19-37`).
 <!-- /ANCHOR:nfr -->
 
 ---
@@ -227,10 +227,10 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 | Dismiss, then the same event continues | Suppressed until the event ends. |
 | A recording is already running | No overlay. The existing recording owns the surface. |
 | Auto-record is on and the event is about to start | No overlay for that event; the existing auto-record path keeps its prompt. |
-| Muesli window is minimized | Deminiaturize, then bring to front. |
-| Muesli window is closed | Build and show the dashboard, then present the overlay. |
-| Muesli is on another Space | Activate and switch to the muesli Space once. |
-| Muesli is in Full Screen | Present inside the full screen window; no separate window. |
+| Skilled Transcriber window is minimized | Deminiaturize, then bring to front. |
+| Skilled Transcriber window is closed | Build and show the dashboard, then present the overlay. |
+| Skilled Transcriber is on another Space | Activate and switch to the Skilled Transcriber Space once. |
+| Skilled Transcriber is in Full Screen | Present inside the full screen window; no separate window. |
 | A sheet or an alert is attached | Defer the overlay and show the scheduled-meeting panel instead, so no controls hide behind the sheet. |
 | Global search is open | Close global search, then present the overlay. Escape dismisses the overlay first. |
 | A meeting with no attendees | The people line is omitted; the title and time still fill the card. Direct Google API events can carry an empty attendee list (`calendar-monitor.swift:10-11`). |
@@ -261,14 +261,14 @@ The calendar prompt path is `checkUpcomingCalendarNotifications` (`muesli-contro
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Risk | Bringing muesli forward steals focus from another app or another Space | Annoyance on every scheduled meeting | It happens once per occurrence, a visible toggle turns it off, and Snooze or Dismiss never re-raises the window |
+| Risk | Bringing Skilled Transcriber forward steals focus from another app or another Space | Annoyance on every scheduled meeting | It happens once per occurrence, a visible toggle turns it off, and Snooze or Dismiss never re-raises the window |
 | Risk | The overlay and the small panel both appear | Two prompts for one meeting | One scheduler decides, and the panel is suppressed for the event the overlay owns |
 | Risk | A sheet or alert sits above the overlay | The person cannot reach Dismiss | The overlay defers while a sheet or alert is attached and the panel stays as the fallback |
 | Risk | 062 is not merged when this starts | The capture switch has no API | Land 062 first or ship the overlay without the switch and add it after the rebase |
 | Risk | Timer drift while the Mac sleeps | The overlay shows late | Re-evaluate on app activation and on the existing calendar refresh; a late evaluation still shows while the event runs |
 | Risk | VoiceOver focus escapes the overlay | The background stays reachable | Mirror global search: hide the background and suspend the key monitors (`dashboard-root-view.swift:356-357`) |
 | Dependency | `063` at `1f54674` | The build starts from this tree | Rebase before building |
-| Dependency | Screenshot harness | Renders need a synthetic home | Use `CFFIXED_USER_HOME` and `MUESLI_SCREENSHOT_RENDER=1` as the harness documents |
+| Dependency | Screenshot harness | Renders need a synthetic home | Use `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_RENDER=1` as the harness documents |
 <!-- /ANCHOR:risks -->
 
 ---

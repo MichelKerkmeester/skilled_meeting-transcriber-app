@@ -15,8 +15,8 @@
   "derived": {
     "trigger_phrases": [
       "fork rebrand and sponsor removal",
-      "rename muesli fork",
-      "remove muesli sponsor material",
+      "rename Skilled Transcriber fork",
+      "remove Skilled Transcriber sponsor material",
       "app fork rebrand plan",
       "fork name decision",
       "sponsor inventory",
@@ -33,13 +33,13 @@
       "sponsor",
       "removal",
       "rename",
-      "muesli",
+      "skilled",
+      "transcriber",
       "remove",
       "material",
       "app",
       "plan",
-      "name",
-      "decision"
+      "name"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -50,20 +50,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "assets/export-footer.txt",
       "app/feature-catalog/search-and-insights/insights-share.md",
       "app/design-system/assets/brand/assets.json",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/assets/screenshots/screens/index.md",
-      "tests/test_export_footer.py",
-      "scratch/build.log",
       "app/README.md",
       "specs/system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal/spec.md",
       "specs/system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal/tasks.md",
       "specs/system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal/checklist.md",
       "specs/system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal/acceptance-criteria.md",
       "specs/system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal/implementation-summary.md",
-      "references/history-and-open-items.md"
+      "specs/system/010-app-fork-improvements/spec.md",
+      "app/feature-catalog/app-shell/about-screen.md",
+      "app/manual-testing-playbook/app-shell/about-screen.md",
+      "app/feature-catalog/search-and-insights/contribution-milestone.md"
     ],
     "entities": [
       {
@@ -103,12 +103,6 @@
         "source": "derived"
       },
       {
-        "name": "export-footer.txt",
-        "kind": "file",
-        "path": "assets/export-footer.txt",
-        "source": "derived"
-      },
-      {
         "name": "insights-share.md",
         "kind": "doc",
         "path": "app/feature-catalog/search-and-insights/insights-share.md",
@@ -123,25 +117,13 @@
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
         "name": "index.md",
         "kind": "doc",
         "path": "app/assets/screenshots/screens/index.md",
-        "source": "derived"
-      },
-      {
-        "name": "test_export_footer.py",
-        "kind": "file",
-        "path": "tests/test_export_footer.py",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
         "source": "derived"
       },
       {
@@ -157,9 +139,15 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
+        "name": "about-screen.md",
         "kind": "doc",
-        "path": "references/history-and-open-items.md",
+        "path": "app/feature-catalog/app-shell/about-screen.md",
+        "source": "derived"
+      },
+      {
+        "name": "contribution-milestone.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/search-and-insights/contribution-milestone.md",
         "source": "derived"
       },
       {
@@ -209,11 +197,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Overview Phase",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The app under `muesli-app/` is a fork of upstream Muesli",
+    "causal_summary": "The app under `transcriber-app/` is a fork of the upstream project",
     "created_at": "2026-12-14T22:00:00.000Z",
-    "last_save_at": "2026-12-17T07:39:44.804Z",
+    "last_save_at": "2026-12-21T23:51:07.871Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T22:00:00.000Z",
     "source_docs": [
@@ -224,14 +224,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3e8d82fbc4b58d25b2fd802cc780226ea14e45e9e5af13fb7abac471b2075a7f",
+    "source_fingerprint": "sha256:2198f5614cb4c7cfd995c1b775bd698655d403c262cc30ce7b9020c20c85547f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cf5c95f772b24ae4e17a8b260ab0f8f0a40804a9f6820f445bea102929049647",
-      "plan.md": "96c6122d1ab19bdd100801a1113a7702da12f46d0f76e299e2024ea8c8f40772",
-      "tasks.md": "96bebb95579999a2dde9d69de28d7dda8500fdc3ed665e03381f0733a4d38f5f",
-      "implementation-summary.md": "3b5e857c1e00b323711f9bad856c9c7d04a30661fb8589baccec814b43edd9c6"
+      "spec.md": "3d7e5a8df197b6e5cc4770bddd4a6b14946ec3da5f15f64244ffe49cd342cb7e",
+      "plan.md": "28adea67dbd9a4586abc1b9c56232ad49f5a94a38fbb4a42247780f7cd442bfe",
+      "tasks.md": "9d1abbec5cb5572d33b2755fc062eb23a63b2e3ae27c1dad6c048ceac7043ce3",
+      "implementation-summary.md": "e5c9689a36d9c5b488f252bac5c62952a82ba6c9fd0af392bfde33f0530dc5a5"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

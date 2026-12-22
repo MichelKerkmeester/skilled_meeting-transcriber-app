@@ -1,13 +1,13 @@
 # Round three: every dropdown, menu and picker in the app
 
-> Research for round three. Line numbers were read on 2026-12-17 from `app/muesli-native/sources/muesli-native-app/` unless another root is named. Design only: no app source was changed. The ordering rules are in [`ordering.md`](./ordering.md), the design-system component in [`design-system-menu.md`](./design-system-menu.md) and the decision in [`../decision.md`](../decision.md) section 6.
+> Research for round three. Line numbers were read on 2026-12-17 from `app/native/sources/native-app/` unless another root is named. Design only: no app source was changed. The ordering rules are in [`ordering.md`](./ordering.md), the design-system component in [`design-system-menu.md`](./design-system-menu.md) and the decision in [`../decision.md`](../decision.md) section 6.
 
 ---
 
 ## 1. Method
 
-1. `rg` over `sources/` for `NSMenu(`, `NSMenuItem(`, `NSPopUpButton`, `Menu {`, `Menu(`, `Picker(`, `.pickerStyle(.menu)`, `.popover(`, `MuesliActionPanel(`, `muesliItemContextMenu(` and `MuesliAction(`. Every hit was opened and its items read in source order.
-2. The shared hosts were followed to their callers: `MuesliActionPanel` (`muesli-list-components.swift:809`), the anchored context menu (`muesli-item-context-menu.swift:591`), `ActivityActionPanelOverlay` (`activity-list-components.swift:265`, the Command-K host of six screens) and `FixedWidthPopUp` (`settings-view.swift:4085`).
+1. `rg` over `sources/` for `NSMenu(`, `NSMenuItem(`, `NSPopUpButton`, `Menu {`, `Menu(`, `Picker(`, `.pickerStyle(.menu)`, `.popover(`, `TranscriberActionPanel(`, `transcriberItemContextMenu(` and `TranscriberAction(`. Every hit was opened and its items read in source order.
+2. The shared hosts were followed to their callers: `TranscriberActionPanel` (`list-components.swift:809`), the anchored context menu (`item-context-menu.swift:591`), `ActivityActionPanelOverlay` (`activity-list-components.swift:265`, the Command-K host of six screens) and `FixedWidthPopUp` (`settings-view.swift:4085`).
 3. The rendered look was read from the reference screenshots in `app/assets/screenshots/` (`components/dark/action-panel.png`, `screens/dark/01b-meetings-action-panel.png`, `04b-meeting-action-panel.png`, `28-settings-meetings.png`).
 
 Not covered: segmented switches and underline tabs (they are not dropdowns), sheets and alerts, and system pickers whose content the app does not set (`DatePicker`, `NSSharingServicePicker` at `insights-share-view.swift:463`, `CNContactPicker` at `meeting-contact-picker.swift:52`). They are listed in section 8 for completeness only.
@@ -26,12 +26,12 @@ Notation in the order columns: items are separated by commas, `[sep]` is a separ
 | AppKit `NSPopUpButton` | 2 components, 4 hosts, about 29 named settings | Titles, order, disabled rows |
 | SwiftUI `Menu` (AppKit draws the list) | 35 | Titles, order, `Divider`, `Section`, label icons, roles |
 | SwiftUI `Picker` in menu style | 14 | Titles, order |
-| Custom `MuesliActionPanel`, Command-K | 11 screens | Everything |
-| Custom `MuesliActionPanel`, anchored context menu | 21 item kinds | Everything |
+| Custom `TranscriberActionPanel`, Command-K | 11 screens | Everything |
+| Custom `TranscriberActionPanel`, anchored context menu | 21 item kinds | Everything |
 | Other custom popover pickers | 8 | Everything |
 | **Total dropdown surfaces** | **100** (5 + 1 + 1 + 4 + 35 + 14 + 11 + 21 + 8, system pickers excluded) | |
 
-The SwiftUI `Menu` count is the eight chips of 5.1 (C6 counted twice for its two variants) and the 26 menus of 5.2. Every chip in 5.1 is drawn with `muesliScopeChip()` (`muesli-list-components.swift:504`). Four menus of 5.2 show only in the narrow meeting layout.
+The SwiftUI `Menu` count is the eight chips of 5.1 (C6 counted twice for its two variants) and the 26 menus of 5.2. Every chip in 5.1 is drawn with `transcriberScopeChip()` (`list-components.swift:504`). Four menus of 5.2 show only in the narrow meeting layout.
 
 ---
 
@@ -59,7 +59,7 @@ The SwiftUI `Menu` count is the eight chips of 5.1 (C6 counted twice for its two
 
 | ID | Surface | Where | Lists | Component |
 | --- | --- | --- | --- | --- |
-| U1 | Every finite setting rendered by `MuesliSettingControl` | `muesli-setting-control.swift:78`, wrapper `settings-view.swift:4085-4170` | The definition's choices in definition order, with the current custom value as a disabled first row when it is not a choice. 7 `menu`, 14 `textMenu` and 8 `presets` definitions in `muesli-settings-definitions.swift`, plus `add` definitions that carry choices (not counted one by one) | `FixedWidthPopUp`, an `NSPopUpButton`. Screenshot `28-settings-meetings.png` |
+| U1 | Every finite setting rendered by `TranscriberSettingControl` | `setting-control.swift:78`, wrapper `settings-view.swift:4085-4170` | The definition's choices in definition order, with the current custom value as a disabled first row when it is not a choice. 7 `menu`, 14 `textMenu` and 8 `presets` definitions in `settings-definitions.swift`, plus `add` definitions that carry choices (not counted one by one) | `FixedWidthPopUp`, an `NSPopUpButton`. Screenshot `28-settings-meetings.png` |
 | U2 | Paste shortcut | `paste-shortcut-control.swift:137` | Paste key choices | `FixedWidthPopUp` |
 | U3 | Onboarding | `onboarding-view.swift:828` | Model or language choice | `FixedWidthPopUp` |
 | U4 | Export format in the save panel | `meeting-exporter.swift:495` | Export formats | `NSPopUpButton` in the save panel accessory |
@@ -68,7 +68,7 @@ The SwiftUI `Menu` count is the eight chips of 5.1 (C6 counted twice for its two
 
 ## 5. SwiftUI menus and pickers (AppKit draws the list)
 
-### 5.1 Scope chips (`muesliScopeChip`)
+### 5.1 Scope chips (`transcriberScopeChip`)
 
 | ID | Surface | Where | Current order | Chosen mark |
 | --- | --- | --- | --- | --- |
@@ -129,9 +129,9 @@ M23 to M26 render only in the narrow meeting layout (`compactQuickNotesHeader`, 
 
 ---
 
-## 6. Custom: `MuesliActionPanel`
+## 6. Custom: `TranscriberActionPanel`
 
-The component is `MuesliActionPanel` (`muesli-list-components.swift:809-955`) with its numbers in `MuesliListMetrics` (`:172-180`): 330 point wide, a 34 point filter field, 32 point rows, 6 point inner padding, a 340 point scroll cap, a 12 point corner on `backgroundRaised`, a Slate `listBorder` edge, a 7 percent top highlight and a black 80 percent shadow (radius 25, y 18). Rows: 12 point SF Symbol in a 15 point slot, title Inter 13 medium, the `MuesliSelectionPlate` on the highlighted row (radius 7), the Return key cap on that row in place of its own key, a chevron for a row with children, coral `destructiveText` ink for destructive rows. Section titles are `metadata` (11 medium) in `textTertiary`. The chosen row of a single-choice group swaps its symbol for `checkmark` and sets `muesliChosenValue`.
+The component is `TranscriberActionPanel` (`list-components.swift:809-955`) with its numbers in `TranscriberListMetrics` (`:172-180`): 330 point wide, a 34 point filter field, 32 point rows, 6 point inner padding, a 340 point scroll cap, a 12 point corner on `backgroundRaised`, a Slate `listBorder` edge, a 7 percent top highlight and a black 80 percent shadow (radius 25, y 18). Rows: 12 point SF Symbol in a 15 point slot, title Inter 13 medium, the `TranscriberSelectionPlate` on the highlighted row (radius 7), the Return key cap on that row in place of its own key, a chevron for a row with children, coral `destructiveText` ink for destructive rows. Section titles are `metadata` (11 medium) in `textTertiary`. The chosen row of a single-choice group swaps its symbol for `checkmark` and sets `transcriberChosenValue`.
 
 ### 6.1 Command-K panels
 
@@ -152,7 +152,7 @@ The component is `MuesliActionPanel` (`muesli-list-components.swift:809-955`) wi
 
 ### 6.2 Anchored context menus (same panel, opened by a secondary click)
 
-`muesliItemContextMenu` (`muesli-item-context-menu.swift:661-718`) shows the item's own sections, titles the first one with the item and drops the headers of the rest (`:686-696`).
+`transcriberItemContextMenu` (`item-context-menu.swift:661-718`) shows the item's own sections, titles the first one with the item and drops the headers of the rest (`:686-696`).
 
 | ID | Item | Where | Order |
 | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ The component is `MuesliActionPanel` (`muesli-list-components.swift:809-955`) wi
 
 | ID | Surface | Where | Lists | Look today |
 | --- | --- | --- | --- | --- |
-| Q1 | Folder popover, meeting page header pill | `meeting-detail-view.swift:1957-1990`, row `:1992-2012` | Folders by name (no Unfiled row), [sep], "New Folder..." (three dots, title case). Clicking the current folder unfiles it | Callout 13 regular, 28 point rows, `.muesli(.quiet)` hover, trailing `accentText` checkmark |
+| Q1 | Folder popover, meeting page header pill | `meeting-detail-view.swift:1957-1990`, row `:1992-2012` | Folders by name (no Unfiled row), [sep], "New Folder..." (three dots, title case). Clicking the current folder unfiles it | Callout 13 regular, 28 point rows, `.Skilled Transcriber(.quiet)` hover, trailing `accentText` checkmark |
 | Q2 | Folder popover, list row | `meeting-list-item-view.swift:210-250`, row `:254-275` | Unfiled, [sep], folders as breadcrumbs, parents with a filled icon | Same row as Q1 |
 | Q3 | Chat model list | `ai-elements-swift/sources/ai-elements-swift/ai-model-selector.swift:36-70` | Models of the provider, "Current custom model" first when unknown | Inter 12 regular, 32 point rows, chosen row filled with `theme.surface`, trailing check |
 | Q4 | Speaker picker popover | `meeting-speaker-assignment-view.swift:795-830` | Not “Name”, Clear name, then the assignment list | Quiet buttons and a search field |

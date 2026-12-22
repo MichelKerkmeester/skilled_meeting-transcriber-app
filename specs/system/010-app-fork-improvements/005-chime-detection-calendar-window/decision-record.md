@@ -62,7 +62,7 @@ The phase was planned with two halves: Amazon Chime as a detected meeting platfo
 
 **We chose**: Drop the Chime half and build the late calendar auto-record window alone.
 
-**How it works**: Patch 0007 changes `ScheduledMeetingNotificationPolicy.swift` and two sites in `MuesliController.swift`. It adds no `chime` case, no URL normalizer branch, no notification mapping and no `dedicatedApps` row. The folder and the patch keep their names.
+**How it works**: Patch 0007 changes `ScheduledMeetingNotificationPolicy.swift` and two sites in `TranscriberController.swift`. It adds no `chime` case, no URL normalizer branch, no notification mapping and no `dedicatedApps` row. The folder and the patch keep their names.
 <!-- /ANCHOR:adr-001-decision -->
 
 ---
@@ -186,7 +186,7 @@ A read-only review of the saved patch found that `autoRecordedCalendarEventIDs` 
 - A recording the operator stops no longer brings the same event back
 
 **What it costs**:
-- A third hunk in `MuesliController.swift` that no unit test reaches. Mitigation: the helper holds the logic and the install check covers the wiring
+- A third hunk in `TranscriberController.swift` that no unit test reaches. Mitigation: the helper holds the logic and the install check covers the wiring
 
 **Risks**:
 
@@ -202,7 +202,7 @@ A read-only review of the saved patch found that `autoRecordedCalendarEventIDs` 
 
 **What changes**:
 - `ScheduledMeetingNotificationPolicy.swift`: `lateAutoRecordEvents`
-- `MuesliController.swift`: one statement in the recording branch of `checkUpcomingCalendarNotifications`
+- `TranscriberController.swift`: one statement in the recording branch of `checkUpcomingCalendarNotifications`
 - `MeetingNotificationControllerTests.swift`: four tests
 - `spec.md`: REQ-009 and the scope note. `acceptance-criteria.md`: AC-009
 

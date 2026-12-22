@@ -20,19 +20,19 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Foundation `Process`, `Pipe` and `DispatchSemaphore`. No SwiftUI |
-| **Storage** | Two log files in the Muesli support directory: `meeting-hook.log` and `meeting-hook.log.1` |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with `swift test --filter 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` |
+| **Storage** | Two log files in the Skilled Transcriber support directory: `meeting-hook.log` and `meeting-hook.log.1` |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` |
 
 ### Overview
 Change the hook runner in three small ways and prove each with a test. The exit status is read from the process after the wait, the log rotates at one megabyte and the payload gains four optional fields. The gate becomes a filter list that later phases extend.
 
 ### Patch
-- **File**: `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch`
+- **File**: `transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch`
 - **Size estimate**: S to M, about 60 source lines and 70 test lines in 3 source files
 - **Applies after**: every patch with a lower number. It is saved in the authoring clone on top of them.
-- **Patch 0001**: This phase adds a new patch and does not amend 0001. It touches `MuesliController.swift` at lines 8779-8783 and 10058-10062. Patch 0001 touches lines 950, 1383, 1419, 4826 and 11356-11414, so no hunk overlaps. `Models.swift` is untouched.
+- **Patch 0001**: This phase adds a new patch and does not amend 0001. It touches `TranscriberController.swift` at lines 8779-8783 and 10058-10062. Patch 0001 touches lines 950, 1383, 1419, 4826 and 11356-11414, so no hunk overlaps. `Models.swift` is untouched.
 
 ### Unknowns
 - None. Each anchor was read on 2026-12-05.
@@ -44,9 +44,9 @@ Change the hook runner in three small ways and prove each with a test. The exit 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `ls muesli-app/fork/patches | wc -l` prints 2, so every earlier patch is saved
+- [ ] `ls transcriber-app/fork/patches | wc -l` prints 2, so every earlier patch is saved
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
-- [ ] `git status --short -- muesli-app scripts/fork.sh` shows only changes that earlier phases of this packet made
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` shows only changes that earlier phases of this packet made
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -69,7 +69,7 @@ Single class hardening
 - **`MeetingHookDispatching`**: Its one method gains a details argument, so both call sites and each test double change.
 
 ### Data Flow
-`MuesliController` persists a meeting and calls the dispatcher with the id, the end time and the details. The runner encodes the event, writes it to the hook's stdin, waits up to the timeout, reads the status from the process and writes one log line.
+`TranscriberController` persists a meeting and calls the dispatcher with the id, the end time and the details. The runner encodes the event, writes it to the hook's stdin, waits up to the timeout, reads the status from the process and writes one log line.
 ### Design Contract
 
 Added by the final review of 2026-12-05, so the implementation needs no guesswork. The names and the wording below are binding.
@@ -82,8 +82,8 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 - **Payload.** `MeetingHookEvent` gains four stored properties after `completedAt`. Each is a `var` with a default of nil, so the memberwise initializer keeps accepting the five existing arguments: `var title: String? = nil`, `var startedAt: String? = nil`, `var durationSeconds: Double? = nil` and `var source: String? = nil`. The synthesized encoder leaves a nil key out, so a hook without details receives today's JSON.
 - **Details type.** `struct MeetingHookDetails: Equatable, Sendable` in `MeetingHookRunner.swift`, with `let title: String`, `let startedAt: Date`, `let durationSeconds: Double` and `let source: String`.
 - **Signature.** `func dispatchCompletedMeetingHook(meetingID: Int64, completedAt: Date, details: MeetingHookDetails?, config: AppConfig)` on the protocol, on the runner and on `MeetingHookDispatcherSpy`. The runner formats `startedAt` with the same `iso8601Formatter` it uses for `completedAt`.
-- **Audio import call site (`MuesliController.swift:8779`).** Pass `details: MeetingHookDetails(title: title, startedAt: startTime, durationSeconds: endTime.timeIntervalSince(startTime), source: MeetingSource.audioImport.rawValue)`. The three values are parameters of the enclosing function.
-- **Recording call site (`MuesliController.swift:10058`).** The stored title can differ from `result.title`, so read the row first: `let persisted = try? dictationStore.meeting(id: persistenceResult.meetingID)`. Then pass `details: MeetingHookDetails(title: persisted?.title ?? result.title, startedAt: result.startTime, durationSeconds: result.durationSeconds, source: (persisted?.source ?? .meeting).rawValue)`.
+- **Audio import call site (`TranscriberController.swift:8779`).** Pass `details: MeetingHookDetails(title: title, startedAt: startTime, durationSeconds: endTime.timeIntervalSince(startTime), source: MeetingSource.audioImport.rawValue)`. The three values are parameters of the enclosing function.
+- **Recording call site (`TranscriberController.swift:10058`).** The stored title can differ from `result.title`, so read the row first: `let persisted = try? dictationStore.meeting(id: persistenceResult.meetingID)`. Then pass `details: MeetingHookDetails(title: persisted?.title ?? result.title, startedAt: result.startTime, durationSeconds: result.durationSeconds, source: (persisted?.source ?? .meeting).rawValue)`.
 - **Privacy.** No `writeLog` call interpolates the title or any other detail. The log keeps the id and the path. The hook's own stderr is still appended as today, so a hook that prints its input would put it there. The filing hook does not.
 - **Tests.** All five go into `MeetingHookRunnerTests.swift`, written like `nonZeroExitLogsFailure`, with a temp folder as `supportDirectory`:
   - `nonZeroExitLogsReportedStatus`: a script that runs `exit 3`. The log holds `failed: id=` and `exit=3`. This test also passes before the change. It guards the refactor.
@@ -107,7 +107,7 @@ run_tests() {
   filter="${filter%|}"
   sync_build_src
   echo "== tests: ${filter}"
-  swift test --package-path "${BUILD_SRC}/native/MuesliNative" \
+  swift test --package-path "${BUILD_SRC}/native/TranscriberNative" \
     --scratch-path "${CACHE}/spm/test" --filter "${filter}"
 }
 ```
@@ -141,7 +141,7 @@ echo '{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":7,"co
 
 Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
 
-Setup rebuilds the authoring clone and re-reads the anchors in `MeetingHookRunner.swift`. Implementation edits `MeetingHookRunner.swift`, the two call sites in `MuesliController.swift` and the hook tests, then saves patch 0003. Verification runs `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` and `bash scripts/fork.sh build`.
+Setup rebuilds the authoring clone and re-reads the anchors in `MeetingHookRunner.swift`. Implementation edits `MeetingHookRunner.swift`, the two call sites in `TranscriberController.swift` and the hook tests, then saves patch 0003. Verification runs `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` and `bash scripts/fork.sh build`.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -155,7 +155,7 @@ The one command is `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'`. 
 |-----------|-------|-------|
 | Unit | Exit status, signal reason, rotation boundary, payload fields and title absence in `MeetingHookRunnerTests` | Swift Testing |
 | Integration | Dispatcher wiring in `MeetingHookIntegrationTests` | Swift Testing |
-| Manual | One test recording after install point A, then the hook log | Muesli and the hook log |
+| Manual | One test recording after install point A, then the hook log | Skilled Transcriber and the hook log |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -166,9 +166,9 @@ The one command is `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'`. 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Muesli-HQ/muesli` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | `scripts/file_new_meeting.py` | Internal | Green | A payload it rejects stops the filing hook |
 <!-- /ANCHOR:dependencies -->
 
@@ -178,7 +178,7 @@ The one command is `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'`. 
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The filing hook logs `unsupported event` or a hook run logs a status that differs from the script's real exit status.
-- **Procedure**: Run `git apply --directory=muesli-app --reverse muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `muesli-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Muesli and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/muesli-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. Phase 005 also changes `MuesliController.swift`. Its hunks do not overlap this patch, so it applies without this one, but save it again in the authoring clone so its blob ids stay current.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. Phase 005 also changes `TranscriberController.swift`. Its hunks do not overlap this patch, so it applies without this one, but save it again in the authoring clone so its blob ids stay current.
 <!-- /ANCHOR:rollback -->
 
 ---

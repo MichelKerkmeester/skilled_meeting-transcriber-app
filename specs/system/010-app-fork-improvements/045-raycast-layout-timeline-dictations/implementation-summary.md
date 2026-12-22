@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "The muesli Timeline and Dictations pages are keyboard lists with one-line rows under a search field, a gray figure line, Return to copy, Command-Return to paste into the front app and the two invitation cards as a dismissible action bar notice, handed back as a patch on b7ab1e9."
+description: "The Skilled Transcriber Timeline and Dictations pages are keyboard lists with one-line rows under a search field, a gray figure line, Return to copy, Command-Return to paste into the front app and the two invitation cards as a dismissible action bar notice, handed back as a patch on b7ab1e9."
 trigger_phrases:
   - "raycast layout timeline dictations implementation summary"
-  - "muesli timeline dictations keyboard summary"
+  - "Skilled Transcriber timeline dictations keyboard summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,11 +15,11 @@ _memory:
     next_safe_action: "Apply 045.patch on b7ab1e9, build, install, then try Paste to front app in the running app"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/activity-list-layout.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/activity-list-components.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/timeline-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/dictations-view.swift"
-      - "muesli-app/native/muesli-native/tests/muesli-tests/activity-list-layout-tests.swift"
+      - "transcriber-app/native/sources/native-app/activity-list-layout.swift"
+      - "transcriber-app/native/sources/native-app/activity-list-components.swift"
+      - "transcriber-app/native/sources/native-app/timeline-view.swift"
+      - "transcriber-app/native/sources/native-app/dictations-view.swift"
+      - "transcriber-app/native/tests/transcriber-tests/activity-list-layout-tests.swift"
     completion_pct: 100
     open_questions: []
     answered_questions: []
@@ -53,7 +53,7 @@ Both pages open on a search field with no title above it. The Timeline puts its 
 
 Every row is one line about 38 points high. The time sits on the left in gray tabular figures, then an icon and the text as title, then the app and the kind as gray accessories on the right. Meetings keep coral and amber status tags and their length. There is no button on a row.
 
-List keys: up and down select, Return copies a text (or opens a meeting or a Vidshot), Command-Return pastes into the app that was in front before muesli, Command-Y shows the whole text, trace, sentences or Quill conversation under the row, Control-X deletes behind a confirmation, Command-J asks and Command-K opens the panel. Escape closes the composer first, then clears the search. The panel adds "Copy CUA Trace" for a computer use run, then Ask, Show activity (Timeline), Record voice note and App formatting… (Dictations), Date range and Open insights. A right click on a row offers the same row actions.
+List keys: up and down select, Return copies a text (or opens a meeting or a Vidshot), Command-Return pastes into the app that was in front before Skilled Transcriber, Command-Y shows the whole text, trace, sentences or Quill conversation under the row, Control-X deletes behind a confirmation, Command-J asks and Command-K opens the panel. Escape closes the composer first, then clears the search. The panel adds "Copy CUA Trace" for a computer use run, then Ask, Show activity (Timeline), Record voice note and App formatting… (Dictations), Date range and Open insights. A right click on a row offers the same row actions.
 
 The action bar takes the bottom edge with the page name and count, the Return action, Ask and Actions. The composer folds behind Command-J as on Meetings. The app formatting invitation shows as a notice in the bar with "Set Up" and a close button. On Dictations the iPhone sync invitation follows once that one is closed. Both closes are saved in the existing config keys.
 
@@ -79,7 +79,7 @@ The pure seams and their tests came first, then the shared model and row, then b
 |----------|-----|
 | One model and row view serve both pages | The two lists differ only in their header and their rows' source |
 | Command-Y shows details; every text row has it | A title is cut to the window width, so any text may need its full view |
-| Paste hides muesli and waits for another app | Pasting while muesli is in front would type into its own search field |
+| Paste hides Skilled Transcriber and waits for another app | Pasting while Skilled Transcriber is in front would type into its own search field |
 | The menu check reads Return key equivalents | Command-Return could otherwise collide unseen with a menu item |
 | Dictations gained a search field | The brief puts the field at the top of both pages; it searches the whole history, up to 200 rows |
 | Only the Timeline and Dictations shots were copied | The other screens differ only by render drift that is not this change |
@@ -95,7 +95,7 @@ The pure seams and their tests came first, then the shared model and row, then b
 | Baseline gate at `b7ab1e9` | `Test run with 2012 tests in 180 suites passed after 54.124 seconds.` |
 | Final gates | `Test run with 2034 tests in 184 suites passed after 52.018 seconds.` and `after 51.733 seconds.` (+22 tests, +4 suites) |
 | Missing baseline names | One: "The Meetings list gives the bottom edge to the action bar; other browsing screens keep the docked composer", whose title changed with its expectation |
-| Build | `ok    .../muesli-fork-recovery-045/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (twice; the second from the final tree) |
+| Build | `ok    .../transcriber-fork-recovery-045/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (twice; the second from the final tree) |
 | Checkers | anchors 42 (same set as `b7ab1e9`), playbook 0 (269 for 269), convention 21 (same set) and 0 |
 | Render | `wrote 103 pictures`; the copied shots match it byte for byte; set check `RESULT: PASS` |
 | Patch | `git apply --check` on a clean `b7ab1e9`: exit 0 |

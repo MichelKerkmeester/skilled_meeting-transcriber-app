@@ -39,7 +39,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Make `bash scripts/fork.sh build` use xcodebuild, so the staged app holds `Metadata.appintents` with the six muesli Shortcuts actions, and make the build fail when it does not.
+**Objective:** Make `bash scripts/fork.sh build` use xcodebuild, so the staged app holds `Metadata.appintents` with the six Skilled Transcriber Shortcuts actions, and make the build fail when it does not.
 
 ### Decisions
 
@@ -48,7 +48,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | `fork.sh build` always uses the xcodebuild path, by the operator's answer `Always xcodebuild (Recommended)`. There is no switch back, and rollback is a revert |
-| D2 | Signing, identity, entitlements and the LocalVQE and feed settings stay as `cmd_build` sets them. DerivedData goes to `~/Library/Caches/muesli-fork/xcodebuild/release` |
+| D2 | Signing, identity, entitlements and the LocalVQE and feed settings stay as `cmd_build` sets them. DerivedData goes to `~/Library/Caches/transcriber-fork/xcodebuild/release` |
 | D3 | `verify_app` fails when `Metadata.appintents` is missing or lacks one of the six actions, and its `ok` line names `Shortcuts metadata`. The six names come from a measured build, not from a guess |
 | D4 | The phase runs after phase 025 and before phase 026, by the answer `Before 026 (Recommended)`. It installs nothing. It ends with a commit and push, which wait for the operator's go-ahead for this phase |
 | D5 | The gate, `TEST_FILTERS`, `build_native_app.sh`, `project.yml` and every Swift file stay as they are. The phase changes build script logic, which D6 of `../goal.md` does not cover |
@@ -60,10 +60,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and ends with `Shortcuts metadata`, and `ls ~/Library/Caches/muesli-fork/stage/Muesli.app/Contents/Resources | grep -c appintents` prints 1. Evidence: tasks.md T023 records `fork-build-warm seconds=19 exit=0`, the `ok` line ending `Shortcuts metadata` and the appintents count 1 on 2026-12-09
+- [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and ends with `Shortcuts metadata`, and `ls ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app/Contents/Resources | grep -c appintents` prints 1. Evidence: tasks.md T023 records `fork-build-warm seconds=19 exit=0`, the `ok` line ending `Shortcuts metadata` and the appintents count 1 on 2026-12-09
 - [x] `verify_shortcuts` exits 1 on a copy of the staged app without `Metadata.appintents` and on a copy that lacks one of the six actions, and `scratch/negative.txt` holds both messages. Evidence: tasks.md T021 records six doctored copies exit 1 with their messages and the staged app exit 0 on 2026-12-09
 - [x] The designated requirement and the entitlements of the staged app equal those in `scratch/before.txt`, and `codesign --verify --deep --strict` of it exits 0. Evidence: tasks.md T024 records same, same, signed, complete on 2026-12-09
-- [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with 906 tests in 43 suites, and `git diff --quiet HEAD -- muesli-app/native muesli-app/scripts` exits 0. Evidence: tasks.md T022 records 906 tests in 43 suites passed and T020 records `untouched` on 2026-12-09
+- [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with 906 tests in 43 suites, and `git diff --quiet HEAD -- transcriber-app/native transcriber-app/scripts` exits 0. Evidence: tasks.md T022 records 906 tests in 43 suites passed and T020 records `untouched` on 2026-12-09
 - [ ] `scratch/build-time.txt` holds the four lines `before-warm`, `xcodebuild-cold`, `xcodebuild-warm` and `fork-build-warm`, and `scratch/lane-check.txt` holds a verdict for MUE-228. Open at the recB head: the build-time half was observed (T023 records the four labels) and the lane-check half is the operator's (T026). `scratch/` is gitignored (`.gitignore:41`)
 - [ ] `scratch/commit.txt` holds a commit id that `main` contains. Open at the recB head: T029 records `scratch/commit.txt` holding 3aeba65 with two remote branches containing it on 2026-12-09, but the 2026-12-17 fresh-history rewrite (108) orphaned the id, so no commit id of this phase is contained in main now. The content survives in the tree
 <!-- /ANCHOR:completion -->

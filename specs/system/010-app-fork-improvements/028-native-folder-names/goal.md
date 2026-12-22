@@ -40,7 +40,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Rename every folder under `muesli-app/native` that holds a capital letter to kebab-case, in one commit that only moves files and a second that updates every reference and the rename map, with no logic change and no renamed module, target or file.
+**Objective:** Rename every folder under `transcriber-app/native` that holds a capital letter to kebab-case, in one commit that only moves files and a second that updates every reference and the rename map, with no logic change and no renamed module, target or file.
 
 ### Decisions
 
@@ -50,7 +50,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | All 36 capitalized folders are renamed by the kebab rule of `kebab_names.py`, with no exception. Swift module, target, product and package names stay, and so does every file name. The manifests name each folder with `path:` |
 | D2 | Commit 1 holds the 815 moves alone, so git records each as a pure rename. Commit 2 holds everything else. Both are pushed together |
-| D3 | `muesli-app/fork/conversion/renames.json` maps every upstream path under `native/` and every renamed folder to its name here, for the upstream update of phase 025 |
+| D3 | `transcriber-app/fork/conversion/renames.json` maps every upstream path under `native/` and every renamed folder to its name here, for the upstream update of phase 025 |
 | D4 | The moves and the rewrite are made by script and rehearsed in a clone first. Workers only hunt for references, read-only. A short review of two lineages runs in a scratch clone before the commits |
 | D5 | In the ten license and notice lines that name a renamed folder only the folder path changes. License text stays byte for byte |
 | D6 | The phase runs after phase 020 and before phase 021, and ends with its two commits and a push, which wait for the operator's go-ahead for this phase |
@@ -63,11 +63,11 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [ ] `git show -M100% --name-status --format= "$(tail -n 1 scratch/commit.txt)~1" | grep -vc '^R100'` prints 0 and the same command with `grep -c '^R100'` prints 815, with `scratch/commit.txt` of this phase
-- [x] `LC_ALL=C find muesli-app/native -type d -name '*[A-Z]*' | wc -l` prints 0
+- [x] `LC_ALL=C find transcriber-app/native -type d -name '*[A-Z]*' | wc -l` prints 0
 - [x] `scratch/proof.txt` holds `logic_changes=0 files_checked=815` for the moves and `path_only=ok` for the references
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with 906 tests in 43 suites and the test names of `scratch/gate-names-before.txt`, and `bash scripts/fork.sh build` ends with its `ok` line
 - [x] `scratch/delta-after.txt` ends with `delta=same files=69`
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh references` prints nothing and `git branch -r --contains "$(tail -n 1 scratch/commit.txt)" | wc -l` prints 1 or more
+- [ ] After the operator's go-ahead for this phase, `git status --short -- transcriber-app scripts/fork.sh references` prints nothing and `git branch -r --contains "$(tail -n 1 scratch/commit.txt)" | wc -l` prints 1 or more
 <!-- /ANCHOR:completion -->
 
 ---
@@ -99,7 +99,7 @@ and findings belong here.
 | Delta file | The delta file grows from 68 to 69 lines. The new line is the manifest of the UI package, which needs two `path:` arguments |
 | Goal amended | On 2026-12-07 for the operator's answers to the eight questions: D5 said the notice lines stay until question 1 is answered and now says that only the folder path changes, by the answer `Change path words only`. D4 gained the short review, by the answer `Run a short review` |
 | Moves unstaged | The moves were made on disk with `move_files.py`, without staging |
-| Hunt worktrees | Under `/private/tmp/muesli-fork-028/wt`, so no brief holds the account name |
+| Hunt worktrees | Under `/private/tmp/transcriber-fork-028/wt`, so no brief holds the account name |
 | Test sample names | Changed so `dangling` stays 107. The first names printed 109 |
 | Dangling in the tree | `dangling=105` while the moves are unstaged. The clone prints 107 |
 | Conventions cell | One cell of `code-conventions.md` reworded after two hunters misread it |

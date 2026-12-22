@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/046`, a clone of the nested repo at `d5120de`; `~/muesli-recovery/046-base` is a clean checkout for the render baseline and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-046` |
-| **Work folder** | `~/muesli-recovery/046-work`: `bin/render.sh`, `bin/check_set.py`, `classify.py`, gate logs, renders, build log |
+| **Clone** | `~/transcriber-recovery/046`, a clone of the nested repo at `d5120de`; `~/transcriber-recovery/046-base` is a clean checkout for the render baseline and the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-046` |
+| **Work folder** | `~/transcriber-recovery/046-work`: `bin/render.sh`, `bin/check_set.py`, `classify.py`, gate logs, renders, build log |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render and set check |
 
 ### Overview

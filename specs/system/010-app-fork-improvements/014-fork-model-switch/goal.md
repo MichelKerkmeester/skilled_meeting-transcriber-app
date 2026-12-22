@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Make `muesli-app/` the source of the fork: prove it equals the pinned tag plus the patches, record its logic delta against upstream, stop `fork.sh` from regenerating it and keep `fork.sh build` and `fork.sh install` working unchanged.
+**Objective:** Make `transcriber-app/` the source of the fork: prove it equals the pinned tag plus the patches, record its logic delta against upstream, stop `fork.sh` from regenerating it and keep `fork.sh build` and `fork.sh install` working unchanged.
 
 ### Decisions
 
@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | From this phase on `muesli-app/` is edited directly and every change is a commit on `main`. The patch folder is deleted here, after the last proof that reads it. The files stay in git history, and `UPSTREAM.json` names the commit |
+| D1 | From this phase on `transcriber-app/` is edited directly and every change is a commit on `main`. The patch folder is deleted here, after the last proof that reads it. The files stay in git history, and `UPSTREAM.json` names the commit |
 | D2 | `UPSTREAM.json` keeps `tag` and `commit` as the upstream base of later three-way merges and gains `model`, `source_since` and `last_generated_commit` |
 | D3 | `fork.sh` keeps its four commands. `repin` refuses with exit 2 until phase 025. The build, test, verify and install functions do not change by one byte |
 | D4 | `fork-delta.txt` records which code files differ in logic from the upstream base, and `features.tsv` lists the fork features by name. `markers.json` is keyed by those names with its literals unchanged, so the marker check proves the same as before |
@@ -60,10 +60,10 @@ Frozen choices. Changing one is an amendment.
 - [x] `scratch/provenance.txt` of this phase records that a fresh clone of `v0.8.6` with every patch file of that moment equals the tree, with the count and the commit id
 - [x] `bash scripts/fork.sh repin latest; echo "exit=$?"` prints `exit=2` and `git status --short` is unchanged by it
 - [x] `sed -n '/^cmd_repin() {/,/^}/p' scripts/fork.sh | grep -c 'swap_tree\|git archive\|apply --3way'` prints 0
-- [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
+- [x] `python3 -I transcriber-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `transcriber-app` with `--expect transcriber-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
 - [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and ends with `fork settings, fork markers`, and `swift test` over the whole filter list exits 0
-- [x] `test ! -e muesli-app/fork/patches` succeeds, `git grep -lE 'fork/patches|PATCH_DIR|patch_files' -- . ':!specs' ':!references/history-and-open-items.md'` prints `muesli-app/fork/README.md` only and the literals of `markers.json` equal those of the commit before
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more
+- [x] `test ! -e transcriber-app/fork/patches` succeeds, `git grep -lE 'fork/patches|PATCH_DIR|patch_files' -- . ':!specs' ':!references/history-and-open-items.md'` prints `transcriber-app/fork/README.md` only and the literals of `markers.json` equal those of the commit before
+- [ ] After the operator's go-ahead for this phase, `git status --short -- transcriber-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more
 <!-- /ANCHOR:completion -->
 
 ---
@@ -84,8 +84,8 @@ and findings belong here.
 | Refusal | Done | `bash scripts/fork.sh repin latest; echo "exit=$?"` printed the refusal and `exit=2`, and `git status --short` was unchanged. The grep of `cmd_repin` printed 0 |
 | Delta | Done | The folder comparison with `--expect` ended with `delta=same files=54` |
 | Build and gate | Done | The build's last line starts with `ok` and ends with `fork settings, fork markers`. `swift test` over the filter list: 906 tests in 43 suites passed, exit 0 |
-| Folder gone, no reader | Done | `test ! -e muesli-app/fork/patches` succeeded, the `git grep` printed `muesli-app/fork/README.md` only and the marker literals equal those of `HEAD`. `scratch/readers.txt` |
-| Commit and push | Done | 2026-12-06: commit `7170b88`, pushed. `main` and `origin/main` are both at `7170b88` and `scratch/commit.txt` holds its full id. `git branch -r --contains 7170b88 \| wc -l` prints 2. The `git status` half of the last criterion is not confirmed: when this row was written it listed `muesli-app/fork/conversion/renames.json` as changed, an edit made after this commit |
+| Folder gone, no reader | Done | `test ! -e transcriber-app/fork/patches` succeeded, the `git grep` printed `transcriber-app/fork/README.md` only and the marker literals equal those of `HEAD`. `scratch/readers.txt` |
+| Commit and push | Done | 2026-12-06: commit `7170b88`, pushed. `main` and `origin/main` are both at `7170b88` and `scratch/commit.txt` holds its full id. `git branch -r --contains 7170b88 \| wc -l` prints 2. The `git status` half of the last criterion is not confirmed: when this row was written it listed `transcriber-app/fork/conversion/renames.json` as changed, an edit made after this commit |
 
 ### Deviations and findings
 

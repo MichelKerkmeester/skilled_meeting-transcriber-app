@@ -6,17 +6,17 @@ contextType: "review"
 ---
 # Raycast layout review fixes: independent review of 051.patch
 
-Read-only review. Nothing was built, run, rendered or captured, and Muesli was not touched.
+Read-only review. Nothing was built, run, rendered or captured, and Skilled Transcriber was not touched.
 
 What was read:
 
-- Code: `scratch/051.patch` (sha1 `c701a616`) applied with `git apply` to a throwaway clone of `~/muesli-recovery/051` checked out at `31e36ad`, in the reviewer's scratchpad. `git apply --check` exited 0. All file:line references below are in that patched tree, under `muesli-app/native/muesli-native/sources/muesli-native-app/` unless a path says otherwise.
-- The live clone `~/muesli-recovery/051` was mid-rebase while I read it: HEAD detached at `f9fe32b` (People), the 051 changes partly unstaged, one catalog file briefly in conflict. I did not review the rebased result; see 4.6.
-- Pictures: the harness renders in `~/muesli-recovery/051-work/after/screens/dark/` are byte-identical (`cmp`) to the PNGs the patch carries for 01, 01d, 02, 04, 07, 14, 15, 26, 46b and 46c. Pixel values below are sampled from those 1x renders (1225 x 800) with a small PNG decoder; contrast ratios are computed from sRGB luminance.
-- Mockups: `~/muesli-recovery/mockups/` PNGs and the nine side-by-sides in `~/muesli-recovery/051-work/sbs/`.
-- Style Reference: `muesli-app/design-system/styles/raycast/DESIGN.md` (Ash `#9c9c9d`, Slate `#2f3031`, Graphite `#1b1c1e`, Coral Pulse `#ff6363` reserved for the logo diamond). Skill routing: `sk-design` compiled router returned `route` to `sk-design-md-generator`; procedure applied: none, baseline. That mode measures surfaces; I used DESIGN.md as measured truth and the mockup as the acceptance bar.
+- Code: `scratch/051.patch` (sha1 `c701a616`) applied with `git apply` to a throwaway clone of `~/transcriber-recovery/051` checked out at `31e36ad`, in the reviewer's scratchpad. `git apply --check` exited 0. All file:line references below are in that patched tree, under `transcriber-app/native/sources/native-app/` unless a path says otherwise.
+- The live clone `~/transcriber-recovery/051` was mid-rebase while I read it: HEAD detached at `f9fe32b` (People), the 051 changes partly unstaged, one catalog file briefly in conflict. I did not review the rebased result; see 4.6.
+- Pictures: the harness renders in `~/transcriber-recovery/051-work/after/screens/dark/` are byte-identical (`cmp`) to the PNGs the patch carries for 01, 01d, 02, 04, 07, 14, 15, 26, 46b and 46c. Pixel values below are sampled from those 1x renders (1225 x 800) with a small PNG decoder; contrast ratios are computed from sRGB luminance.
+- Mockups: `~/transcriber-recovery/mockups/` PNGs and the nine side-by-sides in `~/transcriber-recovery/051-work/sbs/`.
+- Style Reference: `transcriber-app/design-system/styles/raycast/DESIGN.md` (Ash `#9c9c9d`, Slate `#2f3031`, Graphite `#1b1c1e`, Coral Pulse `#ff6363` reserved for the logo diamond). Skill routing: `sk-design` compiled router returned `route` to `sk-design-md-generator`; procedure applied: none, baseline. That mode measures surfaces; I used DESIGN.md as measured truth and the mockup as the acceptance bar.
 
-One structural fact drives the top-edge findings: the screenshot harness renders into a `.borderless` window (`tests/muesli-tests/screenshot-reference-render-tests.swift:535`), so it has no titlebar and no top safe area. No harness picture, before or after, can show what the titlebar change does. Everything about the top edge below is from code and from the new layout test.
+One structural fact drives the top-edge findings: the screenshot harness renders into a `.borderless` window (`tests/transcriber-tests/screenshot-reference-render-tests.swift:535`), so it has no titlebar and no top safe area. No harness picture, before or after, can show what the titlebar change does. Everything about the top edge below is from code and from the new layout test.
 
 ## 1. Verdict
 
@@ -64,9 +64,9 @@ Yes, with two caveats. Column shades (2.13) is a cross-screen change that belong
 ### 4.1 Pages without a search bar now start 8 points from the window's top edge (real window, from code)
 
 - Expected: either the page keeps clear of the titlebar as before, or it gets a top bar like the list screens (the Settings mockup `settings.png` opens on a 48 point "Search settings..." bar, with the first content row below the hairline).
-- App: `DashboardContentLayout` lifts every detail screen to y 0 beside a sidebar (`dashboard-root-view.swift:117`, `:121`). Screens that begin with a page title or a picker use `pageTop` = 8 points (`muesli-theme.swift:70`): `.muesliPage()` in Dictionary, About, Shortcuts, Insights; `settings-view.swift:447` and `models-view.swift:171` pad by `pageTop`; the Chat mode switch pads 8 (`chat-terminal-page.swift:45`); Time Turner pads 32 (`time-turner-page.swift:63`); the search results tab header has no top padding. Before this pass those sat 8 points below a roughly 28 point titlebar; now "Settings" and the Models category picker sit 8 points from the top edge, level with the traffic lights in the next column, with no drag area on them.
+- App: `DashboardContentLayout` lifts every detail screen to y 0 beside a sidebar (`dashboard-root-view.swift:117`, `:121`). Screens that begin with a page title or a picker use `pageTop` = 8 points (`theme.swift:70`): `.transcriberPage()` in Dictionary, About, Shortcuts, Insights; `settings-view.swift:447` and `models-view.swift:171` pad by `pageTop`; the Chat mode switch pads 8 (`chat-terminal-page.swift:45`); Time Turner pads 32 (`time-turner-page.swift:63`); the search results tab header has no top padding. Before this pass those sat 8 points below a roughly 28 point titlebar; now "Settings" and the Models category picker sit 8 points from the top edge, level with the traffic lights in the next column, with no drag area on them.
 - Why it was missed: the harness window is borderless, so the 26 to 35 pictures look the same before and after apart from the sidebar. The summary's line "The People, Settings, Models and Chat pictures changed only through the sidebar width and logo" is true of the pictures and not of the app.
-- Fix: make the top lift opt-in. Pass the titlebar height down as an environment value (for example `\.dashboardTitlebarInset`) instead of zeroing it, apply it as top padding by default, and have `muesliListSearchBar()` and the meeting detail header opt out (for example a `.dashboardReachesTopEdge()` preference the layout reads). Then the four bar screens and meeting detail keep y 0 and every other page keeps its old clearance until its own Raycast pass gives it a bar. Extend `detailReachesTopEdge` with a page that does not opt in.
+- Fix: make the top lift opt-in. Pass the titlebar height down as an environment value (for example `\.dashboardTitlebarInset`) instead of zeroing it, apply it as top padding by default, and have `transcriberListSearchBar()` and the meeting detail header opt out (for example a `.dashboardReachesTopEdge()` preference the layout reads). Then the four bar screens and meeting detail keep y 0 and every other page keeps its old clearance until its own Raycast pass gives it a bar. Extend `detailReachesTopEdge` with a page that does not opt in.
 
 ### 4.2 The search panel collapses and regrows on every keystroke (from code)
 
@@ -82,7 +82,7 @@ Yes, with two caveats. Column shades (2.13) is a cross-screen change that belong
 
 ### 4.4 Clicks and drags in the top strip are unproven
 
-- Code: the drag area is a `WindowDragGesture` in the bar's background (`muesli-list-components.swift:361`, `:367-378`), and on the meeting header (`meeting-detail-view.swift:2462`). It is macOS 15 only; the package floor is macOS 14.2 (`Package.swift:14`), where the bars give no drag. The text field fills most of the bar, so the draggable part is the 16 point side paddings and the gap around the scope chip.
+- Code: the drag area is a `WindowDragGesture` in the bar's background (`list-components.swift:361`, `:367-378`), and on the meeting header (`meeting-detail-view.swift:2462`). It is macOS 15 only; the package floor is macOS 14.2 (`Package.swift:14`), where the bars give no drag. The text field fills most of the bar, so the draggable part is the 16 point side paddings and the gap around the scope chip.
 - What the test proves: layout geometry only. Nothing checks that a click at y < 28 reaches the search field or the chip rather than the titlebar, that a drag on the bar's edge moves the window, or that a window on macOS 14 can still be moved from the sidebar strip (the summary says it can; that depends on whether the hosting view lets a press there move the window, which I could not confirm from code).
 - Fix: before landing, a real-window check on the operator's machine: click into the search field near its top edge, open the scope chip, drag from the bar's left padding, double-click the bar's empty end, and drag from the sidebar strip. If anything fails on macOS 14, add `window.isMovableByWindowBackground = true` scoped by a custom `NSView` drag strip over the sidebar's titlebar area.
 
@@ -95,7 +95,7 @@ Yes, with two caveats. Column shades (2.13) is a cross-screen change that belong
 ### 4.6 The rebase onto f9fe32b needs its own gate and pictures
 
 - The patch rewrites `12-people.png`, `12-people-full.png` and `13-people-empty.png` from the old People screen; `f9fe32b` deleted `12-people-full.png`, replaced the other two and added `12b-people-action-panel.png`. Taking the patch's People pictures would resurrect the old screen.
-- The gate and build logs are from the `31e36ad` base. People now uses `muesliListSearchBar()` and the shared plate, so it inherits the top edge, drag area, Ash and the 196 sidebar untested.
+- The gate and build logs are from the `31e36ad` base. People now uses `transcriberListSearchBar()` and the shared plate, so it inherits the top edge, drag area, Ash and the 196 sidebar untested.
 - Fix: keep `f9fe32b`'s People pictures, re-render 12, 12b and 13 with the 051 code, do not restore `12-people-full.png`, and rerun the gate twice and `fork.sh build` on the rebased tree.
 
 ### 4.7 Feature tour dim misses the top strip (low)
@@ -124,7 +124,7 @@ On: white knob on an Ash track, 2.74:1, below the 3:1 non-text guideline for the
 | --- | --- |
 | Ash 5.5:1 on the plate | Confirmed: `#9c9c9d` on `#252628` = 5.52:1 (on `#07080a` 7.30, on `#040506` 7.44, on `#111214` 6.83, on the live card `#251c1c` 6.07). |
 | The old plate held tertiary below 4.5 | Confirmed: `#8c8d8d` on `#313234` = 3.86:1. |
-| "Ash is list chrome only; the text hierarchy keeps three steps" | Confirmed in code, with a note: `listAccessoryHex` `0x9C9C9D` duplicates `toggleAccentHex` (`muesli-theme.swift:206`, `:218`). Two names for Ash is fine, but the comment on `textPlaceholder` ("adds no fourth text gray") is now stale: there are four text grays. |
+| "Ash is list chrome only; the text hierarchy keeps three steps" | Confirmed in code, with a note: `listAccessoryHex` `0x9C9C9D` duplicates `toggleAccentHex` (`theme.swift:206`, `:218`). Two names for Ash is fine, but the comment on `textPlaceholder` ("adds no fourth text gray") is now stale: there are four text grays. |
 | Test `listAccessoryContrast` | Sound: it checks Ash and secondary on the plate and both page shades. |
 
 ## 6. Claims I could not confirm

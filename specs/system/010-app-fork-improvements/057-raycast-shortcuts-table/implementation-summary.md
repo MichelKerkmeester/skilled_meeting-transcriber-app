@@ -14,9 +14,9 @@ _memory:
     next_safe_action: "Operator runs the design review, the manual VoiceOver pass and a fresh gate"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift"
-      - "app/muesli-native/sources/muesli-native-app/shortcuts-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/hotkey-shortcut-recorder.swift"
+      - "app/native/sources/native-app/shortcuts-table-layout.swift"
+      - "app/native/sources/native-app/shortcuts-view.swift"
+      - "app/native/sources/native-app/hotkey-shortcut-recorder.swift"
     completion_pct: 95
     open_questions: []
     answered_questions:
@@ -42,12 +42,12 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-The work is at HEAD under `app/`: `app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift` defines the 11 areas and builds the rows from the five global shortcuts, the real main menu and the list-key enums, with the search by action, area, scope, key glyph or spelled chord ("command j"), `app/muesli-native/sources/muesli-native-app/shortcuts-view.swift` holds the search bar at `:165`, the conflict count chip at `:173`, fixed rows marked Fixed at `:310`, the recorder cell at `:994` with Press keys at `:1045` and Saving at `:1062`, the Options group at `:404` and the Command-K actions at `:599-621`, `hotkey-shortcut-recorder.swift:107,195-207` adds only `heldModifiers` and an optional Delete-to-clear that stays inert without a clear action, the shipped defaults are untouched at `models.swift:2110-2113` and `muesli-list-components.swift:606,609` keeps its old defaults. The suite `app/muesli-native/tests/muesli-tests/shortcuts-table-tests.swift` holds 11 `@Test` cases at `:37` (menu collision check) through `:178` and is listed at `scripts/fork.sh:332`. The five pictures exist under `app/assets/screenshots/screens/dark/` and are indexed at `app/assets/screenshots/screens/index.md:137-141`, the catalog is `app/feature-catalog/app-shell/shortcuts-screen.md`, the playbook is `app/manual-testing-playbook/app-shell/shortcuts-screen.md` (MUE-216) and the changelog section is `app/changelog/v0.1.0.0.md:365`. The patch file `scratch/057.patch` no longer exists, the fork retired the patch workflow in `014-fork-model-switch` and landed the tree in the fresh public history `6ebeae95`, with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97. The open question about moving Shortcuts into Settings was answered by `093-settings-modal`: it is a Settings tab at `settings-window.swift:333-334`.
+The work is at HEAD under `app/`: `app/native/sources/native-app/shortcuts-table-layout.swift` defines the 11 areas and builds the rows from the five global shortcuts, the real main menu and the list-key enums, with the search by action, area, scope, key glyph or spelled chord ("command j"), `app/native/sources/native-app/shortcuts-view.swift` holds the search bar at `:165`, the conflict count chip at `:173`, fixed rows marked Fixed at `:310`, the recorder cell at `:994` with Press keys at `:1045` and Saving at `:1062`, the Options group at `:404` and the Command-K actions at `:599-621`, `hotkey-shortcut-recorder.swift:107,195-207` adds only `heldModifiers` and an optional Delete-to-clear that stays inert without a clear action, the shipped defaults are untouched at `models.swift:2110-2113` and `list-components.swift:606,609` keeps its old defaults. The suite `app/native/tests/transcriber-tests/shortcuts-table-tests.swift` holds 11 `@Test` cases at `:37` (menu collision check) through `:178` and is listed at `scripts/fork.sh:332`. The five pictures exist under `app/assets/screenshots/screens/dark/` and are indexed at `app/assets/screenshots/screens/index.md:137-141`, the catalog is `app/feature-catalog/app-shell/shortcuts-screen.md`, the playbook is `app/manual-testing-playbook/app-shell/shortcuts-screen.md` (MUE-216) and the changelog section is `app/changelog/v0.1.0.0.md:365`. The patch file `scratch/057.patch` no longer exists, the fork retired the patch workflow in `014-fork-model-switch` and landed the tree in the fresh public history `6ebeae95`, with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97. The open question about moving Shortcuts into Settings was answered by `093-settings-modal`: it is a Settings tab at `settings-window.swift:333-334`.
 
 Operator items left unticked:
 
 1. Run the gate and checkers at current HEAD to confirm the baseline still holds today, this lane changed only packet records and ran no build or gate.
-2. Do the human design review beside the 4A mockup using `~/muesli-recovery/057-work/sbs/` and `mock/`, since the mockup source lives in git-ignored `specs/system/context/` and is absent from this checkout.
+2. Do the human design review beside the 4A mockup using `~/transcriber-recovery/057-work/sbs/` and `mock/`, since the mockup source lives in git-ignored `specs/system/context/` and is absent from this checkout.
 3. Give the page a VoiceOver and manual pass on a Mac with permissions granted, the render-host pictures show "Review access" on the Options switches because that host lacks permissions.
 <!-- /ANCHOR:metadata -->
 
@@ -68,7 +68,7 @@ The search matches action names and keys; modifier names with one key ("command 
 Return (record the selected shortcut), Escape (cancel recording, clear the search), Delete (clear while recording), Command-K (actions), arrows (move the selection). None belongs to a menu item; the list keys pass the main-menu collision check.
 
 ### Shared files touched (additive)
-`hotkey-shortcut-recorder.swift` (`heldModifiers`, an optional `clear` for Delete alone), `muesli-list-components.swift` (`closeLabel` and an optional `actionsShortcut` on `MuesliActionBar`, defaults unchanged), `scripts/fork.sh` (one suite), the render harness (a preview value, a conflict seed undone by reset, three shots, full height 3000), two folder READMEs, and the pending app changelog `v0.8.6-fork.1.md` (a Shortcuts section and a glance row).
+`hotkey-shortcut-recorder.swift` (`heldModifiers`, an optional `clear` for Delete alone), `list-components.swift` (`closeLabel` and an optional `actionsShortcut` on `TranscriberActionBar`, defaults unchanged), `scripts/fork.sh` (one suite), the render harness (a preview value, a conflict seed undone by reset, three shots, full height 3000), two folder READMEs, and the pending app changelog `v0.8.6-fork.1.md` (a Shortcuts section and a glance row).
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -88,7 +88,7 @@ Handed back as `scratch/057.patch` with `scratch/057.patch.files.txt` (25 files)
 
 | Check | Result |
 |-------|--------|
-| Gate 1 (`~/muesli-recovery/057-work/loop/gate1.log`) | `Test run with 2109 tests in 195 suites failed after 56.247 seconds with 4 issues.` Failures: Dictionary CLI write, Dictionary external change. Rerun (`gate1-flakes.log`): `Test run with 57 tests in 2 suites passed` |
+| Gate 1 (`~/transcriber-recovery/057-work/loop/gate1.log`) | `Test run with 2109 tests in 195 suites failed after 56.247 seconds with 4 issues.` Failures: Dictionary CLI write, Dictionary external change. Rerun (`gate1-flakes.log`): `Test run with 57 tests in 2 suites passed` |
 | Gate 2 (`loop/gate2.log`) | `Test run with 2109 tests in 195 suites passed after 55.948 seconds.` |
 | Delta | +1 suite (`ShortcutsTableTests`) against the d81a564 gate, the suite holds 11 tests at HEAD, listed at `scripts/fork.sh:332`, no baseline name missing |
 | Build (`build.log`) | the `ok` line of `fork.sh build` from the final tree |
@@ -104,7 +104,7 @@ Handed back as `scratch/057.patch` with `scratch/057.patch.files.txt` (25 files)
 
 | Decision | Why |
 |----------|-----|
-| Switches in an Options group, not a column | The repo requires settings controls through `MuesliSettingControl`, whose permission line does not fit a 36 point cell; the table keeps the mockup's three columns |
+| Switches in an Options group, not a column | The repo requires settings controls through `TranscriberSettingControl`, whose permission line does not fit a 36 point cell; the table keeps the mockup's three columns |
 | Delete clears by turning the shortcut off | A global shortcut always has a key; off is the only empty state the app has |
 | Menu rows read from the app's main menu | The table stays a complete reference when a menu item changes |
 | Conflicts only for shortcuts that are on | A shortcut that is off listens to nothing |

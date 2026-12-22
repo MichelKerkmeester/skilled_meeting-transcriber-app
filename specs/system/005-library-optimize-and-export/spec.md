@@ -1,15 +1,15 @@
 ---
-title: "Feature Specification: Muesli library optimize and export"
-description: "The meetings recorded in the app get a cleaner transcript, every summary is checked against its transcript, and every meeting's notes are exported into a folder tree that mirrors Muesli, with new exports filed on their own."
+title: "Feature Specification: Skilled Transcriber library optimize and export"
+description: "The meetings recorded in the app get a cleaner transcript, every summary is checked against its transcript, and every meeting's notes are exported into a folder tree that mirrors Skilled Transcriber, with new exports filed on their own."
 trigger_phrases:
   - "library optimize and export"
-  - "muesli export tree"
-  - "muesli summary review all meetings"
+  - "Skilled Transcriber export tree"
+  - "Skilled Transcriber summary review all meetings"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Muesli library optimize and export
+# Feature Specification: Skilled Transcriber library optimize and export
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -32,10 +32,10 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-On 2026-12-02 the operator asked to analyze the library's meetings, optimize their transcriptions and summaries, and export every meeting, with the exports in a folder structure that mimics Muesli. The meetings recorded in the app carry transcripts in which call audio heard through the laptop appears twice, and many summaries hedge on who said what or carry misheard names. Muesli exported only the newest meetings, flat in one folder, and never re-exports after notes change.
+On 2026-12-02 the operator asked to analyze the library's meetings, optimize their transcriptions and summaries, and export every meeting, with the exports in a folder structure that mimics Skilled Transcriber. The meetings recorded in the app carry transcripts in which call audio heard through the laptop appears twice, and many summaries hedge on who said what or carry misheard names. Skilled Transcriber exported only the newest meetings, flat in one folder, and never re-exports after notes change.
 
 ### Purpose
-Every meeting with notes has a reviewed summary and an export in the folder that matches its Muesli folder, and new meetings keep landing in the right place without a session.
+Every meeting with notes has a reviewed summary and an export in the folder that matches its Skilled Transcriber folder, and new meetings keep landing in the right place without a session.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -47,7 +47,7 @@ ok    recordings: 143 meetings with audio, none missing
 ok    export: on, notes to meeting-notes/
 $ ls meeting-notes | wc -l
 7
-$ sqlite3 -readonly muesli.db "select count(*) from meetings where deleted_at is null and formatted_notes like '%## %'"
+$ sqlite3 -readonly transcriber.db "select count(*) from meetings where deleted_at is null and formatted_notes like '%## %'"
 142
 ```
 The 19 meetings recorded in the app since 2026-11-30 split into 5 without usable audio and 14 with audio. Six of the 14 already used `parakeet-v3`; eight still had the older `parakeet-unified` transcript.
@@ -61,7 +61,7 @@ The 19 meetings recorded in the app since 2026-11-30 split into 5 without usable
 ### In Scope
 - Re-transcribe the 14 meetings recorded in the app that have audio, with `parakeet-v3`, after backing up the database, each summary and each transcript.
 - Review every meeting summary against its transcript through cli-codex, apply each checked result with `update-notes`, and read it back.
-- Add `scripts/export_notes.py` and write all 142 exports into a tree that mirrors Muesli's folders.
+- Add `scripts/export_notes.py` and write all 142 exports into a tree that mirrors Skilled Transcriber's folders.
 - Extend `scripts/file_new_meeting.py` to start the export move after filing.
 - Update the references, the user guide, the catalog, the playbook and the history to match.
 
@@ -75,7 +75,7 @@ The 19 meetings recorded in the app since 2026-11-30 split into 5 without usable
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `scripts/export_notes.py` | Create | The export tree: format, paths, write, sweep, wait |
-| `assets/export-footer.txt` | Create | Muesli's export footer, byte for byte |
+| `assets/export-footer.txt` | Create | Skilled Transcriber's export footer, byte for byte |
 | `scripts/file_new_meeting.py` | Modify | Starts the export move after filing |
 | `references/filing.md`, `system-map.md`, `improving-meetings.md`, `cli-capabilities.md`, `history-and-open-items.md` | Modify | Current folder names, export tree, re-transcribe route, decisions |
 | `SKILL.md`, `AGENTS.md`, `USER-GUIDE.md`, `README.md`, `changelog/` | Modify | Script list, hook boundary, guide, counts, v1.1.3.0 |
@@ -102,7 +102,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-004 | New exports move into their folder without a session | FIL-003 on a copy shows the hook starting the export move, and the live folder untouched |
-| REQ-005 | The export matches Muesli's own byte for byte | `cmp` of a rewritten export against Muesli's export prints nothing |
+| REQ-005 | The export matches Skilled Transcriber's own byte for byte | `cmp` of a rewritten export against Skilled Transcriber's export prints nothing |
 | REQ-006 | The record matches the new state | `status.sh` passes; history, filing rules and system map name the current folders |
 <!-- /ANCHOR:requirements -->
 

@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:25Z"
       locatorKind: "transcript_path"
       version: 1
@@ -54,7 +54,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-Code, tests and feature records are at HEAD: both keys with defaults, coding keys and tolerant decode sit at `app/muesli-native/sources/muesli-native-app/models.swift:2433-2434,2660-2661,2981-2982`, `templateSnapshot` appends the language sentence at `app/muesli-native/sources/muesli-native-app/meeting-summary-client.swift:242-253` and the cap with the marker inside it sits at `:255-271`, wired once in `summarize` at `:307,313` and returned through `notesWithCapNotice` at `:341`, the six planned tests and the amended cap tests are at `app/muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift:2062-2200` and `MeetingSummaryCapNoticeTests` at `:2273`, the gate lists `MeetingSummaryClientTests` at `scripts/fork.sh:112`, the feature record is `app/fork/features.tsv:9` and `app/fork/README.md:57`. The patch file `muesli-app/fork/patches/0008-summary-output-language-and-length-guard.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), and the paths moved by 015, 074 and 078. The cap wording follows the operator's approval D of 2026-12-06 (parent `decision-record.md` Q099): the marker counts inside the cap and capped notes end with one notice line. The parent phase map records Done, 99562c2 (`specs/system/010-app-fork-improvements/spec.md:235`).
+Code, tests and feature records are at HEAD: both keys with defaults, coding keys and tolerant decode sit at `app/native/sources/native-app/models.swift:2433-2434,2660-2661,2981-2982`, `templateSnapshot` appends the language sentence at `app/native/sources/native-app/meeting-summary-client.swift:242-253` and the cap with the marker inside it sits at `:255-271`, wired once in `summarize` at `:307,313` and returned through `notesWithCapNotice` at `:341`, the six planned tests and the amended cap tests are at `app/native/tests/transcriber-tests/meeting-summary-client-tests.swift:2062-2200` and `MeetingSummaryCapNoticeTests` at `:2273`, the gate lists `MeetingSummaryClientTests` at `scripts/fork.sh:112`, the feature record is `app/fork/features.tsv:9` and `app/fork/README.md:57`. The patch file `transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), and the paths moved by 015, 074 and 078. The cap wording follows the operator's approval D of 2026-12-06 (parent `decision-record.md` Q099): the marker counts inside the cap and capped notes end with one notice line. The parent phase map records Done, 99562c2 (`specs/system/010-app-fork-improvements/spec.md:235`).
 
 Operator items left unticked:
 
@@ -69,27 +69,27 @@ Operator items left unticked:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0008-summary-output-language-and-length-guard.patch` (14,123 bytes) is saved on top of patches 0001 to 0007 and applied to the tree.
+Patch `transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch` (14,123 bytes) is saved on top of patches 0001 to 0007 and applied to the tree.
 
 ### Phase 6: summary-language-length-guard
 
-Two config keys now steer every meeting summary that goes through `MeetingSummaryClient.summarize`. The operator sets them in `config.json` with Muesli closed and a backup taken. There is no settings screen and no entry in `settings.json`.
+Two config keys now steer every meeting summary that goes through `MeetingSummaryClient.summarize`. The operator sets them in `config.json` with Skilled Transcriber closed and a backup taken. There is no settings screen and no entry in `settings.json`.
 
 - `meeting_summary_output_language` is an empty string by default. When it holds a value, the system prompt ends with `Write the notes in <value>.` The value is trimmed, cut to 40 characters and trimmed again. An empty or whitespace only value changes nothing.
 - `meeting_summary_max_transcript_characters` is 0 by default, which means no cap, and a negative value means the same. A positive value caps the transcript sent to the model. The cap keeps the first 60 percent and the last 40 percent of the cap characters with one line `[... N characters omitted ...]` between them, and writes one stderr line `[summary] transcript capped: N characters omitted`. A cap under 200 counts as 200. A transcript at or under the cap goes out unchanged.
 
-With both keys at their defaults the prompts are the same as before the patch. `muesli-cli transcribe --summarize` has its own client and does not read either key.
+With both keys at their defaults the prompts are the same as before the patch. `transcriber-cli transcribe --summarize` has its own client and does not read either key.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `$S/MuesliNativeApp/Models.swift` | Modified | The two properties, coding keys and tolerant decode lines beside `customMeetingTemplates` |
-| `$S/MuesliNativeApp/MeetingSummaryClient.swift` | Modified | `templateSnapshot(_:outputLanguage:)` and `cappedTranscript(_:maxCharacters:)`, called once in `summarize` after the empty guard, plus the stderr line |
+| `$S/TranscriberApp/Models.swift` | Modified | The two properties, coding keys and tolerant decode lines beside `customMeetingTemplates` |
+| `$S/TranscriberApp/MeetingSummaryClient.swift` | Modified | `templateSnapshot(_:outputLanguage:)` and `cappedTranscript(_:maxCharacters:)`, called once in `summarize` after the empty guard, plus the stderr line |
 | `$T/MeetingSummaryClientTests.swift` | Modified | Six tests |
 | `$T/ModelsTests.swift` | Modified | Default, missing field, round trip and snake_case asserts for both keys inside four existing tests of `AppConfigTests`, no new test |
 | `scripts/fork.sh` | Modified | `MeetingSummaryClientTests` added to `TEST_FILTERS` |
-| `muesli-app/fork/README.md` | Modified | Patch row that names both keys and `8 patch(es)` in the status example |
+| `transcriber-app/fork/README.md` | Modified | Patch row that names both keys and `8 patch(es)` in the status example |
 | `references/history-and-open-items.md` | Modified | Dated timeline row |
 <!-- /ANCHOR:what-built -->
 
@@ -131,7 +131,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 | Warnings in the four changed files | 0 each |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | No output, exit 0 |
 | Patch checks | `git apply --reverse --check` exit 0, 0 hits for `REQ-` or `specs/personal`, `fputs` count in the summary client 22 before and 23 after |
-| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings` |
+| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings` |
 | Staged binary | `grep -caF` printed 1 for each of the two key names |
 | Strict validation of this folder | See the last row of the report that closed this pass |
 <!-- /ANCHOR:verification -->

@@ -49,8 +49,6 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh",
       ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
       ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
       ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
@@ -98,18 +96,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -167,13 +153,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -201,11 +187,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Two",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The 170 files of the core library, the CLI, the app shell, the icon library, the C and Objective-C bridges and the build scripts carry no component header, mix comment styles and name upstream issue numbers in comments",
     "created_at": "2026-12-06T15:19:22Z",
-    "last_save_at": "2026-12-18T19:55:16.781Z",
+    "last_save_at": "2026-12-21T23:50:56.404Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,14 +215,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3de2f9bca2f3830db16b09103dc7356fff1aa01ede113c614d4988158fc91b74",
+    "source_fingerprint": "sha256:c0f4b51423cf51fcd6f3a53ed8818f2b3a58adfd9a54a46b2d4fe1b58e93b188",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "97ab3dc12c2bded2676135f16e43b4a032370923d4b74569de4ad9c94058e6ab",
-      "plan.md": "1f0fc66f62a4493ba5a31fb7e96e7a3e9973e6be33f034ae735d7bc9f0a6816d",
-      "tasks.md": "091422601123cf0a3f0622e0547c4aa8f5dfe4c812ecf210ca1c29b53fc73c06",
+      "spec.md": "f3d8e20b7083f292fa70f5303065e2ead82a8bd20d610c7b366ad86a03de5f01",
+      "plan.md": "60a3a5335463f0f7d144d94c4dc051049e1c83342128ea3aacf87cb8ff1cc6be",
+      "tasks.md": "c2934e1121cffeab3abf43c67f379620b1773c64130b0f76a491c834b0458ab0",
       "decision-record.md": "59011f7496e921292ac69d27b030db02829faf8660bd1bf64f01bc96dc6a57b0",
-      "implementation-summary.md": "eb328e55b731851be73f1c82a3233d15d3ef2cb950d2a3cc9657f4f927b2b984"
+      "implementation-summary.md": "0a8264c91d7851d6537721aff9a0cc79cbbc7474d33cd1bd89c585509e9c24a2"
     },
     "last_active_child_id": null,
     "last_active_at": null

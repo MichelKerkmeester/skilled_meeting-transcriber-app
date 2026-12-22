@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`S` is `app/muesli-native/sources/muesli-native-app/`. `C` is `app/muesli-native/sources/muesli-cli/`. `T` is `app/muesli-native/tests/muesli-tests/`. `D` is `app/design-system/`. `R` is `specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md`.
+`S` is `app/native/sources/native-app/`. `C` is `app/native/sources/transcriber-cli/`. `T` is `app/native/tests/transcriber-tests/`. `D` is `app/design-system/`. `R` is `specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,7 +34,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [ ] T001 Confirm every path and line named in `spec.md` and `R` with `rg` before editing (`S/`, `T/`). Verify: each cited file and line resolves in this tree and in the Veil tree.
-- [ ] T002 Confirm the 064 placement decision still holds at `064-meeting-now-overlay/spec.md:81` and `:132`. Verify: both lines read Inside Muesli window.
+- [ ] T002 Confirm the 064 placement decision still holds at `064-meeting-now-overlay/spec.md:81` and `:132`. Verify: both lines read Inside Skilled Transcriber window.
 <!-- /ANCHOR:phase-1 -->
 
 ---

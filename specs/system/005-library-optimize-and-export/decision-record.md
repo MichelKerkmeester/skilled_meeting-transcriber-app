@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Muesli library optimize and export"
+title: "Decision Record: Skilled Transcriber library optimize and export"
 description: "Why the summaries were reviewed by cli-codex behind a checker, how the app's meetings were re-transcribed without the operator's clicks, and the operator's answers that set the scope."
 trigger_phrases:
   - "library optimize and export decision record"
@@ -23,7 +23,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
-# Decision Record: Muesli library optimize and export
+# Decision Record: Skilled Transcriber library optimize and export
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
@@ -50,7 +50,7 @@ The operator chose to review all summaries with cli-codex (`gpt-6-luna`, xhigh r
 ### Constraints
 
 - `improving-meetings.md` §5 and §6: names only on transcript evidence, template sections and order kept, a saved original and a read-back for every `update-notes`.
-- The reviewer may write only into `context/review-005/out/` and never touches Muesli.
+- The reviewer may write only into `context/review-005/out/` and never touches Skilled Transcriber.
 <!-- /ANCHOR:adr-001-context -->
 
 ---
@@ -58,7 +58,7 @@ The operator chose to review all summaries with cli-codex (`gpt-6-luna`, xhigh r
 <!-- ANCHOR:adr-001-decision -->
 ### Decision
 
-**We chose**: the reviewer proposes, and a local checker decides what reaches Muesli.
+**We chose**: the reviewer proposes, and a local checker decides what reaches Skilled Transcriber.
 
 **How it works**: Codex writes the full revised summary and a change list in which every change quotes one transcript line. `check.py` refuses a summary whose headings differ, whose change lacks an exact transcript line, or whose text moved too far from the original. `apply.py` writes only checked summaries, after a backup, and confirms the read-back and an unchanged transcript hash.
 <!-- /ANCHOR:adr-001-decision -->
@@ -120,9 +120,9 @@ The operator chose to review all summaries with cli-codex (`gpt-6-luna`, xhigh r
 
 **What changes**:
 - `context/review-005/`: `prep.py`, `prompt-template.md`, `dispatch.sh`, `check.py`, `apply.py`, `orchestrate.py`.
-- Muesli: summaries through `update-notes` only.
+- Skilled Transcriber: summaries through `update-notes` only.
 
-**How to roll back**: `muesli-cli meetings update-notes ID --file "$HOME/Library/Application Support/Muesli/notes-backup-ID-2026-12-03.md"`, or the `-before-review.md` file where one exists.
+**How to roll back**: `transcriber-cli meetings update-notes ID --file "$HOME/Library/Application Support/Skilled Transcriber/notes-backup-ID-2026-12-03.md"`, or the `-before-review.md` file where one exists.
 <!-- /ANCHOR:adr-001-impl -->
 <!-- /ANCHOR:adr-001 -->
 
@@ -166,6 +166,6 @@ Each appendix item uses the same id as its operator decision. The options are in
 - **OD-009** (2026-12-03): "4 at once (Recommended)". Offered: 4 at once; 2 at once; one at a time.
 - **OD-011** (2026-12-03): "context/, record in 005". Offered: context/ with no spec; context/ recorded in 005; somewhere else.
 - **OD-012** (2026-12-03): "Ideas only (Recommended)" and "Use proposed (Recommended)". Offered: ideas only; as written. Placement offered: as proposed; also the internal tools on Value; merged into existing blocks.
-- **OD-013** (2026-12-03): "i removed context folder btw, keep it that way", then "next time they go in .../Muesli Meeting Transcriptions/meeting-notes". No options offered: an instruction.
+- **OD-013** (2026-12-03): "i removed context folder btw, keep it that way", then "next time they go in .../Skilled Transcriber Meeting Transcriptions/meeting-notes". No options offered: an instruction.
 - **OD-010** (2026-12-03): "Review only". Offered: re-transcribe, then review; review only; leave them as they are.
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -1,5 +1,5 @@
 ---
-title: "Resource Map, What the Muesli meeting app and its Muesli Meetings skill can learn from competing open-source meeting apps: Biscotti, Meetily, Anarlog, Minutes, Humla, Shiyin and Meeting Transcriber (clones in specs/system/context/repositories/). Compare features, logic and architecture: meeting detection, recording, transcription models, diarization and persistent speaker identity, summaries and templates, custom vocabulary, search and retrieval, MCP servers, CLIs and automation APIs, export and storage, and privacy. For each idea name the repo and file:line that shows it, how Muesli does it today (muesli-app/ source, file:line), the user value, the effort to bring it into Muesli as a fork patch or a skill change, and licence constraints (Biscotti uses PolyForm Perimeter: learn from it, never copy code). Rank ideas by value against effort. Read only specs/system/context/repositories/, muesli-app/ and this folder's git-tracked docs. Never read meeting-notes/, local-settings.json, specs/personal/ or ~/Library/Application Support/Muesli, and never run muesli-cli or any Muesli database command."
+title: "Resource Map, What the Skilled Transcriber meeting app and its Skilled Transcriber Meetings skill can learn from competing open-source meeting apps: Biscotti, Meetily, Anarlog, Minutes, Humla, Shiyin and Meeting Transcriber (clones in specs/system/context/repositories/). Compare features, logic and architecture: meeting detection, recording, transcription models, diarization and persistent speaker identity, summaries and templates, custom vocabulary, search and retrieval, MCP servers, CLIs and automation APIs, export and storage, and privacy. For each idea name the repo and file:line that shows it, how Skilled Transcriber does it today (transcriber-app/ source, file:line), the user value, the effort to bring it into Skilled Transcriber as a fork patch or a skill change, and licence constraints (Biscotti uses PolyForm Perimeter: learn from it, never copy code). Rank ideas by value against effort. Read only specs/system/context/repositories/, transcriber-app/ and this folder's git-tracked docs. Never read meeting-notes/, local-settings.json, specs/personal/ or ~/Library/Application Support/Skilled Transcriber, and never run transcriber-cli or any Skilled Transcriber database command."
 description: "Auto-generated research resource map from convergence evidence."
 ---
 # Resource Map
@@ -23,7 +23,7 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| muesli-app/README.md | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/README.md | Cited | OK | Citations=2; Iterations=2 |
 
 ---
 
@@ -33,76 +33,76 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| muesli-app/database-schema.md | Cited | OK | Citations=8; Iterations=8 |
-| muesli-app/database-schema.md:13-24,224-244,312-330 | Cited | MISSING | Citations=3; Iterations=3 |
-| muesli-app/database-schema.md:224-244,312-330 | Cited | MISSING | Citations=1; Iterations=1 |
-| muesli-app/docs/history-skills.md | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/docs/privacy.html | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/fork/patches/0001-auto-record-detected-meetings.patch | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Package.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCLI/MuesliCLI.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliCLI/TranscribeCommand.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/ClaudeCodeSummarizer.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/CredentialVault.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordDictionary.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift | Cited | OK | Citations=6; Iterations=6 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/DictationStore.swift | Cited | OK | Citations=5; Iterations=5 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/GlobalSearchIndex.swift | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/GranolaImport.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/InsightsWordAnalyzer.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/ManagedASRModelDownloads.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/MedASRLicense.swift | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingChatModels.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingChatRetrieval.swift | Cited | OK | Citations=4; Iterations=4 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingSummaryOutputPolicy.swift | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingTemplates.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/MuesliModelMirrorManifestResolver.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/ParakeetRuntimePolicy.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliCore/StorageModels.swift | Cited | OK | Citations=4; Iterations=4 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/AboutView.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/BodhanBackend.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/BufferedTranscriptionSession.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/CohereTranscribeBackend.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/CoreAudioSystemRecorder.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DiarizerRuntimePolicy.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/LiveDictationTextTarget.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/LocalVQEProcessor.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingAssertionAutoStop.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingAudioRecoveryDeadlines.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingCandidateResolver.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingCaptureLifecycle.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingCaptureShutdown.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingDetailView.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingDetector.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingExporter.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingMarkdownAutoExporter.swift | Cited | OK | Citations=4; Iterations=4 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingMicRecording.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingNeuralAec.swift | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingRecordingTranscriber.swift | Cited | OK | Citations=4; Iterations=4 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSession.swift | Cited | OK | Citations=4; Iterations=4 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSignalRefreshPolicy.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSummaryClient.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingTranscriptHealthMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/Models.swift | Cited | OK | Citations=5; Iterations=5 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliSettingsDefinitions.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/ParakeetUnifiedBackend.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/SpeakerAttribution.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/SystemAudioRecorder.swift | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/TelemetryPrivacy.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/TranscriptFormatter.swift | Cited | OK | Citations=7; Iterations=7 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/TranscriptionRuntime.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/TranscriptReconciler.swift | Cited | OK | Citations=2; Iterations=2 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/WhisperCppBackend.swift | Cited | OK | Citations=3; Iterations=3 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeApp/WhisperPreviewSegmentSeeker.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Sources/MuesliNativeCLI/TranscribeCommand.swift | Cited | MISSING | Citations=1; Iterations=1 |
-| muesli-app/native/MuesliNative/Tests/MuesliTests/CleanupMLXEvaluationTests.swift | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/NOTICE | Cited | OK | Citations=1; Iterations=1 |
-| muesli-app/README.md:101-124,194-204 | Cited | MISSING | Citations=1; Iterations=1 |
-| muesli-app/README.md:108-124,194-204 | Cited | MISSING | Citations=3; Iterations=3 |
-| muesli-app/README.md:108-124,201-204 | Cited | MISSING | Citations=2; Iterations=2 |
+| transcriber-app/database-schema.md | Cited | OK | Citations=8; Iterations=8 |
+| transcriber-app/database-schema.md:13-24,224-244,312-330 | Cited | MISSING | Citations=3; Iterations=3 |
+| transcriber-app/database-schema.md:224-244,312-330 | Cited | MISSING | Citations=1; Iterations=1 |
+| transcriber-app/docs/history-skills.md | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/docs/privacy.html | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/fork/patches/0001-auto-record-detected-meetings.patch | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Package.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCLI/TranscriberCLI.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCLI/TranscribeCommand.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/ClaudeCodeSummarizer.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CredentialVault.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift | Cited | OK | Citations=6; Iterations=6 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/DictationStore.swift | Cited | OK | Citations=5; Iterations=5 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/GlobalSearchIndex.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/GranolaImport.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/InsightsWordAnalyzer.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/ManagedASRModelDownloads.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MedASRLicense.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatModels.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingSummaryOutputPolicy.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingTemplates.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/TranscriberModelMirrorManifestResolver.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/ParakeetRuntimePolicy.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberCore/StorageModels.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/AboutView.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/BodhanBackend.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/BufferedTranscriptionSession.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/CohereTranscribeBackend.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/CoreAudioSystemRecorder.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DiarizerRuntimePolicy.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/LiveDictationTextTarget.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/LocalVQEProcessor.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingAssertionAutoStop.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingAudioRecoveryDeadlines.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCandidateResolver.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCaptureLifecycle.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCaptureShutdown.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingDetailView.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingDetector.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingExporter.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMarkdownAutoExporter.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMicRecording.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingNeuralAec.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingRecordingTranscriber.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSignalRefreshPolicy.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingTranscriptHealthMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/Models.swift | Cited | OK | Citations=5; Iterations=5 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberSettingsDefinitions.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/ParakeetUnifiedBackend.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/SpeakerAttribution.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/SystemAudioRecorder.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TelemetryPrivacy.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptFormatter.swift | Cited | OK | Citations=7; Iterations=7 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptionRuntime.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptReconciler.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperCppBackend.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperPreviewSegmentSeeker.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeCLI/TranscribeCommand.swift | Cited | MISSING | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CleanupMLXEvaluationTests.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/NOTICE | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/README.md:101-124,194-204 | Cited | MISSING | Citations=1; Iterations=1 |
+| transcriber-app/README.md:108-124,194-204 | Cited | MISSING | Citations=3; Iterations=3 |
+| transcriber-app/README.md:108-124,201-204 | Cited | MISSING | Citations=2; Iterations=2 |
 | node .skilled/skills/system-deep-loop/runtime/scripts/frontier-admit.cjs block | Cited | MISSING | Citations=1; Iterations=1 |
 | references/data-model.md | Cited | OK | Citations=1; Iterations=1 |
 | references/filing.md | Cited | OK | Citations=2; Iterations=2 |
@@ -366,7 +366,7 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| muesli-app/LICENSE | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/LICENSE | Cited | OK | Citations=1; Iterations=1 |
 | specs/system/context/repositories/anarlog/LICENSE | Cited | OK | Citations=5; Iterations=5 |
 | specs/system/context/repositories/Biscotti/LICENSE.md | Cited | OK | Citations=6; Iterations=6 |
 | specs/system/context/repositories/humla/CLAUDE.md | Cited | OK | Citations=2; Iterations=2 |

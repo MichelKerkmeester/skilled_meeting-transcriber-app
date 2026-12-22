@@ -38,7 +38,7 @@ _memory:
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 package `muesli-native` |
+| **Language/Stack** | Swift 6 package `transcriber-native` |
 | **Framework** | FluidAudio 0.17.3 `DiarizerManager.extractSpeakerEmbedding`, SwiftUI live transcript views |
 | **Storage** | None. Live state is in memory and dropped at stop |
 | **Testing** | Swift Testing with synthetic vectors, plus the operator's live check |
@@ -93,8 +93,8 @@ System chunk rotates, transcription runs as today and emits `Others` segments. W
 | Transcript checkpoints and `raw_transcript` | The record | Unchanged. Not consumers | A test saves a meeting and finds no provisional name |
 
 Required inventories:
-- Same-class producers: `rg -n 'onChunkTranscribed' muesli-app/native/muesli-native/sources`.
-- Consumers of changed symbols: `rg -n 'LiveTranscript|FloatingMeetingTranscript' muesli-app/native/muesli-native/sources`.
+- Same-class producers: `rg -n 'onChunkTranscribed' transcriber-app/native/sources`.
+- Consumers of changed symbols: `rg -n 'LiveTranscript|FloatingMeetingTranscript' transcriber-app/native/sources`.
 - Matrix axes: switch (on, off), voice memory (on, off), chunk length (under, over minimum), voice state (candidate, named, unnamed), matcher outcome (none, suggest, auto), stop (before, after).
 - Algorithm invariant: no write path to checkpoints or `raw_transcript` reads the provisional map.
 <!-- /ANCHOR:affected-surfaces -->
@@ -111,11 +111,11 @@ Setup makes the slice copies from the landed phase 2 worktree and runs a canary.
 
 | Slice | Wave | Files it owns | Suites it adds | Worker |
 |-------|------|---------------|----------------|--------|
-| 3A grouper | 1 | Create `S/muesli-core/live-speaker-grouper.swift`, `T/live-speaker-grouper-tests.swift` | `LiveSpeakerGrouperTests` | pi, `opencode-go/deepseek-v4.1-flash`, max. At most 4 on this route at once, `vibe` for overflow and after a `429` |
-| 3B purity | 1 | Create `S/muesli-core/system-chunk-purity.swift`, `T/system-chunk-purity-tests.swift` | `SystemChunkPurityTests` | pi, same route |
-| 3C embed call | 1 | Modify `S/muesli-native-app/transcription-runtime.swift` | none, compile only | pi, same route |
-| 3D naming and session | 2 | Create `S/muesli-native-app/live-speaker-naming.swift`, `T/live-speaker-naming-tests.swift`. Modify `S/muesli-native-app/meeting-session.swift` | `LiveSpeakerNamingTests` | pi, same route |
-| 3E display | 2 | Modify `S/muesli-native-app/muesli-controller.swift`, `live-transcript-view.swift`, `floating-meeting-transcript-panel.swift`, `meeting-detail-view.swift` | none, operator's live check | pi, same route |
+| 3A grouper | 1 | Create `S/transcriber-core/live-speaker-grouper.swift`, `T/live-speaker-grouper-tests.swift` | `LiveSpeakerGrouperTests` | pi, `opencode-go/deepseek-v4.1-flash`, max. At most 4 on this route at once, `vibe` for overflow and after a `429` |
+| 3B purity | 1 | Create `S/transcriber-core/system-chunk-purity.swift`, `T/system-chunk-purity-tests.swift` | `SystemChunkPurityTests` | pi, same route |
+| 3C embed call | 1 | Modify `S/native-app/transcription-runtime.swift` | none, compile only | pi, same route |
+| 3D naming and session | 2 | Create `S/native-app/live-speaker-naming.swift`, `T/live-speaker-naming-tests.swift`. Modify `S/native-app/meeting-session.swift` | `LiveSpeakerNamingTests` | pi, same route |
+| 3E display | 2 | Modify `S/native-app/controller.swift`, `live-transcript-view.swift`, `floating-meeting-transcript-panel.swift`, `meeting-detail-view.swift` | none, operator's live check | pi, same route |
 
 ### Interfaces fixed before wave 1
 
@@ -148,7 +148,7 @@ The grouping floor is the config field `speakerLiveGroupingSimilarity`, a placeh
 |------|------|------|
 | `transcription-runtime.swift` | `embedSpeakerAudio(at:)` | About 20 lines |
 | `meeting-session.swift` | Naming actor at start, embed in the chunk task before delete, callback, purity log and reset at stop | About 30 lines |
-| `muesli-controller.swift` | Wire the callback near `onChunkTranscribed` at `:9056` | About 12 lines |
+| `controller.swift` | Wire the callback near `onChunkTranscribed` at `:9056` | About 12 lines |
 | `live-transcript-view.swift`, `floating-meeting-transcript-panel.swift`, `meeting-detail-view.swift` | Render the provisional name and its mark | About 10 lines each |
 <!-- /ANCHOR:phases -->
 

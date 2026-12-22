@@ -51,22 +51,22 @@ The theme has two shared token tiers inside the app target, and the component ti
 
 ### Primitive, semantic and component tiers
 
-`MuesliPalette` holds the raw values in `design-system/tokens/muesli-palette.swift`: the warm surface ladder, the neutral grays, Mist, the join segment, the four status hues and the dark ink. Its 20 unique values serve the 26 semantic hex names. `MuesliTheme` in `design-system/tokens/muesli-theme.swift` aliases every one of them, so every existing name still resolves to the same color.
+`TranscriberPalette` holds the raw values in `design-system/tokens/palette.swift`: the warm surface ladder, the neutral grays, Mist, the join segment, the four status hues and the dark ink. Its 20 unique values serve the 26 semantic hex names. `TranscriberTheme` in `design-system/tokens/theme.swift` aliases every one of them, so every existing name still resolves to the same color.
 
 The semantic tier gains the roles the audit found missing: `paneTitle()` at 15 point semibold, `controlHeight` 28, `compactControlHeight` 22, `hairline` 1, and `iconSmall`, `iconMedium` and `iconLarge` at 12, 14 and 16. No call site moved onto them in this phase.
 
-`PageTitle`, `PageHeader` and `muesliPage` left the theme file for `muesli-page-layout.swift`, so the token folder holds tokens only.
+`PageTitle`, `PageHeader` and `transcriberPage` left the theme file for `page-layout.swift`, so the token folder holds tokens only.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `design-system/tokens/muesli-palette.swift` | Created | The primitive palette and the color helpers |
-| `design-system/tokens/muesli-theme.swift` | Moved and modified | The semantic tier, aliasing the palette and naming the new roles |
-| `muesli-page-layout.swift` | Created | The page title, page header and page column |
-| `tests/muesli-tests/muesli-token-tier-tests.swift` | Created | Three checks that every semantic role resolves to a primitive |
-| `tests/muesli-tests/design-system-baseline.tsv` | Created | The ratchet baseline |
-| `tests/muesli-tests/ui-polish-convention-tests.swift` | Modified | The source reader walks subfolders |
+| `design-system/tokens/palette.swift` | Created | The primitive palette and the color helpers |
+| `design-system/tokens/theme.swift` | Moved and modified | The semantic tier, aliasing the palette and naming the new roles |
+| `page-layout.swift` | Created | The page title, page header and page column |
+| `tests/transcriber-tests/token-tier-tests.swift` | Created | Three checks that every semantic role resolves to a primitive |
+| `tests/transcriber-tests/design-system-baseline.tsv` | Created | The ratchet baseline |
+| `tests/transcriber-tests/ui-polish-convention-tests.swift` | Modified | The source reader walks subfolders |
 | `Package.swift` | Modified | The baseline is data, not a test source |
 | `design-system/styles/mapping.md` | Modified | Section 8 names the tiers and the new roles; the type table names `paneTitle` |
 | `design-system/README.md` | Modified | The tier paragraph and the moved source paths |
@@ -80,7 +80,7 @@ The semantic tier gains the roles the audit found missing: `paneTitle()` at 15 p
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built in the clone `~/muesli-recovery/ct` at `1dde569`, committed as `e36c24b`. The work landed as commit `5056175` on origin/main (fork) and was mirrored as `7f722acb8` in AI Systems, both pushed. The reference render ran before and after from the same cache and fixture home, with 149 pictures each time. `fork.sh build` printed its ok line at `head=5056175330456727e24473ff7fe1d9bb581b402f`. Two full gate runs passed, each with 2321 tests in 213 suites head-bound to `5056175`. A DeepSeek review said FIX FIRST, a DeepSeek high worker fixed both reported items and added `MuesliTokenTierTests` to the `fork.sh` TEST_FILTERS, and the orchestrator spot-checked the result. The build was installed hidden on 2026-12-16, and `scripts/done-check.sh` reports all 15 rows OK. The hand-back patch stays at `scratch/token-tiers.patch`.
+Built in the clone `~/transcriber-recovery/ct` at `1dde569`, committed as `e36c24b`. The work landed as commit `5056175` on origin/main (fork) and was mirrored as `7f722acb8` in AI Systems, both pushed. The reference render ran before and after from the same cache and fixture home, with 149 pictures each time. `fork.sh build` printed its ok line at `head=5056175330456727e24473ff7fe1d9bb581b402f`. Two full gate runs passed, each with 2321 tests in 213 suites head-bound to `5056175`. A DeepSeek review said FIX FIRST, a DeepSeek high worker fixed both reported items and added `TranscriberTokenTierTests` to the `fork.sh` TEST_FILTERS, and the orchestrator spot-checked the result. The build was installed hidden on 2026-12-16, and `scripts/done-check.sh` reports all 15 rows OK. The hand-back patch stays at `scratch/token-tiers.patch`.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -103,15 +103,15 @@ Built in the clone `~/muesli-recovery/ct` at `1dde569`, committed as `e36c24b`. 
 
 | Check | Result |
 |-------|--------|
-| `nice -n 10 swift build` in `muesli-app/native/muesli-native` | `Build complete! (186.19s)`, exit 0 |
+| `nice -n 10 swift build` in `transcriber-app/native` | `Build complete! (186.19s)`, exit 0 |
 | `swift test` filtered to the mode-style, color-role, token-tier and UI-polish suites | 36 tests in 4 suites passed |
 | Planted offender in `design-system/tokens/ratchet-probe.swift` | The convention suite failed with `design-system/tokens/ratchet-probe.swift:6`; after removal 13 tests passed |
 | Landing | Commit `5056175` on origin/main (fork) and mirror `7f722acb8` in AI Systems, both pushed |
-| `fork.sh build` (`scratch/build.log`) | Line 2 carries `head=5056175330456727e24473ff7fe1d9bb581b402f` and the log prints `ok    .../stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0 |
+| `fork.sh build` (`scratch/build.log`) | Line 2 carries `head=5056175330456727e24473ff7fe1d9bb581b402f` and the log prints `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0 |
 | Gate runs (`scratch/gate1.log`, `scratch/gate2.log`) | Two full runs passed, 2321 tests in 213 suites each, head-bound to `5056175`, both ending `gate exit=0`. Earlier tries failed only MeetingHookRunner, Dictionary CLI write, Dictionary external change and StreamingVadController under machine load 10 to 26. The same suites pass alone and the unpatched base fails the same way under the same load. The final gate ran without nice. One load-induced failed try preceded gate run 1 |
 | Render before and after (`scratch/render-compare-pixels.log`, `scratch/render-compare-bytes.log`) | 149 pictures before and after. The pixel compare reports `pictures=149 differing=0 known_moving=0 unapproved=0`. The byte compare flags all 149 only because each PNG embeds the display ICC profile, which changed between runs. Pixels and every other metadata field are identical |
-| Review fix (`scratch/ds-q061/review.md`, `scratch/ds-q061-fix/`) | DeepSeek review said FIX FIRST for the stale `renames.json` path and drifted catalog line numbers. A DeepSeek high worker fixed both and added `MuesliTokenTierTests` to the `fork.sh` TEST_FILTERS. The orchestrator spot-checked the result |
-| Hidden install (`scratch/install.log`) | Installed on 2026-12-16 at 20:52 local after a no-recording check (watchdog self-test idle, no audio file open, latest meeting completed). `codesign --verify --deep --strict` passed, the installed binary byte-matches the staged build, and `muesli-cli info` answers. Backups are stamped `2026-12-16-2052` |
+| Review fix (`scratch/ds-q061/review.md`, `scratch/ds-q061-fix/`) | DeepSeek review said FIX FIRST for the stale `renames.json` path and drifted catalog line numbers. A DeepSeek high worker fixed both and added `TranscriberTokenTierTests` to the `fork.sh` TEST_FILTERS. The orchestrator spot-checked the result |
+| Hidden install (`scratch/install.log`) | Installed on 2026-12-16 at 20:52 local after a no-recording check (watchdog self-test idle, no audio file open, latest meeting completed). `codesign --verify --deep --strict` passed, the installed binary byte-matches the staged build, and `transcriber-cli info` answers. Backups are stamped `2026-12-16-2052` |
 | Closing alignment (`scratch/alignment-report.md`) | Report-only run `20261216T195245Z`: pass 4, fail 1, P0 0, P1 0. The failure is P2 `S13-env-tokens` because the fork has no `.env.example`. The same failure appears in the earlier `20261216T181426Z` run, so it predates this packet |
 | `scripts/done-check.sh` | All 15 rows OK, exit 0 |
 | `git apply --cached --check` of `scratch/token-tiers.patch` on `main` at `1dde569` | exit 0 (before landing) |

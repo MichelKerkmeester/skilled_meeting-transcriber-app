@@ -25,7 +25,7 @@ contextType: "implementation"
 | **Priority** | P0, it blocks the first push to the new public repository |
 | **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, the public push stays with the operator |
 | **Created** | 2026-12-17 |
-| **Branch** | `pub` in `~/muesli-recovery/land/pub/src`, from the local import commit `38eccfd` |
+| **Branch** | `pub` in `~/transcriber-recovery/land/pub/src`, from the local import commit `38eccfd` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 108 |
 | **Owner** | Headless Opus medium build session, started by the operator's main session |
@@ -48,7 +48,7 @@ The old public repository was deleted and replaced by `MichelKerkmeester/skilled
 
 ### Purpose
 
-The tracked tree carries no real meeting title, folder name, meeting id or transcript quote, the filing hook keeps its exact behaviour with the operator's settings, and every first-party license claim says Apache 2.0 while the upstream Muesli MIT notice survives verbatim.
+The tracked tree carries no real meeting title, folder name, meeting id or transcript quote, the filing hook keeps its exact behaviour with the operator's settings, and every first-party license claim says Apache 2.0 while the upstream MIT notice survives verbatim.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -60,7 +60,7 @@ The tracked tree carries no real meeting title, folder name, meeting id or trans
 
 - `scripts/file_new_meeting.py` reads its ordered rules from `filing_rules` in the git-ignored `local-settings.json`, beside `strategy_person` and `company_folder`. With no settings it files nothing and never crashes.
 - A tracked `local-settings.example.json` with invented folders and titles, documented in `references/filing.md` and `references/user-guide.md`.
-- The operator's real rules in `~/muesli-recovery/builds/pub-local-settings.json`, outside every repository.
+- The operator's real rules in `~/transcriber-recovery/builds/pub-local-settings.json`, outside every repository.
 - Invented titles and folders in tracked docs, playbook scenarios, catalog entries, tests and specs. Meeting ids and transcript quotes leave the history, model comparison and system map references.
 - `.gitignore` ignores the local runtime links `/.opencode`, `/.pi`, `/.skilled` and `/.vibe`.
 - A root `NOTICE` and Apache 2.0 for every first-party license claim, with each third-party entry keeping its own license.
@@ -120,7 +120,7 @@ The tracked tree carries no real meeting title, folder name, meeting id or trans
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Risk | The live hook runs with no `filing_rules` until the real settings file is installed | New meetings stay unfiled, which is the safe outcome | The main session installs `pub-local-settings.json` as `local-settings.json` |
-| Risk | Files that grew from upstream Muesli now carry an Apache-2.0 SPDX line | A reader may read the line as upstream's license | `NOTICE` and `app/LICENSE` keep the upstream MIT notice, and the operator decides whether to use `Apache-2.0 AND MIT` instead |
+| Risk | Files that grew from the upstream project now carry an Apache-2.0 SPDX line | A reader may read the line as upstream's license | `NOTICE` and `app/LICENSE` keep the upstream MIT notice, and the operator decides whether to use `Apache-2.0 AND MIT` instead |
 <!-- /ANCHOR:risks -->
 
 ---

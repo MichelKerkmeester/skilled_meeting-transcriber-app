@@ -15,10 +15,10 @@ _memory:
     blockers:
       - "Manual row needs the installed app when nothing is recording"
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/config-store.swift"
-      - "app/muesli-native/sources/muesli-native-app/models.swift"
-      - "app/muesli-native/tests/muesli-tests/config-store-tests.swift"
-      - "app/muesli-native/tests/muesli-tests/hosted-dictation-policy-tests.swift"
+      - "app/native/sources/native-app/config-store.swift"
+      - "app/native/sources/native-app/models.swift"
+      - "app/native/tests/transcriber-tests/config-store-tests.swift"
+      - "app/native/tests/transcriber-tests/hosted-dictation-policy-tests.swift"
       - "app/assets/screenshots/screens/dark/27b-settings-dictation-provider-menu.png"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -40,7 +40,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Branch** | `b111` in `/Users/michelkerkmeester/muesli-recovery/lanes/b111/src`, from integration head `c65d86fb` |
+| **Branch** | `b111` in `/Users/michelkerkmeester/transcriber-recovery/lanes/b111/src`, from integration head `c65d86fb` |
 | **Commits** | `f12ec960` code, tests, docs, catalog, playbook and changelog, `209853b1` re-taken render and screenshot indexes, then this records commit |
 | **State** | Local only. Not pushed and not installed |
 <!-- /ANCHOR:metadata -->
@@ -74,11 +74,11 @@ The Custom LLM settings rows, `customLLMURL`, `customLLMModel`, `customLLMFormat
 
 ### Tests and filters
 
-Deleted `open-router-auth-tests.swift` and `open-router-transcription-client-tests.swift` and removed their suites from `app/scripts/run_ci_test_shard.sh`. Added `hosted-dictation-policy-tests.swift` with `HostedDictationPolicyTests` (fallback policy, stale or cancelled refusal and activation policy on OpenAI) and registered it in `scripts/fork.sh` `TEST_FILTERS` and the CI shard list. Adapted `models-tests.swift`, `meeting-summary-client-tests.swift`, `muesli-cli-tests.swift`, `meetings-navigation-tests.swift`, `chat-settings-and-model-selector-tests.swift`, `custom-llm-header-propagation-tests.swift`, `computer-use-settings-tests.swift`, `meeting-chat-client-tests.swift`, `quill-assistant-tests.swift`, `product-analytics-model-tests.swift`, `chat-attachment-tests.swift` and `chatgpt-codex-transport-tests.swift`. Updated the tests README and removed `makeTestOpenRouterCredentialStore`.
+Deleted `open-router-auth-tests.swift` and `open-router-transcription-client-tests.swift` and removed their suites from `app/scripts/run_ci_test_shard.sh`. Added `hosted-dictation-policy-tests.swift` with `HostedDictationPolicyTests` (fallback policy, stale or cancelled refusal and activation policy on OpenAI) and registered it in `scripts/fork.sh` `TEST_FILTERS` and the CI shard list. Adapted `models-tests.swift`, `meeting-summary-client-tests.swift`, `cli-tests.swift`, `meetings-navigation-tests.swift`, `chat-settings-and-model-selector-tests.swift`, `custom-llm-header-propagation-tests.swift`, `computer-use-settings-tests.swift`, `meeting-chat-client-tests.swift`, `quill-assistant-tests.swift`, `product-analytics-model-tests.swift`, `chat-attachment-tests.swift` and `chatgpt-codex-transport-tests.swift`. Updated the tests README and removed `makeTestOpenRouterCredentialStore`.
 
 ### Docs, catalog and playbook
 
-Deleted `summaries-and-templates/openrouter-connect.md` and `transcription-models/openrouter-dictation-backend.md` from the catalog and playbook. Reworded `feature-catalog.md`, `manual-testing-playbook.md`, `hosted-dictation-fallback.md`, `failed-dictations.md`, `menu-bar-menu.md`, `chat-model-picker.md`, `chat-tools.md`, `transcript-cleanup.md`, `chatgpt-sign-in.md`, `openai-dictation-backend.md`, `database-schema.md`, `muesli-design-system.html`, `README.md`, `references/app/credential-storage.md`, `references/app/meeting-chat-architecture.md` and added the OpenRouter Removal section to `app/changelog/v0.1.1.0.md`. Removed MUE-034 and MUE-097 and closed all later MUE numbers down by two so the ids stay contiguous. Re-pointed every catalog anchor whose source line shifted.
+Deleted `summaries-and-templates/openrouter-connect.md` and `transcription-models/openrouter-dictation-backend.md` from the catalog and playbook. Reworded `feature-catalog.md`, `manual-testing-playbook.md`, `hosted-dictation-fallback.md`, `failed-dictations.md`, `menu-bar-menu.md`, `chat-model-picker.md`, `chat-tools.md`, `transcript-cleanup.md`, `chatgpt-sign-in.md`, `openai-dictation-backend.md`, `database-schema.md`, `design-system.html`, `README.md`, `references/app/credential-storage.md`, `references/app/meeting-chat-architecture.md` and added the OpenRouter Removal section to `app/changelog/v0.1.1.0.md`. Removed MUE-034 and MUE-097 and closed all later MUE numbers down by two so the ids stay contiguous. Re-pointed every catalog anchor whose source line shifted.
 
 ### Renders
 
@@ -114,7 +114,7 @@ All work was done directly in this clone on branch `b111` with the shared slot h
 - **Deleted suites**: `open-router-auth-tests.swift` and `open-router-transcription-client-tests.swift` were not in `TEST_FILTERS`, so they never contributed gate tests. Both were in the CI shard list and are removed there.
 - **Removed test functions in gated suites**: `CLI OpenRouter summaries use the free router when no model is configured`, `OpenRouter cleanup key uses environment, stored credential, then legacy config`, `OpenRouter transcription catalog stays hidden until authentication`, `OpenRouter without a key fails instead of replacing existing notes`, `an older cancelled catalog request cannot overwrite a newer reload`, `disconnecting OpenRouter updates future providers without interrupting active dictation`, `environment OpenRouter credential survives local disconnect without resetting providers`, `failed OpenRouter credential deletion preserves provider selections`, `generateTitle returns nil for OpenRouter without key`, `legacy OpenRouter credentials expose the same model controls as stored credentials`, `only the bundled CLI migrates OpenRouter credentials`, `presentation catalog follows asynchronous model and language choices` (replaced by `presentation catalog follows asynchronous language choices`), `re-summary catalog retains stable router and custom model with or without cached results`, and `standalone CLI validates vault precedence without modifying either source`. These are deleted or replaced because they asserted removed OpenRouter behavior or used removed OpenRouter types. The two replacements keep the presentation cache and CLI config migration behavior.
 - **Added test functions**: `CLI config loads a stored OpenRouter selection as the supported default`, `activation requires an OpenAI key only for required transcription`, `cancelled or stale hosted work cannot start local fallback`, `non-cancellation hosted failures qualify for local fallback`, and `presentation catalog follows asynchronous language choices`.
-- **Build**: `scratch/build.log` has `head=f12ec960d91f6034184977a0473a4cec66cb93b4`, the fork ok line `ok .../stage/Skilled Transcriber.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, and `build exit=0`.
+- **Build**: `scratch/build.log` has `head=f12ec960d91f6034184977a0473a4cec66cb93b4`, the fork ok line `ok .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, and `build exit=0`.
 - **Gate 1**: `scratch/gate1.log`, head `209853b1`, 3194 tests in 294 suites passed, zero failures, `gate exit=0 seconds=157`.
 - **Gate 2**: `scratch/gate2.log`, head `209853b1`, 3194 tests in 294 suites passed, zero failures, `gate exit=0 seconds=53`, equal count to Gate 1.
 - **Checkers**: catalog `entries=280 anchors=1114 violations=0`, playbook `scenarios=280 entries=280 violations=0`, convention `files=1092 skipped=12 violations=0`, README images `readme_images=15 missing=0 unlisted=0 moving=0 stale=0 RESULT: PASS`.

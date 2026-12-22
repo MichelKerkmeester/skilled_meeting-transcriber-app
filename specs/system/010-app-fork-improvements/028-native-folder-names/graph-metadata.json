@@ -45,20 +45,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scratch/commit-1-renames.txt",
-      "scratch/commit-2-paths.txt",
-      "muesli-app/fork/conversion/kebab_names.py",
-      "muesli-app/fork/conversion/renames.json",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/code-conventions.md",
-      "muesli-app/fork/conversion/README.md",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh",
-      "scratch/state.md",
-      "scratch/hunt-findings.txt",
-      "scratch/refs-left-by-design.txt",
-      "scratch/review-triage.txt"
+      ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md"
     ],
     "entities": [
       {
@@ -98,81 +85,9 @@
         "source": "derived"
       },
       {
-        "name": "commit-1-renames.txt",
-        "kind": "file",
-        "path": "scratch/commit-1-renames.txt",
-        "source": "derived"
-      },
-      {
-        "name": "commit-2-paths.txt",
-        "kind": "file",
-        "path": "scratch/commit-2-paths.txt",
-        "source": "derived"
-      },
-      {
-        "name": "kebab_names.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/kebab_names.py",
-        "source": "derived"
-      },
-      {
-        "name": "renames.json",
-        "kind": "config",
-        "path": "muesli-app/fork/conversion/renames.json",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
+        "name": "code-style-guide.md",
         "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "state.md",
-        "kind": "doc",
-        "path": "scratch/state.md",
-        "source": "derived"
-      },
-      {
-        "name": "hunt-findings.txt",
-        "kind": "file",
-        "path": "scratch/hunt-findings.txt",
-        "source": "derived"
-      },
-      {
-        "name": "refs-left-by-design.txt",
-        "kind": "file",
-        "path": "scratch/refs-left-by-design.txt",
-        "source": "derived"
-      },
-      {
-        "name": "review-triage.txt",
-        "kind": "file",
-        "path": "scratch/review-triage.txt",
+        "path": ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
         "source": "derived"
       },
       {
@@ -200,15 +115,87 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Design Contract",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verify",
+        "kind": "proper_noun",
+        "path": "tasks.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The fork declares kebab-case for its Swift file names",
     "created_at": "2026-12-07T16:19:15Z",
-    "last_save_at": "2026-12-14T19:59:20.658Z",
+    "last_save_at": "2026-12-21T23:50:56.388Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +206,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d9b79ca819004ac25dd2b7168ea331456fd7a9f748fa461f1c62a4579473eb26",
+    "source_fingerprint": "sha256:768b3989ab99f26a8a8526ce142a911477fb2cce4ed66d285c7fb0da02358ec9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fef146153b86aa5563111b805f79cc62a8e2c76ec9324a1e913bddee38bbf98c",
-      "plan.md": "52e47518002f1ae8f391c1d2062136234856bc6b1060cec2ed6c4fb740fd7e5d",
-      "tasks.md": "7870016335e8de267d2a28191278b0e60aef6bfbf99f87586754bbdda650adde",
-      "implementation-summary.md": "0f57228b60b9ab96f0908735f637bae6eb7c5f7460e2c45e0d9eb0a0f57319b2"
+      "spec.md": "e428290e3d0c1414fa4e3acb5a17edd17e38735dab714369b2f0243af87d1428",
+      "plan.md": "02847a2583da1edb1e7c377fba6e2bf8222bd31d3ed385ce1a4245375b5c2247",
+      "tasks.md": "761be98b5bc7f2e0ad078a663d7ea7e407eb2590463100f502175d3221de8ead",
+      "implementation-summary.md": "3dcba27006a4c052c59c6a487091bff5814377d7e0a5e2638f82aa7d6b05c0b8"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

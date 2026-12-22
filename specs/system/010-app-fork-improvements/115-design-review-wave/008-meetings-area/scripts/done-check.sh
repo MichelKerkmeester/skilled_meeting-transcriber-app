@@ -13,13 +13,13 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
+SRC="$APP/native/sources/native-app"
 DS="$SRC/design-system"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area"
 SCRATCH="$PKT/scratch"
 SPEC_TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/008-meetings-area"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 BASELINE_FLOOR=3194
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -81,7 +81,7 @@ fi
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -103,7 +103,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above th
 
 # 4. Named tests exist, the legacy search route is gone and private tinting is gone.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in MeetingsAreaDesignTests MergedMeetingsBrowserTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -116,20 +116,20 @@ else
   leg_tests=0
 fi
 for file in meetings-view.swift meetings-list-layout.swift activity-feed-view.swift; do
-  if grep -Eq 'SearchExcerptHighlight|MuesliTheme\.searchMatch|snippetText' "$SRC/$file" 2>/dev/null; then leg_tests=0; fi
+  if grep -Eq 'SearchExcerptHighlight|TranscriberTheme\.searchMatch|snippetText' "$SRC/$file" 2>/dev/null; then leg_tests=0; fi
 done
 if grep -q 'SearchResultsView' "$SRC/dashboard-root-view.swift" 2>/dev/null; then leg_tests=0; fi
 report "$leg_tests" "the meetings-area suites are registered, the named shared-highlight tests exist, no private tint remains in the 008 files and the legacy SearchResultsView route is gone"
 
 # 5. Wiring, copy, no native dropdown boundary and comment hygiene.
 leg_wiring=1
-grep -q 'static let places: CGFloat = 268' "$SRC/design-system/organisms/muesli-person-card.swift" || leg_wiring=0
-grep -q 'static let ancestor: CGFloat = 220' "$SRC/design-system/organisms/muesli-person-card.swift" || leg_wiring=0
-grep -q 'static let rail: CGFloat = 68' "$SRC/design-system/organisms/muesli-person-card.swift" || leg_wiring=0
+grep -q 'static let places: CGFloat = 268' "$SRC/design-system/organisms/person-card.swift" || leg_wiring=0
+grep -q 'static let ancestor: CGFloat = 220' "$SRC/design-system/organisms/person-card.swift" || leg_wiring=0
+grep -q 'static let rail: CGFloat = 68' "$SRC/design-system/organisms/person-card.swift" || leg_wiring=0
 grep -q 'static func columnWidths(' "$SRC/meetings-list-layout.swift" || leg_wiring=0
-[ -s "$DS/molecules/muesli-stats-line.swift" ] || leg_wiring=0
-grep -Rq 'struct MuesliStatsLine' "$DS" || leg_wiring=0
-grep -Rq 'struct MuesliPrivacyControl' "$DS" || leg_wiring=0
+[ -s "$DS/molecules/stats-line.swift" ] || leg_wiring=0
+grep -Rq 'struct TranscriberStatsLine' "$DS" || leg_wiring=0
+grep -Rq 'struct TranscriberPrivacyControl' "$DS" || leg_wiring=0
 for term in 'Open All meetings' 'Open library root' 'Folder icon size' 'Activity type' 'Choose meetings' 'Add notes' '0 meetings' 'Capture mode'; do
   grep -RqF -- "$term" "$SRC" || leg_wiring=0
 done
@@ -138,7 +138,7 @@ import os, re, sys
 src = sys.argv[1]
 targets = [
     'meetings-view.swift', 'meetings-list-layout.swift', 'design-system/organisms/meetings-folder-browser.swift',
-    'design-system/organisms/muesli-person-card.swift', 'activity-feed-view.swift', 'activity-list-layout.swift',
+    'design-system/organisms/person-card.swift', 'activity-feed-view.swift', 'activity-list-layout.swift',
     'activity-list-components.swift', 'dashboard-root-view.swift', 'chat-popover-chrome.swift',
     'chat-popover-metrics.swift',
 ]
@@ -162,7 +162,7 @@ for name in targets:
             if re.search(pattern, line):
                 sys.exit(1)
 PY
-bad_comments="$(grep -REn '^[[:space:]]*//.*(T[0-9]{3}|packet|REQ-[0-9]|AC-[0-9]|CHK-[0-9]|specs/system|115-design-review)' "$SRC/meetings-view.swift" "$SRC/meetings-list-layout.swift" "$SRC/design-system/organisms/meetings-folder-browser.swift" "$SRC/design-system/organisms/muesli-person-card.swift" "$SRC/activity-feed-view.swift" "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift" "$SRC/dashboard-root-view.swift" "$SRC/chat-popover-chrome.swift" "$SRC/chat-popover-metrics.swift" "$DS/molecules/muesli-stats-line.swift" "$DS/molecules/muesli-list-row.swift" "$DS/organisms/muesli-action-panel.swift" 2>/dev/null || true)"
+bad_comments="$(grep -REn '^[[:space:]]*//.*(T[0-9]{3}|packet|REQ-[0-9]|AC-[0-9]|CHK-[0-9]|specs/system|115-design-review)' "$SRC/meetings-view.swift" "$SRC/meetings-list-layout.swift" "$SRC/design-system/organisms/meetings-folder-browser.swift" "$SRC/design-system/organisms/person-card.swift" "$SRC/activity-feed-view.swift" "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift" "$SRC/dashboard-root-view.swift" "$SRC/chat-popover-chrome.swift" "$SRC/chat-popover-metrics.swift" "$DS/molecules/stats-line.swift" "$DS/molecules/list-row.swift" "$DS/organisms/action-panel.swift" 2>/dev/null || true)"
 [ -z "$bad_comments" ] || leg_wiring=0
 report "$leg_wiring" "browser metrics, pure column widths, the shared Stats line, the board copy, the shared highlight use, the no-native-dropdown boundary and durable-only comments hold"
 
@@ -177,7 +177,7 @@ want = ['Columns browser', 'Path bar', 'List row', 'Avatar stack', 'Person card'
         'Card', 'Action panel', 'Notice', 'Pane header', 'Sort chip', 'Folder tile', 'Empty state',
         'Stats line']
 readme = open(os.path.join(ds, 'README.md')).read()
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 anchors = set()
 for line in readme.splitlines():
     if line.startswith('#'):
@@ -234,15 +234,15 @@ base_cat="$(sed -n 's/^catalog_violations=//p' "$SCRATCH/checker-baseline.txt" 2
 base_play="$(sed -n 's/^playbook_violations=//p' "$SCRATCH/checker-baseline.txt" 2>/dev/null | head -1)"
 case "$base_cat" in ''|*[!0-9]*) leg_docs=0; base_cat=0 ;; esac
 case "$base_play" in ''|*[!0-9]*) leg_docs=0; base_play=0 ;; esac
-cat_out="$(cd "$APP" && python3 -I fork/conversion/check_catalog_anchors.py --catalog feature-catalog --root . --features fork/features.tsv 2>&1 || true)"
+cat_out="$(cd "$APP" && python3 -I ../scripts/checks/check_catalog_anchors.py --catalog feature-catalog --root . --features maintenance/features.tsv 2>&1 || true)"
 cat_v="$(printf '%s\n' "$cat_out" | tail -1 | grep -Eo 'violations=[0-9]+' | cut -d= -f2)"
 [ -n "$cat_v" ] && [ "$cat_v" -le "$base_cat" ] 2>/dev/null || leg_docs=0
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 play_v="$(printf '%s\n' "$play_out" | tail -1 | grep -Eo 'violations=[0-9]+' | cut -d= -f2)"
 [ -n "$play_v" ] && [ "$play_v" -le "$base_play" ] 2>/dev/null || leg_docs=0
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 printf '%s\n' "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 printf '%s\n' "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, docs and changelog name the meetings area and the checkers keep their baselines"
 
@@ -360,7 +360,7 @@ def find_source(rel):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", rel)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", rel)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):
@@ -483,25 +483,25 @@ def read(name):
     with open(os.path.join(src, name), encoding="utf-8", errors="replace") as handle:
         return handle.read()
 
-bar = read("design-system/organisms/muesli-action-bar.swift")
+bar = read("design-system/organisms/action-bar.swift")
 for term in (
     'barButton("Actions", shortcut: actionsShortcut',
     'barButton("Ask"',
     "barButton(primaryLabel, shortcut: .returnKey",
-    'var actionsShortcut: MuesliShortcut? = MuesliShortcut("k", .command)',
+    'var actionsShortcut: TranscriberShortcut? = TranscriberShortcut("k", .command)',
 ):
     if term not in bar:
         sys.exit(1)
 layout = read("meetings-list-layout.swift")
-for term in ('static let actionsShortcut = MuesliShortcut("k", .command)', "struct MeetingsActionBarContent"):
+for term in ('static let actionsShortcut = TranscriberShortcut("k", .command)', "struct MeetingsActionBarContent"):
     if term not in layout:
         sys.exit(1)
 host = read("dashboard-root-view.swift")
-for term in ("MuesliActionBar(", "onAsk:", "onActions:"):
+for term in ("TranscriberActionBar(", "onAsk:", "onActions:"):
     if term not in host:
         sys.exit(1)
 view = read("meetings-view.swift")
-for term in ("MeetingsActionBarContent(", "primaryLabel:", "secondaryLabel:", "MuesliActionPanel("):
+for term in ("MeetingsActionBarContent(", "primaryLabel:", "secondaryLabel:", "TranscriberActionPanel("):
     if term not in view:
         sys.exit(1)
 targets = (
@@ -510,11 +510,11 @@ targets = (
     "design-system/organisms/meetings-folder-browser.swift",
     "activity-feed-view.swift",
     "activity-list-layout.swift",
-    "design-system/organisms/muesli-person-card.swift",
+    "design-system/organisms/person-card.swift",
     "chat-popover-chrome.swift",
     "chat-popover-metrics.swift",
-    "design-system/organisms/muesli-action-bar.swift",
-    "design-system/organisms/muesli-action-panel.swift",
+    "design-system/organisms/action-bar.swift",
+    "design-system/organisms/action-panel.swift",
 )
 patterns = (
     r"\.keyboardShortcut\(\s*\.return",

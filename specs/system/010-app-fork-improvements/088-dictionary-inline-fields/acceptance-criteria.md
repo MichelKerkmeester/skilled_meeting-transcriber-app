@@ -35,9 +35,9 @@ contextType: "implementation"
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
 | AC-001 | REQ-001 | Given the Dictionary, When it opens, Then every field of each word shows at rest | Render `17-dictionary`, `DictionaryTableTests.addedLabels` | Met | - |
-| AC-002 | REQ-002 | Given a Heard as or Write as cell, When it is edited, Then Return or leaving saves, Escape reverts then leaves, empty Heard as is refused and empty Write as clears | `MuesliInlineTableTests` commit, empty and escape tests, `DictionaryTableTests.commitAndRevert` | Met | - |
+| AC-002 | REQ-002 | Given a Heard as or Write as cell, When it is edited, Then Return or leaving saves, Escape reverts then leaves, empty Heard as is refused and empty Write as clears | `TranscriberInlineTableTests` commit, empty and escape tests, `DictionaryTableTests.commitAndRevert` | Met | - |
 | AC-003 | REQ-003 | Given a column header, When it is clicked, Then the table sorts in the column's first direction and a second click reverses, missing values last | `DictionaryTableTests.everyColumnSorts`, `headerClicks` | Met | - |
-| AC-004 | REQ-004 | Given the sort chip or the action panel, When opened, Then every column and both orders are offered | `MuesliInlineTableTests.sortWords`, render `17c-dictionary-action-panel` | Met | - |
+| AC-004 | REQ-004 | Given the sort chip or the action panel, When opened, Then every column and both orders are offered | `TranscriberInlineTableTests.sortWords`, render `17c-dictionary-action-panel` | Met | - |
 | AC-005 | REQ-005 | Given a focused Match cell, When Left or Right is pressed, Then the threshold steps one point inside its range | `DictionaryTableTests.thresholdSteps` | Met | - |
 | AC-006 | REQ-006 | Given the page, When Command-N is pressed, Then the new word row above the first word takes the caret | `DictionaryTableTests.tabWalksTheTable`, render `17-dictionary` | Met | - |
 | AC-007 | REQ-007 | Given no focused cell, When the arrows, Return, Command-K or marks are used, Then rows move and the bulk bar and context menu still work | `DictionaryTableTests.cellKeys`, layout tests, renders `17d-dictionary-bulk` and `context-menu-dictionary` | Met | - |

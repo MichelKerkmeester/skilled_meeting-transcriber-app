@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The Muesli skill now has one checked procedure for improving a recorded meeting: a quality check, a corrected reading copy, a model comparison, evidence-based speaker names and a summary review."
+description: "The Skilled Transcriber skill now has one checked procedure for improving a recorded meeting: a quality check, a corrected reading copy, a model comparison, evidence-based speaker names and a summary review."
 trigger_phrases:
   - "transcript summary improvement implementation summary"
 importance_tier: "normal"
@@ -18,7 +18,7 @@ _memory:
       - "ROUTER.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "muesli-skill-upgrade-2026-12-01"
+      session_id: "transcriber-skill-upgrade-2026-12-01"
       parent_session_id: null
     completion_pct: 100
     open_questions: []
@@ -97,8 +97,8 @@ The reading-copy command exports the dictionary with `scripts/vocabulary.py`, wh
 | Model comparison on the clip | Every model read the name right with the dictionary. `cohere-transcribe` and `parakeet-v3` read best, `apple-speech` misheard more |
 | Router on "improve the transcript and summary of the weekly sync" | Selects `references/improving-meetings.md` |
 | `validate_document.py` on the new reference | 0 issues |
-| DeepSeek review round 1 (`deepseek-flash` via `vibe`, redacted copy) | `export.json` exit_code 0, outcome finished, REQUESTED_CHANGES. Fixed here: `$DB` defined with `$HOME` in quotes, `muesli-cli` shorthand stated with its full path, one backup name for save and rollback, the quoted backup path in IMP-002, and "model is best" added so the IMP-001 prompt loads this reference |
-| Router after the fixes | "Which transcription model is best for my Muesli meetings?" selects `improving-meetings.md` and `cli-capabilities.md`. "Label the speakers in the notes of my last meeting" selects `improving-meetings.md` |
+| DeepSeek review round 1 (`deepseek-flash` via `vibe`, redacted copy) | `export.json` exit_code 0, outcome finished, REQUESTED_CHANGES. Fixed here: `$DB` defined with `$HOME` in quotes, `transcriber-cli` shorthand stated with its full path, one backup name for save and rollback, the quoted backup path in IMP-002, and "model is best" added so the IMP-001 prompt loads this reference |
+| Router after the fixes | "Which transcription model is best for my Skilled Transcriber meetings?" selects `improving-meetings.md` and `cli-capabilities.md`. "Label the speakers in the notes of my last meeting" selects `improving-meetings.md` |
 | DeepSeek review round 2 | `export.json` exit_code 0, outcome finished, COMMENTED with no P0 or P1. All eight fixes and both declines verified. Three of five P2s fixed: `DB=` moved above the table that uses it, full CLI path in the IMP-001 and IMP-002 steps, "cli help" added to the router. A first attempt failed on a backend 502 and was rerun |
 <!-- /ANCHOR:verification -->
 

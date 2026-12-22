@@ -44,8 +44,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | Atoms live in `design-system/atoms/`; their doc pages live in `muesli-app/design-system/components/`. |
-| D2 | `MuesliSwitchStyle` is landed from the recovery tree and reconciled so its on track reads `MuesliTheme.toggleAccent`. |
+| D1 | Atoms live in `design-system/atoms/`; their doc pages live in `transcriber-app/design-system/components/`. |
+| D2 | `TranscriberSwitchStyle` is landed from the recovery tree and reconciled so its on track reads `TranscriberTheme.toggleAccent`. |
 | D3 | Checkboxes stay native. |
 
 <!-- /ANCHOR:directive -->
@@ -55,11 +55,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `rg -n ': (Primitive)?ButtonStyle|: ToggleStyle' muesli-app/native/muesli-native/sources/muesli-native-app` lists only design-system files.
+- [x] `rg -n ': (Primitive)?ButtonStyle|: ToggleStyle' transcriber-app/native/sources/native-app` lists only design-system files.
 - [x] `.buttonStyle(.plain)` ratchet count falls from 76 and every remaining site is allowlisted with a reason.
-- [x] Every atom has `Kind` or `Size` enums where it has more than one look, a gallery in the render sheet and a doc page in `muesli-app/design-system/components/`.
-- [x] `MuesliSwitchStyle`'s on track reads `MuesliTheme.toggleAccent` and its doc comment names Ash, not Success Green.
-- [ ] `swift test` in `muesli-app/native/muesli-native` exits 0 and the screenshot reference comparison shows only operator-approved changes.
+- [x] Every atom has `Kind` or `Size` enums where it has more than one look, a gallery in the render sheet and a doc page in `transcriber-app/design-system/components/`.
+- [x] `TranscriberSwitchStyle`'s on track reads `TranscriberTheme.toggleAccent` and its doc comment names Ash, not Success Green.
+- [ ] `swift test` in `transcriber-app/native` exits 0 and the screenshot reference comparison shows only operator-approved changes.
 <!-- /ANCHOR:completion -->
 
 ---

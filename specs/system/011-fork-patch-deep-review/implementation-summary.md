@@ -51,24 +51,24 @@ _memory:
 
 The six shipped fork patches now carry the fixes of their deep review. The review found one P1 and 32 P2 findings. The fix phase repaired F-001 and the verified P2 findings test first. A short second review then found one more P1 in the new build gate and it is fixed too. Nothing is committed, staged or installed.
 
-### Fix phase of the Muesli fork patches 0003 to 0008
+### Fix phase of the Skilled Transcriber fork patches 0003 to 0008
 
-Seven workstreams were written by `cli-pi` on the gateway and by `cli-mistral-vibe` in the authoring clone and folded into the patch that owns each line. The hook runner kills the hook's process group on a timeout, bounds the stderr drain to 1 second and writes the payload without SIGPIPE. A late calendar auto-record is marked handled once. A dictionary import keeps an existing replacement and a failed save says so. A missing `muesli-cli` database names the path and the fix. A template import states which names it replaced and refuses a second import while one runs. A capped summary ends with one notice line. `scripts/fork.sh` gained four gates and a marker file. The 0007 patch was renamed.
+Seven workstreams were written by `cli-pi` on the gateway and by `cli-mistral-vibe` in the authoring clone and folded into the patch that owns each line. The hook runner kills the hook's process group on a timeout, bounds the stderr drain to 1 second and writes the payload without SIGPIPE. A late calendar auto-record is marked handled once. A dictionary import keeps an existing replacement and a failed save says so. A missing `transcriber-cli` database names the path and the fix. A template import states which names it replaced and refuses a second import while one runs. A capped summary ends with one notice line. `scripts/fork.sh` gained four gates and a marker file. The 0007 patch was renamed.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` | Modified | Group kill, bounded stderr drain, SIGPIPE-free payload write |
-| `muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` | Modified | Replacement merge and failed-save message |
-| `muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` | Modified | Missing database message of `meetings search` |
-| `muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` | Modified | Replaced names, in-flight guard, failed-save message |
-| `muesli-app/fork/patches/0007-chime-detection-and-late-calendar-auto-record.patch` | Removed | Renamed |
-| `muesli-app/fork/patches/0007-late-calendar-auto-record.patch` | Created | Renamed patch with the handled-once call |
-| `muesli-app/fork/patches/0008-summary-output-language-and-length-guard.patch` | Modified | Minimum cap, character-exact marker, one notice line |
-| `muesli-app/native/MuesliNative/Sources/` and `Tests/` | Modified | 8 source files and 10 test files, equal to the six patches |
-| `muesli-app/fork/markers.json` | Created | One literal per patch for the build check |
-| `muesli-app/fork/README.md` | Modified | Patch rows, key files, repin and build paragraphs |
+| `transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch` | Modified | Group kill, bounded stderr drain, SIGPIPE-free payload write |
+| `transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` | Modified | Replacement merge and failed-save message |
+| `transcriber-app/fork/patches/0005-global-search-terms-and-cli-search.patch` | Modified | Missing database message of `meetings search` |
+| `transcriber-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` | Modified | Replaced names, in-flight guard, failed-save message |
+| `transcriber-app/fork/patches/0007-chime-detection-and-late-calendar-auto-record.patch` | Removed | Renamed |
+| `transcriber-app/fork/patches/0007-late-calendar-auto-record.patch` | Created | Renamed patch with the handled-once call |
+| `transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch` | Modified | Minimum cap, character-exact marker, one notice line |
+| `transcriber-app/native/TranscriberNative/Sources/` and `Tests/` | Modified | 8 source files and 10 test files, equal to the six patches |
+| `transcriber-app/fork/markers.json` | Created | One literal per patch for the build check |
+| `transcriber-app/fork/README.md` | Modified | Patch rows, key files, repin and build paragraphs |
 | `scripts/fork.sh` | Modified | G1 repin guard, G2 test list, G3 marker check, G4 tree swap |
 | `references/cli-capabilities.md` | Modified | Missing database sentence |
 | `references/history-and-open-items.md` | Modified | Dated line of the fix phase and a corrected 0007 file name sentence |
@@ -116,7 +116,7 @@ Dispatches: `cli-pi` on `deepseek-v4.1-flash-1017` at max for the larger edits a
 | Restack | PASS: 10 commits, 9 patch files, 0001, 0002 and 0009 byte-identical to the ledger, `tree-ok` twice |
 | Whole list from the tree | PASS: `Test run with 562 tests in 24 suites passed after 1.624 seconds`, `gate exit=0`, new warnings 0 |
 | `fork.sh` harness | PASS: five `ok` lines, `grep -vc '^ok'` prints 0. `bash -n` and `shellcheck` print nothing |
-| `bash scripts/fork.sh build` | PASS: 176 seconds, then 12 seconds after the review fix. Last line `ok ... signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers` |
+| `bash scripts/fork.sh build` | PASS: 176 seconds, then 12 seconds after the review fix. Last line `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Short deep review | PASS after the second round: P0 0, P1 1 (fixed), P2 19 (notes below) |
 | `validate.sh --strict` | See the final run in the session report |
 <!-- /ANCHOR:verification -->

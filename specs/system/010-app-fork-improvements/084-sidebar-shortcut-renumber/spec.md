@@ -91,13 +91,13 @@ as the second row.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-order.swift` | Modify | Keys from the saved order |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift` | Modify | Pass the saved order to hints and tooltips |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/app-delegate.swift` | Modify | Rebuild View menu items on an order change |
-| `muesli-app/native/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift` | Modify | Position and renumber tests |
-| `muesli-app/native/muesli-native/tests/muesli-tests/meetings-activity-tests.swift` | Modify | Command-3 now opens the third row only |
-| `muesli-app/native/muesli-native/tests/muesli-tests/zoom-menu-tests.swift`, `standard-menu-shortcut-tests.swift` | Modify | Dictations and Meetings keys follow the saved order |
-| `muesli-app/feature-catalog/`, `muesli-app/manual-testing-playbook/`, `muesli-app/design-system/README.md`, `muesli-app/changelog/v0.8.6-fork.1.md` | Modify | Describe the new numbering |
+| `transcriber-app/native/sources/native-app/sidebar-order.swift` | Modify | Keys from the saved order |
+| `transcriber-app/native/sources/native-app/sidebar-view.swift` | Modify | Pass the saved order to hints and tooltips |
+| `transcriber-app/native/sources/native-app/app-delegate.swift` | Modify | Rebuild View menu items on an order change |
+| `transcriber-app/native/tests/transcriber-tests/sidebar-layout-tests.swift` | Modify | Position and renumber tests |
+| `transcriber-app/native/tests/transcriber-tests/meetings-activity-tests.swift` | Modify | Command-3 now opens the third row only |
+| `transcriber-app/native/tests/transcriber-tests/zoom-menu-tests.swift`, `standard-menu-shortcut-tests.swift` | Modify | Dictations and Meetings keys follow the saved order |
+| `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/`, `transcriber-app/design-system/README.md`, `transcriber-app/changelog/v0.8.6-fork.1.md` | Modify | Describe the new numbering |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,7 +117,7 @@ as the second row.
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-003 | No key is bound twice, Command-3 included | The Timeline redirect test finds exactly one Command-3 item |
-| REQ-004 | The docs name the new numbering | `rg -n 'Command-6 selects' muesli-app` returns nothing |
+| REQ-004 | The docs name the new numbering | `rg -n 'Command-6 selects' transcriber-app` returns nothing |
 <!-- /ANCHOR:requirements -->
 
 ---

@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/047` at `459bdae`; `~/muesli-recovery/047-base` is a clean checkout for the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-047` |
-| **Work folder** | `~/muesli-recovery/047-work`: scripts, gate and render logs, mockup renders, before and after renders, comparison images |
+| **Clone** | `~/transcriber-recovery/047` at `459bdae`; `~/transcriber-recovery/047-base` is a clean checkout for the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-047` |
+| **Work folder** | `~/transcriber-recovery/047-work`: scripts, gate and render logs, mockup renders, before and after renders, comparison images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
-The mockup CSS gives the numbers. Two tokens (`listHairline`, `listBorder`) and the shared pieces in `muesli-list-components.swift` carry most of them, so every list screen follows at once. Each screen then gets its own layout fixes, in the order of the audit's ranking.
+The mockup CSS gives the numbers. Two tokens (`listHairline`, `listBorder`) and the shared pieces in `list-components.swift` carry most of them, so every list screen follows at once. Each screen then gets its own layout fixes, in the order of the audit's ranking.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -52,10 +52,10 @@ The mockup CSS gives the numbers. Two tokens (`listHairline`, `listBorder`) and 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `MuesliKeyCap` and `MuesliShortcutHint`: one cap per shortcut.
-- `MuesliListMetrics`, `MuesliListSectionHeader`, `.muesliListSearchBar()`, `.muesliScopeChip()` and the bare `muesliField` chrome: the list numbers in one place.
-- `MuesliActionBar` with an optional secondary action, wired through `MeetingsListChrome.secondaryRequest`.
-- `MuesliActionPanel`: filter on top, groups split by hairlines, the Return cap on the highlighted row.
+- `TranscriberKeyCap` and `TranscriberShortcutHint`: one cap per shortcut.
+- `TranscriberListMetrics`, `TranscriberListSectionHeader`, `.transcriberListSearchBar()`, `.transcriberScopeChip()` and the bare `transcriberField` chrome: the list numbers in one place.
+- `TranscriberActionBar` with an optional secondary action, wired through `MeetingsListChrome.secondaryRequest`.
+- `TranscriberActionPanel`: filter on top, groups split by hairlines, the Return cap on the highlighted row.
 - `SidebarSection`, `SidebarOrder` and `SidebarMetrics`: grouping, saved order and row height.
 - `TodayOverviewBand.columns(forWidth:)`, `TodayCardView` and `TodayDayLine`: the band as one row.
 - `MeetingDetailHeaderLogic`: the 48 point header and the title width.

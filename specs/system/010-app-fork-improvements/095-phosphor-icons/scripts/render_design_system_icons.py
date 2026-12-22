@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the Icons section of app/design-system/muesli-design-system.html from mapping.tsv.
+"""Regenerate the Icons section of app/design-system/design-system.html from mapping.tsv.
 
 The block lives between the icons:start and icons:end comments. Rerun after the mapping changes.
 Usage: render_design_system_icons.py <mapping.tsv> <design-system.html> <phosphor upstream dir>

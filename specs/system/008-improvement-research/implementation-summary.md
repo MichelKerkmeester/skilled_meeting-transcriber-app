@@ -1,10 +1,10 @@
 ---
-title: "Implementation Summary: Muesli improvement research"
+title: "Implementation Summary: Skilled Transcriber improvement research"
 description: "Five small fixes landed: a success-only export move, a complete rollback rule, a warning for unread action sections, a safe export folder path and a database-safe gitignore. Each one was proven against a throwaway fixture."
 trigger_phrases:
-  - "muesli quick wins summary"
-  - "muesli quick wins"
-  - "muesli export move fix"
+  - "Skilled Transcriber quick wins summary"
+  - "Skilled Transcriber quick wins"
+  - "Skilled Transcriber export move fix"
 importance_tier: "normal"
 contextType: "general"
 _memory:

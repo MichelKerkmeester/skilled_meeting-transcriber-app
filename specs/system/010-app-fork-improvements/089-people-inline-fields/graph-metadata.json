@@ -51,18 +51,18 @@
       "implementation-summary.md",
       "scripts/done-check.sh",
       "mockups/option-a-finder-list.html",
-      "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
-      "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/people-table.swift",
-      "app/muesli-native/sources/muesli-native-app/people-view.swift",
-      "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
-      "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
-      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
-      "app/muesli-native/tests/muesli-tests/people-table-tests.swift",
-      "scripts/fork.sh"
+      "app/native/sources/transcriber-core/speaker-identity-store.swift",
+      "app/native/sources/native-app/people-table-layout.swift",
+      "app/native/sources/native-app/people-table.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/people-view-model.swift",
+      "app/native/sources/native-app/people-list-layout.swift",
+      "app/native/sources/native-app/person-voice-detail-view.swift",
+      "app/native/sources/native-app/list-keyboard.swift",
+      "app/native/sources/native-app/shortcuts-table-layout.swift",
+      "app/native/tests/transcriber-tests/people-table-tests.swift",
+      "app/design-system/README.md",
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [
       {
@@ -116,73 +116,73 @@
       {
         "name": "speaker-identity-store.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+        "path": "app/native/sources/transcriber-core/speaker-identity-store.swift",
         "source": "derived"
       },
       {
         "name": "people-table-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
+        "path": "app/native/sources/native-app/people-table-layout.swift",
         "source": "derived"
       },
       {
         "name": "people-table.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-table.swift",
+        "path": "app/native/sources/native-app/people-table.swift",
         "source": "derived"
       },
       {
         "name": "people-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "path": "app/native/sources/native-app/people-view.swift",
         "source": "derived"
       },
       {
         "name": "people-view-model.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
+        "path": "app/native/sources/native-app/people-view-model.swift",
         "source": "derived"
       },
       {
         "name": "people-list-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
+        "path": "app/native/sources/native-app/people-list-layout.swift",
         "source": "derived"
       },
       {
         "name": "person-voice-detail-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
+        "path": "app/native/sources/native-app/person-voice-detail-view.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-inline-table.swift",
+        "name": "list-keyboard.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-list-keyboard.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
+        "path": "app/native/sources/native-app/list-keyboard.swift",
         "source": "derived"
       },
       {
         "name": "shortcuts-table-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+        "path": "app/native/sources/native-app/shortcuts-table-layout.swift",
         "source": "derived"
       },
       {
         "name": "people-table-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/people-table-tests.swift",
+        "path": "app/native/tests/transcriber-tests/people-table-tests.swift",
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The shipped People page was a keyboard list of a name and two gray counts",
     "created_at": "2026-12-17T13:35:00Z",
-    "last_save_at": "2026-12-18T21:45:07.547Z",
+    "last_save_at": "2026-12-21T23:51:12.931Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2957a22b8190c74dd778ecfda394ceb15e11e3d267fb092d227d9d79d730c6df",
+    "source_fingerprint": "sha256:2ad07199616ad070914107c8929ccbb9fdf585805af68c8a691e5d0fcd7af3c5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0518efff7716564895919b36f1d1b2859f018422b8da620c4e3fce470753924b",
-      "plan.md": "97d9f979b12217f1a6092416295ea574010d12bf07f7c2af06843ec4c1427bd8",
-      "tasks.md": "492deca2070e3c142a76b9d3874f09f26d35879a93058c764f76ae4239b43107",
-      "implementation-summary.md": "1cb6554cf166a4dbcda76f6e6dd11f80e6b5485c05f32bdef01aa3051ed2ab8a"
+      "spec.md": "8c4eb17d92b9597f01f5c11277d81509f2357f6dba2d850122d23ea3c0f7580f",
+      "plan.md": "a965f7c9627b2f8ce05d05d1f73fec31293b56ba6de4d72ef199a46f98261a09",
+      "tasks.md": "01df54f5c627ee6e15215c176a002bb6f2478397ab6d32c1c5d5714f2f46746d",
+      "implementation-summary.md": "67e8ce81ece49328566740bb6e5ec200b97b79e87b79b949871d0a511e0803dc"
     },
     "last_active_child_id": null,
     "last_active_at": null

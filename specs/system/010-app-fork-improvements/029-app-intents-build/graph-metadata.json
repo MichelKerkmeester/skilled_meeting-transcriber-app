@@ -47,9 +47,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -95,19 +93,13 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -132,12 +124,6 @@
       },
       {
         "name": "App Intents",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -195,11 +181,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Apple Development",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "`scripts/fork.sh build` sets `MUESLIUSEXCODEBUILD=0`, so `buildnativeapp.sh` compiles the app with `swift build`",
+    "causal_summary": "`scripts/fork.sh build` sets `TRANSCRIBERUSEXCODEBUILD=0`, so `buildnativeapp.sh` compiles the app with `swift build`",
     "created_at": "2026-12-06T15:19:37Z",
-    "last_save_at": "2026-12-18T20:09:42.366Z",
+    "last_save_at": "2026-12-21T23:50:56.831Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,14 +209,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dee8e4cb316372a8381611c4ae3ced2d6897eff2e3c70f96547a1c24bcb50f3e",
+    "source_fingerprint": "sha256:c15b662a0e3f199986e556d28a81af132b086c1cf3e825a567530b8c964bf2a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a818d2cd2e3df5cb445844ce716da280530cfa759a3298eb962cc92cc682f7ac",
-      "plan.md": "c0004fec63a4da08411fa14499b3dc5c89b0efd58f6da60f74a4da15cbc2bf6d",
-      "tasks.md": "067f4da2d03f80d03eb40c9ea70fd5f133c3d6fcc4734111ca416b716ab8e28b",
+      "spec.md": "0f8658a29682fd4d914d668500a6cb118ba509e307324ce1631473fab030b878",
+      "plan.md": "3bfe61da666b49d2fac8060ef79937b90bb489ed2c3eadcd673990e32f7a8695",
+      "tasks.md": "f96a648737af71f0da5ac0a81aeac3fe52166d4ea3da4d9fb9e485d466edd4c2",
       "decision-record.md": "09425aded8feba0a805f215cb1d4f2e5d8637ccbc753c5a435a560115e8ab6fd",
-      "implementation-summary.md": "e4df34f2aeb1b331f8e582cee4f20c551f05eb48718fb7c8ae27c5dd3ef96497"
+      "implementation-summary.md": "4aa4112a58cfb33b7a682806e2341fa2e996f05b196f7035c93294edf6a7bec2"
     },
     "last_active_child_id": null,
     "last_active_at": null

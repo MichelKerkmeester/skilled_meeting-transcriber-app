@@ -53,15 +53,15 @@ Every list page opens with one header block whose first row is the action bar, P
 
 ```text
 # At the base 4f407c7c
-$ git show 4f407c7c:app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift | grep -n "detailSize"
+$ git show 4f407c7c:app/native/sources/native-app/design-system/organisms/action-bar.swift | grep -n "detailSize"
 11:    static var detailSize: CGFloat { rem(12) }
-187:                        .font(MuesliTheme.font(size: MuesliActionBarMetrics.detailSize, weight: .medium))
+187:                        .font(TranscriberTheme.font(size: TranscriberActionBarMetrics.detailSize, weight: .medium))
 
-$ git show 4f407c7c:app/muesli-native/sources/muesli-core/speaker-identity-store.swift | grep -n "MAX(" | head -5
+$ git show 4f407c7c:app/native/sources/transcriber-core/speaker-identity-store.swift | grep -n "MAX(" | head -5
 1136:                       MAX(CAST(COALESCE(strftime('%s', m.start_time), v.created_at) AS REAL))
 ```
 
-The title size was `rem(12)` passed to `MuesliTheme.font(size:)`, which multiplies by the zoom again. Last met came from the single `MAX` over the voiceprint join (`v.created_at`), so a meeting linked by participant or assignment never moved it, while the count and the folded list read every route.
+The title size was `rem(12)` passed to `TranscriberTheme.font(size:)`, which multiplies by the zoom again. Last met came from the single `MAX` over the voiceprint join (`v.created_at`), so a meeting linked by participant or assignment never moved it, while the count and the folded list read every route.
 
 <!-- /ANCHOR:measured-behavior -->
 
@@ -72,7 +72,7 @@ The title size was `rem(12)` passed to `MuesliTheme.font(size:)`, which multipli
 
 ### In Scope
 
-- Add `MuesliActionBarPlacement` (`header`, `headerWithRule`, `footer`) and draw the list pages' bar as their first row, once in the dashboard host and once per page that hosts its own bar, with the title in `calloutSemibold`.
+- Add `TranscriberActionBarPlacement` (`header`, `headerWithRule`, `footer`) and draw the list pages' bar as their first row, once in the dashboard host and once per page that hosts its own bar, with the title in `calloutSemibold`.
 - Drop the Actions panel from the header bar's Actions button through the shared overlay and inset.
 - Align the People columns, give folded meetings an indent guide, Last met dates and a visible Show N more button, keep the plate inside the list, and read Last met from every meeting route.
 - Let a person's email be set, changed and cleared by hand in the row and through Edit email, stored as the person's own identifier, validated inline and never replaced by calendar sync.
@@ -89,15 +89,15 @@ The title size was `rem(12)` passed to `MuesliTheme.font(size:)`, which multipli
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | Placement enum, header surface and rule, `calloutSemibold` title |
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Panel alignment and inset per placement |
-| `app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | The list screens' bar as a top inset of the detail column |
+| `app/native/sources/native-app/design-system/organisms/action-bar.swift` | Placement enum, header surface and rule, `calloutSemibold` title |
+| `app/native/sources/native-app/design-system/organisms/action-panel.swift` | Panel alignment and inset per placement |
+| `app/native/sources/native-app/dashboard-root-view.swift` | The list screens' bar as a top inset of the detail column |
 | `dictionary-view.swift`, `meeting-templates-view.swift`, `models-view.swift`, `shortcuts-view.swift`, `insights-view.swift`, `meetings-view.swift` | Bar as first row, panel from the top |
 | `global-search-panel.swift`, `meeting-detail-view.swift`, `chat-popover-chrome.swift` | `footer` placement |
 | `people-view.swift`, `people-table.swift`, `people-table-layout.swift`, `people-list-layout.swift`, `people-view-model.swift` | Column alignment, folded rows, email edit, Last met |
-| `design-system/organisms/muesli-editable-table.swift`, `muesli-inline-table-layout.swift` | Trailing columns, child row styles, guide and value detail |
-| `app/muesli-native/sources/muesli-core/speaker-identity-store.swift`, `dictation-store.swift` | Manual email, last meeting by person, calendar guard |
-| `app/muesli-native/tests/muesli-tests/*`, `scripts/fork.sh` | `ActionBarHeaderTests`, People and Templates tests, render fixtures and two new shots |
+| `design-system/organisms/editable-table.swift`, `inline-table-layout.swift` | Trailing columns, child row styles, guide and value detail |
+| `app/native/sources/transcriber-core/speaker-identity-store.swift`, `dictation-store.swift` | Manual email, last meeting by person, calendar guard |
+| `app/native/tests/transcriber-tests/*`, `scripts/fork.sh` | `ActionBarHeaderTests`, People and Templates tests, render fixtures and two new shots |
 | `app/design-system/*`, `app/feature-catalog/*`, `app/manual-testing-playbook/*`, `app/changelog/v0.1.1.0.md`, `app/assets/screenshots/*` | Docs and renders |
 <!-- /ANCHOR:scope -->
 

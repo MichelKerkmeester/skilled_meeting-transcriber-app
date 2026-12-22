@@ -43,8 +43,8 @@ This is **Phase 85** of the app fork improvements specification. It is an operat
 
 **Dependencies**:
 - The investigation report at `scratch/report.md`
-- The injected clock pattern at `tests/muesli-tests/computer-use-settings-tests.swift:663`
-- The capturing notification fake at `tests/muesli-tests/speaker-cross-process-tests.swift:225`
+- The injected clock pattern at `tests/transcriber-tests/computer-use-settings-tests.swift:663`
+- The capturing notification fake at `tests/transcriber-tests/speaker-cross-process-tests.swift:225`
 - Landing before q074 moves the test files
 
 **Deliverables**:
@@ -112,12 +112,12 @@ Baseline at HEAD 5056175: 213 filters, 2,321 tests in 213 suites.
 - Parallel `--num-workers` process splitting. The report recommends against it before proposals 2.1 to 2.3 land.
 - Filter splitting for speed and measuring the AIElementsSwift package time. Not in this phase.
 - A full per-test redundancy pass over all 2,321 gate tests. The report did not assess it.
-- The kept-on-purpose checks: `ui-polish-convention-tests.swift`, `muesli-neutral-accent-tests.swift`, `fork-query-plan-tests.swift`, and the exclusivity scan and UI-to-catalog completeness check at `computer-use-settings-tests.swift:902, 990`.
+- The kept-on-purpose checks: `ui-polish-convention-tests.swift`, `neutral-accent-tests.swift`, `fork-query-plan-tests.swift`, and the exclusivity scan and UI-to-catalog completeness check at `computer-use-settings-tests.swift:902, 990`.
 - Any change to the meeting library, its database or the operator's settings.
 
 ### Files to Change
 
-Path note: `S` is `muesli-app/native/muesli-native/sources/muesli-native-app/`, `C` is `muesli-app/native/muesli-native/sources/muesli-cli/` and `T` is `muesli-app/native/muesli-native/tests/muesli-tests/`.
+Path note: `S` is `transcriber-app/native/sources/native-app/`, `C` is `transcriber-app/native/sources/transcriber-cli/` and `T` is `transcriber-app/native/tests/transcriber-tests/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -135,7 +135,7 @@ Path note: `S` is `muesli-app/native/muesli-native/sources/muesli-native-app/`, 
 | `T/meeting-recording-writer-tests.swift` | Modify | Proposal 8 replaces the source-order check at line 107 |
 | `T/feedback-capture-transcript-tests.swift` | Modify | Proposal 8 drops `resultLogs.count == 8` at line 785 and keeps the `allSatisfy` guard |
 | `T/update-failure-guidance-tests.swift` | Modify | Proposal 8 folds the five `...Source()` helpers at lines 258-320 into one `source(_ file:)` |
-| `T/models-tests.swift`, `T/muesli-zoom-tests.swift` | Modify | Proposal 8 removes only raw value literal checks that are not persisted or cross-process contracts |
+| `T/models-tests.swift`, `T/zoom-tests.swift` | Modify | Proposal 8 removes only raw value literal checks that are not persisted or cross-process contracts |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -150,7 +150,7 @@ Path note: `S` is `muesli-app/native/muesli-native/sources/muesli-native-app/`, 
 | REQ-001 | Proposal 1: raise the non-timeout hook test timeout from 5 s to 60 s. Timeout tests keep 1 s. | `rg -n 'meetingHookTimeoutSeconds = 5' T/meeting-hook-runner-tests.swift` prints nothing and `swift test --filter MeetingHookRunnerTests` passes |
 | REQ-002 | Proposal 2: add the relay subscription seam, rewrite the relay save test to call the handler directly and delete `liveEnvironmentPostsTheRelayNotice`. Let `live` take a `Poster` seam and keep the notice name and flag contract. | The seam test and the `RecordingPoster` test pass. `rg -n 'liveEnvironmentPostsTheRelayNotice' T/dictionary-cli-write-tests.swift` prints nothing. No system bus notice is posted in the gate |
 | REQ-003 | Proposal 3: the stdin writer runs at normal priority and stays asynchronous. Add a test that covers payload delivery and a hook that never reads stdin. | `rg -n 'qos: \\.utility' S/meeting-hook-runner.swift` prints nothing and `swift test --filter MeetingHookRunnerTests` passes, including the new test |
-| REQ-004 | Proposal 4: one build cache per source tree in `scripts/fork.sh`, with `MUESLI_FORK_CACHE` still an override. | A base run and a head run use different cache paths, a second run in the same tree shows no cold rebuild, and `bash scripts/fork.sh build` prints `ok` |
+| REQ-004 | Proposal 4: one build cache per source tree in `scripts/fork.sh`, with `TRANSCRIBER_FORK_CACHE` still an override. | A base run and a head run use different cache paths, a second run in the same tree shows no cold rebuild, and `bash scripts/fork.sh build` prints `ok` |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -158,7 +158,7 @@ Path note: `S` is `muesli-app/native/muesli-native/sources/muesli-native-app/`, 
 |----|-------------|---------------------|
 | REQ-005 | Proposal 5: second serial test run for timing-sensitive suites as a stopgap. Re-check after proposals 1, 2 and 6 land and keep or drop it with the reason recorded. | The gate log shows the second serial run on the same scratch path with no rebuild, or `implementation-summary.md` records why the stopgap was dropped |
 | REQ-006 | Proposal 6: inject the clock and timer into `StreamingVadController` and drive the tests with the fake. | `swift test --filter StreamingVadControllerTests` passes. The two named flaky tests pass. The suite drops about 14 s of real sleep |
-| REQ-007 | Proposal 7: the speaker cross-process suite uses `CapturingDistributedCenter`. Remove the repost-and-count machinery from gate tests and keep at most one opt-in live test behind `MUESLI_LIVE_IPC == "1"`. | `swift test --filter SpeakerCrossProcessTests` passes with no system bus posts in the gate. `rg` finds the round counting and reposting gone from gate tests |
+| REQ-007 | Proposal 7: the speaker cross-process suite uses `CapturingDistributedCenter`. Remove the repost-and-count machinery from gate tests and keep at most one opt-in live test behind `TRANSCRIBER_LIVE_IPC == "1"`. | `swift test --filter SpeakerCrossProcessTests` passes with no system bus posts in the gate. `rg` finds the round counting and reposting gone from gate tests |
 | REQ-008 | Proposal 8: remove the exact-source-text checks, the `resultLogs.count == 8` count and the repost-and-count logic. Keep shipped-bug guards and contract raw values. | The named surviving tests pass. `rg -n 'resultLogs.count == 8' T/feedback-capture-transcript-tests.swift` prints nothing. `update-failure-guidance-tests.swift` has one `source(_ file:)` helper and the shipped-bug checks stay |
 
 ### What Must Not Be Lost
@@ -171,7 +171,7 @@ Path note: `S` is `muesli-app/native/muesli-native/sources/muesli-native-app/`, 
 | `sessionRetainsCleanedMicAndFlushesBeforeFinalization` at `T/meeting-recording-writer-tests.swift:107` | Raw mic reaches the recording, or pause and stop finalize before the cleaned stream flushes | New behavioral test on a fake writer, or the existing test right after it, `recording mixes delayed cleaned mic and retains partial AEC frames across pause and stop` at `T/meeting-recording-writer-tests.swift:130`, after it is read and confirmed to cover the order |
 | `resultLogs.count == 8` at `T/feedback-capture-transcript-tests.swift:785` | Transcript text appears in result logs | The same test `transcriptionResultLogsDoNotIncludeText` keeps its `allSatisfy` guard |
 | Five `...Source()` helpers at `T/update-failure-guidance-tests.swift:258-320` | A shipped update-failure bug returns | One `source(_ file:)` helper keeps the shipped-bug guard tests, among them `Sparkle focus handling activates without manually ordering app windows` and `Sparkle delegate cannot leave the About UI checking forever` |
-| Raw value literals at `T/models-tests.swift:3934-3937`, `T/dictionary-external-change-tests.swift:77` and `T/muesli-zoom-tests.swift:54` | A persisted or cross-process raw value changes without notice | Keep every value that is a persisted or cross-process contract. The notice name at `T/dictionary-external-change-tests.swift:77` stays under `noticeIsPostedForImmediateDelivery`. Delete only values that are not contracts and record each decision in `implementation-summary.md` |
+| Raw value literals at `T/models-tests.swift:3934-3937`, `T/dictionary-external-change-tests.swift:77` and `T/zoom-tests.swift:54` | A persisted or cross-process raw value changes without notice | Keep every value that is a persisted or cross-process contract. The notice name at `T/dictionary-external-change-tests.swift:77` stays under `noticeIsPostedForImmediateDelivery`. Delete only values that are not contracts and record each decision in `implementation-summary.md` |
 <!-- /ANCHOR:requirements -->
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Graph loop for iterative Muesli UI and UX improvement"
+title: "Implementation Plan: Graph loop for iterative Skilled Transcriber UI and UX improvement"
 description: "Drafts a /deep:loop graph with one rotation child loop per UI node and a bash verify helper, checked by loop.cjs check and strict spec validation."
 trigger_phrases:
   - "ui ux improvement loop plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Graph loop for iterative Muesli UI and UX improvement
+# Implementation Plan: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -91,7 +91,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | `loop.cjs` | Internal | Green | No loop runs |
-| `muesli-cli ui` (node 058) | Internal | Yellow, not landed | Real-window checks wait |
+| `transcriber-cli ui` (node 058) | Internal | Yellow, not landed | Real-window checks wait |
 <!-- /ANCHOR:dependencies -->
 
 ---

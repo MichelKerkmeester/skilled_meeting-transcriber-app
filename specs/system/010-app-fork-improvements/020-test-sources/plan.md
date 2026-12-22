@@ -20,10 +20,10 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, Python 3 for the conversion tools |
-| **Framework** | The tools in `muesli-app/fork/conversion/`, the four routes of `../spec.md` as executors |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, Python 3 for the conversion tools |
+| **Framework** | The tools in `transcriber-app/fork/conversion/`, the four routes of `../spec.md` as executors |
 | **Storage** | None. The phase changes source text and docs only |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with the whole filter list of `scripts/fork.sh`. Baseline 764 tests in 35 suites before the guard suites of phase 013 |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with the whole filter list of `scripts/fork.sh`. Baseline 764 tests in 35 suites before the guard suites of phase 013 |
 
 ### Overview
 The orchestrator seeds a work copy from the tree and applies the mechanical layer to the 245 files with `apply_mechanical.py`. It then cuts the list into slices, opens one worktree per slice and dispatches 8 workers at a time. Each worker does the judgement layer of its slice. The orchestrator checks and merges each slice, proves the whole phase with `logic_diff.py`, runs the gate against the work copy and lands the change in the tree.
@@ -31,11 +31,11 @@ The orchestrator seeds a work copy from the tree and applies the mechanical laye
 ### Carried Artifact
 - **Artifact**: one commit on `main`, made by the last task on the operator's go-ahead. No patch file is saved
 - **Size estimate**: L. 245 files changed, comments and blank lines only
-- **Built in**: the work copy `$A`, a throwaway git folder seeded from the tree. `land` applies its one diff to `muesli-app/`
+- **Built in**: the work copy `$A`, a throwaway git folder seeded from the tree. `land` applies its one diff to `transcriber-app/`
 - **Shares files with**: no other comment phase. It does change files that phase 015 renamed, so it is reverted before that phase's commits
 
 ### Unknowns
-- The share of comments that need a judgement edit is not measured. The mechanical counts are: 122 lowercase starts and 336 trailing comments in the whole app, as `convention_check.py muesli-app` counts them.
+- The share of comments that need a judgement edit is not measured. The mechanical counts are: 122 lowercase starts and 336 trailing comments in the whole app, as `convention_check.py transcriber-app` counts them.
 - Whether a `go` worker stays out of the shell without `--auto` is confirmed for one edit only. The brief bans the shell and `slice_merge` rejects stray files.
 <!-- /ANCHOR:summary -->
 
@@ -46,8 +46,8 @@ The orchestrator seeds a work copy from the tree and applies the mechanical laye
 
 ### Definition of Ready
 - [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/019-app-sources-n-w/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Observed 2026-12-07: `prev-ok`, HEAD `070d27b`
-- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`. Observed 2026-12-07: `Ran 244 tests` and `OK`
-- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Observed 2026-12-07: it printed nothing
+- [x] `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` ends with `OK`. Observed 2026-12-07: `Ran 244 tests` and `OK`
+- [x] `git status --short -- transcriber-app scripts/fork.sh` prints nothing. Observed 2026-12-07: it printed nothing
 
 ### Definition of Done
 - [ ] All acceptance criteria met. Open on 2026-12-07: AC-002, AC-005 and AC-006 wait for the commit
@@ -78,7 +78,7 @@ File list, then mechanical layer in the work copy, then slices, then one worker 
 
 The names and the wording below are binding.
 
-- **Scope.** `scratch/files.txt` is the output of `python3 -I "$K/plan_slices.py" list "$A" 'native/MuesliNative/Tests/**' and 'native/AIElementsSwift/Tests/**'`. It must hold 245 paths by the planning count, and the run on 2026-12-07 measured 247 paths. The exclusion list of phase 013 is applied by the tool.
+- **Scope.** `scratch/files.txt` is the output of `python3 -I "$K/plan_slices.py" list "$A" 'native/TranscriberNative/Tests/**' and 'native/AIElementsSwift/Tests/**'`. It must hold 245 paths by the planning count, and the run on 2026-12-07 measured 247 paths. The exclusion list of phase 013 is applied by the tool.
 - **Mechanical layer first.** `python3 -I "$K/apply_mechanical.py" --repo "$A" --files scratch/files.txt --renames "$K/renames.json"` runs in the work copy and is committed there as `wip-mechanical`, so every slice worktree starts from it. Before `land`, `git -C "$A" reset --soft HEAD~1` folds that commit back into the index, so one diff holds both layers.
 - **Header name.** The `// MODULE:` name is the main type of the file. For a file that phase 015 renamed it is read from `renames.json`: the old stem. `apply_mechanical.py --renames` reads the map since 2026-12-07, so no copy staged under the old names is needed. The tool prints `header <path>: <name>` for each header it writes.
 - **Slices.** `python3 -I "$K/plan_slices.py" slices scratch/files.txt --max-lines 3000 --executors vibe,go > scratch/slices.tsv`. Each row is slice id, executor, line total and the paths. A file longer than the limit is a slice of its own. Slices alternate between the executors by descending size, so both get the same load.
@@ -88,9 +88,9 @@ The names and the wording below are binding.
 - **Second reader.** After `slice_check` and before `slice_merge`, a route that runs a different model reads the reworded comments of the slice for changed meaning. The paragraph Second reader below is binding. Its record is `scratch/reader.tsv`.
 - **Proof.** After the last merge and the soft reset: `python3 -I "$K/logic_diff.py" --repo "$A" --base HEAD --worktree | tail -n 1` prints `logic_changes=0 files_checked=245` by the planning count, measured as `logic_changes=0 files_checked=247` on 2026-12-07, and `python3 -I "$K/convention_check.py" "$A" --scope scratch/files.txt | tail -n 1` prints `violations=0`. Both lines go into `scratch/proof.txt`.
 - **License guard.** `git -C "$A" diff --cached HEAD | grep -E '^-' | grep -vE '^--- (a/|/dev/null)' | grep -ciE 'copyright|licen[sc]e|vendored from|adapted from|ported from|generated by|swift-tools-version'` prints 0. The guard counts removed lines, and a changed line shows as a removed one. An added line that holds such a word, such as a header whose name holds `License`, is not counted. The operator chose this wording on 2026-12-07: `Count removed or changed lines`.
-- **Land.** `land "test-sources"` commits in the work copy, applies that diff to `muesli-app/` with `git apply` and prints `tree-ok`. Then `delta_check | tail -n 1` prints `delta=same`, because comments are invisible to it.
-- **README line.** One line in the change table of `muesli-app/fork/README.md`: the phase, what it changed and that it changed comments only.
-- **Rollback.** Before the commit: run `git restore --staged --worktree -- muesli-app` and remove the files that `git status --short -- muesli-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
+- **Land.** `land "test-sources"` commits in the work copy, applies that diff to `transcriber-app/` with `git apply` and prints `tree-ok`. Then `delta_check | tail -n 1` prints `delta=same`, because comments are invisible to it.
+- **README line.** One line in the change table of `transcriber-app/fork/README.md`: the phase, what it changed and that it changed comments only.
+- **Rollback.** Before the commit: run `git restore --staged --worktree -- transcriber-app` and remove the files that `git status --short -- transcriber-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
 - **No install.** The phase ends at the staged build. Install point E follows phase 026.
 
 ### Orchestration and Delegation
@@ -172,12 +172,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 **Review route.** The review never runs in this repository. It runs in a scratch clone, by the operator's answer of 2026-12-07: `Link inside a scratch clone`. Phase 016 ran it this way first, as part 09.
 
@@ -202,10 +202,10 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `native/MuesliNative/Tests/**` and `native/AIElementsSwift/Tests/**` | Source of the fork, renamed by phase 015 | comments and blank lines change | `logic_diff.py` prints `logic_changes=0` |
+| `native/TranscriberNative/Tests/**` and `native/AIElementsSwift/Tests/**` | Source of the fork, renamed by phase 015 | comments and blank lines change | `logic_diff.py` prints `logic_changes=0` |
 | Vendored and generated files of the exclusion list | Third-party text with license lines | unchanged | `git -C "$A" diff --cached --name-only HEAD` names none of them |
 | `scripts/fork.sh` `TEST_FILTERS` | The gate list | unchanged | `gate_list` equals the list in `scratch/baseline.txt` of phase 013 |
-| `muesli-app/fork/conversion/fork-delta.txt` | The code files whose logic differs from the upstream base | unchanged | `delta_check` prints `delta=same` |
+| `transcriber-app/fork/conversion/fork-delta.txt` | The code files whose logic differs from the upstream base | unchanged | `delta_check` prints `delta=same` |
 | Tests that read source files by name | `ComputerUseSettingsTests`, `UpdateFailureGuidanceTests`, `FeedbackCaptureTranscriptTests` and `MeetingRecordingWriterTests` open source files and assert on their text | guarded | They are in the gate list since phase 013 and pass |
 <!-- /ANCHOR:affected-surfaces -->
 
@@ -246,7 +246,7 @@ The gate is `gate "$(gate_list)"`, the whole list of `scripts/fork.sh` with the 
 | Phase 013 tools and conventions file | Internal | Planned | No slice can be checked and the phase stops |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
 | `codex-cli` with `gpt-6-luna` for the second reader | External | Read-only canary green on 2026-12-06 | No slice with a reworded comment can merge, and the phase stops and reports |
-| Network access to `github.com/Muesli-HQ/muesli` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->
@@ -257,7 +257,7 @@ The gate is `gate "$(gate_list)"`, the whole list of `scripts/fork.sh` with the 
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The gate fails after `land`, the build fails or the review finds a logic change.
-- **Procedure**: Before the commit: run `git restore --staged --worktree -- muesli-app` and remove the files that `git status --short -- muesli-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase. The comment phases change disjoint files, so this one reverts without the others.
+- **Procedure**: Before the commit: run `git restore --staged --worktree -- transcriber-app` and remove the files that `git status --short -- transcriber-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase. The comment phases change disjoint files, so this one reverts without the others.
 <!-- /ANCHOR:rollback -->
 
 ---

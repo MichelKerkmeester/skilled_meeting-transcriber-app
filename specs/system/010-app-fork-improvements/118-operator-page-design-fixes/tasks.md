@@ -28,10 +28,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Header action bar
 
-- [x] T001 `MuesliActionBarPlacement` with header, header with rule and footer, the title in `calloutSemibold`. Evidence: `muesli-action-bar.swift`, `ActionBarHeaderTests`
+- [x] T001 `TranscriberActionBarPlacement` with header, header with rule and footer, the title in `calloutSemibold`. Evidence: `action-bar.swift`, `ActionBarHeaderTests`
 - [x] T002 The dashboard draws the list screens' bar as a top inset of the detail column. Evidence: `dashboard-root-view.swift` `headerBar`, `ActionBarHeaderTests`
 - [x] T003 Dictionary, Templates, Models, Shortcuts and Insights lead with their bar, and global search, the meeting page and the chat history column keep `footer`. Evidence: `ActionBarHeaderTests`
-- [x] T004 The Actions panel drops from the header bar through `panelAlignment` and `muesliActionPanelInset`. Evidence: `muesli-action-panel.swift`, `ActionBarHeaderTests`
+- [x] T004 The Actions panel drops from the header bar through `panelAlignment` and `transcriberActionPanelInset`. Evidence: `action-panel.swift`, `ActionBarHeaderTests`
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,7 +40,7 @@ contextType: "implementation"
 ## Phase 2: People
 
 - [x] T005 Meetings right-aligned through `alignsTrailing`, the count and voice columns measured from fixed samples, the table width leaves the scroller. Evidence: `PeopleTableTests.countColumnsKeepFixedWidths`, `tableWidthLeavesTheScroller`
-- [x] T006 Folded meetings under an indent guide with dates in the Last met column and type, and a Show N more button. Evidence: `MuesliTableChildRow.Style`, `PeopleTableTests.showMoreFoldsOutMore`
+- [x] T006 Folded meetings under an indent guide with dates in the Last met column and type, and a Show N more button. Evidence: `TranscriberTableChildRow.Style`, `PeopleTableTests.showMoreFoldsOutMore`
 - [x] T007 Last met from every meeting route, a real defect. Evidence: `lastMeetingStartByPerson`, `PeopleFactsReadTests.lastMeetingStartReadsEveryRoute`
 <!-- /ANCHOR:phase-2 -->
 

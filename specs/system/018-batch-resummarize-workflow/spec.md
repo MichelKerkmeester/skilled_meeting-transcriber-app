@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Muesli batch resummarize workflow"
+title: "Feature Specification: Skilled Transcriber batch resummarize workflow"
 description: "Add a reusable skill workflow and helper for re-summarizing many meeting summaries from updated Meeting and Daily templates with target discovery, validation, backups, apply, template metadata update and re-export."
 trigger_phrases:
   - "batch resummarize workflow"
-  - "muesli batch resummarize"
+  - "Skilled Transcriber batch resummarize"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Muesli batch resummarize workflow
+# Feature Specification: Skilled Transcriber batch resummarize workflow
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -120,7 +120,7 @@ OK
 |------|------|--------|------------|
 | Risk | Alternate provider use could conflict with the meeting-content boundary | High | Reference requires explicit operator yes and records the approved model; script never prints meeting content. |
 | Risk | Duplicated prompt text can drift from the app source | Med | Reference tells a session to check the app summary source before a batch; script follows the installed app's prompt structure. |
-| Risk | Template metadata update requires the app closed | Med | Script refuses while Muesli runs, backs up the database and checks integrity. |
+| Risk | Template metadata update requires the app closed | Med | Script refuses while Skilled Transcriber runs, backs up the database and checks integrity. |
 <!-- /ANCHOR:risks -->
 
 ---

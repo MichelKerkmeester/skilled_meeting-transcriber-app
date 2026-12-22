@@ -66,12 +66,12 @@ Give our overlay Veil's visual depth without moving the window or bypassing the 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our overlay today: app/muesli-native/sources/muesli-native-app/meeting-now-overlay-view.swift, placement decided at 064-meeting-now-overlay/spec.md:81 and :132.
+Our overlay today: app/native/sources/native-app/meeting-now-overlay-view.swift, placement decided at 064-meeting-now-overlay/spec.md:81 and :132.
 Veil shader engine: ShaderKind, pipelines, MetalShaderView at Veil/Sources/Veil/ShaderBackground.swift:8-1059.
 Veil compositions: fourteen layouts under Veil/Sources/Veil/Compositions/.
 Veil urgency motion: Urgency, MeetingPhase, Motion at Veil/Sources/Veil/Urgency.swift:6-249.
 Veil GPU budget: about 2 ms per frame at Veil/Sources/Veil/VeilConnector.swift:36-39.
-No Metal code exists under app/muesli-native/sources (rg verified 2026-12-18).
+No Metal code exists under app/native/sources (rg verified 2026-12-18).
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -93,7 +93,7 @@ No Metal code exists under app/muesli-native/sources (rg verified 2026-12-18).
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

@@ -42,7 +42,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | Research only. Nothing under `muesli-app/` changes and nothing installs |
+| D1 | Research only. Nothing under `transcriber-app/` changes and nothing installs |
 | D2 | Two research runs on two DeepSeek V4.1 Flash max lineages, Devin and Pi on the LLM Gateway, in expansive depth mode: 6 and 5 iterations in the first run, 5 and 4 in the second |
 | D3 | No meeting audio, transcript, name or email address goes into a research prompt |
 

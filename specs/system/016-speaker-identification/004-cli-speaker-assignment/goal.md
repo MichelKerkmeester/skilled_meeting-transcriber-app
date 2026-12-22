@@ -35,7 +35,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Let `muesli-cli` read, name and review the speakers of past meetings under the same rules as the app, safely while the app runs.
+**Objective:** Let `transcriber-cli` read, name and review the speakers of past meetings under the same rules as the app, safely while the app runs.
 
 ### Decisions
 
@@ -43,8 +43,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The two speaker services live once, in `MuesliCore`. The app and the CLI both call them |
-| D2 | No lock and no refusal while the app runs. Every CLI write posts `com.muesli.speakerNamesChanged`, and the app relays it to its views |
+| D1 | The two speaker services live once, in `TranscriberCore`. The app and the CLI both call them |
+| D2 | No lock and no refusal while the app runs. Every CLI write posts `com.skilled.transcriber.speakerNamesChanged`, and the app relays it to its views |
 | D3 | The review runs in the CLI process, names nothing and downloads the model only with `--allow-download` |
 | D4 | Review batches are read back from the store. Undo also removes rejections on the batch's labels made since the batch began |
 | D5 | Output may carry names, ids, labels, scores and a confidence word. Never a vector, a voice print, an e-mail address or an audio path |
@@ -59,9 +59,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `/private/tmp/muesli-cli/bin/gate.sh <log> "SpeakerRosterTests|SpeakerCLIReadTests|SpeakerCLIWriteTests|SpeakerCLIReviewTests|SpeakerCrossProcessTests"` prints `gate exit=0`
+- [ ] `/private/tmp/transcriber-cli/bin/gate.sh <log> "SpeakerRosterTests|SpeakerCLIReadTests|SpeakerCLIWriteTests|SpeakerCLIReviewTests|SpeakerCrossProcessTests"` prints `gate exit=0`
 - [ ] The whole gate prints `gate exit=0`, `names.sh` prints `missing: 0` and `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] `rg -c 'name: "speakers ' muesli-app/native/muesli-native/sources/muesli-cli/muesli-cli.swift` prints 13
+- [ ] `rg -c 'name: "speakers ' transcriber-app/native/sources/transcriber-cli/cli.swift` prints 13
 - [ ] `scratch/p4.patch` rebuilds the tree in a scratch clone with 0 differing files
 <!-- /ANCHOR:completion -->
 
@@ -94,7 +94,7 @@ and findings belong here.
 | Undo of a single `reject` | Settled: no command of its own. `assign` to that person is printed as the undo only when that person was on the label (ADR-013) |
 | `speakers people` and identifier names | Settled in T004: `displayName: null`, `identifierOnly: true` |
 | Review route | Settled: OpenScale, by the operator's change of the brief's `opencode-go` route (decision record Q005) |
-| `AGENTS.md` boundary | Open for the operator. Until answered, agents follow it as written: quit Muesli and take a dated backup before a write (D7, ADR-007) |
+| `AGENTS.md` boundary | Open for the operator. Until answered, agents follow it as written: quit Skilled Transcriber and take a dated backup before a write (D7, ADR-007) |
 | Rejection batch id | Open for the operator: a batch id on rejection rows would remove the undo time rule of D4 |
 | CLI exit codes | Existing issue observed in the staged binary: a `CLIError` in a subcommand other than `captures` exits 1 without the JSON envelope |
 <!-- /ANCHOR:log -->

@@ -21,8 +21,8 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Markdown skill reference, shell and Python one-liners |
-| **Framework** | sk-doc skill format, `muesli-cli` 0.8.6 |
-| **Storage** | Reads `muesli.db` read-only; writes notes through `update-notes` only |
+| **Framework** | sk-doc skill format, `transcriber-cli` 0.8.6 |
+| **Storage** | Reads `transcriber.db` read-only; writes notes through `update-notes` only |
 | **Testing** | The documented reading-copy command on a clip of one meeting, the router |
 
 ### Overview

@@ -110,7 +110,7 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 | Check | Result |
 |-------|--------|
 | Build | `ok` line with fork markers, build exit 0, at head `44aebbc9`, in `scratch/build.log` |
-| Gate 1 | 2957 tests in 253 suites passed, gate exit 0, People table, People facts read and Muesli inline table suites passed |
+| Gate 1 | 2957 tests in 253 suites passed, gate exit 0, People table, People facts read and Skilled Transcriber inline table suites passed |
 | Gate 2 | 2957 tests in 253 suites passed, gate exit 0, the same three suites passed |
 | Catalog checker | entries 276, anchors 1006, one known finding as at the base |
 | Playbook checker | scenarios 276, entries 276, violations 0 |

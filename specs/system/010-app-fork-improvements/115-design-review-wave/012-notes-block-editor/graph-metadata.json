@@ -49,20 +49,20 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       "scripts/done-check.sh",
-      "scratch/manual.md",
-      "app/muesli-native/tests/muesli-tests/notes-block-editor-tests.swift",
-      "scripts/fork.sh",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/checkers.log",
-      "scratch/side-by-side.md",
+      "app/native/tests/transcriber-tests/notes-block-editor-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/design-system/DESIGN.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
       "specs/system/010-app-fork-improvements/spec.md",
-      "app/muesli-native/sources/muesli-native-app/notes-block-editor.swift"
+      "app/native/sources/native-app/notes-block-editor.swift",
+      "app/native/sources/native-app/notes-block-document.swift",
+      "app/native/sources/native-app/notes-block-interactions.swift",
+      "app/native/sources/native-app/notes-ai-suggestions.swift",
+      "app/native/sources/native-app/meeting-notes-view.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/meeting-detail-chrome.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/markdown-inline-parser.swift"
     ],
     "entities": [
       {
@@ -102,63 +102,15 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
         "name": "notes-block-editor-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/notes-block-editor-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/notes-block-editor-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "checkers.log",
-        "kind": "file",
-        "path": "scratch/checkers.log",
-        "source": "derived"
-      },
-      {
-        "name": "side-by-side.md",
-        "kind": "doc",
-        "path": "scratch/side-by-side.md",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -176,7 +128,55 @@
       {
         "name": "notes-block-editor.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/notes-block-editor.swift",
+        "path": "app/native/sources/native-app/notes-block-editor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notes-block-document.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/notes-block-document.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notes-block-interactions.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/notes-block-interactions.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notes-ai-suggestions.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/notes-ai-suggestions.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notes-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-notes-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-chrome.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-detail-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "markdown-inline-parser.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/markdown-inline-parser.swift",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "Meeting notes today look finished but are not always editable",
     "created_at": "2026-12-19T16:30:00Z",
-    "last_save_at": "2026-12-20T01:32:21.899Z",
+    "last_save_at": "2026-12-21T23:51:18.288Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +222,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7782d28955f93f79ad7b4df46c08fda3c6eccd5e53a282740ff77602541f792d",
+    "source_fingerprint": "sha256:eebbe56bbffdb7fedfb3e33b18a42134f056e1b33723f9454fad08600ef59ec5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "885319e157f98261815d8631e4cb065431b514a9f852d1565460eea132b36131",
-      "plan.md": "6ce45e58b1d50b13d034ecfad2bc3656b657abab83252e2e2b503919d2054157",
-      "tasks.md": "7982cb3a3fb3d1ea90142e5bf87a4c521ed149e79753345cc72128cbe094957a",
-      "implementation-summary.md": "1257b2a9f581c9189290b5759e2b61a14eb994c1c3fdeac62cbdda1b53569dc6"
+      "spec.md": "761ba01268730d7b93055e2571041fdaf0ba2a15b8096de88311d0dd22156c34",
+      "plan.md": "d4fd735fd6dae97ca93348f280526fcc0d15222f16c723d04d419932081a2097",
+      "tasks.md": "ab1e0f87bc3b4da040a943a9dfe47155f7575790691105441b6634de5dc34e52",
+      "implementation-summary.md": "50cee521cccbc2a20391295ea2219ab2adc241fefcca9f012a0dd82fbccd2102"
     },
     "last_active_child_id": null,
     "last_active_at": null

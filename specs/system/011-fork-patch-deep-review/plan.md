@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Deep review of the shipped Muesli fork patches 0003 to 0008"
+title: "Implementation Plan: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008"
 description: "The review run is done. This plan covers the fix phase: one P1 and the verified P2 findings, fixed inside patches 0003 to 0008 with a failing test first and saved by a restack of the authoring clone."
 trigger_phrases:
   - "fork patch deep review plan"
@@ -8,7 +8,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Deep review of the shipped Muesli fork patches 0003 to 0008
+# Implementation Plan: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -21,9 +21,9 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
+| **Language/Stack** | Swift 6 package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Swift Testing through the `gate` function, the authoring clone of packet 010 |
-| **Storage** | Patch files in `muesli-app/fork/patches/`, no database and no settings change |
+| **Storage** | Patch files in `transcriber-app/fork/patches/`, no database and no settings change |
 | **Testing** | `gate` on the clone and on the tree, a shell harness for `fork.sh`, scratch mutants, one short deep review |
 
 ### Overview
@@ -38,7 +38,7 @@ The review run finished with one P1 and 32 P2 findings. The fix phase repairs F-
 | Patch count in the goal of packet 010 | Holds: twelve patches `0003` to `0014`, fourteen applied. No count changes | Breaks: thirteen patches. The objective and criteria 1, 2 and 4 need an amendment |
 | Number order (D1) | No number moves | The fix patch is built before phase 008, so it takes `0010`. The five planned patches `0010` to `0014` move up by one: 146 file name references in 37 documents of phases 008 to 012 and the five child goals that name them. A name such as `0009a-review-fixes.patch` would sort in place and move no number, but the build criterion of the goal still counts fourteen applied patches |
 | D1 wording | `save_patch` refuses an existing file and `resave_patch` reaches only the newest patch, so the restack needs one added sentence in D1 | A thirteenth patch from a packet outside the phase list also breaks "one patch per phase", so D1 needs an amendment here too |
-| Next repin | Each fix sits in the patch it repairs, so a conflict in that patch is resolved once and the fix comes along. Only `MuesliController.swift` gains a hunk in a patch that did not touch it (`0004`) | Every hunk of the fix patch sits on a file an earlier patch already changed. It keeps its three-way base while the six patches apply unchanged, because the three-way apply of the earlier patch writes the blob the later one needs. A scratch test in the final review showed this. It loses that base when one of the six is resolved again after a conflict or is dropped, and then the same lines need a second resolution in the fix patch |
+| Next repin | Each fix sits in the patch it repairs, so a conflict in that patch is resolved once and the fix comes along. Only `TranscriberController.swift` gains a hunk in a patch that did not touch it (`0004`) | Every hunk of the fix patch sits on a file an earlier patch already changed. It keeps its three-way base while the six patches apply unchanged, because the three-way apply of the earlier patch writes the blob the later one needs. A scratch test in the final review showed this. It loses that base when one of the six is resolved again after a conflict or is dropped, and then the same lines need a second resolution in the fix patch |
 | Dropping one patch later | A dropped patch takes its own fixes with it | The fix patch must be saved again whenever one of the six is dropped |
 | Churn on `0009` | The restack writes `0009` again. No fix touches its two files, so the file must come out byte for byte the same. Task T035 proves it with `git diff --quiet` | None |
 | Review of the change | A diff of six patch files reads badly. The delta `fix-delta.patch` in the cache is the readable form and the short deep review reads that | One patch, easy to read |
@@ -52,17 +52,17 @@ Four goals forbid parts of this phase as written today. Task T010 applies the am
 
 **A. Goal of this packet, `goal.md`.** The objective, D1, D3 and D4 describe a read-only run.
 
-- Objective, new text: `Produce one ranked, evidence-backed list of defects in the six shipped Muesli fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.`
-- D1, new text: `The review run was read-only. The fix phase changes only patches 0003 to 0008 and the tree files they own, scripts/fork.sh, muesli-app/fork/README.md, muesli-app/fork/markers.json and two documents in references/`
+- Objective, new text: `Produce one ranked, evidence-backed list of defects in the six shipped Skilled Transcriber fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.`
+- D1, new text: `The review run was read-only. The fix phase changes only patches 0003 to 0008 and the tree files they own, scripts/fork.sh, transcriber-app/fork/README.md, transcriber-app/fork/markers.json and two documents in references/`
 - D3, new text: `Four lineages ran five iterations each, two on LLM Gateway through cli-pi and two on Mistral Vibe through cli-mistral-vibe. The review run ran neither fork.sh nor swift test. The fix phase runs both, one fork command at a time`
 - D4, new text: `Each finding is ranked P0, P1 or P2 and carries its patch, file:line evidence and a fix proposal. By the operator's decision of 2026-12-05 the fix phase lives in this packet, starts after phase 007 of packet 010 is committed and saves its fixes into the six patches, so no patch is added`
-- Criterion 5, new text: `git status --short lists no path outside this packet, muesli-app/, scripts/fork.sh and references/ that a snapshot of before the fix phase did not list`
-- New criteria: `Every row of acceptance-criteria.md is Met`, `gate "$(gate_list)" ends in passed with gate exit=0`, `bash scripts/fork.sh build ends with its ok line` and `ls muesli-app/fork/patches | wc -l prints the count of before the fix phase`
+- Criterion 5, new text: `git status --short lists no path outside this packet, transcriber-app/, scripts/fork.sh and references/ that a snapshot of before the fix phase did not list`
+- New criteria: `Every row of acceptance-criteria.md is Met`, `gate "$(gate_list)" ends in passed with gate exit=0`, `bash scripts/fork.sh build ends with its ok line` and `ls transcriber-app/fork/patches | wc -l prints the count of before the fix phase`
 
 **B. Goal of packet 010, decision D1.** Needed because the restack saves into committed patches.
 
-- Old text: `One patch per phase, in number order, saved with save_patch on every lower patch. muesli-app/ takes no hand edit`
-- New text: `One patch per phase, in number order, saved with save_patch on every lower patch. A review fix adds no patch: it is saved into the patch it repairs, and every patch from 0003 on is then written again from one authoring clone, so each still sits on every lower patch. muesli-app/ takes no hand edit`
+- Old text: `One patch per phase, in number order, saved with save_patch on every lower patch. transcriber-app/ takes no hand edit`
+- New text: `One patch per phase, in number order, saved with save_patch on every lower patch. A review fix adds no patch: it is saved into the patch it repairs, and every patch from 0003 on is then written again from one authoring clone, so each still sits on every lower patch. transcriber-app/ takes no hand edit`
 - Source first: a goal is amended from its source documents. T010 therefore first adds step 6 to the PATCH AUTHORING PROCEDURE of `../010-app-fork-improvements/spec.md`: `**To change a committed patch** for a review fix: commit the fix in the clone as a fixup of the patch it repairs, squash the fixups, write every patch file again from the clone and apply the difference to the tree. The tasks of packet 011 hold the functions.`
 - Log row: `D1 amended | The fix phase of packet 011 saves review fixes into patches 0003 to 0008 by the operator's decision of 2026-12-05. The patch count and every criterion stay as they are`
 
@@ -90,7 +90,7 @@ Without amendment D the workstream WS-F is not dispatched, patch `0008` gets no 
 - Phase 001, open criterion: the five upstream runner tests pass unchanged. The fix phase edits none of them.
 - Phase 002, checked criterion: the existing codec tests pass unchanged. The merge fix keeps the explicit empty replacement that `preservesExplicitEmptyReplacement` pins.
 - Phase 003, D3 and its open criterion: `grep -c 'DictationStore.swift'` on patch `0005` prints 0. The new source check builds the file name in two parts.
-- Phase 004, D3 and its open criterion: patch `0006` holds no hunk of `MuesliController.swift`. The seam lands in patch `0004`.
+- Phase 004, D3 and its open criterion: patch `0006` holds no hunk of `TranscriberController.swift`. The seam lands in patch `0004`.
 
 ### Unknowns
 
@@ -130,7 +130,7 @@ Fixup commits, one restack.
 - **Authoring clone `$A`**: the pinned tag with patches `0001` to `0009` as nine commits. Every source edit of this phase is made here.
 - **`fix_commit`**: commits named files as a fixup of the patch commit that owns them.
 - **`restack_patches`**: squashes the fixups into their patches, proves that the final tree did not move and writes every patch file again.
-- **`apply_fixes`**: applies the difference between the old and the new clone tip to `muesli-app/`, so the tree takes no hand edit.
+- **`apply_fixes`**: applies the difference between the old and the new clone tip to `transcriber-app/`, so the tree takes no hand edit.
 
 ### Data Flow
 Executors write tests, stubs and fixes into `$A`. The main session gates the clone, commits fixups, runs the mutants, restacks, applies the delta to the tree and gates the tree.
@@ -153,28 +153,28 @@ Names and wording below are binding. Log lines and messages that are not named s
 
 **WS-B, dictionary import, patch 0004.**
 
-- Shared seam, written first and alone: `MuesliController.updateConfig` becomes `@discardableResult` and returns the `Bool` of `configStore.save(config)`. No caller changes. The function has 192 call sites in `Sources`, so T016 proves that claim with a build of the whole package and a check for new warnings.
+- Shared seam, written first and alone: `TranscriberController.updateConfig` becomes `@discardableResult` and returns the `Bool` of `configStore.save(config)`. No caller changes. The function has 192 call sites in `Sources`, so T016 proves that claim with a build of the whole package and a check for new warnings.
 - `CustomWordDictionaryCodec.merge`: for an existing entry the result keeps `existingWord.replacement` when the import has none, which means `nil`. An empty string is an explicit replacement and still replaces the existing one, because the upstream test `preservesExplicitEmptyReplacement` pins the empty string as the way to delete a word. The threshold rule does not change.
-- `importDictionary`: when `updateConfig` returns `false` the message is `Could not save the imported dictionary to config.json. The entries stay active until Muesli quits.`
+- `importDictionary`: when `updateConfig` returns `false` the message is `Could not save the imported dictionary to config.json. The entries stay active until Skilled Transcriber quits.`
 - Tests: `mergeKeepsTheExistingReplacement` in `CustomWordDictionaryTests`, which also asserts that an import with an empty string replaces the existing replacement, and `importReportsAFailedSave` in `DictionaryFileOperationsTests`, which makes the support folder read-only after the controller is built and restores it in a `defer`.
 
 **WS-C, CLI search, patch 0005.**
 
-- `MeetingsSearchCommand.rows`: a missing database file throws `CLIError.databaseUnavailable("No Muesli database exists at <path>.", fix: "Check the --db path, or open Muesli once so it creates the library.")`. The index error and every other path stay as they are.
+- `MeetingsSearchCommand.rows`: a missing database file throws `CLIError.databaseUnavailable("No Skilled Transcriber database exists at <path>.", fix: "Check the --db path, or open Skilled Transcriber once so it creates the library.")`. The index error and every other path stay as they are.
 - `ForkQueryPlanTests`: the `WHERE` and `ORDER BY` text of the folder list becomes two constants. The `EXPLAIN` statement is built from them. The test reads the store's source through `#filePath`, finds the one line that holds the `WHERE` constant, with `folder_id = f.id` as the store writes it, and expects the next line, trimmed, to equal the `ORDER BY` constant. A plain search for the `ORDER BY` text is not enough, because the store holds that text three times. The test builds the file name from `DictationStore` and the extension `swift`, so the string `DictationStore.swift` stays out of patch `0005` and the criterion of phase 003 that greps for it still prints 0. No production file changes. `DictationStore.swift` is left alone because upstream pull request 648 rewrites it, which is why phase 003 put this guard in its own file.
-- Tests: `meetingsSearchReportsAMissingDatabase` in `MuesliCLITests`. `folderListUsesChronologicalIndex` gains the source check.
+- Tests: `meetingsSearchReportsAMissingDatabase` in `TranscriberCLITests`. `folderListUsesChronologicalIndex` gains the source check.
 
 **WS-D, template import, patch 0006.**
 
 - `CustomMeetingTemplateCodec.MergeResult` gains `updatedNames: [String]`, the existing names of the replaced templates in file order. Its initializer takes the new parameter with the default `[]`.
-- `importTemplates`: when names were replaced the message gains the sentence ` Replaced the prompt or icon of: <names>.` with at most five names joined by `, ` and then ` and <N> more`. When `updateConfig` returns `false` the message is `Could not save the imported templates to config.json. They stay active until Muesli quits.`
+- `importTemplates`: when names were replaced the message gains the sentence ` Replaced the prompt or icon of: <names>.` with at most five names joined by `, ` and then ` and <N> more`. When `updateConfig` returns `false` the message is `Could not save the imported templates to config.json. They stay active until Skilled Transcriber quits.`
 - `importTemplates` returns `Task<Void, Never>?` and is `@discardableResult`. It returns `nil` and calls no completion while an import of the same controller runs. The flag is a `@MainActor` private static set of `ObjectIdentifier` in `MeetingTemplateFileOperations.swift`, cleared in a `defer`. `AppState.swift` gets no hunk.
 - Tests: `mergeReportsTheNamesItReplaced` in `CustomMeetingTemplateCodecTests`, `importNamesTheReplacedTemplates`, `secondImportWhileOneRunsIsRefused` (a third import after the first ends is accepted) and `templateImportReportsAFailedSave` in `MeetingTemplateFileOperationsTests`. `importNamesTheReplacedTemplates` covers one replaced name and six, where the message ends with `and 1 more.`
 - Existing tests of `MeetingTemplateFileOperationsTests`: each one that awaits an import unwraps the optional task first, and `importTemplatesReportsCounts` expects `Imported 1 new, updated 1, skipped 0 templates. Replaced the prompt or icon of: Weekly.` The criterion of phase 004 on that test still holds, because the message still states the three counts.
 
 **WS-E, late calendar window, patch 0007.**
 
-- `MuesliController`: lines 4855 to 4859 move into `func markLateAutoRecordEventsHandled(now: Date)`, called from the same place with `Date()`. `autoRecordedCalendarEventIDs` becomes `private(set)`. Behavior does not change.
+- `TranscriberController`: lines 4855 to 4859 move into `func markLateAutoRecordEventsHandled(now: Date)`, called from the same place with `Date()`. `autoRecordedCalendarEventIDs` becomes `private(set)`. Behavior does not change.
 - Test: `runningRecordingMarksLateEventsHandled` in `MeetingNotificationControllerTests`. An event that started 300 seconds ago is marked, one that started 60 seconds ago is not.
 - F-025 gets no code. The 0007 row of the README gains: `The set of handled events lives in memory, so a relaunch inside the ten minutes can record the same meeting again.`
 
@@ -190,11 +190,11 @@ Names and wording below are binding. Log lines and messages that are not named s
 
 **WS-G, `scripts/fork.sh`, no new command.**
 
-- G1, line 84: `cmd_repin` refuses with exit 2, next to its dirty check and before the `Already pinned` return, when `git ls-files --others --exclude-standard --deleted -- muesli-app/fork/patches` prints a path. The message reads `patch folder differs from the committed set` and lists the paths. The committed set is the expected set, so no second list needs upkeep. A changed patch file is still allowed, because resolving a conflict saves one. `cmd_build` gets no such check, because every phase builds before it commits its new patch.
+- G1, line 84: `cmd_repin` refuses with exit 2, next to its dirty check and before the `Already pinned` return, when `git ls-files --others --exclude-standard --deleted -- transcriber-app/fork/patches` prints a path. The message reads `patch folder differs from the committed set` and lists the paths. The committed set is the expected set, so no second list needs upkeep. A changed patch file is still allowed, because resolving a conflict saves one. `cmd_build` gets no such check, because every phase builds before it commits its new patch.
 - G2, line 104: when T014 shows that the filter `ModelsTests` selects tests, add `ModelsTests`. When it selects none, add `AppConfigAppearanceTests`, `MeetingSummaryBackendTests`, `MeetingResummarizationPolicyTests` and `MeetingTemplateResolutionTests`, each only when it selects one test or more and passes at the baseline of T014. `ModelsTests.swift` holds no suite whose name contains `ModelsTests`, so the second case is the likely one.
-- G3, line 155: `muesli-app/fork/markers.json` maps a patch file name to one string literal of 16 bytes or more that only that patch adds. `verify_markers <app> <file>` dies when a marker is in no file of `Contents/MacOS/`. `verify_app` calls it and its `ok` line ends with `, fork markers`. A patch with no entry is skipped. `0007` gets no entry, because it adds constants and no literal.
-- G4, line 252: `swap_tree <new> <dest> <aside>` moves the old tree to `<aside>`, moves the new tree into place and moves the old one back when that fails. `cmd_repin` calls it with `${work}/previous-tree`. No `rm -rf` runs on `muesli-app/`.
-- Harness `scratch/forksh-harness.sh`: it takes the path of the script under test as its first argument, with `scripts/fork.sh` as the default. It writes that script without its last line to `<temp>/scripts/fork.sh` and sources the copy, so `SKILL_ROOT` points at the temp folder. `source <(sed '$d' scripts/fork.sh)` is not used: the final review ran it under bash 3.2.57, the only bash on this Mac, and it loaded nothing. The harness uses a temp folder as `MUESLI_FORK_CACHE` and runs every check in a subshell, because `die` and `refuse` exit. For G1 it clones this repository into the temp folder, copies the script under test over the clone's `scripts/fork.sh` and runs `bash <clone>/scripts/fork.sh repin <pinned tag>`, which needs no network. A stray file and a deleted patch file must each give exit 2 and a changed patch file must reach `Already pinned`. It prints one `ok` line per check and removes the temp folder at exit.
+- G3, line 155: `transcriber-app/fork/markers.json` maps a patch file name to one string literal of 16 bytes or more that only that patch adds. `verify_markers <app> <file>` dies when a marker is in no file of `Contents/MacOS/`. `verify_app` calls it and its `ok` line ends with `, fork markers`. A patch with no entry is skipped. `0007` gets no entry, because it adds constants and no literal.
+- G4, line 252: `swap_tree <new> <dest> <aside>` moves the old tree to `<aside>`, moves the new tree into place and moves the old one back when that fails. `cmd_repin` calls it with `${work}/previous-tree`. No `rm -rf` runs on `transcriber-app/`.
+- Harness `scratch/forksh-harness.sh`: it takes the path of the script under test as its first argument, with `scripts/fork.sh` as the default. It writes that script without its last line to `<temp>/scripts/fork.sh` and sources the copy, so `SKILL_ROOT` points at the temp folder. `source <(sed '$d' scripts/fork.sh)` is not used: the final review ran it under bash 3.2.57, the only bash on this Mac, and it loaded nothing. The harness uses a temp folder as `TRANSCRIBER_FORK_CACHE` and runs every check in a subshell, because `die` and `refuse` exit. For G1 it clones this repository into the temp folder, copies the script under test over the clone's `scripts/fork.sh` and runs `bash <clone>/scripts/fork.sh repin <pinned tag>`, which needs no network. A stray file and a deleted patch file must each give exit 2 and a changed patch file must reach `Already pinned`. It prints one `ok` line per check and removes the temp folder at exit.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -207,16 +207,16 @@ Names and wording below are binding. Log lines and messages that are not named s
 | `MeetingHookRunner.executeIfConfigured` | Runs the hook after every meeting | update | The five new hook tests and the stronger timeout test |
 | Hook log format | Read by the operator. No script of this repository parses it | unchanged, except that a failed stdin write no longer ends the dispatch: its line and the outcome line both appear, in no fixed order after a timeout | The existing hook tests pass unchanged |
 | A child the hook leaves behind | Could keep writing to stderr for as long as it lived, while the runner waited | update: it loses stderr 1 second after the hook ends. The operator's filing hook is not affected, because `scripts/file_new_meeting.py` line 390 starts its export child in a session of its own with a log file as stderr | `backgroundChildDoesNotBlockTheOutcomeLine` and the README row of T038 |
-| `MuesliController.updateConfig` | 192 call sites in `Sources`, saves the config | update: returns the save result, callers unchanged | The build and the `new_warnings` check of T016, then the whole gate list |
+| `TranscriberController.updateConfig` | 192 call sites in `Sources`, saves the config | update: returns the save result, callers unchanged | The build and the `new_warnings` check of T016, then the whole gate list |
 | Upstream tests `timeoutLogsAndTerminatesProcess` and `preservesExplicitEmptyReplacement` | Pin upstream behavior, named by criteria of phases 001 and 002 | unchanged | Both pass in the gate of T032 with no edit |
 | `CustomWordDictionaryCodec.merge` | Producer of the merged dictionary. Patch `0014` of phase 012 will change the same function | update | Two merge tests. Phase 012 reads its anchors again by text |
 | `MeetingsSearchCommand.rows` | Producer of the CLI search rows | update | `meetingsSearchReportsAMissingDatabase` |
-| `references/cli-capabilities.md` | Documents `meetings search` | update: the missing database error | `grep -c 'No Muesli database' references/cli-capabilities.md` prints 1 |
+| `references/cli-capabilities.md` | Documents `meetings search` | update: the missing database error | `grep -c 'No Skilled Transcriber database' references/cli-capabilities.md` prints 1 |
 | `importTemplates` call in `MeetingTemplatesManagerView.swift:445` | Consumer, ignores the returned task | unchanged | The package builds |
 | `MeetingSummaryClient.summarize` | Producer of every summary | update | Three tests, defaults unchanged by `defaultConfigLeavesPromptsUnchanged` |
-| `muesli-cli transcribe --summarize` | Separate path | unchanged | It never calls `MeetingSummaryClient.summarize` |
+| `transcriber-cli transcribe --summarize` | Separate path | unchanged | It never calls `MeetingSummaryClient.summarize` |
 | `fork.sh` `verify_app` | Runs in `build` and `install` | update | Harness and `fork.sh build` |
-| Phases 008 to 012 of packet 010 | Build on this stack | unchanged: no patch number moves and a patch with no marker is skipped | `ls muesli-app/fork/patches` |
+| Phases 008 to 012 of packet 010 | Build on this stack | unchanged: no patch number moves and a patch with no marker is skipped | `ls transcriber-app/fork/patches` |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -232,14 +232,14 @@ Setup checks that phase 007 is committed, applies the goal amendments, rebuilds 
 
 | Workstream | Findings | Files, one owner each | Executor |
 |------------|----------|-----------------------|----------|
-| Seam | F-010 | `MuesliController.swift`, the `updateConfig` hunk only | Main session, before the wave |
+| Seam | F-010 | `TranscriberController.swift`, the `updateConfig` hunk only | Main session, before the wave |
 | WS-A | F-001, F-002, F-008 | `MeetingHookRunner.swift` and the two hook test files | `cli-pi`, `llmgateway/deepseek-v4.1-flash-1017` at max |
 | WS-B | F-009, F-010 | `CustomWordDictionary.swift`, `DictionaryFileOperations.swift` and their two test files | `cli-mistral-vibe`, `deepseek-flash` |
-| WS-C | F-019, F-022 | `MuesliCLI.swift`, `MuesliCLITests.swift`, `ForkQueryPlanTests.swift` | `cli-mistral-vibe`, `deepseek-flash` |
+| WS-C | F-019, F-022 | `TranscriberCLI.swift`, `TranscriberCLITests.swift`, `ForkQueryPlanTests.swift` | `cli-mistral-vibe`, `deepseek-flash` |
 | WS-D | F-015, F-016, F-010 | `CustomMeetingTemplateCodec.swift`, `MeetingTemplateFileOperations.swift` and their two test files | `cli-pi`, gateway at max |
-| WS-E | F-024 | `MuesliController.swift` after the seam, `MeetingNotificationControllerTests.swift` | `cli-pi`, gateway at max |
+| WS-E | F-024 | `TranscriberController.swift` after the seam, `MeetingNotificationControllerTests.swift` | `cli-pi`, gateway at max |
 | WS-F | F-027, F-028 | `MeetingSummaryClient.swift`, `MeetingSummaryClientTests.swift` | `cli-mistral-vibe`, `deepseek-flash`, only after goal amendment D |
-| WS-G | F-032 | `scripts/fork.sh`, `muesli-app/fork/markers.json`, `scratch/forksh-harness.sh` | `cli-mistral-vibe`, `deepseek-flash` |
+| WS-G | F-032 | `scripts/fork.sh`, `transcriber-app/fork/markers.json`, `scratch/forksh-harness.sh` | `cli-mistral-vibe`, `deepseek-flash` |
 
 The seven workstreams share no file, so each wave dispatches all seven at once. Executors write files and never run `swift`, `gate` or `fork.sh`, because those share one cache. The main session runs them, one at a time, and sends compile errors back to the owning workstream.
 
@@ -304,7 +304,7 @@ A warning count is valid only from a log that compiled the file. The final revie
 | Phase 007 of packet 010 committed with patch `0009` | Internal | Open, another session is building it | The phase cannot start |
 | Goal amendments A, B, C and D | Internal | Open | A and B block the phase. C blocks only the rename. D blocks only WS-F |
 | Swift toolchain and the fork cache | External | Green | No gate can run |
-| Network access to `github.com/Muesli-HQ/muesli` for `author_clone` | External | Green | The clone cannot be rebuilt |
+| Network access to `github.com/the upstream project` for `author_clone` | External | Green | The clone cannot be rebuilt |
 | `pi` on LLM Gateway and `vibe` | External | Green in the review run | Move a workstream to the other executor and record it |
 | "Apple Development" signing identity | Internal | Green | `fork.sh build` refuses with exit 2 |
 <!-- /ANCHOR:dependencies -->
@@ -316,7 +316,7 @@ A warning count is valid only from a log that compiled the file. The final revie
 
 - **Trigger**: a gate fails after the restack and cannot be repaired, `0009` comes out changed or the short deep review finds a P0.
 - **Inside the clone**: a failed `restack_patches` writes no patch file. `ag rebase --abort` ends a stopped rebase and `ag reset --hard pre-restack` returns to the fixups. `ag reset --hard pre-fix` drops every fix. The clone lives in the cache and holds nothing else.
-- **Procedure before the commit**: T009 proved that `muesli-app/` and `scripts/fork.sh` held no uncommitted change, so the committed state is the state of before. If the rename ran, move the file back first. Then run `git checkout -- muesli-app/native muesli-app/fork/patches muesli-app/fork/README.md scripts/fork.sh` and delete `muesli-app/fork/markers.json`. This holds after a second fix round too, where `$C/fix-delta.patch` carries only the last round. In `references/` take back the two edits of T038 and T044 by hand, because another session may hold lines in those files. Then `author_clone` rebuilds the clone from the committed patches.
+- **Procedure before the commit**: T009 proved that `transcriber-app/` and `scripts/fork.sh` held no uncommitted change, so the committed state is the state of before. If the rename ran, move the file back first. Then run `git checkout -- transcriber-app/native transcriber-app/fork/patches transcriber-app/fork/README.md scripts/fork.sh` and delete `transcriber-app/fork/markers.json`. This holds after a second fix round too, where `$C/fix-delta.patch` carries only the last round. In `references/` take back the two edits of T038 and T044 by hand, because another session may hold lines in those files. Then `author_clone` rebuilds the clone from the committed patches.
 - **Procedure after the commit**: revert the one commit of this phase and run `bash scripts/fork.sh build`.
 - **Installed app**: this phase installs nothing, so no undo line is needed. The staged build in the cache is replaced by the next `fork.sh build`.
 <!-- /ANCHOR:rollback -->
@@ -369,7 +369,7 @@ The design holds: fixes amended into the six patches, fixup commits with one res
 4. **Tests.** Every fix has a test that is red first, except the source check of F-022 and the `details` assertion of F-008, which pass at once and are proven by mutants. Four gaps are closed: a signal 13 in the red run hid every other result, `markerNamesTheCharactersNotSent` was green against its own stub, mutant M14 survived a plain text search and no test covered a child that ignores `SIGTERM`. The gates run one at a time in one cache and executors never run them, which is sound. The warning baseline was not: it came from a run that compiles nothing.
 5. **D2.** The plan adds no `fork.sh` command, and T031 proves it on the usage line. G1 to G4 change existing commands and add one file to the fork layer. Nothing touches the database, a stored meeting or the operator's settings. **F-028 is inside D2.** D2 guards what the operator already holds against the work of the packet. The notice is one line the app adds to notes it is about to write, only when the operator set the cap key and a transcript went over it. Patch `0008` already changes what later notes say under the same D2, and the planned patch `0013` will change what later transcripts say. F-028 is outside decision D3 of phase 006 though, so it is built only with amendment D.
 6. **The notes.** The deferred items are defensible and none should be built now. F-025 is right as a note: a stored set would stop auto-record from resuming after a crash. F-005 changes upstream lines and can break the operator's hook. The threshold half of F-009 needs a change of upstream's entry type. Two rows were wrong: F-020 was called unverified although the report read it at the line, and the empty replacement half of F-009 was planned as a fix although an upstream test pins the opposite. F-007 was read in this review: the pipe objects are released when the function returns, which closes their handles, so it stays a note.
-7. **Executor split.** The seven workstreams share no file. `MuesliController.swift` is shared only in time, seam first and WS-E after, and the tasks order that. WS-D now also owns `MeetingTemplateFileOperations.swift` in wave 1, which was already its file in wave 2.
+7. **Executor split.** The seven workstreams share no file. `TranscriberController.swift` is shared only in time, seam first and WS-E after, and the tasks order that. WS-D now also owns `MeetingTemplateFileOperations.swift` in wave 1, which was already its file in wave 2.
 
 ### Changes made
 

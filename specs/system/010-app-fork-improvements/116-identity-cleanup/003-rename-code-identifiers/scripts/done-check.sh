@@ -10,7 +10,7 @@ report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi; }
 PKT="specs/system/010-app-fork-improvements/116-identity-cleanup/003-rename-code-identifiers"
 SCRATCH="$PKT/scratch"
 leg=1
-for f in spec.md plan.md tasks.md acceptance-criteria.md checklist.md description.json graph-metadata.json scripts/done-check.sh; do
+for f in spec.md plan.md tasks.md acceptance-criteria.md checklist.md description.json graph-metadata.json scripts/done-check.sh scripts/check_rename_leftovers.py; do
   [ -s "$PKT/$f" ] || leg=0
 done
 report "$leg" "packet files present: spec, plan, tasks, acceptance criteria, checklist, description, graph metadata and done-check"
@@ -55,12 +55,19 @@ report "$leg" "all 119 checker tests pass from scripts/checks"
 
 leg=1
 rg -q 'name: "TranscriberNative"' app/native/Package.swift && rg -q 'name: "TranscriberCore"' app/native/Package.swift && rg -q 'name: "TranscriberTests"' app/native/Package.swift || leg=0
-left="$(rg -l '\bMuesli[A-Z][A-Za-z0-9_]*' app/native/sources app/native/tests --glob '*.swift' 2>/dev/null | grep -v 'identity-migration\|compatibility\|Compatibility' | wc -l | tr -d ' ')"
-[ "$left" = 0 ] || leg=0
-env_left="$(rg -o '\bMUESLI_[A-Z0-9_]+' app scripts local-skills references --glob '!*.md' 2>/dev/null | grep -v 'compatibility' | grep -v 'MUESLI_MLX_METALLIB' | wc -l | tr -d ' ')"
+env_old="$(printf '%s' "$stage_old" | tr '[:lower:]' '[:upper:]')_"
+env_left="$(rg -o "\\b${env_old}[A-Z0-9_]+" app scripts sk-cli--skilled-transcriber sk-code--skilled-transcriber --glob '!*.md' 2>/dev/null | wc -l | tr -d ' ')"
 [ "$env_left" = 0 ] || leg=0
 [ -s "$SCRATCH/symbol-rename-map.tsv" ] || leg=0
-report "$leg" "module and product names are renamed, no live Muesli Swift type or MUESLI_ environment name remains outside compatibility and the symbol map exists"
+# The token-aware check proves that no rename-row old token occurs outside a
+# shield label, that every remaining CamelCase token is a reviewed protect row
+# or shield label, and that the protected literals have their recorded counts.
+# Once the stored values themselves have moved, it requires zero old names
+# outside the model source table instead of those counts.
+leftover_out="$(python3 "$PKT/scripts/check_rename_leftovers.py" 2>&1)"
+[ "$?" = 0 ] || leg=0
+printf '%s\n' "$leftover_out"
+report "$leg" "module and product names are renamed, no old environment name remains, and the token-aware leftover and protected-literal check passes"
 
 leg=1
 [ -s "$SCRATCH/manual.md" ] || leg=0

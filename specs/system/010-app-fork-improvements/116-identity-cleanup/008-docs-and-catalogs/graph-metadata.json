@@ -19,7 +19,9 @@
       "docs and catalogs tasks",
       "identity cleanup docs and catalogs tasks",
       "docs and catalogs acceptance criteria",
-      "identity cleanup docs and catalogs acceptance criteria"
+      "identity cleanup docs and catalogs acceptance criteria",
+      "phase 008 implementation summary",
+      "docs and catalogs implementation summary"
     ],
     "key_topics": [
       "identity",
@@ -36,23 +38,28 @@
       "tasks"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/fork.sh",
+      "implementation-summary.md",
+      "app/maintenance/markers.json",
+      "sk-cli--skilled-transcriber/feature-catalog/feature-catalog.md",
+      "sk-cli--skilled-transcriber/manual-testing-playbook/manual-testing-playbook.md",
       "scripts/check_licenses.sh",
+      "sk-cli--skilled-transcriber/references/history-and-open-items.md",
+      "sk-cli--skilled-transcriber/ROUTER.md",
       "app/AGENTS.md",
       "app/CONTRIBUTING.md",
       "app/feature-catalog/feature-catalog.md",
       "app/manual-testing-playbook/manual-testing-playbook.md",
-      "app/README.md",
-      "app/ARCHITECTURE.md",
-      "app/database-schema.md",
-      "app/design-system/README.md",
-      "scripts/done-check.sh"
+      "sk-cli--skilled-transcriber/SKILL.md",
+      "sk-cli--skilled-transcriber/references/system-map.md",
+      "sk-cli--skilled-transcriber/references/code-conventions.md",
+      "sk-cli--skilled-transcriber/references/user-guide.md",
+      "sk-cli--skilled-transcriber/references/data-model.md"
     ],
     "entities": [
       {
@@ -80,15 +87,45 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "app/maintenance/markers.json",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/manual-testing-playbook/manual-testing-playbook.md",
         "source": "derived"
       },
       {
         "name": "check_licenses.sh",
         "kind": "script",
         "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "ROUTER.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/ROUTER.md",
         "source": "derived"
       },
       {
@@ -104,39 +141,33 @@
         "source": "derived"
       },
       {
-        "name": "feature-catalog.md",
+        "name": "SKILL.md",
         "kind": "doc",
-        "path": "app/feature-catalog/feature-catalog.md",
+        "path": "sk-cli--skilled-transcriber/SKILL.md",
         "source": "derived"
       },
       {
-        "name": "manual-testing-playbook.md",
+        "name": "system-map.md",
         "kind": "doc",
-        "path": "app/manual-testing-playbook/manual-testing-playbook.md",
+        "path": "sk-cli--skilled-transcriber/references/system-map.md",
         "source": "derived"
       },
       {
-        "name": "README.md",
+        "name": "code-conventions.md",
         "kind": "doc",
-        "path": "app/README.md",
+        "path": "sk-cli--skilled-transcriber/references/code-conventions.md",
         "source": "derived"
       },
       {
-        "name": "ARCHITECTURE.md",
+        "name": "user-guide.md",
         "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
+        "path": "sk-cli--skilled-transcriber/references/user-guide.md",
         "source": "derived"
       },
       {
-        "name": "database-schema.md",
+        "name": "data-model.md",
         "kind": "doc",
-        "path": "app/database-schema.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "path": "sk-cli--skilled-transcriber/references/data-model.md",
         "source": "derived"
       },
       {
@@ -174,49 +205,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Add",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Root",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After children 001 to 007 the code, on-disk identity and legacy value migration use new names but thousands of documents still describe the old tree",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:39:29.291Z",
+    "last_save_at": "2026-12-22T01:04:11.677Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b1ce2de312872489734ce101781507d274d8f2ff4520afe5eed980878c682fb7",
+    "source_fingerprint": "sha256:1b65d1bef61857fd1adfd3cb67730ed8c75aab71b844aad715bd6301f6caeaf2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "02d63d78fc9faec953a2ca91104fec419dc43fc36acc8c181cc90e54c2255e14",
-      "plan.md": "421fd40f93662960e4bdc7406623e38243149aabb8dfbfc77446c50725252480",
-      "tasks.md": "24948216a3f59910c273024db10f1f0ce00e7340432a90c8c4fa6eca67768eff"
+      "spec.md": "cc460fe32c494695f074226829d3248b3ddceab6f6a0f6f86b81da74ac341550",
+      "plan.md": "d61cca16dc7a0573ef8b34d6a943a9cd781756535ea9fd5b9e6d98681c742c0a",
+      "tasks.md": "27993634652543684aa721a446f682d22233db0d7fdc10517bc87442d0b2c0b7",
+      "implementation-summary.md": "831ce2534e1d1f0b0aa642b3593b339fe6a039508669c24b7d6d161b276cd700"
     },
     "last_active_child_id": null,
     "last_active_at": null

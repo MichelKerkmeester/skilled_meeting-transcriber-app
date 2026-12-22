@@ -197,7 +197,7 @@
     ],
     "causal_summary": "The user looked at the installed app and named four problems",
     "created_at": "2026-12-12T18:00:00.000Z",
-    "last_save_at": "2026-12-18T21:04:18.225Z",
+    "last_save_at": "2026-12-21T23:51:01.253Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,14 +208,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4780a70f164094eaaa94c2e1e22e25dea930c6bae1ca6692b4556129cf84ff75",
+    "source_fingerprint": "sha256:7953c47c7349726b62dbf6c0eefde3b723f22dbb8c3d06ab952089cf31f290a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c185e848d8bf1b30a5d4dd49957da4113f4ac0dd4478e53851c1485ba2dcbe19",
-      "plan.md": "2561e7a2c51ed0f28a6b0cbdc65dc27ff2696cb1b1cff36cca3f9d8f6ef53b8a",
-      "tasks.md": "9681360431f83eb04c31dbbb72ce3f69d6cd612fc425abd63f30987cce8b670c",
-      "decision-record.md": "32fd427d51b0a6c723707caff682ad9a2e2e391e3d6de14e0ed19c362b386497",
-      "implementation-summary.md": "f38b59ca9d0475b203453e643319b3146799d16e1f01b66d22155fa58d5e650e"
+      "spec.md": "1c7d1fca8c9eafaa0ddb9a1cba43f1e13dd57ff1fca66c186ff1fa2500bc3bc9",
+      "plan.md": "22512315ac8611a978537937ad4beaec4c6d3994e510d66ca75655ae14fd35f7",
+      "tasks.md": "7cf1191f86e0f7abe655447600c11b6ac9157576967b2764aa1623d3313ca902",
+      "decision-record.md": "2989c2f21efc20f992967521e5e7b47dc0e41a01686a52ca055047f8da5fb513",
+      "implementation-summary.md": "a2139503b4147d328c0888daca804a51a4fb0daed279d4ed4b6cbf1a0072f760"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -26,7 +26,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the integration clone `~/muesli-recovery/035`, cloned from the main repo at `a46e415`. `WA` and `WB` are the two worker clones `~/muesli-recovery/035-wa` and `035-wb`. `W` is the work folder `~/muesli-recovery/035-work`, which holds the briefs, the worker logs, the gate logs and the renders. The gate is `W/bin/gate.sh`, which runs `swift test` with the `TEST_FILTERS` of `scripts/fork.sh` in the recovery cache `~/Library/Caches/muesli-fork-recovery-035`. Workers were DeepSeek V4.1 Flash max through Pi. OpenScale held both slots for the other orchestrator for over an hour, so from phase 3 on every worker ran on the opencode-go route of the same model.
+`C` is the integration clone `~/transcriber-recovery/035`, cloned from the main repo at `a46e415`. `WA` and `WB` are the two worker clones `~/transcriber-recovery/035-wa` and `035-wb`. `W` is the work folder `~/transcriber-recovery/035-work`, which holds the briefs, the worker logs, the gate logs and the renders. The gate is `W/bin/gate.sh`, which runs `swift test` with the `TEST_FILTERS` of `scripts/fork.sh` in the recovery cache `~/Library/Caches/transcriber-fork-recovery-035`. Workers were DeepSeek V4.1 Flash max through Pi. OpenScale held both slots for the other orchestrator for over an hour, so from phase 3 on every worker ran on the opencode-go route of the same model.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -45,12 +45,12 @@ contextType: "general"
 
 ### Phase 1 of the build: polish small fixes (tag `phase1`)
 
-- [x] T003 Meeting detail controls: Copy tinted, icon buttons and the formatting toolbar on Muesli styles, the recording Notes / Live picker as `MuesliSegmentedSwitch`, the context strip box removed, state text roles, tabular metadata (`meeting-detail-view.swift`).
+- [x] T003 Meeting detail controls: Copy tinted, icon buttons and the formatting toolbar on Skilled Transcriber styles, the recording Notes / Live picker as `TranscriberSegmentedSwitch`, the context strip box removed, state text roles, tabular metadata (`meeting-detail-view.swift`).
 - [x] T004 System button styles retired in 14 main window sites and 5 `.bordered` sites, `DictionaryPrimaryButtonStyle` deleted (C3, C4).
 - [x] T005 Text roles, eyebrows and Insights palette on the theme roles across 17 files (K1, K2, K7, C15, K6, K8).
-- [x] T006 `MuesliEmptyState`, `PageHeader` and the `PageTitle` header trait, stat tile and sidebar weight fixes (C9, C10, C11, L2, L6; new `muesli-empty-state.swift`).
-- [x] T007 Convention suite `UIPolishConventionTests` (`tests/muesli-tests/ui-polish-convention-tests.swift`). Verify: 38 issues across 6 tests before the fixes, 0 after, and a mutant in `sidebar-view.swift` failed 2 of its tests.
-- [S] T008 K4 selected meeting row. Already done: `meeting-list-item-view.swift:133` carried `.muesliSelectionOutline(isSelected)` before this packet.
+- [x] T006 `TranscriberEmptyState`, `PageHeader` and the `PageTitle` header trait, stat tile and sidebar weight fixes (C9, C10, C11, L2, L6; new `empty-state.swift`).
+- [x] T007 Convention suite `UIPolishConventionTests` (`tests/transcriber-tests/ui-polish-convention-tests.swift`). Verify: 38 issues across 6 tests before the fixes, 0 after, and a mutant in `sidebar-view.swift` failed 2 of its tests.
+- [S] T008 K4 selected meeting row. Already done: `meeting-list-item-view.swift:133` carried `.transcriberSelectionOutline(isSelected)` before this packet.
 - [S] T009 Notch buttons (`notch-indicator-controller.swift`, `notch-instruction-preview.swift`), `computer-use-question.swift` and the `time-turner-view.swift` glass fallback. Out of the plan's main window scope.
 - [S] T010 `models-view.swift` sites and the Models page frame. The Models page is in the parallel 034 work area.
 - [S] T011 Accessibility permission guide sites. Permission guides are outside the plan's scope.
@@ -83,26 +83,26 @@ contextType: "general"
 
 ### Phase 4 of the build: polish M items and sweeps
 
-- [x] T032 One capped page column, `muesliPage(wide:)` with `pageMaxWidth` 960 and `pageWideMaxWidth` 1240, on every page but Settings, Timeline, Dictations, People and Models. The unused `DictionaryRowMetrics.contentWidth` was removed.
-- [x] T033 `MuesliBadge`, the filter chip and `muesliCard(inset:)`. Badges truncate inside a narrow column instead of overflowing it.
+- [x] T032 One capped page column, `transcriberPage(wide:)` with `pageMaxWidth` 960 and `pageWideMaxWidth` 1240, on every page but Settings, Timeline, Dictations, People and Models. The unused `DictionaryRowMetrics.contentWidth` was removed.
+- [x] T033 `TranscriberBadge`, the filter chip and `transcriberCard(inset:)`. Badges truncate inside a narrow column instead of overflowing it.
 - [x] T034 11pt text floor and one text ramp, two new convention tests, plus five continuation-line labels the test cannot see.
-- [x] T035 Hand-drawn `.plain` buttons moved to Muesli styles in six files, with each kept site's reason in the worker logs.
+- [x] T035 Hand-drawn `.plain` buttons moved to Skilled Transcriber styles in six files, with each kept site's reason in the worker logs.
 - [x] T036 `spacing6` and the opacity set in the theme, test first. Verify: a mutant on `opacityLight` failed its test.
 - [x] T037 Spacing and opacity sweeps in three file groups. Two near-solid fills in `onboarding-view.swift` (0.94 and 0.9) were kept, because the nearest set value made a bar see-through. `settings-view.swift` was left out of the sweep to keep the 034 merge small.
 - [S] T038 One field style with a 3:1 edge role. Built, then reverted (`5a9a26b`): the render of the plain fields drew the placeholder in the value color (`W/renders/p4-100/dictionary-light-100-1225x800.png` against `p3-100`), and a styled `prompt:` did not change it.
-- [x] T039 `MuesliColorRolesTests` added to `TEST_FILTERS`. It was never gated, and the strong border test lived there before the revert.
+- [x] T039 `TranscriberColorRolesTests` added to `TEST_FILTERS`. It was never gated, and the strong border test lived there before the revert.
 
 ### Phase 5 of the build: verify and refine (working tree of C, uncommitted)
 
 - [x] T046 Verify pass over the diff against both plans, the operator answers and the design rules. Verify: the findings and their evidence are in `implementation-summary.md`, What Was Built.
-- [x] T047 One field style again, with a placeholder role (`muesli-theme.swift` `textPlaceholder`, `muesli-control-styles.swift` `MuesliFieldStyle` and `muesliField`, 17 call sites in 11 files). The style draws the placeholder and the resting value in SwiftUI and keeps native fields untitled; the two ad-hoc red error overlays became the style's invalid edge. Verify: `W/logs/refine/field-red.log` failed with 10 issues (placeholder equal to the value in all three themes, a titled field), `field-green.log` passed 25 tests in 2 suites.
+- [x] T047 One field style again, with a placeholder role (`theme.swift` `textPlaceholder`, `control-styles.swift` `TranscriberFieldStyle` and `transcriberField`, 17 call sites in 11 files). The style draws the placeholder and the resting value in SwiftUI and keeps native fields untitled; the two ad-hoc red error overlays became the style's invalid edge. Verify: `W/logs/refine/field-red.log` failed with 10 issues (placeholder equal to the value in all three themes, a titled field), `field-green.log` passed 25 tests in 2 suites.
 - [x] T048 Command F falls back to global search in a meeting that is recording or holds no transcript (`TranscriptFind.offersFind`, `recent-history-window-controller.swift`). Verify: `find-red.log` failed with 3 issues against an always-true stub, `find-green.log` passed.
 - [x] T049 Nine labels and glyphs moved from raw state hues or the raw accent to their text roles, and a convention test now judges the whole foreground call. Verify: `hue-red.log` failed with 9 issues, `hue-green.log` passed.
 - [x] T050 The live transcript speaker label went from 10 to 11 pt, and the 11 pt rule now reads `m.font` and `metrics.font` as well. Verify: `floor-red.log` failed with 1 issue at `live-transcript-view.swift:55`, `floor-green.log` passed.
 - [x] T051 Meeting notes and transcript start at the title's left edge, the meetings day labels sit leading, and the Coming Up hide button reached 28 pt. Verify: `W/renders/refine-100/meeting-detail-light-100-1225x800.png` shows the notes at x 273 under the title, `meetings-*-100-1225x800.png` shows leading day labels.
 - [x] T052 `fork-delta.txt` names the 6 upstream files and 14 new files the build changed or added, plus 2 fork files missing since before this packet. Verify: the delta gap script lists no missing file.
 - [x] T053 Docs: 44 catalog anchors moved, the Command F sentences in `transcript-view.md` and `dashboard-window.md`, playbook step 14 in `meetings-library/transcript-view.md`, the field and hue rules in `design-system/README.md`, and a dated line in `references/history-and-open-items.md`.
-- [x] T056 The player's play and pause button moved from a hand-drawn `.plain` circle to `.muesli(.secondary, shape: .circle)`, like the skip buttons beside it, so it gains hover, press and focus (`meeting-recording-player-view.swift`). Verify: the gate passes; the player is not reachable in the render harness (T043).
+- [x] T056 The player's play and pause button moved from a hand-drawn `.plain` circle to `.Skilled Transcriber(.secondary, shape: .circle)`, like the skip buttons beside it, so it gains hover, press and focus (`meeting-recording-player-view.swift`). Verify: the gate passes; the player is not reachable in the render harness (T043).
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -111,11 +111,11 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T040 Gate per phase, twice each. Verify: phase 1 `1792 tests in 141 suites` twice, phase 2 `1805 tests in 143 suites` twice, phase 3 `1863 tests in 152 suites` twice, phase 4 before the revert `1881 tests in 153 suites` twice, final `1880 tests in 153 suites` twice (`W/logs/gate-final1.log`, `gate-final2.log`), and `names.sh` prints `missing: 0` every time.
-- [x] T041 Build per phase (`MUESLI_FORK_CACHE=~/Library/Caches/muesli-fork-recovery-035 scripts/fork.sh build`, `W/logs/build-final.log`). Verify: the log ends with the `ok` line (signature, bundle id, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata). Staged in the cache, nothing installed.
+- [x] T041 Build per phase (`TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-035 scripts/fork.sh build`, `W/logs/build-final.log`). Verify: the log ends with the `ok` line (signature, bundle id, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata). Staged in the cache, nothing installed.
 - [x] T042 Checkers on the final state. Verify: anchors `violations=1` (the baseline `agent-terminal` line), playbook `violations=0`, convention sources `violations=21`, tests `violations=0`.
 - [x] T043 Renders at 100 percent per phase (`W/renders/p1-100` to `final-100`). The transcript tab, the recording layout and the player are not reachable in the harness, so those were not render checked.
 - [x] T044 Patches against the main repo HEAD `a46e415` (`scratch/035-phase1.patch` to `035-phase3.patch`, final `scratch/035.patch` with `scratch/035.patch.files.txt`, 152 files). Verify: `git apply --check` on the main tree exits 0 for each.
-- [S] T045 Live check in the running app. Not run: this run may not launch or quit Muesli. It is the operator's, after the patch is applied and installed.
+- [S] T045 Live check in the running app. Not run: this run may not launch or quit Skilled Transcriber. It is the operator's, after the patch is applied and installed.
 - [x] T054 Mutants after the fixes, one per new test, in one run. Verify: `W/logs/refine/mutants.log` failed with 13 issues across the four targeted tests (placeholder color, raw success hue, 10 pt label, find without a transcript).
 - [x] T055 Final state of phase 5. Verify: `gate-final1.log` and `gate-final2.log` print `1886 tests in 153 suites passed` and `names.sh` prints `missing: 0` both times; `build.log` ends with the `ok` line; checkers print anchors 1, playbook 0, convention 21 and 0; `scratch/035.patch` holds 156 files and `git apply --check` on the main tree at `a46e415` exits 0.
 <!-- /ANCHOR:phase-3 -->
@@ -187,7 +187,7 @@ contextType: "general"
 - [x] CHK-021 [P0] The full gate passes twice. Evidence: `gate-final1.log`, `gate-final2.log`, 1886 tests in 153 suites.
 - [x] CHK-022 [P1] Edge cases tested. Evidence: the field test covers Light, Dark and Ultra Dark on the field fill and the page; the find test covers recording, note-only and empty transcripts.
 - [x] CHK-023 [P1] Each new test catches a named mutant. Evidence: `mutants.log`, 13 issues across four tests.
-- [ ] CHK-024 [P1] Live check in the running app. Not run: this dispatch may not launch or quit Muesli (T045).
+- [ ] CHK-024 [P1] Live check in the running app. Not run: this dispatch may not launch or quit Skilled Transcriber (T045).
 <!-- /ANCHOR:testing -->
 
 ---
@@ -196,7 +196,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secrets or meeting content. Evidence: renders use a synthetic home; no file under `meeting-notes/`, `config.json`, `local-settings.json` or the app data folder was read.
-- [x] CHK-031 [P0] Nothing installed or written to the main tree beyond the patch hand-back. Evidence: `/Applications/Muesli.app` keeps its 2026-12-10 21:30 date; `git status` of the main tree shows no change under `muesli-app`, `references` or `scripts`.
+- [x] CHK-031 [P0] Nothing installed or written to the main tree beyond the patch hand-back. Evidence: `/Applications/Skilled Transcriber.app` keeps its 2026-12-10 21:30 date; `git status` of the main tree shows no change under `transcriber-app`, `references` or `scripts`.
 <!-- /ANCHOR:security -->
 
 ---
@@ -214,7 +214,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-050 [P1] Working files stay out of the source tree. Evidence: logs and renders are under `~/muesli-recovery/035-work/`; the render harness is copied into the cache only.
+- [x] CHK-050 [P1] Working files stay out of the source tree. Evidence: logs and renders are under `~/transcriber-recovery/035-work/`; the render harness is copied into the cache only.
 - [x] CHK-051 [P1] scratch/ holds only hand-back material. Evidence: the phase checkpoint patches, `035.patch` and its file list.
 <!-- /ANCHOR:file-org -->
 

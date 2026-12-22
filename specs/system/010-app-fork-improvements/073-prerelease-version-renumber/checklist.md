@@ -58,9 +58,9 @@ One line per thing that had to be true. A line is only ticked when the command o
 ## Safety
 
 - [x] No meeting title, id, participant name, email address or key entered a tracked file. Met: diff review of commits `6fe413e`, `2d0cf16`, `8246495`, `f582d21` and this records commit found none, and done-check leg 8 checks email and key patterns at the landed commit.
-- [x] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`. Met: this records worker read only repository files and git history.
-- [x] Muesli was not quit, launched or installed. Met: this records worker ran no app, CLI, build, test or `status.sh` command.
-- [x] Hidden install deferred to the operator. Deferred to the operator: `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, default taken under the overnight directive, 2026-12-16, and the operator decides at 06:00.
+- [x] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`. Met: this records worker read only repository files and git history.
+- [x] Skilled Transcriber was not quit, launched or installed. Met: this records worker ran no app, CLI, build, test or `status.sh` command.
+- [x] Hidden install deferred to the operator. Deferred to the operator: `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID `com.skilled.transcriber`, default taken under the overnight directive, 2026-12-16, and the operator decides at 06:00.
 - [x] Nothing is staged, committed, tagged or pushed before the operator's go-ahead. Waived by the overnight directive default, 2026-12-17: commits `6fe413e`, `2d0cf16`, `8246495` and `f582d21` and the single closing records commit ran under the overnight default with the Spec trailer, and no tag, release or push ran.
 - [x] No git tag or release is created. Deferred to the operator: parked for the operator.
 - [x] Both repositories' `git status` was read and named in the report. Waived by the overnight directive default, 2026-12-17: local `git status` named only the intended closing files before the commit. This clone has no AI Systems parent, so the parent and mirror state is left to the orchestrator.

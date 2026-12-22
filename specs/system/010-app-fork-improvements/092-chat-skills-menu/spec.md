@@ -53,11 +53,11 @@ Explain skills where they are used: a searchable popover grouped by source with 
 ### Measured Behavior
 
 ```text
-$ git show 11c23777:app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift | grep -n 'Menu { skillMenuItems }\|Button(skill.title)'
-$ git show 11c23777:app/muesli-native/sources/muesli-core/muesli-history-skill.swift | grep -n 'template.category ?? "Meeting template"'
+$ git show 11c23777:app/native/sources/native-app/meeting-chat-view.swift | grep -n 'Menu { skillMenuItems }\|Button(skill.title)'
+$ git show 11c23777:app/native/sources/transcriber-core/history-skill.swift | grep -n 'template.category ?? "Meeting template"'
 ```
 
-At the base the sparkle is `Menu { skillMenuItems }` with `Button(skill.title)` rows, and a template skill's summary is its category word. REQ-001, REQ-002 and REQ-005 are met when the code commit opens the sparkle through `MuesliMenuTrigger`, every row carries a description line and the catalog gives each skill a source.
+At the base the sparkle is `Menu { skillMenuItems }` with `Button(skill.title)` rows, and a template skill's summary is its category word. REQ-001, REQ-002 and REQ-005 are met when the code commit opens the sparkle through `TranscriberMenuTrigger`, every row carries a description line and the catalog gives each skill a source.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -69,12 +69,12 @@ At the base the sparkle is `Menu { skillMenuItems }` with `Button(skill.title)` 
 
 - A source for every skill (history, template, yours), a real one-line description for Meeting summary and the five built-in templates, and an optional `description` and `origin` (made or imported) on a custom template, decoded with defaults.
 - `chat_hidden_skill_ids` and `chat_skill_order` in the config, and one grouping, order and hiding model in `ChatSkillsMenu`.
-- The sparkle as a `MuesliMenuTrigger` on the Menu panel list variant with its filter field: groups with a note, a description line per row, glyph badges (Hidden, Needs a topic, Imported), a preview footer, a one-time tip, and New skill, Import SKILL.md and Manage skills rows.
+- The sparkle as a `TranscriberMenuTrigger` on the Menu panel list variant with its filter field: groups with a note, a description line per row, glyph badges (Hidden, Needs a topic, Imported), a preview footer, a one-time tip, and New skill, Import SKILL.md and Manage skills rows.
 - The "/" list with the same groups, rows and description match, hidden skills found by a search only, and a Manage row.
 - The plus menu's Skills page in the same groups and order.
 - The Manage skills sheet: groups with Show in menu and a drag handle, Option-Command arrows to reorder, Space to show or hide, a detail pane with source, line, reads, also used for, tag, instructions and the actions the source allows.
 - Import keeps the `description:` line and marks the template imported. The skill editor gains a Description field.
-- New Menu panel parts: `MuesliAction.subtitle`, `preview` and `isSearchOnly`, `MuesliActionSection.note`, `MuesliActionPanelNotice`, and shared `MuesliActionRow` and `MuesliActionSectionHeader` views.
+- New Menu panel parts: `TranscriberAction.subtitle`, `preview` and `isSearchOnly`, `TranscriberActionSection.note`, `TranscriberActionPanelNotice`, and shared `TranscriberActionRow` and `TranscriberActionSectionHeader` views.
 - The design-system README, HTML and mapping entries for the described list, with the reference named.
 - Swift Testing coverage registered in the gate filters, docs, and the chat reference renders.
 
@@ -90,19 +90,19 @@ At the base the sparkle is `Menu { skillMenuItems }` with `Button(skill.title)` 
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-core/muesli-history-skill.swift` | `Source`, `imported` and the template lines in `catalog(custom:)` |
-| `app/muesli-native/sources/muesli-core/meeting-templates.swift` | `summary` on definitions, the built-in lines, `summary` and `origin` on a custom template |
-| `app/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift` | A merge keeps a description and origin |
-| `app/muesli-native/sources/muesli-native-app/models.swift` | `chatHiddenSkillIDs` and `chatSkillOrder` |
-| `app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift` | New: groups, order, moves, drops, hiding, matching, preview, badges, editor draft |
-| `app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift` | New: the Manage skills sheet and its keys |
-| `app/muesli-native/sources/muesli-native-app/muesli-list-components.swift`, `muesli-item-context-menu.swift` | Description line, group note, search-only rows, notice and preview parts, shared row and header, estimate and height cap |
-| `app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift` | Sparkle trigger and label, "/" list, plus page, sheet, render draft key |
-| `app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift`, `muesli-controller.swift`, `muesli-skill-query.swift` | Description field and import, description on create, duplicate and set, description match |
-| `app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift` | New suites `ChatSkillsCatalogTests`, `ChatSkillsSlashTests`, `ChatSkillsPanelTests` |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Three new chat renders and a skills fixture |
+| `app/native/sources/transcriber-core/history-skill.swift` | `Source`, `imported` and the template lines in `catalog(custom:)` |
+| `app/native/sources/transcriber-core/meeting-templates.swift` | `summary` on definitions, the built-in lines, `summary` and `origin` on a custom template |
+| `app/native/sources/transcriber-core/custom-meeting-template-codec.swift` | A merge keeps a description and origin |
+| `app/native/sources/native-app/models.swift` | `chatHiddenSkillIDs` and `chatSkillOrder` |
+| `app/native/sources/native-app/chat-skills-menu.swift` | New: groups, order, moves, drops, hiding, matching, preview, badges, editor draft |
+| `app/native/sources/native-app/chat-skills-manager-view.swift` | New: the Manage skills sheet and its keys |
+| `app/native/sources/native-app/list-components.swift`, `item-context-menu.swift` | Description line, group note, search-only rows, notice and preview parts, shared row and header, estimate and height cap |
+| `app/native/sources/native-app/meeting-chat-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift` | Sparkle trigger and label, "/" list, plus page, sheet, render draft key |
+| `app/native/sources/native-app/meeting-templates-manager-view.swift`, `controller.swift`, `skill-query.swift` | Description field and import, description on create, duplicate and set, description match |
+| `app/native/tests/transcriber-tests/chat-skills-menu-tests.swift` | New suites `ChatSkillsCatalogTests`, `ChatSkillsSlashTests`, `ChatSkillsPanelTests` |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Three new chat renders and a skills fixture |
 | `scripts/fork.sh` | The three suites in `TEST_FILTERS` |
-| `app/design-system/README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/fork/features.tsv` | Docs aligned with the skills menu |
 | `app/assets/screenshots/` | Chat renders and the three new ones |
 <!-- /ANCHOR:scope -->
@@ -164,12 +164,12 @@ The layout follows `mockups/option-a-grouped-menu.html`. Component anatomy follo
 
 | Part | Values |
 |------|--------|
-| Sparkle | `MuesliMenuTrigger` with `ChatSkillsButtonLabel`: the 24 point header square, `backgroundHover` under the pointer, `surfaceSelected` while open |
+| Sparkle | `TranscriberMenuTrigger` with `ChatSkillsButtonLabel`: the 24 point header square, `backgroundHover` under the pointer, `surfaceSelected` while open |
 | Popover | Menu panel 440 wide (`describedPanelWidth`), "Search skills…", groups with a `metadata` `textSecondary` title and an Inter 11 `textTertiary` note |
-| Row | 46 point (`actionPanelTwoLineRowHeight`), 13 medium title, Inter 12 `textTertiary` line, neutral `MuesliBadge` tags with glyphs |
-| Tip | `MuesliActionPanelNotice` on `surfacePrimary` at `cornerMedium`, Inter 12 |
+| Row | 46 point (`actionPanelTwoLineRowHeight`), 13 medium title, Inter 12 `textTertiary` line, neutral `TranscriberBadge` tags with glyphs |
+| Tip | `TranscriberActionPanelNotice` on `surfacePrimary` at `cornerMedium`, Inter 12 |
 | Preview | Inter 12 `textSecondary` on `backgroundHover` behind a hairline, up to three lines |
-| Sheet | 760 by 600 on `backgroundBase`, a 260 point list, native checkboxes, `MuesliSelectionPlate`, a detail pane of 100 point labels |
+| Sheet | 760 by 600 on `backgroundBase`, a 260 point list, native checkboxes, `TranscriberSelectionPlate`, a detail pane of 100 point labels |
 
 Keyboard: the field keeps focus while Up and Down move, Return tags the skill and Escape closes, all from the shared panel. In the sheet Up and Down select, Option-Command-Up and Down reorder, Space shows or hides and Escape closes.
 <!-- /ANCHOR:design -->

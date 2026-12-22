@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Competitor research: what Muesli can learn from open-source meeting apps"
-description: "Source-level comparison of seven open-source meeting apps with the Muesli app and the Muesli Meetings skill. The result is a ranked list of ideas with evidence, effort and licence notes."
+title: "Feature Specification: Competitor research: what Skilled Transcriber can learn from open-source meeting apps"
+description: "Source-level comparison of seven open-source meeting apps with the Skilled Transcriber app and the Skilled Transcriber Meetings skill. The result is a ranked list of ideas with evidence, effort and licence notes."
 trigger_phrases:
   - "competitor research"
-  - "competitor research what muesli can learn from open"
+  - "competitor research what Skilled Transcriber can learn from open"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Competitor research: what Muesli can learn from open-source meeting apps
+# Feature Specification: Competitor research: what Skilled Transcriber can learn from open-source meeting apps
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -33,10 +33,10 @@ contextType: "general"
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-Muesli records and transcribes meetings on the Mac, and the Muesli Meetings skill files the notes. Seven open-source meeting apps solve the same job with different choices for detection, speaker identity, summaries and automation. Nobody has compared them with Muesli at source level, so good ideas stay unseen.
+Skilled Transcriber records and transcribes meetings on the Mac, and the Skilled Transcriber Meetings skill files the notes. Seven open-source meeting apps solve the same job with different choices for detection, speaker identity, summaries and automation. Nobody has compared them with Skilled Transcriber at source level, so good ideas stay unseen.
 
 ### Purpose
-A ranked list of ideas in `research/research.md`, each with a competitor file and line, the matching Muesli file and line, user value, effort and licence note.
+A ranked list of ideas in `research/research.md`, each with a competitor file and line, the matching Skilled Transcriber file and line, user value, effort and licence note.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -55,13 +55,13 @@ N/A: this packet is research. It changes no command and no code.
 
 ### In Scope
 - Read the seven competitor clones in `specs/system/context/repositories/`: Biscotti, Meetily, Anarlog, Minutes, Humla, Shiyin and Meeting Transcriber.
-- Compare each feature area with the Muesli source in `muesli-app/` and with the skill docs in this repository.
+- Compare each feature area with the Skilled Transcriber source in `transcriber-app/` and with the skill docs in this repository.
 - Write `research/research.md` with ideas ranked by value against effort.
 - Record the licence of each competitor and what it allows.
 
 ### Out of Scope
-- Changing Muesli code or the skill - this packet only researches. A later packet plans and builds.
-- Reading meeting content or machine settings - `meeting-notes/`, `local-settings.json`, `specs/personal/` and the Muesli application data folder are off limits.
+- Changing Skilled Transcriber code or the skill - this packet only researches. A later packet plans and builds.
+- Reading meeting content or machine settings - `meeting-notes/`, `local-settings.json`, `specs/personal/` and the Skilled Transcriber application data folder are off limits.
 - Copying competitor code - Biscotti uses PolyForm Perimeter, so the research learns from it and copies nothing.
 
 ### Files to Change
@@ -84,7 +84,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-001 | The synthesis covers all seven competitor repositories. | `rg -c -i "biscotti\|meetily\|anarlog\|minutes\|humla\|shiyin\|meeting transcriber" research/research.md` prints a count above 7. |
-| REQ-002 | Each ranked idea names a competitor file and line and a Muesli file and line. | Each row of the ranked table in `research/research.md` carries both references. |
+| REQ-002 | Each ranked idea names a competitor file and line and a Skilled Transcriber file and line. | Each row of the ranked table in `research/research.md` carries both references. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -127,7 +127,7 @@ None
 <!-- BEGIN GENERATED: deep-research/spec-findings -->
 **Research findings (abridged from `research/research.md`, 40 iterations, stop reason maxIterationsReached):**
 
-- Muesli leads the seven competitors on breadth. The gaps are names and terms in meeting transcripts, trust in summaries and recordings, and the link from a transcript line to a person.
+- Skilled Transcriber leads the seven competitors on breadth. The gaps are names and terms in meeting transcripts, trust in summaries and recordings, and the link from a transcript line to a person.
 - Top ideas by value against effort: apply the personal dictionary to meeting transcripts, add a coverage line to summaries and recaps, write skill recipes over the existing CLI and exports, send a vocabulary hint to the Whisper decoder, clean diarization segments before attribution.
 - Biscotti (PolyForm Perimeter) and Shiyin (AGPL-3.0) are learn-only. Meetily, Anarlog, Minutes, Humla and Meeting Transcriber are MIT.
 - Open: track alignment needs a sync test, and upstream issues 414 and 638 should be checked before patching.

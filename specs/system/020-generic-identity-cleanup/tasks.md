@@ -42,7 +42,7 @@ contextType: "general"
 
 - [x] T003 Replace operator-name prose and organization-specific examples in skill docs, references, playbooks, catalog and history. Verify: tracked scan finds no old organization name and no operator-name prose.
 - [x] T004 Neutralize the vocabulary snapshot and filing rule 9 (`assets/config-snapshot/custom-words.json`, `scripts/file_new_meeting.py`, `local-settings.json`). Verify: JSON valid; synthetic mandatory and monthly titles resolve rule 9 to the configured folder.
-- [x] T005 Update tracked spec records, fixtures and workflow scripts (`specs/system/`, `muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift`). Verify: neutral fixture names; home-relative docs paths; workflow scripts use `$HOME` expressions.
+- [x] T005 Update tracked spec records, fixtures and workflow scripts (`specs/system/`, `transcriber-app/native/tests/transcriber-tests/dictionary-browser-tests.swift`). Verify: neutral fixture names; home-relative docs paths; workflow scripts use `$HOME` expressions.
 - [x] T006 Add changelog v1.1.8.0, bump `SKILL.md`, append history row. Verify: changelog shape passes; history has the dated line.
 <!-- /ANCHOR:phase-2 -->
 

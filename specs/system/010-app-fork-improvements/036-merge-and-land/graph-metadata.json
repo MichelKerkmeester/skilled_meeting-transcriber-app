@@ -40,10 +40,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scripts/status.sh",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -77,25 +74,13 @@
         "source": "derived"
       },
       {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -120,12 +105,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Phases",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -161,12 +140,6 @@
         "source": "derived"
       },
       {
-        "name": "Land Apply",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -189,11 +162,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber Meeting Transcriptions",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Phases 034 and 035 were built in parallel clones from the same HEAD and share 32 files",
     "created_at": "2026-12-11T06:27:56Z",
-    "last_save_at": "2026-12-18T20:09:45.929Z",
+    "last_save_at": "2026-12-21T23:50:56.557Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,13 +200,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:291c64b2ecb2250ef88f250407874c9e3799db6bdc0041ef830241c0c6977ee5",
+    "source_fingerprint": "sha256:8b0b482d472a3b03d9df5fd6a38aa29ea718cc91df41a33f694bc5d74d444cfc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "967a66ff6f35d26285cbc8a59d68e683cddbc2d5cfa50866a84c673b49eba392",
-      "plan.md": "f7fb5d2ce21e6692b858b4bb21e9d162e545078c02b52388ff4358fe2626d516",
-      "tasks.md": "3db42e1ad60e8635ff9bf21f484340bf359faaa2448ac61459ee2d87c5f92481",
-      "implementation-summary.md": "8fb9e1ef88e02f9ed6d5c74f4e460c1b969f1d47588de962be62d3a55fec4a81"
+      "spec.md": "b5eddb6234a13b7374b5ea9bb34bc5de1d7dfdf7cddfb426ea48077a78b0cfb0",
+      "plan.md": "94587d88ead338294590c20e29470e32bf2554756131b535543c59018f562181",
+      "tasks.md": "c6c6f21cb0b02c5729726db253e9ca495aa53f651b598ff51dde99176642705e",
+      "implementation-summary.md": "4d43aa63a7d76f9989c0414e2e4514928aa1838bde43417b5b6ddbc80a9b1296"
     },
     "last_active_child_id": null,
     "last_active_at": null

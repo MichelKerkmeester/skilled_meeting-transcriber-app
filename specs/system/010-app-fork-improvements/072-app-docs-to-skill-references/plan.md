@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 72: app-docs-to-skill-references"
-description: "How each muesli-app/docs item is re-written in the sk-create-skill formats: the eight references and their index, the APP route, the inbound links, then the deletions including the upstream site, appcast and release notes, the checks and the changelog."
+description: "How each transcriber-app/docs item is re-written in the sk-create-skill formats: the eight references and their index, the APP route, the inbound links, then the deletions including the upstream site, appcast and release notes, the checks and the changelog."
 trigger_phrases:
   - "app docs to skill references plan"
   - "phase 72 app docs plan"
@@ -30,7 +30,7 @@ contextType: "implementation"
 
 Nothing here compiles. The work is one pass per document group, in an order that keeps every intermediate state readable: the new references land first, so the route has somewhere to point; the route lands second, so a session can reach the files; the links land third, so no reader follows a dead path; the deletions land fourth, once each has a replacement; the widening then runs by mode, references and assets, then READMEs and architecture, then the catalog and playbook trees, then the changelogs after packet 073; validation and the packet gate close it.
 
-The first technical decision runs through the app folder: a routed topic lives under `references/` or `assets/`, because `ROUTER.md` section 1 says so and `discover_markdown_resources()` only walks those two folders. That is why a note inside `app/docs/` (read today as `muesli-app/docs/`) cannot be routed from where it sits.
+The first technical decision runs through the app folder: a routed topic lives under `references/` or `assets/`, because `ROUTER.md` section 1 says so and `discover_markdown_resources()` only walks those two folders. That is why a note inside `app/docs/` (read today as `transcriber-app/docs/`) cannot be routed from where it sits.
 
 The second technical decision runs through the widening: a document is written to the `sk-doc` mode that has a template for its kind, and to the `sk-create-skill` reference or asset format when none does. That is why `ARCHITECTURE.md` has a fixed eight-section template while `REVIEW.md` has none, and why the playbook leaves stay where an app checker reads them.
 
@@ -160,7 +160,7 @@ Current headroom: `SKILL.md` is 1584 words in 163 lines, and its `SMART ROUTING`
 | Default | `DEFAULT_RESOURCE` stays `references/system-map.md`, so no app reference loads unasked | `ROUTER.md` section 3 |
 | Scope | No app reference loads for a `RECAP`, `ACTIONS` or `FILING` request | `references/app/README.md` section 2, "When to Load", which the intent model enforces by weight |
 
-Trigger phrases for the `APP` intent, chosen as words a person types: `app reference`, `muesli app`, `fork`, `keychain`, `where are my api keys`, `chat architecture`, `ask meetings`, `history skills`, `slash skills`, `typography`, `font`, `medasr`, `phonon`, `cleanup model`, `cleanup models`, `screen recording`. Matching is whole-word with plural, past and `-ing` forms (`ROUTER.md` section 3, `_keyword_matches`), so `recording` and `recordings` both fire and `move` never fires on `remove`.
+Trigger phrases for the `APP` intent, chosen as words a person types: `app reference`, `Skilled Transcriber app`, `fork`, `keychain`, `where are my api keys`, `chat architecture`, `ask meetings`, `history skills`, `slash skills`, `typography`, `font`, `medasr`, `phonon`, `cleanup model`, `cleanup models`, `screen recording`. Matching is whole-word with plural, past and `-ing` forms (`ROUTER.md` section 3, `_keyword_matches`), so `recording` and `recordings` both fire and `move` never fires on `remove`.
 
 ### 4.6 Indexes
 
@@ -178,8 +178,8 @@ Every command runs from the skill root unless it names another directory.
 
 | Check | Command | Passing output |
 |-------|---------|----------------|
-| Package check | `python3 .skilled/skills/sk-doc/sk-create-skill/scripts/package_skill.py <copy named sk-muesli-meetings> --check` | `Result: PASS`, no finding past the recorded baseline of 92 or lower as deleted docs drop findings |
-| Completion gate | `python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_skill_package.py <copy named sk-muesli-meetings>` | clean, or only the pre-existing findings |
+| Package check | `python3 .skilled/skills/sk-doc/sk-create-skill/scripts/package_skill.py <copy named sk-cli-skilled-transcriber> --check` | `Result: PASS`, no finding past the recorded baseline of 92 or lower as deleted docs drop findings |
+| Completion gate | `python3 .skilled/skills/sk-doc/sk-create-skill/scripts/validate_skill_package.py <copy named sk-cli-skilled-transcriber>` | clean, or only the pre-existing findings |
 | Doc render check | `python3 .skilled/skills/sk-doc/shared/scripts/validate_document.py references/app/<name>.md --json` | no `render_*` warning |
 | Link check | `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` | no broken link |
 | Catalog anchors | `python3 -I app/fork/conversion/check_catalog_anchors.py --catalog app/feature-catalog --root app` | `violations=0` |
@@ -191,8 +191,8 @@ Every command runs from the skill root unless it names another directory.
 
 Two facts behind the workaround in the first two rows, measured on 2026-12-14:
 
-1. Run against this folder, `package_skill.py --check` fails with one line, because the frontmatter name `sk-muesli-meetings` does not match the folder name `Muesli Meeting Transcriptions`. The skill is deployed through a symlink whose target resolves to the same name, so the symlink does not help either.
-2. Copied to a directory named `sk-muesli-meetings` with `meeting-notes/`, `local-settings.json`, `config.json`, `specs/` and `.worktrees/` left out, the same check prints `Result: PASS` with 92 findings: 81 non-kebab paths under `app/scripts/` (measured today under `muesli-app/scripts/`), 9 documents without a `version`, and 2 render citations in `references/history-and-open-items.md`.
+1. Run against this folder, `package_skill.py --check` fails with one line, because the frontmatter name `sk-cli-skilled-transcriber` does not match the folder name `Skilled Transcriber Meeting Transcriptions`. The skill is deployed through a symlink whose target resolves to the same name, so the symlink does not help either.
+2. Copied to a directory named `sk-cli-skilled-transcriber` with `meeting-notes/`, `local-settings.json`, `config.json`, `specs/` and `.worktrees/` left out, the same check prints `Result: PASS` with 92 findings: 81 non-kebab paths under `app/scripts/` (measured today under `transcriber-app/scripts/`), 9 documents without a `version`, and 2 render citations in `references/history-and-open-items.md`.
 
 So the gate is that copy, and the rule is "no finding the baseline does not already carry". `--strict` is not usable as the gate: the 81 upstream script paths would each become a blocking error, and renaming them is app work outside this packet. That is a standing divergence from `references/shared/validation-and-packaging.md` section 2, named here rather than absorbed.
 
@@ -232,21 +232,21 @@ Every reference keeps the facts that are still true, in the app's own vocabulary
 
 - Dated audit history, upstream PR and issue numbers, commit ids, and "not yet implemented" status lines. A status token in the body fails the review in `references/skill/creation-workflow.md` step 5.
 - Any sentence whose only purpose is to explain how upstream built the feature.
-- Tool-specific developer paths that no session runs (fixture generators, opt-in integration tests, `MUESLI_*` test flags), kept only where a session might be asked to run one.
+- Tool-specific developer paths that no session runs (fixture generators, opt-in integration tests, `TRANSCRIBER_*` test flags), kept only where a session might be asked to run one.
 - Duplication: a command already in `references/cli-capabilities.md` is linked, not restated; a limit already in `app/AGENTS.md` is attributed, not repeated.
 
 ### 5.2 Per note
 
 | Reference | Keeps | Cuts | Fork update |
 |-----------|-------|------|-------------|
-| `cleanup-model-updates.md` | The slot and release model, the signed catalog fetched at most every six hours, the app-side validation rules, the swap after every digest verifies, the rollback by a higher sequence, the historical slot ids | The publish-a-model walkthrough as a PR flow, since this fork does not publish; the `asr-finetune` evaluation step; the pre-marker `unmarkedLegacy` paragraph | The catalog path is `app/docs/models/cleanup-models.json` after the app rename and stays there (read today as `muesli-app/docs/models/cleanup-models.json`). The update pill sits on the sidebar Models row. The fetch is named in the privacy line per Q4 |
-| `credential-storage.md` | Secrets in the login Keychain, the `com.muesli.credentials.` plus SHA-256 service name, the four accounts, empty credential fields in the saved JSON, the automatic migration with read-back before the old file goes, the failure rules, the settings edit on Return or focus loss | The legacy login-Keychain API justification, the signing-identity validation narrative, the ChatGPT refresh-token internals beyond one sentence, the test-fixture note | The namespace must not be renamed, which matters in a repository that renames broadly. One added line: the saved `config.json` therefore holds settings only |
+| `cleanup-model-updates.md` | The slot and release model, the signed catalog fetched at most every six hours, the app-side validation rules, the swap after every digest verifies, the rollback by a higher sequence, the historical slot ids | The publish-a-model walkthrough as a PR flow, since this fork does not publish; the `asr-finetune` evaluation step; the pre-marker `unmarkedLegacy` paragraph | The catalog path is `app/docs/models/cleanup-models.json` after the app rename and stays there (read today as `transcriber-app/docs/models/cleanup-models.json`). The update pill sits on the sidebar Models row. The fetch is named in the privacy line per Q4 |
+| `credential-storage.md` | Secrets in the login Keychain, the `com.skilled.transcriber.credentials.` plus SHA-256 service name, the four accounts, empty credential fields in the saved JSON, the automatic migration with read-back before the old file goes, the failure rules, the settings edit on Return or focus loss | The legacy login-Keychain API justification, the signing-identity validation narrative, the ChatGPT refresh-token internals beyond one sentence, the test-fixture note | The namespace must not be renamed, which matters in a repository that renames broadly. One added line: the saved `config.json` therefore holds settings only |
 | `history-skills.md` | The slash picker, the five built-ins, the portable `$follow-ups` tag, that `read_skill` grants no data access, "last week" as the previous local calendar week, up to ten meetings, sampled evidence, invalidation on a source change | The Time Turner recap sentence, the `time-turner` commands, the screen-history source list, the Quill and Cotypist detail | The skill never runs a `time-turner` or `captures` command, so the reference says so where the external-agent commands are listed |
 | `medasr.md` | What MedASR is, that it is not offered for meeting transcription, the terms acceptance and the acknowledgement file, the FluidAudio cache path, the bounded windows, that it is not a clinical certification | The regression-coverage section, the fixture generator, the anonymous-download flag, the Hugging Face conversion history | The terms gate waits for the operator's yes, and the commands are linked from `references/cli-capabilities.md` rather than repeated |
 | `meeting-chat-architecture.md` | The task runner and what it does not own, chat permissions, citation validation, thread identity and evidence dependencies, the 12,000 byte evidence cap, bounded retrieval, privacy mode, a short attachments section | Native on-device Gemma chat, native local HTTP tool calling, recap reuse and task reconciliation, upstream ids, and the prose that a table states better | Two relative links point two folders deeper once the file moves. The line 29 link targets a Time Turner section, so it becomes a sentence. The link to `history-skills.md` survives, because both move together |
 | `meeting-screen-recording.md` | How the mode starts, the announcement behaviour, the limits, the 2 GB free-space requirement, pause and lock behaviour, where the clips live, `meeting_video_clips`, the deletion rule | The AVKit crash rationale, the DevB validation paragraph, the test script name beyond one line | The limits become a table. The reference states that the operator starts this mode in the app and the skill never starts it |
 | `phonon-2-5.md` | What Phonon is, macOS 15 and FluidAudio 0.17.3, the weights and revisions, the five components, the cache folder, the model id kept distinct from Parakeet v3, the preparation and warmup contract, the CLI command | Future Neural Engine support, the 83-clip validation numbers, the smoke timings, the integration-test flag | The bare URL becomes a titled link, because the render check flags a bare URL. The license and logo attribution sentence stays |
-| `typography.md` | Inter through `MuesliTheme` and `AppFonts`, the roles table, the settings hierarchy and copy rules, lowercase `muesli` with stable identifiers, the intentional exceptions, lazy registration and the bounded cache | The October audit baseline, the commit id, the three-paths history, the measurement narrative | It already matches `app/AGENTS.md`, so Key Sources names that file and `app/design-system/mapping.md`. Two internal facts disagree and are reconciled in the rewrite: line 4 says six faces, line 95 says seven static faces |
+| `typography.md` | Inter through `TranscriberTheme` and `AppFonts`, the roles table, the settings hierarchy and copy rules, lowercase `Skilled Transcriber` with stable identifiers, the intentional exceptions, lazy registration and the bounded cache | The October audit baseline, the commit id, the three-paths history, the measurement narrative | It already matches `app/AGENTS.md`, so Key Sources names that file and `app/design-system/mapping.md`. Two internal facts disagree and are reconciled in the rewrite: line 4 says six faces, line 95 says seven static faces |
 
 ### 5.3 Asset candidates examined, and why none becomes one
 
@@ -278,8 +278,8 @@ Result after the operator decision of 2026-12-14: 8 references, 0 assets, 2 in p
 | `app/ARCHITECTURE.md:150` | Names `docs/meeting-chat-architecture.md` as "the reference" | A sentence naming the skill's `references/app/meeting-chat-architecture.md`, not a link, so the app tree stays self-contained when it is repinned |
 | `app/ARCHITECTURE.md:219` | `[docs/meeting-chat-architecture.md](docs/meeting-chat-architecture.md)` | The same sentence, with the link dropped |
 | `app/AGENTS.md:112` | `Read [docs/meeting-chat-architecture.md](docs/meeting-chat-architecture.md)` | Keep the sentence, drop the link. Per Q2, and the operator owns this file |
-| `.../sources/muesli-native-app/models.swift:1245` | `// Verified model metadata; see docs/meeting-chat-architecture.md.` | Drop the path, keep the note. A code comment should not point into the skill |
-| `.../sources/muesli-native-app/settings-row-layout.swift:6` | `/// ... documented in docs/typography.md.` | Drop the path, or keep it if Q1 leaves the file in place |
+| `.../sources/native-app/models.swift:1245` | `// Verified model metadata; see docs/meeting-chat-architecture.md.` | Drop the path, keep the note. A code comment should not point into the skill |
+| `.../sources/native-app/settings-row-layout.swift:6` | `/// ... documented in docs/typography.md.` | Drop the path, or keep it if Q1 leaves the file in place |
 | `app/database-schema.md:139` | `[credential storage](docs/credential-storage.md)` | `../references/app/credential-storage.md` |
 | `app/database-schema.md:221` | `[MedASR setup](docs/medasr.md)` | `../references/app/medasr.md` |
 | `app/database-schema.md:455` | `[meeting chat architecture](docs/meeting-chat-architecture.md)` | `../references/app/meeting-chat-architecture.md` |
@@ -314,7 +314,7 @@ Upstream is an ideas reference only. There is no merge, no `remove` list to main
 | `check_playbook_scenarios.py` | Checks catalog and playbook parity, and neither names the eight notes |
 | `publishedCatalogMatchesBundledV14` | Walks to `docs/models/cleanup-models.json`, which stays |
 | The release paths | Only `docs/models/cleanup-models.json` stays, because a Swift test and two scripts resolve it. Both appcasts, the release notes folder, `index.html` and `llms.txt` are deleted because the fork's own release flow is `fork.sh build` and `install` |
-| `.worktrees/001-speaker-identification` | Holds its own copy of the app docs folder (today `muesli-app/docs`, later `app/docs`). It is not the tracked tree, it is out of scope here, and it will diverge until that worktree is removed |
+| `.worktrees/001-speaker-identification` | Holds its own copy of the app docs folder (today `transcriber-app/docs`, later `app/docs`). It is not the tracked tree, it is out of scope here, and it will diverge until that worktree is removed |
 <!-- /ANCHOR:links -->
 
 ---
@@ -358,7 +358,7 @@ Record per phase: the nine files and the line-number re-check in `scratch/fact-c
 
 Phase 2A, the two front pages. `README.md` keeps its sections and loses the emoji prefix from every H2, so the titles read `## 1. OVERVIEW` and a script can match them. `app/README.md` is rewritten to the front-page scaffold, keeping the install, model, permission and acknowledgement content, and the four lines 6.1 already retargets.
 
-Phase 2B, the 23 code-folder READMEs. Three need frontmatter: `app/muesli-native/sources/gemma-audio-evaluation/README.md`, `sources/muesli-llm/README.md` and `sources/muesli-native-app/resources/fonts/README.md`. The other 20 are read against the nine-section scaffold and edited only where a section is missing or misordered.
+Phase 2B, the 23 code-folder READMEs. Three need frontmatter: `app/native/sources/gemma-audio-evaluation/README.md`, `sources/transcriber-llm/README.md` and `sources/native-app/resources/fonts/README.md`. The other 20 are read against the nine-section scaffold and edited only where a section is missing or misordered.
 
 Phase 2C, the contributing guide and the two general READMEs. `CONTRIBUTING.md` is rewritten to the 8-section scaffold from its current content. `RELEASE_CHECKLIST.md` keeps its path and gains the general README shape, because a release guide has no dedicated template by design. `design-system/README.md` gains numbered sections if Q11 keeps it as a general README.
 
@@ -417,9 +417,9 @@ Record: one log per command, and the finding-by-finding comparison against the b
 - `inventory.md`, the 704-file record each phase works from.
 - Packet `073-prerelease-version-renumber`, whose decision gates phase 4 and forbids a version string here.
 - Packet `076-retire-upstream-repin`, which retires the repin tooling this packet no longer edits.
-- Packets `074-flatten-app-layout` and `078-fork-rebrand-and-sponsor-removal`, which rename `muesli-app/` to `app/`, flatten the packages and name the app Skilled Transcriber; this packet waits for both so its paths are written once under `app/`.
+- Packets `074-flatten-app-layout` and `078-fork-rebrand-and-sponsor-removal`, which rename `transcriber-app/` to `app/`, flatten the packages and name the app Skilled Transcriber; this packet waits for both so its paths are written once under `app/`.
 - The skill's own `ROUTER.md`, whose contract the `APP` intent must not break: paths under `references/` or `assets/`, at most two intents plus the default, and the machine block last.
-- Skilled Transcriber and its CLI `skilled-transcriber` (today `muesli-cli` while 078 Q3 is open), only where a reference states a live fact a session may rely on (the `skills` and `history` commands, the terms gate). The status check proves the library is readable, and nothing here writes to it.
+- Skilled Transcriber and its CLI `skilled-transcriber` (today `transcriber-cli` while 078 Q3 is open), only where a reference states a live fact a session may rely on (the `skills` and `history` commands, the terms gate). The status check proves the library is readable, and nothing here writes to it.
 - The app's three checkers and the app's own test that reads the cleanup catalog, since phase 3 edits files they read.
 <!-- /ANCHOR:dependencies -->
 
@@ -431,7 +431,7 @@ Record: one log per command, and the finding-by-finding comparison against the b
 No branch is created and nothing writes to the database, so the rollback is the commit graph. Revert phases 6 to 1 in reverse order. The deleted files are recoverable from the import commit:
 
 ```bash
-git show fad49d6:muesli-app/docs/visual-memory.md > "${TMPDIR}visual-memory.md"
+git show fad49d6:transcriber-app/docs/visual-memory.md > "${TMPDIR}visual-memory.md"
 ```
 
 No fork tooling or `UPSTREAM.json` edit exists to revert. A reference that turns out to be wrong is corrected in place; it never needs the source note restored, because its provenance line names where the text came from.

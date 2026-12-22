@@ -53,22 +53,22 @@ rows.sort()
 lines = []
 for symbol, name, weight, badge in rows:
     extra = f", badge: .{badge}" if badge else ""
-    lines.append(f'        "{symbol}": MuesliGlyphDescriptor(name: .{name}, weight: .{weight}{extra}),')
+    lines.append(f'        "{symbol}": TranscriberGlyphDescriptor(name: .{name}, weight: .{weight}{extra}),')
 
 body = '''// ───────────────────────────────────────────────────────────────
-// MODULE: Muesli Glyph Translation
+// MODULE: Skilled Transcriber Glyph Translation
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
 import AIElementsSwift
 
 /// What one stored SF Symbol name draws as a Phosphor glyph. The weight is the default line
 /// or state weight for the name, and the badge carries the composed meaning of a weak match.
-struct MuesliGlyphDescriptor: Equatable {
+struct TranscriberGlyphDescriptor: Equatable {
     let name: AIIconName
-    let weight: MuesliGlyphWeight
-    let badge: MuesliIconBadge?
+    let weight: TranscriberGlyphWeight
+    let badge: TranscriberIconBadge?
 
-    init(name: AIIconName, weight: MuesliGlyphWeight, badge: MuesliIconBadge? = nil) {
+    init(name: AIIconName, weight: TranscriberGlyphWeight, badge: TranscriberIconBadge? = nil) {
         self.name = name
         self.weight = weight
         self.badge = badge
@@ -79,12 +79,12 @@ struct MuesliGlyphDescriptor: Equatable {
 /// skill icons and the menu bar icon setting hold SF names in stored data. Rendering translates
 /// them here on read and never rewrites the stored value. An unknown name returns nil so the
 /// caller falls back to the system symbol.
-enum MuesliGlyphTranslation {
-    static func descriptor(for symbol: String) -> MuesliGlyphDescriptor? {
+enum TranscriberGlyphTranslation {
+    static func descriptor(for symbol: String) -> TranscriberGlyphDescriptor? {
         table[symbol]
     }
 
-    static let table: [String: MuesliGlyphDescriptor] = [
+    static let table: [String: TranscriberGlyphDescriptor] = [
 ''' + "\n".join(lines) + '''
     ]
 }

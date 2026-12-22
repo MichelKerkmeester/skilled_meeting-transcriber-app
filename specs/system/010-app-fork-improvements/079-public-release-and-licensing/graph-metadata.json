@@ -77,7 +77,7 @@
       "app/feature-catalog/app-shell/about-screen.md",
       "app/manual-testing-playbook/app-shell/about-screen.md",
       "app/changelog/v0.1.1.0.md",
-      "app/muesli-native/Package.resolved",
+      "app/native/Package.resolved",
       "specs/system/privacy-scan.md",
       "specs/system/010-app-fork-improvements/079-public-release-and-licensing/spec.md",
       "specs/system/010-app-fork-improvements/079-public-release-and-licensing/plan.md",
@@ -156,7 +156,7 @@
       {
         "name": "Package.resolved",
         "kind": "file",
-        "path": "app/muesli-native/Package.resolved",
+        "path": "app/native/Package.resolved",
         "source": "derived"
       },
       {
@@ -232,9 +232,9 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "License obligations are spread across the root `LICENSE`, `muesli-app/LICENSE`, `muesli-app/NOTICE`, package-local license trees and `resources/licenses`, while no top-level `THIRD-PARTY-NOTICES` exists and no source file carries an SPDX identifier (0 matches outside two examples in `muesli-app/fork/code-conventions.md:318,347`)",
+    "causal_summary": "License obligations are spread across the root `LICENSE`, `transcriber-app/LICENSE`, `transcriber-app/NOTICE`, package-local license trees and `resources/licenses`, while no top-level `THIRD-PARTY-NOTICES` exists and no source file carries an SPDX identifier (0 matches outside two examples in `transcriber-app/fork/code-conventions.md:318,347`)",
     "created_at": "2026-12-14T23:00:00.000Z",
-    "last_save_at": "2026-12-17T06:56:34.012Z",
+    "last_save_at": "2026-12-21T23:51:07.651Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T23:00:00.000Z",
     "source_docs": [
@@ -245,14 +245,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:86c18868b82e46c47e9fd996134c4d75c477a7e3b017a2a43dcf18d74a796038",
+    "source_fingerprint": "sha256:d3d744e25f7bef638d00bad236c233229de1365d67095ab2b39a71f050905c81",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "50568221e751b2cae24d96c1b3d8df1251e781861e5e00429f8f80ddec64aab1",
-      "plan.md": "272a2e61694353494cfa26bbbbbef5a8086539585b4d48240680d37893529ec0",
-      "tasks.md": "cdf4e645bdd0eb4e707bad38ed069c9221715017806506837e58a615548cc8d3",
-      "implementation-summary.md": "b2ec6c79e094ae594296a659c07d3994bd6de05f4a3f28f378d9459e7dafd426"
+      "spec.md": "60c12a132405d41f8ece4ef8abd90815d2426889601d2e3d283f4b292ebba730",
+      "plan.md": "8a0b6a41bf6f393da40bdfee5eea335c1ebf76510065918317d7489fa961a2bb",
+      "tasks.md": "2146f7e055ada733b144672e75fed62246c44365fe3aa48780b67e4fcaccf101",
+      "implementation-summary.md": "b589f1653da134c3723f4639958dce0d74b89c0a9933787e168715ac3905b8e9"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

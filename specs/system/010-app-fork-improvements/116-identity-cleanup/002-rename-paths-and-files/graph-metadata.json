@@ -12,20 +12,22 @@
   "derived": {
     "trigger_phrases": [
       "rename paths and files",
-      "muesli prefix removal",
+      "oldname prefix removal",
       "path rename map",
       "rename paths and files plan",
       "identity cleanup rename paths and files plan",
       "rename paths and files tasks",
       "identity cleanup rename paths and files tasks",
       "rename paths and files acceptance criteria",
-      "identity cleanup rename paths and files acceptance criteria"
+      "identity cleanup rename paths and files acceptance criteria",
+      "rename paths and files implementation summary",
+      "phase 002 implementation summary"
     ],
     "key_topics": [
       "rename",
       "paths",
       "files",
-      "muesli",
+      "oldname",
       "prefix",
       "removal",
       "path",
@@ -36,27 +38,28 @@
       "tasks"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/check_licenses.sh",
-      "app/muesli-xcode/project.yml",
-      "app/scripts/muesli_spm_cache.sh",
-      "app/scripts/Muesli.entitlements",
-      "app/design-system/muesli-design-system.html",
+      "implementation-summary.md",
+      "scratch/path-rename-map.tsv",
+      "scratch/path-rename-parity.md",
+      "scratch/update_refs2.py",
+      "app/changelog/v0.1.1.0.md",
+      "app/maintenance/README.md",
       "app/scripts/build_native_app.sh",
-      "app/ARCHITECTURE.md",
-      "app/README.md",
-      "app/design-system/README.md",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh",
-      "app/assets/muesli.icns",
-      "app/assets/muesli_app_icon.png",
-      "app/scripts/MuesliLocalOnly.entitlements",
-      "scripts/done-check.sh"
+      "scratch/p4-dryrun-final2.txt",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/done-check.log",
+      "scratch/manual.md",
+      "app/native/Package.swift",
+      "app/xcode/project.yml",
+      "scripts/app.sh"
     ],
     "entities": [
       {
@@ -84,33 +87,39 @@
         "source": "derived"
       },
       {
-        "name": "check_licenses.sh",
-        "kind": "script",
-        "path": "scripts/check_licenses.sh",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "project.yml",
-        "kind": "config",
-        "path": "app/muesli-xcode/project.yml",
-        "source": "derived"
-      },
-      {
-        "name": "muesli_spm_cache.sh",
-        "kind": "script",
-        "path": "app/scripts/muesli_spm_cache.sh",
-        "source": "derived"
-      },
-      {
-        "name": "Muesli.entitlements",
+        "name": "path-rename-map.tsv",
         "kind": "file",
-        "path": "app/scripts/Muesli.entitlements",
+        "path": "scratch/path-rename-map.tsv",
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "path-rename-parity.md",
+        "kind": "doc",
+        "path": "scratch/path-rename-parity.md",
+        "source": "derived"
+      },
+      {
+        "name": "update_refs2.py",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "scratch/update_refs2.py",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/maintenance/README.md",
         "source": "derived"
       },
       {
@@ -120,51 +129,57 @@
         "source": "derived"
       },
       {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
+        "name": "p4-dryrun-final2.txt",
+        "kind": "file",
+        "path": "scratch/p4-dryrun-final2.txt",
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/README.md",
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.log",
+        "kind": "file",
+        "path": "scratch/done-check.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "app/native/Package.swift",
+        "source": "derived"
+      },
+      {
+        "name": "project.yml",
+        "kind": "config",
+        "path": "app/xcode/project.yml",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "muesli.icns",
-        "kind": "file",
-        "path": "app/assets/muesli.icns",
-        "source": "derived"
-      },
-      {
-        "name": "muesli_app_icon.png",
-        "kind": "file",
-        "path": "app/assets/muesli_app_icon.png",
-        "source": "derived"
-      },
-      {
-        "name": "MuesliLocalOnly.entitlements",
-        "kind": "file",
-        "path": "app/scripts/MuesliLocalOnly.entitlements",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "path": "scripts/app.sh",
         "source": "derived"
       },
       {
@@ -190,37 +205,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement At",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose Apply",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
-    "causal_summary": "At head `fb963158`, 1119 tracked paths outside `specs/` contain `muesli` or `fork`, 1104 with `muesli`, 17 with `fork` and 2 both",
+    "causal_summary": "At head `fb963158`, 1119 tracked paths outside `specs/` contain `oldname` or `fork`, 1104 with `oldname`, 17 with `fork` and 2 both",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:42:57.823Z",
+    "last_save_at": "2026-12-21T23:51:19.913Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3421d27ec8959fae6c3a864b33252ca8ab688c5f01cf100385d317b1af0a1d07",
+    "source_fingerprint": "sha256:7b77c3beaa1df8e395c10b0a2237554f07baf932ba2c97d638082bcb01c79ea3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "93fde1a9344f05e53684b7d89b5132d541382bdb1e66c39a5d07d331b84fa46a",
-      "plan.md": "a81f95fd8fcf3af962f21e64f27525294b2deec54c5e8a33d71937d5d0658947",
-      "tasks.md": "8b2f57efaf97a800e82a7d2482922c9bbff54accb27e4e78cab1aac04a62d169"
+      "spec.md": "137ebc192b5bab26a63945aaa12d2a7fd203f9110b8b1304827c4a9c6e1c9a00",
+      "plan.md": "7f5203aecec9c28f79d065002d7f31bcaa8e9eb87334ffd1218234bc6abc03ec",
+      "tasks.md": "0ac20ca6c4aec53ec2a22ba29457b0fa67316def5200c860b91c1ebc256f1bc0",
+      "implementation-summary.md": "5018e690863b7bae1f8608c0a83ba07ce22943755e5c5322da39352371ee5be9"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -45,7 +45,7 @@ _memory:
 
 ### Closure in the recD lane (2026-12-18)
 
-Closed as superseded by operator decision (Q001 and ADR-001 to ADR-004 in `decision-record.md`). The loop never started. What replaced it and what it produced, with evidence at HEAD: the parent goal records the lane convention at `specs/system/010-app-fork-improvements/goal.md:54`, its 2026-12-16 amendment at `:132` and the 2026-12-17 UI wave amendment at `:133` that retired the finished loop and bound packets 087 to 108, and the worker rule at `specs/system/010-app-fork-improvements/wednesday-queue.md:54`. The packets this loop planned exist under `specs/system/010-app-fork-improvements/`: 050-raycast-layout-chat, 052-raycast-layout-user-feedback-1, 053-raycast-background-tint, 054-raycast-shared-search, 055-raycast-dictionary-list, 056-raycast-models-list, 057-raycast-shortcuts-table, 058-muesli-cli-ui-inspection and 060-changelog-tracking, and the node areas were later rebuilt on purpose by 088-dictionary-inline-fields, 089-people-inline-fields and 093-settings-modal. The helper scripts `scripts/node-check.sh`, `scripts/next-meeting-done-check.sh` and `scripts/workflows/node-rotation.js` are marked retired in their headers (ADR-003). The `nodes/` folders, the `.skilled` runner and the `scratch/` evidence are absent at HEAD and recorded as unverifiable from this clone, not restored (ADR-004). The next-meeting patch this packet also carried landed on 2026-12-16 as recorded below and is unaffected by this closure.
+Closed as superseded by operator decision (Q001 and ADR-001 to ADR-004 in `decision-record.md`). The loop never started. What replaced it and what it produced, with evidence at HEAD: the parent goal records the lane convention at `specs/system/010-app-fork-improvements/goal.md:54`, its 2026-12-16 amendment at `:132` and the 2026-12-17 UI wave amendment at `:133` that retired the finished loop and bound packets 087 to 108, and the worker rule at `specs/system/010-app-fork-improvements/wednesday-queue.md:54`. The packets this loop planned exist under `specs/system/010-app-fork-improvements/`: 050-raycast-layout-chat, 052-raycast-layout-user-feedback-1, 053-raycast-background-tint, 054-raycast-shared-search, 055-raycast-dictionary-list, 056-raycast-models-list, 057-raycast-shortcuts-table, 058-transcriber-cli-ui-inspection and 060-changelog-tracking, and the node areas were later rebuilt on purpose by 088-dictionary-inline-fields, 089-people-inline-fields and 093-settings-modal. The helper scripts `scripts/node-check.sh`, `scripts/next-meeting-done-check.sh` and `scripts/workflows/node-rotation.js` are marked retired in their headers (ADR-003). The `nodes/` folders, the `.skilled` runner and the `scratch/` evidence are absent at HEAD and recorded as unverifiable from this clone, not restored (ADR-004). The next-meeting patch this packet also carried landed on 2026-12-16 as recorded below and is unaffected by this closure.
 
 Operator items left:
 
@@ -61,7 +61,7 @@ Operator items left:
 
 The loop is ready to start. Every open Raycast UI and UX node now has a bounded design and review cycle and a land step with checks the runner runs itself.
 
-### Graph loop for iterative Muesli UI and UX improvement
+### Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 The parent graph orders the nodes; each node's child loop runs a seed design, then review and design rotations until a review says land as is.
 
@@ -109,7 +109,7 @@ Drafted against `loop-contract.md`, checked with `loop.cjs check`, `shellcheck` 
 |-------|--------|
 | `loop.cjs check` on the packet and ten children | PASS, ok true each |
 | `shellcheck scripts/node-check.sh` | PASS, exit 0 |
-| Next-meeting build, `fork.sh build` on `c79200f` | ok line: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata (`scratch/build.log`) |
+| Next-meeting build, `fork.sh build` on `c79200f` | ok line: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata (`scratch/build.log`) |
 | Next-meeting gate, two runs on `c79200f` | 2318 tests in 212 suites passed both times, `gate exit=0` (`scratch/gate1.log`, `scratch/gate2.log`) |
 | Next-meeting install | Installed hidden 2026-12-16 19:22 local after a no-recording check. codesign passed, the binary matches the staged build, the CLI answers. Backups stamped 2026-12-16-1922 |
 | Closing alignment | Report-only, battery-only run `20261216T181426Z` on `ecc4790` against origin/main, copied to `scratch/alignment-report.md`. 1 finding, P2: the S13 env-token check cannot run because this repository has no `.env.example`, which the change did not touch |

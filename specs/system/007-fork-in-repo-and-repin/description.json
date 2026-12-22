@@ -1,10 +1,10 @@
 {
   "level": "2",
   "specFolder": "system/007-fork-in-repo-and-repin",
-  "description": "Move the Muesli fork source into this repo with a one-command repin to the latest upstream release",
+  "description": "Move the Skilled Transcriber fork source into this repo with a one-command repin to the latest upstream release",
   "keywords": [
     "move",
-    "muesli",
+    "Skilled Transcriber",
     "fork",
     "source",
     "repo",
@@ -19,7 +19,7 @@
   "folderSlug": "fork-in-repo-and-repin",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 2,
   "memoryNameHistory": [

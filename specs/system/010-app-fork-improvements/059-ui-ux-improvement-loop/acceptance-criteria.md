@@ -1,5 +1,5 @@
 ---
-title: "Acceptance Criteria: Graph loop for iterative Muesli UI and UX improvement"
+title: "Acceptance Criteria: Graph loop for iterative Skilled Transcriber UI and UX improvement"
 description: "The criteria this packet must satisfy before it may be closed, each one met, waived by a decision record, or superseded by one."
 trigger_phrases:
   - "ui ux improvement loop acceptance criteria"
@@ -23,7 +23,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: acceptance-criteria | v2.4 -->
-# Acceptance Criteria: Graph loop for iterative Muesli UI and UX improvement
+# Acceptance Criteria: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 

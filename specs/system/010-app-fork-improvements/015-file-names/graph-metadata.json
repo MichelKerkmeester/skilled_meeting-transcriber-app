@@ -45,20 +45,8 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "scratch/commit-2-paths.txt",
-      "muesli-app/fork/conversion/renames.json",
-      "muesli-app/fork/conversion/exclusions.txt",
-      "muesli-app/fork/code-conventions.md",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/conversion/kebab_names.py",
-      "references/data-model.md",
-      "references/history-and-open-items.md",
-      "scratch/references.txt",
-      "scratch/stage_moves.py",
-      "scratch/old-names-left.txt",
-      "scratch/commit.txt",
-      "scratch/name_only_proof.py"
+      ".skilled/skills/sk-code/sk-code-skilled/references/typescript/style-guide/overview-strict-and-naming.md",
+      ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md"
     ],
     "entities": [
       {
@@ -98,87 +86,15 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "commit-2-paths.txt",
-        "kind": "file",
-        "path": "scratch/commit-2-paths.txt",
-        "source": "derived"
-      },
-      {
-        "name": "renames.json",
-        "kind": "config",
-        "path": "muesli-app/fork/conversion/renames.json",
-        "source": "derived"
-      },
-      {
-        "name": "exclusions.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/exclusions.txt",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
+        "name": "overview-strict-and-naming.md",
         "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/references/typescript/style-guide/overview-strict-and-naming.md",
         "source": "derived"
       },
       {
-        "name": "README.md",
+        "name": "code-style-guide.md",
         "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "kebab_names.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/kebab_names.py",
-        "source": "derived"
-      },
-      {
-        "name": "data-model.md",
-        "kind": "doc",
-        "path": "references/data-model.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "references.txt",
-        "kind": "file",
-        "path": "scratch/references.txt",
-        "source": "derived"
-      },
-      {
-        "name": "stage_moves.py",
-        "kind": "file",
-        "path": "scratch/stage_moves.py",
-        "source": "derived"
-      },
-      {
-        "name": "old-names-left.txt",
-        "kind": "file",
-        "path": "scratch/old-names-left.txt",
-        "source": "derived"
-      },
-      {
-        "name": "commit.txt",
-        "kind": "file",
-        "path": "scratch/commit.txt",
-        "source": "derived"
-      },
-      {
-        "name": "name_only_proof.py",
-        "kind": "file",
-        "path": "scratch/name_only_proof.py",
+        "path": ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
         "source": "derived"
       },
       {
@@ -204,11 +120,83 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Build",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Map",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "sk-code asks for kebab-case file names",
     "created_at": "2026-12-06T15:19:32Z",
-    "last_save_at": "2026-12-14T19:59:18.343Z",
+    "last_save_at": "2026-12-21T23:50:56.213Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +207,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:65c09123edcf3c2c7ca9245d713a16287025a8135094dd8faff2348fed1ff172",
+    "source_fingerprint": "sha256:08a2fa41e7faf4b9328ff0985028607436b27317a1a143347d65b13663f5c7ff",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "23dcd5bbd7910174d43edfdde5c97b0b7f3684c6bbf47b1246aa2772cdcb154e",
-      "plan.md": "f2936b740560d8db91fd26ac86d686040ca6335d8195eb4c5bef2698d3261018",
-      "tasks.md": "e9d42dd79d8b5d278fba1ac775fe8205f0022d1ebb8e49f1f19171b08db3856c",
-      "implementation-summary.md": "1ee66d8271b2cf9f968aed584be6d48a957b28f5b4668b0ffed1ebcae8042409"
+      "spec.md": "7de22322a107eebebc92312b39e35e6dab811ee762d711845716c66d86908352",
+      "plan.md": "d38f3be46dbaff53fab6e2046b66368202c2bedf6ec7d9e49dc1d6c62d594631",
+      "tasks.md": "0ef6f65da195ddf1015b78698135b06e9928147d89a2702ed06665e9530d5747",
+      "implementation-summary.md": "9e7be72e0db9c3c13813c9ac65447941d5d93542d4f55630b65f899f2ce2bd5e"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

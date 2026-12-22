@@ -60,11 +60,11 @@ Phase 1 removes upstream sponsor, donation and TelemetryDeck material first, bec
 ## 3. ARCHITECTURE
 
 - **Sponsor layer**: user-facing sponsor and donation surfaces live in About, contribution milestone prompt, README, docs site, design specimens and assets; telemetry sends through TelemetryDeck app IDs in scripts and Info.plist. Remove those surfaces and IDs while keeping LICENSE, NOTICE, DCO, third-party acknowledgements and upstream credit.
-- **Name layer**: `AppIdentity` reads `CFBundleName`, `CFBundleDisplayName` and `MuesliSupportDirectoryName`; `MuesliPaths` builds the support directory from that name. Tier 1 changes copy and assets only. Tier 2 changes identity only behind migration and an operator decision.
+- **Name layer**: `AppIdentity` reads `CFBundleName`, `CFBundleDisplayName` and `TranscriberSupportDirectoryName`; `TranscriberPaths` builds the support directory from that name. Tier 1 changes copy and assets only. Tier 2 changes identity only behind migration and an operator decision.
 - **Migration layer (tier 2)**: a new migration step reads old support path and keychain namespace, writes new path or keys with a sentinel marker, verifies counts and readback, and keeps the old copy as read-only fallback until operator confirms. It is idempotent: a second run with the sentinel does nothing. It never deletes the only copy.
 - **Compatibility layer**: old URL scheme and old CLI name or skill symlink can remain aliases for one release. Old bundle ID and old signing identity cannot remain aliases: TCC, Keychain ACL, login item, Shortcuts and Sparkle feed follow the active bundle and signature.
 - **Tier separation**: tier 1 touches only visible strings, images, docs and site. Tier 2 touches identity and storage. Tier 3 touches internal names only. Tier 3 waits for `074-flatten-app-layout` so file and folder renames do not collide.
-- **Fixture boundary**: every migration, permission, keychain and render test runs with a synthetic support directory, synthetic database, synthetic config and fake keys under a temp HOME or `CFFIXED_USER_HOME`. The real `~/Library/Application Support/Muesli` is never read, copied or opened by this plan's tests.
+- **Fixture boundary**: every migration, permission, keychain and render test runs with a synthetic support directory, synthetic database, synthetic config and fake keys under a temp HOME or `CFFIXED_USER_HOME`. The real `~/Library/Application Support/Skilled Transcriber` is never read, copied or opened by this plan's tests.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -85,7 +85,7 @@ Replace display name, About, menus, onboarding, settings, share card, export foo
 Apply only the identity items the operator approves in Q2 to Q5. Build the fixture library and signed fixture build first. Implement support-folder, keychain, defaults and URL scheme migration; new bundle ID and signing team if approved; TCC, login item, Shortcuts, Cotypist input source and Sparkle feed changes. Verify against the fixture library, never the real one. The real library step is held until operator go-ahead and a dated backup. Records: fixture migration test log, rollback test log, permission checklist, signed fixture build log.
 
 ### Phase 4: Tier 3 internal renames after 074 (logic owner DeepSeek)
-Wait for `074-flatten-app-layout` to land. Then rename modules, type prefixes, `muesli-*.swift` files, folder names and internal labels mechanically, update `fork/conversion/renames.json` and tests. This phase is optional if operator keeps internal names; deferral needs a decision record. Records: conversion tool tests, app gate twice, build.
+Wait for `074-flatten-app-layout` to land. Then rename modules, type prefixes, `Skilled Transcriber-*.swift` files, folder names and internal labels mechanically, update `fork/conversion/renames.json` and tests. This phase is optional if operator keeps internal names; deferral needs a decision record. Records: conversion tool tests, app gate twice, build.
 
 ### Phase 5: Docs, screenshots and changelog (logic owner DeepSeek for docs, visual owner Opus medium for screenshots)
 Update skill docs, references, catalog, playbook, changelog and history records. Re-render screenshots and share card from synthetic fixtures after tier 1 and tier 2 land. Final sponsor and visible-brand searches, legal attribution check, validation and closure. Records: screenshot set, catalog/playbook checkers, changelog entries, `acceptance-criteria.md`.
@@ -96,7 +96,7 @@ Update skill docs, references, catalog, playbook, changelog and history records.
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- **Fixture library**: create synthetic support directory with SQLite database built from schema and sample rows, sample config, fake audio file, exports and fake keychain entries under temp HOME. Never point at `~/Library/Application Support/Muesli`.
+- **Fixture library**: create synthetic support directory with SQLite database built from schema and sample rows, sample config, fake audio file, exports and fake keychain entries under temp HOME. Never point at `~/Library/Application Support/Skilled Transcriber`.
 - **Migration tests**: first run moves or copies to new path, returns counts equal to source; second run is a no-op; a simulated failure mid-copy leaves source intact; rollback restores old path state; no duplicated rows or files.
 - **Keychain and defaults tests**: fake keychain or injectable vault converts old namespace to new, reads back, keeps old until verified. Defaults keys read new before old fallback.
 - **Permission and identity checklist**: signed fixture build on a fresh test account or temp home checks microphone, screen recording, accessibility, input monitoring, calendar, contacts, Apple Events, login item, Shortcuts, Cotypist input source and Sparkle feed.
@@ -111,12 +111,12 @@ Update skill docs, references, catalog, playbook, changelog and history records.
 ## 6. DEPENDENCIES
 
 - `074-flatten-app-layout` for tier 3 folder renames.
-- Name shortlist at `~/muesli-recovery/ds-runs/names/results.md` for Q1.
+- Name shortlist at `~/transcriber-recovery/ds-runs/names/results.md` for Q1.
 - Operator answers to Q2 to Q7 before phase 3 changes identity.
 - Fixture library harness, synthetic DB and temp HOME, never the real library.
-- `muesli-app/scripts/build_native_app.sh`, `release*.sh`, `muesli-xcode/project.yml` for bundle and signing changes.
-- `muesli-app/AGENTS.md:189`, `design-system/README.md:372-374` and `docs/credential-storage.md:13` rules to amend when tier 2 is approved.
-- `scripts/fork.sh`, `muesli-app/fork/conversion` tests and app gate.
+- `transcriber-app/scripts/build_native_app.sh`, `release*.sh`, `xcode/project.yml` for bundle and signing changes.
+- `transcriber-app/AGENTS.md:189`, `design-system/README.md:372-374` and `docs/credential-storage.md:13` rules to amend when tier 2 is approved.
+- `scripts/fork.sh`, `transcriber-app/fork/conversion` tests and app gate.
 <!-- /ANCHOR:dependencies -->
 
 ---

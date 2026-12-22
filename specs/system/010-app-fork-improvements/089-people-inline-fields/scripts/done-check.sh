@@ -24,19 +24,19 @@ PKT="specs/system/010-app-fork-improvements/089-people-inline-fields"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="f207cbc5"
 MIN_TESTS=2928
-SRC="app/muesli-native/sources"
-TESTS="app/muesli-native/tests/muesli-tests"
-VIEW="$SRC/muesli-native-app/people-view.swift"
-RULES="$SRC/muesli-native-app/people-table-layout.swift"
-ROWS="$SRC/muesli-native-app/people-table.swift"
-MODEL="$SRC/muesli-native-app/people-view-model.swift"
-PIECES="$SRC/muesli-native-app/person-voice-detail-view.swift"
-STORE="$SRC/muesli-core/speaker-identity-store.swift"
-TABLE_RULES="$SRC/muesli-native-app/muesli-inline-table-layout.swift"
-TABLE_VIEWS="$SRC/muesli-native-app/muesli-inline-table.swift"
-KEYS="$SRC/muesli-native-app/muesli-list-keyboard.swift"
+SRC="app/native/sources"
+TESTS="app/native/tests/transcriber-tests"
+VIEW="$SRC/native-app/people-view.swift"
+RULES="$SRC/native-app/people-table-layout.swift"
+ROWS="$SRC/native-app/people-table.swift"
+MODEL="$SRC/native-app/people-view-model.swift"
+PIECES="$SRC/native-app/person-voice-detail-view.swift"
+STORE="$SRC/transcriber-core/speaker-identity-store.swift"
+TABLE_RULES="$SRC/native-app/inline-table-layout.swift"
+TABLE_VIEWS="$SRC/native-app/transcriber-inline-table.swift"
+KEYS="$SRC/native-app/list-keyboard.swift"
 TABLE_TESTS="$TESTS/people-table-tests.swift"
-SHARED_TESTS="$TESTS/muesli-inline-table-tests.swift"
+SHARED_TESTS="$TESTS/inline-table-tests.swift"
 ROUTING_TESTS="$TESTS/meetings-list-layout-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -60,10 +60,10 @@ fi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "struct MuesliTableSortMemory" "enum MuesliTablePinnedGroup"; do
+  for want in "struct TranscriberTableSortMemory" "enum TranscriberTablePinnedGroup"; do
     has "$CODE" "$TABLE_RULES" "$want" || leg=0
   done
-  for want in "struct MuesliTableGroupHeader" "struct MuesliTableDisclosure" "struct MuesliTableChildRow"; do
+  for want in "struct TranscriberTableGroupHeader" "struct TranscriberTableDisclosure" "struct TranscriberTableChildRow"; do
     has "$CODE" "$TABLE_VIEWS" "$want" || leg=0
   done
   has "$CODE" "$KEYS" "takesSideArrows: Bool = false" || leg=0
@@ -78,10 +78,10 @@ if [ -n "$CODE" ]; then
               "static func outcome(" "static func takesBareKeys(" "static let renameNote"; do
     has "$CODE" "$RULES" "$want" || leg=0
   done
-  for want in "struct PeopleTableRow" "struct PeopleVoiceCell" "struct PeopleVoiceTableRow" "MuesliInlineTextCell("; do
+  for want in "struct PeopleTableRow" "struct PeopleVoiceCell" "struct PeopleVoiceTableRow" "TranscriberInlineTextCell("; do
     has "$CODE" "$ROWS" "$want" || leg=0
   done
-  for want in "MuesliTableHeader(" "MuesliTableSortChip(" "MuesliTableGroupHeader(" "private func escapeCell()" \
+  for want in "TranscriberTableHeader(" "TranscriberTableSortChip(" "TranscriberTableGroupHeader(" "private func escapeCell()" \
               "private func moveFocus(" "private func play(" "private func toggleFold("; do
     has "$CODE" "$VIEW" "$want" || leg=0
   done
@@ -112,7 +112,7 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$SHARED_TESTS" "func pinnedGroupAndSortMemory" || leg=0
   has "$CODE" "$ROUTING_TESTS" "func sideArrowsAreOptIn" || leg=0
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in PeopleTableTests PeopleFactsReadTests PeopleListLayoutTests MuesliInlineTableTests MuesliKeyRoutingTests; do
+  for suite in PeopleTableTests PeopleFactsReadTests PeopleListLayoutTests TranscriberInlineTableTests TranscriberKeyRoutingTests; do
     grep -qx "$suite" <<< "$filters" || leg=0
   done
 fi
@@ -122,10 +122,10 @@ report "$leg" "PeopleTableTests and PeopleFactsReadTests hold the named sorting,
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" app/design-system/README.md "- **Pinned group.** \`MuesliTableGroupHeader\`" || leg=0
+  has "$CODE" app/design-system/README.md "- **Pinned group.** \`TranscriberTableGroupHeader\`" || leg=0
   has "$CODE" app/design-system/README.md "- **Disclosure and child rows.**" || leg=0
   has "$CODE" app/design-system/README.md "- **Sort memory.**" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html "People: pinned group, disclosure, read-only cells and the voice cell" || leg=0
+  has "$CODE" app/design-system/design-system.html "People: pinned group, disclosure, read-only cells and the voice cell" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Section header, as a pinned table group" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -178,7 +178,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.
@@ -199,7 +199,7 @@ for n in 1 2; do
     if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -ge "$MIN_TESTS" ] \
        && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
        && grep -q 'Suite "People table" passed' "$log" && grep -q 'Suite "People facts read" passed' "$log" \
-       && grep -q 'Suite "Muesli inline table" passed' "$log"; then
+       && grep -q 'Suite "Skilled Transcriber inline table" passed' "$log"; then
       leg=1
     fi
   fi

@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 20** of the Muesli app fork improvements specification. It converts the test targets to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
+This is **Phase 20** of the Skilled Transcriber app fork improvements specification. It converts the test targets to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
 
-**Scope Boundary**: The files matched by `native/MuesliNative/Tests/**` and `native/AIElementsSwift/Tests/**`. The planning count of 2026-12-06 was 245 files and 102,303 lines. The run on 2026-12-07 measured 247 files and 103,127 lines: 245 Swift, 1 Objective-C and 1 header. The dictionary corpora commit added two test files after the planning count. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
+**Scope Boundary**: The files matched by `native/TranscriberNative/Tests/**` and `native/AIElementsSwift/Tests/**`. The planning count of 2026-12-06 was 245 files and 102,303 lines. The run on 2026-12-07 measured 247 files and 103,127 lines: 245 Swift, 1 Objective-C and 1 header. The dictionary corpora commit added two test files after the planning count. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
 
 **Dependencies**:
 - Phase 013 for the conventions file, the tools and the baseline
@@ -47,7 +47,7 @@ This is **Phase 20** of the Muesli app fork improvements specification. It conve
 
 **Deliverables**:
 - One commit on `main` that changes comments and blank lines in the files of this phase
-- A line in the change table of `muesli-app/fork/README.md`
+- A line in the change table of `transcriber-app/fork/README.md`
 - `scratch/proof.txt` with the proof lines and `scratch/commit.txt` with the commit id
 - No new test suite, so `TEST_FILTERS` in `scripts/fork.sh` stays as phase 013 left it
 - A review part in `specs/system/013-phase-reviews`
@@ -75,7 +75,7 @@ The 247 files of the test targets, 245 in the planning count, carry no component
 Every in-scope file of the test targets passes the convention check, and a token comparison proves that the commit changed no logic.
 
 ### Rules Applied
-These rules are quoted from the skill files. `muesli-app/fork/code-conventions.md`, which phase 013 writes, holds the Swift form of each.
+These rules are quoted from the skill files. `transcriber-app/fork/code-conventions.md`, which phase 013 writes, holds the Swift form of each.
 
 - sk-code has no Swift surface. `.skilled/skills/sk-code/shared/references/universal/code-quality-standards.md` section 6 says: "sk-code does not own Go, React/Next.js server code, generic Node.js, React Native or Swift." The Swift mapping is therefore derived from the universal rules.
 - Header: "File has appropriate header comment identifying the component" (`.skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md` section 2).
@@ -126,12 +126,12 @@ $ grep -c 'tests in' specs/system/010-app-fork-improvements/012-dictionary-ui-so
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `native/MuesliNative/Tests/**` and `native/AIElementsSwift/Tests/**` | Modify | 247 files measured at run time, 245 in the planning count: header, comment form and hygiene |
-| `muesli-app/fork/README.md` | Modify | One line in the change table |
+| `native/TranscriberNative/Tests/**` and `native/AIElementsSwift/Tests/**` | Modify | 247 files measured at run time, 245 in the planning count: header, comment form and hygiene |
+| `transcriber-app/fork/README.md` | Modify | One line in the change table |
 | `references/history-and-open-items.md` | Modify | One dated timeline line |
 <!-- /ANCHOR:scope -->
 
@@ -145,8 +145,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | `python3 -I muesli-app/fork/conversion/convention_check.py` over this phase's file list prints `violations=0`. |
-| REQ-002 | `python3 -I muesli-app/fork/conversion/logic_diff.py` between the tree before and after the phase prints `logic_changes=0`. No code token, string literal or declaration order differs. |
+| REQ-001 | `python3 -I transcriber-app/fork/conversion/convention_check.py` over this phase's file list prints `violations=0`. |
+| REQ-002 | `python3 -I transcriber-app/fork/conversion/logic_diff.py` between the tree before and after the phase prints `logic_changes=0`. No code token, string literal or declaration order differs. |
 | REQ-003 | `delta_check` prints `delta=same`: the files whose logic differs from the upstream base are exactly the ones `fork-delta.txt` lists. |
 | REQ-004 | The whole filter list of `scripts/fork.sh` passes from the tree with the baseline of phase 013, and `bash scripts/fork.sh build` ends with its `ok` line. |
 | REQ-005 | Every license, copyright, attribution, provenance and tool directive line is byte-identical after the phase, and no excluded file changed. |

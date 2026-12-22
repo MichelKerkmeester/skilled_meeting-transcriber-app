@@ -95,7 +95,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|---------------------------------|
 | AC-001 | Commit `fa1ae82d` adds `TodayCardAction.stop` with label "Stop" and spoken shortcut "Command-period", routes the live row to `requestStopMeetingRecording`, and adds the presenter test asserting `stopMeetingRecording` runs once on confirm. The manual click is deferred in `scratch/manual.md` |
 | AC-002 | Commit `fa1ae82d` resolves `.join(.joinOnly)` while a recording is busy and `runTodayAction` sends the resolved join to `performJoinAction` with the card's event and meeting URL. The disposable event click is deferred in `scratch/manual.md` |
-| AC-003 | Commit `fa1ae82d` adds `today-card-action-rows-rest`, `today-card-action-rows-hover` and `today-card-action-rows-pressed` with the forced control state defaulting to nil, and applies the shared `.muesli(.quiet, shape: .rounded(rem(5)))` style. The orchestrator renders the screenshot set at the landed commit, and the pointer and focus observation is deferred in `scratch/manual.md` |
+| AC-003 | Commit `fa1ae82d` adds `today-card-action-rows-rest`, `today-card-action-rows-hover` and `today-card-action-rows-pressed` with the forced control state defaulting to nil, and applies the shared `.Skilled Transcriber(.quiet, shape: .rounded(rem(5)))` style. The orchestrator renders the screenshot set at the landed commit, and the pointer and focus observation is deferred in `scratch/manual.md` |
 | AC-004 | Commit `fa1ae82d` disables the Stop row through `isRowEnabled` when `isRecordingActive` is false, hides the disabled row from its action, and includes the disabled Stop row on the rest render page. The orchestrator renders the screenshot set at the landed commit |
 | AC-005 | Commit `fa1ae82d` keeps `.body` selected in `TodayCardHitRouting.resolve`, keeps the card's select and activation gestures, and `routesEachHitTargetToItsOwnAction` asserts `.body` resolves to `.select` for every row action. The manual body, double-click and Return checks are deferred in `scratch/manual.md` |
 | AC-006 | Commit `fa1ae82d` maps `.captureMode` to `.switchCaptureMode` and `.actionRow` to `.run` or `.select` in `TodayCardHitRouting.resolve`, asserts both in `TodayOverviewTests`, and leaves `meeting-capture-mode-control.swift` unchanged. The manual clicks are deferred in `scratch/manual.md` |
@@ -122,7 +122,7 @@ commit are run by the orchestrator on this records commit, which copies
 an evidence commit afterwards. The hidden install is deferred to the operator,
 default taken under the overnight directive, 2026-12-17, because `fork.sh install`
 targets `/Applications/Skilled Transcriber.app` beside the old
-`/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, and the
+`/Applications/Skilled Transcriber.app` with the same bundle ID `com.skilled.transcriber`, and the
 operator decides at 06:00. The manual checks in the installed app are deferred to
 the operator in the unticked fixture-only `scratch/manual.md`. The closing
 `/local-skilled-alignment` report-only run is waived by the overnight directive

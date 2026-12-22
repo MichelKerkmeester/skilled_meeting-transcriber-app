@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Muesli app improvement research"
-description: "Research packet that ranks fork-patch and upstream-issue ideas for the Muesli macOS app by value against patch size."
+title: "Feature Specification: Skilled Transcriber app improvement research"
+description: "Research packet that ranks fork-patch and upstream-issue ideas for the Skilled Transcriber macOS app by value against patch size."
 trigger_phrases:
   - "app improvement research"
-  - "muesli app improvement research"
+  - "Skilled Transcriber app improvement research"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Muesli app improvement research
+# Feature Specification: Skilled Transcriber app improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-The fork carries few patches and nobody has ranked what else in the Muesli app is worth patching. Candidate fixes sit across detection, transcription, summaries, vocabulary, hooks, search and the CLI, and some are already tracked upstream.
+The fork carries few patches and nobody has ranked what else in the Skilled Transcriber app is worth patching. Candidate fixes sit across detection, transcription, summaries, vocabulary, hooks, search and the CLI, and some are already tracked upstream.
 
 ### Purpose
 A ranked list of ideas, each with value, patch size, risk, upstream status and file:line evidence.
@@ -54,7 +54,7 @@ N/A: research packet. Its evidence is the iteration files under research/lineage
 <!-- FILL: List three to five things this change does, each starting with a verb. Before you list a new file, module, option, layer or dependency, name what fails today without it, or drop it. GOOD: Add a `--keep <n>` option that deletes all but the newest n archives in `logs/archive/`. WEAK: Update the script and docs. -->
 
 ### In Scope
-- Read the muesli-app source and upstream public issues and PRs.
+- Read the transcriber-app source and upstream public issues and PRs.
 - Rank improvement ideas for the fork patch set or an upstream issue.
 - Record the evidence in research/research.md.
 
@@ -86,7 +86,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-002 | No private data is read | The iteration files cite only muesli-app paths and upstream issues |
+| REQ-002 | No private data is read | The iteration files cite only transcriber-app paths and upstream issues |
 <!-- /ANCHOR:requirements -->
 
 ---

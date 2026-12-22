@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing, Python for the contrast table |
-| **Clone** | `~/muesli-recovery/038`, a clone of main at `cb13941`, local branch `work-038` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-038`, an APFS copy of the main cache with its module caches removed |
-| **Work folder** | `~/muesli-recovery/038-work`: `bin/gate.sh`, `bin/docchecks.sh`, `bin/render.sh`, briefs, worker logs, gate logs |
+| **Clone** | `~/transcriber-recovery/038`, a clone of main at `cb13941`, local branch `work-038` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-038`, an APFS copy of the main cache with its module caches removed |
+| **Work folder** | `~/transcriber-recovery/038-work`: `bin/gate.sh`, `bin/docchecks.sh`, `bin/render.sh`, briefs, worker logs, gate logs |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the CI shard guard, the screenshot render |
 
 ### Overview
-`scratch/contrast.py` ports the app's contrast and accent derivation and computes every pair for a candidate role map. The map takes each style's named tokens, a midpoint of two neighbouring tokens where muesli has a step the style lacks, and a minimal lift where a style value fails 4.5:1. The map lands in `design-system/styles/mapping.md`; a new suite reads it and fails on the old theme; then the theme takes the values.
+`scratch/contrast.py` ports the app's contrast and accent derivation and computes every pair for a candidate role map. The map takes each style's named tokens, a midpoint of two neighbouring tokens where Skilled Transcriber has a step the style lacks, and a minimal lift where a style value fails 4.5:1. The map lands in `design-system/styles/mapping.md`; a new suite reads it and fails on the old theme; then the theme takes the values.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -52,9 +52,9 @@ contextType: "general"
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `MuesliTheme` keeps its roles. Light and Dark values stay `(dark:, light:)` hex pairs; the text roles move from an alpha ink to the same hex-pair form, because the styles give opaque text colors. Ultra Dark keeps its inline overrides with new values.
-- `mapping.md` holds a role map between two marker comments. `MuesliModeStyleTests` reads it from `#filePath`, resolves each role in each mode and compares, then checks contrast on the resolved surfaces.
-- The default accents change through `defaultAccentLightHex` and `defaultAccentDarkHex`, so `MuesliAccentPalette` derives accent text, labels and shades as before.
+- `TranscriberTheme` keeps its roles. Light and Dark values stay `(dark:, light:)` hex pairs; the text roles move from an alpha ink to the same hex-pair form, because the styles give opaque text colors. Ultra Dark keeps its inline overrides with new values.
+- `mapping.md` holds a role map between two marker comments. `TranscriberModeStyleTests` reads it from `#filePath`, resolves each role in each mode and compares, then checks contrast on the resolved surfaces.
+- The default accents change through `defaultAccentLightHex` and `defaultAccentDarkHex`, so `TranscriberAccentPalette` derives accent text, labels and shades as before.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -80,8 +80,8 @@ Gate twice, build, checkers, after render and visual review, patch with `git app
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- `MuesliModeStyleTests`: the map names every role, the reader refuses a broken map, every role resolves to its cell in each mode, text 4.5:1 and field edge 3:1 on every surface, Ultra Dark accent text 6:1 on every surface and tint.
-- `MuesliColorRolesTests` keeps the accent derivation checks for every preset; its Ultra Dark surfaces now come from the theme.
+- `TranscriberModeStyleTests`: the map names every role, the reader refuses a broken map, every role resolves to its cell in each mode, text 4.5:1 and field edge 3:1 on every surface, Ultra Dark accent text 6:1 on every surface and tint.
+- `TranscriberColorRolesTests` keeps the accent derivation checks for every preset; its Ultra Dark surfaces now come from the theme.
 - The full gate, twice, and a name comparison against the baseline.
 <!-- /ANCHOR:testing -->
 

@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Muesli batch resummarize workflow"
+title: "Tasks: Skilled Transcriber batch resummarize workflow"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "batch resummarize workflow tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Muesli batch resummarize workflow
+# Tasks: Skilled Transcriber batch resummarize workflow
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -31,7 +31,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Read existing Muesli skill routing, scripts, feature catalog and playbook conventions. Verify: `ROUTER.md` and `SKILL.md` identifies the `IMPROVE` intent and reference list.
+- [x] T001 Read existing Skilled Transcriber skill routing, scripts, feature catalog and playbook conventions. Verify: `ROUTER.md` and `SKILL.md` identifies the `IMPROVE` intent and reference list.
 - [x] T002 Create system packet `specs/system/018-batch-resummarize-workflow/`. Verify: scaffold files exist.
 <!-- /ANCHOR:phase-1 -->
 

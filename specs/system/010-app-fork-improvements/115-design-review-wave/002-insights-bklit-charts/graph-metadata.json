@@ -57,18 +57,18 @@
       "app/design-system/tokens/tokens.json",
       "app/design-system/components.json",
       "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
+      "app/design-system/design-system.html",
       "app/design-system/DESIGN.md",
-      "scratch/board-check.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
       "app/changelog/v0.1.1.0.md",
       "app/changelog/README.md",
       "app/ARCHITECTURE.md",
-      "app/muesli-native/sources/muesli-native-app/README.md",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log"
+      "app/native/sources/native-app/README.md",
+      "app/native/sources/native-app/insights-view.swift",
+      "app/native/sources/transcriber-core/storage-models.swift",
+      "mockups/DESIGN-NOTES.md",
+      "app/assets/screenshots/screens/dark/21-insights.png",
+      "app/native/sources/native-app/insights-share-view.swift"
     ],
     "entities": [
       {
@@ -120,21 +120,15 @@
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "design-system.html",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "app/design-system/design-system.html",
         "source": "derived"
       },
       {
         "name": "DESIGN.md",
         "kind": "doc",
         "path": "app/design-system/DESIGN.md",
-        "source": "derived"
-      },
-      {
-        "name": "board-check.md",
-        "kind": "doc",
-        "path": "scratch/board-check.md",
         "source": "derived"
       },
       {
@@ -156,27 +150,33 @@
         "source": "derived"
       },
       {
-        "name": "build.log",
+        "name": "insights-view.swift",
         "kind": "file",
-        "path": "scratch/build.log",
+        "path": "app/native/sources/native-app/insights-view.swift",
         "source": "derived"
       },
       {
-        "name": "gate1.log",
+        "name": "storage-models.swift",
         "kind": "file",
-        "path": "scratch/gate1.log",
+        "path": "app/native/sources/transcriber-core/storage-models.swift",
         "source": "derived"
       },
       {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
+        "name": "DESIGN-NOTES.md",
+        "kind": "doc",
+        "path": "mockups/DESIGN-NOTES.md",
         "source": "derived"
       },
       {
-        "name": "render.log",
+        "name": "21-insights.png",
         "kind": "file",
-        "path": "scratch/render.log",
+        "path": "app/assets/screenshots/screens/dark/21-insights.png",
+        "source": "derived"
+      },
+      {
+        "name": "insights-share-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/insights-share-view.swift",
         "source": "derived"
       },
       {
@@ -218,7 +218,7 @@
     ],
     "causal_summary": "The Insights page carries its own Back to Meetings header with an INSIGHTS kicker that does not match the other main-window pages and loses the route when it opens from Dictations",
     "created_at": "2026-12-19T08:15:00Z",
-    "last_save_at": "2026-12-19T23:03:29.413Z",
+    "last_save_at": "2026-12-21T23:51:17.997Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -228,13 +228,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f273548c312a1741a5e7dd5a31ac4fb7b012e88aac30f6423404601d9c61a1de",
+    "source_fingerprint": "sha256:e008ef4152219b47dee0d28e05c04f384a0e471628d4a443fdbba50f44cb1747",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2f703c3ebe26d07b0a7714047a18b0aa2a941c24fe2de3259f8f64e986c3b9af",
-      "plan.md": "c76b4d6eae4b6ff2e7b8daeb19cc3facf5be46ab11e43cd2a1b74eac754c304e",
-      "tasks.md": "8f9aa69a994191d9ad0b3a1e137a3b52fe318ea95a4bc2e9196d814c4ebcf3a5",
-      "implementation-summary.md": "e14c3d6bec165447bd9dd617edcae38671f4391b77be78d347cffde941f20b22"
+      "spec.md": "c519d5bfdb9bfc8dc28051eab019df1f17fb5c1ccc3cc14132b8e179c9d2cfc1",
+      "plan.md": "b1da383fdcc337e6d093a24b6ec6f8a7a7b058ff437a1dbe09c018c7621e8096",
+      "tasks.md": "32705bc86460482a2cd8ca9039369b430fbb3ffd2050a36d86996ad19eee51e3",
+      "implementation-summary.md": "114cb9fafac94d43cdd6872f704da0458738865b59f844ed6c0bbd92f46a92bc"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,9 +1,9 @@
 {
   "level": "1",
   "specFolder": "system/003-library-open-items",
-  "description": "Muesli library open items: file one decided meeting, a colleague's vocabulary entry, post-meeting filing hook, notes auto-export, transcription model comparison",
+  "description": "Skilled Transcriber library open items: file one decided meeting, a colleague's vocabulary entry, post-meeting filing hook, notes auto-export, transcription model comparison",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "library",
     "open",
     "items",
@@ -26,7 +26,7 @@
   "folderSlug": "library-open-items",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 3,
   "memoryNameHistory": [

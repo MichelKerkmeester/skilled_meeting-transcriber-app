@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Muesli external-style README"
-description: "The Muesli Meetings README becomes a front page in the style of the public Product Owner, Prompt Improver and Media Editor repositories, written so it names no person, meeting or folder of the operator's."
+title: "Feature Specification: Skilled Transcriber external-style README"
+description: "The Skilled Transcriber Meetings README becomes a front page in the style of the public Product Owner, Prompt Improver and Media Editor repositories, written so it names no person, meeting or folder of the operator's."
 trigger_phrases:
-  - "muesli external-style readme"
-  - "muesli public readme"
+  - "Skilled Transcriber external-style readme"
+  - "Skilled Transcriber public readme"
 importance_tier: "normal"
 contextType: "documentation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Muesli external-style README
+# Feature Specification: Skilled Transcriber external-style README
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -31,7 +31,7 @@ contextType: "documentation"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The Muesli Meetings README is a skill README for the operator. Product Owner, Prompt Improver and Media Editor each open on a public front page: badges, a pitch, what's inside, quick start, how it works, FAQ and troubleshooting. On 2026-12-02 the operator chose to prepare Muesli Meetings for a public repository, with publishing held back until the private files are split out.
+The Skilled Transcriber Meetings README is a skill README for the operator. Product Owner, Prompt Improver and Media Editor each open on a public front page: badges, a pitch, what's inside, quick start, how it works, FAQ and troubleshooting. On 2026-12-02 the operator chose to prepare Skilled Transcriber Meetings for a public repository, with publishing held back until the private files are split out.
 
 ### Purpose
 The README reads like the other three front pages and is safe to show anyone: it names no team member, email address, meeting, folder or company of the operator's.
@@ -66,8 +66,8 @@ Three badges and a coffee link above the first section.
 - A section that names what a new user replaces: the filing rules, the hook's title rules, the template and vocabulary snapshots and the template check in `status.sh`.
 - One bullet in `changelog/v1.1.2.0.md`.
 - On the operator's request of 2026-12-02: remove the home folder path from `AGENTS.md`, rewrite every spec doc so it names no meeting title, meeting id, team member or transcript quote, and move the packets' scratch copies of old references to the git-ignored `context/spec-scratch/`.
-- On the operator's choice of 2026-12-02: split `specs/` like Media Editor, with `specs/personal/` git-ignored and `specs/system/` tracked. After the operator renamed this folder to `Muesli Meeting Transcriptions`, update the AI Systems `.gitignore` line, the path in `USER-GUIDE.md`, and the hook and export paths in Muesli's settings once Muesli is closed.
-- Link the Muesli repository in the README and add an install step taken from its README.
+- On the operator's choice of 2026-12-02: split `specs/` like Media Editor, with `specs/personal/` git-ignored and `specs/system/` tracked. After the operator renamed this folder to `Skilled Transcriber Meeting Transcriptions`, update the AI Systems `.gitignore` line, the path in `USER-GUIDE.md`, and the hook and export paths in Skilled Transcriber's settings once Skilled Transcriber is closed.
+- Link the Skilled Transcriber repository in the README and add an install step taken from its README.
 
 ### Out of Scope
 - Publishing, a remote, a commit, a `LICENSE` file or a change to the `AGENTS.md` rule that keeps the folder private.

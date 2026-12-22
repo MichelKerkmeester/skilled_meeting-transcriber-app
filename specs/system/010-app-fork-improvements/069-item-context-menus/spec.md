@@ -45,7 +45,7 @@ contextType: "general"
 It does **not** invent new actions, change the action list of any surface, change what Command-K opens, reorder the action panel, or touch the recording, storage, chat or CLI behaviour behind an action. The screen-level section of Command-K stays exactly as it is. Surfaces with no item actions get no menu.
 
 **Dependencies**:
-- `MuesliActionPanel` and `MuesliActionPanelLogic` in `muesli-list-components.swift:571-825`, which this reuses unchanged.
+- `TranscriberActionPanel` and `TranscriberActionPanelLogic` in `list-components.swift:571-825`, which this reuses unchanged.
 - Each surface's existing item-action builder. The survey below names them; most surfaces already separate item actions from screen actions.
 - `scripts/fork.sh` `TEST_FILTERS`, because a suite that is not listed never runs in the gate.
 - The shot list of `screenshot-reference-render-tests.swift`, which needs one new shot per adopted surface.
@@ -83,20 +83,20 @@ Give every item one secondary-click path that opens the app's own action panel b
 ### Measured Behavior
 
 ```text
-$ cd muesli-app/native/muesli-native/sources/muesli-native-app
+$ cd transcriber-app/native/sources/native-app
 $ grep -rn "\.contextMenu" . --include=*.swift | wc -l
 10
-$ grep -rn "MuesliActionPanel(" . --include=*.swift | wc -l
+$ grep -rn "TranscriberActionPanel(" . --include=*.swift | wc -l
 5
 $ grep -rn "private func actionSections\|private var actionSections" . --include=*.swift | wc -l
 9
-$ grep -rn "MuesliListRow(" . --include=*.swift | wc -l
+$ grep -rn "TranscriberListRow(" . --include=*.swift | wc -l
 8
 $ ls *.swift | wc -l
 421
 ```
 
-Ten native context menus, five action-panel hosts and nine screen action builders across 421 app sources. The panel is built once (`muesli-list-components.swift:711`) and hosted with a bottom-trailing overlay on five surfaces (`meetings-view.swift:1302`, `activity-list-components.swift:255`, `dictionary-view.swift:628`, `meeting-detail-view.swift:3048`, `global-search-panel.swift:851`). No anchored mode exists: the panel's only placement is `.padding(.trailing, rem(8)).padding(.bottom, rem(6))` inside a bottom-trailing `ZStack`.
+Ten native context menus, five action-panel hosts and nine screen action builders across 421 app sources. The panel is built once (`list-components.swift:711`) and hosted with a bottom-trailing overlay on five surfaces (`meetings-view.swift:1302`, `activity-list-components.swift:255`, `dictionary-view.swift:628`, `meeting-detail-view.swift:3048`, `global-search-panel.swift:851`). No anchored mode exists: the panel's only placement is `.padding(.trailing, rem(8)).padding(.bottom, rem(6))` inside a bottom-trailing `ZStack`.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -108,17 +108,17 @@ Ten native context menus, five action-panel hosts and nine screen action builder
 
 | Concern | Source | Fact |
 |---------|--------|------|
-| The action model | `muesli-list-components.swift:571-593` | `MuesliAction` carries id, title, symbol, shortcut, role, enabled, `shortcutIsMenuOwned`, optional children and a closure. `MuesliActionSection` carries id, optional title and actions |
-| The pure logic | `muesli-list-components.swift:595-629` | Filter by every query word, flatten, shortcut lookup, first enabled id, move by one |
-| The open state | `muesli-list-components.swift:631-706` | Page stack, query, selection, `open`, `close`, `currentSections`, `visibleSections`, `selectedID`, `move`, `run`, `back` |
-| The view | `muesli-list-components.swift:708-825` | A 330 point rounded panel with a bare search field (34), a hairline, a scroll capped at 340, one row per action, key caps, a Return cap on the selected row, a chevron for a page, a coral destructive role, a disabled ink and an inset top highlight |
-| Section separation | `muesli-list-components.swift:740-745` | A hairline between sections. `MuesliActionSection.title` is never drawn as a header; it only names the section in code and becomes the page title for a second-level page (`:686`) |
+| The action model | `list-components.swift:571-593` | `TranscriberAction` carries id, title, symbol, shortcut, role, enabled, `shortcutIsMenuOwned`, optional children and a closure. `TranscriberActionSection` carries id, optional title and actions |
+| The pure logic | `list-components.swift:595-629` | Filter by every query word, flatten, shortcut lookup, first enabled id, move by one |
+| The open state | `list-components.swift:631-706` | Page stack, query, selection, `open`, `close`, `currentSections`, `visibleSections`, `selectedID`, `move`, `run`, `back` |
+| The view | `list-components.swift:708-825` | A 330 point rounded panel with a bare search field (34), a hairline, a scroll capped at 340, one row per action, key caps, a Return cap on the selected row, a chevron for a page, a coral destructive role, a disabled ink and an inset top highlight |
+| Section separation | `list-components.swift:740-745` | A hairline between sections. `TranscriberActionSection.title` is never drawn as a header; it only names the section in code and becomes the page title for a second-level page (`:686`) |
 | Meetings item versus screen | `meetings-view.swift:1125-1134` | One section with id `meeting` or `event` first, then one with id `screen` |
 | Meetings item actions | `meetings-view.swift:1136-1180` | Open, copy notes, pause or resume, capture mode, stop, rename, move with a folder page, delete |
 | Meetings screen actions | `meetings-view.swift:1236-1271` | New meeting, ask, import audio, import from Granola, templates, sort, range, activity, people, insights, iCloud, clear filters |
 | Presentation today | `meetings-view.swift:676-680,1302-1320` | A bottom-trailing overlay inside the page's `ZStack`, with a transparent click catcher behind it |
 | Open paths today | `meetings-view.swift:690-695,1399-1402` | The action bar request and Command-K. There is no pointer path |
-| Row hit area | `muesli-list-components.swift:211-272` | `MuesliListRow` has a double-click activate, a simultaneous single-click select, hover state, a combined accessibility element and no context menu |
+| Row hit area | `list-components.swift:211-272` | `TranscriberListRow` has a double-click activate, a simultaneous single-click select, hover state, a combined accessibility element and no context menu |
 
 The separation the request needs already exists in the model: the item section is built before the screen section, and `actionSections` returns both. A surface can hand the modifier only the item array, so the anchored mode never sees a screen action.
 
@@ -171,7 +171,7 @@ Two of the eight menus already hide an action because their builder skips childr
 ## 4. SCOPE
 
 ### In Scope
-- One view modifier, `.muesliItemContextMenu(id:title:sections:onClose:)`, that opens the shared panel anchored to the item on a secondary click or Control-click.
+- One view modifier, `.transcriberItemContextMenu(id:title:sections:onClose:)`, that opens the shared panel anchored to the item on a secondary click or Control-click.
 - One menu coordinator per window and a presenter in each window that hosts an adopting surface, drawing its own window's panel, the outside-click catcher and the focus handoff, one menu at a time (revised by the UI review fixes, 2026-12-17).
 - One placement function with a measured anchor, a flip near the bottom edge, a clamp at both window edges and a fixed panel size taken from the panel itself.
 - One keyboard command for the context-menu key where the keyboard has one, and Shift-F10.

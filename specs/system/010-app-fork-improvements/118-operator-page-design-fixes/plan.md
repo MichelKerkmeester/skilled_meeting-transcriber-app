@@ -22,7 +22,7 @@ contextType: "implementation"
 |--------|-------|
 | **Language** | Swift 5 with SwiftUI on macOS 14.2 |
 | **Storage** | SQLite through `DictationStore` and `SpeakerIdentityStore` |
-| **Testing** | Swift Testing suites in `app/muesli-native/tests/muesli-tests`, run by the gate through `TEST_FILTERS` |
+| **Testing** | Swift Testing suites in `app/native/tests/transcriber-tests`, run by the gate through `TEST_FILTERS` |
 | **Design** | `app/design-system/DESIGN.md`, `components.json` and the Raycast style reference |
 
 ### Overview
@@ -52,9 +52,9 @@ Change the bar once in the shared component and its host, then let each page tha
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `MuesliActionBarPlacement` decides the surface and the rule edge of the bar and the alignment of the Actions panel, so a page names one value and the panel follows.
+- `TranscriberActionBarPlacement` decides the surface and the rule edge of the bar and the alignment of the Actions panel, so a page names one value and the panel follows.
 - The dashboard draws the list screens' bar in a top safe-area inset of the detail column, so the bar is a header without each page drawing it.
-- `MuesliTableColumn.alignsTrailing` and `MuesliTableChildRow.Style` live in the shared table parts, so People gains them without page-local copies.
+- `TranscriberTableColumn.alignsTrailing` and `TranscriberTableChildRow.Style` live in the shared table parts, so People gains them without page-local copies.
 - `MeetingPersonEmail` validates and names the `manual-email:<person id>` identifier, and `setManualEmail` replaces that identifier and its email row in one place.
 <!-- /ANCHOR:architecture -->
 

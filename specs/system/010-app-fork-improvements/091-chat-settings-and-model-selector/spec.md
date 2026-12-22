@@ -53,8 +53,8 @@ Give each chat its own model over a chat default that meeting summaries do not s
 ### Measured Behavior
 
 ```text
-$ git show 5d53b507:app/muesli-native/sources/muesli-native-app/chat-popover-chrome.swift | grep -n 'HStack(alignment: .bottom\|padding(.top, metrics.placeholderTop)'
-$ git show 5d53b507:app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift | grep -n 'private var requestConfig: AppConfig { appState.config }\|\.menuStyle(.borderlessButton)'
+$ git show 5d53b507:app/native/sources/native-app/chat-popover-chrome.swift | grep -n 'HStack(alignment: .bottom\|padding(.top, metrics.placeholderTop)'
+$ git show 5d53b507:app/native/sources/native-app/meeting-chat-view.swift | grep -n 'private var requestConfig: AppConfig { appState.config }\|\.menuStyle(.borderlessButton)'
 ```
 
 At the base the request config is the global config, so every chat answers with the summary model, the composer row is bottom aligned with a fixed 6 point placeholder offset against the editor's 8 point inset, and the plus and the header Skills button are native borderless menus. REQ-001, REQ-008 and REQ-009 are met when the code commit builds the request from the chat's settings, derives the placeholder from the editor's inset and opens the plus through the Menu panel.
@@ -77,7 +77,7 @@ At the base the request config is the global config, so every chat answers with 
 - Instructions appended after the fixed source rules, kept out of title and rolling summary requests.
 - Option-Command-M and Option-Command-I, proven free of the main menu and listed in the Shortcuts table.
 - The composer fix of `decision.md` section 5: one centred row, a real 24 point plus that opens the Menu panel, the placeholder on the editor's own inset, and the docked composer filled with the page colour.
-- Shared parts in the design system: `MuesliMenuTrigger`, Menu panel row badges, a second command and a detail page, a field prompt and a key footer, `MuesliSteppedSlider` and the side panel.
+- Shared parts in the design system: `TranscriberMenuTrigger`, Menu panel row badges, a second command and a detail page, a field prompt and a key footer, `TranscriberSteppedSlider` and the side panel.
 - Swift Testing coverage registered in the gate filters, docs, and the chat reference renders.
 
 ### Out of Scope
@@ -92,24 +92,24 @@ At the base the request config is the global config, so every chat answers with 
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-core/meeting-chat-models.swift` | `MeetingChatSettings` and `MeetingChatSession.settings` |
-| `app/muesli-native/sources/muesli-core/meeting-chat-store.swift` | `setSettings(sessionID:settings:)` |
-| `app/muesli-native/sources/muesli-native-app/models.swift` | `chatDefault` stored, `chatInstructions`, `chatCreativity` and `chatSearchesLibrary` request-only |
-| `app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | New: creativity policy, catalog, request overlay, Settings row copy |
-| `app/muesli-native/sources/muesli-native-app/chat-model-picker.swift` | New: the picker's sections, replacing `meeting-chat-model-picker.swift` |
-| `app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift` | New: the chat settings panel |
-| `app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift` | New: `MuesliSteppedSlider` |
-| `app/muesli-native/sources/muesli-native-app/muesli-list-components.swift`, `muesli-item-context-menu.swift` | Row badges, second command, detail page, identifier, field prompt, key footer, kept group titles, `MuesliMenuTrigger` |
-| `app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift` | Model chip, picker, panel placement, keys, composer row and plus |
-| `app/muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | A chat's settings, a new chat's until its first send, the library switch |
-| `app/muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift`, `meeting-native-tool-transport.swift`, `meeting-chat-client.swift`, `meeting-chat-context-budget.swift` | Instructions and temperature on chat requests only |
-| `app/muesli-native/sources/muesli-native-app/chat-window-controller.swift` | Escape closes the panel after find |
-| `app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | The docked composer's page fill |
-| `app/muesli-native/sources/muesli-native-app/settings-view.swift`, `shortcuts-table-layout.swift` | The Chat default model row and the two shortcut rows |
-| `app/muesli-native/tests/muesli-tests/chat-settings-and-model-selector-tests.swift` | New suites `ChatModelSettingsTests`, `ChatModelPickerTests`, `ChatComposerRowTests` |
-| `app/muesli-native/tests/muesli-tests/chat-popover-layout-tests.swift`, `screenshot-reference-render-tests.swift` | The plus check, three new chat renders |
+| `app/native/sources/transcriber-core/meeting-chat-models.swift` | `MeetingChatSettings` and `MeetingChatSession.settings` |
+| `app/native/sources/transcriber-core/meeting-chat-store.swift` | `setSettings(sessionID:settings:)` |
+| `app/native/sources/native-app/models.swift` | `chatDefault` stored, `chatInstructions`, `chatCreativity` and `chatSearchesLibrary` request-only |
+| `app/native/sources/native-app/chat-model-catalog.swift` | New: creativity policy, catalog, request overlay, Settings row copy |
+| `app/native/sources/native-app/chat-model-picker.swift` | New: the picker's sections, replacing `meeting-chat-model-picker.swift` |
+| `app/native/sources/native-app/chat-settings-inspector.swift` | New: the chat settings panel |
+| `app/native/sources/native-app/stepped-slider.swift` | New: `TranscriberSteppedSlider` |
+| `app/native/sources/native-app/list-components.swift`, `item-context-menu.swift` | Row badges, second command, detail page, identifier, field prompt, key footer, kept group titles, `TranscriberMenuTrigger` |
+| `app/native/sources/native-app/meeting-chat-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift` | Model chip, picker, panel placement, keys, composer row and plus |
+| `app/native/sources/native-app/meeting-chat-coordinator.swift` | A chat's settings, a new chat's until its first send, the library switch |
+| `app/native/sources/native-app/meeting-text-generation-client.swift`, `meeting-native-tool-transport.swift`, `meeting-chat-client.swift`, `meeting-chat-context-budget.swift` | Instructions and temperature on chat requests only |
+| `app/native/sources/native-app/chat-window-controller.swift` | Escape closes the panel after find |
+| `app/native/sources/native-app/dashboard-root-view.swift` | The docked composer's page fill |
+| `app/native/sources/native-app/settings-view.swift`, `shortcuts-table-layout.swift` | The Chat default model row and the two shortcut rows |
+| `app/native/tests/transcriber-tests/chat-settings-and-model-selector-tests.swift` | New suites `ChatModelSettingsTests`, `ChatModelPickerTests`, `ChatComposerRowTests` |
+| `app/native/tests/transcriber-tests/chat-popover-layout-tests.swift`, `screenshot-reference-render-tests.swift` | The plus check, three new chat renders |
 | `scripts/fork.sh` | The three suites in `TEST_FILTERS` |
-| `app/design-system/README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Model Picker and Side Panel entry and the composer rules |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Model Picker and Side Panel entry and the composer rules |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/fork/features.tsv` | Docs aligned with the chat |
 | `app/assets/screenshots/` | Chat renders and the three new ones |
 <!-- /ANCHOR:scope -->
@@ -170,10 +170,10 @@ The layout follows `mockups/option-a-header-picker-inspector.html`. Component an
 
 | Part | Values |
 |------|--------|
-| Model chip | `MuesliMenuTrigger` with `MuesliMenuChipLabel`: 11 medium `textSecondary`, 9 point provider glyph, 8 point chevron, 16 point high at `cornerSmall`, `backgroundHover` under the pointer |
-| Picker | Menu panel 420 wide (`pickerPanelWidth`), groups titled by provider, rows with at most two `MuesliBadge` neutral tags, the chosen check, a 26 point footer in the metadata ink |
-| Panel | `MuesliSidePanel` up to 300 wide, 44 point header and footer, `MuesliFormSectionHeader` blocks at 20 point gaps and 16 point insets, `backgroundBase` docked, `backgroundRaised` with the panel shadow over the conversation |
-| Creativity | `MuesliSteppedSlider`: 4 point `surfacePrimary` track, `textSecondary` fill and marks, 14 point `textPrimary` thumb |
+| Model chip | `TranscriberMenuTrigger` with `TranscriberMenuChipLabel`: 11 medium `textSecondary`, 9 point provider glyph, 8 point chevron, 16 point high at `cornerSmall`, `backgroundHover` under the pointer |
+| Picker | Menu panel 420 wide (`pickerPanelWidth`), groups titled by provider, rows with at most two `TranscriberBadge` neutral tags, the chosen check, a 26 point footer in the metadata ink |
+| Panel | `TranscriberSidePanel` up to 300 wide, 44 point header and footer, `TranscriberFormSectionHeader` blocks at 20 point gaps and 16 point insets, `backgroundBase` docked, `backgroundRaised` with the panel shadow over the conversation |
+| Creativity | `TranscriberSteppedSlider`: 4 point `surfacePrimary` track, `textSecondary` fill and marks, 14 point `textPrimary` thumb |
 | Composer | `composerTextInset` 8 and line padding 5 shared by the editor and placeholder, `composerButtonBottomInset` 5 for the 24 point plus and Send |
 
 Keyboard: Option-Command-M opens the picker, the field keeps focus while Up and Down move, Return chooses, Command-Return sets the default, Right and Left open and close a model's page. Option-Command-I toggles the panel, Escape closes it after find.

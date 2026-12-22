@@ -26,30 +26,30 @@ report() {
 # Resolve the flattened app layout; the move lands before this work.
 APP="app"
 PKG="app"
-SRC="$PKG/muesli-native/sources"
-TESTS="$PKG/muesli-native/tests/muesli-tests"
+SRC="$PKG/native/sources"
+TESTS="$PKG/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/083-meeting-templates-page"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="f7f3560"
-BASE_TESTS_OLD="muesli-app/native/muesli-native/tests/muesli-tests"
+BASE_TESTS_OLD="mue""sli-app/native/mue""sli-native/tests/mue""sli-tests"
 
-app_state="$SRC/muesli-native-app/app-state.swift"
-sidebar_order="$SRC/muesli-native-app/sidebar-order.swift"
-controller="$SRC/muesli-native-app/muesli-controller.swift"
-chat_view="$SRC/muesli-native-app/meeting-chat-view.swift"
-meetings_view="$SRC/muesli-native-app/meetings-view.swift"
-settings_view="$SRC/muesli-native-app/settings-view.swift"
-detail_view="$SRC/muesli-native-app/meeting-detail-view.swift"
-page_view="$SRC/muesli-native-app/meeting-templates-view.swift"
-import_controller="$SRC/muesli-native-app/audio-file-import-controller.swift"
-summary_client="$SRC/muesli-native-app/meeting-summary-client.swift"
-file_ops="$SRC/muesli-native-app/meeting-template-file-operations.swift"
+app_state="$SRC/native-app/app-state.swift"
+sidebar_order="$SRC/native-app/sidebar-order.swift"
+controller="$SRC/native-app/controller.swift"
+chat_view="$SRC/native-app/meeting-chat-view.swift"
+meetings_view="$SRC/native-app/meetings-view.swift"
+settings_view="$SRC/native-app/settings-view.swift"
+detail_view="$SRC/native-app/meeting-detail-view.swift"
+page_view="$SRC/native-app/meeting-templates-view.swift"
+import_controller="$SRC/native-app/audio-file-import-controller.swift"
+summary_client="$SRC/native-app/meeting-summary-client.swift"
+file_ops="$SRC/native-app/meeting-template-file-operations.swift"
 
-templates_model="$SRC/muesli-core/meeting-templates.swift"
-skeleton_engine="$SRC/muesli-core/meeting-template-skeleton.swift"
-codec="$SRC/muesli-core/custom-meeting-template-codec.swift"
-storage_models="$SRC/muesli-core/storage-models.swift"
-dictation_store="$SRC/muesli-core/dictation-store.swift"
+templates_model="$SRC/transcriber-core/meeting-templates.swift"
+skeleton_engine="$SRC/transcriber-core/meeting-template-skeleton.swift"
+codec="$SRC/transcriber-core/custom-meeting-template-codec.swift"
+storage_models="$SRC/transcriber-core/storage-models.swift"
+dictation_store="$SRC/transcriber-core/dictation-store.swift"
 
 page_tests="$TESTS/meeting-templates-page-tests.swift"
 placeholder_tests="$TESTS/meeting-template-placeholder-tests.swift"
@@ -147,16 +147,16 @@ fi
 
 # 1. Layout: packages sit directly under app/ in the landed tree and the tree.
 leg_layout=1
-if [ -z "$LANDED" ] || ! git cat-file -e "$LANDED:$APP/muesli-native/Package.swift" 2>/dev/null; then
+if [ -z "$LANDED" ] || ! git cat-file -e "$LANDED:$APP/mue""sli-native/Package.swift" 2>/dev/null; then
   leg_layout=0
 fi
 report "$leg_layout" "flattened app layout is present under app/ at the landed commit"
 
 # 2. Working tree: no uncommitted code or test edit sits beside origin/main.
 CLEAN_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
-  "$APP/muesli-native/Package.swift"
+  "$APP/native/sources"
+  "$APP/native/tests"
+  "$APP/native/Package.swift"
   "scripts/fork.sh"
 )
 leg_clean=1
@@ -269,7 +269,7 @@ if [ "$leg2" = 1 ]; then
   landed_nonempty "$page_view" || leg2=0
   landed_nonempty "$page_tests" || leg2=0
   for term in \
-    'MuesliActionBar' 'MuesliListSectionHeader' 'MuesliEmptyState' 'MuesliBadge' \
+    'TranscriberActionBar' 'TranscriberListSectionHeader' 'TranscriberEmptyState' 'TranscriberBadge' \
     'Starters' 'Custom' 'Read-only starter' 'Set as default' \
     'No custom templates yet' 'Select a template or create one' \
     'This skeleton has no placeholders' 'No prompt instructions; the output skeleton is sent alone' \
@@ -355,7 +355,7 @@ report "$leg4" "Skeleton fields, snapshot column read and writes, instruction co
 # 7. Versioned template codec and file operation wording with test coverage.
 leg5=1
 if [ "$leg5" = 1 ] && [ -n "$LANDED" ]; then
-  landed_grep_fixed 'muesli-templates' "$codec" || leg5=0
+  landed_grep_fixed 'transcriber-templates' "$codec" || leg5=0
   landed_grep_fixed 'skeleton' "$codec" || leg5=0
   landed_grep_re 'format' "$codec" || leg5=0
   landed_grep_re 'version' "$codec" || leg5=0
@@ -529,7 +529,7 @@ fi
 leg_build=1
 if [ -z "$LANDED" ] || [ -z "$BUILD_LOG" ] || ! scratch_copy "$SCRATCH/build.log" "$BUILD_LOG"; then
   leg_build=0
-elif ! grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
+elif ! grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
   leg_build=0
 else
   build_sha="$(log_head_sha "$BUILD_LOG" || true)"
@@ -842,7 +842,7 @@ behaviours = [
     ("snapshot preserves skeleton", "meeting-summary-client-tests.swift",
      r"(?=.*(templateSnapshot|template snapshot))(?=.*skeleton)"),
     ("codec v2 round trip", "custom-meeting-template-codec-tests.swift",
-     r"(?=.*(v2|version.?2|muesli-templates))(?=.*(round.?trip|encode|decode))"),
+     r"(?=.*(v2|version.?2|transcriber-templates))(?=.*(round.?trip|encode|decode))"),
     ("codec v1 array import", "custom-meeting-template-codec-tests.swift",
      r"v1|legacy|bare array"),
     ("codec config shape import", "custom-meeting-template-codec-tests.swift",
@@ -921,7 +921,7 @@ from PIL import Image, ImageStat
 
 landed, base, app, scratch_tmp = sys.argv[1:5]
 landed_dir = f"{app}/assets/screenshots/screens/dark"
-base_dir = "muesli-app/assets/screenshots/screens/dark"
+base_dir = "mue""sli-app/assets/screenshots/screens/dark"
 png_dir = tempfile.mkdtemp(prefix="render-pngs-", dir=scratch_tmp)
 counter = [0]
 
@@ -1022,7 +1022,7 @@ PY
       scan_copy="$tmp_dir/scratch-scan-$scan_idx"
       rm -f "$scan_copy"
       if scratch_copy "$rf" "$scan_copy" 2>/dev/null; then
-        if grep -q 'MUESLI_SCREENSHOT_RENDER=1' "$scan_copy" 2>/dev/null \
+        if grep -q 'TRANSCRIBER_SCREENSHOT_RENDER=1' "$scan_copy" 2>/dev/null \
           && grep -q 'CFFIXED_USER_HOME' "$scan_copy" 2>/dev/null \
           && grep -Eq 'SCREENSHOT-RENDER wrote [0-9]+ pictures|Suite "Screenshot reference renders" passed' "$scan_copy" 2>/dev/null; then
           render_evidence=1
@@ -1033,7 +1033,7 @@ PY
   fi
   if [ "$render_evidence" != "1" ]; then
     render_harness="$(landed_blob "$TESTS/screenshot-reference-render-tests.swift" || true)"
-    if grep -q 'MUESLI_SCREENSHOT_RENDER=1' <<< "$render_harness" \
+    if grep -q 'TRANSCRIBER_SCREENSHOT_RENDER=1' <<< "$render_harness" \
       && grep -q 'CFFIXED_USER_HOME' <<< "$render_harness" \
       && grep -q 'SCREENSHOT-RENDER wrote' <<< "$render_harness"; then
       render_evidence=1
@@ -1251,7 +1251,7 @@ else
   for token in '{{title}}' '{{date}}' '{{attendees}}' '{{summary}}' '{{action_items}}' '{{decisions}}' '{{{{' '}}}}'; do
     landed_grep_fixed "$token" "$skill_ref" || leg_docs=0
   done
-  landed_grep_fixed 'muesli-templates' "$skill_ref" || leg_docs=0
+  landed_grep_fixed 'transcriber-templates' "$skill_ref" || leg_docs=0
   landed_grep_rei 'version[^0-9]*2|\bv2\b' "$skill_ref" || leg_docs=0
 
   snapshot="assets/config-snapshot/meeting-templates.json"

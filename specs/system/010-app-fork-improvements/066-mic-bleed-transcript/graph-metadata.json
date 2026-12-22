@@ -62,20 +62,17 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "references/history-and-open-items.md",
-      "assets/config-snapshot/meeting-recording.json",
       "app/changelog/v0.1.1.0.md",
-      "references/improving-meetings.md",
-      "references/cli-capabilities.md",
-      "references/user-guide.md",
       "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/spec.md",
       "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/tasks.md",
       "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/checklist.md",
       "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/acceptance-criteria.md",
       "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/implementation-summary.md",
       "specs/system/010-app-fork-improvements/spec.md",
-      "scripts/fork.sh",
-      "feature-catalog/feature-catalog.md"
+      "feature-catalog/feature-catalog.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
+      "app/feature-catalog/meeting-recording/diarize-microphone.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh"
     ],
     "entities": [
       {
@@ -115,39 +112,9 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-recording.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/meeting-recording.json",
-        "source": "derived"
-      },
-      {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "user-guide.md",
-        "kind": "doc",
-        "path": "references/user-guide.md",
         "source": "derived"
       },
       {
@@ -157,15 +124,27 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "feature-catalog.md",
         "kind": "doc",
         "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "diarize-microphone.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meeting-recording/diarize-microphone.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
         "source": "derived"
       },
       {
@@ -221,11 +200,29 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Overview Five",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Command",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Recording Lifecycle",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The microphone route of a 14-minute video call recorded the call through the laptop speakers, and nothing in the tree removes that copy, so the far side of the call is printed twice: once under the speaker who said it, once under You",
     "created_at": "2026-12-14T14:10:00.000Z",
-    "last_save_at": "2026-12-17T08:30:16.436Z",
+    "last_save_at": "2026-12-21T23:51:07.040Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -236,13 +233,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f3bd20df23e0576821b92db260054fefaa49bafe1c577f82a6537cab1b7aed3e",
+    "source_fingerprint": "sha256:1c1a48d8e8f1c82862eea38ec7c46c60af3d93e168b6b3e5dcca4ca654d98329",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "96b1898c774bc94123d9531e7acee49c8f1422270e81e9791201463aa149a94a",
-      "plan.md": "111df1697e2e1a33349e0aed00732d0a799205533a0ab801273d2f00615c76cd",
-      "tasks.md": "a1034bf4a3cfa449f82a313d5073f461483b4497eeb300b0da81f273370f6c8e",
-      "implementation-summary.md": "83fd02be22e415ec925b3cad79bb0577984b012394478824b9bafef5166d1654"
+      "spec.md": "9759e07dfa28de14810e4121788891dcea75596be10e209caf6ffdaadda27fad",
+      "plan.md": "4dc66059cb430ec91c3e8f2fdd8e653ea4b681f5dffeeb5027881d49812de268",
+      "tasks.md": "b59a3ba938c81c29c16df7c566ff3fe884a91659093fc454cbbb894089361721",
+      "implementation-summary.md": "f8f85958d95ef0c84a6072de5e3ae56c8e2697f5a44788aa9730810f748ec6f1"
     },
     "last_active_child_id": null,
     "last_active_at": null

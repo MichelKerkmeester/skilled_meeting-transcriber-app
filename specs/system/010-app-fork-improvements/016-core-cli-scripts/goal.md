@@ -57,8 +57,8 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Superseded on purpose by packets 076 and 108: `logic_diff.py` is retired and the commit-based check cannot rerun. The phase recorded `logic_changes=0 files_checked=170` on 2026-12-07, and the tree at HEAD passes `convention_check.py`
-- [x] `python3 -I muesli-app/fork/conversion/convention_check.py` over the 170 files of this phase prints `violations=0`
-- [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
+- [x] `python3 -I transcriber-app/fork/conversion/convention_check.py` over the 170 files of this phase prints `violations=0`
+- [x] `python3 -I transcriber-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `transcriber-app` with `--expect transcriber-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the test and suite counts that phase 013 recorded as its baseline
 - [x] `bash scripts/fork.sh build` ends with its `ok` line
 - [ ] Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18

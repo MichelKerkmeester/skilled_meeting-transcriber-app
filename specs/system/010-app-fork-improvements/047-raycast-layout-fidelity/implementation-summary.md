@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "The muesli Raycast redesign is brought to the approved mockups: one key cap per shortcut, bare search bars with scope chips, the Today band as one row across the page, a one-line meeting header with full-width notes, the mockup sidebar, and grouped global search, handed back as a patch on 459bdae."
+description: "The Skilled Transcriber Raycast redesign is brought to the approved mockups: one key cap per shortcut, bare search bars with scope chips, the Today band as one row across the page, a one-line meeting header with full-width notes, the mockup sidebar, and grouped global search, handed back as a patch on 459bdae."
 trigger_phrases:
   - "raycast layout fidelity implementation summary"
-  - "muesli mockup fidelity summary"
+  - "Skilled Transcriber mockup fidelity summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,11 +15,11 @@ _memory:
     next_safe_action: "Operator runs the real-window and VoiceOver checks in the installed app"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-detail-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/global-search-panel.swift"
+      - "transcriber-app/native/sources/native-app/list-components.swift"
+      - "transcriber-app/native/sources/native-app/meetings-today-overview.swift"
+      - "transcriber-app/native/sources/native-app/meeting-detail-view.swift"
+      - "transcriber-app/native/sources/native-app/sidebar-view.swift"
+      - "transcriber-app/native/sources/native-app/global-search-panel.swift"
     completion_pct: 90
     open_questions: []
     answered_questions: []
@@ -101,7 +101,7 @@ Phase 1 rendered the mockups and wrote a ranked gap list (`audit.md`). Phase 2 c
 | Final gates | Not run. The coordinator stopped every run that may ask for screen or audio access. Waived by ADR-001 on 2026-12-18 |
 | RecB lane gate run 2026-12-18 | 3179 tests in 290 suites passed on the current tree, which carries this packet's code and its five test files |
 | Compile of the final tree | `compile exit=0` |
-| Build | `ok    .../muesli-fork-recovery-047/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (final tree) |
+| Build | `ok    .../transcriber-fork-recovery-047/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (final tree) |
 | Checkers | anchors 42 (sorted findings equal to `459bdae`), playbook 0, convention 21 and 0 |
 | Render | `wrote 105 pictures`; 68 copied |
 | Patch | `git apply --check` on a clean `459bdae`: exit 0 |

@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/045`. `W` is the work folder `~/muesli-recovery/045-work` with its render script, gate logs, renders and build log.
+`C` is the clone `~/transcriber-recovery/045`. `W` is the work folder `~/transcriber-recovery/045-work` with its render script, gate logs, renders and build log.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone the nested repo at `b7ab1e9` into C and a clean copy into `~/muesli-recovery/045-base`; use the cache `~/Library/Caches/muesli-fork-recovery-045`. Verify: `W/gate-baseline.log` prints `2012 tests in 180 suites passed`.
+- [x] T001 Clone the nested repo at `b7ab1e9` into C and a clean copy into `~/transcriber-recovery/045-base`; use the cache `~/Library/Caches/transcriber-fork-recovery-045`. Verify: `W/gate-baseline.log` prints `2012 tests in 180 suites passed`.
 - [x] T002 Take the checker baseline on the unchanged tree. Verify: anchors `violations=42`, playbook 0, convention 21 and 0.
 - [x] T003 Write the pure seams and four suites, registered in `TEST_FILTERS` (`activity-list-layout.swift`, `activity-list-layout-tests.swift`, `scripts/fork.sh`). Verify: the focused run passes once the expected short time reads `9:53`.
 <!-- /ANCHOR:phase-1 -->
@@ -46,8 +46,8 @@ contextType: "general"
 - [x] T010 Shared list model, row view, details and panel overlay (`activity-list-components.swift`).
 - [x] T011 Timeline as a keyboard list; the old meeting, Cotypist and Quill rows removed (`timeline-view.swift`).
 - [x] T012 Dictations as a keyboard list with its own search; the old row replaced by the details view (`dictations-view.swift`, `dictation-row-view.swift`).
-- [x] T013 Leading time on the row, the bar notice, Return in the menu check, the bottom edge, the compact sync card (`muesli-list-components.swift`, `meetings-list-layout.swift`, `dashboard-root-view.swift`, `iphone-bridge-card.swift`).
-- [x] T014 Paste to the front app and the dictation search (`muesli-controller.swift`).
+- [x] T013 Leading time on the row, the bar notice, Return in the menu check, the bottom edge, the compact sync card (`list-components.swift`, `meetings-list-layout.swift`, `dashboard-root-view.swift`, `iphone-bridge-card.swift`).
+- [x] T014 Paste to the front app and the dictation search (`controller.swift`).
 - [x] T015 Screenshot fixtures, three new shots and two new galleries (`screenshot-reference-render-tests.swift`).
 - [x] T016 Catalog: Timeline and Dictations history rewritten with the new origin, the root catalog and nine more entries edited, two origin rows added, anchors repointed; 12 catalog files in all.
 - [x] T017 Playbook: MUE-143 and MUE-015 rewritten and the delete, tag and header steps of other scenarios updated, 46 files of them by one reviewed replacement pass; index summaries synced; 51 playbook files in all.
@@ -127,7 +127,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 
 - [x] CHK-020 [P0] All acceptance criteria met (`acceptance-criteria.md`)
 - [x] CHK-021 [P0] The gate passed twice from the final tree; of the 1873 baseline test names only the bottom edge test is missing, because its title changed with its expectation
-- [x] CHK-022 [P1] Edge cases: each row kind, empty text, an empty list, Escape order, the composer editor, Command-Return from the search field, a Return key equivalent in a menu, singular figures, a saved dismissal, muesli itself in front
+- [x] CHK-022 [P1] Edge cases: each row kind, empty text, an empty list, Escape order, the composer editor, Command-Return from the search field, a Return key equivalent in a menu, singular figures, a saved dismissal, Skilled Transcriber itself in front
 - [x] CHK-023 [P1] Pictures reviewed: Timeline, its panel, Dictations, its panel, the sync notice, the empty Dictations page, the dictation row, action bar and stats line galleries
 <!-- /ANCHOR:testing -->
 
@@ -137,7 +137,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

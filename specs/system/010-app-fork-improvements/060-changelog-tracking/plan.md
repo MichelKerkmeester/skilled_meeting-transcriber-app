@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Start tracking changelogs for the sk-muesli-meetings skill and the Muesli fork app"
+title: "Implementation Plan: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app"
 description: "Write the pending skill changelog entry and start an app changelog in a scratch clone, check each file with the sk-doc shape checker and hand back one patch."
 trigger_phrases:
   - "changelog tracking plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Start tracking changelogs for the sk-muesli-meetings skill and the Muesli fork app
+# Implementation Plan: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -55,7 +55,7 @@ One changelog folder per component.
 
 ### Key Components
 - **`changelog/`**: the skill's notes, one file per four-part version.
-- **`muesli-app/changelog/`**: the app's notes, one file per fork release, named upstream version plus `-fork.N`.
+- **`transcriber-app/changelog/`**: the app's notes, one file per fork release, named upstream version plus `-fork.N`.
 
 ### Data Flow
 Commits on main feed each entry. Each README lists its entries and the check command.

@@ -51,16 +51,12 @@
       "implementation-summary.md",
       "scripts/done-check.sh",
       "mockups/option-a.html",
-      "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
-      "app/muesli-native/tests/muesli-tests/meeting-templates-guided-stack-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scripts/fork.sh",
+      "app/native/sources/native-app/meeting-templates-view.swift",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
+      "app/native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/design-system/README.md",
-      "app/changelog/v0.1.1.0.md",
-      "references/templates-and-vocabulary.md"
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [
       {
@@ -114,43 +110,25 @@
       {
         "name": "meeting-templates-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift",
+        "path": "app/native/sources/native-app/meeting-templates-view.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-form-parts.swift",
+        "name": "theme.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-item-context-menu.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-theme.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "path": "app/native/sources/native-app/design-system/tokens/theme.swift",
         "source": "derived"
       },
       {
         "name": "meeting-templates-guided-stack-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/meeting-templates-guided-stack-tests.swift",
+        "path": "app/native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -163,12 +141,6 @@
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
         "source": "derived"
       },
       {
@@ -206,11 +178,35 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The page listed the six read-only starters above the operator's own templates",
     "created_at": "2026-12-17T13:36:00Z",
-    "last_save_at": "2026-12-18T21:45:13.930Z",
+    "last_save_at": "2026-12-21T23:51:12.735Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +217,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2aa2f165170e24d4d962063267f0c7e23455a9eaac4d1c2314041771c2852a6d",
+    "source_fingerprint": "sha256:d8290e90efedb20ffd399dc7b8a7e5a1efcaaad9640b2abaeeedaec4bfa74f07",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "011487372532a141c350d2991a13424b2bf576f3c6d5d98b909f5a49e25808f2",
-      "plan.md": "8410259a3477bf4260bf862d9ffdf77f853acff2a5673950864bb3a56fa7c6cb",
-      "tasks.md": "a09454d0857858204b1e43491c6209d5988c29987d4a6f3ac1721f1d604f74cd",
-      "implementation-summary.md": "2822fd47cf1473779b2ca7ae50824582624011ddb1a57fcb8bd42443e39f43f5"
+      "spec.md": "f19b03a35249880feca34df5174543652e720cefddb64d459617e6c9a27218b6",
+      "plan.md": "6b4a34e041fa3a9b9b452bdc11c2c679e8b0153bc3625f00fad14c68d0b9afaa",
+      "tasks.md": "070c279c75ae01428ed29d9deb86821cd8abb7c343aef7a843942f9cefc78081",
+      "implementation-summary.md": "d7b88534d5cd4e32e07c70652866ab17efadaf7c439ddbab9e2b4e575232e2a7"
     },
     "last_active_child_id": null,
     "last_active_at": null

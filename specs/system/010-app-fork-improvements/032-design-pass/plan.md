@@ -21,12 +21,12 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift 6, SwiftUI, macOS app |
-| **Framework** | SwiftUI with the app's `MuesliTheme` and `MuesliButtonStyle` |
+| **Framework** | SwiftUI with the app's `TranscriberTheme` and `TranscriberButtonStyle` |
 | **Storage** | None |
 | **Testing** | Swift Testing through `swift test` with the filters of `scripts/fork.sh` |
 
 ### Overview
-The design pass changes view code in `muesli-native-app` only. It lands as three `git apply` runs from the design clone, a hand edit of the delta list and doc corrections. The main-cache gate, `fork.sh build` and a reverse check of the recorded patch prove it.
+The design pass changes view code in `transcriber-native-app` only. It lands as three `git apply` runs from the design clone, a hand edit of the delta list and doc corrections. The main-cache gate, `fork.sh build` and a reverse check of the recorded patch prove it.
 
 The zoom reopening adds one observable zoom factor that the theme tokens and `rem(_:)` multiply (ADR-002). It was built tests first, converted in 14 file groups plus the deferred speaker files, and proved by 100 percent renders against the pre-zoom tree, renders at 67, 150 and 200 percent, and a process-wide state suite.
 <!-- /ANCHOR:summary -->
@@ -57,9 +57,9 @@ The zoom reopening adds one observable zoom factor that the theme tokens and `re
 SwiftUI view composition.
 
 ### Key Components
-- **`MuesliSegmentedSwitch`**: one switch drawn from the app's own buttons. Without it the 11 stock pickers keep the system's blue-and-white selection that matches no other control.
+- **`TranscriberSegmentedSwitch`**: one switch drawn from the app's own buttons. Without it the 11 stock pickers keep the system's blue-and-white selection that matches no other control.
 - **`PeopleView` and `DictionaryView`**: the redesigned pages. The list leads and the settings follow below a rule.
-- **`MuesliZoom`**: the zoom model, its ladder of 67 to 200 percent and the stored level. `MuesliTheme.metrics` and `rem(_:)` read its factor, which is exactly 1 at 100 percent.
+- **`TranscriberZoom`**: the zoom model, its ladder of 67 to 200 percent and the stored level. `TranscriberTheme.metrics` and `rem(_:)` read its factor, which is exactly 1 at 100 percent.
 
 ### Data Flow
 Unchanged. The views read and write the same controller calls and config fields as before.
@@ -82,8 +82,8 @@ Setup snapshots the tree and runs the baseline gate. Implementation applies the 
 |-----------|-------|-------|
 | Unit | The filtered suites of `scripts/fork.sh`, including the feedback capture lifecycle test | `swift test` in the main cache |
 | Integration | The whole app build | `bash scripts/fork.sh build` |
-| Render | The main pages at 67, 100, 150 and 200 percent, and 100 percent against the pre-zoom tree | The render harness and `compare-renders.py` in `~/muesli-recovery/032z/render-harness/` |
-| Process-wide | Zoom state preservation, with a synthetic home | `MUESLI_ZOOM_GLOBAL_TESTS=1 swift test --filter MuesliZoomGlobalTests` |
+| Render | The main pages at 67, 100, 150 and 200 percent, and 100 percent against the pre-zoom tree | The render harness and `compare-renders.py` in `~/transcriber-recovery/032z/render-harness/` |
+| Process-wide | Zoom state preservation, with a synthetic home | `TRANSCRIBER_ZOOM_GLOBAL_TESTS=1 swift test --filter TranscriberZoomGlobalTests` |
 | Manual | None run by this phase. The playbook scenarios of the People and Dictionary pages are the operator's | Playbook |
 <!-- /ANCHOR:testing -->
 

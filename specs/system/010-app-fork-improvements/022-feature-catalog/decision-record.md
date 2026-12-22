@@ -35,7 +35,7 @@ _memory:
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
 | Q001 | The catalog checker and its tests, the Python files the spec names, are in this phase commit. No existing code line changes. | Not stated. | None | 022-feature-catalog |
-| Q002 | `muesli-app/fork/conversion/README.md` gains two rows for the checker and its tests. | Not stated. | None | 022-feature-catalog |
+| Q002 | `transcriber-app/fork/conversion/README.md` gains two rows for the checker and its tests. | Not stated. | None | 022-feature-catalog |
 | Q003 | Phase 022 is committed and pushed although two later full gate runs failed `permitWaitDoesNotConsumeActiveBudget`, which passes alone. | Not stated. | None | 022-feature-catalog |
 | Q004 | The conversion README names six tools and documents the checker before the commit. | Not stated. | None | 022-feature-catalog |
 | Q005 | A full second read of the catalog entries that only one reader read, plus a pass over the 203 upstream entries against the old fork patch files, runs before phase 023. | Not stated. | None | 022-feature-catalog |
@@ -72,7 +72,7 @@ Allow them (Recommended)
 
 Question:
 ```text
-muesli-app/fork/conversion/README.md lists every conversion tool. Should it gain two rows for the new checker and its tests in this phase?
+transcriber-app/fork/conversion/README.md lists every conversion tool. Should it gain two rows for the new checker and its tests in this phase?
 ```
 
 Options:

@@ -6,7 +6,7 @@ contextType: "review"
 ---
 # Raycast layout fidelity review of 31e36ad
 
-Read-only review. Nothing was built, run, rendered or captured. Every app value below comes from the committed harness renders (`~/muesli-recovery/047-work/after2/`, byte-identical to the screenshots committed in 31e36ad, checked with `cmp` for 01, 01b, 02, 04, 04b, 06, 14, 15, 46, 46b) or from the source at 31e36ad. Mockup values come from `~/muesli-recovery/mockups/proposal/index.html` CSS and from pixels of the 2x mockup PNGs.
+Read-only review. Nothing was built, run, rendered or captured. Every app value below comes from the committed harness renders (`~/transcriber-recovery/047-work/after2/`, byte-identical to the screenshots committed in 31e36ad, checked with `cmp` for 01, 01b, 02, 04, 04b, 06, 14, 15, 46, 46b) or from the source at 31e36ad. Mockup values come from `~/transcriber-recovery/mockups/proposal/index.html` CSS and from pixels of the 2x mockup PNGs.
 
 Method notes:
 
@@ -29,7 +29,7 @@ Method notes:
 
 ## 2. Remaining gaps, most visible first
 
-Colors are sampled pixels unless marked CSS. "File:line" is at 31e36ad under `muesli-app/native/muesli-native/sources/muesli-native-app/`.
+Colors are sampled pixels unless marked CSS. "File:line" is at 31e36ad under `transcriber-app/native/sources/native-app/`.
 
 ### 2.1 Live Today card footer wraps "Stop" (committed pictures)
 
@@ -71,8 +71,8 @@ Colors are sampled pixels unless marked CSS. "File:line" is at 31e36ad under `mu
 
 - Mockup: `.row.sel` `#26272a` with `inset 0 1px 0 rgba(255,255,255,.07)`, radius 7 (CSS; pixel `#26272a`).
 - App: `#313234` (pixel), built from Obsidian plus a 15 percent Mist tint and a white lip, radius 7. Visibly brighter on list rows, panel rows and the Today row.
-- File: `muesli-list-components.swift:186-195` (`MuesliSelectionPlate`).
-- Regression: this pass moved row text accessories (times, durations) to `textTertiary` `#8c8d8d` (`muesli-list-components.swift:302-307`). On `#313234` that is 3.86:1, below 4.5:1 (computed from sRGB luminance). Before the pass they were `textSecondary`.
+- File: `list-components.swift:186-195` (`TranscriberSelectionPlate`).
+- Regression: this pass moved row text accessories (times, durations) to `textTertiary` `#8c8d8d` (`list-components.swift:302-307`). On `#313234` that is 3.86:1, below 4.5:1 (computed from sRGB luminance). Before the pass they were `textSecondary`.
 - Fix: fill the selected plate with `surfaceSelected` `#252628` (an existing token, 1 step from the mockup's `#26272a`) plus a 1 pt top inset line of white at 0.07. `#8c8d8d` on `#26272a` is 4.49:1, still a hair short, so also set row accessories to Ash `#9c9c9d` (the mockup's `--ash`, a Style Reference token): 5.44:1 on `#26272a`, 7.3:1 on `#07080a`.
 
 ### 2.7 Meeting notes rhythm and list indent
@@ -92,9 +92,9 @@ Colors are sampled pixels unless marked CSS. "File:line" is at 31e36ad under `mu
 ### 2.9 Brand mark color
 
 - Mockup: a 10 pt coral `#ff6363` diamond (CSS `.logo i`, rotated square, radius 2). DESIGN.md reserves Coral Pulse for "the logo diamond".
-- App: the muesli glyph in `accentText` (Mist family gray).
+- App: the Skilled Transcriber glyph in `accentText` (Mist family gray).
 - File: `sidebar-view.swift:409`.
-- The audit keeps the muesli logo on purpose. Keeping the glyph is reasonable; its color is not a brand-shape question. Fix: tint it `MuesliTheme.recordingFill` (`#ff6363`). Note the Muesli extension also uses coral for live state; the logo sits apart from any status, so the two readings do not collide. This one is a product decision for the operator.
+- The audit keeps the Skilled Transcriber logo on purpose. Keeping the glyph is reasonable; its color is not a brand-shape question. Fix: tint it `TranscriberTheme.recordingFill` (`#ff6363`). Note the Skilled Transcriber extension also uses coral for live state; the logo sits apart from any status, so the two readings do not collide. This one is a product decision for the operator.
 
 ### 2.10 Timeline row density
 
@@ -114,7 +114,7 @@ Colors are sampled pixels unless marked CSS. "File:line" is at 31e36ad under `mu
 
 - Mockup: `.panel` fill `#0d0e10`, `inset 0 1px 0 rgba(255,255,255,.07)` (pixels: `#2f3031` edge then `#1e1f20` highlight rows).
 - App: fill `#111214`, no inset highlight.
-- File: `muesli-list-components.swift:683-691`.
+- File: `list-components.swift:683-691`.
 - `#0d0e10` is a mockup value, not a Style Reference token (between Ink and Obsidian). Fix: add the 1 pt white 0.07 top inset line (cheap, visible); keep `#111214` unless the operator wants a new token.
 
 ### 2.13 Column shades inverted
@@ -132,8 +132,8 @@ Colors are sampled pixels unless marked CSS. "File:line" is at 31e36ad under `mu
 | Pane key grid pitch | 12 px text, 6 px row gap, about 24.5 pt pitch | about 21 pt pitch | `meetings-list-layout.swift` `keyGrid` | vertical spacing 6 |
 | Sidebar People count | "People 3" | none | `sidebar-order.swift:146-151` | the audit says no count exists in app state; confirm and add or drop from the mockup |
 | Search section order | Meetings, Dictations, People, Recaps | by first result (Dictations first in 46b) | `global-search-layout.swift:133-142` | fixed kind order, results ranked within each kind |
-| Muted ink | Ash `#9c9c9d` (section headers, times, placeholder) | `#8c8d8d` | `muesli-theme.swift:197` | see 2.6; at least list chrome to Ash |
-| Key cap and section header type | 10.5 px | 11 pt | `muesli-list-components.swift:122`, `:331` | `size: 10.5`; negligible |
+| Muted ink | Ash `#9c9c9d` (section headers, times, placeholder) | `#8c8d8d` | `theme.swift:197` | see 2.6; at least list chrome to Ash |
+| Key cap and section header type | 10.5 px | 11 pt | `list-components.swift:122`, `:331` | `size: 10.5`; negligible |
 | Time column | "09:23" | "9:23" | locale short time | audit keeps locale; acceptable |
 | Today band columns on a wide window | 5 | up to 8 (`maximumColumns`) | `meetings-today-overview.swift:365` | cap at 5 to keep card width near the mockup's 150 pt, or accept as data-driven |
 

@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/043`. `W` is the work folder `~/muesli-recovery/043-work` with its scripts, briefs, worker logs, gate logs and renders.
+`C` is the clone `~/transcriber-recovery/043`. `W` is the work folder `~/transcriber-recovery/043-work` with its scripts, briefs, worker logs, gate logs and renders.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone the nested repo at `250fa18` into C, apply `041.patch` and commit it locally as the base `7c71154`; copy the cache to `~/Library/Caches/muesli-fork-recovery-043` without its module caches. Verify: `W/logs/gate-baseline.log` prints `1958 tests in 168 suites passed`.
+- [x] T001 Clone the nested repo at `250fa18` into C, apply `041.patch` and commit it locally as the base `7c71154`; copy the cache to `~/Library/Caches/transcriber-fork-recovery-043` without its module caches. Verify: `W/logs/gate-baseline.log` prints `1958 tests in 168 suites passed`.
 - [x] T002 Write the pure seams and their five suites, registered in `TEST_FILTERS` and the CI shards (`meetings-list-layout-tests.swift`, `scripts/fork.sh`, `run_ci_test_shard.sh`). Verify: the focused run passes 63 tests in 8 suites.
 <!-- /ANCHOR:phase-1 -->
 
@@ -42,7 +42,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Shared pieces (`muesli-list-components.swift`, `muesli-list-keyboard.swift`).
+- [x] T010 Shared pieces (`list-components.swift`, `list-keyboard.swift`).
 - [x] T011 The Meetings list, its actions and keys (`meetings-view.swift`, `meetings-list-layout.swift`).
 - [x] T012 The Today band (`meetings-today-overview.swift`).
 - [x] T013 The bottom edge: one mounted composer folded on the list, the action bar, a composer focus request (`dashboard-root-view.swift`, `meeting-chat-view.swift`). Verify: `WindowAppearanceTests` passes, 76 tests in 8 suites in the focused run.
@@ -135,7 +135,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

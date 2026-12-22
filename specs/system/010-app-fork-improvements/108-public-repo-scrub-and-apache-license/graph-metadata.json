@@ -50,20 +50,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/file_new_meeting.py",
-      "tests/test_file_new_meeting.py",
-      "scripts/export_notes.py",
       "scripts/done-check.sh",
-      "references/filing.md",
-      "references/user-guide.md",
-      "tests/test_resummarize_meetings.py",
       "app/README.md",
       "app/CONTRIBUTING.md",
-      "app/fork/README.md",
-      "references/code-conventions.md",
-      "scripts/check_licenses.sh",
-      "app/fork/conversion/convention_check.py",
-      "scripts/fork.sh"
+      "scripts/check_licenses.sh"
     ],
     "entities": [
       {
@@ -103,45 +93,9 @@
         "source": "derived"
       },
       {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_file_new_meeting.py",
-        "kind": "file",
-        "path": "tests/test_file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "export_notes.py",
-        "kind": "file",
-        "path": "scripts/export_notes.py",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "filing.md",
-        "kind": "doc",
-        "path": "references/filing.md",
-        "source": "derived"
-      },
-      {
-        "name": "user-guide.md",
-        "kind": "doc",
-        "path": "references/user-guide.md",
-        "source": "derived"
-      },
-      {
-        "name": "test_resummarize_meetings.py",
-        "kind": "file",
-        "path": "tests/test_resummarize_meetings.py",
         "source": "derived"
       },
       {
@@ -157,27 +111,9 @@
         "source": "derived"
       },
       {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "references/code-conventions.md",
-        "source": "derived"
-      },
-      {
         "name": "check_licenses.sh",
         "kind": "script",
         "path": "scripts/check_licenses.sh",
-        "source": "derived"
-      },
-      {
-        "name": "convention_check.py",
-        "kind": "file",
-        "path": "app/fork/conversion/convention_check.py",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -209,11 +145,65 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Apache License",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Apache",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The About",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "zero",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The old public repository was deleted and replaced by `MichelKerkmeester/skilledmeeting-transcriber-app` with fresh history, so no personal detail leaks",
     "created_at": "2026-12-18T21:36:15.013Z",
-    "last_save_at": "2026-12-18T21:45:46.335Z",
+    "last_save_at": "2026-12-21T23:51:18.168Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,13 +214,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b1ad1fb275e0142aa4a2cd7c51f8209a5b3075fef9f2aa3c51d661568cc50e48",
+    "source_fingerprint": "sha256:ff3a806ff209b77eb485c69aeb900db6c9ca61799cb60bbbb742a0f5aa357670",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6df782afa0f773b8235b2b9565facbb393cbd3e98fae66a0ed4bcbc3fdc1f4d3",
-      "plan.md": "8548ce845df432c006ed08d658f7d1ca22c014b9f6f8206ba015149168e6629d",
-      "tasks.md": "1b63a0830e942e1dec029b2db9f20456c32d90b6eab7e38be660015b99ff39e2",
-      "implementation-summary.md": "ec84662de14c0b873a8141b44a7d820380d8b3e1ea0a54e9a04ea98fe1e9c625"
+      "spec.md": "5b1e534649df636c4862aae17c063e5aae99660c0b756cdfcbb28c2e7305ad12",
+      "plan.md": "e0464f2ec1847b933c9b7d7192964ebd0ca16f8ec5628df18e6bc378a7651bab",
+      "tasks.md": "c50f7f96198159defb8a8b7dceaef21a5a3dd204b8ed1374d1f73b0259a36fd6",
+      "implementation-summary.md": "db85038d74b8d46df7cc276471162aed99a9b4d478332b884c7c04a401d3527f"
     },
     "last_active_child_id": null,
     "last_active_at": null

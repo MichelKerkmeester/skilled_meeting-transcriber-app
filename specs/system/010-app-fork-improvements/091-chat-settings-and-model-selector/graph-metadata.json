@@ -51,18 +51,18 @@
       "implementation-summary.md",
       "scripts/done-check.sh",
       "mockups/option-a-header-picker-inspector.html",
-      "app/muesli-native/sources/muesli-core/meeting-chat-models.swift",
-      "app/muesli-native/sources/muesli-core/meeting-chat-store.swift",
-      "app/muesli-native/sources/muesli-native-app/models.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift"
+      "app/native/sources/transcriber-core/meeting-chat-models.swift",
+      "app/native/sources/transcriber-core/meeting-chat-store.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/native-app/chat-model-catalog.swift",
+      "app/native/sources/native-app/chat-model-picker.swift",
+      "app/native/sources/native-app/chat-settings-inspector.swift",
+      "app/native/sources/native-app/list-components.swift",
+      "app/native/sources/native-app/meeting-chat-view.swift",
+      "app/native/sources/native-app/meeting-chat-coordinator.swift",
+      "app/native/sources/native-app/meeting-text-generation-client.swift",
+      "app/native/sources/native-app/chat-window-controller.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift"
     ],
     "entities": [
       {
@@ -116,73 +116,73 @@
       {
         "name": "meeting-chat-models.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/meeting-chat-models.swift",
+        "path": "app/native/sources/transcriber-core/meeting-chat-models.swift",
         "source": "derived"
       },
       {
         "name": "meeting-chat-store.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/meeting-chat-store.swift",
+        "path": "app/native/sources/transcriber-core/meeting-chat-store.swift",
         "source": "derived"
       },
       {
         "name": "models.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "path": "app/native/sources/native-app/models.swift",
         "source": "derived"
       },
       {
         "name": "chat-model-catalog.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
+        "path": "app/native/sources/native-app/chat-model-catalog.swift",
         "source": "derived"
       },
       {
         "name": "chat-model-picker.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
+        "path": "app/native/sources/native-app/chat-model-picker.swift",
         "source": "derived"
       },
       {
         "name": "chat-settings-inspector.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
+        "path": "app/native/sources/native-app/chat-settings-inspector.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-stepped-slider.swift",
+        "name": "list-components.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-list-components.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "path": "app/native/sources/native-app/list-components.swift",
         "source": "derived"
       },
       {
         "name": "meeting-chat-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
+        "path": "app/native/sources/native-app/meeting-chat-view.swift",
         "source": "derived"
       },
       {
         "name": "meeting-chat-coordinator.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift",
+        "path": "app/native/sources/native-app/meeting-chat-coordinator.swift",
         "source": "derived"
       },
       {
         "name": "meeting-text-generation-client.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift",
+        "path": "app/native/sources/native-app/meeting-text-generation-client.swift",
         "source": "derived"
       },
       {
         "name": "chat-window-controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
+        "path": "app/native/sources/native-app/chat-window-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dashboard-root-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/dashboard-root-view.swift",
         "source": "derived"
       },
       {
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "Chat needs a searchable model picker, per-chat settings and a composer that fits narrow windows",
     "created_at": "2026-12-17T17:00:00Z",
-    "last_save_at": "2026-12-18T21:45:19.902Z",
+    "last_save_at": "2026-12-21T23:51:12.733Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:00c12410ee331ff20a485ef695b75834d11d185da5bffb3d372e7f188f8d42a6",
+    "source_fingerprint": "sha256:e0a1da5b1eda5da487c75d30f5a546ab856dcd724fd24a742a23bc31ea2a1524",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7186d30e51c1733706ca8ba632d7dcc62721866e24fa8c37420735ee97525a7e",
-      "plan.md": "599b8b6b94b1f7c80f03d429779d956d01b2e207c088741a64b8d506299417da",
-      "tasks.md": "e52600fad2935062b78864faf99ed64179968e95fe2a4471cdaa6f90dc0e3a60",
-      "implementation-summary.md": "1f7a342d5ddb65c56e6b541911c7931ce084b1228b5af738bce9d818360c8883"
+      "spec.md": "32223ee70358e5d6d5e129732dfd3bfa3699b2a43804dd9c3d655ea603dbc9c9",
+      "plan.md": "7ba3097d239c72e42e95f357e4eeca28699c0d288324a7335a2f6f49bc7ecae3",
+      "tasks.md": "cbba4c28a488f8226edf7263bd180ad234f72d2ebaccc4ea39f0fb4c6cf97910",
+      "implementation-summary.md": "6d6aac55d5059ba16aaf6416bb2928805c7f2629ba627d1d7c742b3d8e549eab"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,8 +1,8 @@
 ---
-title: "Muesli Meetings Spec Tracks"
+title: "Skilled Transcriber Meetings Spec Tracks"
 description: "The two spec tracks: the system's own spec folders and your setup-specific notes."
 trigger_phrases:
-  - "muesli meetings specs"
+  - "Skilled Transcriber meetings specs"
   - "spec tracks"
 ---
 
@@ -14,11 +14,11 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`specs/` holds two tracks. `system/` is for the work on the system itself: the Muesli app fork and the skill with its scripts and references. Its packets sit directly under `system/`, numbered `001` to `016` in creation order. It ships with the repository. `personal/` is for setup-specific notes about this one library, such as a filing decision or a local folder shape, and stays on your machine.
+`specs/` holds two tracks. `system/` is for the work on the system itself: the Skilled Transcriber app fork and the skill with its scripts and references. Its packets sit directly under `system/`, numbered `001` to `016` in creation order. It ships with the repository. `personal/` is for setup-specific notes about this one library, such as a filing decision or a local folder shape, and stays on your machine.
 
 | Track | Holds | Tracked by git |
 | --- | --- | --- |
-| [`system/`](./system/) | The Muesli app and skill packets | ✅ Yes |
+| [`system/`](./system/) | The Skilled Transcriber app and skill packets | ✅ Yes |
 | [`personal/`](./personal/) | Setup-specific notes about your library | ❌ No, only the READMEs and `.gitkeep` files |
 
 ---
@@ -28,7 +28,7 @@ trigger_phrases:
 ```text
 specs/
 ├── system/
-│   ├── 001-muesli-meetings-skill/   first packet (numbered by creation date)
+│   ├── 001-skilled-transcriber-meetings-skill/   first packet (numbered by creation date)
 │   ├── ...                          packets 002 to 016
 │   └── z_archive/                   finished system spec folders
 └── personal/

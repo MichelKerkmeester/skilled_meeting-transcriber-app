@@ -23,15 +23,15 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing |
-| **Tree** | `muesli-app/native/muesli-native`, built with `scripts/fork.sh` from the repository root, per `muesli-app/AGENTS.md` |
-| **Cache** | `$HOME/Library/Caches/muesli-spm`, one channel per agent or build; never two builds into one scratch path |
+| **Tree** | `transcriber-app/native`, built with `scripts/fork.sh` from the repository root, per `transcriber-app/AGENTS.md` |
+| **Cache** | `$HOME/Library/Caches/transcriber-spm`, one channel per agent or build; never two builds into one scratch path |
 | **Files** | `meetings-today-overview.swift`, `today-finished-group.swift` (new pure logic), `meetings-list-layout.swift`, `meetings-view.swift`, the two existing test files, the catalog, playbook, screenshot library and changelog |
-| **Gate** | `scripts/fork.sh` `TEST_FILTERS`: `TodayOverviewTests` (`:312`), `MuesliListSelectionTests` (`:309`), `ScreenshotReferenceRenderTests` (`:308`); then `bash scripts/fork.sh build` |
-| **Checkers** | `muesli-app/fork/conversion/check_catalog_anchors.py`, `check_playbook_scenarios.py`, `convention_check.py` |
+| **Gate** | `scripts/fork.sh` `TEST_FILTERS`: `TodayOverviewTests` (`:312`), `TranscriberListSelectionTests` (`:309`), `ScreenshotReferenceRenderTests` (`:308`); then `bash scripts/fork.sh build` |
+| **Checkers** | `transcriber-app/fork/conversion/check_catalog_anchors.py`, `check_playbook_scenarios.py`, `convention_check.py` |
 | **Testing** | Pure grouping, selection and Command-T tests in the already filtered suites; fixture-only renders in `ScreenshotReferenceRenderTests`; manual keyboard and VoiceOver pass on a dev lane |
-| **Rendering** | `CFFIXED_USER_HOME` pointing at a mirrored temp tree, `MUESLI_SCREENSHOT_RENDER=1`, `MUESLI_SCREENSHOT_ROOT` set to `.../screens`, per `muesli-app/assets/screenshots/screens/index.md:27-34` |
+| **Rendering** | `CFFIXED_USER_HOME` pointing at a mirrored temp tree, `TRANSCRIBER_SCREENSHOT_RENDER=1`, `TRANSCRIBER_SCREENSHOT_ROOT` set to `.../screens`, per `transcriber-app/assets/screenshots/screens/index.md:27-34` |
 | **Owners** | DeepSeek for logic, state, selection, accessibility wiring, tests, docs and records; Opus medium for visual UI design and fixture render pages only |
-| **Out of bounds** | The running app and its data, `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Muesli`, `~/Library/Application Support/CleanShot`, and `muesli-app/design-system/` (read only) |
+| **Out of bounds** | The running app and its data, `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Skilled Transcriber`, `~/Library/Application Support/CleanShot`, and `transcriber-app/design-system/` (read only) |
 | **Prerequisite** | Land or rebase the 059 next-meeting patch first; coordinate with 068 so its card action rows are untouched |
 
 ### Overview
@@ -60,8 +60,8 @@ The change is small in surface and precise in behavior. One pure rule splits the
 - [ ] `bash scripts/fork.sh build` printed its `ok` line from the final tree.
 - [ ] The catalog anchor, playbook and convention checkers equal the baseline counts.
 - [ ] The new fixture render pages exist for collapsed with upcoming and live, expanded, zero upcoming, many finished and narrow, and every changed existing Today page has a named reason.
-- [ ] `muesli-app/assets/screenshots/screens/index.md` and `contact-sheet.html` list the new pages and counts, generated from the render manifest with `build_index.py`.
-- [ ] `TodayOverviewTests`, `MuesliListSelectionTests` and `ScreenshotReferenceRenderTests` pass, including the 068 compatibility and 059 Command-T cases.
+- [ ] `transcriber-app/assets/screenshots/screens/index.md` and `contact-sheet.html` list the new pages and counts, generated from the render manifest with `build_index.py`.
+- [ ] `TodayOverviewTests`, `TranscriberListSelectionTests` and `ScreenshotReferenceRenderTests` pass, including the 068 compatibility and 059 Command-T cases.
 - [ ] Every row of `acceptance-criteria.md` is `Met` or named not done by a recorded decision.
 - [ ] 068 action rows, Stop warning, capture mode control and hit routing are unchanged; no finished row shows an action row or capture control.
 - [ ] The catalog, keyboard catalog, playbook MUE-268 and pending app changelog line name the change.
@@ -109,14 +109,14 @@ After the 059 patch lands, `nextMeetingItem(in:today:now:)` chooses live, else n
 
 - `activeCardStrip`: `LazyVGrid` of active `TodayCardView` cards as today, including live, upcoming, processing and failed; no structural change inside `TodayCardView` except passing only active cards.
 - `FinishedDisclosure`: one full-width quiet row, chevron plus "Finished (N)", shared button style and focus ring, toggling the local state.
-- `FinishedRow`: compact single-line row with time, title, short duration, neutral `MuesliBadge`; `MuesliSelectionPlate` for selection and hover; accessibility element per row; no card background, no border, no action row, no capture control. No `Button` wraps the whole band. Clicking a row only selects; double click or Return runs the existing meeting primary action.
-- `TodayDayLine`: unchanged geometry and spans; finished span color moves from `onAccent` (`meetings-today-overview.swift:623-629`) to a quieter existing token selected by Opus medium within `MuesliTheme`, so active and upcoming marks stand out; still hidden from VoiceOver (`:620`).
+- `FinishedRow`: compact single-line row with time, title, short duration, neutral `TranscriberBadge`; `TranscriberSelectionPlate` for selection and hover; accessibility element per row; no card background, no border, no action row, no capture control. No `Button` wraps the whole band. Clicking a row only selects; double click or Return runs the existing meeting primary action.
+- `TodayDayLine`: unchanged geometry and spans; finished span color moves from `onAccent` (`meetings-today-overview.swift:623-629`) to a quieter existing token selected by Opus medium within `TranscriberTheme`, so active and upcoming marks stand out; still hidden from VoiceOver (`:620`).
 
 Because finished rows are new views and not `TodayCardView`, 068's action resolver and hit routing remain untouched and no finished meeting can reach Stop or a join action. The disclosure is its own control outside the card gestures, so 068's body-selects-only rule is preserved on every full card.
 
 ### 3.5 Visual tokens and motion
 
-Opus medium designs the disclosure and compact rows using only existing tokens: `MuesliTheme.font`, `rem`, `MuesliTheme.textPrimary`, `textSecondary`, `textTertiary`, `listAsh`, `backgroundHover`, `surfaceSelected`, `listHairline`, `listBorder`, `cornerSmall`, `cornerMedium`; existing `MuesliBadge` with `.neutral` and `MuesliTheme.textSecondary`; `MuesliSelectionPlate`; `MuesliButtonStyle.quiet` for the disclosure; `MuesliMotion` with Reduce Motion for the reveal. No new color role, no new font, no change to `muesli-app/design-system/styles/raycast/DESIGN.md` or `mapping.md`, and no `MuesliModeStyleTests` delta.
+Opus medium designs the disclosure and compact rows using only existing tokens: `TranscriberTheme.font`, `rem`, `TranscriberTheme.textPrimary`, `textSecondary`, `textTertiary`, `listAsh`, `backgroundHover`, `surfaceSelected`, `listHairline`, `listBorder`, `cornerSmall`, `cornerMedium`; existing `TranscriberBadge` with `.neutral` and `TranscriberTheme.textSecondary`; `TranscriberSelectionPlate`; `TranscriberButtonStyle.quiet` for the disclosure; `TranscriberMotion` with Reduce Motion for the reveal. No new color role, no new font, no change to `transcriber-app/design-system/styles/raycast/DESIGN.md` or `mapping.md`, and no `TranscriberModeStyleTests` delta.
 
 ### 3.6 Fixture renders and screenshot library
 
@@ -130,7 +130,7 @@ Opus medium designs the disclosure and compact rows using only existing tokens: 
 | `02h-meetings-today-finished-many` | More than five finished meetings, expanded capped rows and the overflow line |
 | `02i-meetings-today-finished-narrow` | Narrow window, collapsed disclosure and expanded-row truncation rules |
 
-Existing pages `01`, `01d`, `02`, `02d` and `02c` share fixtures with recorded meetings of today (`screenshot-reference-render-tests.swift:1034-1077`); regenerate them and name each intentional delta. Renders run only through the command in `index.md:27-34` with `H=$(mktemp -d)` as `CFFIXED_USER_HOME`, `MUESLI_SCREENSHOT_RENDER=1`, and `MUESLI_SCREENSHOT_ROOT="$PWD/muesli-app/assets/screenshots"`. Afterward move the manifest out, run `build_index.py` to regenerate `index.md` and `contact-sheet.html`, and verify with its sibling checker (`check_set.py`).
+Existing pages `01`, `01d`, `02`, `02d` and `02c` share fixtures with recorded meetings of today (`screenshot-reference-render-tests.swift:1034-1077`); regenerate them and name each intentional delta. Renders run only through the command in `index.md:27-34` with `H=$(mktemp -d)` as `CFFIXED_USER_HOME`, `TRANSCRIBER_SCREENSHOT_RENDER=1`, and `TRANSCRIBER_SCREENSHOT_ROOT="$PWD/transcriber-app/assets/screenshots"`. Afterward move the manifest out, run `build_index.py` to regenerate `index.md` and `contact-sheet.html`, and verify with its sibling checker (`check_set.py`).
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -154,11 +154,11 @@ Design and build the disclosure row and the compact expanded rows in `meetings-t
 
 ### Phase 3: Fixture-only screenshot renders (visual owner, Opus medium; harness verification by logic owner)
 
-Add invented fixture states and the five new render pages to `screenshot-reference-render-tests.swift`: collapsed with upcoming and live, expanded with selection, zero upcoming, many finished with overflow, and narrow. Update existing Today fixture pages where finished cards now collapse. Run `ScreenshotReferenceRenderTests` through the documented command with a synthetic `CFFIXED_USER_HOME` and `MUESLI_SCREENSHOT_RENDER=1`, verify the log's `wrote N pictures` line and the refusal of the real home, and review the new pages beside the before renders. No real meeting, person or email may enter fixtures or images.
+Add invented fixture states and the five new render pages to `screenshot-reference-render-tests.swift`: collapsed with upcoming and live, expanded with selection, zero upcoming, many finished with overflow, and narrow. Update existing Today fixture pages where finished cards now collapse. Run `ScreenshotReferenceRenderTests` through the documented command with a synthetic `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_RENDER=1`, verify the log's `wrote N pictures` line and the refusal of the real home, and review the new pages beside the before renders. No real meeting, person or email may enter fixtures or images.
 
 ### Phase 4: Tests, accessibility and integration (logic owner, DeepSeek)
 
-Expand `TodayOverviewTests` and `MuesliListSelectionTests` for the grouping rule, the expanded cap and overflow line, zero-upcoming and all-finished states, the just-ended live to processing to completed path, selection reconciliation and focus return, the disclosure toggle actions, the 059 Command-T rule with live, upcoming and only-finished days, and 068 action rows untouched. Run the changed suites, then a manual keyboard and VoiceOver pass on a dev lane using disposable invented data: arrow through the band, toggle with Return and Space, play with selection, confirm collapsed rows are not read, check focus return and Command-T fallback. Do not touch the real library.
+Expand `TodayOverviewTests` and `TranscriberListSelectionTests` for the grouping rule, the expanded cap and overflow line, zero-upcoming and all-finished states, the just-ended live to processing to completed path, selection reconciliation and focus return, the disclosure toggle actions, the 059 Command-T rule with live, upcoming and only-finished days, and 068 action rows untouched. Run the changed suites, then a manual keyboard and VoiceOver pass on a dev lane using disposable invented data: arrow through the band, toggle with Return and Space, play with selection, confirm collapsed rows are not read, check focus return and Command-T fallback. Do not touch the real library.
 
 ### Phase 5: Docs, screenshot library and app changelog line (logic owner, DeepSeek; visual review by Opus medium)
 
@@ -174,7 +174,7 @@ Run the full gate twice from the final tree, run `bash scripts/fork.sh build`, r
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- Extend the existing filtered suites; do not add a new suite unless a file has no home. `TodayOverviewTests` and `MuesliListSelectionTests` are already in `scripts/fork.sh` `TEST_FILTERS` (`:312`, `:309`), and `ScreenshotReferenceRenderTests` is at `:308`.
+- Extend the existing filtered suites; do not add a new suite unless a file has no home. `TodayOverviewTests` and `TranscriberListSelectionTests` are already in `scripts/fork.sh` `TEST_FILTERS` (`:312`, `:309`), and `ScreenshotReferenceRenderTests` is at `:308`.
 - Pure grouping tests: each `MeetingStatus` maps to finished only for `.completed` and `.noteOnly`; live and upcoming are active; active and finished preserve time order; no disclosure when finished is empty; zero upcoming with finished yields the collapsed disclosure; seven finished gives collapsed count 7 and expanded five most recent rows plus two remaining; just-ended status progression.
 - Selection tests: collapsed order active cards then disclosure then list rows; expanded order includes finished rows in time order between disclosure and list rows; hiding selected or focused row reconciles selection and focus; Return on disclosure toggles, Return on a finished row opens, one click selects.
 - Command-T tests with 059 rule: live card selected; next not-ended card selected; only-finished day expands group and selects latest finished row; hidden band returns nil.
@@ -192,9 +192,9 @@ Run the full gate twice from the final tree, run `bash scripts/fork.sh build`, r
 - Packet 068-today-card-click-actions for the full-card action rows and hit routing; sequencing after 068 or a clean rebase with its tests green.
 - Packet 062-capture-mode-switch read-only for the capture mode control on full cards.
 - Packet 064-meeting-now-overlay read-only for scope boundaries and `TodayEventPrimary` rules shared with the Today band.
-- `MuesliTheme`, `MuesliBadge`, `MuesliSelectionPlate`, `MuesliButtonStyle` and `MuesliMotion` from the existing design system and control styles; no design-system file edits.
-- `ScreenshotReferenceRenderTests` and the synthetic `CFFIXED_USER_HOME` command in `muesli-app/assets/screenshots/screens/index.md:27-34`; `build_index.py` and `check_set.py` from the screenshot packet scratch folders (037/039).
-- `scripts/fork.sh` `TEST_FILTERS` and build command; the three checkers in `muesli-app/fork/conversion/`.
+- `TranscriberTheme`, `TranscriberBadge`, `TranscriberSelectionPlate`, `TranscriberButtonStyle` and `TranscriberMotion` from the existing design system and control styles; no design-system file edits.
+- `ScreenshotReferenceRenderTests` and the synthetic `CFFIXED_USER_HOME` command in `transcriber-app/assets/screenshots/screens/index.md:27-34`; `build_index.py` and `check_set.py` from the screenshot packet scratch folders (037/039).
+- `scripts/fork.sh` `TEST_FILTERS` and build command; the three checkers in `transcriber-app/fork/conversion/`.
 <!-- /ANCHOR:dependencies -->
 
 ---

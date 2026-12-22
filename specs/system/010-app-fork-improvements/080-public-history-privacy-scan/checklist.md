@@ -23,7 +23,7 @@ One line per thing that had to be true. A line is only ticked when the command o
 - [x] All branches, tags, remote refs and the current tracked tree are scanned, with unreachable objects and pull request refs handled per Q2.
 - [x] Secret scanning uses gitleaks or trufflehog read-only, with the install choice answered in Q1 and no install inside the repository.
 - [x] Email scanning covers history, commit author and committer headers and tracked files.
-- [x] Person, meeting title and company domain scanning uses the run-time blocklist from `/Applications/Muesli.app/Contents/MacOS/muesli-cli` stored only in temp files outside the repository.
+- [x] Person, meeting title and company domain scanning uses the run-time blocklist from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` stored only in temp files outside the repository.
 - [x] The temp blocklist is deleted or kept outside the repository per Q3, and no blocklist file exists under the repository.
 
 ## Triage and report
@@ -37,7 +37,7 @@ One line per thing that had to be true. A line is only ticked when the command o
 ## Decision and order
 
 - [x] Option (a) accept, option (b) rewrite with `git filter-repo` or BFG, and option (c) archive and start a fresh public repository are all described with impact, rollback and verification.
-- [x] The AI Systems mirror `AI Systems/Muesli Meeting Transcriptions` is noted as a separate repository with its own policy and a separate decision, with no AI Systems rewrite planned here.
+- [x] The AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions` is noted as a separate repository with its own policy and a separate decision, with no AI Systems rewrite planned here.
 - [x] The recommendation names option (c) with reasons and the operator's dated choice is recorded.
 - [x] Order relative to `078` and `079` is stated: scan and decide first, 078 Q5 repository name informed, 079 release waits for the option.
 - [x] DeepSeek is named scanning owner and the operator is named decision owner.

@@ -14,10 +14,10 @@ _memory:
     next_safe_action: "Loop design review, then the orchestrator lands the patch"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-search-bar.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-core/global-search-match-text.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/global-search-panel.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/global-search-layout.swift"
+      - "transcriber-app/native/sources/native-app/search-bar.swift"
+      - "transcriber-app/native/sources/transcriber-core/global-search-match-text.swift"
+      - "transcriber-app/native/sources/native-app/global-search-panel.swift"
+      - "transcriber-app/native/sources/native-app/global-search-layout.swift"
     completion_pct: 100
     open_questions: []
     answered_questions:
@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-**Shared bar.** `MuesliSearchBar` composes `.muesliField(leadingSymbol: "magnifyingglass", font 14, chrome: .bare)` inside `.muesliListSearchBar()`, with an optional gray count and a trailing builder for the scope chip. Focus shows only the caret: `focusEffectDisabled()` and no border, and a select-all on focus collapses to a caret at the end. Escape empties a field with text, and an empty field gives the keyboard back. Meetings, the meetings column, Timeline, Dictations, People, Settings and the Chat index field use it. Dictionary, Models and Shortcuts are left to the nodes rewriting them, and the source README documents the API for them.
+**Shared bar.** `TranscriberSearchBar` composes `.transcriberField(leadingSymbol: "magnifyingglass", font 14, chrome: .bare)` inside `.transcriberListSearchBar()`, with an optional gray count and a trailing builder for the scope chip. Focus shows only the caret: `focusEffectDisabled()` and no border, and a select-all on focus collapses to a caret at the end. Escape empties a field with text, and an empty field gives the keyboard back. Meetings, the meetings column, Timeline, Dictations, People, Settings and the Chat index field use it. Dictionary, Models and Shortcuts are left to the nodes rewriting them, and the source README documents the API for them.
 
 **Match counts.** `GlobalSearchIndex.matchSummaries` reads FTS5 `highlight` marks for the shown page in one query. A meeting counts its title, notes and transcript without attendee lines, a dictation its text, a person the meetings they are in. Global results show "N matches" before the date. The Meetings list reads counts once the typing settles, 150 ms, keyed on the query and the listed meetings; Timeline and Dictations count in the same pass that filters. Each bar shows the total. The global scope chip gains Sort by Date (default) and Matches.
 
@@ -59,7 +59,7 @@ _memory:
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built by hand in the clone, no worker agents. Started at `d81a564`, rebased onto `e04239f`, where the new meetings column also took the shared bar, then onto `b659f56` and then onto `9d42410` without conflicts. After the last rebase 25 catalog rows that point into `muesli-controller.swift` moved three lines, and this session re-anchored them. An interrupted session left two local commits' worth of work; this session reviewed it against the brief, kept it, re-rendered the full set on `b659f56` (the later base `9d42410` changes docs only), built last, wrote the patch and gated twice.
+Built by hand in the clone, no worker agents. Started at `d81a564`, rebased onto `e04239f`, where the new meetings column also took the shared bar, then onto `b659f56` and then onto `9d42410` without conflicts. After the last rebase 25 catalog rows that point into `controller.swift` moved three lines, and this session re-anchored them. An interrupted session left two local commits' worth of work; this session reviewed it against the brief, kept it, re-rendered the full set on `b659f56` (the later base `9d42410` changes docs only), built last, wrote the patch and gated twice.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -83,10 +83,10 @@ Built by hand in the clone, no worker agents. Started at `d81a564`, rebased onto
 
 | Check | Result |
 |-------|--------|
-| Gate 1 | `~/muesli-recovery/054-work/loop/gate1.log`: 2149 tests in 197 suites, failed only in Computer use settings, Dictionary CLI write, Dictionary external change, MeetingHookRunner and StreamingVadController, all of which passed in `gate1-flakes.log` |
-| Gate 2 | `~/muesli-recovery/054-work/loop/gate2.log`: 2149 tests in 197 suites, failed only in Dictionary CLI write and MeetingHookRunner, both of which passed in `gate2-flakes.log` |
-| Build | `ok    .../muesli-fork-recovery-054/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`; staged app newer than every Swift file |
-| Counting cost | 202 meetings of 54,000 characters, a 100-result page: the search with counts took 0.63 s, of which the count read took 0.46 s, on the search worker after the debounce (`MUESLI_SEARCH_BENCH`) |
+| Gate 1 | `~/transcriber-recovery/054-work/loop/gate1.log`: 2149 tests in 197 suites, failed only in Computer use settings, Dictionary CLI write, Dictionary external change, MeetingHookRunner and StreamingVadController, all of which passed in `gate1-flakes.log` |
+| Gate 2 | `~/transcriber-recovery/054-work/loop/gate2.log`: 2149 tests in 197 suites, failed only in Dictionary CLI write and MeetingHookRunner, both of which passed in `gate2-flakes.log` |
+| Build | `ok    .../transcriber-fork-recovery-054/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`; staged app newer than every Swift file |
+| Counting cost | 202 meetings of 54,000 characters, a 100-result page: the search with counts took 0.63 s, of which the count read took 0.46 s, on the search worker after the debounce (`TRANSCRIBER_SEARCH_BENCH`) |
 | Checkers | anchors 7, playbook 0, convention 21 and 0, as at `9d42410` |
 | Screenshot set | Full render wrote 123 pictures, all equal to the repo copies; `check_set.py`: `RESULT: PASS` |
 | Patch | `git apply --check scratch/054.patch` on a clean export of main `9d42410`: exit 0, 96 files |

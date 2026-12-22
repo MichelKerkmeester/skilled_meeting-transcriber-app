@@ -20,19 +20,19 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | SwiftUI for the popover, Foundation `JSONDecoder` for the codec |
 | **Storage** | None beyond the existing `custom_words` array in the app config |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with `swift test --filter 'CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` |
 
 ### Overview
 Make the model's threshold range the single source and point the view at it. Give the codec error cases that name the cause and let it count the thresholds it adjusted. Prove each with a unit test and one import in the installed app.
 
 ### Patch
-- **File**: `muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`
+- **File**: `transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`
 - **Size estimate**: S to M, about 50 source lines and 60 test lines in 4 source files
 - **Applies after**: every patch with a lower number. It is saved in the authoring clone on top of them.
-- **Patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`. `DictionaryFileOperations.swift` holds an extension of `MuesliController` in its own file.
+- **Patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`. `DictionaryFileOperations.swift` holds an extension of `TranscriberController` in its own file.
 
 ### Unknowns
 - None.
@@ -44,9 +44,9 @@ Make the model's threshold range the single source and point the view at it. Giv
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `ls muesli-app/fork/patches | wc -l` prints 3, so every earlier patch is saved
+- [ ] `ls transcriber-app/fork/patches | wc -l` prints 3, so every earlier patch is saved
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
-- [ ] `git status --short -- muesli-app scripts/fork.sh` shows only changes that earlier phases of this packet made
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` shows only changes that earlier phases of this packet made
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -66,7 +66,7 @@ Single source constant
 ### Key Components
 - **`CustomWord.thresholdRange`**: The one range. Without it the view and the model each write their own numbers, which is today's bug.
 - **`CustomWordDictionaryCodec`**: Decodes with specific errors and reports the adjusted count.
-- **`MuesliController.importDictionary`**: Builds the message the user reads.
+- **`TranscriberController.importDictionary`**: Builds the message the user reads.
 
 ### Data Flow
 The view reads the range from the model. An import reads the file, the codec decodes it and counts raw thresholds outside the range, the merge runs as today and the message adds the count.
@@ -83,7 +83,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
   2. The entries are the top-level array, or the array under the key `custom_words` of a top-level object. Anything else throws `Error.invalidFormat`.
   3. For each entry at zero-based index i: it must be an object, else `invalidEntry(index: i, field: "entry")`. `word` must be a string, else `invalidEntry(index: i, field: "word")`. `replacement`, when present and not null, must be a string, else field `replacement`. `matching_threshold`, when present, must be a number, else field `matching_threshold`. A number outside `CustomWord.thresholdRange` adds 1 to the count. The bounds 0.70 and 0.95 are inside the range.
   4. Decode the words with the two existing `JSONDecoder` paths. If both fail, throw `Error.invalidFormat`.
-- **Error text.** `notJSON` reads `The file is not valid JSON.` `invalidFormat` keeps `The file is not a valid muesli dictionary.` `invalidEntry` reads `Entry <i + 1> has a missing or invalid <field>.` The number in the text is one-based.
+- **Error text.** `notJSON` reads `The file is not valid JSON.` `invalidFormat` keeps `The file is not a valid Skilled Transcriber dictionary.` `invalidEntry` reads `Entry <i + 1> has a missing or invalid <field>.` The number in the text is one-based.
 - **Import message.** The `read` parameter of `importDictionary` becomes `@escaping @Sendable (URL) throws -> CustomWordDictionaryCodec.DecodeResult`, with the default `{ try CustomWordDictionaryCodec.decodeReportingAdjustments(Data(contentsOf: $0)) }`. When `adjustedThresholdCount` is above 0, append ` Adjusted <n> thresholds to the 70% to 95% range.` to whichever of the three success messages is set. One count, never one line per entry.
 - **Tests.**
   - `thresholdRangeIsSeventyToNinetyFive` in `CustomWordMatcherTests.swift`: the bounds are 0.70 and 0.95, and `CustomWord(word: "x", replacement: nil, matchingThreshold: 0.99).matchingThreshold` is 0.95.
@@ -103,7 +103,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | `CustomWord.clampedThreshold` | Producer of the stored value | update to use the range | Test `thresholdRangeIsSeventyToNinetyFive` |
-| `ThresholdEditor` in `DictionaryView.swift` | Consumer that shows the range | update | `grep -c '0.99' $S/MuesliNativeApp/DictionaryView.swift` prints 0 |
+| `ThresholdEditor` in `DictionaryView.swift` | Consumer that shows the range | update | `grep -c '0.99' $S/TranscriberApp/DictionaryView.swift` prints 0 |
 | `TranscribeCommand.swift:451` | Consumer of `decode` | unchanged | The build compiles it |
 | `DictionaryFileOperationsTests` | Consumer of the `read` closure | update | The suite passes |
 <!-- /ANCHOR:affected-surfaces -->
@@ -129,7 +129,7 @@ The one command is `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|Dicti
 |-----------|-------|-------|
 | Unit | Range, error cases and adjusted count in `CustomWordMatcherTests` and `CustomWordDictionaryTests` | Swift Testing |
 | Integration | Import message in `DictionaryFileOperationsTests` | Swift Testing |
-| Manual | Threshold popover and two imports after install point A | Muesli |
+| Manual | Threshold popover and two imports after install point A | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -140,9 +140,9 @@ The one command is `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|Dicti
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Muesli-HQ/muesli` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 
 <!-- /ANCHOR:dependencies -->
 
@@ -152,7 +152,7 @@ The one command is `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|Dicti
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: An import of a file that worked before now fails, or the slider cannot reach a value the operator used.
-- **Procedure**: Run `git apply --directory=muesli-app --reverse muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `muesli-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Muesli and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/muesli-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
 <!-- /ANCHOR:rollback -->
 
 ---

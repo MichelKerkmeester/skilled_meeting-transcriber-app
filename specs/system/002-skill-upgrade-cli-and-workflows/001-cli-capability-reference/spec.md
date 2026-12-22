@@ -1,10 +1,10 @@
 ---
 title: "Feature Specification: Phase 1: cli-capability-reference"
-description: "The skill's system map names nine of the twenty muesli-cli commands and none of the transcribe options that matter for improving meetings. This phase adds one reference with every command, flag, model and limit, loaded on demand."
+description: "The skill's system map names nine of the twenty transcriber-cli commands and none of the transcribe options that matter for improving meetings. This phase adds one reference with every command, flag, model and limit, loaded on demand."
 trigger_phrases:
   - "cli capability reference"
   - "phase 1 cli capability reference"
-  - "muesli cli capabilities"
+  - "Skilled Transcriber cli capabilities"
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -36,13 +36,13 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Muesli skill upgrade: CLI capabilities and improvement workflows specification.
+This is **Phase 1** of the Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
 
 **Scope Boundary**: The CLI reference and its routing. Workflows that use the CLI belong to phases 2 and 3.
 
 **Dependencies**:
-- The installed `muesli-cli` (Muesli 0.8.6) and its `spec` output, the authority over any document.
-- Muesli's own `muesli-agent` skill and `cli-contract.md` in the Muesli repository.
+- The installed `transcriber-cli` (Skilled Transcriber 0.8.6) and its `spec` output, the authority over any document.
+- Skilled Transcriber's own `transcriber-agent` skill and `cli-contract.md` in the Skilled Transcriber repository.
 
 **Deliverables**:
 - `references/cli-capabilities.md`, a CLI section in `references/system-map.md` that points to it, and a `CLI` intent in `ROUTER.md`.
@@ -54,7 +54,7 @@ This is **Phase 1** of the Muesli skill upgrade: CLI capabilities and improvemen
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`references/system-map.md` names nine of the twenty commands `muesli-cli spec` prints, and its `transcribe` row shows neither `--model` nor `--dictionary`. A session therefore cannot tell that it may re-transcribe a saved recording with any of 24 local models, apply the custom vocabulary to the result, read Muesli's built-in templates, or which commands this setup must not run.
+`references/system-map.md` names nine of the twenty commands `transcriber-cli spec` prints, and its `transcribe` row shows neither `--model` nor `--dictionary`. A session therefore cannot tell that it may re-transcribe a saved recording with any of 24 local models, apply the custom vocabulary to the result, read Skilled Transcriber's built-in templates, or which commands this setup must not run.
 
 ### Purpose
 One reference tells an agent every CLI capability, its output contract, its risk and whether this setup allows it.
@@ -63,18 +63,18 @@ One reference tells an agent every CLI capability, its output contract, its risk
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ muesli-cli spec | python3 -c "...len(commands)"
+$ transcriber-cli spec | python3 -c "...len(commands)"
 20
-$ grep -oE "muesli-cli [a-z-]+( [a-z-]+)?" references/system-map.md | sort -u
-muesli-cli history sample
-muesli-cli info
-muesli-cli meetings get
-muesli-cli meetings list
-muesli-cli meetings update-notes
-muesli-cli skills get
-muesli-cli skills list
-muesli-cli spec
-muesli-cli transcribe
+$ grep -oE "transcriber-cli [a-z-]+( [a-z-]+)?" references/system-map.md | sort -u
+transcriber-cli history sample
+transcriber-cli info
+transcriber-cli meetings get
+transcriber-cli meetings list
+transcriber-cli meetings update-notes
+transcriber-cli skills get
+transcriber-cli skills list
+transcriber-cli spec
+transcriber-cli transcribe
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -113,7 +113,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | The reference names every command the installed CLI prints | Each of the 20 `name` values from `muesli-cli spec` appears in `references/cli-capabilities.md` |
+| REQ-001 | The reference names every command the installed CLI prints | Each of the 20 `name` values from `transcriber-cli spec` appears in `references/cli-capabilities.md` |
 | REQ-002 | Each command carries a verdict for this setup: allowed, ask first, or off | `rg -c 'Off by decision' references/cli-capabilities.md` prints at least 1 and the Time Turner and captures rows say off |
 
 ### P1 - Required (complete OR user-approved deferral)
@@ -129,7 +129,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: A check over `muesli-cli spec` names no command missing from `references/cli-capabilities.md`.
+- **SC-001**: A check over `transcriber-cli spec` names no command missing from `references/cli-capabilities.md`.
 - **SC-002**: `validate_skill_package.py --strict` still passes with the new reference in place.
 <!-- /ANCHOR:success-criteria -->
 
@@ -140,7 +140,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | The installed CLI version | A later Muesli release adds or renames commands | The reference says `muesli-cli spec` is the authority and records the version it was checked against |
+| Dependency | The installed CLI version | A later Skilled Transcriber release adds or renames commands | The reference says `transcriber-cli spec` is the authority and records the version it was checked against |
 | Risk | An agent runs `--summarize` and sends a transcript to the summary backend unasked | Med | Mark it ask first and name the data it sends |
 <!-- /ANCHOR:risks -->
 

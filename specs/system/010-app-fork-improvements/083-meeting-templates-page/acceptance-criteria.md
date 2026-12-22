@@ -46,7 +46,7 @@ contextType: "implementation"
 | AC-010 | REQ-010 | Given this packet, When `validate.sh --strict` runs on this folder, Then it prints `RESULT: PASSED` and no file outside this folder changed | The scaffold changed only this folder, the closing records commit changes only the allowed record files, and strict validation at the landed records commit is run by the orchestrator | Met | - |
 | AC-011 | REQ-011 | Given an optional skeleton helper, When the editor builds it from existing headings, Then it writes only on Save and is recorded as P2 | `skeletonFromPromptHeadings`, the `Add skeleton from headings` action and `MeetingTemplatesPageTests` `skeletonHelpers` in `0198e971` | Met | - |
 | AC-012 | REQ-010 | Given the Templates page and structured templates, When the installed app is checked by hand, Then the fixture-only manual checklist in `scratch/manual.md` is run on the installed build | The unticked fixture-only checklist in `scratch/manual.md` | Deferred to the operator | Manual checks in the running app are the operator's and stay unticked after the deferred hidden install. |
-| AC-013 | REQ-010 | Given the changed app, When the work stops, Then the hidden install runs only after the no-recording check on the operator's decision | The `fork.sh install` target and bundle ID conflict check | Deferred to the operator | `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, default taken under the overnight directive, 2026-12-17, and the operator decides at 06:00. |
+| AC-013 | REQ-010 | Given the changed app, When the work stops, Then the hidden install runs only after the no-recording check on the operator's decision | The `fork.sh install` target and bundle ID conflict check | Deferred to the operator | `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID `com.skilled.transcriber`, default taken under the overnight directive, 2026-12-17, and the operator decides at 06:00. |
 
 ### Status values
 
@@ -72,7 +72,7 @@ contextType: "implementation"
 - **AC-010**: The planning scaffold changed only the packet folder. This closing records commit changes only the packet folder, `references/history-and-open-items.md` and the parent `spec.md` phase row as the landing instruction allows. Strict validation and the done-check at the landed records commit are run by the orchestrator.
 - **AC-011**: Commit `0198e971` adds `MeetingTemplatesPageLogic.skeletonFromPromptHeadings`, the `Add skeleton from headings` action in `skeletonEditor` and `MeetingTemplatesPageTests` `skeletonHelpers`, and the helper writes only into the draft until Save.
 - **AC-012**: Deferred to the operator: the fixture-only manual checklist is written to the gitignored `scratch/manual.md` and every row stays unticked because manual checks in the running app are the operator's after the deferred hidden install.
-- **AC-013**: Deferred to the operator: `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, default taken under the overnight directive, 2026-12-17, and the operator decides at 06:00 after the no-recording check.
+- **AC-013**: Deferred to the operator: `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID `com.skilled.transcriber`, default taken under the overnight directive, 2026-12-17, and the operator decides at 06:00 after the no-recording check.
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -92,8 +92,8 @@ commit, which copies `build.log`, `gate1.log` and `gate2.log` into `scratch/`
 and adds their counts in an evidence commit afterwards. The hidden install is
 deferred to the operator, default taken under the overnight directive,
 2026-12-17, because `fork.sh install` targets `/Applications/Skilled
-Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle
-ID `com.muesli.app`, and the operator decides at 06:00. The manual checks in the
+Transcriber.app` beside the earlier app under its former name with the same bundle
+ID `com.skilled.transcriber`, and the operator decides at 06:00. The manual checks in the
 running app are the operator's and are listed unticked in the gitignored
 `scratch/manual.md`. The closing `/local-skilled-alignment` report-only run is
 waived by the overnight directive default, 2026-12-17, and no report path or P0

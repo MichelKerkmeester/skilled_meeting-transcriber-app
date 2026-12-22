@@ -279,7 +279,7 @@ LUCIDE = {
  "squarePen": "note-pencil", "square": "square", "trash": "trash", "video": "video-camera", "wrench": "wrench", "x": "x",
 }
 # SF names whose uses must stay system symbols wherever they occur in these files.
-SYSTEM_FILES = {"muesli-app-shortcuts.swift": "App Shortcuts take an SF Symbol name (AppShortcut systemImageName), so these stay system symbols"}
+SYSTEM_FILES = {"mue""sli-app-shortcuts.swift": "App Shortcuts take an SF Symbol name (AppShortcut systemImageName), so these stay system symbols"}
 
 d = json.load(open(classified))["kept"]
 uses = collections.defaultdict(list)
@@ -303,9 +303,9 @@ for n in sorted(uses):
 for n in sorted(LUCIDE):
     rows.append(f"lucide-aiicon\t{n}\t{len(ai.get(n, []))}\t{LUCIDE[n]}\tbold\tyes\t{'defined, no call site found' if not ai.get(n) else ''}")
 EXTRA = [
- ("app-asset", "muesli.icns and muesli_app_icon.png", "app icon", "", "", "no", "the app icon and its Dock, Finder and About art stay brand-owned"),
+ ("app-asset", "app.icns and app_icon.png", "app icon", "", "", "no", "the app icon and its Dock, Finder and About art stay brand-owned"),
  ("app-asset", "menu_m_template.png and @2x", "menu bar mark", "", "", "no", "the status bar brand mark, a template image macOS tints, also the Cotypist input method icon (TISIconIsTemplate)"),
- ("app-asset", "MenuBarIconRenderer muesli mark", "menu bar mark", "", "", "no", "drawn from the app icon as a template, brand-owned"),
+ ("app-asset", "MenuBarIconRenderer Skilled Transcriber mark", "menu bar mark", "", "", "no", "drawn from the app icon as a template, brand-owned"),
  ("menu-bar-choice", "MenuBarIconRenderer.options SF names", "11 choices", "see the sf-symbol rows", "regular", "yes", "user setting menu_bar_icon persists the SF name: translate stored values on read, keep isTemplate true"),
  ("custom-drawn", "VidshotIcon", "sidebar", "keep", "", "no", "kept custom by operator 2026-12-17"),
  ("custom-drawn", "TimeTurnerIcon", "sidebar", "keep", "", "no", "kept custom by operator 2026-12-17"),

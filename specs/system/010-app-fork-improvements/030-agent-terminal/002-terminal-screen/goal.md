@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Add an Agent terminal tab to the Muesli fork, beside the meeting chat, that opens a login shell in a prepared folder only when the operator clicks Start.
+**Objective:** Add an Agent terminal tab to the Skilled Transcriber fork, beside the meeting chat, that opens a login shell in a prepared folder only when the operator clicks Start.
 
 ### Decisions
 
@@ -43,7 +43,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | The terminal is added beside the chat. No meeting-chat file changes |
 | D2 | The shell is a login shell, never an agent binary, so the operator's profile sets `PATH` |
-| D3 | The launch plan carries no meeting text. Agents fetch what they need through `muesli-cli` |
+| D3 | The launch plan carries no meeting text. Agents fetch what they need through `transcriber-cli` |
 | D4 | The folder is a setting with an empty default, and no tracked file names a home path |
 | D5 | One library, pinned with `exact:`, with its license in `NOTICE` |
 

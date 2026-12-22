@@ -1,22 +1,22 @@
 ---
 title: "Raycast layout fidelity audit"
-description: "The approved Raycast mockups measured against what muesli draws, a ranked gap list, and the Phase 2 result with mockup, before and after comparisons."
+description: "The approved Raycast mockups measured against what Skilled Transcriber draws, a ranked gap list, and the Phase 2 result with mockup, before and after comparisons."
 trigger_phrases:
   - "raycast fidelity audit"
-  - "muesli mockup gap list"
+  - "Skilled Transcriber mockup gap list"
 importance_tier: "normal"
 contextType: "research"
 ---
 # Raycast layout fidelity audit
 
-Phase 1 of the fidelity pass: the approved mockups against what Muesli draws at d5120de, plus the step 4 draft (search and sidebar). No source was changed.
+Phase 1 of the fidelity pass: the approved mockups against what Skilled Transcriber draws at d5120de, plus the step 4 draft (search and sidebar). No source was changed.
 
 ## 1. How this was measured
 
-- **Mockups.** Each mock in the approved layout page was rendered alone at its native 980 by 640 point size, 2x, with headless Chrome: `~/muesli-recovery/047-work/mock/{meetings,detail,dictations,people,search,settings,optA}.png`. Sizes, colors and radii below come from the page CSS.
-- **Real app.** `screencapture -l` of the running main window worked (screen recording is allowed). The window was showing a real meeting, so the capture stays at `~/muesli-recovery/047-work/real/main-now.png` and never goes in the repo. Nothing was clicked, so only the meeting detail screen of the real app was seen.
-- **Harness.** A fresh render of d5120de from the scratch clone `~/muesli-recovery/047` into `~/muesli-recovery/047-work/before/` (103 pictures, `Test run with 1 test in 1 suite passed after 289.625 seconds`). The step 4 draft was applied in a side worktree (since removed) to read its pictures; the side by side images keep what it showed.
-- **Side by side** (mockup left, app right, same height): `~/muesli-recovery/047-work/sbs/`.
+- **Mockups.** Each mock in the approved layout page was rendered alone at its native 980 by 640 point size, 2x, with headless Chrome: `~/transcriber-recovery/047-work/mock/{meetings,detail,dictations,people,search,settings,optA}.png`. Sizes, colors and radii below come from the page CSS.
+- **Real app.** `screencapture -l` of the running main window worked (screen recording is allowed). The window was showing a real meeting, so the capture stays at `~/transcriber-recovery/047-work/real/main-now.png` and never goes in the repo. Nothing was clicked, so only the meeting detail screen of the real app was seen.
+- **Harness.** A fresh render of d5120de from the scratch clone `~/transcriber-recovery/047` into `~/transcriber-recovery/047-work/before/` (103 pictures, `Test run with 1 test in 1 suite passed after 289.625 seconds`). The step 4 draft was applied in a side worktree (since removed) to read its pictures; the side by side images keep what it showed.
+- **Side by side** (mockup left, app right, same height): `~/transcriber-recovery/047-work/sbs/`.
 
 | Screen | Side by side |
 | --- | --- |
@@ -125,7 +125,7 @@ These are why a harness picture can look closer to the mockup than the app a per
 | B5 | Counts | People 3, Dictionary 35, Dictations 6 | only All Meetings, folders and Dictations |
 | B6 | App section placement | right after Capture | pushed to the bottom by a spacer |
 | B7 | Search row | "Search ⌘F" with one cap | "Search" with split "⌘" "F" caps |
-| B8 | Header block | coral diamond and "muesli" | waveform glyph, the sidebar toggle button, the greeting (real app) |
+| B8 | Header block | coral diamond and "Skilled Transcriber" | waveform glyph, the sidebar toggle button, the greeting (real app) |
 
 ## 4. What the earlier claims missed
 
@@ -144,7 +144,7 @@ These are why a harness picture can look closer to the mockup than the app a per
 
 ## 6. Phase 2 result
 
-Built on `459bdae` in `~/muesli-recovery/047`. The pictures below come from the harness render of the final views (`~/muesli-recovery/047-work/after2/`, 105 pictures). The live card footer fallback was added after that render, so the after column of the Today band still shows "Sto p" wrapping in the narrow live card. That render was the last one, because the coordinator then stopped every run that may ask for screen access.
+Built on `459bdae` in `~/transcriber-recovery/047`. The pictures below come from the harness render of the final views (`~/transcriber-recovery/047-work/after2/`, 105 pictures). The live card footer fallback was added after that render, so the after column of the Today band still shows "Sto p" wrapping in the narrow live card. That render was the last one, because the coordinator then stopped every run that may ask for screen access.
 
 ### Mockup, before and after
 
@@ -152,12 +152,12 @@ Each image is mockup left, before middle and after right, scaled to one height. 
 
 | Screen | Image |
 |---|---|
-| Meetings with the Today band | `~/muesli-recovery/047-work/sbs-final/meetings-today.png` |
-| Meetings action panel | `~/muesli-recovery/047-work/sbs-final/meetings-action-panel.png` |
-| Meeting notes | `~/muesli-recovery/047-work/sbs-final/detail.png` |
-| Dictations | `~/muesli-recovery/047-work/sbs-final/dictations.png` |
-| Timeline | `~/muesli-recovery/047-work/sbs-final/timeline.png` |
-| Global search results | `~/muesli-recovery/047-work/sbs-final/search.png` |
+| Meetings with the Today band | `~/transcriber-recovery/047-work/sbs-final/meetings-today.png` |
+| Meetings action panel | `~/transcriber-recovery/047-work/sbs-final/meetings-action-panel.png` |
+| Meeting notes | `~/transcriber-recovery/047-work/sbs-final/detail.png` |
+| Dictations | `~/transcriber-recovery/047-work/sbs-final/dictations.png` |
+| Timeline | `~/transcriber-recovery/047-work/sbs-final/timeline.png` |
+| Global search results | `~/transcriber-recovery/047-work/sbs-final/search.png` |
 
 ### Fixed, most visible first
 
@@ -188,11 +188,11 @@ Each image is mockup left, before middle and after right, scaled to one height. 
 - M4 in part: the next card reads "Join Only" while a recording runs. That is the join rule, not the label.
 - T3 in part: the Timeline keeps the origin, Apps, Privacy and date controls on the figure line, and Dictations its source, date and voice note controls. They are working features.
 - S5: global search stays its own window without a dim.
-- The cloud sync button stays at the end of the Meetings search bar. Shortcuts and About stay in App. The muesli logo stays in place of the mockup's coral diamond.
+- The cloud sync button stays at the end of the Meetings search bar. Shortcuts and About stay in App. The Skilled Transcriber logo stays in place of the mockup's coral diamond.
 
 ### Real window, not tested again
 
-After the capture stop, the final tree could not be checked in a real window. The only real capture is the earlier one of the installed `459bdae` app (`~/muesli-recovery/047-work/real/main-now.png`, local only).
+After the capture stop, the final tree could not be checked in a real window. The only real capture is the earlier one of the installed `459bdae` app (`~/transcriber-recovery/047-work/real/main-now.png`, local only).
 - The transparent title bar (G1) is in code only. The harness draws no title bar, so the traffic lights over the sidebar and the absence of the gray band are unproven.
 - The real window is wider than the harness at 1225 points, so the band holds more columns (up to eight cards), the notes run wider and the detail pane stays at 330 points. The width math is tested, but the picture is not.
 - The meeting player and banners sit under the header line only when present. The harness meeting has none, so their spacing in the real app is unproven.

@@ -47,20 +47,20 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       "scripts/done-check.sh",
-      "scratch/manual.md",
       "mockups/DESIGN-NOTES.md",
       "app/design-system/components.json",
-      "scripts/fork.sh",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/checkers.log",
-      "scratch/side-by-side.md",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/design-system/DESIGN.md",
-      "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-time-link.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-decision-row.swift"
+      "app/native/sources/native-app/design-system/atoms/time-link.swift",
+      "app/native/sources/native-app/design-system/molecules/decision-row.swift",
+      "app/native/sources/native-app/design-system/molecules/action-item-row.swift",
+      "app/native/sources/native-app/design-system/molecules/transcript-turn.swift",
+      "app/native/sources/native-app/design-system/molecules/recording-bar.swift",
+      "app/native/sources/native-app/design-system/organisms/context-rail.swift",
+      "app/native/sources/native-app/design-system/molecules/notice.swift",
+      "app/native/sources/native-app/design-system/tokens/meeting-page-metrics.swift",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift"
     ],
     "entities": [
       {
@@ -100,12 +100,6 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
         "name": "DESIGN-NOTES.md",
         "kind": "doc",
         "path": "mockups/DESIGN-NOTES.md",
@@ -118,51 +112,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "checkers.log",
-        "kind": "file",
-        "path": "scratch/checkers.log",
-        "source": "derived"
-      },
-      {
-        "name": "side-by-side.md",
-        "kind": "doc",
-        "path": "scratch/side-by-side.md",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -172,15 +124,63 @@
         "source": "derived"
       },
       {
-        "name": "muesli-time-link.swift",
+        "name": "time-link.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-time-link.swift",
+        "path": "app/native/sources/native-app/design-system/atoms/time-link.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-decision-row.swift",
+        "name": "decision-row.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-decision-row.swift",
+        "path": "app/native/sources/native-app/design-system/molecules/decision-row.swift",
+        "source": "derived"
+      },
+      {
+        "name": "action-item-row.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/action-item-row.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-turn.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/transcript-turn.swift",
+        "source": "derived"
+      },
+      {
+        "name": "recording-bar.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/recording-bar.swift",
+        "source": "derived"
+      },
+      {
+        "name": "context-rail.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/context-rail.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notice.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/notice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-page-metrics.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/tokens/meeting-page-metrics.swift",
+        "source": "derived"
+      },
+      {
+        "name": "theme.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/tokens/theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-detail-view.swift",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The meeting page today is a plain document: a slim breadcrumb header with one truncating metadata line, a Notes and Transcript switch, a player bar, and an old date meetings column that repeats the merged browser and cuts off titles",
     "created_at": "2026-12-19T07:06:23.794Z",
-    "last_save_at": "2026-12-19T18:37:26.449Z",
+    "last_save_at": "2026-12-21T23:51:18.032Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9358beb369214696d1b0e427b4a2f2961f0750c6969581add2e06dfe77e89904",
+    "source_fingerprint": "sha256:c6081bdce7d05e11dc63e6a36bcc961151b9f22a07ce5a049d045ac6316ce358",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5a5d9d7d6e39deccefde2b936d47686b3d9b4862ccb9894d9d919d750f42aedd",
-      "plan.md": "f511b7e0718fdb16e31699dcc893497d254859274badbf6f14290a2d9b1872d7",
-      "tasks.md": "f041736b4f48e2f7f986d8021edab4de4c5c61c0edc653a1e0f222d174c5cf74",
-      "implementation-summary.md": "357937ff7b4ce54e0172aad2e4d06101128cbcd97b554fb5bd1878ae31e2ced7"
+      "spec.md": "678386c95f64ab390c142b1a256975cae6ecf9bbc1b05214a27f52be8c849ea2",
+      "plan.md": "840a733a7182ebd3c15e16515dbfeaac1c123e07e05ee8391b99513ee5083df7",
+      "tasks.md": "8a4b9a11ac803c77111d3a218e82564bd127e0cbf47afb7067a64aedd517fe4a",
+      "implementation-summary.md": "365f2f05f10c80a3997b4a427f1e77e6f6312a0f46e3f0bf4082ed049632f777"
     },
     "last_active_child_id": null,
     "last_active_at": null

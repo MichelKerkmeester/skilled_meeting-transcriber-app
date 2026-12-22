@@ -28,7 +28,7 @@ contextType: "implementation"
 ### Overview
 
 The reference supplies proportions and the order of controls; every value comes from
-`MuesliTheme` and `rem`, every glyph from SF Symbols, every word from Muesli's copy. The
+`TranscriberTheme` and `rem`, every glyph from SF Symbols, every word from Skilled Transcriber's copy. The
 panel and the window call the same three new pieces, so neither can drift. The Chat page
 retires, and its history moves into the window's sidebar.
 <!-- /ANCHOR:summary -->
@@ -78,7 +78,7 @@ Add `ChatPopoverMetrics` and the three chrome pieces, then adopt them in the pan
 Draw the user pill and plain answer, the streaming fade, and the 44 point composer with its plus menu. Keep every identifier from `spec.md` section 4.3. Render the panel at 200 percent and at the 520 point window minimum.
 
 ### Phase 4: The separate window (logic owner, DeepSeek)
-Add the window controller with one remembered frame, non-modal and above muesli only. Point the sidebar Chat item and Command-J at it, keep the draft across open and close, and answer OQ-9 before the page is deleted. Render the window with its sidebar.
+Add the window controller with one remembered frame, non-modal and above Skilled Transcriber only. Point the sidebar Chat item and Command-J at it, keep the draft across open and close, and answer OQ-9 before the page is deleted. Render the window with its sidebar.
 
 ### Phase 5: Retire the page and record (logic owner, DeepSeek, with the visual images)
 Remove the Chat page destination and the Chat and Terminal switch, move the history into the window's sidebar with its actions and keys, then update the catalog, playbook, changelog, design system note and architecture note.
@@ -104,7 +104,7 @@ Gate twice, build, checkers, the five renders, the manual inventory pass and the
 ## 6. DEPENDENCIES
 
 - `ai-elements-swift` must take the two additive options before the composer adopts them.
-- The screenshot harness (`MUESLI_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`).
+- The screenshot harness (`TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`).
 - The operator's answers to OQ-1 and OQ-9.
 <!-- /ANCHOR:dependencies -->
 

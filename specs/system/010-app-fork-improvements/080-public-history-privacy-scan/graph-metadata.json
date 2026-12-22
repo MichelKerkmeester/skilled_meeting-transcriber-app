@@ -50,15 +50,13 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "feature-catalog/filing/filing-rules.md",
       "scripts/done-check.sh",
-      "app/muesli-native/tests/muesli-tests/google-calendar-tests.swift",
-      "app/muesli-native/sources/muesli-native-app/calendar-monitor.swift",
-      "app/muesli-native/tests/muesli-tests/dictation-store-tests.swift",
+      "app/native/tests/transcriber-tests/google-calendar-tests.swift",
+      "app/native/sources/native-app/calendar-monitor.swift",
+      "app/native/tests/transcriber-tests/dictation-store-tests.swift",
       "specs/system/010-app-fork-improvements/075-sk-code-alignment/scripts/done-check.sh",
-      "specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/077-sk-code-transcriber-local-mode/scripts/done-check.sh",
       "specs/system/010-app-fork-improvements/scripts/loop-done.sh",
-      "references/history-and-open-items.md",
       "specs/system/privacy-scan.md",
       "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
@@ -106,12 +104,6 @@
         "source": "derived"
       },
       {
-        "name": "filing-rules.md",
-        "kind": "doc",
-        "path": "feature-catalog/filing/filing-rules.md",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
@@ -120,31 +112,25 @@
       {
         "name": "google-calendar-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/google-calendar-tests.swift",
+        "path": "app/native/tests/transcriber-tests/google-calendar-tests.swift",
         "source": "derived"
       },
       {
         "name": "calendar-monitor.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/calendar-monitor.swift",
+        "path": "app/native/sources/native-app/calendar-monitor.swift",
         "source": "derived"
       },
       {
         "name": "dictation-store-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/dictation-store-tests.swift",
+        "path": "app/native/tests/transcriber-tests/dictation-store-tests.swift",
         "source": "derived"
       },
       {
         "name": "loop-done.sh",
         "kind": "script",
         "path": "specs/system/010-app-fork-improvements/scripts/loop-done.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
@@ -206,11 +192,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Only Boundary The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The current tree was scrubbed in places, including two real meeting titles in `references/history-and-open-items.md` and colleague names replaced in commit `aa87809`",
     "created_at": "2026-12-14T23:00:00.000Z",
-    "last_save_at": "2026-12-19T02:08:42.779Z",
+    "last_save_at": "2026-12-21T23:51:12.676Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T23:00:00.000Z",
     "source_docs": [
@@ -222,14 +220,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e3021f048c89ee5f1d8dee1ed7772dc0aaa14d4b33f0f4f56305c4704a4b60a5",
+    "source_fingerprint": "sha256:5cccafcd32f67c6638f56df673e321709b74cc202c38d606313495e9242b066a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cd5730450b91a6d6576c9c3d5cdf9051dd0aaa7d8c107bb726e7ffba96638319",
-      "plan.md": "ce212247cfadee2c91aab0891e8bedd3b77e382dcdaa55a1ecda2665741fd0c0",
-      "tasks.md": "926e8a51a5ee6f8dad5839269c8e1981d25ec4cad6bfdb153f78eeafdc6b98a9",
+      "spec.md": "737f47947cb1b3e0e57c217beeb52be09fe848d3785a6c1e5d8600db44e33e77",
+      "plan.md": "2da208c6bda509e3ba486712f333808d1ef4d48b7cee6bd8905c43fc8fbf459b",
+      "tasks.md": "f9ac6da07069f098b51036602054874ffd1c0943cab469a62934cbcc562b75ea",
       "decision-record.md": "7940910ce7a1f613b1f9a10bc7804dbd99fc4b4659692b10a1b84f47da9eae2b",
-      "implementation-summary.md": "ba90cf9b57096256fee108fe86060d106ac882d14803dabf0563cbd8379cd0ef"
+      "implementation-summary.md": "981af8a7c2b728128e41f004be65224e6e25da4165ef259f1d5be7fe04ae5fe9"
     },
     "last_active_child_id": null,
     "last_active_at": null

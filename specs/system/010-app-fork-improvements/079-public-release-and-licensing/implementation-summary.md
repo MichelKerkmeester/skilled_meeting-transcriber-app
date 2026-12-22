@@ -75,20 +75,20 @@ The About screen shows both MIT licenses, the complete acknowledgements list and
 
 ## UI review fixes (2026-12-17)
 
-Review commit: `44ae18e9cf1ca6fc2ea48abd8dd6e4d993a00a34` (`fix(app): tidy the About licenses, acknowledgements and notices sheet`) on top of `cca6eee6`. Paths are under `app/muesli-native/` unless named otherwise.
+Review commit: `44ae18e9cf1ca6fc2ea48abd8dd6e4d993a00a34` (`fix(app): tidy the About licenses, acknowledgements and notices sheet`) on top of `cca6eee6`. Paths are under `app/native/` unless named otherwise.
 
 ### Findings fixed in 44ae18e9
 
-- Fixed (079-1): About full render height raised from 1430 to 3960 in `tests/muesli-tests/screenshot-reference-render-tests.swift`, with `app/assets/screenshots/screens/index.md` giving 1225x3960.
-- Fixed (079-2): `AboutNoticesFocus` carries the sheet target in `sources/muesli-native-app/about-acknowledgements.swift`, and `about-view.swift` uses `.sheet(item:)` so "View notices" opens at the top and "View terms" opens at the model terms through `ScrollViewReader`. The Model terms row button is now "View terms" with the `cpu` icon.
+- Fixed (079-1): About full render height raised from 1430 to 3960 in `tests/transcriber-tests/screenshot-reference-render-tests.swift`, with `app/assets/screenshots/screens/index.md` giving 1225x3960.
+- Fixed (079-2): `AboutNoticesFocus` carries the sheet target in `sources/native-app/about-acknowledgements.swift`, and `about-view.swift` uses `.sheet(item:)` so "View notices" opens at the top and "View terms" opens at the model terms through `ScrollViewReader`. The Model terms row button is now "View terms" with the `cpu` icon.
 - Fixed (079-3): About lists `aboutPageSections()` from `about-acknowledgements.swift` in `about-view.swift`, with the existing group headings in order, the two entries the Licenses card shows dropped, the now-empty "App and upstream" group left out, and Swift packages drawn as one-line rows with the license on the right. The full detail stays in the sheet and every other entry is listed in About.
-- Fixed (079-4): sheet titles in `about-acknowledgements.swift` are in sentence case: "All notices", "Third-party notices", "Skilled Transcriber license" and "Upstream Muesli license". The source-string test expectation in `tests/muesli-tests/about-acknowledgements-tests.swift` became a value test.
+- Fixed (079-4): sheet titles in `about-acknowledgements.swift` are in sentence case: "All notices", "Third-party notices", "Skilled Transcriber license" and "The upstream project license". The source-string test expectation in `tests/transcriber-tests/about-acknowledgements-tests.swift` became a value test.
 - Fixed (079-5): the notices sheet size in `about-acknowledgements.swift` uses `rem(620)` and `rem(520)`, with render cases 23b, 23c and 23d added.
 - Fixed (079-6): `about-acknowledgements.swift` binds "Done" to `.keyboardShortcut(.cancelAction)`, so Escape closes the sheet, and Return is no longer bound so the secondary style stays.
 - Fixed (079-7): `about-view.swift` and `about-acknowledgements.swift` combine each acknowledgement row into one VoiceOver stop while the sheet's disclosure groups stay separate.
 - Fixed (079-8): `about-view.swift` adds `.multilineTextAlignment(.trailing)` on the two Licenses card stacks and `.layoutPriority(1)` on the shared row label so license values wrap right-aligned.
 - Fixed (079-9): `about-acknowledgements.swift` loads bundled notice texts once into `@State` in `onAppear` through `bundledNoticeTexts()`.
-- Fixed (078-6): About and onboarding share `AppTagline.text` in `sources/muesli-native-app/app-tagline.swift`, read by `about-view.swift` and `onboarding-view.swift`, and the onboarding playbook line is updated in `app/manual-testing-playbook/app-shell/onboarding.md`. The one-line onboarding edit may meet the 078 onboarding worker's changes at merge.
+- Fixed (078-6): About and onboarding share `AppTagline.text` in `sources/native-app/app-tagline.swift`, read by `about-view.swift` and `onboarding-view.swift`, and the onboarding playbook line is updated in `app/manual-testing-playbook/app-shell/onboarding.md`. The one-line onboarding edit may meet the 078 onboarding worker's changes at merge.
 - Fixed (078-7): the About title in `about-view.swift` names the app through `AppIdentity.displayName`: "About Skilled Transcriber".
 - Fixed (078-8): the upstream summary in `about-acknowledgements.swift` now reads "The open-source macOS app this fork is based on. MIT license." and the entry appears only in the notices sheet.
 - Fixed (078-9): the Coffee button in `about-view.swift` uses the shared secondary `actionButton` on a "Support development" row, with button "Coffee".
@@ -105,8 +105,8 @@ Review commit: `44ae18e9cf1ca6fc2ea48abd8dd6e4d993a00a34` (`fix(app): tidy the A
 
 ### Tests
 
-- `tests/muesli-tests/about-acknowledgements-tests.swift`: new tests for the About grouping (happy path plus the empty-group edge), the focus scroll anchors, the once-loaded notice texts, sentence-case titles and the upstream summary. Source-string expectations updated.
-- `tests/muesli-tests/about-tagline-tests.swift`: title expectation updated and new test that onboarding uses `AppTagline.text`.
+- `tests/transcriber-tests/about-acknowledgements-tests.swift`: new tests for the About grouping (happy path plus the empty-group edge), the focus scroll anchors, the once-loaded notice texts, sentence-case titles and the upstream summary. Source-string expectations updated.
+- `tests/transcriber-tests/about-tagline-tests.swift`: title expectation updated and new test that onboarding uses `AppTagline.text`.
 - No new suite, so `TEST_FILTERS` is unchanged.
 
 ### Docs updated in 44ae18e9
@@ -136,7 +136,7 @@ Shared evidence: the build, the screenshot render and both gate runs at the land
 Applied at the operator's request, in order, with one commit per part:
 
 1. **T010, T011, T013** in `b074d239c7d3a7ea4f5363eb439b031d56b33f26` `docs(app): add the upstream notice and complete the third-party notices`.
-   - Root `LICENSE` lines 22-45 append a blank line, `Upstream Muesli MIT License`, a blank line and the verbatim `app/LICENSE` lines 1-21.
+   - Root `LICENSE` lines 22-45 append a blank line, `Upstream MIT License`, a blank line and the verbatim `app/LICENSE` lines 1-21.
    - `app/NOTICE` lines 1, 6, 13, 16, 17, 19 and 57 use the Skilled Transcriber label and `app/` paths only; every copyright line, licence term and attribution is byte-identical.
    - Root `THIRD-PARTY-NOTICES` lists every section 4 component and all 24 `Package.resolved` pins, with pointers to bundled copies and an appendix of verbatim pinned package licence and notice texts. The Cohere, Gemma and MedASR terms are stated factually with pointers and remain for lawyer point L6; no DRAFT label remains.
    - `scripts/check_licenses.sh` asserts `Copyright (c) 2026 Pranav Hari` and a second `Permission is hereby granted` grant in root `LICENSE`, and keeps `app/LICENSE` checked as the upstream-only copy.

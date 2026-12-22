@@ -1,13 +1,13 @@
 {
   "specFolder": "system/010-app-fork-improvements/060-changelog-tracking",
-  "description": "Start tracking changelogs for the sk-muesli-meetings skill and the Muesli fork app",
+  "description": "Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app",
   "keywords": [
     "start",
     "tracking",
     "changelogs",
-    "sk-muesli-meetings",
+    "sk-cli-skilled-transcriber",
     "skill",
-    "muesli",
+    "Skilled Transcriber",
     "fork",
     "app"
   ],
@@ -16,7 +16,7 @@
   "folderSlug": "changelog-tracking",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

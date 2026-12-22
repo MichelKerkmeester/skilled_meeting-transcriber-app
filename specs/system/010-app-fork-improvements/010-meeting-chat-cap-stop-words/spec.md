@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 10 of 10 |
 | **Predecessor** | 009-chunk-rotation-word-splits |
 | **Successor** | 011-meeting-custom-words |
-| **Handoff Criteria** | `muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` is saved and applied to the tree, the gate filter `MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` is saved and applied to the tree, the gate filter `MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 10** of the Muesli app fork improvements specification. It covers the stop-word half of the meeting chat research item and ships as one fork patch. The excerpt cap half was dropped by the operator's decision of 2026-12-05, which `decision-record.md` holds as ADR-001. The folder and the patch keep their names, which still say cap.
+This is **Phase 10** of the Skilled Transcriber app fork improvements specification. It covers the stop-word half of the meeting chat research item and ships as one fork patch. The excerpt cap half was dropped by the operator's decision of 2026-12-05, which `decision-record.md` holds as ADR-001. The folder and the patch keep their names, which still say cap.
 
 **Scope Boundary**: The question tokens in `MeetingChatRetrieval.swift` and the stop-word table in `InsightsWordAnalyzer.swift`. The selection loop, the coverage flag, the 12,000 byte limit and `MeetingChatClient.swift` stay untouched.
 
@@ -43,11 +43,11 @@ This is **Phase 10** of the Muesli app fork improvements specification. It cover
 - Phase 009 only for patch order
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`.
+**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`.
 
 **Upstream overlap**: #644 and #648 change `MeetingChatClient.swift`, which holds the other two checks of the 12,000 byte limit. This phase leaves that file alone for that reason. None of #638, #642, #611, #413 or #526 covers chat retrieval. The research found no upstream issue for the cap or the stop words.
 
@@ -81,12 +81,12 @@ Chat filters the function words of the question's own language, and an English q
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c 12_000 muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingChatRetrieval.swift muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingChatClient.swift
-muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingChatRetrieval.swift:1
-muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingChatClient.swift:2
-$ sed -n 32p muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingChatRetrieval.swift | cut -c1-110
+$ grep -c 12_000 transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingChatClient.swift
+transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift:1
+transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingChatClient.swift:2
+$ sed -n 32p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift | cut -c1-110
                 let stopWords: Set<String> = ["what", "when", "where", "who", "how", "did", "do", "we", "i", "
-$ grep -c '\.dutch' muesli-app/native/MuesliNative/Sources/MuesliCore/InsightsWordAnalyzer.swift
+$ grep -c '\.dutch' transcriber-app/native/TranscriberNative/Sources/TranscriberCore/InsightsWordAnalyzer.swift
 0
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -109,16 +109,16 @@ $ grep -c '\.dutch' muesli-app/native/MuesliNative/Sources/MuesliCore/InsightsWo
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliCore/MeetingChatRetrieval.swift` | Modify | Lines 32-34 become two static functions, stop words by language. No other hunk |
-| `$S/MuesliCore/InsightsWordAnalyzer.swift` | Modify | Lines 5-13, a Dutch stop-word list in the table |
+| `$S/TranscriberCore/MeetingChatRetrieval.swift` | Modify | Lines 32-34 become two static functions, stop words by language. No other hunk |
+| `$S/TranscriberCore/InsightsWordAnalyzer.swift` | Modify | Lines 5-13, a Dutch stop-word list in the table |
 | `$T/MeetingChatRetrievalTests.swift` | Modify | Tests for byte-identical English tokens and stop words by language |
 | `$T/InsightsTests.swift` | Modify | Test that Dutch function words are left out of word frequencies |
 | `scripts/fork.sh` | Modify | Three suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 <!-- /ANCHOR:scope -->
 
 ---

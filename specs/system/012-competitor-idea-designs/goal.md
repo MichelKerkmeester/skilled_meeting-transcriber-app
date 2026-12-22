@@ -1,5 +1,5 @@
 ---
-title: "Goal: Competitor idea designs for the Muesli fork"
+title: "Goal: Competitor idea designs for the Skilled Transcriber fork"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "packet goal"
@@ -25,7 +25,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Goal: Competitor idea designs for the Muesli fork
+# Goal: Competitor idea designs for the Skilled Transcriber fork
 
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Choose the next Muesli fork packet from evidence by designing thirteen unplanned competitor ideas as concrete, ranked fork patches or skill changes.
+**Objective:** Choose the next Skilled Transcriber fork packet from evidence by designing thirteen unplanned competitor ideas as concrete, ranked fork patches or skill changes.
 
 ### Decisions
 

@@ -1,7 +1,7 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/003-rename-code-identifiers",
-  "description": "Rename 351 distinct Muesli Swift identifiers across 114 files, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase muesli_ identifiers and 227 MUESLI_* environment names with reviewed collision-checked maps, and update every code, test, script, manifest and catalog anchor reference.",
+  "description": "Rename 351 distinct Oldname Swift identifiers across 114 files, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase oldname_ identifiers and 227 OLDNAME_* environment names with reviewed collision-checked maps, and update every code, test, script, manifest and catalog anchor reference.",
   "keywords": [
     "rename code identifiers",
     "rename",

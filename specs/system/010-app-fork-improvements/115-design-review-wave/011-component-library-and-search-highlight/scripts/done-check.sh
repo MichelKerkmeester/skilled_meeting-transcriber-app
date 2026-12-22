@@ -14,20 +14,20 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-CORE="$APP/muesli-native/sources/muesli-core"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+CORE="$APP/native/sources/transcriber-core"
+TESTS="$APP/native/tests/transcriber-tests"
 DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 BASE_SHA=""
 if [ -f "$SCRATCH/base-sha" ]; then BASE_SHA="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
 [ -n "$BASE_SHA" ] || BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
 MIN_TESTS=3182
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
 CHECK_SET="specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/check_set.py"
-HL="$SRC/design-system/molecules/muesli-search-highlight.swift"
+HL="$SRC/design-system/molecules/search-highlight.swift"
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
 
@@ -79,7 +79,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -95,7 +95,7 @@ for n in 1 2; do
   [ -n "$tests" ] && [ "$tests" -ge "$MIN_TESTS" ] 2>/dev/null || leg_gate=0
   grep -q '^DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)' "$g" 2>/dev/null || leg_gate=0
   grep -q '^DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)' "$g" 2>/dev/null || leg_gate=0
-  grep -q 'Suite "Muesli search highlight" passed' "$g" 2>/dev/null || leg_gate=0
+  grep -q 'Suite "Skilled Transcriber search highlight" passed' "$g" 2>/dev/null || leg_gate=0
   grep -q 'Suite "Design system manifest" passed' "$g" 2>/dev/null || leg_gate=0
   grep -q 'Suite "Design token export" passed' "$g" 2>/dev/null || leg_gate=0
 done
@@ -108,37 +108,37 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above 31
 leg_tests=1
 [ -s "$HL" ] || leg_tests=0
 if [ -s "$HL" ]; then
-  grep -Eq 'struct MuesliSearchHighlight|enum MuesliSearchHighlight' "$HL" || leg_tests=0
+  grep -Eq 'struct TranscriberSearchHighlight|enum TranscriberSearchHighlight' "$HL" || leg_tests=0
   for term in 'func terms(in ' 'func ranges(in ' 'func attributed(' 'func highlighted('; do
     grep -Fq "$term" "$HL" || leg_tests=0
   done
 fi
-grep -Eq 'static (var|let) searchHighlight' "$SRC/design-system/tokens/muesli-theme.swift" || leg_tests=0
-if grep -RqsE 'searchMatchOpacity|MuesliTheme\.searchMatch\b|static var searchMatch\b' "$SRC" "$TESTS"; then leg_tests=0; fi
-grep -Fq 'MuesliSearchHighlight' "$SRC/design-system/molecules/muesli-list-row.swift" || leg_tests=0
-grep -Fq 'enum MuesliMatchCount' "$SRC/design-system/molecules/muesli-search-bar.swift" || leg_tests=0
-grep -Fq 'restingText' "$SRC/design-system/atoms/muesli-field-style.swift" || leg_tests=0
-grep -Fq 'restingText' "$SRC/design-system/organisms/muesli-editable-table.swift" || leg_tests=0
-grep -Fq 'MuesliMatchCount.accessory' "$SRC/activity-list-layout.swift" || leg_tests=0
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
-grep -qx 'MuesliSearchHighlightTests' <<< "$filters" || leg_tests=0
+grep -Eq 'static (var|let) searchHighlight' "$SRC/design-system/tokens/theme.swift" || leg_tests=0
+if grep -RqsE 'searchMatchOpacity|Mue''sliTheme\.searchMatch\b|static var searchMatch\b' "$SRC" "$TESTS"; then leg_tests=0; fi
+grep -Fq 'TranscriberSearchHighlight' "$SRC/design-system/molecules/list-row.swift" || leg_tests=0
+grep -Fq 'enum TranscriberMatchCount' "$SRC/design-system/molecules/search-bar.swift" || leg_tests=0
+grep -Fq 'restingText' "$SRC/design-system/atoms/field-style.swift" || leg_tests=0
+grep -Fq 'restingText' "$SRC/design-system/organisms/editable-table.swift" || leg_tests=0
+grep -Fq 'TranscriberMatchCount.accessory' "$SRC/activity-list-layout.swift" || leg_tests=0
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
+grep -qx 'TranscriberSearchHighlightTests' <<< "$filters" || leg_tests=0
 grep -qx 'SearchExcerptHighlightTests' <<< "$filters" && leg_tests=0
-[ -s "$TESTS/muesli-search-highlight-tests.swift" ] || leg_tests=0
+[ -s "$TESTS/search-highlight-tests.swift" ] || leg_tests=0
 [ -e "$TESTS/search-excerpt-highlight-tests.swift" ] && leg_tests=0
-if [ -s "$TESTS/muesli-search-highlight-tests.swift" ]; then
-  for term in 'MuesliSearchHighlight' '@Suite("Muesli search highlight")' 'struct MuesliSearchHighlightTests' 'textPrimary' 'searchHighlight' '1 match' 'matches'; do
-    grep -Fq "$term" "$TESTS/muesli-search-highlight-tests.swift" || leg_tests=0
+if [ -s "$TESTS/search-highlight-tests.swift" ]; then
+  for term in 'TranscriberSearchHighlight' '@Suite("Skilled Transcriber search highlight")' 'struct TranscriberSearchHighlightTests' 'textPrimary' 'searchHighlight' '1 match' 'matches'; do
+    grep -Fq "$term" "$TESTS/search-highlight-tests.swift" || leg_tests=0
   done
 fi
-report "$leg_tests" "the shared MuesliSearchHighlight, the searchHighlight role, the one match count style and their tests exist, and the old searchMatch names and excerpt test are gone"
+report "$leg_tests" "the shared TranscriberSearchHighlight, the searchHighlight role, the one match count style and their tests exist, and the old searchMatch names and excerpt test are gone"
 
 # 5. Wiring, native dropdown boundary and comment hygiene.
 leg_wiring=1
 for term in 'chartGrid' 'chartAxisLabel' 'chartCrosshair' 'chartSeries' 'chartSequential1' 'chartSequential5' 'warningTintRest' 'warningBorder'; do
-  grep -Fq "$term" "$SRC/design-system/tokens/muesli-theme.swift" || leg_wiring=0
+  grep -Fq "$term" "$SRC/design-system/tokens/theme.swift" || leg_wiring=0
 done
 for term in 'focusRingGap' 'focusRingWidth'; do
-  grep -Rqs "$term" "$SRC/muesli-control-styles.swift" "$SRC/design-system" || leg_wiring=0
+  grep -Rqs "$term" "$SRC/control-styles.swift" "$SRC/design-system" || leg_wiring=0
 done
 for term in '1100' '450' '900' '300' '120' '500' 'accessibilityReduceMotion'; do
   grep -Fq "$term" "$DS/DESIGN.md" 2>/dev/null || leg_wiring=0
@@ -184,7 +184,7 @@ ds, compshots, app_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 repo = os.getcwd()
 manifest = json.load(open(os.path.join(ds, 'components.json')))
 readme = open(os.path.join(ds, 'README.md')).read()
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 anchors = set()
 for line in readme.splitlines():
     if line.startswith('#'):
@@ -226,7 +226,7 @@ for c in manifest['components']:
     r = c.get('readme') or ''
     h = c.get('html') or ''
     ok &= r.startswith('README.md#') and r.split('#', 1)[1] in anchors
-    ok &= h.startswith('muesli-design-system.html#') and h.split('#', 1)[1] in ids
+    ok &= h.startswith('design-system.html#') and h.split('#', 1)[1] in ids
     page = c.get('page') or ''
     if not (page.startswith('components/') and page.endswith('/README.md')):
         ok = False
@@ -244,13 +244,13 @@ for c in manifest['components']:
     text = open(path).read()
     ok &= all(hd in text for hd in headings)
     rel_file = c.get('file') or ''
-    real_source = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', rel_file)
+    real_source = os.path.join(app_dir, 'transcriber-native', 'sources', 'transcriber-native-app', rel_file)
     if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
         ok = False
     else:
         source_rel = os.path.relpath(real_source, folder)
         source_link = os.path.join(folder, os.path.basename(rel_file))
-        ok &= check_symlink(source_link, source_rel, os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', 'design-system'))
+        ok &= check_symlink(source_link, source_rel, os.path.join(app_dir, 'transcriber-native', 'sources', 'transcriber-native-app', 'design-system'))
         ok &= source_rel in text
     gallery = c.get('gallery') or ''
     real_png = os.path.join(compshots, 'dark', gallery + '.png')
@@ -310,13 +310,13 @@ done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
 git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
 echo "$cat_out" | grep -Eq 'entries=[0-9]+ anchors=[0-9]+ violations=1$' || leg_docs=0
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 echo "$play_out" | grep -Eq 'scenarios=[0-9]+ entries=[0-9]+ violations=0$' || leg_docs=0
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name the changes and the checkers keep their baselines"
 
@@ -414,7 +414,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):

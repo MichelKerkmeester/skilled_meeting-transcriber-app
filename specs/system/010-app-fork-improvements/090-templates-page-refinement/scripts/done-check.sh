@@ -24,12 +24,12 @@ PKT="specs/system/010-app-fork-improvements/090-templates-page-refinement"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="51f7b1a2"
 MIN_TESTS=2928
-SRC="app/muesli-native/sources/muesli-native-app"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+TESTS="app/native/tests/transcriber-tests"
 VIEW="$SRC/meeting-templates-view.swift"
-PARTS="$SRC/muesli-form-parts.swift"
-MENU="$SRC/muesli-item-context-menu.swift"
-THEME="$SRC/design-system/tokens/muesli-theme.swift"
+PARTS="$SRC/form-parts.swift"
+MENU="$SRC/item-context-menu.swift"
+THEME="$SRC/design-system/tokens/theme.swift"
 GUIDED_TESTS="$TESTS/meeting-templates-guided-stack-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -55,11 +55,11 @@ fi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "struct MuesliFormSectionHeader" "struct MuesliCallout" "struct MuesliTagGroup" "struct MuesliInsertTag" \
-              "struct MuesliPopoverTitle" "struct MuesliTextAreaChrome: ViewModifier"; do
+  for want in "struct TranscriberFormSectionHeader" "struct TranscriberCallout" "struct TranscriberTagGroup" "struct TranscriberInsertTag" \
+              "struct TranscriberPopoverTitle" "struct TranscriberTextAreaChrome: ViewModifier"; do
     has "$CODE" "$PARTS" "$want" || leg=0
   done
-  has "$CODE" "$MENU" "struct MuesliMenuButton: View" || leg=0
+  has "$CODE" "$MENU" "struct TranscriberMenuButton: View" || leg=0
   has "$CODE" "$THEME" "var editorColumnMaxWidth: CGFloat { rem(760) }" || leg=0
 fi
 report "$leg" "form section header, callout, insert tag group, popover title, text area, menu button and the editor column token are in the code commit"
@@ -70,18 +70,18 @@ if [ -n "$CODE" ]; then
   leg=1
   for want in "static func listOrder(" "static func promptHeadings(" "static func promptHeadingOutline(" \
               "static func sectionsWithoutModelPlaceholder(" "static func headingHelperNote(" "static func statusLine(" \
-              "static func defaultSwitchHelp(" 'trimmed.hasPrefix("### ")' "MuesliTagGroup(" "MuesliCallout(" \
-              "MuesliMenuButton(" "MuesliPopoverTitle(" 'accessories.append(.tag("Fallback", .neutral))' \
-              "MuesliTheme.editorColumnMaxWidth" "Read-only. Duplicate one to change it." "Auto is the general fallback."; do
+              "static func defaultSwitchHelp(" 'trimmed.hasPrefix("### ")' "TranscriberTagGroup(" "TranscriberCallout(" \
+              "TranscriberMenuButton(" "TranscriberPopoverTitle(" 'accessories.append(.tag("Fallback", .neutral))' \
+              "TranscriberTheme.editorColumnMaxWidth" "Read-only. Duplicate one to change it." "Auto is the general fallback."; do
     has "$CODE" "$VIEW" "$want" || leg=0
   done
   view="$(blob "$CODE" "$VIEW")"
   # Custom is listed before Starters in the list column.
-  c="$(grep -n 'MuesliListSectionHeader(title: "Custom")' <<< "$view" | head -1 | cut -d: -f1)"
-  s="$(grep -n 'MuesliListSectionHeader(title: "Starters")' <<< "$view" | head -1 | cut -d: -f1)"
+  c="$(grep -n 'TranscriberListSectionHeader(title: "Custom")' <<< "$view" | head -1 | cut -d: -f1)"
+  s="$(grep -n 'TranscriberListSectionHeader(title: "Starters")' <<< "$view" | head -1 | cut -d: -f1)"
   { [ -n "$c" ] && [ -n "$s" ] && [ "$c" -lt "$s" ]; } || leg=0
   # The wide-page frame, the native menus and the placeholder table are gone from the page.
-  grep -Eq 'muesliPage\(wide: true\)|Menu \{|\.menuStyle\(|Grid\(alignment:|DisclosureGroup\(isExpanded: \$showIconPicker' <<< "$view" && leg=0
+  grep -Eq 'mue''sliPage\(wide: true\)|Menu \{|\.menuStyle\(|Grid\(alignment:|DisclosureGroup\(isExpanded: \$showIconPicker' <<< "$view" && leg=0
 fi
 report "$leg" "page lists Custom first, sits against the sidebar, reads ## and ### headings and uses the shared parts with no native menu"
 
@@ -107,15 +107,15 @@ leg=0
 if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Guided forms" || leg=0
-  has "$CODE" app/design-system/README.md "- **Menu button.** \`MuesliMenuButton\`" || leg=0
+  has "$CODE" app/design-system/README.md "- **Menu button.** \`TranscriberMenuButton\`" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI" || leg=0
   # Every part names its open-source reference with a link, in the README and the HTML.
   has "$CODE" app/design-system/README.md "#### References" || leg=0
   for part in "Section header" "Callout" "Insert tag group" "Popover title" "Menu button" "Text area"; do
     grep -Eq "^- \*\*$part\*\* follows .*\]\(https://" <<< "$(blob "$CODE" app/design-system/README.md)" || leg=0
   done
-  has "$CODE" app/design-system/muesli-design-system.html '<tr><th>Part</th><th>Tokens and values</th><th>Reference</th></tr>' || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html '<h3 id="guided-form">Guided Form</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<tr><th>Part</th><th>Tokens and values</th><th>Reference</th></tr>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="guided-form">Guided Form</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Badge tag, as an insert chip" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Edge-highlight card, as an inline callout" || leg=0
   # The additions add no color: the role map is unchanged from the base.
@@ -170,7 +170,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.

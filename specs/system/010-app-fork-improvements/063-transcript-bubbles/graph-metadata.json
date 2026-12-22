@@ -46,7 +46,13 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/native/tests/transcriber-tests/transcript-turns-tests.swift",
+      "app/assets/screenshots/components/dark/transcript-bubbles.png",
+      "app/feature-catalog/meetings-library/transcript-view.md",
+      "app/manual-testing-playbook/meetings-library/transcript-view.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "app/changelog/v0.1.0.0.md"
     ],
     "entities": [
       {
@@ -86,6 +92,36 @@
         "source": "derived"
       },
       {
+        "name": "transcript-turns-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/transcript-turns-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-bubbles.png",
+        "kind": "file",
+        "path": "app/assets/screenshots/components/dark/transcript-bubbles.png",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-view.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/transcript-view.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.0.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.0.0.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -116,7 +152,7 @@
         "source": "derived"
       },
       {
-        "name": "User Request",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -162,41 +198,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A meeting being processed showed only a bare notes editor, with no Notes and Transcript tabs",
     "created_at": "2026-12-14T11:00:00.000Z",
-    "last_save_at": "2026-12-18T19:59:19.929Z",
+    "last_save_at": "2026-12-21T23:51:07.293Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,13 +213,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:07dd2f65acdb8a461db8c2f6cb174fb0f64a9c99f3750291da7a0b7e7e5be6d6",
+    "source_fingerprint": "sha256:4dc7ddc098c3b1d10773597839875f9f91032b0b25f4dd063dfc3e7aa0068686",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6566638e22757c58fe6cbbb31e34094ae093f88bcc69548ea890ab84d852942a",
-      "plan.md": "54ffbd8c83eb8cd320c28440bd74a1c6ab31e762c193412b63a8dbad61565b17",
-      "tasks.md": "f62a2b5f9b1931ba76f13aa311d45397e4f27995a8dea2ab3b57cfb2a413c238",
-      "implementation-summary.md": "40f4d832f64f9f6dfeb2d14bde1c326bd06b3c57609a0caff231dc451885a4f4"
+      "spec.md": "d77324a419ad27b2fdcc455e73be971d5bc0a58e6caea2ea1fffe2b932135707",
+      "plan.md": "a8786d74dfb3e4d7270fc8b0ad141b728d2babeb8e04cf87d1f0a322268189d3",
+      "tasks.md": "db11946592084cd3d42a3ac6c42409084429b5c6e4782894b3047f2062ef041e",
+      "implementation-summary.md": "d4f20d0268f3a6c7e941b12ed4f9a723b6909564e9a22e56a144818b5954591d"
     },
     "last_active_child_id": null,
     "last_active_at": null

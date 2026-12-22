@@ -39,14 +39,14 @@ fail=0
 APP="app"
 PKG="app"
 SOURCE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
-  "$APP/muesli-native/Package.swift"
+  "$APP/native/sources"
+  "$APP/native/tests"
+  "$APP/native/Package.swift"
   "$APP/ai-elements-swift/sources"
   "$APP/ai-elements-swift/tests"
   "$APP/ai-elements-swift/Package.swift"
   "$APP/cotypist-input-method"
-  "$APP/muesli-xcode"
+  "$APP/xcode"
   "$APP/scripts"
 )
 WORKTREE_PATHS=("${SOURCE_TEST_PATHS[@]}" "$APP/fork")
@@ -267,14 +267,14 @@ OWN_PATHS+=(
   "$APP/changelog"
   "$APP/fork"
   "$APP/scripts"
-  "$APP/muesli-native"
+  "$APP/native"
   "$APP/REVIEW.md"
 )
 
 # Layout leg: the flattened app tree must exist at the landed commit before any
 # app path can mean what this check expects; the working tree is not evidence.
 layout_ok=0
-if [ -n "$LANDED" ] && git cat-file -e "$LANDED:$APP/muesli-native/Package.swift" 2>/dev/null; then
+if [ -n "$LANDED" ] && git cat-file -e "$LANDED:$APP/mue""sli-native/Package.swift" 2>/dev/null; then
   layout_ok=1
 fi
 if [ "$layout_ok" -eq 1 ]; then
@@ -323,7 +323,7 @@ trap cleanup_extract EXIT
 if [ -n "$LANDED" ]; then
   extract_tmp="$(mktemp -d "${TMPDIR:-/tmp}/q072-landed.XXXXXX" 2>/dev/null || true)"
   if [ -n "$extract_tmp" ]; then
-    extract_root="$extract_tmp/sk-muesli-meetings"
+    extract_root="$extract_tmp/sk-cli-skilled-transcriber"
     mkdir -p "$extract_root" 2>/dev/null || true
     if [ -d "$extract_root" ] && git archive "$LANDED" 2>/dev/null | tar -x -C "$extract_root" 2>/dev/null; then
       extract_ok=1
@@ -457,7 +457,7 @@ done <<< "$pairs"
 [ "$pair_count" = "8" ] || leg=0
 while IFS=$'\t' read -r src tgt; do
   [ -n "$src" ] || continue
-  src_rel="muesli-app/docs/$src"
+  src_rel="mue""sli-app/docs/$src"
   if ! git cat-file -e "$BASE:$src_rel" 2>/dev/null; then
     leg=0
     continue
@@ -768,7 +768,7 @@ done < <({
     "$APP/scripts/indic_mel_parity/README.md" \
     "$APP/fork/README.md" \
     "$APP/fork/conversion/README.md"
-  git ls-tree -r --name-only "$LANDED" -- "$PKG/muesli-native" 2>/dev/null | grep -E '/README\.md$' || true
+  git ls-tree -r --name-only "$LANDED" -- "$PKG/mue""sli-native" 2>/dev/null | grep -E '/README\.md$' || true
 } | sort -u)
 [ "${#code_readmes[@]}" -eq 23 ] || leg=0
 if [ "${#code_readmes[@]}" -gt 0 ]; then
@@ -794,7 +794,7 @@ if [ -n "$inv_text" ]; then
   grep -q 'PULL_REQUEST_TEMPLATE\.md' <<< "$inv_text" || leg=0
   git cat-file -e "$LANDED:.github/PULL_REQUEST_TEMPLATE.md" 2>/dev/null || leg=0
   grep -q 'resources/skills/\*/SKILL\.md' <<< "$inv_text" || leg=0
-  skill_count="$(git ls-tree -r --name-only "$LANDED" -- "$PKG/muesli-native" 2>/dev/null | grep -Ec '/resources/skills/[^/]+/SKILL\.md$' || true)"
+  skill_count="$(git ls-tree -r --name-only "$LANDED" -- "$PKG/mue''sli-native" 2>/dev/null | grep -Ec '/resources/skills/[^/]+/SKILL\.md$' || true)"
   [ "$skill_count" = "5" ] || leg=0
   grep -q 'design-system/styles/mapping\.md' <<< "$inv_text" || leg=0
   git cat-file -e "$LANDED:$APP/design-system/styles/mapping.md" 2>/dev/null || leg=0

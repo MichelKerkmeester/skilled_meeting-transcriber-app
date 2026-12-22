@@ -20,19 +20,19 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | FluidAudio streaming VAD, `OSAllocatedUnfairLock` state and a main-queue `Timer`, as today |
 | **Storage** | None |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with `swift test --filter 'StreamingVadControllerTests'` |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'StreamingVadControllerTests'` |
 
 ### Overview
 Teach the VAD controller whether speech is active and let a forced cut wait for the end of speech. A hard limit of three more seconds keeps chunks bounded. One file changes, and the tests drive it with small durations through the existing internal initializer.
 
 ### Patch
-- **File**: `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`
+- **File**: `transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`
 - **Size estimate**: M, about 45 source lines and 65 test lines in 1 source file
 - **Applies after**: every patch with a lower number. It is saved in the authoring clone on top of them.
-- **Patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`.
+- **Patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`.
 
 ### Unknowns
 - The VAD speech start event name. UNKNOWN. Expected `speechStart` beside the `speechEnd` the code uses at line 200.
@@ -45,9 +45,9 @@ Teach the VAD controller whether speech is active and let a forced cut wait for 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `ls muesli-app/fork/patches | wc -l` prints 10, so every earlier patch is saved
+- [ ] `ls transcriber-app/fork/patches | wc -l` prints 10, so every earlier patch is saved
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
-- [ ] `git status --short -- muesli-app scripts/fork.sh` shows only changes that earlier phases of this packet made
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` shows only changes that earlier phases of this packet made
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -125,7 +125,7 @@ The one command is `gate 'StreamingVadControllerTests'`. It must exit 0 and end 
 |-----------|-------|-------|
 | Unit | Deferred cut, hard limit, silent case, restart and the five existing cases in `StreamingVadControllerTests` | Swift Testing with injected VAD closures and small durations |
 | Regression | `TranscriptFormatterTests` in the baseline, to show the join is untouched | Swift Testing |
-| Manual | A five minute recording with continuous speech after install point C | Muesli |
+| Manual | A five minute recording with continuous speech after install point C | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -136,9 +136,9 @@ The one command is `gate 'StreamingVadControllerTests'`. It must exit 0 and end 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Muesli-HQ/muesli` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | FluidAudio `VadStreamEvent` | External | Yellow until its start event is read | The speech tracking needs another signal |
 <!-- /ANCHOR:dependencies -->
 
@@ -148,7 +148,7 @@ The one command is `gate 'StreamingVadControllerTests'`. It must exit 0 and end 
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: Live transcript lags by more than 8 seconds, chunks stop rotating, or split words are as frequent as before.
-- **Procedure**: Run `git apply --directory=muesli-app --reverse muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `muesli-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Muesli and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/muesli-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No other patch touches this file.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No other patch touches this file.
 <!-- /ANCHOR:rollback -->
 
 ---

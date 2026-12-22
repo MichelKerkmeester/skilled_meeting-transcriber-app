@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "cli speaker assignment",
       "phase 4 cli speaker assignment",
-      "muesli-cli speakers",
+      "transcriber-cli speakers",
       "assign speakers from the command line",
       "cli speaker assignment plan",
       "cli speaker assignment tasks",
@@ -28,7 +28,7 @@
       "speaker",
       "assignment",
       "phase",
-      "muesli-cli",
+      "transcriber-cli",
       "speakers",
       "assign",
       "command",
@@ -46,20 +46,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scratch/state.md",
-      "scratch/cli-surface.md",
-      "scratch/runs.txt",
-      "scratch/review-triage.md",
-      "scratch/p4.patch",
-      "scratch/p4.files",
-      "scratch/p4.msg",
-      "scripts/fork.sh",
-      "muesli-app/fork/README.md",
-      "muesli-app/feature-catalog/feature-catalog.md",
-      "muesli-app/manual-testing-playbook/manual-testing-playbook.md",
-      "references/cli-capabilities.md",
-      "references/improving-meetings.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -105,85 +92,13 @@
         "source": "derived"
       },
       {
-        "name": "state.md",
-        "kind": "doc",
-        "path": "scratch/state.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-surface.md",
-        "kind": "doc",
-        "path": "scratch/cli-surface.md",
-        "source": "derived"
-      },
-      {
-        "name": "runs.txt",
-        "kind": "file",
-        "path": "scratch/runs.txt",
-        "source": "derived"
-      },
-      {
-        "name": "review-triage.md",
-        "kind": "doc",
-        "path": "scratch/review-triage.md",
-        "source": "derived"
-      },
-      {
-        "name": "p4.patch",
-        "kind": "file",
-        "path": "scratch/p4.patch",
-        "source": "derived"
-      },
-      {
-        "name": "p4.files",
-        "kind": "file",
-        "path": "scratch/p4.files",
-        "source": "derived"
-      },
-      {
-        "name": "p4.msg",
-        "kind": "file",
-        "path": "scratch/p4.msg",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "muesli-app/feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "muesli-app/manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -205,11 +120,83 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Shared",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Fixes From",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Independent Review Each",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "On 2026-12-09 the operator asked to \"check all past meetings and assign people\"",
     "created_at": "2026-12-09T15:11:34Z",
-    "last_save_at": "2026-12-14T19:59:28.978Z",
+    "last_save_at": "2026-12-21T23:51:23.806Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,15 +208,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:97cc5e9133085af32227b8003583907506fb27d9b4e6aa6a72874a62294276d4",
+    "source_fingerprint": "sha256:2d285525efa199f5428b3050131d531313a037eaf1fc5db89646d48bbf8e9e10",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c793eda24dd27f6958aec3a74f07f1f92c223f0692966016643ebe46512d1c3e",
-      "plan.md": "2d54152d0798e918a015cb3e5dc06f6f19507473bb5bb9de7f2e8882a9db156b",
-      "tasks.md": "24ccccec6461827eb6c4f8a7e754686dd0170f863ca93df772c2a44d96131fce",
-      "decision-record.md": "c879cd2657990f1dc3017af505f23256a17933c26728bc7d940d77c137b244bb",
-      "implementation-summary.md": "94f9f295036f4e298351c3ee81ecf8154cd18a82c2f5632c62e7d9948abf5ea6"
+      "spec.md": "85fb2b0c87479eae3b13ecbf8bef5849a2b0de42853382dbb664995c12173f51",
+      "plan.md": "de2611c881243c8162fb1159129367ee551343e9ddfa4cb05c48dd641c5b86b4",
+      "tasks.md": "41ea6b6a110b40cb6149217b74485967470d97d41477643ed386dee50be51ee3",
+      "decision-record.md": "2ddd2b284155bbbfe0f7b384e7d27228810bda8bd48159a307288b4feafcdb8a",
+      "implementation-summary.md": "f8a122400971b0ce2252b7d9f743b9c4f722e9dbf15379c9c5755d214b285fd5"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

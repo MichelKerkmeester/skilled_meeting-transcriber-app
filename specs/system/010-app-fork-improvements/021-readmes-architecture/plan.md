@@ -31,7 +31,7 @@ The orchestrator lists the 19 folders and builds a file listing for each. Six wo
 ### Carried Artifact
 - **Artifact**: one commit on `main`, made by the last task on the operator's go-ahead. No patch file is saved
 - **Size estimate**: M. 20 new files and about 15 changed manifest lines
-- **Built in**: the work copy `$A`. `land` applies its one diff to `muesli-app/`
+- **Built in**: the work copy `$A`. `land` applies its one diff to `transcriber-app/`
 - **Order in the stack**: after the comment phases. It reverts alone, since it adds files and manifest lines nothing else touches
 
 ### Unknowns
@@ -46,7 +46,7 @@ The orchestrator lists the 19 folders and builds a file listing for each. Six wo
 
 ### Definition of Ready
 - [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/020-test-sources/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`
-- [ ] `git status --short -- muesli-app scripts/fork.sh` prints nothing
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` prints nothing
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -76,18 +76,18 @@ Folder list, then listing per folder, then one README per worker, then validator
 
 The names and the wording below are binding.
 
-- **Folders.** `scratch/folders.txt` holds these 19 paths, relative to `muesli-app/`: `native/ai-elements-swift/scripts`, `native/ai-elements-swift/sources/ai-elements-swift`, `native/ai-elements-swift/tests/ai-elements-swift-tests`, `native/cotypist-input-method`, `native/muesli-native`, `native/muesli-native/sources/audio-graph-exception-bridge`, `native/muesli-native/sources/local-vqe-bridge`, `native/muesli-native/sources/muesli-cli`, `native/muesli-native/sources/muesli-core`, `native/muesli-native/sources/muesli-core/qwen3-asr`, `native/muesli-native/sources/muesli-native-app`, `native/muesli-native/sources/muesli-native-app-shell`, `native/muesli-native/sources/muesli-native-app-shell/app-intents`, `native/muesli-native/tests/audio-graph-test-support`, `native/muesli-native/tests/gemma-audio-evaluation-tests`, `native/muesli-native/tests/muesli-tests`, `scripts`, `scripts/fixtures`, `scripts/indic_mel_parity`.
+- **Folders.** `scratch/folders.txt` holds these 19 paths, relative to `transcriber-app/`: `native/ai-elements-swift/scripts`, `native/ai-elements-swift/sources/ai-elements-swift`, `native/ai-elements-swift/tests/ai-elements-swift-tests`, `native/cotypist-input-method`, `native`, `native/sources/audio-graph-exception-bridge`, `native/sources/local-vqe-bridge`, `native/sources/transcriber-cli`, `native/sources/transcriber-core`, `native/sources/transcriber-core/qwen3-asr`, `native/sources/native-app`, `native/sources/native-app-shell`, `native/sources/native-app-shell/app-intents`, `native/tests/audio-graph-test-support`, `native/tests/gemma-audio-evaluation-tests`, `native/tests/transcriber-tests`, `scripts`, `scripts/fixtures`, `scripts/indic_mel_parity`.
 - **README shape.** The scaffold is `.skilled/skills/sk-doc/sk-create-readme/assets/readme-code-template.md`. Frontmatter with title, description and trigger phrases, then numbered ALL-CAPS H2 sections with `---` between them. A folder with subfolders has a fenced directory tree. A folder without one has a table that names every file. No table of contents and no blockquote tagline.
 - **What a README may say.** Names from the folder listing, types and functions the worker read in those files and commands that this repository documents: `bash scripts/fork.sh build` and the `swift test` line of the gate. Nothing about plans, history, packet numbers or patches.
-- **Architecture document.** `muesli-app/ARCHITECTURE.md`, with the eight sections of the template in order. Section 1 names the products of `Package.swift`: the `MuesliCore` library, the app target `MuesliNativeApp`, the executable shell `MuesliNativeAppShell` and `muesli-cli`. Section 2 shows the tree and the dependency direction read from the `dependencies:` lists. Section 3 follows a dictation and a recorded meeting from their entry files. Section 5 covers the meeting hook, the CLI and App Intents. Section 6 names the test targets, `scripts/fork.sh` and the conversion tools. Section 7 numbers its own rows and names no packet. It records that files past 500 lines are not split and why.
-- **Manifests.** In `native/muesli-native/Package.swift`, each of `MuesliCore`, `MuesliNativeApp`, `MuesliNativeAppShell`, `MuesliCLI`, `AudioGraphExceptionBridge`, `LocalVQEBridge`, `AudioGraphTestSupport`, `GemmaAudioEvaluationTests` and `MuesliTests` gains `README.md` in its `exclude` list, with `qwen3-asr/README.md` and `app-intents/README.md` for the two nested folders. In `native/ai-elements-swift/Package.swift` both targets gain the same. A target that has no `exclude` argument gets one. Nothing else in a manifest changes.
+- **Architecture document.** `transcriber-app/ARCHITECTURE.md`, with the eight sections of the template in order. Section 1 names the products of `Package.swift`: the `TranscriberCore` library, the app target `TranscriberApp`, the executable shell `TranscriberAppShell` and `transcriber-cli`. Section 2 shows the tree and the dependency direction read from the `dependencies:` lists. Section 3 follows a dictation and a recorded meeting from their entry files. Section 5 covers the meeting hook, the CLI and App Intents. Section 6 names the test targets, `scripts/fork.sh` and the conversion tools. Section 7 numbers its own rows and names no packet. It records that files past 500 lines are not split and why.
+- **Manifests.** In `native/Package.swift`, each of `TranscriberCore`, `TranscriberApp`, `TranscriberAppShell`, `TranscriberCLI`, `AudioGraphExceptionBridge`, `LocalVQEBridge`, `AudioGraphTestSupport`, `GemmaAudioEvaluationTests` and `TranscriberTests` gains `README.md` in its `exclude` list, with `qwen3-asr/README.md` and `app-intents/README.md` for the two nested folders. In `native/ai-elements-swift/Package.swift` both targets gain the same. A target that has no `exclude` argument gets one. Nothing else in a manifest changes.
 - **Proof.** `git -C "$A" diff --cached --name-status HEAD | grep -vc '^A.*\.md$'` prints 2, the two manifests. `git -C "$A" diff --cached HEAD -- '*.swift' | grep -E '^[-+][^-+]' | grep -vc 'exclude'` prints 0. After the gate against the work copy, `grep -c 'unhandled' "$C/gate-last.log"` prints the baseline count before the phase, 2.
-- **Delta file.** The two manifests now differ from the upstream base in their `exclude` lists. After `land`, `python3 -I "$K/logic_diff.py" --old-dir "$U" --new-dir muesli-app --renames "$K/renames.json" --write "$K/fork-delta.txt"` writes the list again, and `git diff -- muesli-app/fork/conversion/fork-delta.txt | grep -E '^[-+][^-+]'` shows at most the two `Package.swift` lines as added and nothing removed.
-- **Bundle check.** After the build, `find "$C/stage/Muesli.app" -name README.md | wc -l` equals the count recorded before the phase.
+- **Delta file.** The two manifests now differ from the upstream base in their `exclude` lists. After `land`, `python3 -I "$K/logic_diff.py" --old-dir "$U" --new-dir transcriber-app --renames "$K/renames.json" --write "$K/fork-delta.txt"` writes the list again, and `git diff -- transcriber-app/fork/conversion/fork-delta.txt | grep -E '^[-+][^-+]'` shows at most the two `Package.swift` lines as added and nothing removed.
+- **Bundle check.** After the build, `find "$C/stage/Skilled Transcriber.app" -name README.md | wc -l` equals the count recorded before the phase.
 - **Parallelism.** At most 18 workers at once, 6 per DeepSeek route, by the operator's word of 2026-12-07 to raise DeepSeek parallelism. Each writes exactly one new file in its worktree, so `slice_merge` gets a list of one path. `slice_check` is replaced here by the validator and the name check, because the slice holds no code.
 - **File names.** Phase 015 gave every Swift file a kebab-case name. A README names the files as they are on disk now, and may add the main type in words.
-- **README line.** One line in the change table of `muesli-app/fork/README.md`: the phase, the 20 documents and the `exclude` entries.
-- **Rollback.** Before the commit: run `git restore --staged --worktree -- muesli-app` and remove the files that `git status --short -- muesli-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
+- **README line.** One line in the change table of `transcriber-app/fork/README.md`: the phase, the 20 documents and the `exclude` entries.
+- **Rollback.** Before the commit: run `git restore --staged --worktree -- transcriber-app` and remove the files that `git status --short -- transcriber-app` still lists as untracked, then run the gate. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase.
 - **No install.** The phase ends at the staged build. Install point E follows phase 026.
 
 ### Orchestration and Delegation
@@ -157,12 +157,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 <!-- /ANCHOR:architecture -->
 
@@ -174,11 +174,11 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | The 19 code folders | Hold source files and no README | gain one `README.md` each | `validate_document.py` and the name check pass for each |
-| `native/muesli-native/Package.swift` targets | Nine targets whose folders gain a README. Two other targets already exclude theirs | `exclude` entries added | `grep -c 'unhandled' "$C/gate-last.log"` prints the baseline count before the phase, 2 |
+| `native/Package.swift` targets | Nine targets whose folders gain a README. Two other targets already exclude theirs | `exclude` entries added | `grep -c 'unhandled' "$C/gate-last.log"` prints the baseline count before the phase, 2 |
 | `resources/` folders that SwiftPM copies with `.copy` | Ship in the app bundle | unchanged | `git -C "$A" diff --cached --name-only HEAD | grep -c '/resources/'` prints 0 |
-| `native/muesli-xcode/project.yml` | Lists `sources/muesli-native-app-shell` as a source folder of the Xcode build path | unchanged | The fork builds with `MUESLI_USE_XCODE_BUILD=0`, so that path does not run |
-| The READMEs upstream ships | `native/ai-elements-swift/README.md`, `sources/gemma-audio-evaluation/README.md` and `sources/muesli-llm/README.md` | unchanged | `git -C "$A" diff --cached --name-status HEAD | grep -c '^M.*README.md'` prints 0 |
-| `muesli-app/fork/conversion/fork-delta.txt` | The code files whose logic differs from the upstream base | gains at most the two manifests | The diff of the file holds no removed line and only `Package.swift` lines |
+| `native/xcode/project.yml` | Lists `sources/native-app-shell` as a source folder of the Xcode build path | unchanged | The fork builds with `TRANSCRIBER_USE_XCODE_BUILD=0`, so that path does not run |
+| The READMEs upstream ships | `native/ai-elements-swift/README.md`, `sources/gemma-audio-evaluation/README.md` and `sources/transcriber-llm/README.md` | unchanged | `git -C "$A" diff --cached --name-status HEAD | grep -c '^M.*README.md'` prints 0 |
+| `transcriber-app/fork/conversion/fork-delta.txt` | The code files whose logic differs from the upstream base | gains at most the two manifests | The diff of the file holds no removed line and only `Package.swift` lines |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -215,7 +215,7 @@ The documents are checked with the sk-doc validator and the name check. The mani
 |------------|------|--------|-------------------|
 | sk-doc validators under `.skilled/skills/sk-doc/` | Internal | Green | The documents are checked by reading only |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
-| Network access to `github.com/Muesli-HQ/muesli` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->
@@ -226,7 +226,7 @@ The documents are checked with the sk-doc validator and the name check. The mani
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The build warns or fails on a manifest, a README ships in the bundle or the review finds a document that misleads.
-- **Procedure**: Before the commit: run `git restore --staged --worktree -- muesli-app` and remove the files that `git status --short -- muesli-app` still lists as untracked, then run the gate. Also run `git restore -- references` then. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase. This phase adds files and manifest lines that no other phase touches, so it reverts alone.
+- **Procedure**: Before the commit: run `git restore --staged --worktree -- transcriber-app` and remove the files that `git status --short -- transcriber-app` still lists as untracked, then run the gate. Also run `git restore -- references` then. After the commit: on the operator's go-ahead run `git revert --no-edit "$(cat scratch/commit.txt)"`, then the gate and `bash scripts/fork.sh build`. Later phases that changed the same files are reverted first, newest first. Nothing was installed by this phase. This phase adds files and manifest lines that no other phase touches, so it reverts alone.
 <!-- /ANCHOR:rollback -->
 
 ---

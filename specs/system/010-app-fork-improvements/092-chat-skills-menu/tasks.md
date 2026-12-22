@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline
 
-- [x] T001 091 passed its gates: 2984 tests in 257 suites twice, per `~/muesli-recovery/builds/q091-summary.md`. The clone starts from its head `11c23777`
+- [x] T001 091 passed its gates: 2984 tests in 257 suites twice, per `~/transcriber-recovery/builds/q091-summary.md`. The clone starts from its head `11c23777`
 - [x] T002 Checker baseline at `11c23777`: catalog 276 entries with the one known agent-terminal finding, playbook 276 and 0, convention 0, README images PASS
 - [x] T003 The c107 reference read: the popover is the Menu panel list with its field, the preview a footer part, and drag to reorder needs a keyboard twin
 <!-- /ANCHOR:phase-1 -->
@@ -39,7 +39,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Core and config
 
-- [x] T004 `MuesliHistoryTask.Source` and `imported`, and `catalog(custom:)` gives each template its line or a fallback that never is a category word
+- [x] T004 `TranscriberHistoryTask.Source` and `imported`, and `catalog(custom:)` gives each template its line or a fallback that never is a category word
 - [x] T005 `MeetingTemplateDefinition.summary` with the six built-in lines, `CustomMeetingTemplate.summary` stored as `description` and `origin`, kept by `CustomMeetingTemplateCodec.merge`
 - [x] T006 `AppConfig.chatHiddenSkillIDs` and `chatSkillOrder` stored as `chat_hidden_skill_ids` and `chat_skill_order`
 <!-- /ANCHOR:phase-2 -->
@@ -49,8 +49,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Shared parts and design system
 
-- [x] T007 Menu panel: `subtitle`, `preview`, `isSearchOnly`, `MuesliActionSection.note`, `MuesliActionPanelNotice`, the filter on the line, the estimate and the height cap
-- [x] T008 Shared `MuesliActionRow`, `MuesliActionSectionHeader`, `MuesliActionPanelNoticeView` and `MuesliActionPanelPreview`, with the panel drawing them
+- [x] T007 Menu panel: `subtitle`, `preview`, `isSearchOnly`, `TranscriberActionSection.note`, `TranscriberActionPanelNotice`, the filter on the line, the estimate and the height cap
+- [x] T008 Shared `TranscriberActionRow`, `TranscriberActionSectionHeader`, `TranscriberActionPanelNoticeView` and `TranscriberActionPanelPreview`, with the panel drawing them
 - [x] T009 Design system README section, the HTML Described List and Skills Menu entry and a mapping row, with Untitled UI, Base UI and React Aria named
 <!-- /ANCHOR:phase-3 -->
 
@@ -60,7 +60,7 @@ contextType: "implementation"
 ## Phase 4: Chat
 
 - [x] T010 `ChatSkillsMenu` in `chat-skills-menu.swift`
-- [x] T011 The sparkle as `MuesliMenuTrigger` with `ChatSkillsButtonLabel`, the native `Menu` and `skillMenuItems` removed
+- [x] T011 The sparkle as `TranscriberMenuTrigger` with `ChatSkillsButtonLabel`, the native `Menu` and `skillMenuItems` removed
 - [x] T012 The "/" list on the shared row and header in the same groups, and the plus page in the same groups
 - [x] T013 `ChatSkillsManagerView` with the list, the detail pane, drag and keys, edit, duplicate, delete and Open in Templates
 - [x] T014 The editor's Description field, import keeps `description:` and marks imported, the controller stores both

@@ -45,7 +45,7 @@ Three commits of work and one records commit, on branch `pub` in the scrub clone
 
 ### License layout
 
-The root `LICENSE` is the Apache text from the repository's first commit. The root `NOTICE` names the product and its copyright holder and reproduces the upstream Muesli MIT notice, the same bytes as `app/LICENSE`. `scripts/check_licenses.sh` checks both, and fails when `NOTICE` no longer holds `app/LICENSE` verbatim. The convention checker expects `Apache-2.0` on first-party sources, `MIT` on the two ported third-party files and the old values on vendored folders.
+The root `LICENSE` is the Apache text from the repository's first commit. The root `NOTICE` names the product and its copyright holder and reproduces the upstream MIT notice, the same bytes as `app/LICENSE`. `scripts/check_licenses.sh` checks both, and fails when `NOTICE` no longer holds `app/LICENSE` verbatim. The convention checker expects `Apache-2.0` on first-party sources, `MIT` on the two ported third-party files and the old values on vendored folders.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -82,8 +82,8 @@ The root `LICENSE` is the Apache text from the repository's first commit. The ro
 |------------|------|--------|-------------------|
 | Python 3 | Internal | Available | The filing hook, the root tests, the conversion tests and `check_set.py` cannot run |
 | bash and git | Internal | Available | `scripts/fork.sh`, `scripts/check_licenses.sh`, the two gate runs and `scripts/done-check.sh` cannot run |
-| Private term list `~/muesli-recovery/private-terms/terms.txt` | External | Present outside the repository | Done-check leg 4 has no term list to scan |
-| Real filing rules `~/muesli-recovery/builds/pub-local-settings.json` | External | Present outside every repository, mode 600 | The live hook finds no `filing_rules` and leaves new meetings unfiled |
+| Private term list `~/transcriber-recovery/private-terms/terms.txt` | External | Present outside the repository | Done-check leg 4 has no term list to scan |
+| Real filing rules `~/transcriber-recovery/builds/pub-local-settings.json` | External | Present outside every repository, mode 600 | The live hook finds no `filing_rules` and leaves new meetings unfiled |
 | Build and gate logs `logs/build.log`, `logs/gate1.log` and `logs/gate2.log` | Evidence | Kept in the build clone per `implementation-summary.md` | Done-check leg 9 cannot bind the build and gate results to a commit |
 | Committed tree at HEAD | Repository state | Landed in `6ebeae95` with fresh history | Done-check legs 4 to 8 and 10 to 12 cannot verify the tracked files |
 

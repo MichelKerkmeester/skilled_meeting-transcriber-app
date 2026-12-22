@@ -54,7 +54,7 @@ All five criteria of this packet were Met in the clone at 40385e5 on 2026-12-12 
 
 **Doc fix applied by the recB lane on 2026-12-18**: `references/user-guide.md` items 6 and 11 no longer document the retired Chat page (verified at lines 59 and 64). Item 6 now says Command J opens the separate chat window and the Ask button opens the floating panel, and item 11 documents the chat window.
 
-**Deliberately not done**: `muesli-keyed-segments.swift` (`MuesliKeyedSegments`, no usage at HEAD) is not deleted, because 107-component-library-reference records the operator's choice to merge the segment controls in a later packet (its implementation-summary.md). `pageStopsAnswer` (`meeting-chat-view.swift:1574`) is test-only and left in place. The patch artifact `scratch/050.patch` is gitignored (`.gitignore:41`) and absent, so the hand-back check cannot re-run.
+**Deliberately not done**: `transcriber-keyed-segments.swift` (`TranscriberKeyedSegments`, no usage at HEAD) is not deleted, because 107-component-library-reference records the operator's choice to merge the segment controls in a later packet (its implementation-summary.md). `pageStopsAnswer` (`meeting-chat-view.swift:1574`) is test-only and left in place. The patch artifact `scratch/050.patch` is gitignored (`.gitignore:41`) and absent, so the hand-back check cannot re-run.
 
 ### Consequences
 

@@ -66,12 +66,12 @@ Give the scheduler a multi-account event source on Veil's proven shape, with wri
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our calendar read today: EventKit import at app/muesli-native/sources/muesli-native-app/calendar-monitor.swift:6 and one Google account through google-calendar-client.swift.
+Our calendar read today: EventKit import at app/native/sources/native-app/calendar-monitor.swift:6 and one Google account through google-calendar-client.swift.
 Veil providers: google, microsoft, apple at Veil/Sources/Veil/GoogleAuth.swift:24.
 Veil Graph scopes: Calendars.Read and Calendars.ReadWrite at Veil/Sources/Veil/MicrosoftAuth.swift:8-16.
 Veil fetch loops every account and dedupes by event id at Veil/Sources/Veil/CalendarClient.swift:38-58.
 Veil event editing: EventPopover modes at Veil/Sources/Veil/EventEditing.swift:14-474.
-No Microsoft Graph code exists under app/muesli-native/sources (rg verified 2026-12-18).
+No Microsoft Graph code exists under app/native/sources (rg verified 2026-12-18).
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -93,7 +93,7 @@ No Microsoft Graph code exists under app/muesli-native/sources (rg verified 2026
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

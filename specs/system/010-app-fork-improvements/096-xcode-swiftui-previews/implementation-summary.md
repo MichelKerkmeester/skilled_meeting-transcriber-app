@@ -15,7 +15,7 @@ _memory:
     next_safe_action: "Operator runs the Xcode canvas check"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/sample-library.swift"
+      - "app/native/sources/native-app/sample-library.swift"
       - "scripts/fork.sh"
       - "references/user-guide.md"
     session_dedup:
@@ -64,9 +64,9 @@ _memory:
 
 ### Shared debug sample library
 
-`app/muesli-native/sources/muesli-native-app/sample-library.swift` holds one debug-only invented library behind `#if DEBUG` with the SPDX header. It carries the fixed `base` date, meeting titles, people, long and full markdown notes, dictation texts, invented calendars with no events, the two custom templates, dictionary words, transcripts, waveform peaks and chat questions. `SampleCredentialVault` keeps preview credentials in memory. `SampleLibrary.make(support:vault:empty:)` creates a fresh temporary store and config over the given support folder with the injected vault, builds the `MuesliController`, seeds the invented meetings, people voices and dictations, installs the dictionary words and returns the controller, store, support folder and seeded IDs. `SampleLibrary.preview()` builds a fresh library over a temporary support folder and the in-memory vault and synchronizes its state, and `installCustomTemplates(in:)` installs the two invented templates.
+`app/native/sources/native-app/sample-library.swift` holds one debug-only invented library behind `#if DEBUG` with the SPDX header. It carries the fixed `base` date, meeting titles, people, long and full markdown notes, dictation texts, invented calendars with no events, the two custom templates, dictionary words, transcripts, waveform peaks and chat questions. `SampleCredentialVault` keeps preview credentials in memory. `SampleLibrary.make(support:vault:empty:)` creates a fresh temporary store and config over the given support folder with the injected vault, builds the `TranscriberController`, seeds the invented meetings, people voices and dictations, installs the dictionary words and returns the controller, store, support folder and seeded IDs. `SampleLibrary.preview()` builds a fresh library over a temporary support folder and the in-memory vault and synchronizes its state, and `installCustomTemplates(in:)` installs the two invented templates.
 
-`Fixture` in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` now builds on `SampleLibrary.make(support:vault:empty:)` with `TestCredentialVault.forDirectory(support)`. It keeps only its per-shot state, `reset` and single-shot helpers, and references the moved content through `SampleLibrary`.
+`Fixture` in `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` now builds on `SampleLibrary.make(support:vault:empty:)` with `TestCredentialVault.forDirectory(support)`. It keeps only its per-shot state, `reset` and single-shot helpers, and references the moved content through `SampleLibrary`.
 
 ### Seven previews
 
@@ -82,7 +82,7 @@ Each preview sits at the end of its view file under `// MARK: - XCODE PREVIEW` i
 
 ### Preview build gate leg, ignore rule and docs
 
-`scripts/fork.sh` gains the `previews` command and usage row. It syncs the build source and runs `xcodebuild -scheme MuesliNativeAppCore -configuration Debug -destination 'platform=macOS,arch=arm64' -skipPackagePluginValidation -skipMacroValidation -derivedDataPath "${CACHE}/xcodebuild/previews" build`. `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` calls it once before the test run, logs `previews exit=<n> seconds=<n>`, and returns the preview exit when it is non-zero. `.gitignore` adds `app/muesli-native/.swiftpm/`. `references/user-guide.md` section 7 `PREVIEW A SCREEN IN XCODE` carries the six one-time setup steps. `app/changelog/v0.1.1.0.md` adds one line naming Xcode previews. The screenshot index and component index Head plus the contact sheet Head are moved from the rewritten old hash to the feature code commit so `check_readme_images.py` passes at the records commit.
+`scripts/fork.sh` gains the `previews` command and usage row. It syncs the build source and runs `xcodebuild -scheme TranscriberAppCore -configuration Debug -destination 'platform=macOS,arch=arm64' -skipPackagePluginValidation -skipMacroValidation -derivedDataPath "${CACHE}/xcodebuild/previews" build`. `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` calls it once before the test run, logs `previews exit=<n> seconds=<n>`, and returns the preview exit when it is non-zero. `.gitignore` adds `app/native/.swiftpm/`. `references/user-guide.md` section 7 `PREVIEW A SCREEN IN XCODE` carries the six one-time setup steps. `app/changelog/v0.1.1.0.md` adds one line naming Xcode previews. The screenshot index and component index Head plus the contact sheet Head are moved from the rewritten old hash to the feature code commit so `check_readme_images.py` passes at the records commit.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -90,7 +90,7 @@ Each preview sits at the end of its view file under `// MARK: - XCODE PREVIEW` i
 <!-- ANCHOR:how-delivered -->
 ## How Was Delivered
 
-The work was delivered in three local commits on branch `p096` in `/Users/michelkerkmeester/muesli-recovery/lanes/p096/src`:
+The work was delivered in three local commits on branch `p096` in `/Users/michelkerkmeester/transcriber-recovery/lanes/p096/src`:
 
 | Commit | Subject | Change |
 |--------|---------|--------|
@@ -109,7 +109,7 @@ The full reference render comparison proved zero fixture-caused differing pixels
 - One shared debug-only `SampleLibrary` in the app target replaces a second preview fixture copy. `Fixture` keeps only test state and single-shot helpers, and previews use the same invented content and builder with a fresh controller each.
 - The previews sit per view file, each building its own controller and using the screenshot render-state hooks so they show the same contents as the reference renders.
 - The Settings preview injects an empty `SettingsModelAvailability` scan because the default scan resolves model cache paths under the real home on appear. No previewed page calls `homeDirectoryForCurrentUser` on draw, and none requests Contacts or microphone permission on appear.
-- The preview build leg runs the Debug `xcodebuild` of `MuesliNativeAppCore` with the same macro and plugin trust flags as the release build, once before the test run, and its exit is the gate's failure when non-zero.
+- The preview build leg runs the Debug `xcodebuild` of `TranscriberAppCore` with the same macro and plugin trust flags as the release build, once before the test run, and its exit is the gate's failure when non-zero.
 - The operator's Xcode canvas check stays Deferred to the operator because the canvas renders only in Xcode's GUI.
 <!-- /ANCHOR:decisions -->
 

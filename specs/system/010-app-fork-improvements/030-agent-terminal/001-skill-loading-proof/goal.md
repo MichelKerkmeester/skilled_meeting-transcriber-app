@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Show that claude, opencode and pi each list the Muesli skill when started through Terminal.app in one prepared folder outside the repository, before any Swift is written.
+**Objective:** Show that claude, opencode and pi each list the Skilled Transcriber skill when started through Terminal.app in one prepared folder outside the repository, before any Swift is written.
 
 ### Decisions
 
@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `wc -l < scratch/result.txt` prints 3, each line `listed` or `not-listed` with its fallback (Evidence: observed 2026-12-09 in the phase record, scratch outside this clone)
-- [x] `rg -ac 'sk-muesli-meetings' scratch/proof-claude.log scratch/proof-opencode.log scratch/proof-pi.log` prints a count above 0 for each log, or the operator has accepted the `not-listed` line (Evidence: observed 2026-12-09, all three listed, scratch outside this clone)
+- [x] `rg -ac 'sk-cli-skilled-transcriber' scratch/proof-claude.log scratch/proof-opencode.log scratch/proof-pi.log` prints a count above 0 for each log, or the operator has accepted the `not-listed` line (Evidence: observed 2026-12-09, all three listed, scratch outside this clone)
 - [x] `git status --short | wc -l` prints 1, the baseline (Evidence: phase record 2026-12-09)
 <!-- /ANCHOR:completion -->
 
@@ -74,7 +74,7 @@ and findings belong here.
 |------|-------|----------|
 | Packet planned | Done | `/speckit:plan :auto` run 2026-12-09, nothing executed |
 | Proof run | Done, closed 2026-12-09 | `scratch/result.txt` recorded three `listed` lines in the git-ignored scratch folder of the original checkout |
-| Operator follow-up | Deferred to the operator | Confirm proof logs and re-point or re-prepare `~/muesli-agent-folder` if it should be used |
+| Operator follow-up | Deferred to the operator | Confirm proof logs and re-point or re-prepare `~/transcriber-agent-folder` if it should be used |
 
 ### Deviations and findings
 

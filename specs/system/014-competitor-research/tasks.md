@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Competitor research: what Muesli can learn from open-source meeting apps"
+title: "Tasks: Competitor research: what Skilled Transcriber can learn from open-source meeting apps"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "competitor research tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Competitor research: what Muesli can learn from open-source meeting apps
+# Tasks: Competitor research: what Skilled Transcriber can learn from open-source meeting apps
 
 <!-- SPECKIT_LEVEL: 1 -->
 

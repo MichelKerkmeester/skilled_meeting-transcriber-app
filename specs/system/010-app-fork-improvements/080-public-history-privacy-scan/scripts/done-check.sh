@@ -59,7 +59,7 @@ home_re='/Users/[A-Za-z0-9_][A-Za-z0-9._-]*|/home/[A-Za-z0-9_][A-Za-z0-9._-]*|/p
 secret_re='AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{20,}'
 
 cli=""
-for c in "/Applications/Skilled Transcriber.app/Contents/MacOS/muesli-cli" "/Applications/Muesli.app/Contents/MacOS/muesli-cli"; do
+for c in "/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli" "/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"; do
   [ -x "$c" ] && cli="$c" && break
 done
 

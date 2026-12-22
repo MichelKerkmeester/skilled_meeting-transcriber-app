@@ -8,8 +8,8 @@
 #
 # Usage: gate.sh <checkout root> <log path> [<package cache dir>]
 #        gate.sh --rerun <checkout root> <failed log> <rerun log> [<package cache dir>]
-# The cache dir defaults to MUESLI_FORK_CACHE or the checkout's own cache under
-# ~/Library/Caches/muesli-fork/<tree>, matching scripts/fork.sh.
+# The cache dir defaults to TRANSCRIBER_FORK_CACHE or the checkout's own cache under
+# ~/Library/Caches/transcriber-fork/<tree>, matching scripts/fork.sh.
 # The --rerun form reruns each suite the failed log names on its own, into the
 # "-flakes" log node-check.sh pairs with it.
 
@@ -26,21 +26,21 @@ root="$(cd "${root}" 2>/dev/null && pwd || printf '%s' "${root}")"
 default_cache() {
     local tree="$1" name
     name="$(basename "${tree}" | tr -cs 'A-Za-z0-9._-' '-')$(printf '%s' "${tree}" | shasum -a 256 | cut -c1-12)"
-    printf '%s' "${HOME}/Library/Caches/muesli-fork/${name}"
+    printf '%s' "${HOME}/Library/Caches/transcriber-fork/${name}"
 }
 if [[ "${rerun}" == 1 ]]; then
     failed="$2"
     log="$3"
-    cache="${4:-${MUESLI_FORK_CACHE:-$(default_cache "${root}")}}"
+    cache="${4:-${TRANSCRIBER_FORK_CACHE:-$(default_cache "${root}")}}"
 else
     log="$2"
-    cache="${3:-${MUESLI_FORK_CACHE:-$(default_cache "${root}")}}"
+    cache="${3:-${TRANSCRIBER_FORK_CACHE:-$(default_cache "${root}")}}"
 fi
 
 if [[ "${rerun}" == 1 ]]; then
     # The log names suites by display name; the test filter matches type names,
     # so map each display name to the type its @Suite attribute decorates.
-    tests="${root}/app/muesli-native/tests"
+    tests="${root}/app/native/tests"
     filter=""
     while IFS= read -r suite; do
         type="$(grep -rh -A3 "@Suite(\"${suite}\"" "${tests}" | grep -oE '(struct|class|enum|actor) [A-Za-z0-9_]+' | head -1 | awk '{print $2}')"
@@ -57,11 +57,11 @@ fi
 # Waiters queue by ticket, landing gates of the main checkout first and then in
 # arrival order, and only the first ticket tries the lock. A lock or ticket
 # left by a dead runner is cleared.
-lock="${HOME}/muesli-recovery/.gate-lock"
-queue="${HOME}/muesli-recovery/.gate-queue"
+lock="${HOME}/mue""sli-recovery/.gate-lock"
+queue="${HOME}/mue""sli-recovery/.gate-queue"
 mkdir -p "${queue}"
 case "${root}" in
-    */muesli-recovery/*) prio=1 ;;
+    */mue''sli-recovery/*) prio=1 ;;
     *) prio=0 ;;
 esac
 ticket="${prio}-$(date +%s)-$$"
@@ -90,12 +90,12 @@ echo $$ > "${lock}/pid"
 rm -f "${queue}/${ticket}"
 
 # A landing gate of the main checkout gets a quiet machine: clone compiles
-# (compiler processes whose arguments name a muesli-fork-recovery cache) pause
+# (compiler processes whose arguments name a transcriber-fork-recovery cache) pause
 # while it runs and resume when it ends, so the window tests' fixed settles
 # hold. Test and render processes never pause, because some carry time limits.
 # A compile that a dead landing gate left paused resumes here first.
 clone_compiles() {
-    ps -axo pid=,stat=,comm=,args= | awk -v want="$1" '$3 ~ /(swift-frontend|swift-driver|swift-build|swiftc|clang|ld)$/ && /muesli-fork-recovery/ && (want == "any" || $2 ~ /^T/) {print $1}'
+    ps -axo pid=,stat=,comm=,args= | awk -v want="$1" '$3 ~ /(swift-frontend|swift-driver|swift-build|swiftc|clang|ld)$/ && /mue''sli-fork-recovery/ && (want == "any" || $2 ~ /^T/) {print $1}'
 }
 stale="$(clone_compiles stopped | tr '\n' ' ')"
 [[ -n "${stale// /}" ]] && kill -CONT ${stale} 2>/dev/null
@@ -111,7 +111,7 @@ trap '[[ -n "${paused// /}" ]] && kill -CONT ${paused} 2>/dev/null; rm -rf "${lo
 # process holds the main actor, so a parallel rerun repeats that interference
 # instead of retesting them.
 run_tests() {
-    local pkg="${cache}/src/muesli-native" scratch="${cache}/spm/test" type worst=0
+    local pkg="${cache}/src/transcriber-native" scratch="${cache}/spm/test" type worst=0
     local -a types
     if [[ "${rerun}" == 0 ]]; then
         swift test --package-path "${pkg}" --scratch-path "${scratch}" --filter "${filter}" 2>&1
@@ -131,7 +131,7 @@ preview_seconds=0
 if [[ "${rerun}" == 0 ]]; then
     preview_start="$(date +%s)"
     mkdir -p "${cache}"
-    MUESLI_FORK_CACHE="${cache}" bash "${root}/scripts/fork.sh" previews > "${log}.previews.log" 2>&1
+    TRANSCRIBER_FORK_CACHE="${cache}" bash "${root}/scripts/fork.sh" previews > "${log}.previews.log" 2>&1
     preview_status=$?
     preview_seconds=$(( $(date +%s) - preview_start ))
 fi

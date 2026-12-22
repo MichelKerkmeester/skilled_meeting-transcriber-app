@@ -55,7 +55,7 @@ Static reading of both trees with every claim cited to a file and line, then doc
 
 ### Key Components
 - **Veil source tree**: read-only at `specs/system/context/repositories/veil-main` outside this clone, 123 Swift files under `Sources/Veil`
-- **Our app tree**: `app/muesli-native/sources/muesli-native-app/` (472 files), `app/design-system/` and the feature catalog
+- **Our app tree**: `app/native/sources/native-app/` (472 files), `app/design-system/` and the feature catalog
 - **Research output**: `research/research.md`, sections Q1 to Q5 answering REQ-001 to REQ-005
 - **Child packets**: `097-veil-port-foundation` to `106-bluetooth-audio-widget`, each Level 1 with a done-check whose planning legs pass now and whose build legs fail until built
 - **Parent registration**: phase map rows 86 and 97 to 106, children_ids entries, and a goal log line without binding rows

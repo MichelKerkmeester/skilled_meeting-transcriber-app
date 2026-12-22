@@ -28,10 +28,10 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="35f430ca"
 MIN_TESTS=2928
 RENDER_COUNT=207
-SRC="app/muesli-native/sources/muesli-native-app"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+TESTS="app/native/tests/transcriber-tests"
 DISCARD="$SRC/meeting-discard.swift"
-CONTROLLER="$SRC/muesli-controller.swift"
+CONTROLLER="$SRC/controller.swift"
 SESSION="$SRC/meeting-session.swift"
 NEW_TESTS="$TESTS/meeting-discard-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
@@ -71,7 +71,7 @@ if [ -n "$CODE" ]; then
   done
   has "$CODE" "$SESSION" "var shouldAbandonStop: (() async -> Bool)?" || leg=0
   [ "$(grep -c 'try await abandonStopIfRequested' <<< "$(blob "$CODE" "$SESSION")")" -eq 4 ] || leg=0
-  has "$CODE" "$SRC/meetings-list-layout.swift" 'static let discardShortcut = MuesliShortcut(".", [.command, .option])' || leg=0
+  has "$CODE" "$SRC/meetings-list-layout.swift" 'static let discardShortcut = TranscriberShortcut(".", [.command, .option])' || leg=0
 fi
 report "$leg" "the names, the sheet, the stop phase and the panel order are pure values, the live path calls session discard, and a processing stop has four session gates and a persist gate in the save's turn"
 
@@ -79,7 +79,7 @@ report "$leg" "the names, the sheet, the stop phase and the panel order are pure
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" "$SRC/meetings-view.swift" "private func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [MuesliActionSection] {" || leg=0
+  has "$CODE" "$SRC/meetings-view.swift" "private func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [TranscriberActionSection] {" || leg=0
   has "$CODE" "$SRC/meetings-view.swift" "controller.discardProcessingMeetingWithConfirmation(id: meeting.id)" || leg=0
   has "$CODE" "$SRC/meeting-detail-chrome.swift" "private static func dangerItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {" || leg=0
   has "$CODE" "$SRC/app-delegate.swift" "discardMeetingItem.keyEquivalentModifierMask = [.command, .option]" || leg=0
@@ -108,7 +108,7 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" "$CONTROLLER" 'actions: .discard(sheet)' || leg=0
   has "$CODE" "$CONTROLLER" 'actions: .stop' || leg=0
-  controller="$(blob "$CODE" "$CONTROLLER")$(blob "$CODE" "$SRC/muesli-recording-confirmation.swift")"
+  controller="$(blob "$CODE" "$CONTROLLER")$(blob "$CODE" "$SRC/recording-confirmation.swift")"
   for want in 'buttons.first?.keyEquivalent = "\r"' 'buttons.last?.keyEquivalent = "\u{8}"' \
               "buttons.last?.keyEquivalentModifierMask = [.command]" "buttons.last?.hasDestructiveAction = true" \
               "let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)" \
@@ -145,8 +145,8 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Stop and discard and the destructive group" || leg=0
   has "$CODE" app/design-system/README.md "destructive modal, a warning, a title that names the object" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html '<h3 id="stop-and-discard">Stop and Discard</h3>' || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html "<tr><td>Stop and Discard Recording&hellip;</td>" || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="stop-and-discard">Stop and Discard</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html "<tr><td>Stop and Discard Recording&hellip;</td>" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Destructive confirmation, as stop and discard" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -196,7 +196,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

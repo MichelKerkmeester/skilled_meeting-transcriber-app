@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/051`. `W` is the work folder `~/muesli-recovery/051-work`.
+`C` is the clone `~/transcriber-recovery/051`. `W` is the work folder `~/transcriber-recovery/051-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -45,10 +45,10 @@ contextType: "general"
 
 - [x] T010 Live Today footer: a "● Live" step before the key cap stands alone (`meetings-today-overview.swift`). Verify: `02-meetings-today.png` and `01d-meetings-narrow.png` draw "Stop" on one line.
 - [x] T011 Top edge and sidebar width 196 (`dashboard-root-view.swift`). Verify: the window test passes.
-- [x] T012 Window drag area on the bars in the titlebar strip (`muesli-list-components.swift`, `meeting-detail-view.swift`).
+- [x] T012 Window drag area on the bars in the titlebar strip (`list-components.swift`, `meeting-detail-view.swift`).
 - [x] T013 iCloud button out of three search bars, the command into each action panel (`dashboard-icloud-sync-button.swift`, `meetings-view.swift`, `dictations-view.swift`, `timeline-view.swift`).
 - [x] T014 Search panel 620 wide and fitted, short dates, no repeated subtitle, fixed section order (`global-search-panel.swift`, `global-search-layout.swift`).
-- [x] T015 Selection plate, Ash accessories and section headers, panel top highlight (`muesli-list-components.swift`, `muesli-theme.swift`).
+- [x] T015 Selection plate, Ash accessories and section headers, panel top highlight (`list-components.swift`, `theme.swift`).
 - [x] T016 Notes rhythm and list indent; edit modes on the read-mode frame (`meeting-notes-view.swift`, `meeting-detail-view.swift`).
 - [x] T017 Recording layout: hairline columns, notes text on the 28 point inset (`meeting-detail-view.swift`, `markdown-rich-text-editor.swift`).
 - [x] T018 Coral diamond logo; folder rows fit 196 (`sidebar-view.swift`).
@@ -58,7 +58,7 @@ contextType: "general"
 - [x] T022 Catalog and playbook by hand; anchors moved only where this change shifted them.
 - [x] T023 Screenshots: the 34 pictures this change touches copied, screen index and contact sheet updated.
 - [x] T024 Rebase onto People (`855f64e`): code reapplied cleanly, one Ash token (`listAsh`), People's `titleInk` kept, anchors moved, People pictures re-rendered.
-- [x] T025 Review fixes: opt-in top lift with a traffic-light floor, steady search panel height and a fitted Command-K height, an iCloud error notice in the bar with the dead views removed, edit text on the read inset, an AppKit drag strip for macOS 14, the subtitle rule (`dashboard-root-view.swift`, `muesli-list-components.swift`, `global-search-panel.swift`, `global-search-layout.swift`, `activity-list-layout.swift`, `dashboard-icloud-sync-button.swift`, `meeting-detail-view.swift`).
+- [x] T025 Review fixes: opt-in top lift with a traffic-light floor, steady search panel height and a fitted Command-K height, an iCloud error notice in the bar with the dead views removed, edit text on the read inset, an AppKit drag strip for macOS 14, the subtitle rule (`dashboard-root-view.swift`, `list-components.swift`, `global-search-panel.swift`, `global-search-layout.swift`, `activity-list-layout.swift`, `dashboard-icloud-sync-button.swift`, `meeting-detail-view.swift`).
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -144,7 +144,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, real person or real meeting in the code, docs or pictures; fixtures only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed; no screen capture
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed; no screen capture
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

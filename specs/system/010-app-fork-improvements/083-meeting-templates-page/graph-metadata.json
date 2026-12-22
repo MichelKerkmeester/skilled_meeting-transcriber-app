@@ -41,34 +41,34 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "muesli-app/design-system/styles/raycast/DESIGN.md",
-      "muesli-app/AGENTS.md",
-      "muesli-app/design-system/README.md",
-      "references/templates-and-vocabulary.md",
-      "muesli-app/design-system/styles/mapping.md",
-      "muesli-app/native/muesli-native/sources/muesli-core/meeting-templates.swift",
-      "muesli-app/native/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift",
-      "muesli-app/native/muesli-native/sources/muesli-core/storage-models.swift",
-      "muesli-app/native/muesli-native/sources/muesli-core/dictation-store.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/models.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-summary-client.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/app-state.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift"
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-templates-view.swift",
+      "app/native/sources/transcriber-core/meeting-template-skeleton.swift",
+      "app/database-schema.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/assets/screenshots/screens/index.md",
+      "specs/system/010-app-fork-improvements/083-meeting-templates-page/spec.md",
+      "specs/system/010-app-fork-improvements/083-meeting-templates-page/tasks.md",
+      "specs/system/010-app-fork-improvements/083-meeting-templates-page/checklist.md",
+      "specs/system/010-app-fork-improvements/083-meeting-templates-page/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/083-meeting-templates-page/implementation-summary.md",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md",
+      "specs/system/018-batch-resummarize-workflow/spec.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/083-meeting-templates-page/spec.md",
         "source": "derived"
       },
       {
@@ -80,13 +80,13 @@
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "tasks.md",
+        "path": "specs/system/010-app-fork-improvements/083-meeting-templates-page/tasks.md",
         "source": "derived"
       },
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "acceptance-criteria.md",
+        "path": "specs/system/010-app-fork-improvements/083-meeting-templates-page/acceptance-criteria.md",
         "source": "derived"
       },
       {
@@ -96,93 +96,51 @@
         "source": "derived"
       },
       {
-        "name": "DESIGN.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "muesli-app/design-system/styles/raycast/DESIGN.md",
+        "path": "specs/system/010-app-fork-improvements/083-meeting-templates-page/implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
+        "name": "meeting-templates-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-templates-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-template-skeleton.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/meeting-template-skeleton.swift",
+        "source": "derived"
+      },
+      {
+        "name": "database-schema.md",
         "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
+        "path": "app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "muesli-app/design-system/README.md",
+        "path": "app/changelog/README.md",
         "source": "derived"
       },
       {
-        "name": "templates-and-vocabulary.md",
+        "name": "index.md",
         "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
+        "path": "app/assets/screenshots/screens/index.md",
         "source": "derived"
       },
       {
-        "name": "mapping.md",
+        "name": "checklist.md",
         "kind": "doc",
-        "path": "muesli-app/design-system/styles/mapping.md",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-templates.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/meeting-templates.swift",
-        "source": "derived"
-      },
-      {
-        "name": "custom-meeting-template-codec.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift",
-        "source": "derived"
-      },
-      {
-        "name": "storage-models.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/storage-models.swift",
-        "source": "derived"
-      },
-      {
-        "name": "dictation-store.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/dictation-store.swift",
-        "source": "derived"
-      },
-      {
-        "name": "models.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/models.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-controller.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-summary-client.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-summary-client.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-session.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift",
-        "source": "derived"
-      },
-      {
-        "name": "app-state.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/app-state.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-templates-manager-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
+        "path": "specs/system/010-app-fork-improvements/083-meeting-templates-page/checklist.md",
         "source": "derived"
       },
       {
@@ -208,11 +166,53 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Manage Templates",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Packet Size And Optional Phase Children The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Templates are a first-class part of every summary: the chosen template's prompt is appended verbatim to the system prompt (`meeting-summary-client.swift:699-704`), and the template snapshot is stored on every meeting record (`storage-models.swift:501-505`)",
     "created_at": "2026-12-16T09:00:00.000Z",
-    "last_save_at": "2026-12-16T18:06:11.461Z",
+    "last_save_at": "2026-12-21T23:51:12.573Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-16T09:00:00.000Z",
     "source_docs": [
@@ -220,15 +220,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f03ad90fcfc8d0094ab86c22c407c47324b23e9a76639f5689e64d111282bcd5",
+    "source_fingerprint": "sha256:a2d2420e85d65ce8a00ebcbf91bb81c2802ccfcaf24ab8c0a320036fe45186b6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9d5310924f12fadb83e3301c73133e261400f0b7ab59726fc0e346e74ea99f47",
-      "plan.md": "1c1eaf2bf2b7a939bca758c7c8116a1c81059134b9950651a18f2b42dc22c476",
-      "tasks.md": "528221e2f94fb534b132a4ba388276a288a1f74ac5488a465694a693707d1c05"
+      "spec.md": "b3d358706af62b021eba783fa0ab5fd701303b8e595920c7c673a69d8bf5cb5b",
+      "plan.md": "7e5444d76835780031c44493b908f3aadc2dfbf67ec228538fea3ad90365d542",
+      "tasks.md": "7105fd6896e57ee060a46cee60a4ef43c93ec2f9518bc7fa58765835f03a2c40",
+      "implementation-summary.md": "67c8946cc955a1812a930c2489adb2e8ddb7e542ffcc5aa5d89271821e76348f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

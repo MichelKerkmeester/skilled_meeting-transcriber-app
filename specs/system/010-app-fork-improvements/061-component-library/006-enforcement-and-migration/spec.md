@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 6: Enforcement and migration"
 description: "The 13 existing UI polish rules govern color well but no rule covers sizes, radii, padding, spacing or look-alikes, which is where 1,299 main-window literals sit. This phase adds those rules on a ratchet and sweeps the remaining screens to zero."
 trigger_phrases:
-  - "muesli design system convention tests"
-  - "muesli raw value ratchet sweep"
+  - "Skilled Transcriber design system convention tests"
+  - "Skilled Transcriber raw value ratchet sweep"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 6** of the Muesli component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 6** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Rules, the ratchet and the final sweep of main-window views. Exempt surfaces stay exempt unless the operator decides otherwise.
 
@@ -72,9 +72,9 @@ A design-system convention suite that fails on new raw values and look-alikes fr
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `muesli-app/native/muesli-native/sources/muesli-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
-$ grep -c "@Test(" muesli-app/native/muesli-native/tests/muesli-tests/ui-polish-convention-tests.swift
+$ grep -c "@Test(" transcriber-app/native/tests/transcriber-tests/ui-polish-convention-tests.swift
 13
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -99,11 +99,11 @@ $ grep -c "@Test(" muesli-app/native/muesli-native/tests/muesli-tests/ui-polish-
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/tests/muesli-tests/design-system-convention-tests.swift` | Create | Rules and ratchet |
-| `muesli-app/native/muesli-native/tests/muesli-tests/design-system-baseline.tsv` | Modify | Counts fall as screens move |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift` | Modify | Sweep |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift` | Modify | Sweep |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/onboarding-view.swift` | Modify | Sweep |
+| `transcriber-app/native/tests/transcriber-tests/design-system-convention-tests.swift` | Create | Rules and ratchet |
+| `transcriber-app/native/tests/transcriber-tests/design-system-baseline.tsv` | Modify | Counts fall as screens move |
+| `transcriber-app/native/sources/native-app/insights-view.swift` | Modify | Sweep |
+| `transcriber-app/native/sources/native-app/settings-view.swift` | Modify | Sweep |
+| `transcriber-app/native/sources/native-app/onboarding-view.swift` | Modify | Sweep |
 <!-- /ANCHOR:scope -->
 
 ---

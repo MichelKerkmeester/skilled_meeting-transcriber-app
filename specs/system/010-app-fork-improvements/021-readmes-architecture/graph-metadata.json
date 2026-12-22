@@ -45,20 +45,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "muesli-app/ARCHITECTURE.md",
-      "scratch/landed-paths.txt",
-      "muesli-app/native/muesli-native/Package.swift",
-      "muesli-app/native/ai-elements-swift/Package.swift",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "muesli-app/fork/README.md",
-      "references/system-map.md",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh",
-      "scratch/manifest_proof.py",
-      "scratch/gate-review.txt",
-      "scratch/review-triage.txt",
-      "scratch/state.md",
-      ".skilled/skills/sk-doc/sk-create-readme/SKILL.md"
+      ".skilled/skills/sk-doc/sk-create-readme/SKILL.md",
+      ".skilled/skills/sk-code/sk-code-skilled/references/shared/code-organization/directory-and-test-conventions.md",
+      ".skilled/skills/sk-doc/sk-create-readme/assets/architecture-template.md",
+      ".skilled/skills/sk-doc/sk-create-readme/assets/readme-code-template.md"
     ],
     "entities": [
       {
@@ -98,81 +88,27 @@
         "source": "derived"
       },
       {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "muesli-app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "landed-paths.txt",
-        "kind": "file",
-        "path": "scratch/landed-paths.txt",
-        "source": "derived"
-      },
-      {
-        "name": "Package.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/Package.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "manifest_proof.py",
-        "kind": "file",
-        "path": "scratch/manifest_proof.py",
-        "source": "derived"
-      },
-      {
-        "name": "gate-review.txt",
-        "kind": "file",
-        "path": "scratch/gate-review.txt",
-        "source": "derived"
-      },
-      {
-        "name": "review-triage.txt",
-        "kind": "file",
-        "path": "scratch/review-triage.txt",
-        "source": "derived"
-      },
-      {
-        "name": "state.md",
-        "kind": "doc",
-        "path": "scratch/state.md",
-        "source": "derived"
-      },
-      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-doc/sk-create-readme/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "directory-and-test-conventions.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/references/shared/code-organization/directory-and-test-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "architecture-template.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-readme/assets/architecture-template.md",
+        "source": "derived"
+      },
+      {
+        "name": "readme-code-template.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-readme/assets/readme-code-template.md",
         "source": "derived"
       },
       {
@@ -200,15 +136,69 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "A reader who opens `sources/muesli-native-app` finds 363 Swift files and no orientation",
+    "causal_summary": "A reader who opens `sources/native-app` finds 363 Swift files and no orientation",
     "created_at": "2026-12-06T15:19:35Z",
-    "last_save_at": "2026-12-14T19:59:18.335Z",
+    "last_save_at": "2026-12-21T23:50:56.042Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +209,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e036135fd9c7180f5a5d22d935a90e588938904f4194bc89f4afa7330b3e8df8",
+    "source_fingerprint": "sha256:03dfeb9f01f5f8ea44867bc7a5d3bdbc1e151fe0f7f468c1c3c78509880288ac",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e5ecadb81bb84197be6eaec6cd5f407a3b2e2f177fe7c102e7a136a20cb513bb",
-      "plan.md": "c3c72ab7606bde3c0c65c9ac14631f42defe3d0f0ee2ce843b85821478e1c7b3",
-      "tasks.md": "85beee451d5e499c22a4b394041ce9e9db421e40a88666fd90f828e09efa878d",
-      "implementation-summary.md": "f7a849474340a44d7db26a92e8a349b084658edf994a8739c43e2aca2b63884c"
+      "spec.md": "6337f85476df38810eed7e31cd05d455a8d2b9caf1a5c9dcfaf9a752cb9a7e8a",
+      "plan.md": "edf1d5904f533948e6eafcd5c1cc74d745a4fb85bbad0f99eb3cb15b7c039bfb",
+      "tasks.md": "57c55910fb017782d1fd0e85c4d92b335f20b5287c44332ddbedf9a1ab1d623b",
+      "implementation-summary.md": "2a84c305e5f4fd59cc6ceed32242215370a0467c257a1d17ba88781a98e6ed62"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

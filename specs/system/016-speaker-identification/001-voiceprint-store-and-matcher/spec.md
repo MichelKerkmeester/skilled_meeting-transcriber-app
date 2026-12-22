@@ -65,7 +65,7 @@ Diarization computes a 256-number voice vector per speaker and the fork drops it
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the speaker identification build for the forked Muesli app.
+This is **Phase 1** of the speaker identification build for the forked Skilled Transcriber app.
 
 **Scope Boundary**: Data, matching, capture and settings. No view changes beyond three settings controls. Code goes only in the build worktree, through slice copies.
 
@@ -94,9 +94,9 @@ After a meeting, every diarized speaker with enough speech has a stored print, a
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run in the build worktree at `e5ec3d2`, with `S=muesli-app/native/muesli-native/sources`.
+Run in the build worktree at `e5ec3d2`, with `S=transcriber-app/native/sources`.
 ```text
-$ grep -n "embedding: \[\]" $S/muesli-native-app/meeting-recording-transcriber.swift
+$ grep -n "embedding: \[\]" $S/native-app/meeting-recording-transcriber.swift
 227:            return TimedSpeakerSegment(speakerId: segment.speakerId, embedding: [],
 $ grep -rn -c -E "voiceprint|extractSpeakerEmbedding|getAllSpeakers" $S | grep -v ":0$" | wc -l
        0
@@ -124,27 +124,27 @@ $ grep -rn -c -E "voiceprint|extractSpeakerEmbedding|getAllSpeakers" $S | grep -
 
 ### Files to Change
 
-`S` is `muesli-app/native/muesli-native/sources`, `T` is `muesli-app/native/muesli-native/tests/muesli-tests`. The slice that owns each file is in `plan.md`.
+`S` is `transcriber-app/native/sources`, `T` is `transcriber-app/native/tests/transcriber-tests`. The slice that owns each file is in `plan.md`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `S/muesli-core/speaker-voiceprint-matcher.swift` | Create | Pure matcher, cosine, model key, reserved labels |
-| `S/muesli-core/speaker-identity-store.swift` | Create | `extension DictationStore`: migration, inserts, queries, the display-name map, merge and undo helpers, deletes |
-| `S/muesli-core/dictation-store.swift` | Modify | Five call sites: migration, `deleteMeeting`, `clearMeetings`, `mergeMeetingPeople`, `undoMeetingPeopleMerge` |
-| `S/muesli-native-app/speaker-print-accumulator.swift` | Create | Centroids per raw id at O(speakers) memory |
-| `S/muesli-native-app/meeting-recording-transcriber.swift` | Modify | Feed the accumulator in `process`, expose `speakerPrints()` |
-| `S/muesli-native-app/transcription-runtime.swift` | Modify | `diarizeRecordedAudioWithPrints` and a coordinator passthrough. The old function calls it |
-| `S/muesli-native-app/transcript-formatter.swift` | Modify | `speakerLabelMap` loses `private` |
-| `S/muesli-native-app/speaker-identity-capture.swift` | Create | Map raw ids to labels, persist prints, run the matcher, write suggestions |
-| `S/muesli-native-app/meeting-session.swift` | Modify | Keep system and microphone prints at stop and hand them out with the result |
-| `S/muesli-native-app/muesli-controller.swift` | Modify | Call the capture once the meeting row exists |
-| `S/muesli-native-app/audio-file-import-controller.swift` | Modify | Prints for an import, route `mixed` |
-| `S/muesli-native-app/models.swift` | Modify | Config fields with placeholder defaults |
-| `S/muesli-native-app/muesli-settings-definitions.swift` | Modify | Three manual-only toggles |
-| `S/muesli-native-app/settings-view.swift` | Modify | Render the toggles in Meetings |
+| `S/transcriber-core/speaker-voiceprint-matcher.swift` | Create | Pure matcher, cosine, model key, reserved labels |
+| `S/transcriber-core/speaker-identity-store.swift` | Create | `extension DictationStore`: migration, inserts, queries, the display-name map, merge and undo helpers, deletes |
+| `S/transcriber-core/dictation-store.swift` | Modify | Five call sites: migration, `deleteMeeting`, `clearMeetings`, `mergeMeetingPeople`, `undoMeetingPeopleMerge` |
+| `S/native-app/speaker-print-accumulator.swift` | Create | Centroids per raw id at O(speakers) memory |
+| `S/native-app/meeting-recording-transcriber.swift` | Modify | Feed the accumulator in `process`, expose `speakerPrints()` |
+| `S/native-app/transcription-runtime.swift` | Modify | `diarizeRecordedAudioWithPrints` and a coordinator passthrough. The old function calls it |
+| `S/native-app/transcript-formatter.swift` | Modify | `speakerLabelMap` loses `private` |
+| `S/native-app/speaker-identity-capture.swift` | Create | Map raw ids to labels, persist prints, run the matcher, write suggestions |
+| `S/native-app/meeting-session.swift` | Modify | Keep system and microphone prints at stop and hand them out with the result |
+| `S/native-app/controller.swift` | Modify | Call the capture once the meeting row exists |
+| `S/native-app/audio-file-import-controller.swift` | Modify | Prints for an import, route `mixed` |
+| `S/native-app/models.swift` | Modify | Config fields with placeholder defaults |
+| `S/native-app/settings-definitions.swift` | Modify | Three manual-only toggles |
+| `S/native-app/settings-view.swift` | Modify | Render the toggles in Meetings |
 | `T/speaker-voiceprint-matcher-tests.swift` and five more test files | Create | Synthetic vectors only |
-| `muesli-app/database-schema.md` | Modify | The four tables and their rules |
-| `scripts/fork.sh`, `muesli-app/fork/README.md`, `features.tsv`, `markers.json` | Modify | Orchestrator only: six filters, one feature row, one marker |
+| `transcriber-app/database-schema.md` | Modify | The four tables and their rules |
+| `scripts/fork.sh`, `transcriber-app/fork/README.md`, `features.tsv`, `markers.json` | Modify | Orchestrator only: six filters, one feature row, one marker |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -187,7 +187,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - **SC-001**: `gate "SpeakerVoiceprintMatcherTests|SpeakerIdentityStoreTests|SpeakerPrintAccumulatorTests|SpeakerIdentitySettingsTests|SpeakerIdentityCaptureTests|SpeakerIdentityPrivacyTests"` prints `gate exit=0`
 - **SC-002**: `gate "$(gate_list)"` prints `gate exit=0` with the baseline test count plus this phase's new tests, and no baseline test name missing
-- **SC-003**: `MUESLI_FORK_CACHE="$C" bash scripts/fork.sh build`, run in the worktree, ends with a line that starts with `ok`
+- **SC-003**: `TRANSCRIBER_FORK_CACHE="$C" bash scripts/fork.sh build`, run in the worktree, ends with a line that starts with `ok`
 <!-- /ANCHOR:success-criteria -->
 
 ---

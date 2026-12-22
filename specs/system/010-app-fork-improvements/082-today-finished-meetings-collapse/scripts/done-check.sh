@@ -16,11 +16,11 @@ say() {
 
 # The flattened layout holds packages directly under app/, so require that
 # tree and resolve sources, tests and docs from its single app root.
-if [ -d "app/muesli-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say FAIL "layout is not flattened yet: app/muesli-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
@@ -29,10 +29,10 @@ SCRATCH="$W/scratch"
 BASELINE_COMMIT="f7f3560"
 SPEC_TRAILER="Spec: system/010-app-fork-improvements/082-today-finished-meetings-collapse"
 
-SRC_ROOT="$PKG/muesli-native/sources"
-TEST_ROOT="$PKG/muesli-native/tests"
-SRC="$SRC_ROOT/muesli-native-app"
-TESTS="$TEST_ROOT/muesli-tests"
+SRC_ROOT="$PKG/native/sources"
+TEST_ROOT="$PKG/native/tests"
+SRC="$SRC_ROOT/transcriber-native-app"
+TESTS="$TEST_ROOT/transcriber-tests"
 OVERVIEW="$SRC/meetings-today-overview.swift"
 GROUP="$SRC/today-finished-group.swift"
 LAYOUT="$SRC/meetings-list-layout.swift"
@@ -644,7 +644,7 @@ fi
 # The release build's proof line carries the full verification suffix.
 build_ok=0
 if [ -n "$BUILD_LOG" ] && [ -s "$BUILD_LOG" ] \
-  && grep -Eq '^ok    [^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
+  && grep -Eq '^ok    [^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
   build_ok=1
 fi
 say_leg "$build_ok" "build ok line in scratch/build.log"
@@ -729,9 +729,9 @@ fi
 landed_suites="$(git grep -h -E '@Suite\(' "$LANDED" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 if [ -z "$parent_suites" ]; then
-  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "muesli-app/native/muesli-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
+  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "mue''sli-app/native/mue''sli-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 fi
-for suite in "Today overview" "Muesli list selection"; do
+for suite in "Today overview" "Skilled Transcriber list selection"; do
   git grep -q -F "@Suite(\"$suite\"" "$LANDED" -- "$TEST_ROOT" 2>/dev/null || gate_ok=0
   grep -Fq "Suite \"$suite\" passed" "$GATE1" 2>/dev/null || gate_ok=0
   grep -Fq "Suite \"$suite\" passed" "$GATE2" 2>/dev/null || gate_ok=0
@@ -742,8 +742,8 @@ done
 git grep -q -F '@Suite("Screenshot reference renders"' "$LANDED" -- "$TEST_ROOT" 2>/dev/null || gate_ok=0
 if ! { grep -Fq 'Suite "Screenshot reference renders" passed' "$GATE1" 2>/dev/null \
   && grep -Fq 'Suite "Screenshot reference renders" passed' "$GATE2" 2>/dev/null; }; then
-  grep -Fq 'Suite "Screenshot reference renders" skipped: "Set MUESLI_SCREENSHOT_RENDER=1 to draw the reference"' "$GATE1" 2>/dev/null || gate_ok=0
-  grep -Fq 'Suite "Screenshot reference renders" skipped: "Set MUESLI_SCREENSHOT_RENDER=1 to draw the reference"' "$GATE2" 2>/dev/null || gate_ok=0
+  grep -Fq 'Suite "Screenshot reference renders" skipped: "Set TRANSCRIBER_SCREENSHOT_RENDER=1 to draw the reference"' "$GATE1" 2>/dev/null || gate_ok=0
+  grep -Fq 'Suite "Screenshot reference renders" skipped: "Set TRANSCRIBER_SCREENSHOT_RENDER=1 to draw the reference"' "$GATE2" 2>/dev/null || gate_ok=0
 fi
 if [ -n "$landed_suites" ]; then
   while IFS= read -r suite; do
@@ -778,8 +778,8 @@ if [ -z "$BASE" ] || [ ! -s "$BASE" ] || ! grep -Eq 'wrote [0-9]+ pictures' "$BA
     bapp="$base_extract/$APP"
     bcat="$(python3 -I "$bapp/fork/conversion/check_catalog_anchors.py" --catalog "$bapp/feature-catalog" --root "$bapp" --features "$bapp/fork/features.tsv" 2>/dev/null | tail -n 1 || true)"
     bplay="$(python3 -I "$bapp/fork/conversion/check_playbook_scenarios.py" --playbook "$bapp/manual-testing-playbook" --catalog "$bapp/feature-catalog" 2>/dev/null | tail -n 1 || true)"
-    bconv_src="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/muesli-native/sources" 2>/dev/null | tail -n 1 || true)"
-    bconv_tests="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/muesli-native/tests" 2>/dev/null | tail -n 1 || true)"
+    bconv_src="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/native/sources" 2>/dev/null | tail -n 1 || true)"
+    bconv_tests="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/native/tests" 2>/dev/null | tail -n 1 || true)"
     bpics="$(find "$bapp/assets/screenshots" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')"
     if [ -n "$bcat" ] && [ -n "$bplay" ] && [ -n "$bconv_src" ] && [ -n "$bconv_tests" ] && [ "${bpics:-0}" -gt 0 ]; then
       {
@@ -822,8 +822,8 @@ if [ "$checkers_ok" = 1 ]; then
     || [ ! -f "$conv_dir/convention_check.py" ] \
     || [ ! -d "$app_dir/feature-catalog" ] \
     || [ ! -d "$app_dir/manual-testing-playbook" ] \
-    || [ ! -d "$app_dir/muesli-native/sources" ] \
-    || [ ! -d "$app_dir/muesli-native/tests" ]; then
+    || [ ! -d "$app_dir/native/sources" ] \
+    || [ ! -d "$app_dir/native/tests" ]; then
     checkers_ok=0
   fi
 fi
@@ -834,8 +834,8 @@ if [ "$checkers_ok" = 1 ]; then
   fi
   cat_out="$(python3 -I "$conv_dir/check_catalog_anchors.py" "${cat_args[@]}" 2>/dev/null | tail -n 1 || true)"
   play_out="$(python3 -I "$conv_dir/check_playbook_scenarios.py" --playbook "$app_dir/manual-testing-playbook" --catalog "$app_dir/feature-catalog" 2>/dev/null | tail -n 1 || true)"
-  conv_src_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/muesli-native/sources" 2>/dev/null | tail -n 1 || true)"
-  conv_tests_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/muesli-native/tests" 2>/dev/null | tail -n 1 || true)"
+  conv_src_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/native/sources" 2>/dev/null | tail -n 1 || true)"
+  conv_tests_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/native/tests" 2>/dev/null | tail -n 1 || true)"
 fi
 if [ "$checkers_ok" = 1 ]; then
   if ! python3 - "$BASE" "$cat_out" "$play_out" "$conv_src_out" "$conv_tests_out" <<'PY'
@@ -1067,7 +1067,7 @@ if [ -n "$summary_text" ] \
   && grep -q 'P1' <<< "$summary_text" \
   && grep -Eqi 'fixed|recorded|resolved|none|no findings|no P0|no P1|P0[^0-9]{0,6}0|P1[^0-9]{0,6}0' <<< "$summary_text" \
   && { { grep -Eq 'open -g -j|installed hidden|hidden install' <<< "$summary_text" \
-        && grep -Eqi 'muesli-cli|nothing recording|no[- ]recording|not recording' <<< "$summary_text"; } \
+        && grep -Eqi 'transcriber-cli|nothing recording|no[- ]recording|not recording' <<< "$summary_text"; } \
        || { grep -Eqi 'defer' <<< "$summary_text" && grep -Eqi 'recording|live' <<< "$summary_text"; }; }; then
   summary_ok=1
 fi

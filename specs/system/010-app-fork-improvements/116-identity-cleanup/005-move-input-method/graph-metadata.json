@@ -19,7 +19,9 @@
       "move input method into native sources tasks",
       "identity cleanup move input method into native sources tasks",
       "move input method into native sources acceptance criteria",
-      "identity cleanup move input method into native sources acceptance criteria"
+      "identity cleanup move input method into native sources acceptance criteria",
+      "move input method implementation summary",
+      "phase 005 implementation summary"
     ],
     "key_topics": [
       "move",
@@ -36,22 +38,28 @@
       "acceptance"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/scripts/build_native_app.sh",
+      "scratch/rename-map.md",
+      "scratch/build.log",
+      "scratch/packaged-cli.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/done-check.log",
+      "scratch/manual.md",
+      "scripts/checks/convention_check.py",
       "app/README.md",
       "app/ARCHITECTURE.md",
-      "local-skills/local-skilled-transcriber/graph-metadata.json",
-      "references/history-and-open-items.md",
-      "app/scripts/build_native_app.sh",
       "app/feature-catalog/typing-suggestions/cotypist-shaping.md",
-      "local-skills/local-skilled-transcriber/SKILL.md",
-      "app/scripts/test_packaged_cli.sh",
-      "app/feature-catalog/typing-suggestions/cotypist-suggestions.md",
-      "scripts/done-check.sh"
+      "app/native/sources/native-app/cotypist-service.swift",
+      "scripts/checks/exclusions.txt",
+      "app/scripts/test_packaged_cli.sh"
     ],
     "entities": [
       {
@@ -79,6 +87,66 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "rename-map.md",
+        "kind": "doc",
+        "path": "scratch/rename-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "packaged-cli.log",
+        "kind": "file",
+        "path": "scratch/packaged-cli.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.log",
+        "kind": "file",
+        "path": "scratch/done-check.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "convention_check.py",
+        "kind": "file",
+        "path": "scripts/checks/convention_check.py",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
         "path": "app/README.md",
@@ -91,51 +159,27 @@
         "source": "derived"
       },
       {
-        "name": "graph-metadata.json",
-        "kind": "config",
-        "path": "local-skills/local-skilled-transcriber/graph-metadata.json",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "build_native_app.sh",
-        "kind": "script",
-        "path": "app/scripts/build_native_app.sh",
-        "source": "derived"
-      },
-      {
         "name": "cotypist-shaping.md",
         "kind": "doc",
         "path": "app/feature-catalog/typing-suggestions/cotypist-shaping.md",
         "source": "derived"
       },
       {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": "local-skills/local-skilled-transcriber/SKILL.md",
+        "name": "cotypist-service.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/cotypist-service.swift",
+        "source": "derived"
+      },
+      {
+        "name": "exclusions.txt",
+        "kind": "file",
+        "path": "scripts/checks/exclusions.txt",
         "source": "derived"
       },
       {
         "name": "test_packaged_cli.sh",
         "kind": "script",
         "path": "app/scripts/test_packaged_cli.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cotypist-suggestions.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/typing-suggestions/cotypist-suggestions.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -161,61 +205,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement The Cotypist",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose Move",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Move",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Input",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The Cotypist input method source sits at `app/cotypist-input-method/` outside the native source tree even though it is app code compiled by clang for the app bundle",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:43:04.408Z",
+    "last_save_at": "2026-12-21T23:51:22.460Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dca1b512bf0bfacb7d86ac180b41b553e152a15d1db0e23c55534bc83afdd6ba",
+    "source_fingerprint": "sha256:8b1d91ddc4e8ae0d07fb55bbd6eb416f37447a0ad4570d07d6753bd411fa3c5c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "adf679fd4689be33562fc6462bdc09c711fa8863d5db21a851f6c9866bbde522",
-      "plan.md": "1c733326b18f2522ed8e8d9b18e87a2464fb0a5887c3e2916f4ab875d87a5e0c",
-      "tasks.md": "8d64bf6203ef3d2f3329652805bf160bb0b2563154bbc2c17c7bb39fd89cb2da"
+      "spec.md": "36e85c3c9f729168f5aa65a794236ef855c086caa47d33ce29166aebf1b4e25c",
+      "plan.md": "dd909072bfc3a725045bef105968687cdd435b16a310feb4447130a0afd171c7",
+      "tasks.md": "98db15867d2182b17d467718bda0877639165ad2ff3bf1e7b68f360fdbb58a61",
+      "implementation-summary.md": "f0c96583db71117af0119b2698cfbad78b7c68a776206e4a3dcc19d4524491c8"
     },
     "last_active_child_id": null,
     "last_active_at": null

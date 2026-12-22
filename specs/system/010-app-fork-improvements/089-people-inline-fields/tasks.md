@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline
 
-- [x] T001 088 passed its gates: 2947 tests in 251 suites twice, per `~/muesli-recovery/builds/q088-summary.md`. The clone starts from its head `f207cbc5`
+- [x] T001 088 passed its gates: 2947 tests in 251 suites twice, per `~/transcriber-recovery/builds/q088-summary.md`. The clone starts from its head `f207cbc5`
 - [x] T002 Checker baseline at `f207cbc5`: catalog entries 276, one known finding, playbook 276 and 0, convention 0, README images PASS
 <!-- /ANCHOR:phase-1 -->
 
@@ -48,8 +48,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Shared additions and design system
 
-- [x] T006 `muesli-inline-table.swift`: group line, disclosure, child row. `muesli-inline-table-layout.swift`: sort memory and the pinned group words
-- [x] T007 Key monitor takes the side arrows on an opt-in, and a Space key cap reads Space, tested in `MuesliKeyRoutingTests.sideArrowsAreOptIn`
+- [x] T006 `transcriber-inline-table.swift`: group line, disclosure, child row. `inline-table-layout.swift`: sort memory and the pinned group words
+- [x] T007 Key monitor takes the side arrows on an opt-in, and a Space key cap reads Space, tested in `TranscriberKeyRoutingTests.sideArrowsAreOptIn`
 - [x] T008 Design system README bullets, the People block in the HTML Editable Table entry and the mapping row for the pinned group
 <!-- /ANCHOR:phase-3 -->
 

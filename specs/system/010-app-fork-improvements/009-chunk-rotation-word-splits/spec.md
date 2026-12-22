@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 9 of 10 |
 | **Predecessor** | 008-speaker-labels-diarization-signal |
 | **Successor** | 010-meeting-chat-cap-stop-words |
-| **Handoff Criteria** | `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` is saved and applied to the tree, the gate filter `StreamingVadControllerTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` is saved and applied to the tree, the gate filter `StreamingVadControllerTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 9** of the Muesli app fork improvements specification. It covers research items the words split mid-transcript item and ships as one fork patch.
+This is **Phase 9** of the Skilled Transcriber app fork improvements specification. It covers research items the words split mid-transcript item and ships as one fork patch.
 
 **Scope Boundary**: `StreamingVadController.swift` and its test file. The three text join helpers and `MeetingSession.swift` stay untouched.
 
@@ -44,11 +44,11 @@ This is **Phase 9** of the Muesli app fork improvements specification. It covers
 - The FluidAudio package's streaming VAD events, already used by the controller
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `StreamingVadControllerTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`.
+**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`.
 
 **Upstream overlap**: #413, `Diarization chunk boundaries split words mid-token in meeting transcripts`, and #526, whose first half is spaces inserted inside words in long meetings. Both are open. An upstream fix for either would most likely land in the same file.
 
@@ -80,12 +80,12 @@ A forced chunk cut waits for the next end of speech, within a hard limit, so a w
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n -e 40p -e 42p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/StreamingVadController.swift
+$ sed -n -e 40p -e 42p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/StreamingVadController.swift
             minChunkDuration: 3.0,
             maxChunkDuration: 5.0,
-$ grep -c 'speechStart' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/StreamingVadController.swift
+$ grep -c 'speechStart' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/StreamingVadController.swift
 0
-$ grep -rn 'private static func joinText' muesli-app/native/MuesliNative/Sources/MuesliNativeApp | cut -d: -f1 | sed 's#.*/##'
+$ grep -rn 'private static func joinText' transcriber-app/native/TranscriberNative/Sources/TranscriberApp | cut -d: -f1 | sed 's#.*/##'
 TranscriptReconciler.swift
 TranscriptFormatter.swift
 MicTurnNormalizer.swift
@@ -111,14 +111,14 @@ MicTurnNormalizer.swift
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/StreamingVadController.swift` | Modify | Lines 17-25 state, 32-60 hard limit value, 139-153 deferred cut, 196-218 speech tracking and cut at speech end |
+| `$S/TranscriberApp/StreamingVadController.swift` | Modify | Lines 17-25 state, 32-60 hard limit value, 139-153 deferred cut, 196-218 speech tracking and cut at speech end |
 | `$T/StreamingVadControllerTests.swift` | Modify | Tests for the deferred cut, the hard limit, the silent case and speech tracking |
 | `scripts/fork.sh` | Modify | `StreamingVadControllerTests` added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 <!-- /ANCHOR:scope -->
 
 ---

@@ -15,13 +15,13 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Foundation and conversion
 
 - [x] CHK-001 The round-three inventory search ran on the q095 clone at `5a5d227e` and seeded the B1 guard allowlist with today's offenders. Met: `native-dropdown-guard-tests.swift`, done-check leg 5.
-- [x] CHK-002 B1 added the Menu panel v2 core: mark column, radio and checkbox groups, back row, value on a row, type-to-select, the full keyboard table, the AppKit menu accessibility bridge and the floating `MuesliMenuPanelWindow` host. Met: `MenuPanelV2Tests`, `muesli-menu-panel.swift`, done-check leg 4.
-- [x] CHK-003 B2 added `MuesliPopUpButton`, `MuesliMenuButton` and the `muesliMenuButton` modifier, with index selection and chosen-row-over-trigger placement. Met: `MenuPanelTriggerTests`, done-check leg 4.
+- [x] CHK-002 B1 added the Menu panel v2 core: mark column, radio and checkbox groups, back row, value on a row, type-to-select, the full keyboard table, the AppKit menu accessibility bridge and the floating `TranscriberMenuPanelWindow` host. Met: `MenuPanelV2Tests`, `menu-panel.swift`, done-check leg 4.
+- [x] CHK-003 B2 added `TranscriberPopUpButton`, `TranscriberMenuButton` and the `transcriberMenuButton` modifier, with index selection and chosen-row-over-trigger placement. Met: `MenuPanelTriggerTests`, done-check leg 4.
 - [x] CHK-004 B3 moved context menus to the floating host at the pointer with the item outline and showMenu action. Met: `MenuContextV2Tests`, done-check leg 4.
 - [x] CHK-005 B4 replaced the status item `NSMenu` with the custom status panel in sentence case and pages. Met: `StatusPanelMenuTests`, done-check leg 4.
 - [x] CHK-006 B5 added About and Services to the native App menu while the menu bar menus stay native. Met: `StandardMenuShortcutTests.appMenuOrder`, done-check leg 5.
 - [x] CHK-007 B6 converted the notification card chevron to a pull-down with a Record as header and radio capture modes. Met: `NotificationChevronMenuTests`, done-check leg 4.
-- [x] CHK-008 B7 replaced the settings, paste shortcut and onboarding pop-ups with `MuesliPopUpButton` and added the settings definition order test. Met: `SettingsDefinitionOrderTests`, done-check leg 4.
+- [x] CHK-008 B7 replaced the settings, paste shortcut and onboarding pop-ups with `TranscriberPopUpButton` and added the settings definition order test. Met: `SettingsDefinitionOrderTests`, done-check leg 4.
 - [x] CHK-009 B8 removed `ExportFormatAccessory` and put the PDF and Markdown choices on the Export page. Met: `ExportFormatTests`, done-check leg 4.
 - [x] CHK-010 B9 converted every scope chip and the shared table sort chip. Met: `NativeDropdownGuardTests`, done-check leg 5.
 - [x] CHK-011 B10 converted every remaining inline menu to a custom pull-down. Met: `NativeDropdownGuardTests`, done-check leg 5.
@@ -109,7 +109,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/muesli-native/sources/muesli-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and design rounds live in the packet folder
 <!-- /ANCHOR:file-org -->
 

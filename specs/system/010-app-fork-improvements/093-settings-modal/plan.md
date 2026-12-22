@@ -25,12 +25,12 @@ contextType: "implementation"
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2 and later, Swift Testing |
 | **Files** | A new window file and a new shared tab list, the settings page layout and destinations, the controller, app state, sidebar, callers, UI inspection, tests, renders, design system, catalog, playbook, changelog, architecture and README |
 | **Storage** | No config or table change. One UserDefaults key, `settings.window.tab.v1`, for the last tab, local presentation like the zoom |
-| **Testing** | New `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests` and `MuesliToolbarTabsKeysTests` in `scripts/fork.sh` `TEST_FILTERS`, `ScreenshotReferenceRenderTests` renders |
+| **Testing** | New `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests` and `TranscriberToolbarTabsKeysTests` in `scripts/fork.sh` `TEST_FILTERS`, `ScreenshotReferenceRenderTests` renders |
 | **Workers** | None. The session wrote and reviewed everything itself |
 
 ### Overview
 
-The panes stay the views they were. A new `SettingsWindowController` hosts `SettingsWindowContent`, which draws a toolbar of `MuesliToolbarTabs` and a search field over the open tab. Every caller goes through `MuesliController.openSettings`, which sets the tab, pane, Models category and heading through `SettingsSearchIndex.open` and then asks the window to come forward through a presenter the controller installs on app state. A controller that never started opens no window, so tests reach the whole route without one. The four moved `DashboardTab` cases stay and redirect to the window, so saved and scripted names still work.
+The panes stay the views they were. A new `SettingsWindowController` hosts `SettingsWindowContent`, which draws a toolbar of `TranscriberToolbarTabs` and a search field over the open tab. Every caller goes through `TranscriberController.openSettings`, which sets the tab, pane, Models category and heading through `SettingsSearchIndex.open` and then asks the window to come forward through a presenter the controller installs on app state. A controller that never started opens no window, so tests reach the whole route without one. The four moved `DashboardTab` cases stay and redirect to the window, so saved and scripted names still work.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -39,7 +39,7 @@ The panes stay the views they were. A new `SettingsWindowController` hosts `Sett
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] 092 passed its gates, per `~/muesli-recovery/builds/q092-summary.md`: 2998 tests in 260 suites twice
+- [x] 092 passed its gates, per `~/transcriber-recovery/builds/q092-summary.md`: 2998 tests in 260 suites twice
 - [x] Option A of `decision.md` approved by the operator with the design system instruction
 - [x] Defaults named in the brief: Templates stays a page, Chat and Terminal open the chat window, the window follows the zoom, Insights stays
 - [x] The operator's dropdown and component-reference rules read, and the c107 reference read for 093
@@ -61,12 +61,12 @@ The panes stay the views they were. A new `SettingsWindowController` hosts `Sett
 | Window | `SettingsWindowController`, `SettingsPanelWindow` | 940 by 640 window, zoom, dimmed buttons, Escape through the responder chain, last tab |
 | Content | `SettingsWindowContent`, `SettingsWindowResults` | Toolbar of tabs and search, the open tab's page, the results of a search |
 | Rules | `SettingsTab`, `SettingsWindowStore`, `SettingsWindowMetrics`, `SettingsWindowEscape`, `SettingsWindowTitle`, `SettingsWindowSearch`, `SettingsUpdateBadge` | Plain values a test reaches without a window |
-| Shared part | `MuesliToolbarTabs`, `MuesliToolbarTabButton`, `MuesliToolbarTab`, `MuesliToolbarTabsKeys` | The tab list with badges, keys and VoiceOver |
-| Route | `MuesliController.openSettings`, `SettingsSearchIndex.open`, `AppState.settingsWindowPresenter` | One route for every caller |
+| Shared part | `TranscriberToolbarTabs`, `TranscriberToolbarTabButton`, `TranscriberToolbarTab`, `TranscriberToolbarTabsKeys` | The tab list with badges, keys and VoiceOver |
+| Route | `TranscriberController.openSettings`, `SettingsSearchIndex.open`, `AppState.settingsWindowPresenter` | One route for every caller |
 | Page layout | `SettingsPageLayout` | The form under the page's own search, no section list or native section menu |
 | Sidebar | `SidebarView`, `SidebarOrder`, `SidebarShortcuts` | Chat, Terminal and the Settings foot row with the merged badge |
 | Inspection | `UIWindowSelector.settings`, `UIInspector` | `--window settings` |
-| Design system | `README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Settings Window and Toolbar Tabs entry |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Settings Window and Toolbar Tabs entry |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -102,7 +102,7 @@ The panes stay the views they were. A new `SettingsWindowController` hosts `Sett
 | Window size with the zoom | `SettingsWindowRoutingTests.zoomedSize` |
 | No native menu, no raw colour | `SettingsWindowRoutingTests.customControlsOnly` |
 | Search empty, settings hits, shortcut hits | `SettingsWindowSearchTests` |
-| Tab keys and VoiceOver place | `MuesliToolbarTabsKeysTests` |
+| Tab keys and VoiceOver place | `TranscriberToolbarTabsKeysTests` |
 | Footer, keys and View menu | `SidebarSectionTests`, `SidebarShortcutTests` |
 | Permission route keeps the main page | `ComputerUseSettingsTests` |
 <!-- /ANCHOR:testing -->
@@ -112,7 +112,7 @@ The panes stay the views they were. A new `SettingsWindowController` hosts `Sett
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-This packet builds on the 092 commit `418aa70b`, the shared `MuesliSearchField`, the zoom model and the `MuesliItemContextMenuPresenter`.
+This packet builds on the 092 commit `418aa70b`, the shared `TranscriberSearchField`, the zoom model and the `TranscriberItemContextMenuPresenter`.
 <!-- /ANCHOR:dependencies -->
 
 ---

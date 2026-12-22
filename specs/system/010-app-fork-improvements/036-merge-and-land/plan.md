@@ -20,8 +20,8 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing, bash, Python checkers |
-| **Clone** | `~/muesli-recovery/merge-036`, cloned from main at `a46e415` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-036`, an APFS clone of the 035 cache with its module caches removed |
+| **Clone** | `~/transcriber-recovery/merge-036`, cloned from main at `a46e415` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-036`, an APFS clone of the 035 cache with its module caches removed |
 | **Testing** | `035-work/bin/gate.sh` (the `TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, `docchecks.sh` |
 
 ### Overview
@@ -41,7 +41,7 @@ contextType: "general"
 - [x] The gate passes twice with no union baseline name missing
 - [x] `fork.sh build` prints its `ok` line in the recovery cache
 - [x] The checkers hold the baseline
-- [x] Both repos pushed, the install verified and recorded. Evidence: the Muesli push, install and record are done (T011, T014, T015) and the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008)
+- [x] Both repos pushed, the install verified and recorded. Evidence: the Skilled Transcriber push, install and record are done (T011, T014, T015) and the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008)
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -93,7 +93,7 @@ Wait for the Metal Toolchain, check nothing records, build and install from main
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Recovery cache `muesli-fork-recovery-036` | Internal | Green after the module caches were cleared | No gate outside the main cache |
+| Recovery cache `transcriber-fork-recovery-036` | Internal | Green after the module caches were cleared | No gate outside the main cache |
 | GitHub push for both remotes | External | Both green: the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008) | Commits stay local |
 | Metal Toolchain download | External | Not installed after 30 minutes | The app ships without an MLX shader library |
 <!-- /ANCHOR:dependencies -->

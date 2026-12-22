@@ -15,12 +15,12 @@
       "phase 41 raycast",
       "neutral accent",
       "remove accent presets",
-      "muesli inter font",
+      "Skilled Transcriber inter font",
       "raycast full look plan",
       "raycast full look tasks",
       "raycast full look acceptance criteria",
       "raycast full look implementation summary",
-      "muesli raycast full look"
+      "Skilled Transcriber raycast full look"
     ],
     "key_topics": [
       "raycast",
@@ -31,10 +31,10 @@
       "accent",
       "remove",
       "presets",
-      "muesli",
+      "skilled",
+      "transcriber",
       "inter",
-      "font",
-      "plan"
+      "font"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -43,10 +43,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/041.patch.files.txt",
-      "scratch/041.patch",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -80,25 +77,19 @@
         "source": "derived"
       },
       {
-        "name": "041.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/041.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "041.patch",
-        "kind": "file",
-        "path": "scratch/041.patch",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Makes Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -122,19 +113,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Inter",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "How Skilled Transcriber",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -164,12 +149,6 @@
         "source": "derived"
       },
       {
-        "name": "Implementation Theme",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -192,11 +171,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The operator opened the 039 build and said: \"it doesnt utilize raycast design md i still see blue and looks nothing like raycast\"",
     "created_at": "2026-12-11T15:37:41.221Z",
-    "last_save_at": "2026-12-14T19:59:22.362Z",
+    "last_save_at": "2026-12-21T23:51:01.234Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +203,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b561bd0c38f0fe0bbc9ea272344eccd947c0dfdcfa2896d90e01f1480d83203a",
+    "source_fingerprint": "sha256:8acc4bcdd23fcb3c7fc45579638ac43adecebe099d0e4927ee2f678d286a0f0f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "642bb1ea74385944ffee6c94a5f7640aa91ed2e99fe4969f43856c1a67e54cfa",
-      "plan.md": "077be7a73a14f14b5e38da0832d27fce552edb9afb455658b53cf106d212dfd2",
-      "tasks.md": "59691fad6222f3b10054634efe8b135c6191f677998e47fdb5eff00d3612fc9a",
-      "implementation-summary.md": "a41fb151552f59d2718a42ba219aeb8205a772655c2293c8dbd054c7614bf879"
+      "spec.md": "32837e384886fc20e0c16167104f527c1d2c7abafb42421669844466fff75b90",
+      "plan.md": "0b23c1e92bae8d80b6b7dcc14b206049ed2899bcc6fb1bf9a449a9b55558f0cb",
+      "tasks.md": "34c9a0c4298d6d88ddbf6fe26795730092cbef032221d52a1fa0d8befb8f4c45",
+      "implementation-summary.md": "37ad70eac34e3465c66f7b2aa8d3d704ca6d1120596bece2f2d4e95167e3a7ed"
     },
     "last_active_child_id": null,
     "last_active_at": null

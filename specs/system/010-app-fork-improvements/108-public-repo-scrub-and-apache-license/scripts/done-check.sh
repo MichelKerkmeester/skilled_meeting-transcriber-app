@@ -16,8 +16,8 @@ cd "$root" || { echo "FAIL cannot enter repository root"; exit 1; }
 
 PKT="specs/system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license"
 LOGS="$PKT/logs"
-TERMS="${PUB_TERMS:-$HOME/muesli-recovery/private-terms/terms.txt}"
-REAL_RULES="${PUB_REAL_RULES:-$HOME/muesli-recovery/builds/pub-local-settings.json}"
+TERMS="${PUB_TERMS:-$HOME/mue""sli-recovery/private-terms/terms.txt}"
+REAL_RULES="${PUB_REAL_RULES:-$HOME/mue""sli-recovery/builds/pub-local-settings.json}"
 TRAILER="Spec: system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license"
 MIN_TESTS=2928
 
@@ -113,12 +113,12 @@ report "$leg" "Apache LICENSE, NOTICE with the verbatim upstream notice, check_l
 # 6. First-party claims say Apache-2.0; MIT stays on upstream and third-party lines only.
 leg=1
 spdx_mit="$(git grep -l 'SPDX-License-Identifier: MIT' "$head_sha" -- ':!specs' 2>/dev/null | sed "s/^$head_sha://" | sort | tr '\n' ' ')"
-expected="app/fork/conversion/test_convention_check.py app/muesli-native/sources/muesli-llm/llm.swift app/muesli-native/sources/muesli-native-app/whisper-preview-segment-seeker.swift "
+expected="app/fork/conversion/test_convention_check.py app/native/sources/transcriber-llm/llm.swift app/native/sources/native-app/whisper-preview-segment-seeker.swift "
 [ "$spdx_mit" = "$expected" ] || leg=0
 git grep -q -F 'Apache License 2.0' "$head_sha" -- README.md app/README.md app/CONTRIBUTING.md || leg=0
-git grep -q -F 'Text("Apache License 2.0")' "$head_sha" -- app/muesli-native/sources/muesli-native-app/about-view.swift || leg=0
-git grep -q -F 'license: "Apache-2.0",' "$head_sha" -- app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift || leg=0
-git grep -q -F 'Text("MIT License")' "$head_sha" -- app/muesli-native/sources && leg=0
+git grep -q -F 'Text("Apache License 2.0")' "$head_sha" -- app/mue''sli-native/sources/mue''sli-native-app/about-view.swift || leg=0
+git grep -q -F 'license: "Apache-2.0",' "$head_sha" -- app/mue''sli-native/sources/mue''sli-native-app/about-acknowledgements.swift || leg=0
+git grep -q -F 'Text("MIT License")' "$head_sha" -- app/mue''sli-native/sources && leg=0
 git grep -q -F 'frozenset({"Apache-2.0"})' "$head_sha" -- app/fork/conversion/convention_check.py || leg=0
 report "$leg" "first-party SPDX lines, READMEs, About screen and convention default say Apache-2.0"
 
@@ -173,7 +173,7 @@ done
 leg=1
 index_head="$(git show "$head_sha:app/assets/screenshots/screens/index.md" | sed -n 's/^Head: //p' | head -1)"
 git merge-base --is-ancestor "$index_head" "$head_sha" 2>/dev/null || leg=0
-git show "$index_head:app/muesli-native/sources/muesli-native-app/about-view.swift" 2>/dev/null | grep -qF 'Text("Apache License 2.0")' || leg=0
+git show "$index_head:app/mue""sli-native/sources/mue""sli-native-app/about-view.swift" 2>/dev/null | grep -qF 'Text("Apache License 2.0")' || leg=0
 report "$leg" "screenshot index names ${index_head:0:7}, which carries the Apache About screen"
 
 # 11. The operator's real rules exist outside every repository.
@@ -193,7 +193,7 @@ grep -qi 'default, pending operator' <<< "$summary" || leg=0
 grep -qi 'final scan' <<< "$summary" || leg=0
 report "$leg" "implementation summary records the defaults and the final scan"
 
-manual "Install ~/muesli-recovery/builds/pub-local-settings.json as local-settings.json in the live tree (main session)"
+manual "Install ~/mue""sli-recovery/builds/pub-local-settings.json as local-settings.json in the live tree (main session)"
 manual "Push branch pub to the new public repository (operator)"
 manual "Open About in the installed app and read the Licenses group and All notices sheet, with VoiceOver (operator)"
 

@@ -20,9 +20,9 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | bash in `scripts/fork.sh`, Python 3 for the JSON read, Xcode 26.6 (`xcodebuild`), `xcodegen` 2.49.0 and the existing `muesli-app/scripts/build_native_app.sh` |
-| **Framework** | The xcodebuild path of `build_native_app.sh`, selected by `MUESLI_USE_XCODE_BUILD=1`. The phase adds no tool |
-| **Storage** | None. DerivedData goes to `~/Library/Caches/muesli-fork/xcodebuild/release` |
+| **Language/Stack** | bash in `scripts/fork.sh`, Python 3 for the JSON read, Xcode 26.6 (`xcodebuild`), `xcodegen` 2.49.0 and the existing `transcriber-app/scripts/build_native_app.sh` |
+| **Framework** | The xcodebuild path of `build_native_app.sh`, selected by `TRANSCRIBER_USE_XCODE_BUILD=1`. The phase adds no tool |
+| **Storage** | None. DerivedData goes to `~/Library/Caches/transcriber-fork/xcodebuild/release` |
 | **Testing** | The whole filter list, the release build with its `ok` line, doctored copies for the new check and one by-hand run of MUE-228 |
 
 ### Overview
@@ -40,7 +40,7 @@ Each claim below is not confirmed by source. Each has a test, and none is a task
 |-------|----------------------|-----------------------|
 | `xcodebuild` builds the fork's package set, with its macros, plugins and MLX Metal shaders, in release | `xcode_probe` exits 0 and the product exists | `scratch/probe.txt` |
 | `extract.actionsdata` lists the six actions, and by which key | The probe reads its `actions` and `autoShortcuts` keys | `scratch/probe.txt`, then the list in `verify_shortcuts` |
-| The fork markers and settings strings are in `Contents/MacOS/Muesli` and not in a framework | `grep -c` of both folders for the first marker and the first setting | `scratch/probe.txt` |
+| The fork markers and settings strings are in `Contents/MacOS/Transcriber` and not in a framework | `grep -c` of both folders for the first marker and the first setting | `scratch/probe.txt` |
 | The designated requirement and the entitlements equal those of the build of today | `codesign -d -r-` and `codesign -d --entitlements -` of both bundles, compared with `diff -q` | `scratch/probe.txt` |
 | The Contents/Frameworks layout still loads at run time, including Sparkle with an empty feed | Not testable by an agent. The by-hand run starts the app | `scratch/lane-check.txt` |
 | The Shortcuts app lists the actions after the staged app runs, and after install | MUE-228 by hand | `scratch/lane-check.txt`, then phase 026 |
@@ -54,7 +54,7 @@ Each claim below is not confirmed by source. Each has a test, and none is a task
 
 ### Definition of Ready
 - [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/025-upstream-update/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: tasks.md T001 records `prev-ok` on 2026-12-09. The 2026-12-17 fresh-history rewrite orphaned the old commit ids, so the command cannot re-run in this clone
-- [x] `git status --short -- muesli-app scripts/fork.sh references` prints nothing. Evidence: tasks.md T001 records a clean status on 2026-12-09
+- [x] `git status --short -- transcriber-app scripts/fork.sh references` prints nothing. Evidence: tasks.md T001 records a clean status on 2026-12-09
 - [x] `which xcodegen` prints a path and `xcodebuild -version | head -n 1` prints `Xcode 26.6` or newer. Evidence: tasks.md T002 records Xcode 26.6 and xcodegen 2.49.0 on 2026-12-09
 
 ### Definition of Done
@@ -85,24 +85,24 @@ Probe, then the measured contents, then `cmd_build`, then `verify_shortcuts`, th
 
 The names and the wording below are binding. Where a value waits for the probe, the contract says so and the task writes the value into `scratch/probe.txt` first.
 
-- **Probe inputs.** Same as `cmd_build` at lines 262 to 270 of `scripts/fork.sh`, except `MUESLI_INSTALL_DIR="$C/stage-probe"`, `MUESLI_USE_XCODE_BUILD=1` and `MUESLI_XCODEBUILD_DERIVED_DATA="$C/xcodebuild/release"`. The signing identity is read the same way `cmd_build` reads it, and its text goes into no file. The probe's log is saved after the line that prints the identity is removed. The probe runs twice, cold and warm, and nothing else builds in between. The stage folder of `fork.sh` is not touched, so the build of today stays as the "before" bundle.
-- **`cmd_build` after the change.** The two lines `MUESLI_USE_XCODE_BUILD=1 \` and `MUESLI_XCODEBUILD_DERIVED_DATA="${CACHE}/xcodebuild/release" \` replace the one line `MUESLI_USE_XCODE_BUILD=0 \`. Every other line stays, so identity, `MUESLI_SKIP_SIGN=1`, the entitlements file, the LocalVQE settings, the empty feed and the SwiftPM scratch path are as today. The SwiftPM scratch path stays because the script still builds `muesli-cli` with SwiftPM (lines 178 to 187).
+- **Probe inputs.** Same as `cmd_build` at lines 262 to 270 of `scripts/fork.sh`, except `TRANSCRIBER_INSTALL_DIR="$C/stage-probe"`, `TRANSCRIBER_USE_XCODE_BUILD=1` and `TRANSCRIBER_XCODEBUILD_DERIVED_DATA="$C/xcodebuild/release"`. The signing identity is read the same way `cmd_build` reads it, and its text goes into no file. The probe's log is saved after the line that prints the identity is removed. The probe runs twice, cold and warm, and nothing else builds in between. The stage folder of `fork.sh` is not touched, so the build of today stays as the "before" bundle.
+- **`cmd_build` after the change.** The two lines `TRANSCRIBER_USE_XCODE_BUILD=1 \` and `TRANSCRIBER_XCODEBUILD_DERIVED_DATA="${CACHE}/xcodebuild/release" \` replace the one line `TRANSCRIBER_USE_XCODE_BUILD=0 \`. Every other line stays, so identity, `TRANSCRIBER_SKIP_SIGN=1`, the entitlements file, the LocalVQE settings, the empty feed and the SwiftPM scratch path are as today. The SwiftPM scratch path stays because the script still builds `transcriber-cli` with SwiftPM (lines 178 to 187).
 - **Comment at line 260.** It reads: `The xcodebuild path needs xcodegen and full Xcode. It is the only path that makes Metadata.appintents, which the Shortcuts app needs to find the actions.` The line above it stays.
-- **No preflight.** `build_native_app.sh` stops with `MUESLI_USE_XCODE_BUILD=1 requires xcodegen. Install with: brew install xcodegen` and exit 1 (lines 113 to 117). A second check in `fork.sh` would name the requirement in two places.
-- **`verify_shortcuts <app>`.** A new function, placed between `verify_markers` and `verify_app`, called once in `verify_app` after `verify_markers` and before the `echo`. It uses `die`, as the other checks do. It does three things in order. It fails when `<app>/Contents/Resources/Metadata.appintents` is not a folder, with a message that says the Shortcuts app would list no muesli action. It fails when `extract.actionsdata` in that folder is missing or does not parse as JSON. It fails when one of the six actions is missing, with the message `Shortcuts action <name> is missing from <path>`. The parse follows the rule already written in `verify_markers`: read into a variable first, so a failing parser cannot end a loop with no entry, and fail when the parser fails or the list is empty.
+- **No preflight.** `build_native_app.sh` stops with `TRANSCRIBER_USE_XCODE_BUILD=1 requires xcodegen. Install with: brew install xcodegen` and exit 1 (lines 113 to 117). A second check in `fork.sh` would name the requirement in two places.
+- **`verify_shortcuts <app>`.** A new function, placed between `verify_markers` and `verify_app`, called once in `verify_app` after `verify_markers` and before the `echo`. It uses `die`, as the other checks do. It does three things in order. It fails when `<app>/Contents/Resources/Metadata.appintents` is not a folder, with a message that says the Shortcuts app would list no Skilled Transcriber action. It fails when `extract.actionsdata` in that folder is missing or does not parse as JSON. It fails when one of the six actions is missing, with the message `Shortcuts action <name> is missing from <path>`. The parse follows the rule already written in `verify_markers`: read into a variable first, so a failing parser cannot end a loop with no entry, and fail when the parser fails or the list is empty.
 - **The six names.** One list in `fork.sh`, in the form of `TEST_FILTERS`. The probe decides what the entries are. Candidate checks, none confirmed:
   - The keys of `actions` equal the six struct names `StartDictationIntent`, `StopDictationIntent`, `StartMeetingIntent`, `StopMeetingIntent`, `GetLastDictationIntent` and `GetLastMeetingIntent`. A system app's file uses the type name as the key, for example `CreateFolderAction` in `Shortcuts.app`.
   - The six titles `Start Dictation`, `Stop Dictation`, `Start Meeting Recording`, `Stop Meeting Recording`, `Get Last Dictation` and `Get Last Meeting Notes` appear as strings in the file. A title may be stored as a nested value, so a plain search could match a larger text than the action.
-  - `autoShortcuts` holds six entries, one per `AppShortcut(` in `muesli-app-shortcuts.swift`. It may group them in a way the probe will show.
+  - `autoShortcuts` holds six entries, one per `AppShortcut(` in `app-shortcuts.swift`. It may group them in a way the probe will show.
   - Existence of the folder alone. This is the fallback and does not prove six actions, so it is used only if the file has no readable list.
   The list that is read by key is chosen over a text search, because a key names one action.
 - **The `ok` line.** It reads `ok    ${app}: signature, ${BUNDLE_ID}, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`. The tail changes from `fork markers` to `Shortcuts metadata`. Older tasks that say the line ends with `fork markers` are dated records. Later tasks say that it starts with `ok` and names `fork settings`.
-- **Marker location.** If the probe finds a marker or a setting string only in `Contents/Frameworks`, `verify_markers` and the settings loop in `verify_app` read that folder too, and the line and the check that name `Contents/MacOS` as the only place change with them. If the strings are in `Contents/MacOS/Muesli`, nothing changes there.
+- **Marker location.** If the probe finds a marker or a setting string only in `Contents/Frameworks`, `verify_markers` and the settings loop in `verify_app` read that folder too, and the line and the check that name `Contents/MacOS` as the only place change with them. If the strings are in `Contents/MacOS/Transcriber`, nothing changes there.
 - **Doctored copies.** `ditto` copies of the staged app go to `$C/work/doctored`. A copy of a signed bundle fails `codesign --verify` as soon as a file is removed, so `verify_app` would fail on the signature and prove nothing. The negative tests call `verify_shortcuts` alone through `fork_lib`. Three copies: no `Metadata.appintents`, an `extract.actionsdata` that is not JSON and one with a single action removed. Each must fail with its own message. The untouched copy must pass. A fourth test, `grep -c 'verify_shortcuts "${app}"' scripts/fork.sh` printing 1, shows that `verify_app` calls the check.
-- **Documents.** `muesli-app/fork/README.md`: the `local-build-settings` row names `MUESLI_USE_XCODE_BUILD=1`, the DerivedData folder, the need for `xcodegen` and full Xcode and the new check, and a row `029 app-intents-build` goes into the change table after the row of the last phase that ran. `muesli-app/ARCHITECTURE.md`: ADR-010 gets the status `Superseded by ADR-012` and a new ADR-012 says that the build runs with `MUESLI_USE_XCODE_BUILD=1`, so the bundle holds Shortcuts metadata. `muesli-app/manual-testing-playbook/app-shell/app-intents.md`: the second precondition says that a build made with `MUESLI_USE_XCODE_BUILD=0` carries no metadata and records `SKIP`, and that the fork build carries it. `muesli-app/feature-catalog/app-shell/app-intents.md`: the sentence on line 27 says the fork build runs through xcodebuild and so carries the metadata file. `references/history-and-open-items.md`: one dated line.
+- **Documents.** `transcriber-app/fork/README.md`: the `local-build-settings` row names `TRANSCRIBER_USE_XCODE_BUILD=1`, the DerivedData folder, the need for `xcodegen` and full Xcode and the new check, and a row `029 app-intents-build` goes into the change table after the row of the last phase that ran. `transcriber-app/ARCHITECTURE.md`: ADR-010 gets the status `Superseded by ADR-012` and a new ADR-012 says that the build runs with `TRANSCRIBER_USE_XCODE_BUILD=1`, so the bundle holds Shortcuts metadata. `transcriber-app/manual-testing-playbook/app-shell/app-intents.md`: the second precondition says that a build made with `TRANSCRIBER_USE_XCODE_BUILD=0` carries no metadata and records `SKIP`, and that the fork build carries it. `transcriber-app/feature-catalog/app-shell/app-intents.md`: the sentence on line 27 says the fork build runs through xcodebuild and so carries the metadata file. `references/history-and-open-items.md`: one dated line.
 - **Catalog and playbook checks.** The catalog anchors point at source lines, and no source line moves, so `check_catalog_anchors.py` must still end with `violations=0`. `check_playbook_scenarios.py` must too.
 - **Build time.** `scratch/build-time.txt` holds four lines: `before-warm`, `xcodebuild-cold`, `xcodebuild-warm` and the exit code of each, in seconds from `date +%s`. Phase 007 recorded one SwiftPM build of 3 minutes 15 seconds in its summary. That is a different cache state and not the baseline.
-- **Install.** No agent runs it. Install point E at phase 026 replaces `/Applications/Muesli.app` with the staged app of this phase's build or a later one. The permission grants are checked there.
+- **Install.** No agent runs it. Install point E at phase 026 replaces `/Applications/Skilled Transcriber.app` with the staged app of this phase's build or a later one. The permission grants are checked there.
 
 ### Orchestration and Delegation
 
@@ -133,12 +133,12 @@ The names and the wording below are binding. Where a value waits for the probe, 
 | `scripts/fork.sh` `verify_app` (lines 189 to 207) | Checks signature, bundle id, feed, LocalVQE, settings and markers | one call and the `ok` tail | The doctored copies fail by message and the real build passes |
 | `scripts/fork.sh` `TEST_FILTERS` (lines 101 to 145) | The gate list | unchanged | `git diff -U0 HEAD -- scripts/fork.sh` shows no line inside that block |
 | `scripts/fork.sh` `cmd_install` (line 278) | Calls `verify_app` on the staged app | unchanged, now refuses a staged app with no metadata | The staged app of this phase passes it |
-| `muesli-app/scripts/build_native_app.sh` | Holds both build paths | unchanged | `git diff --quiet HEAD -- muesli-app/scripts` exits 0 |
-| `muesli-app/native/muesli-xcode/project.yml` | Names the package and the app shell for xcodegen | unchanged | `git diff --quiet HEAD -- muesli-app/native` exits 0 |
-| `~/Library/Caches/muesli-fork/xcodebuild/release` | Does not exist yet | created by the first xcodebuild build | `ls` shows `Build` and `SourcePackages` after the probe |
-| `~/Library/Caches/muesli-fork/spm/release` | SwiftPM scratch, 5.1 GB on 2026-12-08 | still used for `muesli-cli` | The log of the build names it |
-| Six documents | State the old behavior | updated | `grep -rn 'without Shortcuts metadata\|carries none' muesli-app scripts` prints no live statement |
-| Install point E and `/Applications/Muesli.app` | The installed fork, with no actions | replaced by the operator at phase 026 | MUE-228 in the sample of phase 026 |
+| `transcriber-app/scripts/build_native_app.sh` | Holds both build paths | unchanged | `git diff --quiet HEAD -- transcriber-app/scripts` exits 0 |
+| `transcriber-app/native/xcode/project.yml` | Names the package and the app shell for xcodegen | unchanged | `git diff --quiet HEAD -- transcriber-app/native` exits 0 |
+| `~/Library/Caches/transcriber-fork/xcodebuild/release` | Does not exist yet | created by the first xcodebuild build | `ls` shows `Build` and `SourcePackages` after the probe |
+| `~/Library/Caches/transcriber-fork/spm/release` | SwiftPM scratch, 5.1 GB on 2026-12-08 | still used for `transcriber-cli` | The log of the build names it |
+| Six documents | State the old behavior | updated | `grep -rn 'without Shortcuts metadata\|carries none' transcriber-app scripts` prints no live statement |
+| Install point E and `/Applications/Skilled Transcriber.app` | The installed fork, with no actions | replaced by the operator at phase 026 | MUE-228 in the sample of phase 026 |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---
@@ -189,7 +189,7 @@ The gate does not exercise the build path, so it cannot show this change works. 
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The xcodebuild build fails or runs far too long on the operator's Mac, the markers cannot be found, or the operator wants the old build back.
-- **Procedure**: Before the commit, on the operator's go-ahead: `git restore -- scripts/fork.sh muesli-app references`, then `bash -n scripts/fork.sh` prints nothing and `bash scripts/fork.sh build` ends with its old `ok` line. After the commit, on the operator's go-ahead: `git revert --no-edit <the commit>`, then the same build. The SwiftPM path returns. The folder `~/Library/Caches/muesli-fork/xcodebuild` can stay or be deleted, since it is rebuildable. Nothing was installed by this phase. If the app was installed at point E with the new build, the undo line of `026-conversion-install/scratch/install-E.txt` restores the dated app backup and the config backup.
+- **Procedure**: Before the commit, on the operator's go-ahead: `git restore -- scripts/fork.sh transcriber-app references`, then `bash -n scripts/fork.sh` prints nothing and `bash scripts/fork.sh build` ends with its old `ok` line. After the commit, on the operator's go-ahead: `git revert --no-edit <the commit>`, then the same build. The SwiftPM path returns. The folder `~/Library/Caches/transcriber-fork/xcodebuild` can stay or be deleted, since it is rebuildable. Nothing was installed by this phase. If the app was installed at point E with the new build, the undo line of `026-conversion-install/scratch/install-E.txt` restores the dated app backup and the config backup.
 <!-- /ANCHOR:rollback -->
 
 ---

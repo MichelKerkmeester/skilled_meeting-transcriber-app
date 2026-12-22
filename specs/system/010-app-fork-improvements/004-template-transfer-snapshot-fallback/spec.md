@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 4 of 10 |
 | **Predecessor** | 003-global-search-terms-cli-search |
 | **Successor** | 005-chime-detection-calendar-window |
-| **Handoff Criteria** | `muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` is saved and applied to the tree, the gate filter `CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingTemplatesDefaultFallbackTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` is saved and applied to the tree, the gate filter `CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingTemplatesDefaultFallbackTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,20 +35,20 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4** of the Muesli app fork improvements specification. It covers research items 7 and 8 and ships as one fork patch.
+This is **Phase 4** of the Skilled Transcriber app fork improvements specification. It covers research items 7 and 8 and ships as one fork patch.
 
-**Scope Boundary**: The template model in `MuesliCore`, the templates manager view and two new files that mirror the dictionary codec and the dictionary file operations. `AppState.swift` and `MuesliController.swift` stay untouched.
+**Scope Boundary**: The template model in `TranscriberCore`, the templates manager view and two new files that mirror the dictionary codec and the dictionary file operations. `AppState.swift` and `TranscriberController.swift` stay untouched.
 
 **Dependencies**:
 - Phase 003 only for patch order
 - The dictionary codec and file operations as the model to copy: `CustomWordDictionary.swift:34-122` and `DictionaryFileOperations.swift:9-59`
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingTemplatesDefaultFallbackTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: Not applicable. The import and export functions live in a new extension file, so `MuesliController.swift` has no hunk. `Models.swift` is read at line 2386 and not changed.
+**Patch decision for files shared with patch 0001**: Not applicable. The import and export functions live in a new extension file, so `TranscriberController.swift` has no hunk. `Models.swift` is read at line 2386 and not changed.
 
 **Upstream overlap**: None of #638, #642, #644, #648, #611, #413 or #526. The research names #790, template sync, as the larger open upstream item this complements.
 
@@ -79,11 +79,11 @@ Custom templates can be exported to a JSON file and imported from one, and a sto
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n 376p muesli-app/native/MuesliNative/Sources/MuesliCore/MeetingTemplates.swift
+$ sed -n 376p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingTemplates.swift
         if !storedID.isEmpty, !storedName.isEmpty, !storedPrompt.isEmpty {
-$ grep -rc 'exportTemplates\|importTemplates' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingTemplatesManagerView.swift
-muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingTemplatesManagerView.swift:0
-$ ls muesli-app/native/MuesliNative/Sources/MuesliCore | grep -c TemplateCodec
+$ grep -rc 'exportTemplates\|importTemplates' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingTemplatesManagerView.swift
+transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingTemplatesManagerView.swift:0
+$ ls transcriber-app/native/TranscriberNative/Sources/TranscriberCore | grep -c TemplateCodec
 0
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -107,19 +107,19 @@ $ ls muesli-app/native/MuesliNative/Sources/MuesliCore | grep -c TemplateCodec
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliCore/CustomMeetingTemplateCodec.swift` | Create | Codec with `decode`, `encode` and `merge`, shaped like `CustomWordDictionaryCodec` |
-| `$S/MuesliNativeApp/MeetingTemplateFileOperations.swift` | Create | `MuesliController` extension with `importTemplates(from:)` and `exportTemplates(to:)` |
-| `$S/MuesliNativeApp/MeetingTemplatesManagerView.swift` | Modify | Lines 63-80, two buttons, two file panels and a message alert |
-| `$S/MuesliCore/MeetingTemplates.swift` | Modify | Lines 368-389, keep a stored prompt when the name is missing |
+| `$S/TranscriberCore/CustomMeetingTemplateCodec.swift` | Create | Codec with `decode`, `encode` and `merge`, shaped like `CustomWordDictionaryCodec` |
+| `$S/TranscriberApp/MeetingTemplateFileOperations.swift` | Create | `TranscriberController` extension with `importTemplates(from:)` and `exportTemplates(to:)` |
+| `$S/TranscriberApp/MeetingTemplatesManagerView.swift` | Modify | Lines 63-80, two buttons, two file panels and a message alert |
+| `$S/TranscriberCore/MeetingTemplates.swift` | Modify | Lines 368-389, keep a stored prompt when the name is missing |
 | `$T/CustomMeetingTemplateCodecTests.swift` | Create | Round trip, config shape, merge counts and bad input |
 | `$T/MeetingTemplateFileOperationsTests.swift` | Create | Import and export messages through the controller |
 | `$T/MeetingTemplatesDefaultFallbackTests.swift` | Modify | Test for a stored prompt without a name |
 | `scripts/fork.sh` | Modify | Three suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 <!-- /ANCHOR:scope -->
 
 ---

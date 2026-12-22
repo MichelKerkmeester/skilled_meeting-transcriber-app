@@ -28,7 +28,7 @@ contextType: "implementation"
 `L` is logic work, owner DeepSeek, for every task here. `W` is this packet at
 `specs/system/010-app-fork-improvements/075-sk-code-alignment`. `S` is the shared surface root
 `.skilled/skills/sk-code/sk-code-skilled` in the Skilled checkout. `K` is the sk-code hub folder
-`.skilled/skills/sk-code`. `R` is this repository. A path that names `muesli-app/native/` is today's;
+`.skilled/skills/sk-code`. `R` is this repository. A path that names `transcriber-app/native/` is today's;
 once `074-flatten-app-layout` and `078`'s folder rename land, the root is `app/` and paths lose the
 `native/` segment, which is why Track B re-captures its counts after those packets.
 <!-- /ANCHOR:notation -->
@@ -96,9 +96,9 @@ once `074-flatten-app-layout` and `078`'s folder rename land, the root is `app/`
 ## Phase 6: Fixes and ratchet (Track B)
 
 - [x] T050 L Add the five root script headers (`R/scripts/*.sh`, `R/scripts/*.py`). Verify: `python3 -I app/fork/conversion/convention_check.py scripts` prints `violations=0`. Evidence 2026-12-18: seven Python headers under `scripts/` moved from `# COMPONENT:` to `# MODULE:` because two scripts landed after the task was written. The three shell scripts already carried the header form the checker expects. The command prints `files=10 skipped=0`, `violations=0`.
-- [x] T051 L Fix the reference-scenario headers and trailing comments (`app/muesli-native/sources/`, every folder except `muesli-core/qwen3-asr`, which T052 decides). Verify: the same command over `sources` prints `violations=0` once T052 has run. Evidence 2026-12-18: later packets had already brought the five original rules to zero, and `convention_check.py app` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0`, `comment-issue-id=0` over `files=1091 skipped=12` with the 55 remaining findings all `spdx-missing` from packet 079.
-- [x] T052 L Fix `ai-elements-swift` and `qwen3-asr` as upstream-derived own code per Q3, keeping `LICENSE`, `NOTICE`, `DCO` and attribution lines byte-identical; record any genuinely third-party exclusion in `muesli-app/fork/conversion/exclusions.txt` with a licence reason. Verify: the checker prints `violations=0` over both trees, and any exclusion line names a licence or provenance reason, never an upstream merge. Evidence 2026-12-18: superseded by the operator decision "Mixed" recorded in `../076-retire-upstream-repin/spec.md:326`, which keeps the five exclusions. `records/vendored.md` names each provenance and licence file and the checker skips 12 files in those paths.
-- [x] T053 L Audit Python and shell against their existing checklists and record each gap as a fix or a decision (`$W/records/python-shell.md`). Verify: `shellcheck` runs over `muesli-app/scripts/*.sh` and the file names every finding, and each Python finding names the checklist line it breaks.
+- [x] T051 L Fix the reference-scenario headers and trailing comments (`app/native/sources/`, every folder except `transcriber-core/qwen3-asr`, which T052 decides). Verify: the same command over `sources` prints `violations=0` once T052 has run. Evidence 2026-12-18: later packets had already brought the five original rules to zero, and `convention_check.py app` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0`, `comment-issue-id=0` over `files=1091 skipped=12` with the 55 remaining findings all `spdx-missing` from packet 079.
+- [x] T052 L Fix `ai-elements-swift` and `qwen3-asr` as upstream-derived own code per Q3, keeping `LICENSE`, `NOTICE`, `DCO` and attribution lines byte-identical; record any genuinely third-party exclusion in `transcriber-app/fork/conversion/exclusions.txt` with a licence reason. Verify: the checker prints `violations=0` over both trees, and any exclusion line names a licence or provenance reason, never an upstream merge. Evidence 2026-12-18: superseded by the operator decision "Mixed" recorded in `../076-retire-upstream-repin/spec.md:326`, which keeps the five exclusions. `records/vendored.md` names each provenance and licence file and the checker skips 12 files in those paths.
+- [x] T053 L Audit Python and shell against their existing checklists and record each gap as a fix or a decision (`$W/records/python-shell.md`). Verify: `shellcheck` runs over `transcriber-app/scripts/*.sh` and the file names every finding, and each Python finding names the checklist line it breaks.
 - [x] T054 L Extend the ratchet to the widened scope with one ceiling per rule, then to hard-fail (`059-ui-ux-improvement-loop/scripts/node-check.sh:30-31`). Verify: adding one lowercase comment fails the gate and removing it passes.
 - [x] T055 L Replace `app/fork/code-conventions.md` with the Q4 pointer. Verify: it names the Skilled surface path and no longer restates a rule the surface owns.
 - [x] T056 L Run the Swift gate twice and the build from the final tree (`$W/records/gate1.log`, `gate2.log`, `build.log`). Verify: both gates print the same counts and the build prints `ok`.
@@ -177,7 +177,7 @@ once `074-flatten-app-layout` and `078`'s folder rename land, the root is `app/`
 ## Security
 
 - [x] CHK-030 [P0] No secret, email address or real person enters either packet: fixtures use invented names and paths only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`: none was read and the app was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`: none was read and the app was not quit, launched or installed
 - [x] CHK-032 [P1] No new permission, network call or credential in the checker or the guards: both are local file readers only
 <!-- /ANCHOR:security -->
 
@@ -198,7 +198,7 @@ once `074-flatten-app-layout` and `078`'s folder rename land, the root is `app/`
 
 - [x] CHK-050 [P1] Work files stay in `records/` and this packet's `scratch/`: `records/baseline.tsv`, `vendored.md`, `python-shell.md`, `ratchet-proof.txt`, `guards.log`, `validate.log`, `gate1.log`, `gate2.log`, `build.log`, and `scratch/decisions.md`, `order.txt`, `shape.txt`, `skilled-head.txt`
 - [x] CHK-051 [P1] This packet writes only inside its own folder. Superseded by the s075 lane brief, which assigns Track B writes in `scripts/`, `specs/.../059-ui-ux-improvement-loop/scripts/node-check.sh`, `references/code-conventions.md` and the two README rows. Those are the only files outside the packet folder changed by this lane.
-- [x] CHK-052 [P1] No file under the shared Skilled checkout at `~/MEGA/Development/Skilled` is edited. Superseded for Track A: the Swift surface is built in the dedicated scratch clone at `~/muesli-recovery/lanes/s075/skilled` on branch `s075`, commit `91c0c177a6a14e357b2661f9b056c6a140d80692`, and the shared checkout stayed untouched.
+- [x] CHK-052 [P1] No file under the shared Skilled checkout at `~/MEGA/Development/Skilled` is edited. Superseded for Track A: the Swift surface is built in the dedicated scratch clone at `~/transcriber-recovery/lanes/s075/skilled` on branch `s075`, commit `91c0c177a6a14e357b2661f9b056c6a140d80692`, and the shared checkout stayed untouched.
 <!-- /ANCHOR:file-org -->
 
 ---

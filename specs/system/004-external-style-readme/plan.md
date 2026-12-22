@@ -1,13 +1,13 @@
 ---
-title: "Implementation Plan: Muesli external-style README"
+title: "Implementation Plan: Skilled Transcriber external-style README"
 description: "Write the README from the Media Editor and Product Owner front-page layout, keep every private fact in the references, then scan, validate and check each command it names."
 trigger_phrases:
-  - "muesli external-style readme plan"
+  - "Skilled Transcriber external-style readme plan"
 importance_tier: "normal"
 contextType: "documentation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Muesli external-style README
+# Implementation Plan: Skilled Transcriber external-style README
 
 <!-- SPECKIT_LEVEL: 1 -->
 

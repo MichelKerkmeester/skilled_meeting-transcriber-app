@@ -59,12 +59,12 @@ Frozen choices. Changing one is an amendment.
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
 - [x] `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` exits 0 with a `passed` line, and the existing codec tests pass unchanged
-- [x] `grep -c '0.99' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift` prints 0 and test `thresholdRangeIsSeventyToNinetyFive` passes, so the slider ends at 95 percent with the end label 95%
+- [x] `grep -c '0.99' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift` prints 0 and test `thresholdRangeIsSeventyToNinetyFive` passes, so the slider ends at 95 percent with the end label 95%
 - [x] Tests `decodeReportsNotJSON`, `decodeReportsWrongShape` and `decodeReportsEntryIndex` pass: three different messages, and a file whose third entry has no `word` names entry 3
 - [x] Test `importReportsAdjustedThresholds` passes: importing a file with one threshold of 0.99 reports that 1 threshold was adjusted to the 70 to 95 percent range
-- [x] `grep -c 'TranscribeCommand.swift' muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` prints 0 and `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] Install point A is reached once the operator has quit Muesli: `bash scripts/fork.sh install` prints `Installed. Backups:` and a `To undo:` line, saved in `scratch/install-A.txt`. Deferred to the operator: no agent runs the install
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch | wc -l` prints 1 or more. Deferred to the operator: the commit and push need the operator's go-ahead, and the patch path in the check is retired with the patch folder (014-fork-model-switch)
+- [x] `grep -c 'TranscribeCommand.swift' transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` prints 0 and `bash scripts/fork.sh build` ends with its `ok` line
+- [ ] Install point A is reached once the operator has quit Skilled Transcriber: `bash scripts/fork.sh install` prints `Installed. Backups:` and a `To undo:` line, saved in `scratch/install-A.txt`. Deferred to the operator: no agent runs the install
+- [ ] After the operator's go-ahead for this phase, `git status --short -- transcriber-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch | wc -l` prints 1 or more. Deferred to the operator: the commit and push need the operator's go-ahead, and the patch path in the check is retired with the patch folder (014-fork-model-switch)
 <!-- /ANCHOR:completion -->
 
 ---

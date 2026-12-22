@@ -47,7 +47,13 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research.md"
+      "research.md",
+      "app/feature-catalog/meeting-recording/capture-mode.md",
+      "app/manual-testing-playbook/meeting-recording/capture-mode.md",
+      "app/native/tests/transcriber-tests/meeting-capture-mode-tests.swift",
+      "specs/system/010-app-fork-improvements/goal.md",
+      "specs/system/010-app-fork-improvements/062-capture-mode-switch/implementation-summary.md",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
     "entities": [
       {
@@ -83,13 +89,31 @@
       {
         "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "implementation-summary.md",
+        "path": "specs/system/010-app-fork-improvements/062-capture-mode-switch/implementation-summary.md",
         "source": "derived"
       },
       {
         "name": "research.md",
         "kind": "doc",
         "path": "research.md",
+        "source": "derived"
+      },
+      {
+        "name": "capture-mode.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meeting-recording/capture-mode.md",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-capture-mode-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-capture-mode-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
         "source": "derived"
       },
       {
@@ -175,29 +199,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Summary Every",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Every meeting records the same way: the system audio tap plus the microphone",
     "created_at": "2026-12-14T09:48:12.718Z",
-    "last_save_at": "2026-12-18T19:59:19.799Z",
+    "last_save_at": "2026-12-21T23:51:06.864Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,14 +215,14 @@
       "implementation-summary.md",
       "research.md"
     ],
-    "source_fingerprint": "sha256:2ea443421eefe4409eb053026bac5be817910d249d4706a30c7530d205436d81",
+    "source_fingerprint": "sha256:44015eb12225fe6bd7e880f7d7f6baa3ac9bdeb20e8c0891f1340aac2c203da9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "447c6c582677d74a1b0c769afd69bf0daa8bbd6933480123f0e36051c69b4b45",
-      "plan.md": "939b361583e6e279af301e2e910ce77b7592681759c6602f05aba0e45919adba",
-      "tasks.md": "50b65a9a498b993c416bda2e79e7c0bd8334ab99ebe5c5c058b629940ff575ed",
-      "implementation-summary.md": "ff9e968b9b22e70314b961f486569303f646743137e14e38b49e07fc540ad48b",
-      "research.md": "cafdd0c6e1222b29682cf5492564ade621efc6e45c6ac3f49109a5fc7a33a5f5"
+      "spec.md": "5b9986f225e0f26a9deb14a2365f63804bd54fb8e5689ee19128c536cf40f5b5",
+      "plan.md": "eef69500afec12364080a8e714aa4c99c3915f8b975569a431c755f53ba25d9b",
+      "tasks.md": "8a41ff1a7be328c8f17eb059ffb24e0800d7817fbd445930a8fd270646a6600f",
+      "implementation-summary.md": "013edace4cec79ca0327e5ae49841bb86aa631156aafb7f23634f726fbaf5545",
+      "research.md": "73e9107def5dc6d9ef93abe52842ab34c70f767d8dcd7c2a2e041cc4c0b68e5e"
     },
     "last_active_child_id": null,
     "last_active_at": null

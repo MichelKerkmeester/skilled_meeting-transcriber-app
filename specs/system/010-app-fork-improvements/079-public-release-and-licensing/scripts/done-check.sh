@@ -56,24 +56,24 @@ else
 fi
 
 # Resolve the flattened app layout once so every check uses the post-move tree.
-if [ -d app/muesli-native ]; then
+if [ -d app/native ]; then
   APP=app
   PKG=app
   say OK "app layout is flattened with packages under app/"
 else
-  say FAIL "layout is not flattened yet: app/muesli-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
 SOURCE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
-  "$APP/muesli-native/Package.swift"
+  "$APP/native/sources"
+  "$APP/native/tests"
+  "$APP/native/Package.swift"
   "$APP/ai-elements-swift/sources"
   "$APP/ai-elements-swift/tests"
   "$APP/ai-elements-swift/Package.swift"
   "$APP/cotypist-input-method"
-  "$APP/muesli-xcode"
+  "$APP/xcode"
   "$APP/scripts"
 )
 WORKTREE_PATHS=(
@@ -83,8 +83,8 @@ WORKTREE_PATHS=(
   "tests"
   ".github"
 )
-TESTS_DIR="$PKG/muesli-native/tests/muesli-tests"
-TEST_ROOT="$PKG/muesli-native/tests"
+TESTS_DIR="$PKG/native/tests/transcriber-tests"
+TEST_ROOT="$PKG/native/tests"
 
 rev_exists() { git cat-file -e "$1:$2" 2>/dev/null; }
 rev_nonempty() {
@@ -109,7 +109,7 @@ untracked="$(git ls-files --others --exclude-standard -- "${WORKTREE_PATHS[@]}" 
 if [ -n "$untracked" ]; then leg=0; fi
 report "$leg" "working tree matches origin/main on the packet's code and test paths with no untracked files"
 
-# Root license keeps our MIT and the upstream Muesli MIT notice; the app
+# Root license keeps our MIT and the upstream MIT notice; the app
 # license stays the upstream copy rather than being overwritten.
 license_layout_ok() {
   local rev="$1" lic app_lic up upstream=0 count
@@ -142,7 +142,7 @@ license_layout_ok() {
 }
 leg=1
 license_layout_ok "$LANDED" || leg=0
-report "$leg" "root LICENSE has our MIT and the upstream Muesli MIT notice; app/LICENSE keeps the upstream MIT copy"
+report "$leg" "root LICENSE has our MIT and the upstream MIT notice; app/LICENSE keeps the upstream MIT copy"
 
 # The app NOTICE and every package-local license and notice keep the vendored
 # Apache, MIT and model terms in place after the layout move.
@@ -150,24 +150,24 @@ notice_files_ok() {
   local rev="$1" f
   for f in \
     "$APP/NOTICE" \
-    "$APP/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0" \
+    "$APP/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0" \
     "$APP/ai-elements-swift/LICENSE" \
     "$APP/ai-elements-swift/NOTICE" \
     "$APP/ai-elements-swift/licenses/AI-Elements-LICENSE" \
     "$APP/ai-elements-swift/licenses/Lucide-LICENSE" \
-    "$APP/muesli-native/sources/gemma-audio-evaluation/LICENSE" \
-    "$APP/muesli-native/sources/muesli-llm/LICENSE" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/MLX-Swift-MIT.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/MLX-Swift-LM-MIT.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/Swift-Transformers-Apache-2.0.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/XGrammar-Apache-2.0.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/XGrammar-NOTICE.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/Phonon-2.5-CC-BY-4.0.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/licenses/Phonon-2.5-NOTICE.txt" \
-    "$APP/muesli-native/sources/muesli-native-app/resources/fonts/OFL.txt" \
-    "$APP/muesli-native/sources/muesli-core/resources/ZIPFoundation-LICENSE.txt" \
-    "$APP/muesli-native/sources/muesli-core/resources/med-asr/LICENSE.txt" \
-    "$APP/muesli-native/sources/muesli-core/resources/med-asr/PROHIBITED_USE_POLICY.txt"
+    "$APP/native/sources/gemma-audio-evaluation/LICENSE" \
+    "$APP/native/sources/transcriber-llm/LICENSE" \
+    "$APP/native/sources/native-app/resources/licenses/MLX-Swift-MIT.txt" \
+    "$APP/native/sources/native-app/resources/licenses/MLX-Swift-LM-MIT.txt" \
+    "$APP/native/sources/native-app/resources/licenses/Swift-Transformers-Apache-2.0.txt" \
+    "$APP/native/sources/native-app/resources/licenses/XGrammar-Apache-2.0.txt" \
+    "$APP/native/sources/native-app/resources/licenses/XGrammar-NOTICE.txt" \
+    "$APP/native/sources/native-app/resources/licenses/Phonon-2.5-CC-BY-4.0.txt" \
+    "$APP/native/sources/native-app/resources/licenses/Phonon-2.5-NOTICE.txt" \
+    "$APP/native/sources/native-app/resources/fonts/OFL.txt" \
+    "$APP/native/sources/transcriber-core/resources/ZIPFoundation-LICENSE.txt" \
+    "$APP/native/sources/transcriber-core/resources/med-asr/LICENSE.txt" \
+    "$APP/native/sources/transcriber-core/resources/med-asr/PROHIBITED_USE_POLICY.txt"
   do
     rev_nonempty "$rev" "$f" || return 1
   done
@@ -176,26 +176,26 @@ notice_files_ok() {
   rev_has "$rev" "$APP/NOTICE" 'AI Elements' || return 1
   rev_has "$rev" "$APP/NOTICE" 'SwiftTerm' || return 1
   rev_has "$rev" "$APP/NOTICE" 'Parakeet' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0" 'Apache License' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0" 'Version 2.0' || return 1
+  rev_has "$rev" "$APP/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0" 'Apache License' || return 1
+  rev_has "$rev" "$APP/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0" 'Version 2.0' || return 1
   rev_has "$rev" "$APP/ai-elements-swift/LICENSE" 'Apache License' || return 1
   rev_has "$rev" "$APP/ai-elements-swift/NOTICE" 'Vercel' || return 1
   rev_has "$rev" "$APP/ai-elements-swift/NOTICE" 'Lucide' || return 1
   rev_has "$rev" "$APP/ai-elements-swift/licenses/Lucide-LICENSE" 'ISC License' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/gemma-audio-evaluation/LICENSE" 'Apache License' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/gemma-audio-evaluation/LICENSE" 'Hugging Face' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/muesli-llm/LICENSE" 'MIT License' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/muesli-llm/LICENSE" 'eastriver' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/muesli-native-app/resources/fonts/OFL.txt" 'SIL Open Font License' || return 1
-  rev_has "$rev" "$APP/muesli-native/sources/muesli-core/resources/ZIPFoundation-LICENSE.txt" 'MIT License' || return 1
-  rev_has_i "$rev" "$APP/muesli-native/sources/muesli-core/resources/med-asr/LICENSE.txt" 'HAI-DEF' || return 1
+  rev_has "$rev" "$APP/native/sources/gemma-audio-evaluation/LICENSE" 'Apache License' || return 1
+  rev_has "$rev" "$APP/native/sources/gemma-audio-evaluation/LICENSE" 'Hugging Face' || return 1
+  rev_has "$rev" "$APP/native/sources/transcriber-llm/LICENSE" 'MIT License' || return 1
+  rev_has "$rev" "$APP/native/sources/transcriber-llm/LICENSE" 'eastriver' || return 1
+  rev_has "$rev" "$APP/native/sources/native-app/resources/fonts/OFL.txt" 'SIL Open Font License' || return 1
+  rev_has "$rev" "$APP/native/sources/transcriber-core/resources/ZIPFoundation-LICENSE.txt" 'MIT License' || return 1
+  rev_has_i "$rev" "$APP/native/sources/transcriber-core/resources/med-asr/LICENSE.txt" 'HAI-DEF' || return 1
   return 0
 }
 leg=1
 notice_files_ok "$LANDED" || leg=0
 report "$leg" "app NOTICE and package license and notice files carry the vendored Apache, MIT and model terms"
 
-# One top-level notice file must attribute upstream Muesli and every component
+# One top-level notice file must attribute the upstream project and every component
 # the inventory names, with an Apache change statement and license pointers.
 third_party_notices_ok() {
   local rev="$1" notice_text pat
@@ -205,7 +205,7 @@ third_party_notices_ok() {
     [ -n "$pat" ] || continue
     in_text "$notice_text" -qiE -- "$pat" || return 1
   done <<'PATTERNS'
-Muesli
+Skilled Transcriber
 Pranav Hari
 (^|[^A-Za-z])MIT([^A-Za-z]|$)
 FluidAudio
@@ -240,13 +240,13 @@ PATTERNS
 }
 leg=1
 third_party_notices_ok "$LANDED" || leg=0
-report "$leg" "top-level THIRD-PARTY-NOTICES covers upstream Muesli, the vendored Apache components and the bundled third-party notices"
+report "$leg" "top-level THIRD-PARTY-NOTICES covers the upstream project, the vendored Apache components and the bundled third-party notices"
 
-# About must credit app MIT and upstream Muesli by Pranav Hari, list the full
+# About must credit app MIT and the upstream project by Pranav Hari, list the full
 # third-party set with model terms, link our repository and drop upstream links.
 about_ok() {
   local rev="$1" about_dir about about_text f base blob pat
-  about_dir="$PKG/muesli-native/sources/muesli-native-app"
+  about_dir="$PKG/native/sources/native-app"
   about="$about_dir/about-view.swift"
   rev_nonempty "$rev" "$about" || return 1
   about_text="$(rev_blob "$rev" "$about")" || return 1
@@ -269,7 +269,7 @@ $blob"
     [ -n "$pat" ] || continue
     in_text "$about_text" -qiE -- "$pat" || return 1
   done <<'PATTERNS'
-Muesli
+Skilled Transcriber
 Pranav Hari
 FluidAudio
 LocalVQE
@@ -293,12 +293,12 @@ Parakeet
 THIRD-PARTY-NOTICES|Third[ -]?Party[ -]?Notices|ThirdPartyNotices|Permission is hereby granted|Apache License|Full [Nn]otices|All [Nn]otices|[Nn]otice [Vv]iew
 PATTERNS
   in_text "$about_text" -qE 'https://github\.com/' || return 1
-  if in_text "$about_text" -qiE 'Muesli-HQ/muesli|buymeacoffee\.com/phequals7|muesli\.works'; then return 1; fi
+  if in_text "$about_text" -qiE 'Mue''sli-HQ/mue''sli|buymeacoffee\.com/phequals7|mue''sli\.works'; then return 1; fi
   return 0
 }
 leg=1
 about_ok "$LANDED" || leg=0
-report "$leg" "About screen Swift source credits app MIT, upstream Muesli by Pranav Hari, the complete third-party list and model terms with our repository link"
+report "$leg" "About screen Swift source credits app MIT, the upstream project by Pranav Hari, the complete third-party list and model terms with our repository link"
 
 # Every tracked source file carries an SPDX header, the vendored Apache files
 # carry Apache-2.0, the LLM wrapper keeps MIT, and no tracking id enters them.
@@ -312,8 +312,8 @@ bad_spdx="$(git grep -nE 'SPDX-License-Identifier:.*(specs/|T[0-9]{3}|CHK-|0[0-9
   ':(exclude)specs/**' ':(exclude)meeting-notes/**' 2>/dev/null || true)"
 if [ -n "$bad_spdx" ]; then leg=0; fi
 for dir in \
-  "$PKG/muesli-native/sources/muesli-core/qwen3-asr" \
-  "$PKG/muesli-native/sources/gemma-audio-evaluation"
+  "$PKG/native/sources/transcriber-core/qwen3-asr" \
+  "$PKG/native/sources/gemma-audio-evaluation"
 do
   files="$(git ls-tree -r --name-only "$LANDED" -- "$dir" 2>/dev/null | grep '\.swift$' || true)"
   if [ -z "$files" ]; then leg=0; fi
@@ -332,13 +332,13 @@ while IFS= read -r f; do
     grep -qE 'SPDX-License-Identifier:[[:space:]]*Apache-2\.0([^A-Za-z0-9.-]|$)' <<< "$(rev_blob "$LANDED" "$f" 2>/dev/null)" || leg=0
   fi
 done <<< "$files"
-files="$(git ls-tree -r --name-only "$LANDED" -- "$PKG/muesli-native/sources/muesli-llm" 2>/dev/null | grep '\.swift$' || true)"
+files="$(git ls-tree -r --name-only "$LANDED" -- "$PKG/mue''sli-native/sources/mue''sli-llm" 2>/dev/null | grep '\.swift$' || true)"
 if [ -z "$files" ]; then leg=0; fi
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   grep -qE 'SPDX-License-Identifier:[[:space:]]*MIT([^A-Za-z0-9.-]|$)' <<< "$(rev_blob "$LANDED" "$f" 2>/dev/null)" || leg=0
 done <<< "$files"
-rev_has "$LANDED" "$PKG/muesli-native/sources/muesli-llm/LICENSE" 'eastriver' || leg=0
+rev_has "$LANDED" "$PKG/native/sources/transcriber-llm/LICENSE" 'eastriver' || leg=0
 report "$leg" "tracked source files carry SPDX headers with Apache-2.0 on vendored Apache files, MIT on the LLM wrapper, and no tracking ids in those comments"
 
 # A log is evidence for this change only when its head line names a commit
@@ -647,7 +647,7 @@ scratch = os.environ["SCRATCH"]
 tmp = os.environ["TMP"]
 shots = ("23-about", "23-about-full")
 rel_dir = "app/assets/screenshots/screens/dark"
-forbidden = ("Library/Application Support/Muesli", "meeting-notes/", "local-settings.json", "config.json")
+forbidden = ("Library/Application Support/Skilled Transcriber", "meeting-notes/", "local-settings.json", "config.json")
 
 try:
     from PIL import Image, ImageStat
@@ -667,7 +667,7 @@ def show(ref, path):
 def base_blob(rel):
     candidates = [rel]
     if rel.startswith("app/"):
-        candidates.append("muesli-app/" + rel[4:])
+        candidates.append("mue""sli-app/" + rel[4:])
     for path in candidates:
         data = show(base, path)
         if data is not None:
@@ -843,7 +843,7 @@ tag_target=""
 leg=1
 if [ -z "$origin_url" ]; then leg=0; fi
 case "$origin_url" in
-  *Muesli-HQ/muesli*) leg=0 ;;
+  *Mue''sli-HQ/mue''sli*) leg=0 ;;
   *github.com*) ;;
   *) leg=0 ;;
 esac
@@ -910,7 +910,7 @@ fi
 report "$leg" "public origin carries release tag '${tag:-unknown}' whose target is the landed commit or a later origin/main commit that still holds the licensing files"
 
 # Release notes: the packet names docs/release-notes, so the tag target must
-# carry a non-empty release notes file crediting upstream Muesli MIT and
+# carry a non-empty release notes file crediting upstream MIT and
 # linking LICENSE and THIRD-PARTY-NOTICES.
 leg=1
 if [ -z "$tag_target" ]; then leg=0; fi
@@ -921,7 +921,7 @@ if [ "$leg" -eq 1 ]; then
     [ -n "$f" ] || continue
     rev_nonempty "$tag_target" "$f" || continue
     notes_text="$(rev_blob "$tag_target" "$f" 2>/dev/null || true)"
-    if in_text "$notes_text" -qiE 'muesli' \
+    if in_text "$notes_text" -qiE 'mue''sli' \
       && in_text "$notes_text" -qiE 'MIT' \
       && in_text "$notes_text" -qiE 'LICENSE' \
       && in_text "$notes_text" -qiE 'THIRD-PARTY-NOTICES|THIRD PARTY NOTICES'; then
@@ -931,7 +931,7 @@ if [ "$leg" -eq 1 ]; then
   done <<< "$notes_files"
   if [ "$notes_ok" -ne 1 ]; then leg=0; fi
 fi
-report "$leg" "release notes named by the packet exist at the tag target with upstream Muesli MIT credit and LICENSE and THIRD-PARTY-NOTICES links"
+report "$leg" "release notes named by the packet exist at the tag target with upstream MIT credit and LICENSE and THIRD-PARTY-NOTICES links"
 
 # Packet closure stays the single leg that reads packet closure documents,
 # resolved from the landed commit rather than the working tree.

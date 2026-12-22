@@ -47,20 +47,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift",
-      "app/muesli-native/sources/muesli-native-app/sidebar-order.swift",
-      "app/muesli-native/sources/muesli-native-app/page-history-routing.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/app-state.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-page.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift",
-      "scripts/fork.sh",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/sidebar-order.swift",
+      "app/native/sources/native-app/page-history-routing.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/sources/native-app/chat-window-controller.swift",
+      "app/native/sources/native-app/design-system/organisms/menu-panel.swift",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
-      "app/muesli-native/sources/muesli-native-app/settings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift"
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/ui-inspection-server.swift"
     ],
     "entities": [
       {
@@ -102,61 +102,55 @@
       {
         "name": "sidebar-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift",
+        "path": "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
         "source": "derived"
       },
       {
         "name": "sidebar-order.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/sidebar-order.swift",
+        "path": "app/native/sources/native-app/sidebar-order.swift",
         "source": "derived"
       },
       {
         "name": "page-history-routing.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/page-history-routing.swift",
+        "path": "app/native/sources/native-app/page-history-routing.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-controller.swift",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "app/native/sources/native-app/controller.swift",
         "source": "derived"
       },
       {
         "name": "app-state.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/app-state.swift",
+        "path": "app/native/sources/native-app/app-state.swift",
         "source": "derived"
       },
       {
         "name": "settings-page.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-page.swift",
+        "path": "app/native/sources/native-app/settings-page.swift",
         "source": "derived"
       },
       {
         "name": "settings-section-list.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+        "path": "app/native/sources/native-app/settings-section-list.swift",
         "source": "derived"
       },
       {
         "name": "chat-window-controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
+        "path": "app/native/sources/native-app/chat-window-controller.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-menu-panel.swift",
+        "name": "menu-panel.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/sources/native-app/design-system/organisms/menu-panel.swift",
         "source": "derived"
       },
       {
@@ -174,13 +168,19 @@
       {
         "name": "settings-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+        "path": "app/native/sources/native-app/settings-view.swift",
         "source": "derived"
       },
       {
         "name": "dashboard-root-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+        "path": "app/native/sources/native-app/dashboard-root-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ui-inspection-server.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/ui-inspection-server.swift",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The merged meetings browser removed the sidebar folder tree on purpose in packet 112 requirement R6, so the operator lost the nested folder tree that the browser's column 1 does not replace for quick folder jumps",
     "created_at": "2026-12-20T10:30:12Z",
-    "last_save_at": "2026-12-20T11:38:12.700Z",
+    "last_save_at": "2026-12-21T23:51:22.750Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:93dba5d81840ebe109ecc232dc9a2ef75d3a48bf3578b016081edd3cd36568e8",
+    "source_fingerprint": "sha256:851a9a797f0ca8bb57d21435ff4df3544bf403fddadb15a2ffad2f068d12c764",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "01c4b1c790eae97b434ac9f343e2e9097e731146ff43ce1a0a36be3baffed4c3",
-      "plan.md": "55cc70efcaed2ff2de68445914386d44e1c500a939c56c113ff613e18746dc6c",
-      "tasks.md": "c267fc407d5bd47feba8cc08aeb842029db953717c26d5fcb437b8745a6d7e59",
-      "implementation-summary.md": "7efaea3d600ed932c82b0ef7a31d98b04021dcdc101aa18fd945e3a72d981125"
+      "spec.md": "9f5e199e65047fd94202766933f85eb204b9d144740c8323ba636d33ff3e787f",
+      "plan.md": "b9024cbafc16cdecca44c35670fb49035bf646c07f55e17d70107aaf670c7237",
+      "tasks.md": "7de13a5c8090ce016df68eac2ff743ae3f8d7dccc713e7c08556e3fec80c03af",
+      "implementation-summary.md": "df5c748f1decce8e88d6e2b0f394f221da3c5dedfa0b8dfcc43e3ab5ce932f17"
     },
     "last_active_child_id": null,
     "last_active_at": null

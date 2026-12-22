@@ -12,7 +12,7 @@
   "derived": {
     "trigger_phrases": [
       "summary template format",
-      "muesli canonical meeting summary format",
+      "Skilled Transcriber canonical meeting summary format",
       "summary template format plan",
       "summary template format tasks",
       "summary template format implementation summary"
@@ -21,15 +21,15 @@
       "summary",
       "template",
       "format",
-      "muesli",
+      "skilled",
+      "transcriber",
       "canonical",
       "meeting",
       "plan",
       "tasks",
       "implementation",
       "summaries",
-      "followed",
-      "prompt"
+      "followed"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -38,22 +38,8 @@
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      "scripts/render_summary.py",
-      "scripts/file_new_meeting.py",
-      "tests/test_render_summary.py",
-      "tests/test_collect_meetings.py",
-      "assets/config-snapshot/meeting-templates.json",
-      "scripts/collect_meetings.py",
-      "references/templates-and-vocabulary.md",
-      "references/system-map.md",
-      "references/improving-meetings.md",
-      "references/data-model.md",
       "scripts/README.md",
-      "assets/config-snapshot/README.md",
-      "manual-testing-playbook/notes-and-templates/summary-format.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      "references/history-and-open-items.md",
-      "changelog/v1.1.5.0.md"
+      "manual-testing-playbook/manual-testing-playbook.md"
     ],
     "entities": [
       {
@@ -81,75 +67,9 @@
         "source": "derived"
       },
       {
-        "name": "render_summary.py",
-        "kind": "file",
-        "path": "scripts/render_summary.py",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_render_summary.py",
-        "kind": "file",
-        "path": "tests/test_render_summary.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_collect_meetings.py",
-        "kind": "file",
-        "path": "tests/test_collect_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-templates.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/meeting-templates.json",
-        "source": "derived"
-      },
-      {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "improving-meetings.md",
-        "kind": "doc",
-        "path": "references/improving-meetings.md",
-        "source": "derived"
-      },
-      {
-        "name": "data-model.md",
-        "kind": "doc",
-        "path": "references/data-model.md",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
         "path": "scripts/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "summary-format.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/notes-and-templates/summary-format.md",
         "source": "derived"
       },
       {
@@ -159,25 +79,19 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.5.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.5.0.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement Muesli",
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -199,11 +113,83 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Meeting",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Pipeline",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Short",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Discussion Points",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Muesli meeting summaries followed the template prompt loosely: heading levels, section order and owner or speaker grouping varied by meeting, and the Meeting prompt still used the old sections",
+    "causal_summary": "Skilled Transcriber meeting summaries followed the template prompt loosely: heading levels, section order and owner or speaker grouping varied by meeting, and the Meeting prompt still used the old sections",
     "created_at": "2026-12-15T17:03:14Z",
-    "last_save_at": "2026-12-15T22:05:12.493Z",
+    "last_save_at": "2026-12-21T23:51:24.724Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +198,15 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b77977079fd6b0c8ed8bed2cc376c24b5733de24a632b7604b0885a62ab8a986",
+    "source_fingerprint": "sha256:f15eb8b274ed79a74e896af57ef63c75fd60d2aba376b9c7bcf2a00d89276598",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7dcb34b22b9d528cbcb15e91ee367cd7c21e8401b553f67e1c6546f03e5e598c",
-      "plan.md": "5bdc760b71b3d4adbfae524de4507b8b5cb0c6a6d8d96713311898921fdbdd4e",
-      "tasks.md": "b8d12a5e9dfe2037d9f2cb3470c94866f9ee503f706d4d51274e7ff2bce59918",
-      "implementation-summary.md": "d052b32a27376441d5bed0a813db570e982caba359604c3b028b764a18599a1b"
+      "spec.md": "dfab360666b1fa7e1d7c743efedd2f32f2249c17a2c85367f610be29a7b1fe44",
+      "plan.md": "c847b1b64d3af1f64011657658b1610be2aaca2c24917e3eb88bca46059bf0b9",
+      "tasks.md": "37233972009e403466da1417e79a856390e2b6fda48ea0e9518daaf5d6822d99",
+      "implementation-summary.md": "78638dce0027aa04d4e8db52efe2c10d1800eea06031731c4969cef949864a66"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

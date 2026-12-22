@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Muesli library open items"
+title: "Decision Record: Skilled Transcriber library open items"
 description: "Operator decisions and their verbatim answers for this packet."
 trigger_phrases:
   - "003-library-open-items operator decisions"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Decision Record: Muesli library open items
+# Decision Record: Skilled Transcriber library open items
 
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -37,16 +37,16 @@ _memory:
 | Q001 | A meeting whose title names a colleague who did not take part belongs in Roadmap Planning. | Not stated. | None | references/history-and-open-items.md, references/filing.md |
 | Q002 | A misheard name in transcripts is a known colleague, so the vocabulary maps it to that colleague. | Not stated. | None | assets/config-snapshot/custom-words.json, references/templates-and-vocabulary.md |
 | Q003 | Build the post-meeting hook that files each new meeting by the filing rules and turn it on. | Not stated. | None | scripts/file_new_meeting.py, references/filing.md §5 |
-| Q004 | Auto-export each meeting's notes to a local folder inside the Muesli skill folder. | Not stated. | None | T007, spec.md |
+| Q004 | Auto-export each meeting's notes to a local folder inside the Skilled Transcriber skill folder. | Not stated. | None | T007, spec.md |
 | Q005 | The operator renames the daily parent folder to Daily and deletes an empty old daily folder in the app. | Not stated. | None | references/history-and-open-items.md open item 2 |
 | Q006 | Compare models on three clips before any switch of the transcription model. | Not stated. | None | references/improving-meetings.md §4, open item 3 |
-| Q007 | The export folder is meeting-notes/ at the top of the Muesli Meetings folder. | Not stated. | None | T005, T007 |
-| Q008 | Switch the meeting model to cohere-transcribe. Not carried out: Muesli's source does not allow Cohere for meetings. | Not stated. | None | references/cli-capabilities.md, references/improving-meetings.md |
+| Q007 | The export folder is meeting-notes/ at the top of the Skilled Transcriber Meetings folder. | Not stated. | None | T005, T007 |
+| Q008 | Switch the meeting model to cohere-transcribe. Not carried out: Skilled Transcriber's source does not allow Cohere for meetings. | Not stated. | None | references/cli-capabilities.md, references/improving-meetings.md |
 | Q009 | File the five unfiled meetings that match a rule and ask about the sixth. | Not stated. | None | T011 |
 | Q010 | The Development folder should be excluded from MEGA sync. | Not stated. | None | spec.md |
 | Q011 | Test whisper-large-turbo on the same three clips before choosing a meeting model. | Not stated. | Q008 | T012, references/improving-meetings.md |
 | Q012 | The sixth unfiled meeting belongs in Roadmap Planning, beside an earlier one with the same title. | Not stated. | None | T011, references/history-and-open-items.md |
-| Q013 | Keep ~/MEGA/.megaignore as it is: it already excludes the Muesli folder. | Not stated. | Q010 | spec.md |
+| Q013 | Keep ~/MEGA/.megaignore as it is: it already excludes the Skilled Transcriber folder. | Not stated. | Q010 | spec.md |
 | Q014 | New meetings transcribe with parakeet-v3, and dictation keeps parakeet-unified. | It beat parakeet-unified on two of three clips and dropped no words, while cohere cannot run on meetings and Whisper turned one clip into German. | None | T013, spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
@@ -121,7 +121,7 @@ Yes, build it
 
 Question:
 ```text
-Should Muesli auto-export each meeting's notes to a folder?
+Should Skilled Transcriber auto-export each meeting's notes to a folder?
 ```
 
 Options:
@@ -133,7 +133,7 @@ Google Drive folder
 
 Answer:
 ```text
-Local folder inside muesli skill
+Local folder inside Skilled Transcriber skill
 ```
 
 ### Q005
@@ -181,7 +181,7 @@ Compare on 3 clips (Recommended)
 
 Question:
 ```text
-Auto-export goes to a local folder inside the Muesli Meetings folder. Which path?
+Auto-export goes to a local folder inside the Skilled Transcriber Meetings folder. Which path?
 ```
 
 Options:
@@ -200,7 +200,7 @@ meeting-notes/
 
 Question:
 ```text
-Switch Muesli's meeting transcription model? On four clips from four meetings, cohere-transcribe got the most company terms right. The current parakeet-unified misheard the company and product names. Cohere takes about 7 s per minute of audio, against under 1 s now. Only new meetings are affected.
+Switch Skilled Transcriber's meeting transcription model? On four clips from four meetings, cohere-transcribe got the most company terms right. The current parakeet-unified misheard the company and product names. Cohere takes about 7 s per minute of audio, against under 1 s now. Only new meetings are affected.
 ```
 
 Options:
@@ -258,7 +258,7 @@ The whole development folder should be megs ignored
 
 Question:
 ```text
-Muesli can't use cohere-transcribe for meetings: its source allows only the Parakeet, Whisper, Bodhan, Phonon, Apple Speech and Nemotron models. Of the models I tested, parakeet-v3 beat the current parakeet-unified on 2 of 3 clips: the company term right and no dropped words. But it keeps fillers like 'uh' and misheard one company word. What now?
+Skilled Transcriber can't use cohere-transcribe for meetings: its source allows only the Parakeet, Whisper, Bodhan, Phonon, Apple Speech and Nemotron models. Of the models I tested, parakeet-v3 beat the current parakeet-unified on 2 of 3 clips: the company term right and no dropped words. But it keeps fillers like 'uh' and misheard one company word. What now?
 ```
 
 Options:
@@ -298,7 +298,7 @@ Roadmap Planning
 
 Question:
 ```text
-Your ~/MEGA/.megaignore already excludes the Muesli folder. It also excludes most of Development repo by repo, but it deliberately keeps two git-ignored asset folders synced: one in AI Systems and one in another project. Excluding all of Development stops backing those up. What do you want?
+Your ~/MEGA/.megaignore already excludes the Skilled Transcriber folder. It also excludes most of Development repo by repo, but it deliberately keeps two git-ignored asset folders synced: one in AI Systems and one in another project. Excluding all of Development stops backing those up. What do you want?
 ```
 
 Options:
@@ -317,7 +317,7 @@ Keep as is
 
 Question:
 ```text
-Which meeting transcription model should Muesli use for new meetings? Cohere can't be used for meetings, and Whisper turned one clip in three into German. Of the models meetings allow, parakeet-v3 beat the current parakeet-unified on 2 of 3 clips: it got the company term right and dropped no words. But it keeps fillers like 'uh' and misheard one company word.
+Which meeting transcription model should Skilled Transcriber use for new meetings? Cohere can't be used for meetings, and Whisper turned one clip in three into German. Of the models meetings allow, parakeet-v3 beat the current parakeet-unified on 2 of 3 clips: it got the company term right and dropped no words. But it keeps fillers like 'uh' and misheard one company word.
 ```
 
 Options:

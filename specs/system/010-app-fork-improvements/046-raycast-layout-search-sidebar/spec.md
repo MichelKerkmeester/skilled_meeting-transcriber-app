@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 46: raycast-layout-search-sidebar"
-description: "Fourth layout step of the Raycast redesign of muesli: the global search panel trades its chip row for a scope menu and shows one-line keyboard rows with an action bar and a Command-K panel, and the sidebar becomes denser with section headers, counts, a Search row and View menu keys on hover."
+description: "Fourth layout step of the Raycast redesign of Skilled Transcriber: the global search panel trades its chip row for a scope menu and shows one-line keyboard rows with an action bar and a Command-K panel, and the sidebar becomes denser with section headers, counts, a Search row and View menu keys on hover."
 trigger_phrases:
   - "raycast layout search sidebar"
   - "phase 46 raycast"
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/046` at `d5120de` and handed back as `scratch/046.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/046` at `d5120de` and handed back as `scratch/046.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 46 of 46 |
 | **Predecessor** | 045-raycast-layout-timeline-dictations |
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the global search panel, its scope, rows, bar, panel and keys; the expanded and collapsed sidebar, its sections, rows, counts, hints and Search row; the View menu keys the hints name; the New tag look; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, READMEs and fork records. Other screens are not started. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the global search panel, its scope, rows, bar, panel and keys; the expanded and collapsed sidebar, its sections, rows, counts, hints and Search row; the View menu keys the hints name; the New tag look; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, READMEs and fork records. Other screens are not started. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `d5120de`, which carries the first three layout steps.
@@ -67,7 +67,7 @@ These came with the brief and bind the build:
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ gate.sh ~/muesli-recovery/046   (d5120de)
+$ gate.sh ~/transcriber-recovery/046   (d5120de)
 Test run with 2034 tests in 184 suites passed after 50.545 seconds.
 $ checkers (clean d5120de)
 anchors: violations=42   playbook: violations=0   convention sources: violations=21   tests: 0
@@ -98,7 +98,7 @@ Command-1 Dictations, Command-2 Meetings; Command-3 to Command-9 unbound
 | `global-search-layout.swift` | Create | Scope, rows, count line, panel items, key routing |
 | `global-search-panel.swift` | Modify | Scope menu, one-line rows, action bar, action panel and its keys, caret back to the field |
 | `sidebar-order.swift`, `sidebar-view.swift`, `new-feature-badge.swift` | Modify | Sections, shortcuts, row accessory, drop rule, 32 point rows, Search row, gray New tag |
-| `app-delegate.swift`, `muesli-controller.swift`, `muesli-list-components.swift` | Modify | View menu from the shortcut list, the route it calls, a highlighted subtitle on the shared row |
+| `app-delegate.swift`, `controller.swift`, `list-components.swift` | Modify | View menu from the shortcut list, the route it calls, a highlighted subtitle on the shared row |
 | `global-search-layout-tests.swift`, `sidebar-layout-tests.swift`, `screenshot-reference-render-tests.swift`, `scripts/fork.sh` | Create / Modify | Five suites, two new shots and the search shots at the panel's size, suites registered |
 | Catalog, playbook, design reference, user guide, READMEs, fork records, screenshots | Modify / Create | Records |
 <!-- /ANCHOR:scope -->

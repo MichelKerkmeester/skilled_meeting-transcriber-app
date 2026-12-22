@@ -48,19 +48,16 @@
       "goal.md",
       "implementation-summary.md",
       "app/scripts/run_ci_test_shard.sh",
-      "scripts/fork.sh",
-      "references/app/credential-storage.md",
-      "references/app/meeting-chat-architecture.md",
       "app/changelog/v0.1.1.0.md",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "app/muesli-native/sources/muesli-native-app/llm-backend-option.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift",
-      "app/muesli-native/sources/muesli-core/credential-vault.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "app/muesli-native/tests/muesli-tests/README.md",
-      "app/database-schema.md"
+      "app/native/sources/native-app/llm-backend-option.swift",
+      "app/native/sources/native-app/settings-definitions.swift",
+      "app/native/sources/transcriber-core/credential-vault.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/native/tests/transcriber-tests/README.md",
+      "app/database-schema.md",
+      "app/design-system/design-system.html",
+      "app/assets/screenshots/screens/dark/27b-settings-dictation-provider-menu.png",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -106,81 +103,63 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "credential-storage.md",
-        "kind": "doc",
-        "path": "references/app/credential-storage.md",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-chat-architecture.md",
-        "kind": "doc",
-        "path": "references/app/meeting-chat-architecture.md",
-        "source": "derived"
-      },
-      {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
         "name": "llm-backend-option.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/llm-backend-option.swift",
+        "path": "app/native/sources/native-app/llm-backend-option.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-settings-definitions.swift",
+        "name": "settings-definitions.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift",
+        "path": "app/native/sources/native-app/settings-definitions.swift",
         "source": "derived"
       },
       {
         "name": "credential-vault.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/credential-vault.swift",
+        "path": "app/native/sources/transcriber-core/credential-vault.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "app/muesli-native/tests/muesli-tests/README.md",
+        "path": "app/native/tests/transcriber-tests/README.md",
         "source": "derived"
       },
       {
         "name": "database-schema.md",
         "kind": "doc",
         "path": "app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "design-system.html",
+        "kind": "file",
+        "path": "app/design-system/design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "27b-settings-dictation-provider-menu.png",
+        "kind": "file",
+        "path": "app/assets/screenshots/screens/dark/27b-settings-dictation-provider-menu.png",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -206,11 +185,29 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "OpenRouter appeared as a first-class provider across the app: its own auth manager and OAuth flow, a transcription client, a dictation provider choice, a summary backend, a transcript cleanup source, a model catalog fetch, Settings and onboarding rows, a dedicated credential store, a status bar submenu, analytics labels and CLI summary support",
     "created_at": "2026-12-19T03:36:45.957Z",
-    "last_save_at": "2026-12-19T03:39:58.526Z",
+    "last_save_at": "2026-12-21T23:51:17.679Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1ad90e2f1c2d43f1ff51ff7e701a950d2745a66490a8490b22c35c1bc394e42d",
+    "source_fingerprint": "sha256:eafddc846ceb8e88232dbbef4fa937e0402c151436405b386c710c26529b5fe4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4f34a54531c6fab05b1bd5ec9c1fb92a52493cea464818b29d7706eb4cc41563",
-      "plan.md": "d9493626a1a1bf452c427b616f0dfd033964844c7131e92ddcddbd46006cd7cf",
-      "tasks.md": "e27ef2047ac441f8ed5465b758bfdbc7dd27a1132b1fb8d7c9c5ad11d6c0772e",
-      "implementation-summary.md": "917968dca48630a9ad0a03109d5d7cfc2da18512cab8a13b9ec0086bead292e4"
+      "spec.md": "c946e7b4d9540893a01c79f4380f6c932eea484f6fe4456bfb26625d9120739a",
+      "plan.md": "e41d1336ecfbc51b8f998dc83d4a28cd2b29729571c3cd12efe0ca868c75c8f7",
+      "tasks.md": "778e00a6f2d921e4e64bf0291377d4bb6e6e52196e3fd2b81a951ab8c169e3ca",
+      "implementation-summary.md": "4cfb1bef7ce40ecfc456939e5ace3ac0da5eb8ae00f40953d31467f751255eb0"
     },
     "last_active_child_id": null,
     "last_active_at": null

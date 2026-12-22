@@ -3,7 +3,7 @@ title: "Implementation Summary"
 description: "The gaps an independent review found in the Raycast fidelity pass are closed at the mockup numbers: a one-line live card footer, content at the window's top edge, iCloud in Command-K, a 620 point fitted search panel, a 196 point sidebar, the mockup selection plate with Ash accessories, the notes rhythm, short search dates, the coral diamond and one tag per Timeline row, handed back as a patch on 855f64e, landed through later packets, and closed on 2026-12-18 in the recB lane as done."
 trigger_phrases:
   - "raycast layout review fixes implementation summary"
-  - "muesli design review fixes summary"
+  - "Skilled Transcriber design review fixes summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,11 +15,11 @@ _memory:
     next_safe_action: "Operator runs the real-window titlebar strip check on macOS 14 and the side-by-side image review"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/dashboard-root-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/global-search-panel.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notes-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift"
+      - "transcriber-app/native/sources/native-app/dashboard-root-view.swift"
+      - "transcriber-app/native/sources/native-app/list-components.swift"
+      - "transcriber-app/native/sources/native-app/global-search-panel.swift"
+      - "transcriber-app/native/sources/native-app/meeting-notes-view.swift"
+      - "transcriber-app/native/sources/native-app/sidebar-view.swift"
     completion_pct: 95
     open_questions: []
     answered_questions: []
@@ -68,9 +68,9 @@ Timeline rows carry at most one gray tag; the leading glyph names the kind, with
 
 See `scratch/051.patch.files.txt`. Code: 16 sources and 7 test files. Docs: 29 catalog entries (most are anchor line moves), one playbook file, the screen index and contact sheet. Pictures: 30 screens and 4 components. 89 files in all, against `855f64e`. Pictures: 59 screens and 4 components.
 
-Shared files other designers also read: `muesli-list-components.swift`, `muesli-theme.swift`, `dashboard-root-view.swift`, `sidebar-view.swift`, `markdown-rich-text-editor.swift`, `dashboard-icloud-sync-button.swift`, `window-appearance-tests.swift`, `muesli-color-roles-tests.swift`, `screenshot-reference-render-tests.swift`, the screen index and contact sheet. The People, Settings, Models and Chat pictures changed only through the sidebar width and logo.
+Shared files other designers also read: `list-components.swift`, `theme.swift`, `dashboard-root-view.swift`, `sidebar-view.swift`, `markdown-rich-text-editor.swift`, `dashboard-icloud-sync-button.swift`, `window-appearance-tests.swift`, `color-roles-tests.swift`, `screenshot-reference-render-tests.swift`, the screen index and contact sheet. The People, Settings, Models and Chat pictures changed only through the sidebar width and logo.
 
-Landed through later packets. Some areas were later replaced on purpose: 052-raycast-layout-user-feedback-1 replaced the plain-line pane agenda with markdown, 054-raycast-shared-search replaced the system-sheet search panel with a fading overlay, 061-component-library/002-atoms replaced `TimelineStatlineSwitchStyle` with shared `MuesliSwitchStyle`, and 053 plus the later palette moved surfaces to the warm ladder, which made the column-shade difference moot. 074 flattened the paths, 078 renamed the app and 076/108 retired the repin and rewrote history, so the 855f64e hand-back is stale.
+Landed through later packets. Some areas were later replaced on purpose: 052-raycast-layout-user-feedback-1 replaced the plain-line pane agenda with markdown, 054-raycast-shared-search replaced the system-sheet search panel with a fading overlay, 061-component-library/002-atoms replaced `TimelineStatlineSwitchStyle` with shared `TranscriberSwitchStyle`, and 053 plus the later palette moved surfaces to the warm ladder, which made the column-shade difference moot. 074 flattened the paths, 078 renamed the app and 076/108 retired the repin and rewrote history, so the 855f64e hand-back is stale.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -110,7 +110,7 @@ Each review item was taken with its file and line, checked against the mockup CS
 | Baseline gate at `855f64e` | Coordinator: 2068 tests in 191 suites |
 | Final gate 1 | `Test run with 2078 tests in 191 suites passed after 50.834 seconds.` |
 | Final gate 2 | `Test run with 2078 tests in 191 suites passed after 58.327 seconds.` (+10 new tests, none missing) |
-| Build | `ok    .../muesli-fork-recovery-051/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Build | `ok    .../transcriber-fork-recovery-051/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Checkers | anchors 42 (no finding outside the `855f64e` set), playbook 0, convention 21 and 0 |
 | Screenshot set | `check_set.py`: `RESULT: PASS`, 105 pictures, none blank |
 | Render | `wrote 105 pictures`; 34 copied |
@@ -134,5 +134,5 @@ Each review item was taken with its file and line, checked against the mockup CS
 ### Operator items
 
 1. The real-window check on macOS 14 of clicks and drag or double-click in the transparent titlebar strip (review 4.4 must-fix). Never ticked here.
-2. The side-by-side image review in `~/muesli-recovery/051-work/sbs/` (SC-001, AC-001), which is outside the repo. Never ticked here.
+2. The side-by-side image review in `~/transcriber-recovery/051-work/sbs/` (SC-001, AC-001), which is outside the repo. Never ticked here.
 <!-- /ANCHOR:limitations -->

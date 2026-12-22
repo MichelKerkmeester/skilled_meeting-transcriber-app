@@ -20,7 +20,9 @@
       "licence notice reduction plan",
       "specs and docs scrub tasks",
       "whole tree zero hit tasks",
-      "specs and docs scrub acceptance criteria"
+      "specs and docs scrub acceptance criteria",
+      "phase 010 implementation summary",
+      "specs and docs scrub implementation summary"
     ],
     "key_topics": [
       "specs",
@@ -37,15 +39,27 @@
       "zero"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       "scripts/done-check.sh",
+      "sk-cli--skilled-transcriber/ROUTER.md",
+      "sk-cli--skilled-transcriber/SKILL.md",
+      "sk-cli--skilled-transcriber/assets/README.md",
+      "sk-cli--skilled-transcriber/assets/config-snapshot/README.md",
+      "sk-cli--skilled-transcriber/assets/config-snapshot/custom-words.json",
       "app/.gitignore",
+      "app/maintenance/markers.json",
       "scripts/check_licenses.sh",
+      "scratch/local-folder-map.tsv",
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
+      "sk-cli--skilled-transcriber/scripts/collect_meetings.py",
+      "sk-cli--skilled-transcriber/scripts/status.sh",
       "app/scripts/README.md"
     ],
     "entities": [
@@ -74,9 +88,39 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "ROUTER.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/ROUTER.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "sk-cli--skilled-transcriber/assets/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "custom-words.json",
+        "kind": "config",
+        "path": "sk-cli--skilled-transcriber/assets/config-snapshot/custom-words.json",
         "source": "derived"
       },
       {
@@ -86,15 +130,45 @@
         "source": "derived"
       },
       {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "app/maintenance/markers.json",
+        "source": "derived"
+      },
+      {
         "name": "check_licenses.sh",
         "kind": "script",
         "path": "scripts/check_licenses.sh",
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/scripts/README.md",
+        "name": "local-folder-map.tsv",
+        "kind": "file",
+        "path": "scratch/local-folder-map.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
+        "kind": "script",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
+        "name": "collect_meetings.py",
+        "kind": "file",
+        "path": "sk-cli--skilled-transcriber/scripts/collect_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "sk-cli--skilled-transcriber/scripts/status.sh",
         "source": "derived"
       },
       {
@@ -132,85 +206,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Rename",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Children 001 to 009 remove the inherited name from code, paths, identity values, downloads and active docs, but the whole-tree count at head `d0eb685a` is still 1130 tracked paths and 50578 case-insensitive content occurrences on 34070 lines in 2911 files",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-20T11:40:53.134Z",
+    "last_save_at": "2026-12-22T01:03:03.367Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:31e86204a201a95a940e0fe21e4e428d17f301f7371407af623fa2f032c0ada8",
+    "source_fingerprint": "sha256:82f7ff07a5081b81ef2bbdb40c4e8994d5af24c3f7d5eb45692adb889f33561c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ef0f1b4f10e0681f15b685fe6035323ec6107e57b79800e5f87126ff096e5dda",
-      "plan.md": "dc7b971973efd68ff4e7504388a855609a8ce24c1837af481f6d7a25606fc8a4",
-      "tasks.md": "6b3c831e28a559d04e1d46decd932638dac87351ca942f6cf467e83a761558fc"
+      "spec.md": "fd05f176b853d6625ec9f51d64b6d0c0f87d9ea46f526af1b90ed81baf06a7f2",
+      "plan.md": "5fd4e19750f96dd7f38be3c544a36a8b87b103ecf96b14163ba4579883488827",
+      "tasks.md": "685f63b5eadbaa86958c49a45bc444f5568f113d34b48dffa5304ee2f2ffa1ac",
+      "implementation-summary.md": "654c0f5cfc6a554f3f60a6c48503e335c38495b6dcd557cdd61c2a1d406a15a1"
     },
     "last_active_child_id": null,
     "last_active_at": null

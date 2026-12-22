@@ -42,8 +42,8 @@ report "$leg" "the 086 research names $folder in the phased port plan"
 
 # 4. Build leg. Planned, not built.
 leg=0
-[ -s app/muesli-native/sources/muesli-native-app/overlay-artwork/shader-background.swift ] && leg=1
-report "$leg" "the shader layer exists at app/muesli-native/sources/muesli-native-app/overlay-artwork/shader-background.swift (planned, not built)"
+[ -s app/native/sources/native-app/overlay-artwork/shader-background.swift ] && leg=1
+report "$leg" "the shader layer exists at app/native/sources/native-app/overlay-artwork/shader-background.swift (planned, not built)"
 
 # 5. Build leg. Planned, not built.
 leg=0

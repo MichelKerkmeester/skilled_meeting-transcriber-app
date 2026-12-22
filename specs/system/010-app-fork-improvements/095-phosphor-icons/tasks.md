@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline and reading
 
-- [x] T001 q087 passed its gates: 3065 tests in 274 suites twice, per `~/muesli-recovery/builds/q087-summary.md`. The clone starts from its head `7cdc8ff2`
+- [x] T001 q087 passed its gates: 3065 tests in 274 suites twice, per `~/transcriber-recovery/builds/q087-summary.md`. The clone starts from its head `7cdc8ff2`
 - [x] T002 `decision.md`, `mapping.tsv`, `research/inventory.md`, `research/phosphor.md`, the mockups and the 107 architecture analysis read in full
 - [x] T003 Checker baseline at `7cdc8ff2`: catalog 278 entries and one known agent-terminal finding, playbook 278 and 0, convention 0, README images PASS
 <!-- /ANCHOR:phase-1 -->
@@ -50,9 +50,9 @@ contextType: "implementation"
 
 - [x] T006 Checked in 200 Phosphor names in bold, fill and regular under `app/ai-elements-swift/upstream/phosphor/` with a 600-file SHA-256 manifest
 - [x] T007 Rewrote `generate_icons.py` for filled outlines, smooth cubic and quadratic segments and strict view box and name checks, regenerated `ai-icon.swift` with 200 cases and three weights
-- [x] T008 Added `AIIconImage` cached template images, the four glyph tokens and three weight roles in `MuesliTheme`, and the three new glyph sizes in `tokens/tokens.json`
+- [x] T008 Added `AIIconImage` cached template images, the four glyph tokens and three weight roles in `TranscriberTheme`, and the three new glyph sizes in `tokens/tokens.json`
 - [x] T009 Added the Phosphor MIT licence in app resources and package licences, the About acknowledgement, the `THIRD-PARTY-NOTICES` row and both `NOTICE` files
-- [x] T010 Added `MuesliIcon`, `MuesliStoredIcon`, `MuesliGlyphImage`, the `MuesliGlyphWeight` and `MuesliIconBadge` enums and the 255-row `muesli-glyph-translation.swift` generated from `mapping.tsv`
+- [x] T010 Added `TranscriberIcon`, `TranscriberStoredIcon`, `TranscriberGlyphImage`, the `TranscriberGlyphWeight` and `TranscriberIconBadge` enums and the 255-row `glyph-translation.swift` generated from `mapping.tsv`
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -60,9 +60,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-4 -->
 ## Phase 4: Slices 3 to 8, the migration
 
-- [x] T011 Routed the shared renderers through the translator: `MuesliActionRow`, `MuesliEmptyState`, `menuLabelSymbol`, the sidebar row helpers, `MuesliBadge` and `MuesliListRow`
+- [x] T011 Routed the shared renderers through the translator: `TranscriberActionRow`, `TranscriberEmptyState`, `menuLabelSymbol`, the sidebar row helpers, `TranscriberBadge` and `TranscriberListRow`
 - [x] T012 Moved chat and AI elements to Phosphor and removed Lucide artwork, its coverage JSON, its audit script, its licence file and its notices
-- [x] T013 Moved the main window screens, the chat views, the AppKit and floating surfaces and the 088 to 093 pages to `MuesliIcon`, `MuesliStoredIcon` and `MuesliGlyphImage`
+- [x] T013 Moved the main window screens, the chat views, the AppKit and floating surfaces and the 088 to 093 pages to `TranscriberIcon`, `TranscriberStoredIcon` and `TranscriberGlyphImage`
 - [x] T014 Retired `iconSmall`, `iconMedium` and `iconLarge`, and added the `Image(systemName:)` and `NSImage(systemSymbolName:)` convention guard with the App Shortcuts, `apple.logo` and translator fallback allowlist
 <!-- /ANCHOR:phase-4 -->
 
@@ -71,7 +71,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-5 -->
 ## Phase 5: Design system and docs
 
-- [x] T015 `components.json`: Icon (Tier 1, weight and badge axes) and Stored icon (Tier 1) entries, and `MuesliGlyphImage` as an internal helper
+- [x] T015 `components.json`: Icon (Tier 1, weight and badge axes) and Stored icon (Tier 1) entries, and `TranscriberGlyphImage` as an internal helper
 - [x] T016 README Icons section and Icon and Stored icon entries under the five headings naming Phosphor Icons 2.1.1 and Untitled UI leading-icon slots, HTML Icons section generated from `mapping.tsv` and the Icon and Stored icon anchor entries, mapping ledger and token rows
 - [x] T017 Catalog entry `app-shell/phosphor-icons.md`, root catalog section and fork table, `app/fork/features.tsv` row, playbook MUE-279 and root entry, changelog, README and ARCHITECTURE
 - [x] T018 Anchors re-anchored after the line shifts and the checkers at baseline

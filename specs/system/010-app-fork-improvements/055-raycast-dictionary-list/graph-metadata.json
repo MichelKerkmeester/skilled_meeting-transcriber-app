@@ -45,8 +45,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -83,12 +82,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -192,11 +185,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Every Dictionary row showed two always-visible boxed inputs, a threshold dropdown, a tag button and a trash button, under a boxed search, a sort picker and three filter dropdowns, with a page title and a Suggestions card above",
     "created_at": "2026-12-12T16:00:00.000Z",
-    "last_save_at": "2026-12-18T20:10:02.318Z",
+    "last_save_at": "2026-12-21T23:51:01.519Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,14 +206,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:848d6192e204186f26f8a173476872c0b98a0fc3c3640b6647873a3848d41e62",
+    "source_fingerprint": "sha256:3dfedcbe52b1de0b9f064c58ce73afa9de69e77ae8bf159f30179b74bc798d99",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "19d2b57983890044be226e76cec0dc294b441d55d808b62aa3c08a8411763b89",
-      "plan.md": "1a36a5febeee9aa4b216033dfe79502bb4be84f097be710125286f78982a33fb",
-      "tasks.md": "cb5036e814d300954a72dcd89044bd040c5df1724fdb3f7c834557e3cc06ed76",
+      "spec.md": "2b0f79510bc4161e1970665571e091de547e9f94776f5ba27c9e186cf83328d7",
+      "plan.md": "d9350f707057e642191501db33b95b8768e89dbac79fcccbb40608b53ecbf62d",
+      "tasks.md": "50ddefbb3e72a05edf0db71cdc7b1ef48118916f67ce14dd5ed6e1a9a93a61ab",
       "decision-record.md": "a0d0d887748a56240db4a9b81ff270fd1d49758ac53675d7efecf5b13830bf83",
-      "implementation-summary.md": "042698dd28807c1cf59f1d2128058d98bb06f78544199e8562349515804261e5"
+      "implementation-summary.md": "77df90d90b2316d7f214c4dc13a812679d0389fce8ffadf1eda71d3f93624129"
     },
     "last_active_child_id": null,
     "last_active_at": null

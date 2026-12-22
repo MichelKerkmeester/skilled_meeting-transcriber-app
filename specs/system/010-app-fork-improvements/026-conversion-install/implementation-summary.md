@@ -53,7 +53,7 @@ The whole conversion is proven in one pass and the cost of an upstream update is
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/fork/README.md` | Modified | Section 4 holds the measured cost and three more manual points. One change row |
+| `transcriber-app/fork/README.md` | Modified | Section 4 holds the measured cost and three more manual points. One change row |
 | `references/history-and-open-items.md` | Modified | One dated line |
 | `scratch/whole-app.txt`, `scratch/repin-drill.txt` | Created | The proof and the drill record |
 | `decision-record.md` | Created | ADR-001, the comparison criterion |
@@ -94,7 +94,7 @@ The orchestrating session ran every check itself. DeepSeek workers on `go` and `
 | Tool tests, shell | 318 `OK`. `bash -n` and `shellcheck` print nothing |
 | Gate, build | 906 tests in 43 suites passed. Build `ok` line with `Shortcuts metadata` |
 | Review | pt-21: 0 P0, 0 P1, 4 P2 |
-| RecB lane re-check 2026-12-18 | The gate-stability test fix is present at HEAD (`app/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift:258`) and the validator on this folder prints RESULT: PASSED |
+| RecB lane re-check 2026-12-18 | The gate-stability test fix is present at HEAD (`app/native/tests/transcriber-tests/feedback-capture-transcript-tests.swift:258`) and the validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---

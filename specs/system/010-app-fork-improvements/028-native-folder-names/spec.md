@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 28: native-folder-names"
-description: "36 folders under muesli-app/native carry a capital letter. This phase renames each to kebab-case by the operator's decision of 2026-12-07, sets the folder of every SwiftPM target with path: and updates every reference to a native path."
+description: "36 folders under transcriber-app/native carry a capital letter. This phase renames each to kebab-case by the operator's decision of 2026-12-07, sets the folder of every SwiftPM target with path: and updates every reference to a native path."
 trigger_phrases:
   - "native folder names"
   - "phase 28 native folder names"
@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 28 of 28 by number. It runs after phase 020 and before phase 021 |
 | **Predecessor** | 020-test-sources |
 | **Successor** | 021-readmes-architecture |
-| **Handoff Criteria** | Two commits are on `main`: one that only moves 815 files with identical content and one that updates the references. No folder under `muesli-app/native` holds a capital letter, `renames.json` holds 857 entries, the whole filter list passes with the same test names, `bash scripts/fork.sh build` ends with its `ok` line and `delta_check` prints `delta=same files=69` |
+| **Handoff Criteria** | Two commits are on `main`: one that only moves 815 files with identical content and one that updates the references. No folder under `transcriber-app/native` holds a capital letter, `renames.json` holds 857 entries, the whole filter list passes with the same test names, `bash scripts/fork.sh build` ends with its `ok` line and `delta_check` prints `delta=same files=69` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 28** of the Muesli app fork improvements specification. It applies the kebab-case rule to the folders under `muesli-app/native`. Phase 015 renamed the Swift files and left the folders alone. On 2026-12-07 the operator decided that no folder under `native/` may hold a capital letter. The phase has the number 28 because it was added last. It runs right after phase 020 and before phase 021, so the READMEs, the catalog and the upstream tool of the later phases are written for final paths.
+This is **Phase 28** of the Skilled Transcriber app fork improvements specification. It applies the kebab-case rule to the folders under `transcriber-app/native`. Phase 015 renamed the Swift files and left the folders alone. On 2026-12-07 the operator decided that no folder under `native/` may hold a capital letter. The phase has the number 28 because it was added last. It runs right after phase 020 and before phase 021, so the READMEs, the catalog and the upstream tool of the later phases are written for final paths.
 
-**Scope Boundary**: The names of 36 folders under `muesli-app/native`, the 815 tracked files that move with them, and every place that names one of those folders as a path: two package manifests, the xcodegen project file, six test files, three app sources that look up a bundled folder, build scripts, documents, the rename map, the delta file, `scripts/fork.sh` and one reference file of this system. No Swift module, target, product, package or type is renamed. No file is renamed. No file content changes besides those paths.
+**Scope Boundary**: The names of 36 folders under `transcriber-app/native`, the 815 tracked files that move with them, and every place that names one of those folders as a path: two package manifests, the xcodegen project file, six test files, three app sources that look up a bundled folder, build scripts, documents, the rename map, the delta file, `scripts/fork.sh` and one reference file of this system. No Swift module, target, product, package or type is renamed. No file is renamed. No file content changes besides those paths.
 
 **Dependencies**:
 - Phase 013 for `kebab_names.py`, `logic_diff.py` with `--renames` and `convention_check.py`
@@ -47,7 +47,7 @@ This is **Phase 28** of the Muesli app fork improvements specification. It appli
 
 **Deliverables**:
 - Commit 1 on `main`: 815 moves, every one with identical content
-- Commit 2 on `main`: the reference updates in 63 files, the ten notice lines among them, `renames.json` with 857 entries, `fork-delta.txt` with 69 lines, two small changes to `kebab_names.py` with their tests, the folder rule in `muesli-app/fork/code-conventions.md`, a row in the change table of `muesli-app/fork/README.md` and a dated timeline line
+- Commit 2 on `main`: the reference updates in 63 files, the ten notice lines among them, `renames.json` with 857 entries, `fork-delta.txt` with 69 lines, two small changes to `kebab_names.py` with their tests, the folder rule in `transcriber-app/fork/code-conventions.md`, a row in the change table of `transcriber-app/fork/README.md` and a dated timeline line
 - `scratch/proof.txt` with the output lines of every check, and `scratch/commit.txt` with both commit ids, the second on the last line
 - A short fan-out review of two lineages, as a new part under `specs/system/013-phase-reviews/review/`, run in a scratch clone before the commits
 - No new test suite and no change to `TEST_FILTERS`
@@ -69,15 +69,15 @@ This is **Phase 28** of the Muesli app fork improvements specification. It appli
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The fork declares kebab-case for its Swift file names. The folders that hold those files still carry the names upstream gave them: `MuesliNative`, `Sources`, `MuesliCore`, `Resources`. A path such as `native/MuesliNative/Sources/MuesliCore/custom-word-matcher.swift` mixes two conventions. SwiftPM finds a target by its folder name, the build scripts and the gate command name the package folder, and 197 lines of scripts, tests and documents name a native path.
+The fork declares kebab-case for its Swift file names. The folders that hold those files still carry the names upstream gave them: `TranscriberNative`, `Sources`, `TranscriberCore`, `Resources`. A path such as `native/TranscriberNative/Sources/TranscriberCore/custom-word-matcher.swift` mixes two conventions. SwiftPM finds a target by its folder name, the build scripts and the gate command name the package folder, and 197 lines of scripts, tests and documents name a native path.
 
 ### Purpose
-No folder under `muesli-app/native` holds a capital letter, every reference follows, the history of each file stays readable through one pure rename commit and the rename map lets an upstream update find each file and each folder.
+No folder under `transcriber-app/native` holds a capital letter, every reference follows, the history of each file stays readable through one pure rename commit and the rename map lets an upstream update find each file and each folder.
 
 ### Rules Applied
-- The operator's decision of 2026-12-07: folders under `muesli-app/native` must not have capital letters. The answer `Rename all, new phase` covers every capitalized folder, sets `path:` in `Package.swift` and `project.yml` and keeps the Swift module and target names.
+- The operator's decision of 2026-12-07: folders under `transcriber-app/native` must not have capital letters. The answer `Rename all, new phase` covers every capitalized folder, sets `path:` in `Package.swift` and `project.yml` and keeps the Swift module and target names.
 - The operator's answer `028, run before 021` fixes the folder name of this phase and its place in the order.
-- Naming: "Each surface and language has a convention. Follow the convention the repository or its surface declares, and do not invent your own." (`.skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md` section 2). The fork declares kebab-case, and this phase adds the folder rule to `muesli-app/fork/code-conventions.md`.
+- Naming: "Each surface and language has a convention. Follow the convention the repository or its surface declares, and do not invent your own." (`.skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md` section 2). The fork declares kebab-case, and this phase adds the folder rule to `transcriber-app/fork/code-conventions.md`.
 - The folder rule is the kebab rule of `kebab_names.py`, applied to each folder name that holds a capital. A folder name without a capital stays. The exact results are the 36 rows of `scratch/folder-map.tsv`.
 - Vendored folders are renamed too, since the answer says all. The content of vendored files stays untouched, by the answer to question Q8 of `../spec.md`.
 - License text stays byte for byte, by goal decision D6 of `../goal.md`. Ten license and notice lines name a renamed folder. By the operator's answer of 2026-12-07 to question 1, `Change path words only`, the folder path in those lines changes and no other word does. No file under a `licenses/` folder and no `LICENSE` file changes.
@@ -86,23 +86,23 @@ No folder under `muesli-app/native` holds a capital letter, every reference foll
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ LC_ALL=C find muesli-app/native -type d -name '*[A-Z]*' | wc -l   # 2026-12-07 at commit 8bb16c7
+$ LC_ALL=C find transcriber-app/native -type d -name '*[A-Z]*' | wc -l   # 2026-12-07 at commit 8bb16c7
 36
-$ find muesli-app/native -type d | wc -l
+$ find transcriber-app/native -type d | wc -l
 46   # the same find without LC_ALL=C also prints 46, because this locale lets [A-Z] match lowercase letters
-$ git ls-files muesli-app/native | wc -l
+$ git ls-files transcriber-app/native | wc -l
 815
-$ git status --short --ignored -- muesli-app/native | wc -l
+$ git status --short --ignored -- transcriber-app/native | wc -l
 0   # no untracked and no ignored file, so an emptied folder can be deleted
 $ python3 -I scratch/native_folders.py "$PWD" scratch
 folders=36 files=815 case-only-paths=0 collisions=0
-$ grep -c 'path:' muesli-app/native/*/Package.swift muesli-app/native/*/project.yml
-AIElementsSwift/Package.swift:0  MuesliXcode/project.yml:2  MuesliNative/Package.swift:12
+$ grep -c 'path:' transcriber-app/native/*/Package.swift transcriber-app/native/*/project.yml
+AIElementsSwift/Package.swift:0  TranscriberXcode/project.yml:2  TranscriberNative/Package.swift:12
 $ python3 -I scratch/find_refs.py "$PWD" scratch/folder-map.tsv | wc -l
 1816 lines in 72 files: 1663 hold a native path or a chain of two folder names, 153 hold one folder name next to a slash
 
 Rehearsal in a throwaway copy of the tracked tree, moves committed first:
-$ python3 -I muesli-app/fork/conversion/kebab_names.py apply scratch/file-moves.json muesli-app
+$ python3 -I transcriber-app/fork/conversion/kebab_names.py apply scratch/file-moves.json transcriber-app
 applied=815   # git shows 815 lines R100 and 0 others. 26 empty old folders are deleted afterwards
 $ git grep -I -l -e '' -- . <the exclusions of plan.md> | wc -l
 1007
@@ -110,19 +110,19 @@ $ python3 -I scratch/rewrite_refs.py rewrite scratch/folder-map.tsv scratch/hand
 rewritten=59 replacements=197 hand=42
 $ python3 -I scratch/rewrite_refs.py verify scratch/folder-map.tsv scratch/hand-edits.tsv . HEAD scratch/rewrite-files.txt
 path_only=ok files=59   # with one hand row removed it prints path_only=failed
-$ python3 -I scratch/update_rename_map.py muesli-app/fork/conversion/renames.json scratch/file-moves.json scratch/folder-map.tsv
+$ python3 -I scratch/update_rename_map.py transcriber-app/fork/conversion/renames.json scratch/file-moves.json scratch/folder-map.tsv
 entries=857 changed=706 files-added=109 folders-added=36
 $ logic_diff.py --repo . --base <before the moves> --head <the moves> --renames scratch/repo-moves.json
 logic_changes=0 files_checked=815   # without the map: logic_changes=1630 files_checked=1630
-$ logic_diff.py --repo . --base <the moves> --worktree --renames muesli-app/fork/conversion/renames.json
+$ logic_diff.py --repo . --base <the moves> --worktree --renames transcriber-app/fork/conversion/renames.json
 logic_changes=26 files_checked=61   # 24 files under the byte rule, kebab_names.py and the UI package manifest
-$ convention_check.py muesli-app
+$ convention_check.py transcriber-app
 violations=0
-$ python3 -I -m unittest discover -s muesli-app/fork/conversion -p "test_*.py"
+$ python3 -I -m unittest discover -s transcriber-app/fork/conversion -p "test_*.py"
 Ran 244 tests, OK
-$ kebab_names.py dangling muesli-app
+$ kebab_names.py dangling transcriber-app
 dangling=107   # the same count as on the tree today
-$ logic_diff.py --old-dir <upstream base> --new-dir muesli-app --renames renames.json --write <file>
+$ logic_diff.py --old-dir <upstream base> --new-dir transcriber-app --renames renames.json --write <file>
 69 lines after about 12 minutes: the 38 upstream lines and the 15 only-old lines of today,
 one new line native/AIElementsSwift/Package.swift, and the 15 only-new lines with their new folders
 $ swift test in the copied UI package under its new folder names
@@ -156,10 +156,10 @@ xcodegen not found
 ### Out of Scope
 - Swift module, target, product and package names - a renamed module is an API change, and the operator's answer keeps them
 - File names - no file is renamed. `Package.swift`, `project.yml`, `main.m` and every resource file keep their names
-- Folders outside `muesli-app/native` - the decision names `native/`
+- Folders outside `transcriber-app/native` - the decision names `native/`
 - The names of the resource bundles and of the built binaries - SwiftPM derives them from the package and target names, which stay
 - `Contents/Resources` and other paths inside the built app bundle - they are the layout macOS expects
-- The `remove` list of `muesli-app/fork/UPSTREAM.json` - it names upstream paths
+- The `remove` list of `transcriber-app/fork/UPSTREAM.json` - it names upstream paths
 - The timeline lines of `references/history-and-open-items.md` and the row for phase 015 in the fork README - a dated record is not rewritten
 - The text of every license file. The files under the two `licenses/` folders and every `LICENSE` file move unchanged and are never rewritten
 - `xcodegen` itself. It is not installed on this Mac, and this phase installs nothing
@@ -171,24 +171,24 @@ Source paths are relative to the system folder. New paths are given. Counts were
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| 815 tracked files under `muesli-app/native` | Move | Into the kebab-case folders of `scratch/folder-map.tsv`, content identical. Commit 1 |
-| `muesli-app/native/muesli-native/Package.swift` | Modify | 11 `path:` lines, the package dependency path, 8 `.copy("resources/...")` entries and `package: "ai-elements-swift"` in the product line |
-| `muesli-app/native/ai-elements-swift/Package.swift` | Modify | Two new `path:` arguments and `.copy("resources")` |
-| `muesli-app/native/muesli-xcode/project.yml` | Modify | The two `path:` lines |
-| 3 app sources: `med-asr-license.swift`, `muesli-history-skill.swift`, `app-fonts.swift` | Modify | Four string literals that name a bundled folder: `med-asr` twice, `skills/` and `fonts` |
+| 815 tracked files under `transcriber-app/native` | Move | Into the kebab-case folders of `scratch/folder-map.tsv`, content identical. Commit 1 |
+| `transcriber-app/native/Package.swift` | Modify | 11 `path:` lines, the package dependency path, 8 `.copy("resources/...")` entries and `package: "ai-elements-swift"` in the product line |
+| `transcriber-app/native/ai-elements-swift/Package.swift` | Modify | Two new `path:` arguments and `.copy("resources")` |
+| `transcriber-app/native/xcode/project.yml` | Modify | The two `path:` lines |
+| 3 app sources: `med-asr-license.swift`, `history-skill.swift`, `app-fonts.swift` | Modify | Four string literals that name a bundled folder: `med-asr` twice, `skills/` and `fonts` |
 | `browser-meeting-activity-collector.swift` and 2 benchmark scripts in Swift | Modify | One comment each that names a source path |
 | 6 test files: `computer-use-settings-tests`, `feedback-capture-transcript-tests`, `fork-query-plan-tests`, `meeting-recording-writer-tests`, `update-failure-guidance-tests`, `icon-geometry-tests` | Modify | String literals that build a path to a source folder |
-| 14 shell scripts and 4 Python scripts under `muesli-app/scripts` and `muesli-app/native/ai-elements-swift/scripts` | Modify | Native paths in commands and comments |
-| 17 documents under `muesli-app/` and `muesli-app/.gitignore` | Modify | Native paths in prose, tables and ignore lines |
-| `muesli-app/fork/README.md`, `muesli-app/fork/code-conventions.md`, `muesli-app/fork/conversion/exclusions.txt` | Modify | The gate command, the five excluded paths, the folder rule and the row for this phase |
-| `muesli-app/fork/conversion/test_apply_mechanical.py`, `test_convention_check.py`, `test_plan_slices.py` | Modify | Sample paths in tool tests |
-| `muesli-app/fork/conversion/renames.json` | Modify | 857 entries: 706 values changed, 109 files added, 36 folder pairs added |
-| `muesli-app/fork/conversion/fork-delta.txt` | Modify | 69 lines: one new line for the UI package manifest and new folders in the 15 `only-new` lines |
-| `muesli-app/fork/conversion/kebab_names.py`, `test_kebab_names.py`, `README.md` | Modify | Folder names compared without case, `refs` and `rewrite` limited to renamed Swift files, tests and one paragraph |
+| 14 shell scripts and 4 Python scripts under `transcriber-app/scripts` and `transcriber-app/native/ai-elements-swift/scripts` | Modify | Native paths in commands and comments |
+| 17 documents under `transcriber-app/` and `transcriber-app/.gitignore` | Modify | Native paths in prose, tables and ignore lines |
+| `transcriber-app/fork/README.md`, `transcriber-app/fork/code-conventions.md`, `transcriber-app/fork/conversion/exclusions.txt` | Modify | The gate command, the five excluded paths, the folder rule and the row for this phase |
+| `transcriber-app/fork/conversion/test_apply_mechanical.py`, `test_convention_check.py`, `test_plan_slices.py` | Modify | Sample paths in tool tests |
+| `transcriber-app/fork/conversion/renames.json` | Modify | 857 entries: 706 values changed, 109 files added, 36 folder pairs added |
+| `transcriber-app/fork/conversion/fork-delta.txt` | Modify | 69 lines: one new line for the UI package manifest and new folders in the 15 `only-new` lines |
+| `transcriber-app/fork/conversion/kebab_names.py`, `test_kebab_names.py`, `README.md` | Modify | Folder names compared without case, `refs` and `rewrite` limited to renamed Swift files, tests and one paragraph |
 | `scripts/fork.sh` | Modify | The rsync filter, `--package-path`, `libdir` and one comment |
 | `references/data-model.md` | Modify | One source path |
 | `references/history-and-open-items.md` | Modify | One new dated line. Old lines stay |
-| `muesli-app/NOTICE`, `muesli-app/native/ai-elements-swift/NOTICE`, its copy under `sources/ai-elements-swift/resources/`, `ai-icon.swift` | Modify | The folder path in the notice lines: 4, 1, 1 and 2 lines. Two more of the ten lines are the license links in the README of the UI package, which the rewrite holds already. `generate_icons.py` writes the two header lines of `ai-icon.swift`, so its two string lines follow |
+| `transcriber-app/NOTICE`, `transcriber-app/native/ai-elements-swift/NOTICE`, its copy under `sources/ai-elements-swift/resources/`, `ai-icon.swift` | Modify | The folder path in the notice lines: 4, 1, 1 and 2 lines. Two more of the ten lines are the license links in the README of the UI package, which the rewrite holds already. `generate_icons.py` writes the two header lines of `ai-icon.swift`, so its two string lines follow |
 | `../025-upstream-update/plan.md`, `../025-upstream-update/tasks.md` | Modify | The merge rewrites native paths in upstream's lines by script. Packet docs, git-ignored |
 
 The planned list by file with its counts is `scratch/rehearsal-rewrite.txt`, 59 files. The answer to question 1 adds four files, so the rewrite changes 63. The hand list is `scratch/hand-edits.tsv` with 29 rows: the 21 planned rows, kept as `scratch/hand-edits-planned.tsv`, and 8 rows for the notice lines.
@@ -205,7 +205,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | Commit 1 holds only renames with identical content: `git show -M100% --name-status --format=` lists 815 lines, each starting with `R100`. |
-| REQ-002 | No folder under `muesli-app/native` holds a capital letter, on disk and in the index. There is no exception. |
+| REQ-002 | No folder under `transcriber-app/native` holds a capital letter, on disk and in the index. There is no exception. |
 | REQ-003 | The moved files are unchanged: `logic_diff.py` over commit 1 with the move map prints `logic_changes=0 files_checked=815`. |
 | REQ-004 | Commit 2 changes paths only, outside the files named here. `rewrite_refs.py verify` prints `path_only=ok` for the 63 rewritten files. `logic_diff.py` with the new rename map lists three code files and no other: `kebab_names.py`, `test_kebab_names.py` and the UI package manifest with its two new `path:` arguments. |
 | REQ-005 | The whole filter list passes from the tree with 906 tests in 43 suites and the same passed test names as before the phase, `bash scripts/fork.sh build` ends with its `ok` line and `delta_check` prints `delta=same files=69`. |
@@ -230,8 +230,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `LC_ALL=C find muesli-app/native -type d -name '*[A-Z]*' | wc -l` prints 0.
-- **SC-002**: `git log --follow --oneline -- muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift | wc -l` prints more than 3, so the history of the largest file reads through both renames.
+- **SC-001**: `LC_ALL=C find transcriber-app/native -type d -name '*[A-Z]*' | wc -l` prints 0.
+- **SC-002**: `git log --follow --oneline -- transcriber-app/native/sources/native-app/controller.swift | wc -l` prints more than 3, so the history of the largest file reads through both renames.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -245,8 +245,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | A bundled folder is looked up by its old name at run time | High | `MedASR` does not resolve under its old name, and no test covers the lookup of `Skills` or `Fonts` on this disk, which ignores case. The four literals are in the hand list and a search for quoted folder names found no other |
 | Risk | SwiftPM derives the identity of the UI package from its folder, so the product line no longer resolves | High | Measured in a scratch package pair. The product line names `package: "ai-elements-swift"`. The gate compiles it |
 | Risk | Commit 1 does not build on its own, because the manifests still name the old folders | Medium | Both commits are made in one task and pushed together. The fork README row says that commit 1 is a rename-only commit, for anyone who bisects |
-| Risk | The build copy and the SwiftPM caches under `~/Library/Caches/muesli-fork` hold the old paths | Medium | The built LocalVQE runtime is moved to its new folder first, so nothing rebuilds it. If the gate names a missing old path, the build products of `$C/spm/test` and `$C/spm/release` are deleted once. That costs one full rebuild |
-| Risk | The xcodegen build path reads `native/muesli-xcode/project.yml`, and `fork.sh build` does not use it | Low | The two `path:` lines are rewritten by rule and each named folder exists. The operator answered question 4 with `Yes, in a throwaway copy`. `xcodegen` is not installed on this Mac and the phase installs nothing, so the run is recorded as not confirmed |
+| Risk | The build copy and the SwiftPM caches under `~/Library/Caches/transcriber-fork` hold the old paths | Medium | The built LocalVQE runtime is moved to its new folder first, so nothing rebuilds it. If the gate names a missing old path, the build products of `$C/spm/test` and `$C/spm/release` are deleted once. That costs one full rebuild |
+| Risk | The xcodegen build path reads `native/xcode/project.yml`, and `fork.sh build` does not use it | Low | The two `path:` lines are rewritten by rule and each named folder exists. The operator answered question 4 with `Yes, in a throwaway copy`. `xcodegen` is not installed on this Mac and the phase installs nothing, so the run is recorded as not confirmed |
 | Risk | With folder pairs in the map, `logic_diff.py` no longer sees a string that changes from a folder name to its kebab form | Medium | For this phase `rewrite_refs.py verify` proves each change. Later phases add no such string by plan. The limit is written into the tool README |
 | Risk | Every later upstream change under `native/` arrives in a folder the tree no longer has | High | Accepted by the operator. The map holds every file and every folder, and phase 025 builds the merge on it |
 | Risk | A file outside the index sits in an old folder, so the folder is not empty and stays | Low | Measured: no untracked and no ignored file under `native/`. The emptied folders are deleted with `find -empty`, and the count of capitalized folders is checked right after |
@@ -275,7 +275,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: EDGE CASES
 
 - Empty input: ten folders hold no capital and keep their names: `native`, three `include` folders, `local-vqe/models` and the five skill folders. They still move with their parent.
-- Maximum input: the folder `sources/muesli-native-app` alone receives 363 Swift files and its resources.
+- Maximum input: the folder `sources/native-app` alone receives 363 Swift files and its resources.
 - Failure path: a path that would change case only makes `native_folders.py` print `case-only <path>` and exit 1. Planning measured none, because each of the four top folders gains a hyphen.
 <!-- /ANCHOR:edge-cases -->
 
@@ -301,7 +301,7 @@ The level helper printed Level 1 with score 44 for `--loc 300 --files 880`. With
 
 - Answered on 2026-12-07: `Rename all, new phase`. Every capitalized folder under `native/` goes to kebab-case, `path:` is set in `Package.swift` and `project.yml`, and the Swift module and target names stay.
 - Answered on 2026-12-07: `028, run before 021`. The phase is folder `028-native-folder-names` and runs right after phase 020 and before phase 021.
-- Answered on 2026-12-07, question 1, notice lines: `Change path words only`. In the ten license and notice lines that name a renamed folder only the folder path changes: 4 in `muesli-app/NOTICE`, 1 in the `NOTICE` of the UI package, 1 in its copy under `resources/`, 2 license links in the README of that package and the 2 generated header lines of `ai-icon.swift`. The two lines of `generate_icons.py` that write that header follow, so a new run of the generator writes the same header. License text stays byte for byte. The lines are part of the path-only proof.
+- Answered on 2026-12-07, question 1, notice lines: `Change path words only`. In the ten license and notice lines that name a renamed folder only the folder path changes: 4 in `transcriber-app/NOTICE`, 1 in the `NOTICE` of the UI package, 1 in its copy under `resources/`, 2 license links in the README of that package and the 2 generated header lines of `ai-icon.swift`. The two lines of `generate_icons.py` that write that header follow, so a new run of the generator writes the same header. License text stays byte for byte. The lines are part of the path-only proof.
 - Answered on 2026-12-07, question 2, bundled resource folders: `Rename them too`. As planned.
 - Answered on 2026-12-07, question 3, the package identity: `package: "ai-elements-swift"` in the product line. As planned.
 - Answered on 2026-12-07, question 4, the xcodegen path: `Yes, in a throwaway copy`. The build session runs `xcodegen generate` once on a copy of the renamed tree outside the repository and records its output. When `xcodegen` is not installed, that is recorded as not confirmed, and nothing is installed. `which xcodegen` printed `xcodegen not found` on 2026-12-07.

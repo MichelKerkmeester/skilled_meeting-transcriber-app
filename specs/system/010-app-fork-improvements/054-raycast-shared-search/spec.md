@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-12 |
-| **Branch** | none; started in the clone `~/muesli-recovery/054` at `d81a564`, rebased onto `e04239f`, then `b659f56` and then `9d42410` and handed back as `scratch/054.patch` |
+| **Branch** | none; started in the clone `~/transcriber-recovery/054` at `d81a564`, rebased onto `e04239f`, then `b659f56` and then `9d42410` and handed back as `scratch/054.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 54 of 60 |
 | **Predecessor** | 053-raycast-background-tint |
@@ -38,11 +38,11 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the search bars of the list screens on main (Meetings, Timeline, Dictations, People, Settings and the Chat index field), the global search panel and its presentation, the search index and service in MuesliCore, the activity search in `DictationStore`, their tests, renders, catalog, playbook, user guide, READMEs and the pending changelog entry. The Dictionary, Models and Shortcuts screens are rewritten by other nodes and adopt the shared bar when they rebase.
+**Scope Boundary**: the search bars of the list screens on main (Meetings, Timeline, Dictations, People, Settings and the Chat index field), the global search panel and its presentation, the search index and service in TranscriberCore, the activity search in `DictationStore`, their tests, renders, catalog, playbook, user guide, READMEs and the pending changelog entry. The Dictionary, Models and Shortcuts screens are rewritten by other nodes and adopt the shared bar when they rebase.
 
 **Dependencies**:
 - Main of the nested repo at `9d42410`.
-- The approved search mockup (`~/muesli-recovery/mockups/search.html` and `search.png`) and the Raycast Style Reference (`muesli-app/design-system/styles/raycast/DESIGN.md`).
+- The approved search mockup (`~/transcriber-recovery/mockups/search.html` and `search.png`) and the Raycast Style Reference (`transcriber-app/design-system/styles/raycast/DESIGN.md`).
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -73,7 +73,7 @@ render exit=0, 87 screen pictures
 ## 3. SCOPE
 
 ### In Scope
-- `MuesliSearchBar` and `MuesliSearchField`: the magnifying glass, a bare 14 point field, an optional gray count and the screen's scope chip; only the caret on focus, no focus ring or border; Escape clears, then gives the keyboard back.
+- `TranscriberSearchBar` and `TranscriberSearchField`: the magnifying glass, a bare 14 point field, an optional gray count and the screen's scope chip; only the caret on focus, no focus ring or border; Escape clears, then gives the keyboard back.
 - Match counts: global search results ("50 matches", "1 match"), a meeting's title, notes and transcript without its attendee lines, a dictation's text, a person's meetings, from one index read per search; the Meetings, Timeline and Dictations list searches show the same kind of count.
 - Excerpts: one sentence with the match, notes before transcript, without the transcript's time and speaker, skipping attendee and email lines.
 - Sort by Date (default) or Matches in the global search scope chip.
@@ -118,7 +118,7 @@ render exit=0, 87 screen pictures
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The comparison images in `~/muesli-recovery/054-work/sbs/` show the panel and the two list screens next to the mockup and the `9d42410` render.
+- **SC-001**: The comparison images in `~/transcriber-recovery/054-work/sbs/` show the panel and the two list screens next to the mockup and the `9d42410` render.
 - **SC-002**: `git apply --check` of `scratch/054.patch` exits 0 on a clean `9d42410`.
 <!-- /ANCHOR:success-criteria -->
 
@@ -130,7 +130,7 @@ render exit=0, 87 screen pictures
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Risk | Counting a page of long transcripts | Typing could feel slow | Counts come from FTS5 `highlight` for the shown page in one query on the search worker, after the 200 ms debounce; measured in `implementation-summary.md` |
-| Risk | The overlay lives in the dashboard window, where list key monitors also listen | The list beneath could take the arrows and Return | `muesliKeyMonitorsSuspended` turns the monitors beneath off while the panel is open, as a sheet did |
+| Risk | The overlay lives in the dashboard window, where list key monitors also listen | The list beneath could take the arrows and Return | `transcriberKeyMonitorsSuspended` turns the monitors beneath off while the panel is open, as a sheet did |
 | Risk | Parallel nodes rewrite Dictionary, Models and Shortcuts | Conflicts in those files | Those files are untouched; the bar's API is documented in the source README for them |
 | Dependency | Patch on `9d42410` | Applies only there | `git apply --check` on a clean checkout |
 <!-- /ANCHOR:risks -->

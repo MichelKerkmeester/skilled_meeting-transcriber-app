@@ -53,9 +53,9 @@ Show every field of every word at rest and let each change where it sits, sort b
 ### Measured Behavior
 
 ```text
-$ git grep -n 'struct DictionaryEditRow\|enum DictionarySort' b57d455b -- app/muesli-native/sources
-b57d455b:app/muesli-native/sources/muesli-core/dictionary-browser.swift:9:public enum DictionarySort: String, CaseIterable, Identifiable, Sendable {
-b57d455b:app/muesli-native/sources/muesli-native-app/dictionary-view.swift:1186:private struct DictionaryEditRow: View {
+$ git grep -n 'struct DictionaryEditRow\|enum DictionarySort' b57d455b -- app/native/sources
+b57d455b:app/native/sources/transcriber-core/dictionary-browser.swift:9:public enum DictionarySort: String, CaseIterable, Identifiable, Sendable {
+b57d455b:app/native/sources/native-app/dictionary-view.swift:1186:private struct DictionaryEditRow: View {
 ```
 
 At the base the sort is a four-case enum and editing goes through one `DictionaryEditRow` at a time. REQ-002 and REQ-003 are met when the same search at the code commit finds neither, because the sort became a key and a direction and every cell edits in place.
@@ -93,18 +93,18 @@ At the base the sort is a four-case enum and editing goes through one `Dictionar
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-core/dictionary-browser.swift` | `DictionarySortKey` and `DictionarySort` as a column and a direction, sorting with missing values last |
-| `app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | New shared rules: metrics, columns, widths and drop order, header click, sort chip words, Tab order, cell edit |
-| `app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | New shared views: cell chrome, text cell, sortable header, sort chip, meter |
-| `app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | `DictionaryTable` columns and cell rules, key outcomes for a focused cell, filter chip label without the sort |
-| `app/muesli-native/sources/muesli-native-app/dictionary-view.swift` | The table, rows, Match and Tags cells, new word row, editing and keys, Match popover |
-| `app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift` | Optional `restingText` on `muesliField`, so a resting cell keeps the search tint |
-| `app/muesli-native/tests/muesli-tests/dictionary-table-tests.swift` | New `DictionaryTableTests` |
-| `app/muesli-native/tests/muesli-tests/muesli-inline-table-tests.swift` | New `MuesliInlineTableTests` |
-| `app/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift`, `dictionary-list-layout-tests.swift` | Updated for the new sort titles, filter chip and key outcomes |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Dictionary shots updated, `17f-dictionary-200`, `17g-dictionary-min` and the `inline-table-parts` gallery added |
-| `scripts/fork.sh` | `DictionaryTableTests` and `MuesliInlineTableTests` in `TEST_FILTERS` |
-| `app/design-system/README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Editable Table component |
+| `app/native/sources/transcriber-core/dictionary-browser.swift` | `DictionarySortKey` and `DictionarySort` as a column and a direction, sorting with missing values last |
+| `app/native/sources/native-app/inline-table-layout.swift` | New shared rules: metrics, columns, widths and drop order, header click, sort chip words, Tab order, cell edit |
+| `app/native/sources/native-app/transcriber-inline-table.swift` | New shared views: cell chrome, text cell, sortable header, sort chip, meter |
+| `app/native/sources/native-app/dictionary-list-layout.swift` | `DictionaryTable` columns and cell rules, key outcomes for a focused cell, filter chip label without the sort |
+| `app/native/sources/native-app/dictionary-view.swift` | The table, rows, Match and Tags cells, new word row, editing and keys, Match popover |
+| `app/native/sources/native-app/control-styles.swift` | Optional `restingText` on `transcriberField`, so a resting cell keeps the search tint |
+| `app/native/tests/transcriber-tests/dictionary-table-tests.swift` | New `DictionaryTableTests` |
+| `app/native/tests/transcriber-tests/inline-table-tests.swift` | New `TranscriberInlineTableTests` |
+| `app/native/tests/transcriber-tests/dictionary-browser-tests.swift`, `dictionary-list-layout-tests.swift` | Updated for the new sort titles, filter chip and key outcomes |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Dictionary shots updated, `17f-dictionary-200`, `17g-dictionary-min` and the `inline-table-parts` gallery added |
+| `scripts/fork.sh` | `DictionaryTableTests` and `TranscriberInlineTableTests` in `TEST_FILTERS` |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Editable Table component |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `README.md` | Docs aligned with the table |
 | `app/assets/screenshots/` | Dictionary renders, two new screens and one new gallery |
 <!-- /ANCHOR:scope -->
@@ -136,7 +136,7 @@ At the base the sort is a four-case enum and editing goes through one `Dictionar
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: Every field of every word reads at rest without a click, in render `17-dictionary`.
-- **SC-002**: A cell edit saves on Return or on leaving and reverts on Escape, proven by `DictionaryTableTests` and `MuesliInlineTableTests`.
+- **SC-002**: A cell edit saves on Return or on leaving and reverts on Escape, proven by `DictionaryTableTests` and `TranscriberInlineTableTests`.
 - **SC-003**: The build prints its `ok` line and two gate runs pass at or above 2928 tests.
 <!-- /ANCHOR:success-criteria -->
 
@@ -163,13 +163,13 @@ The layout follows `mockups/option-a-table.html`. Values come from the design sy
 | Part | Values |
 |------|--------|
 | Header | 28 points, `backgroundBase`, `listHairline` rule, labels 11 medium `textTertiary`, the sorted one `textSecondary` with a small arrow |
-| Row | 36 points (`MuesliListMetrics.rowHeight`), 8 point inset and gaps, `MuesliSelectionPlate` at a 7 point radius |
+| Row | 36 points (`TranscriberListMetrics.rowHeight`), 8 point inset and gaps, `TranscriberSelectionPlate` at a 7 point radius |
 | Cell at rest | Plain text with an 8 point inner inset, values 13, Heard as medium, Write as `textSecondary`, placeholders `textPlaceholder` |
 | Cell on a hovered row | 1 point `listBorder` hairline at `cornerMedium` |
 | Cell with the caret | `backgroundRaised` and a 1 point `borderStrong` edge at `cornerMedium`, the existing Dictionary field well |
-| Sort chip | The `muesliScopeChip` look, "Sort: Heard as, A to Z", compact "Heard as ↑" when the full label does not fit |
+| Sort chip | The `transcriberScopeChip` look, "Sort: Heard as, A to Z", compact "Heard as ↑" when the full label does not fit |
 | Meter | 36 by 4 points, `surfacePrimary` track, `textSecondary` fill, no hue |
-| Match popover | Percent field, `ThresholdSlider`, presets as `.muesli(.primary)` for the one in use and `.secondary` for the others |
+| Match popover | Percent field, `ThresholdSlider`, presets as `.Skilled Transcriber(.primary)` for the one in use and `.secondary` for the others |
 | Columns | Heard as 1.2 over 96, Write as 1.2 over 96, Match 0.2 over 128, Tags 0.9 over 96 dropping second, Added 0.2 over 84 dropping first |
 
 Keyboard: the shared key monitor already sees Return and Escape in a one-line field, so a focused cell takes Return to save and Escape to revert, and leaves the arrows to the caret. Tab is read by `onKeyPress` on each cell, as the search bar does. Every cell is a native `TextField`, so dictation, paste, input methods and undo work in it.

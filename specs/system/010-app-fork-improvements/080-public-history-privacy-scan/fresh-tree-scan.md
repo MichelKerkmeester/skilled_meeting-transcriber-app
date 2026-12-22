@@ -27,9 +27,9 @@ Every finding below is also a machine line in the record block at the end, which
 
 | Files | Matches | Disposition |
 |-------|---------|-------------|
-| `app/muesli-native/tests/muesli-tests/google-calendar-tests.swift` and `app/muesli-native/sources/muesli-native-app/calendar-monitor.swift` | 9 | Fixture addresses at a domain that resolves with live mail service. Whether those mailboxes exist and whose they are is UNKNOWN. No operator or colleague data. Operator to confirm or move the fixtures to reserved domains |
-| `app/muesli-native/tests/muesli-tests/dictation-store-tests.swift` | 3 | Fixture address at the upstream product domain, inherited from the public upstream project. Operator to confirm |
-| `app/muesli-native/sources/muesli-native-app/resources/granola-export-guide.png` | 5 | Signing certificate metadata embedded by the image generator inside an AI-generated guide image: a certificate authority contact and a city name. Third-party tool metadata, not operator or colleague data |
+| `app/native/tests/transcriber-tests/google-calendar-tests.swift` and `app/native/sources/native-app/calendar-monitor.swift` | 9 | Fixture addresses at a domain that resolves with live mail service. Whether those mailboxes exist and whose they are is UNKNOWN. No operator or colleague data. Operator to confirm or move the fixtures to reserved domains |
+| `app/native/tests/transcriber-tests/dictation-store-tests.swift` | 3 | Fixture address at the upstream product domain, inherited from the public upstream project. Operator to confirm |
+| `app/native/sources/native-app/resources/granola-export-guide.png` | 5 | Signing certificate metadata embedded by the image generator inside an AI-generated guide image: a certificate authority contact and a city name. Third-party tool metadata, not operator or colleague data |
 | `THIRD-PARTY-NOTICES` | 2 | Open-source authors in copyright lines, public license attribution |
 
 ### Home folder paths
@@ -38,8 +38,8 @@ Every finding below is also a machine line in the record block at the end, which
 
 | Files | Matches | Disposition |
 |-------|---------|-------------|
-| `specs/system/010-app-fork-improvements/074-flatten-app-layout/acceptance-criteria.md`, `specs/system/010-app-fork-improvements/074-flatten-app-layout/checklist.md`, `specs/system/010-app-fork-improvements/074-flatten-app-layout/implementation-summary.md`, `specs/system/010-app-fork-improvements/074-flatten-app-layout/tasks.md`, `specs/system/010-app-fork-improvements/075-sk-code-alignment/scripts/done-check.sh`, `specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/scripts/done-check.sh`, `specs/system/010-app-fork-improvements/scripts/loop-done.sh` | 9 | The operator's own home folder in packet docs and done-check scripts. Operator review per the recorded borderline answer. Outside this lane's write authority, left as-is and listed as operator items |
-| `app/fork/conversion/test_check_playbook_scenarios.py`, `app/muesli-native/tests/muesli-tests/agent-terminal-launch-plan-tests.swift`, `app/muesli-native/tests/muesli-tests/diagnostic-incident-tests.swift`, `app/muesli-native/tests/muesli-tests/muesli-history-skill-tests.swift` | 8 | Invented fixture paths in test data. Harmless |
+| `specs/system/010-app-fork-improvements/074-flatten-app-layout/acceptance-criteria.md`, `specs/system/010-app-fork-improvements/074-flatten-app-layout/checklist.md`, `specs/system/010-app-fork-improvements/074-flatten-app-layout/implementation-summary.md`, `specs/system/010-app-fork-improvements/074-flatten-app-layout/tasks.md`, `specs/system/010-app-fork-improvements/075-sk-code-alignment/scripts/done-check.sh`, `specs/system/010-app-fork-improvements/077-sk-code-transcriber-local-mode/scripts/done-check.sh`, `specs/system/010-app-fork-improvements/scripts/loop-done.sh` | 9 | The operator's own home folder in packet docs and done-check scripts. Operator review per the recorded borderline answer. Outside this lane's write authority, left as-is and listed as operator items |
+| `app/fork/conversion/test_check_playbook_scenarios.py`, `app/native/tests/transcriber-tests/agent-terminal-launch-plan-tests.swift`, `app/native/tests/transcriber-tests/diagnostic-incident-tests.swift`, `app/native/tests/transcriber-tests/history-skill-tests.swift` | 8 | Invented fixture paths in test data. Harmless |
 
 ### Secret shapes
 
@@ -65,8 +65,8 @@ The 7 colleague first names the 2026-12-16 scan added as a supplement were re-de
 | Files | Count | Matches | Disposition |
 |-------|-------|---------|-------------|
 | `SKILL.md` line 8 and `feature-catalog/filing/filing-rules.md` line 8 | 2 | 2 | The strategy person's first name survives in a discovery keyword and a trigger phrase after `aa87809` replaced it elsewhere. Private class: the repository rule says tracked files carry no colleague names. Outside this lane's write authority, left as-is and listed as an operator item |
-| `app/muesli-native/sources/muesli-native-app/dictation-app-formatting.swift`, `app/muesli-native/tests/muesli-tests/dictation-app-formatting-tests.swift`, `app/muesli-native/tests/muesli-tests/global-search-match-text-tests.swift`, `app/muesli-native/tests/muesli-tests/meeting-detail-chrome-tests.swift`, `app/muesli-native/tests/muesli-tests/meeting-notes-markdown-block-tests.swift`, `app/muesli-native/tests/muesli-tests/meeting-now-overlay-tests.swift`, `app/muesli-native/tests/muesli-tests/meetings-folder-browser-tests.swift`, `app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift`, `app/muesli-native/tests/muesli-tests/muesli-cleanup-v2-tests.swift`, `app/muesli-native/tests/muesli-tests/people-table-tests.swift`, `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`, `app/muesli-native/tests/muesli-tests/transcript-turns-tests.swift`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/build-mockups.py`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/option-a-finder-list.html`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/option-b-cards.html`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/option-c-table-and-meetings-column.html` | 16 | 54 | Invented fixture first names across tests and generated mockups that coincide with two removed names, classed harmless by the invented-fixture rule |
-| `app/assets/audio/bbc_world_news.mp3`, `app/assets/audio/ndtv.mp3`, `app/assets/screenshots/components/dark/meeting-discard-sheet-processing.png`, `app/assets/screenshots/screens/dark/01c-meetings-chat-panel-200.png`, `app/assets/screenshots/screens/dark/01c-meetings-chat-panel-min.png`, `app/assets/screenshots/screens/dark/01d-meetings-narrow.png`, `app/assets/screenshots/screens/dark/01i-meetings-unfiled.png`, `app/assets/screenshots/screens/dark/04j-meeting-markdown.png`, `app/assets/screenshots/screens/dark/05-meeting-transcript.png`, `app/assets/screenshots/screens/dark/07b-meeting-recording-capture-mode.png`, `app/assets/screenshots/screens/dark/14c-meetings-privacy-on.png`, `app/assets/screenshots/screens/dark/17b-dictionary-editing.png`, `app/assets/screenshots/screens/dark/23-about-full.png`, `app/assets/screenshots/screens/dark/29-settings-appearance-full.png`, `app/assets/screenshots/screens/dark/29-settings-appearance.png`, `app/assets/screenshots/screens/dark/31e-models-action-panel.png`, `app/assets/screenshots/screens/dark/42-sheet-new-contact.png`, `app/assets/screenshots/screens/dark/46g-panel-global-search-overlay.png`, `app/assets/superwhisper-logo.png`, `app/muesli-native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf`, `app/muesli-native/sources/muesli-native-app/resources/granola-export-guide.png`, `app/scripts/assets/dmg-background@2x.png` | 22 | 26 | Short 3-letter names appear in compressed bytes as coincidences. Harmless, no OCR read |
+| `app/native/sources/native-app/dictation-app-formatting.swift`, `app/native/tests/transcriber-tests/dictation-app-formatting-tests.swift`, `app/native/tests/transcriber-tests/global-search-match-text-tests.swift`, `app/native/tests/transcriber-tests/meeting-detail-chrome-tests.swift`, `app/native/tests/transcriber-tests/meeting-notes-markdown-block-tests.swift`, `app/native/tests/transcriber-tests/meeting-now-overlay-tests.swift`, `app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift`, `app/native/tests/transcriber-tests/meetings-list-layout-tests.swift`, `app/native/tests/transcriber-tests/cleanup-v2-tests.swift`, `app/native/tests/transcriber-tests/people-table-tests.swift`, `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`, `app/native/tests/transcriber-tests/transcript-turns-tests.swift`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/build-mockups.py`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/option-a-finder-list.html`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/option-b-cards.html`, `specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/option-c-table-and-meetings-column.html` | 16 | 54 | Invented fixture first names across tests and generated mockups that coincide with two removed names, classed harmless by the invented-fixture rule |
+| `app/assets/audio/bbc_world_news.mp3`, `app/assets/audio/ndtv.mp3`, `app/assets/screenshots/components/dark/meeting-discard-sheet-processing.png`, `app/assets/screenshots/screens/dark/01c-meetings-chat-panel-200.png`, `app/assets/screenshots/screens/dark/01c-meetings-chat-panel-min.png`, `app/assets/screenshots/screens/dark/01d-meetings-narrow.png`, `app/assets/screenshots/screens/dark/01i-meetings-unfiled.png`, `app/assets/screenshots/screens/dark/04j-meeting-markdown.png`, `app/assets/screenshots/screens/dark/05-meeting-transcript.png`, `app/assets/screenshots/screens/dark/07b-meeting-recording-capture-mode.png`, `app/assets/screenshots/screens/dark/14c-meetings-privacy-on.png`, `app/assets/screenshots/screens/dark/17b-dictionary-editing.png`, `app/assets/screenshots/screens/dark/23-about-full.png`, `app/assets/screenshots/screens/dark/29-settings-appearance-full.png`, `app/assets/screenshots/screens/dark/29-settings-appearance.png`, `app/assets/screenshots/screens/dark/31e-models-action-panel.png`, `app/assets/screenshots/screens/dark/42-sheet-new-contact.png`, `app/assets/screenshots/screens/dark/46g-panel-global-search-overlay.png`, `app/assets/superwhisper-logo.png`, `app/native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf`, `app/native/sources/native-app/resources/granola-export-guide.png`, `app/scripts/assets/dmg-background@2x.png` | 22 | 26 | Short 3-letter names appear in compressed bytes as coincidences. Harmless, no OCR read |
 
 The seven names are not in the CLI blocklist rebuilt at run time, so `scripts/done-check.sh` re-derives them from the unreachable commit object when it is present and otherwise skips that leg. The record lines sum the matches of the seven names per path.
 
@@ -96,18 +96,18 @@ UNREACHABLE aa878097fead6d77c0db4e9cabd1ef8dae6c6e91
 UNREACHABLE fad49d6858e8adb9192033b08db059d06c930d79
 HISTORY_EMAIL_TOTAL 272
 HISTORY_EMAIL_NONFIXTURE 0
-FINDING mailreview app/muesli-native/tests/muesli-tests/google-calendar-tests.swift 8
-FINDING mailreview app/muesli-native/tests/muesli-tests/dictation-store-tests.swift 3
-FINDING mailreview app/muesli-native/sources/muesli-native-app/resources/granola-export-guide.png 5
-FINDING mailreview app/muesli-native/sources/muesli-native-app/calendar-monitor.swift 1
+FINDING mailreview app/native/tests/transcriber-tests/google-calendar-tests.swift 8
+FINDING mailreview app/native/tests/transcriber-tests/dictation-store-tests.swift 3
+FINDING mailreview app/native/sources/native-app/resources/granola-export-guide.png 5
+FINDING mailreview app/native/sources/native-app/calendar-monitor.swift 1
 FINDING mailreview THIRD-PARTY-NOTICES 2
 FINDING home app/fork/conversion/test_check_playbook_scenarios.py 1
-FINDING home app/muesli-native/tests/muesli-tests/agent-terminal-launch-plan-tests.swift 4
-FINDING home app/muesli-native/tests/muesli-tests/muesli-history-skill-tests.swift 1
-FINDING home app/muesli-native/tests/muesli-tests/diagnostic-incident-tests.swift 2
+FINDING home app/native/tests/transcriber-tests/agent-terminal-launch-plan-tests.swift 4
+FINDING home app/native/tests/transcriber-tests/history-skill-tests.swift 1
+FINDING home app/native/tests/transcriber-tests/diagnostic-incident-tests.swift 2
 FINDING home specs/system/010-app-fork-improvements/075-sk-code-alignment/scripts/done-check.sh 1
 FINDING home specs/system/010-app-fork-improvements/scripts/loop-done.sh 1
-FINDING home specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/scripts/done-check.sh 1
+FINDING home specs/system/010-app-fork-improvements/077-sk-code-transcriber-local-mode/scripts/done-check.sh 1
 FINDING home specs/system/010-app-fork-improvements/074-flatten-app-layout/implementation-summary.md 2
 FINDING home specs/system/010-app-fork-improvements/074-flatten-app-layout/acceptance-criteria.md 1
 FINDING home specs/system/010-app-fork-improvements/074-flatten-app-layout/tasks.md 1
@@ -120,49 +120,49 @@ FINDING block app/feature-catalog/meeting-detection/call-end-detection.md 4
 FINDING block app/feature-catalog/meeting-detection/auto-stop-meeting.md 4
 FINDING block app/feature-catalog/app-shell/about-screen.md 1
 FINDING block app/feature-catalog/search-and-insights/insights-share.md 1
-FINDING block app/muesli-native/tests/muesli-tests/muesli-cli-tests.swift 1
-FINDING block app/muesli-native/tests/muesli-tests/meeting-call-end-policy-tests.swift 1
-FINDING block app/muesli-native/tests/muesli-tests/fork-branding-tests.swift 3
-FINDING block app/muesli-native/tests/muesli-tests/meeting-split-service-tests.swift 2
-FINDING block app/muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift 3
-FINDING block app/muesli-native/tests/muesli-tests/activity-list-layout-tests.swift 5
-FINDING block app/muesli-native/tests/muesli-tests/meeting-detector-tests.swift 3
-FINDING block app/muesli-native/tests/muesli-tests/meeting-candidate-resolver-tests.swift 24
-FINDING block app/muesli-native/tests/muesli-tests/transcript-turns-tests.swift 14
-FINDING block app/muesli-native/tests/muesli-tests/global-search-layout-tests.swift 2
-FINDING block app/muesli-native/tests/muesli-tests/muesli-cleanup-v2-tests.swift 5
-FINDING block app/muesli-native/tests/muesli-tests/speaker-cli-remove-person-tests.swift 23
-FINDING block app/muesli-native/tests/muesli-tests/google-calendar-tests.swift 10
-FINDING block app/muesli-native/tests/muesli-tests/agent-terminal-launch-plan-tests.swift 2
-FINDING block app/muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift 4
-FINDING block app/muesli-native/tests/muesli-tests/dictation-store-tests.swift 2
-FINDING block app/muesli-native/tests/muesli-tests/dictation-app-formatting-tests.swift 1
-FINDING block app/muesli-native/tests/muesli-tests/global-search-match-text-tests.swift 25
-FINDING block app/muesli-native/tests/muesli-tests/meeting-exporter-tests.swift 2
-FINDING block app/muesli-native/tests/muesli-tests/speaker-cli-binary-tests.swift 5
-FINDING block app/muesli-native/tests/muesli-tests/contribution-milestone-tests.swift 1
-FINDING block app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift 10
-FINDING block app/muesli-native/tests/muesli-tests/about-acknowledgements-tests.swift 2
-FINDING block app/muesli-native/tests/muesli-tests/meeting-auto-stop-policy-tests.swift 1
-FINDING block app/muesli-native/tests/muesli-tests/meeting-participant-store-tests.swift 11
-FINDING block app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift 1
-FINDING block app/muesli-native/tests/muesli-tests/diagnostic-incident-tests.swift 2
-FINDING block app/muesli-native/sources/muesli-native-app/app-delegate.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/meeting-detector.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/resources/granola-export-guide.png 8
-FINDING block app/muesli-native/sources/muesli-native-app/about-view.swift 2
-FINDING block app/muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift 5
-FINDING block app/muesli-native/sources/muesli-native-app/app-identity.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/calendar-monitor.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift 10
-FINDING block app/muesli-native/sources/muesli-native-app/contribution-milestone-prompt.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/diagnostic-incident.swift 2
-FINDING block app/muesli-native/sources/muesli-native-app/muesli-settings-options.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/google-calendar-client.swift 1
-FINDING block app/muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift 2
-FINDING block app/muesli-native/sources/muesli-native-app/browser-meeting-activity-collector.swift 2
+FINDING block app/native/tests/transcriber-tests/cli-tests.swift 1
+FINDING block app/native/tests/transcriber-tests/meeting-call-end-policy-tests.swift 1
+FINDING block app/native/tests/transcriber-tests/branding-tests.swift 3
+FINDING block app/native/tests/transcriber-tests/meeting-split-service-tests.swift 2
+FINDING block app/native/tests/transcriber-tests/meeting-summary-client-tests.swift 3
+FINDING block app/native/tests/transcriber-tests/activity-list-layout-tests.swift 5
+FINDING block app/native/tests/transcriber-tests/meeting-detector-tests.swift 3
+FINDING block app/native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift 24
+FINDING block app/native/tests/transcriber-tests/transcript-turns-tests.swift 14
+FINDING block app/native/tests/transcriber-tests/global-search-layout-tests.swift 2
+FINDING block app/native/tests/transcriber-tests/cleanup-v2-tests.swift 5
+FINDING block app/native/tests/transcriber-tests/speaker-cli-remove-person-tests.swift 23
+FINDING block app/native/tests/transcriber-tests/google-calendar-tests.swift 10
+FINDING block app/native/tests/transcriber-tests/agent-terminal-launch-plan-tests.swift 2
+FINDING block app/native/tests/transcriber-tests/meeting-notification-controller-tests.swift 4
+FINDING block app/native/tests/transcriber-tests/dictation-store-tests.swift 2
+FINDING block app/native/tests/transcriber-tests/dictation-app-formatting-tests.swift 1
+FINDING block app/native/tests/transcriber-tests/global-search-match-text-tests.swift 25
+FINDING block app/native/tests/transcriber-tests/meeting-exporter-tests.swift 2
+FINDING block app/native/tests/transcriber-tests/speaker-cli-binary-tests.swift 5
+FINDING block app/native/tests/transcriber-tests/contribution-milestone-tests.swift 1
+FINDING block app/native/tests/transcriber-tests/search-bar-tests.swift 10
+FINDING block app/native/tests/transcriber-tests/about-acknowledgements-tests.swift 2
+FINDING block app/native/tests/transcriber-tests/meeting-auto-stop-policy-tests.swift 1
+FINDING block app/native/tests/transcriber-tests/meeting-participant-store-tests.swift 11
+FINDING block app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift 1
+FINDING block app/native/tests/transcriber-tests/diagnostic-incident-tests.swift 2
+FINDING block app/native/sources/native-app/app-delegate.swift 1
+FINDING block app/native/sources/native-app/meeting-detector.swift 1
+FINDING block app/native/sources/native-app/resources/granola-export-guide.png 8
+FINDING block app/native/sources/native-app/about-view.swift 2
+FINDING block app/native/sources/native-app/meeting-now-overlay-logic.swift 1
+FINDING block app/native/sources/native-app/about-acknowledgements.swift 5
+FINDING block app/native/sources/native-app/app-identity.swift 1
+FINDING block app/native/sources/native-app/meeting-notification-controller.swift 1
+FINDING block app/native/sources/native-app/calendar-monitor.swift 1
+FINDING block app/native/sources/native-app/meeting-candidate-resolver.swift 10
+FINDING block app/native/sources/native-app/contribution-milestone-prompt.swift 1
+FINDING block app/native/sources/native-app/diagnostic-incident.swift 2
+FINDING block app/native/sources/native-app/settings-options.swift 1
+FINDING block app/native/sources/native-app/google-calendar-client.swift 1
+FINDING block app/native/sources/native-app/meeting-call-end-policy.swift 2
+FINDING block app/native/sources/native-app/browser-meeting-activity-collector.swift 2
 FINDING block app/changelog/README.md 1
 FINDING block app/changelog/v0.1.1.0.md 1
 FINDING block app/manual-testing-playbook/meeting-detection/call-end-detection.md 2
@@ -265,20 +265,20 @@ FINDING colleague app/assets/screenshots/screens/dark/31e-models-action-panel.pn
 FINDING colleague app/assets/screenshots/screens/dark/42-sheet-new-contact.png 1
 FINDING colleague app/assets/screenshots/screens/dark/46g-panel-global-search-overlay.png 1
 FINDING colleague app/assets/superwhisper-logo.png 1
-FINDING colleague app/muesli-native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf 2
-FINDING colleague app/muesli-native/sources/muesli-native-app/dictation-app-formatting.swift 1
-FINDING colleague app/muesli-native/sources/muesli-native-app/resources/granola-export-guide.png 2
-FINDING colleague app/muesli-native/tests/muesli-tests/dictation-app-formatting-tests.swift 5
-FINDING colleague app/muesli-native/tests/muesli-tests/global-search-match-text-tests.swift 6
-FINDING colleague app/muesli-native/tests/muesli-tests/meeting-detail-chrome-tests.swift 2
-FINDING colleague app/muesli-native/tests/muesli-tests/meeting-notes-markdown-block-tests.swift 1
-FINDING colleague app/muesli-native/tests/muesli-tests/meeting-now-overlay-tests.swift 2
-FINDING colleague app/muesli-native/tests/muesli-tests/meetings-folder-browser-tests.swift 5
-FINDING colleague app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift 2
-FINDING colleague app/muesli-native/tests/muesli-tests/muesli-cleanup-v2-tests.swift 1
-FINDING colleague app/muesli-native/tests/muesli-tests/people-table-tests.swift 1
-FINDING colleague app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift 7
-FINDING colleague app/muesli-native/tests/muesli-tests/transcript-turns-tests.swift 4
+FINDING colleague app/native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf 2
+FINDING colleague app/native/sources/native-app/dictation-app-formatting.swift 1
+FINDING colleague app/native/sources/native-app/resources/granola-export-guide.png 2
+FINDING colleague app/native/tests/transcriber-tests/dictation-app-formatting-tests.swift 5
+FINDING colleague app/native/tests/transcriber-tests/global-search-match-text-tests.swift 6
+FINDING colleague app/native/tests/transcriber-tests/meeting-detail-chrome-tests.swift 2
+FINDING colleague app/native/tests/transcriber-tests/meeting-notes-markdown-block-tests.swift 1
+FINDING colleague app/native/tests/transcriber-tests/meeting-now-overlay-tests.swift 2
+FINDING colleague app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift 5
+FINDING colleague app/native/tests/transcriber-tests/meetings-list-layout-tests.swift 2
+FINDING colleague app/native/tests/transcriber-tests/cleanup-v2-tests.swift 1
+FINDING colleague app/native/tests/transcriber-tests/people-table-tests.swift 1
+FINDING colleague app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift 7
+FINDING colleague app/native/tests/transcriber-tests/transcript-turns-tests.swift 4
 FINDING colleague app/scripts/assets/dmg-background@2x.png 1
 FINDING colleague feature-catalog/filing/filing-rules.md 1
 FINDING colleague specs/system/010-app-fork-improvements/089-people-inline-fields/mockups/build-mockups.py 5

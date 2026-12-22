@@ -35,10 +35,10 @@ its output was read.
 
 ## Evidence
 
-- [x] `swift build` exit 0, in `~/muesli-recovery/cm-work/build1.log`.
-- [x] Gate 1 `gate exit=0 seconds=364` and gate 2 `gate exit=0 seconds=79`, both `2287 tests in 209 suites passed`, in `~/muesli-recovery/cm-work/gate1.log` and `gate2.log`.
-- [x] `fork.sh build` prints its ok line, in `~/muesli-recovery/cm-work/build-release.log`.
-- [x] The commit sits on branch `capture-mode` in `~/muesli-recovery/cm`.
+- [x] `swift build` exit 0, in `~/transcriber-recovery/cm-work/build1.log`.
+- [x] Gate 1 `gate exit=0 seconds=364` and gate 2 `gate exit=0 seconds=79`, both `2287 tests in 209 suites passed`, in `~/transcriber-recovery/cm-work/gate1.log` and `gate2.log`.
+- [x] `fork.sh build` prints its ok line, in `~/transcriber-recovery/cm-work/build-release.log`.
+- [x] The commit sits on branch `capture-mode` in `~/transcriber-recovery/cm`.
 
 ## UI
 

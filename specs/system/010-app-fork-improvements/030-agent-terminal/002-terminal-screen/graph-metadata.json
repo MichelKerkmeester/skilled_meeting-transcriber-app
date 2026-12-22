@@ -43,9 +43,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -91,18 +89,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -127,7 +113,7 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Agent",
+        "name": "Skilled Transcriber Agent",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -191,11 +177,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The operator works with `claude`, `opencode` and `pi` in separate terminal windows, away from the meeting the question is about",
     "created_at": "2026-12-09T07:53:56Z",
-    "last_save_at": "2026-12-18T22:00:07.056Z",
+    "last_save_at": "2026-12-21T23:50:56.336Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,14 +205,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6a347f108868f8bfbb608ccd0b163568aa2ac1432a693aad13ca1b9221743fa3",
+    "source_fingerprint": "sha256:1b1d332877de1088bb0ec43212e210dbbf9eaa7e4733d4c3b42b3869f81d5db0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d78b53c419cdcc91ad5b88e487092f50fd96e6df2795b64ad37b3a25c0644755",
-      "plan.md": "2b59d7d6047eccb1b44724805f577a3489409b97ab92268240ec3194dcb9aa91",
-      "tasks.md": "0b178f3c00dd9c82c9b66a51ce1f9fcc2722af659418becd4c8df6f06f84ddd5",
-      "decision-record.md": "aa8b7d39c52a91d7dbb554c3378ff06dffd48c125e5456caffa31d8f87c048eb",
-      "implementation-summary.md": "27d908d6d5153e541b33731f599764be77480fcae4d8c4a7ee0a6ce569006549"
+      "spec.md": "86c8c65d3efb90895bd882b5b906a20c954a4de3db0e2fd383d227b555ca21a8",
+      "plan.md": "f4587bdb7256191b6b6f70299b030aac39c803ef26b909244a46c17b52daef11",
+      "tasks.md": "cc87832582a7c2c4f3c581819e9d130b3213a06eeaaea749db861f2b6ca5640b",
+      "decision-record.md": "6475923770d6f345be3e3d112ec478c84ffc5e61d376eada33bac19c56cab206",
+      "implementation-summary.md": "abade0194b1c53d38b7c184baa018c22bddb472790d0fccd6fb63ff612439d60"
     },
     "last_active_child_id": null,
     "last_active_at": null

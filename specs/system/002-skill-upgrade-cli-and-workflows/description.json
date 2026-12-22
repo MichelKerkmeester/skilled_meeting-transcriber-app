@@ -1,8 +1,8 @@
 {
   "specFolder": "system/002-skill-upgrade-cli-and-workflows",
-  "description": "Muesli skill upgrade: CLI capabilities and improvement workflows",
+  "description": "Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "skill",
     "upgrade",
     "cli",
@@ -15,7 +15,7 @@
   "folderSlug": "skill-upgrade-cli-and-workflows",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

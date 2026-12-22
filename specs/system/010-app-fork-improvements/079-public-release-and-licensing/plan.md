@@ -30,7 +30,7 @@ contextType: "implementation"
 
 ### Overview
 
-The repository is already public (`PUBLIC`, created 2026-12-02) and its root license is MIT, Copyright (c) 2026 Michel Kerkmeester. Upstream Muesli is MIT, Copyright (c) 2026 Pranav Hari; the Apache-2.0 obligations come from vendored third-party code (FluidAudio Qwen3 ASR, AI Elements Swift, the Hugging Face Gemma audio port). The plan therefore corrects the premise, builds one authoritative inventory and notice file, adds per-file SPDX identifiers, shows the upstream and third-party credits in About, scans the public history for private data, and only then performs the optional rewrites whose value is product plus ownership, followed by a release with our own identity after `078`. This plan is engineering planning, not legal advice; a lawyer confirms the list in `spec.md` section 13 before distribution.
+The repository is already public (`PUBLIC`, created 2026-12-02) and its root license is MIT, Copyright (c) 2026 Michel Kerkmeester. The upstream project is MIT, Copyright (c) 2026 Pranav Hari; the Apache-2.0 obligations come from vendored third-party code (FluidAudio Qwen3 ASR, AI Elements Swift, the Hugging Face Gemma audio port). The plan therefore corrects the premise, builds one authoritative inventory and notice file, adds per-file SPDX identifiers, shows the upstream and third-party credits in About, scans the public history for private data, and only then performs the optional rewrites whose value is product plus ownership, followed by a release with our own identity after `078`. This plan is engineering planning, not legal advice; a lawyer confirms the list in `spec.md` section 13 before distribution.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -66,17 +66,17 @@ repo root
   LICENSE                         MIT (Michel Kerkmeester) + upstream MIT notice block (Pranav Hari)
   THIRD-PARTY-NOTICES             one list of every component, license, change statement and notice text
   CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md
-  README.md                       credits upstream Muesli, links LICENSE and THIRD-PARTY-NOTICES
-  app/  (flattened; the 2026-12-14 measurement used muesli-app/)
+  README.md                       credits the upstream project, links LICENSE and THIRD-PARTY-NOTICES
+  app/  (flattened; the 2026-12-14 measurement used transcriber-app/)
     LICENSE                       upstream MIT file, unchanged
     NOTICE                        upstream notices; path lines and product labels only may follow 074/078
-    muesli-native/.../qwen3-asr/  Apache-2.0 LICENSE-Apache-2.0 and SPDX Apache-2.0 headers
+    native/.../qwen3-asr/  Apache-2.0 LICENSE-Apache-2.0 and SPDX Apache-2.0 headers
     ai-elements-swift/            Apache-2.0 LICENSE, NOTICE, licenses/ and SPDX headers
-    muesli-native/.../gemma-audio-evaluation/  Apache-2.0 LICENSE and SPDX headers
-    muesli-native/.../muesli-llm/ MIT LICENSE from eastriver and SPDX MIT headers
-    muesli-native/.../resources/licenses/ bundled package licenses and notices
-    muesli-native/.../resources/fonts/ Inter OFL.txt
-    muesli-native/.../resources/med-asr/ Google HAI-DEF terms and prohibited-use policy
+    native/.../gemma-audio-evaluation/  Apache-2.0 LICENSE and SPDX headers
+    native/.../transcriber-llm/ MIT LICENSE from eastriver and SPDX MIT headers
+    native/.../resources/licenses/ bundled package licenses and notices
+    native/.../resources/fonts/ Inter OFL.txt
+    native/.../resources/med-asr/ Google HAI-DEF terms and prohibited-use policy
 ```
 
 ### Policy Rules
@@ -101,13 +101,13 @@ First tasks: T001 visibility and baseline, T002 pin and model license read, T003
 
 ### Phase 1: License layout and THIRD-PARTY-NOTICES (logic owner, DeepSeek)
 
-After operator approval, and coordinated with `074` (folder paths, `muesli-app/` to `app/`) and `078` (Skilled Transcriber name, sponsor and brand removal), edit `LICENSE` to append the upstream MIT notice block verbatim; keep `app/LICENSE` unchanged; keep every Apache LICENSE and NOTICE file where it lives; create root `THIRD-PARTY-NOTICES` with every component, version or commit, license, modification status, Apache 4(b) change statement, model attribution and full license/NOTICE text or pointer; add a check script that verifies required files and sync with the inventory and `Package.resolved`; update README credits and license links. Only path lines or product labels in NOTICE files follow `074`/`078`; terms and copyrights never change. Records: diff of each license/notice file, check script output.
+After operator approval, and coordinated with `074` (folder paths, `transcriber-app/` to `app/`) and `078` (Skilled Transcriber name, sponsor and brand removal), edit `LICENSE` to append the upstream MIT notice block verbatim; keep `app/LICENSE` unchanged; keep every Apache LICENSE and NOTICE file where it lives; create root `THIRD-PARTY-NOTICES` with every component, version or commit, license, modification status, Apache 4(b) change statement, model attribution and full license/NOTICE text or pointer; add a check script that verifies required files and sync with the inventory and `Package.resolved`; update README credits and license links. Only path lines or product labels in NOTICE files follow `074`/`078`; terms and copyrights never change. Records: diff of each license/notice file, check script output.
 
 First tasks: T010 draft THIRD-PARTY-NOTICES from section 4; T011 add upstream MIT notice block and check script; T012 update README credit and links.
 
 ### Phase 2: SPDX headers (logic owner, DeepSeek)
 
-Define the home-to-SPDX mapping from section 4 and 5: MIT for root skill/scripts/references, fork tooling, our app code and upstream-derived MIT Swift files; Apache-2.0 for `qwen3-asr/*.swift`, `ai-elements-swift` sources, `gemma-audio-evaluation/*.swift`; ISC or MIT for icon artwork as origin dictates; keep eastriver notice with MIT in `muesli-llm`. Apply as a comment-only pass after 074/078 settle paths. Place the SPDX line after the MODULE header or at the top where no header exists, keep old license and provenance comments byte-identical, and never add packet or task ids. Update `convention_check.py` and its tests to expect the SPDX line and allow existing vendored headers, then prove zero logic change with `logic_diff.py`. Records: `logic_diff.py` output `logic_changes=0`, `convention_check.py` violations 0, gate twice.
+Define the home-to-SPDX mapping from section 4 and 5: MIT for root skill/scripts/references, fork tooling, our app code and upstream-derived MIT Swift files; Apache-2.0 for `qwen3-asr/*.swift`, `ai-elements-swift` sources, `gemma-audio-evaluation/*.swift`; ISC or MIT for icon artwork as origin dictates; keep eastriver notice with MIT in `transcriber-llm`. Apply as a comment-only pass after 074/078 settle paths. Place the SPDX line after the MODULE header or at the top where no header exists, keep old license and provenance comments byte-identical, and never add packet or task ids. Update `convention_check.py` and its tests to expect the SPDX line and allow existing vendored headers, then prove zero logic change with `logic_diff.py`. Records: `logic_diff.py` output `logic_changes=0`, `convention_check.py` violations 0, gate twice.
 
 First tasks: T020 write the mapping and patch script in a scratch copy; T021 update convention checker; T022 run the logic diff and gate.
 
@@ -119,7 +119,7 @@ First tasks: T030 add acknowledgements model and parity test; T031 update About 
 
 ### Phase 4: Privacy history scan (logic owner, DeepSeek; operator decides)
 
-Packet `080-public-history-privacy-scan` owns the detailed read-only scan: gitleaks or trufflehog over all refs and the working tree; the name, meeting-title, email and company-domain blocklist from `muesli-cli speakers people` and `muesli-cli meetings list` in temporary files outside the repository; tracked files, `git log -p --all`, commit messages, screenshots and audio binaries; every hit triaged; and the operator decision among accept, rewrite or fresh repository (080 Q6). Rotate any live credential first. Record the sanitized report with counts and commit ids in 080. This plan's phase 4 consumes that report and decision.
+Packet `080-public-history-privacy-scan` owns the detailed read-only scan: gitleaks or trufflehog over all refs and the working tree; the name, meeting-title, email and company-domain blocklist from `transcriber-cli speakers people` and `transcriber-cli meetings list` in temporary files outside the repository; tracked files, `git log -p --all`, commit messages, screenshots and audio binaries; every hit triaged; and the operator decision among accept, rewrite or fresh repository (080 Q6). Rotate any live credential first. Record the sanitized report with counts and commit ids in 080. This plan's phase 4 consumes that report and decision.
 
 First tasks: T040 follow 080's secret scan; T041 follow 080's blocklist scan; T042 record 080's decision.
 
@@ -156,7 +156,7 @@ First tasks: T060 replace upstream identity constants and Sparkle key; T061 run 
 ## 6. DEPENDENCIES
 
 - `078-fork-rebrand-and-sponsor-removal`: owns the Skilled Transcriber name, sponsor and brand removal and the `app/` folder rename with 074; license terms and credits stay through it.
-- `074-flatten-app-layout`: moves `muesli-app/native/*` and renames `muesli-app/` to `app/`; path lines in NOTICE files and plans follow it; do license file path updates once.
+- `074-flatten-app-layout`: moves `transcriber-app/native/*` and renames `transcriber-app/` to `app/`; path lines in NOTICE files and plans follow it; do license file path updates once.
 - `080-public-history-privacy-scan`: owns the full-history scan report and decision; phase 4 consumes it and phase 6 waits for the chosen option.
 - `076-retire-upstream-repin`: deletes fork merge tooling and the conversion GitHub workflow; no license conflict.
 - `061-component-library`, `063`, `064` to `071`, Raycast redesign `040` to `059`: scope the UI and chat rewrite candidates.

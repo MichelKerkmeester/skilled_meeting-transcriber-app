@@ -57,7 +57,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] `gate "$(gate_list)"` in the worktree prints `gate exit=0` with the baseline count plus this phase's tests
-- [x] `MUESLI_FORK_CACHE="$C" bash scripts/fork.sh build` in the worktree ends with `ok`
+- [x] `TRANSCRIBER_FORK_CACHE="$C" bash scripts/fork.sh build` in the worktree ends with `ok`
 - [x] `gate_list | tr '|' '\n' | grep -c -E '^Speaker'` prints 6
 - [x] `validate.sh --strict --recursive` on the parent prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->

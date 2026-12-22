@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-Shell variables: `F` is the prepared folder, `$HOME/muesli-agent-folder` unless `scratch/folder-path.txt` names another. `SK` is the phase folder `specs/system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof`. Run every command from the repository root.
+Shell variables: `F` is the prepared folder, `$HOME/transcriber-agent-folder` unless `scratch/folder-path.txt` names another. `SK` is the phase folder `specs/system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof`. Run every command from the repository root.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -38,7 +38,7 @@ Shell variables: `F` is the prepared folder, `$HOME/muesli-agent-folder` unless 
 <!-- agent: direct | deps: [T001] | touched-files: ["SK/scratch/prepare-folder.sh"] -->
 - [x] T002 Write the idempotent recipe: `mkdir -p`, write `AGENTS.md` and `CLAUDE.md` only when absent, `ln -sfn` the skill root into the three skill folders (`SK/scratch/prepare-folder.sh`). Verify: `bash -n "$SK/scratch/prepare-folder.sh"` exits 0. Result: `bash -n` exit 0.
 <!-- agent: direct | deps: [T002] | touched-files: ["SK/scratch/folder-path.txt"] -->
-- [x] T003 Record the folder path and check it is outside the repository (`SK/scratch/folder-path.txt`). Verify: `case "$(cat "$SK/scratch/folder-path.txt")" in "$PWD"/*) echo INSIDE;; *) echo outside;; esac` prints `outside`. Result: `outside`, folder `~/muesli-agent-folder`.
+- [x] T003 Record the folder path and check it is outside the repository (`SK/scratch/folder-path.txt`). Verify: `case "$(cat "$SK/scratch/folder-path.txt")" in "$PWD"/*) echo INSIDE;; *) echo outside;; esac` prints `outside`. Result: `outside`, folder `~/transcriber-agent-folder`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -47,15 +47,15 @@ Shell variables: `F` is the prepared folder, `$HOME/muesli-agent-folder` unless 
 ## Phase 2: Implementation
 
 <!-- agent: direct | deps: [T003] | touched-files: ["F/AGENTS.md", "F/CLAUDE.md", "F/.claude/skills", "F/.opencode/skills", "F/.pi/skills"] -->
-- [x] T004 Run the recipe to prepare the folder (`F`). Verify: `for d in .claude .opencode .pi; do test -L "$F/$d/skills/sk-muesli-meetings" && test -f "$F/$d/skills/sk-muesli-meetings/SKILL.md" || echo MISSING $d; done` prints nothing, and `rg -c '^@AGENTS.md$' "$F/CLAUDE.md"` prints 1. Result: no MISSING line, import count 1.
+- [x] T004 Run the recipe to prepare the folder (`F`). Verify: `for d in .claude .opencode .pi; do test -L "$F/$d/skills/sk-cli-skilled-transcriber" && test -f "$F/$d/skills/sk-cli-skilled-transcriber/SKILL.md" || echo MISSING $d; done` prints nothing, and `rg -c '^@AGENTS.md$' "$F/CLAUDE.md"` prints 1. Result: no MISSING line, import count 1.
 <!-- agent: direct | deps: [T004] | touched-files: ["SK/scratch/launch-claude.command", "SK/scratch/launch-opencode.command", "SK/scratch/launch-pi.command"] -->
 - [x] T005 Write the three launchers. Each runs `cd "$F"` then `script -q <log> zsh -l -i -c '<cli> "List the names of your skills and nothing else."'`, with the initial-prompt form from `cli-help.txt` (`SK/scratch/launch-*.command`). Verify: `for c in claude opencode pi; do bash -n "$SK/scratch/launch-$c.command" || echo BAD $c; done` prints nothing, and `rg -c 'transcript|meeting-notes|recap' "$SK"/scratch/launch-*.command` prints 0 for each file. Result: all three pass `bash -n`, 0 content-word hits.
 <!-- agent: direct | deps: [T005] | touched-files: ["SK/scratch/proof-claude.log"] -->
-- [x] T006 Open the claude launcher with `open "$SK/scratch/launch-claude.command"` and let the operator answer the trust prompt (`SK/scratch/proof-claude.log`). Verify: `rg -ac 'sk-muesli-meetings' "$SK/scratch/proof-claude.log"` prints a count above 0. Result: listed. `open` on the .command lost the first character of its path in the login shell, so each launcher ran through Terminal's `do script` with a leading space instead.
+- [x] T006 Open the claude launcher with `open "$SK/scratch/launch-claude.command"` and let the operator answer the trust prompt (`SK/scratch/proof-claude.log`). Verify: `rg -ac 'sk-cli-skilled-transcriber' "$SK/scratch/proof-claude.log"` prints a count above 0. Result: listed. `open` on the .command lost the first character of its path in the login shell, so each launcher ran through Terminal's `do script` with a leading space instead.
 <!-- agent: direct | deps: [T006] | touched-files: ["SK/scratch/proof-opencode.log"] -->
-- [x] T007 Open the opencode launcher the same way (`SK/scratch/proof-opencode.log`). Verify: `rg -ac 'sk-muesli-meetings' "$SK/scratch/proof-opencode.log"` prints a count above 0. Result: listed in the reply.
+- [x] T007 Open the opencode launcher the same way (`SK/scratch/proof-opencode.log`). Verify: `rg -ac 'sk-cli-skilled-transcriber' "$SK/scratch/proof-opencode.log"` prints a count above 0. Result: listed in the reply.
 <!-- agent: direct | deps: [T007] | touched-files: ["SK/scratch/proof-pi.log"] -->
-- [x] T008 Open the pi launcher the same way, with `--approve` only when `cli-help.txt` shows it applies to one run (`SK/scratch/proof-pi.log`). Verify: `rg -ac 'sk-muesli-meetings' "$SK/scratch/proof-pi.log"` prints a count above 0. Result: listed in the startup resources and the reply, on `opencode-go/deepseek-v4.1-flash`, because the default route stopped at a credit limit before answering (`proof-pi-credit-limit.log`).
+- [x] T008 Open the pi launcher the same way, with `--approve` only when `cli-help.txt` shows it applies to one run (`SK/scratch/proof-pi.log`). Verify: `rg -ac 'sk-cli-skilled-transcriber' "$SK/scratch/proof-pi.log"` prints a count above 0. Result: listed in the startup resources and the reply, on `opencode-go/deepseek-v4.1-flash`, because the default route stopped at a credit limit before answering (`proof-pi-credit-limit.log`).
 <!-- agent: direct | deps: [T008] | touched-files: ["SK/scratch/result.txt"] -->
 - [x] T009 For each CLI whose log printed 0, try its fallback from `plan.md` and record the outcome (`SK/scratch/result.txt`). Verify: `rg -c 'fallback' "$SK/scratch/result.txt"` prints one per `not-listed` line, or 0 when all three are listed. Result: no fallback needed, all three listed; 0 fallback lines.
 <!-- /ANCHOR:phase-2 -->
@@ -144,7 +144,7 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 ## Security
 
 - [x] CHK-030 [P0] No secret and no meeting text entered a file of this phase. Verify: `rg -c 'sk-[A-Za-z0-9]{20}|api[_-]?key' scratch/` prints no match. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
-- [x] CHK-031 [P0] No session ran the skill. Verify: `rg -ac 'muesli-cli|status.sh' scratch/proof-*.log` prints 0 for each log. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-031 [P0] No session ran the skill. Verify: `rg -ac 'transcriber-cli|status.sh' scratch/proof-*.log` prints 0 for each log. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:security -->
 
 ---

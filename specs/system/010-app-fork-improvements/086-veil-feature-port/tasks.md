@@ -25,7 +25,7 @@ contextType: "research"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`V` is the Veil source tree at its external read-only path. `S` is `app/muesli-native/sources/muesli-native-app/`. `D` is `app/design-system/`. `P` is `specs/system/010-app-fork-improvements/`.
+`V` is the Veil source tree at its external read-only path. `S` is `app/native/sources/native-app/`. `D` is `app/design-system/`. `P` is `specs/system/010-app-fork-improvements/`.
 <!-- /ANCHOR:notation -->
 
 ---

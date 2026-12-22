@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Muesli canonical Meeting summary format"
+title: "Tasks: Skilled Transcriber canonical Meeting summary format"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "summary template format tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Muesli canonical Meeting summary format
+# Tasks: Skilled Transcriber canonical Meeting summary format
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -32,7 +32,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Inspect the live library summary headings and reference layout. Verify: `python3 scripts/render_summary.py --all --dry-run` reported 174 changed before backfill and 5 meetings without summary headings.
-- [x] T002 Back up `config.json` and record the reference template sections. Verify: `ls "$HOME/Library/Application Support/Muesli/config-backup-2026-12-15-1757.json"` prints the backup.
+- [x] T002 Back up `config.json` and record the reference template sections. Verify: `ls "$HOME/Library/Application Support/Skilled Transcriber/config-backup-2026-12-15-1757.json"` prints the backup.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,9 +42,9 @@ contextType: "general"
 
 - [x] T003 Write the canonical renderer, guarded write and wait-for mode (`scripts/render_summary.py`). Verify: `python3 -m py_compile scripts/render_summary.py` exits 0.
 - [x] T004 Add synthetic unit tests for format, mapping, fallback, missing sections and idempotence (`tests/test_render_summary.py`). Verify: `python3 tests/test_render_summary.py` exits 0.
-- [x] T005 Update the Meeting prompt with Muesli closed and update the snapshot (`config.json`, `assets/config-snapshot/meeting-templates.json`). Verify: `muesli-cli skills get template-7B1E6A52-3C4D-4E8F-9A10-BA57E2000001` shows `### In Short` and `bash scripts/status.sh` exits 0.
+- [x] T005 Update the Meeting prompt with Skilled Transcriber closed and update the snapshot (`config.json`, `assets/config-snapshot/meeting-templates.json`). Verify: `transcriber-cli skills get template-7B1E6A52-3C4D-4E8F-9A10-BA57E2000001` shows `### In Short` and `bash scripts/status.sh` exits 0.
 - [x] T006 Start the detached summary waiter from the post-meeting hook (`scripts/file_new_meeting.py`). Verify: `python3 -m py_compile scripts/file_new_meeting.py` exits 0 and the hook log constant names `meeting-hook-summary-format.log`.
-- [x] T007 Convert live summaries with backup and verify read-back (`muesli-cli meetings update-notes` via `scripts/render_summary.py --all --write`). Verify: `python3 scripts/render_summary.py --all --dry-run` prints `0 changed, 0 errors` and 174 `notes-backup-*-2026-12-15.md` files exist.
+- [x] T007 Convert live summaries with backup and verify read-back (`transcriber-cli meetings update-notes` via `scripts/render_summary.py --all --write`). Verify: `python3 scripts/render_summary.py --all --dry-run` prints `0 changed, 0 errors` and 174 `notes-backup-*-2026-12-15.md` files exist.
 <!-- /ANCHOR:phase-2 -->
 
 ---

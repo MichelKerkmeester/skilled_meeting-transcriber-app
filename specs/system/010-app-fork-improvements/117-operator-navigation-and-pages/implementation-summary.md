@@ -14,9 +14,9 @@ _memory:
     next_safe_action: "Run the build, two gates, renders and close the packet"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/page-history-routing.swift"
-      - "app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/settings-page.swift"
+      - "app/native/sources/native-app/page-history-routing.swift"
+      - "app/native/sources/native-app/design-system/organisms/sidebar-view.swift"
+      - "app/native/sources/native-app/settings-page.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "n117-2026-12-20"
@@ -54,16 +54,16 @@ The operator tested the installed app on 2026-12-20 and filed six navigation and
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Modified | Restored nested collapsible folder tree, folder rows, rename field, folder menu, meeting drops, folder reorder and Settings row selected state |
-| `app/muesli-native/sources/muesli-native-app/sidebar-order.swift` | Modified | Insights added to the Capture defaults |
-| `app/muesli-native/sources/muesli-native-app/page-history-routing.swift` | Created | Pure mouse button, swipe, active page and action routing |
-| `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | Modified | One app-level history monitor, meeting document back, Settings page routing and history, folder browser tab state |
-| `app/muesli-native/sources/muesli-native-app/app-state.swift` | Modified | `settingsSectionHistory`, computed `selectedSettingsTab`, Settings page back and forward |
-| `app/muesli-native/sources/muesli-native-app/settings-page.swift` | Renamed and modified | Settings page with in-page section navigation, section history and no separate window |
-| `app/muesli-native/sources/muesli-native-app/settings-section-list.swift`, `settings-view.swift`, `dashboard-root-view.swift`, `ui-inspection-server.swift` | Modified | Deep links, visibility, page rendering and inspection over the Settings page |
-| `app/muesli-native/sources/muesli-native-app/chat-window-controller.swift` | Modified | Root window drag strip behind the chat window content |
-| `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift`, `muesli-item-context-menu.swift`, `muesli-custom-panel.swift`, `muesli-date-field.swift` | Modified | Live anchor frames, zoom-scaled placement, anchor screen visible frame |
-| `app/muesli-native/tests/muesli-tests/*`, `scripts/fork.sh` | Modified | `PageHistoryRoutingTests`, updated sidebar, settings, menu placement, chat drag, screenshot render and convention tests |
+| `app/native/sources/native-app/design-system/organisms/sidebar-view.swift` | Modified | Restored nested collapsible folder tree, folder rows, rename field, folder menu, meeting drops, folder reorder and Settings row selected state |
+| `app/native/sources/native-app/sidebar-order.swift` | Modified | Insights added to the Capture defaults |
+| `app/native/sources/native-app/page-history-routing.swift` | Created | Pure mouse button, swipe, active page and action routing |
+| `app/native/sources/native-app/controller.swift` | Modified | One app-level history monitor, meeting document back, Settings page routing and history, folder browser tab state |
+| `app/native/sources/native-app/app-state.swift` | Modified | `settingsSectionHistory`, computed `selectedSettingsTab`, Settings page back and forward |
+| `app/native/sources/native-app/settings-page.swift` | Renamed and modified | Settings page with in-page section navigation, section history and no separate window |
+| `app/native/sources/native-app/settings-section-list.swift`, `settings-view.swift`, `dashboard-root-view.swift`, `ui-inspection-server.swift` | Modified | Deep links, visibility, page rendering and inspection over the Settings page |
+| `app/native/sources/native-app/chat-window-controller.swift` | Modified | Root window drag strip behind the chat window content |
+| `app/native/sources/native-app/design-system/organisms/menu-panel.swift`, `item-context-menu.swift`, `custom-panel.swift`, `date-field.swift` | Modified | Live anchor frames, zoom-scaled placement, anchor screen visible frame |
+| `app/native/tests/transcriber-tests/*`, `scripts/fork.sh` | Modified | `PageHistoryRoutingTests`, updated sidebar, settings, menu placement, chat drag, screenshot render and convention tests |
 | `app/design-system/*`, `app/feature-catalog/*`, `app/manual-testing-playbook/*`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `README.md` | Modified | Docs for the changed surfaces |
 | `app/assets/screenshots/*` | Modified | Re-taken fixture renders and updated indexes |
 <!-- /ANCHOR:what-built -->
@@ -97,7 +97,7 @@ Built in the n117 clone on branch `land` from the integration head `4f407c7c`. T
 
 | Check | Result |
 |-------|--------|
-| Build | PASS: login shell lane-build exit 0, ok line for `Skilled Transcriber.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Build | PASS: login shell lane-build exit 0, ok line for `Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Gate 1 and gate 2 | PASS: gate 1 3783 tests in 319 suites passed, gate 2 3783 tests in 319 suites passed, both gate exit=0 with zero failures |
 | Raw literal scan | PASS: `raw=0` |
 | Convention checker | PASS: `violations=0` |

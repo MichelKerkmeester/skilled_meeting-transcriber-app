@@ -60,9 +60,9 @@ Frozen choices. Changing one is an amendment.
 
 - [x] `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` exits 0 with a `passed` line
 - [x] Test `englishQuestionTokensAreUnchanged` passes: for 12 English questions, among them `can we get the budget for all teams`, `budget status` and `roadmap`, `questionTokens` equals the output of a copy of today's expression, with and without prior questions
-- [x] Superseded on purpose by packet 076: the patch file is gone, and the feature is verified in the tree at `app/muesli-native/sources/muesli-core/meeting-chat-retrieval.swift:33` with no change to `meeting-chat-client.swift`
+- [x] Superseded on purpose by packet 076: the patch file is gone, and the feature is verified in the tree at `app/native/sources/transcriber-core/meeting-chat-retrieval.swift:33` with no change to `meeting-chat-client.swift`
 - [x] Test `questionStopWordsFollowDetectedLanguage` passes: the stop words for `de` hold `der`, `die` and `und`, and for `en`, no code or the unknown code `xx` they equal today's 28 words exactly
-- [x] Test `dutchQuestionStopWordsAreRemoved` passes, so `de`, `het` and `een` are removed, and `grep -c '\.dutch' app/muesli-native/sources/muesli-core/insights-word-analyzer.swift` prints 1
+- [x] Test `dutchQuestionStopWordsAreRemoved` passes, so `de`, `het` and `een` are removed, and `grep -c '\.dutch' app/native/sources/transcriber-core/insights-word-analyzer.swift` prints 1
 - [ ] Operator item: the feature landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
 - [ ] Operator item: install point C was retired on purpose by packets 076 and 078. The recA lane gates pass at HEAD and the build command stops at the baseline README image stale check, and the running app check stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->

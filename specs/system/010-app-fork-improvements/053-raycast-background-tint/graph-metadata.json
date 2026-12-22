@@ -43,7 +43,11 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/design-system/styles/mapping.md",
+      "app/AGENTS.md",
+      "app/native/sources/native-app/design-system/tokens/palette.swift",
+      "app/design-system/styles/raycast/DESIGN.md"
     ],
     "entities": [
       {
@@ -77,6 +81,30 @@
         "source": "derived"
       },
       {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "palette.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/tokens/palette.swift",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/raycast/DESIGN.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -107,7 +135,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -165,35 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Verification",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The surfaces are a warm off-black ladder at HEAD, from `#0B0908` under the window to `#26221F` under a selected row, with the list hairline at `#24201E`",
     "created_at": "2026-12-12T20:00:00.000Z",
-    "last_save_at": "2026-12-18T22:56:39.106Z",
+    "last_save_at": "2026-12-21T23:51:01.604Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,13 +207,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:17ff7fcd53dbd0578a331111cab97e2ea3b55fe4898be63cd7c8d628db936a5a",
+    "source_fingerprint": "sha256:455e991be87a8ee1c54d43b71aaa0c15667457a09604e3fce5625c63bc53881e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4e8f5bca973cae6b121650ba962548ca344f399f27662b946df43810a12f90ab",
-      "plan.md": "ce260999741f79a28cbaea4dfff99f29c8bcdb2b421e5bbc7f3ed34b353b5965",
-      "tasks.md": "0c78b1e16ac2978520fce3685db8807b4f5af05bb33f7bebc445e76904b21933",
-      "implementation-summary.md": "7b1a479b18bec598e08c732b1d59fcfa8d388904bbb898de99f1037930db939f"
+      "spec.md": "0ffb054e245bd5583a659974980f3fe5bfc521d79437793cb036cf5795054605",
+      "plan.md": "b9d96702c4f68773d8d8acf1819be99d30fce27a68ef9378e1bf5f07e7d60f93",
+      "tasks.md": "84c3be0524c2edae3c0cd4fe806214a54f1c0a3bddd4180ab9ce9c364d4af5d0",
+      "implementation-summary.md": "1118ba90b1d59badbe5b905ada74e6df6462930a745a2a13b8806398f5dae82b"
     },
     "last_active_child_id": null,
     "last_active_at": null

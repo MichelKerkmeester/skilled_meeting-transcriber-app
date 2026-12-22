@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md",
-      "scripts/fork.sh"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -151,7 +143,7 @@
         "source": "derived"
       },
       {
-        "name": "Inside Muesli",
+        "name": "Inside Skilled Transcriber",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "Our meeting-now overlay is a plain window whose placement 064 decided",
     "created_at": "2026-12-18T21:15:40.976Z",
-    "last_save_at": "2026-12-18T21:15:40.978Z",
+    "last_save_at": "2026-12-22T09:40:12.003Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:1bf7e8b9eb1eb40b073492a8b12f5f0cfe0a54645f1764cda4462ca9ba3c0227",
+    "source_fingerprint": "sha256:c312065c43c217c07eb2a285a05567eca7e70587c129d464034ff522730350cf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "74909eeb91b0d8cb0d79e60ecec95e7aecd752414a1979bb99643e8e5390c762",
+      "spec.md": "380575c28822bbee65174014a680351e9fe5ac3c56dadd5568970229c8baef83",
       "plan.md": "8a70cc7d25665f6e0934149de743f357e345d639bc0fe784f6a25f622147755b",
-      "tasks.md": "02dff5ef5e31ccaa8d99e3ab85d112fe726902dc7d207150dcf13ce3a62d01cc"
+      "tasks.md": "ba3369fb44d17592cc07a7a8bd48000a2900626f60841b54cc410f10dcbe0a2e"
     },
     "last_active_child_id": null,
     "last_active_at": null

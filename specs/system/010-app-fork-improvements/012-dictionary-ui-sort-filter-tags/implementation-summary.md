@@ -52,7 +52,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` is saved, applied to the tree and built into the staged app. It is 61,502 bytes and names nine files.
+Patch `transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch` is saved, applied to the tree and built into the staged app. It is 61,502 bytes and names nine files.
 
 ### Phase 12: dictionary-ui-sort-filter-tags
 
@@ -62,19 +62,19 @@ The Dictionary screen gets a search box, a sort menu (Recently added, Oldest fir
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift` | Modified | Two optional fields, a lenient decode and an own encoder, 19 lines added and 1 removed |
-| `muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMetadata.swift` | Created | Tag normalization, the date format and the stamp, 33 lines |
-| `muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordDictionary.swift` | Modified | The merge and the export shape carry date and tags, 16 added and 4 removed |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryBrowser.swift` | Created | Sort, search, filters, labels, selection and edits as pure functions, 220 lines |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryBrowserViews.swift` | Created | Session state, three controller functions and five views, 322 lines |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift` | Modified | Six hunks, 95 added and 9 removed |
-| `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift` | Modified | One line: an accepted suggestion gets its added date |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/CustomWordMetadataTests.swift` | Created | Twelve tests, 249 lines |
-| `muesli-app/native/MuesliNative/Tests/MuesliTests/DictionaryBrowserTests.swift` | Created | Twelve tests, 199 lines |
-| `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` | Created | The saved patch |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift` | Modified | Two optional fields, a lenient decode and an own encoder, 19 lines added and 1 removed |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMetadata.swift` | Created | Tag normalization, the date format and the stamp, 33 lines |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift` | Modified | The merge and the export shape carry date and tags, 16 added and 4 removed |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryBrowser.swift` | Created | Sort, search, filters, labels, selection and edits as pure functions, 220 lines |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryBrowserViews.swift` | Created | Session state, three controller functions and five views, 322 lines |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift` | Modified | Six hunks, 95 added and 9 removed |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift` | Modified | One line: an accepted suggestion gets its added date |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CustomWordMetadataTests.swift` | Created | Twelve tests, 249 lines |
+| `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/DictionaryBrowserTests.swift` | Created | Twelve tests, 199 lines |
+| `transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch` | Created | The saved patch |
 | `scripts/fork.sh` | Modified | Two suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modified | Patch row, patch count 14 and the markers row |
-| `muesli-app/fork/markers.json` | Modified | Marker `Search words and replacements` for the patch |
+| `transcriber-app/fork/README.md` | Modified | Patch row, patch count 14 and the markers row |
+| `transcriber-app/fork/markers.json` | Modified | Marker `Search words and replacements` for the patch |
 | `references/cli-capabilities.md`, `references/templates-and-vocabulary.md` and `references/history-and-open-items.md` | Modified | One sentence each and a dated timeline row
 <!-- /ANCHOR:what-built -->
 
@@ -111,10 +111,10 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 |-------|--------|
 | Phase filter `CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests` | 67 tests in 6 suites passed. The plan said 65, because the three older suites hold 43 tests where it counted 41 |
 | Whole list from `scripts/fork.sh` | 764 tests in 35 suites passed, up from 740 in 33. 24 new tests in 2 suites |
-| Guard suites `AppConfigTests`, `MuesliCLITests`, `DictionarySuggestionPromptControllerTests`, `DictionaryCorrectionDetectorTests` | 151 tests in 7 suites passed, the same as the baseline |
-| `bash scripts/fork.sh build` | `ok    .../stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Guard suites `AppConfigTests`, `TranscriberCLITests`, `DictionarySuggestionPromptControllerTests`, `DictionaryCorrectionDetectorTests` | 151 tests in 7 suites passed, the same as the baseline |
+| `bash scripts/fork.sh build` | `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Patches 0001 to 0013 | `git diff --quiet` exit 0, byte identical |
-| Warnings | `MuesliController.swift` 9 as before, 0 in each other changed or new file |
+| Warnings | `TranscriberController.swift` 9 as before, 0 in each other changed or new file |
 | Scratch mutants | 11 mutants against the two new suites in a scratch copy of the tree. Ten failed at least one test on the first run. The search mutant survived, three assertions were added and it then failed `Search matches the word and the replacement`. Each ran against `CustomWordMetadataTests` and `DictionaryBrowserTests`, 24 tests. The tree was never mutated |
 | `scripts/vocabulary.py export` on a temp fixture | `wrote 2 entries`, and the output holds neither field. The fixture was removed |
 | Deep review, part 06 | Two Vibe lineages, 0 P0, 0 P1 and 16 P2. See the notes below |
@@ -126,8 +126,8 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 ## Known Limitations
 
 1. **Views not seen** The views were built and never shown on a screen. The operator's check after install D covers the looks, typing in the search box and a narrow window.
-2. **Upstream drops the fields** Upstream Muesli and a build without patch 0014 write an entry back without `added_at` and `tags`.
-3. **Operator items** T033 (install point D), T034 (the operator's check) and T037 (commit and push) stay unticked as operator items. Packet 014 retired the patch file and install point D on purpose, and packets 055 and 088 rebuilt the Dictionary page while keeping the feature. AC-009 is Met from the code at `app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift:163` and `dictionary-view.swift:307,669`.
+2. **Upstream drops the fields** The upstream project and a build without patch 0014 write an entry back without `added_at` and `tags`.
+3. **Operator items** T033 (install point D), T034 (the operator's check) and T037 (commit and push) stay unticked as operator items. Packet 014 retired the patch file and install point D on purpose, and packets 055 and 088 rebuilt the Dictionary page while keeping the feature. AC-009 is Met from the code at `app/native/sources/native-app/dictionary-browser-views.swift:163` and `dictionary-view.swift:307,669`.
 
 ### Review notes (part 06, P2 findings left as notes)
 
@@ -141,7 +141,7 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The metadata fields, the four sorts, search and filters, tag chips, bulk selection and delete, the export and import carry-through and the 24 tests are present at HEAD at `app/muesli-native/sources/muesli-core/custom-word-matcher.swift:14`, `app/muesli-native/sources/muesli-core/custom-word-metadata.swift:19`, `app/muesli-native/sources/muesli-native-app/dictionary-browser.swift:60` and `app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift:163`. Packet 014 retired the patch file, packet 074 flattened the layout, packets 055 and 088 rebuilt the Dictionary page on purpose and packet 078 renamed the app. The review P2 notes remain design notes.
+Closed in the recA lane after the 2026-12-18 audit. The metadata fields, the four sorts, search and filters, tag chips, bulk selection and delete, the export and import carry-through and the 24 tests are present at HEAD at `app/native/sources/transcriber-core/custom-word-matcher.swift:14`, `app/native/sources/transcriber-core/custom-word-metadata.swift:19`, `app/native/sources/native-app/dictionary-browser.swift:60` and `app/native/sources/native-app/dictionary-browser-views.swift:163`. Packet 014 retired the patch file, packet 074 flattened the layout, packets 055 and 088 rebuilt the Dictionary page on purpose and packet 078 renamed the app. The review P2 notes remain design notes.
 
 Operator items: run the Dictionary search, sort, filter, tag, count, bulk edit, narrow window and export checks in the installed Skilled Transcriber app and record the outcome. Confirm the phase commit was pushed from the working repository.
 <!-- /ANCHOR:limitations -->

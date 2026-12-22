@@ -27,7 +27,7 @@
       "identity cleanup",
       "identity cleanup phase parent",
       "drop fork naming",
-      "drop muesli prefix",
+      "drop oldname prefix",
       "identity migration",
       "first launch migration",
       "own download mirror",
@@ -45,21 +45,21 @@
       "drop",
       "fork",
       "naming",
-      "muesli",
+      "oldname",
       "prefix",
       "migration",
       "first",
       "launch"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "identifier-inventory.json",
       "compatibility-map.tsv",
-      "scripts/fork.sh",
+      "scripts/app.sh",
       "specs/system/010-app-fork-improvements/116-identity-cleanup/spec.md",
       "specs/system/010-app-fork-improvements/116-identity-cleanup/plan.md",
       "specs/system/010-app-fork-improvements/116-identity-cleanup/tasks.md",
@@ -71,7 +71,9 @@
       "specs/system/010-app-fork-improvements/graph-metadata.json",
       "app/.gitignore",
       "app/ARCHITECTURE.md",
-      "scripts/check_licenses.sh"
+      "app/native/sources/transcriber-core/model-source-table.swift",
+      "app/native/tests/transcriber-tests/identity-migration-tests.swift",
+      "app/maintenance/markers.json"
     ],
     "entities": [
       {
@@ -105,9 +107,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "app.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "scripts/app.sh",
         "source": "derived"
       },
       {
@@ -135,9 +137,21 @@
         "source": "derived"
       },
       {
-        "name": "check_licenses.sh",
-        "kind": "script",
-        "path": "scripts/check_licenses.sh",
+        "name": "model-source-table.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/model-source-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "identity-migration-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/identity-migration-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "app/maintenance/markers.json",
         "source": "derived"
       },
       {
@@ -205,23 +219,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Skilled Transcriber still carries the inherited fork's naming everywhere",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:41:26.655Z",
+    "last_save_at": "2026-12-22T01:04:11.718Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -229,12 +231,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:0ec9e6d2498fcf9f04398bb23e7952c6e1a4ff5f2b912fdd6a0db339d4a8d207",
+    "source_fingerprint": "sha256:7c8ccd80a5f69e2bb80bd6aa880e0572a4e3ffad16846b0861d82b4589b95b48",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "126cd3e295d49344fa6c0022ecff7362a52473dae221e862902051426d30da49",
-      "plan.md": "8133d7a7567269a979e83a51d272ae250af9119fbb4c9e1fdd2545d3a640944e",
-      "tasks.md": "2539c34b76e24e8c6c945e1a619dbebc45527979b29eaa24ccd41a036403c65f"
+      "spec.md": "2c416825b49efe49760860c01ce25b1ca690891d7148b44634ad1a4d13574d01",
+      "plan.md": "d341d01e3e1bf636a8e4cac9dfe6ed6cdc202fdb962eaf97653084c94eff6cd6",
+      "tasks.md": "cf49e92ea8d7a8c91652d6e93063c3498dda65c676da190ade5f43195c00c664"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline
 
-- [x] T001 090 passed its gates: 2967 tests in 254 suites twice, per `~/muesli-recovery/builds/q090-summary.md`. The clone starts from its head `5d53b507`
+- [x] T001 090 passed its gates: 2967 tests in 254 suites twice, per `~/transcriber-recovery/builds/q090-summary.md`. The clone starts from its head `5d53b507`
 - [x] T002 Checker baseline at `5d53b507`: catalog 276 entries with the one known agent-terminal finding, playbook 276 and 0, convention 0, README images PASS
 - [x] T003 The c107 reference read: the picker is the Menu panel combobox, the chip a menu-button trigger, the slider shared, the panel titled with Escape
 <!-- /ANCHOR:phase-1 -->
@@ -52,7 +52,7 @@ contextType: "implementation"
 ## Phase 3: Shared parts and design system
 
 - [x] T009 Menu panel: row badges, `alternate`, `detail`, `identifier`, field prompt, key footer, width, kept group titles, Right and Left while the field is empty
-- [x] T010 `MuesliMenuTrigger` and `MuesliSteppedSlider`
+- [x] T010 `TranscriberMenuTrigger` and `TranscriberSteppedSlider`
 - [x] T011 Design system README section, the HTML Model Picker and Side Panel entry, four mapping rows, the composer rules rewritten
 <!-- /ANCHOR:phase-3 -->
 
@@ -64,7 +64,7 @@ contextType: "implementation"
 - [x] T012 `ChatModelPickerSections` replacing `meeting-chat-model-picker.swift` and its native provider menu
 - [x] T013 The header model chip, the picker from Option-Command-M, the panel from the sliders button and Option-Command-I
 - [x] T014 `ChatSettingsInspector`, docked in a wide chat column and overlaid elsewhere, Escape after find in the window and first in the panel
-- [x] T015 Composer: centred row, `ChatComposerPlusLabel` on `MuesliMenuTrigger`, shared insets, the docked page fill
+- [x] T015 Composer: centred row, `ChatComposerPlusLabel` on `TranscriberMenuTrigger`, shared insets, the docked page fill
 - [x] T016 Settings row "Chat default model" with "Use summary model", and two Shortcuts rows
 <!-- /ANCHOR:phase-4 -->
 

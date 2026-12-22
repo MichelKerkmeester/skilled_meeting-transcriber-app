@@ -16,7 +16,7 @@
   "derived": {
     "trigger_phrases": [
       "agent terminal phase parent spec",
-      "muesli agent terminal",
+      "Skilled Transcriber agent terminal",
       "030-agent-terminal operator decisions"
     ],
     "key_topics": [
@@ -25,20 +25,19 @@
       "phase",
       "parent",
       "spec",
-      "muesli",
+      "skilled",
+      "transcriber",
       "030-agent-terminal",
       "operator",
       "decisions",
       "fork",
-      "answers",
-      "questions"
+      "answers"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
     "key_files": [
       "spec.md",
-      "decision-record.md",
-      "scripts/fork.sh"
+      "decision-record.md"
     ],
     "entities": [
       {
@@ -54,13 +53,13 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -84,13 +83,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The Muesli",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose The",
+        "name": "Problem Statement The Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -120,32 +113,26 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Agent",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Interactive Autopilot",
+        "name": "Skilled Transcriber Agent",
         "kind": "proper_noun",
         "path": "decision-record.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "The Muesli fork answers questions about meetings only through its chat, which uses the one summary backend the operator set in settings",
+    "causal_summary": "The Skilled Transcriber fork answers questions about meetings only through its chat, which uses the one summary backend the operator set in settings",
     "created_at": "2026-12-09T07:53:55Z",
-    "last_save_at": "2026-12-18T21:47:43.891Z",
+    "last_save_at": "2026-12-21T23:50:56.201Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:0532c2b4eb4d38a0ed41997a3fc37ec5ebda70a271b99edd54f3dad43cddde86",
+    "source_fingerprint": "sha256:93145606cdfd2e7bcd9adb7054e7b871f4bc506b4255f60fde0c429e44106fbb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6972f6355075143f828eef74917ffca11acd2c6b5e0442248a6172e2867e39b6",
-      "decision-record.md": "26c8531832f9ea7f0a700f6bfbbe142f8acbb193f1e60ad8b074da9b72f54807"
+      "spec.md": "d787f3bcd9e34be51393859d9fe9c517bb63b385caff1b80a02a8a788257c7c1",
+      "decision-record.md": "947aab81420ebfa5b8f4fb3658ae459b458f22ad044d4f26b2808c683276a143"
     },
     "last_active_child_id": "system/010-app-fork-improvements/030-agent-terminal/002-terminal-screen",
     "last_active_at": "2026-12-09T22:11:38.063Z"

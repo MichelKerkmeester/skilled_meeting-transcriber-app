@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Short deep reviews of each fork improvement phase before its commit"
-description: "A phase of the Muesli fork improvements ships as a patch with no independent read. A short fan-out deep review before the commit reports its defects as ranked findings."
+description: "A phase of the Skilled Transcriber fork improvements ships as a patch with no independent read. A short fan-out deep review before the commit reports its defects as ranked findings."
 trigger_phrases:
   - "phase reviews"
   - "short deep reviews of each fork improvement phase"
@@ -31,7 +31,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Each phase of the Muesli fork improvements ends as a patch that only the session which wrote it has read. The operator then answers a commit question on that patch with no second opinion on data loss, concurrency or tests that cannot fail.
+Each phase of the Skilled Transcriber fork improvements ends as a patch that only the session which wrote it has read. The operator then answers a commit question on that patch with no second opinion on data loss, concurrency or tests that cannot fail.
 
 ### Purpose
 Before each phase's commit question, one short fan-out deep review reports the phase's defects as ranked findings, each with a fix proposal, without changing any reviewed file. This packet holds those reviews, and the first one covers phase 007.
@@ -40,10 +40,10 @@ Before each phase's commit question, one short fan-out deep review reports the p
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ git diff --shortstat -- muesli-app/native
+$ git diff --shortstat -- transcriber-app/native
  2 files changed, 845 insertions(+), 59 deletions(-)
-$ wc -l muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch
-    1033 muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch
+$ wc -l transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch
+    1033 transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -68,7 +68,7 @@ $ wc -l muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patc
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `specs/system/013-phase-reviews/review/` | Create | Deep-review packet: config, state, lineages, report |
-| `muesli-app/native/MuesliNative/` | None | Review target, read-only |
+| `transcriber-app/native/TranscriberNative/` | None | Review target, read-only |
 <!-- /ANCHOR:scope -->
 
 ---

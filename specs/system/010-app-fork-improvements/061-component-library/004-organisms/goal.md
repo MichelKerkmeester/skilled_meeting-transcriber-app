@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | `MuesliCard` is the only card chrome in the main-window set; the exported share card stays exempt and chart internals keep named local constants. |
+| D1 | `TranscriberCard` is the only card chrome in the main-window set; the exported share card stays exempt and chart internals keep named local constants. |
 | D2 | Off-scale radii snap per screen, and each snap shows before and after pictures to the operator. |
 
 <!-- /ANCHOR:directive -->
@@ -55,9 +55,9 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] The card look-alike rule reports zero main-window sites for raised fill plus `strokeBorder` in a large rounded rectangle, and card radius literals in main-window views reach zero.
-- [x] `rg -n MeetingPlayButtonStyle muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
+- [x] `rg -n MeetingPlayButtonStyle transcriber-app/native/sources/native-app` prints nothing.
 - [x] `ActivityActionPanelOverlay` is gone or is a thin use of the panel API, and no screen wraps or re-implements the action panel.
-- [x] At least the meetings, dictations and people screens use `MuesliListScreen`.
+- [x] At least the meetings, dictations and people screens use `TranscriberListScreen`.
 - [x] Each organism has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->
 

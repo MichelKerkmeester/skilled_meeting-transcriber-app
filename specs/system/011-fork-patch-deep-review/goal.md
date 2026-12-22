@@ -1,5 +1,5 @@
 ---
-title: "Goal: Deep review of the shipped Muesli fork patches 0003 to 0008"
+title: "Goal: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "fork patch deep review goal"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Goal: Deep review of the shipped Muesli fork patches 0003 to 0008
+# Goal: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008
 
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Produce one ranked, evidence-backed list of defects in the six shipped Muesli fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.
+**Objective:** Produce one ranked, evidence-backed list of defects in the six shipped Skilled Transcriber fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.
 
 ### Decisions
 
@@ -41,7 +41,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The review run was read-only. The fix phase changes only patches 0003 to 0008 and the tree files they own, `scripts/fork.sh`, `muesli-app/fork/README.md`, `muesli-app/fork/markers.json` and two documents in `references/` |
+| D1 | The review run was read-only. The fix phase changes only patches 0003 to 0008 and the tree files they own, `scripts/fork.sh`, `transcriber-app/fork/README.md`, `transcriber-app/fork/markers.json` and two documents in `references/` |
 | D2 | Scope is patches 0003 to 0008 at commits 9d2a4aa, 676216e, 894d601, c19495c, a475be8 and 99562c2. Patch 0009 and the phase 007 working-tree edits are out of scope |
 | D3 | Four lineages ran five iterations each, two on LLM Gateway through cli-pi and two on Mistral Vibe through cli-mistral-vibe. The review run ran neither `fork.sh` nor `swift test`. The fix phase runs both, one fork command at a time |
 | D4 | Each finding is ranked P0, P1 or P2 and carries its patch, file:line evidence and a fix proposal. By the operator's decision of 2026-12-05 the fix phase lives in this packet, starts after phase 007 of packet 010 is committed and saves its fixes into the six patches, so no patch is added |
@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 
 - [ ] `review/review-report.md` names a verdict and one merged, deduplicated finding list whose rows each hold a severity, a patch, a file:line, a defect and a fix proposal, and `review/orchestration-summary.json` lists four lineages with five iterations each
 - [ ] All P0 and P1 findings in `review/review-report.md` are marked verified or refuted against `git show 99562c2:<path>`
-- [ ] `git status --short` lists no path outside this packet, `muesli-app/`, `scripts/fork.sh` and `references/` that a snapshot of before the fix phase did not list, and `ls muesli-app/fork/patches | wc -l` prints the count of before the fix phase
+- [ ] `git status --short` lists no path outside this packet, `transcriber-app/`, `scripts/fork.sh` and `references/` that a snapshot of before the fix phase did not list, and `ls transcriber-app/fork/patches | wc -l` prints the count of before the fix phase
 - [ ] Every row of `acceptance-criteria.md` is `Met`
 - [ ] `gate "$(gate_list)"` ends in `passed` with `gate exit=0`
 - [ ] `bash scripts/fork.sh build` ends with its `ok` line

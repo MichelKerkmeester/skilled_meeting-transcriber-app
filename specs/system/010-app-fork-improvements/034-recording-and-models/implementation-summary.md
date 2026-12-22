@@ -50,7 +50,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-A meeting recording now keeps your side and the other side apart, in lossless WAV by default, and the transcript is rebuilt from that recording as soon as the meeting ends. Two new models, Granite Speech 4.1 and Voxtral Mini, can transcribe meetings once an MLX shader library is present. All of it sits in the clone `~/muesli-recovery/034` and is handed back as `scratch/034.patch`, so the main tree is untouched.
+A meeting recording now keeps your side and the other side apart, in lossless WAV by default, and the transcript is rebuilt from that recording as soon as the meeting ends. Two new models, Granite Speech 4.1 and Voxtral Mini, can transcribe meetings once an MLX shader library is present. All of it sits in the clone `~/transcriber-recovery/034` and is handed back as `scratch/034.patch`, so the main tree is untouched.
 
 ### Two-channel recordings
 
@@ -68,20 +68,20 @@ Granite Speech 4.1 and Voxtral Mini run through mlx-audio-swift 0.1.7. They refu
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `sources/muesli-native-app/wav-writer.swift` | Modified | Channel-aware header and repair |
-| `sources/muesli-native-app/meeting-recording-writer.swift` | Modified | Interleaved two-channel writing, explicit AAC bitrate, WAV fallback |
-| `sources/muesli-native-app/meeting-session.swift` | Modified | Meeting writers open with two channels |
-| `sources/muesli-native-app/meeting-recording-transcriber.swift` | Modified | Mono or chosen-channel replay and diarization windows |
-| `sources/muesli-native-app/stereo-recording-full-pass.swift` | Created | Per-channel transcription, diarization and merge |
-| `sources/muesli-native-app/meeting-full-pass-policy.swift` | Created | Start policy and edit guard for the automatic pass |
-| `sources/muesli-native-app/muesli-controller.swift` | Modified | Stereo branch, edit guard, automatic start and release |
-| `sources/muesli-native-app/speaker-retranscription-naming.swift` | Modified | One naming route per diarized channel |
-| `sources/muesli-native-app/transcription-runtime.swift` | Modified | Channel argument and the `mlx-speech` backend |
-| `sources/muesli-native-app/mlx-speech-backend.swift` | Created | Model list, shader lookup and transcriber |
-| `sources/muesli-core/managed-asr-model-downloads.swift` | Modified | Granite and Voxtral download plans |
-| `sources/muesli-native-app/models.swift`, `models-view.swift`, `native-file-transcriber.swift`, `muesli-settings-definitions.swift`, `settings-view.swift` | Modified | Defaults, setting, model cards and file transcription |
-| `sources/muesli-cli/transcribe-command.swift` | Modified | `--model granite-speech-4.1` and `voxtral-mini` |
-| `Package.swift`, `Package.resolved`, `muesli-app/fork/settings.json`, `scripts/fork.sh` | Modified | Dependency pin, fork setting and gate filters |
+| `sources/native-app/wav-writer.swift` | Modified | Channel-aware header and repair |
+| `sources/native-app/meeting-recording-writer.swift` | Modified | Interleaved two-channel writing, explicit AAC bitrate, WAV fallback |
+| `sources/native-app/meeting-session.swift` | Modified | Meeting writers open with two channels |
+| `sources/native-app/meeting-recording-transcriber.swift` | Modified | Mono or chosen-channel replay and diarization windows |
+| `sources/native-app/stereo-recording-full-pass.swift` | Created | Per-channel transcription, diarization and merge |
+| `sources/native-app/meeting-full-pass-policy.swift` | Created | Start policy and edit guard for the automatic pass |
+| `sources/native-app/controller.swift` | Modified | Stereo branch, edit guard, automatic start and release |
+| `sources/native-app/speaker-retranscription-naming.swift` | Modified | One naming route per diarized channel |
+| `sources/native-app/transcription-runtime.swift` | Modified | Channel argument and the `mlx-speech` backend |
+| `sources/native-app/mlx-speech-backend.swift` | Created | Model list, shader lookup and transcriber |
+| `sources/transcriber-core/managed-asr-model-downloads.swift` | Modified | Granite and Voxtral download plans |
+| `sources/native-app/models.swift`, `models-view.swift`, `native-file-transcriber.swift`, `settings-definitions.swift`, `settings-view.swift` | Modified | Defaults, setting, model cards and file transcription |
+| `sources/transcriber-cli/transcribe-command.swift` | Modified | `--model granite-speech-4.1` and `voxtral-mini` |
+| `Package.swift`, `Package.resolved`, `transcriber-app/fork/settings.json`, `scripts/fork.sh` | Modified | Dependency pin, fork setting and gate filters |
 | 9 new and 4 changed test files | Created and Modified | One suite per stage, plus updated expectations |
 | Catalog, playbook, fork bookkeeping, history | Modified | Three new fork features, MUE-265 to MUE-267, renumbered anchors |
 
@@ -125,7 +125,7 @@ All sixteen decisions, with reasons, are in `scratch/decisions.md`.
 | Gate run 2, final committed state | PASS: same counts, `passed after 41.939 seconds`, `gate exit=0`, no baseline test name missing |
 | Red runs per stage | FAIL before each stage as expected, six runs in `034-work/logs/red.txt` |
 | Mutants | 32 of 32 caught |
-| `fork.sh build` | PASS: `ok ... signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0 |
+| `fork.sh build` | PASS: `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0 |
 | Catalog anchors | PASS: `entries=267 anchors=810 violations=0` |
 | Playbook scenarios | PASS: `scenarios=267 entries=267 violations=0` |
 | Convention check | PASS: `violations=0` |
@@ -138,7 +138,7 @@ All sixteen decisions, with reasons, are in `scratch/decisions.md`.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The MLX models refuse in this build.** No Metal Toolchain means no shader library in the app. Install the toolchain and rebuild, or place an `mlx.metallib` for MLX 0.32 in `~/.cache/muesli/models/mlx-speech/`.
+1. **The MLX models refuse in this build.** No Metal Toolchain means no shader library in the app. Install the toolchain and rebuild, or place an `mlx.metallib` for MLX 0.32 in `~/.cache/transcriber/models/mlx-speech/`.
 2. **Voxtral dropped the first English sentence** in both smoke runs. Dutch was exact. Prefer Granite for English.
 3. **Granite returns lower case without punctuation** in the smoke run, even with punctuation requested.
 4. **Two-channel files play split in headphones**, microphone left and system right. The player belongs to the parallel UI build.

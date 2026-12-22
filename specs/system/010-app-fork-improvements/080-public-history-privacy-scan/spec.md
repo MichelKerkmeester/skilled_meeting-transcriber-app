@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 80: public-history-privacy-scan"
-description: "A read-only scan of the whole git history of this already public repository, all branches and tags, for secrets, email addresses, person names and meeting titles. The blocklist is built at run time from muesli-cli into temporary files outside the repository and never written to a tracked file. Findings are triaged as private or harmless. Closed on 2026-12-18 after the repository restart gave the public repo fresh history, with the fresh-tree scan recorded in fresh-tree-scan.md."
+description: "A read-only scan of the whole git history of this already public repository, all branches and tags, for secrets, email addresses, person names and meeting titles. The blocklist is built at run time from transcriber-cli into temporary files outside the repository and never written to a tracked file. Findings are triaged as private or harmless. Closed on 2026-12-18 after the repository restart gave the public repo fresh history, with the fresh-tree scan recorded in fresh-tree-scan.md."
 trigger_phrases:
   - "public history privacy scan"
   - "phase 80 privacy scan"
@@ -54,10 +54,10 @@ It does **not** run the scan now, install a tool, rewrite history, force push, d
 - `078-fork-rebrand-and-sponsor-removal`, which owns the app name Skilled Transcriber, the `app/` folder rename with 074, and the open repository-name question Q5.
 - `079-public-release-and-licensing`, whose phase 4 names the privacy history scan and whose phase 6 release waits for this decision. This packet is the detailed plan for that scan.
 - `specs/system/privacy-scan.md`, the earlier current-tree scan of 755 files under `specs/system/` only. It gives the blocklist method and the report shape, but it did not read git history.
-- The live CLI at `/Applications/Muesli.app/Contents/MacOS/muesli-cli` for building the blocklist at run time from `muesli-cli speakers people` and `muesli-cli meetings list`.
+- The live CLI at `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` for building the blocklist at run time from `transcriber-cli speakers people` and `transcriber-cli meetings list`.
 - `gitleaks` or `trufflehog` for the secret scan, both read-only, with the install choice in Q1. Neither was on `PATH` on 2026-12-14.
 - `git filter-repo` for option (b), present on the machine on 2026-12-14; BFG as the alternative.
-- The AI Systems mirror `AI Systems/Muesli Meeting Transcriptions`, a separate repository with its own history and policy. Its history also carries these files. This packet records that risk and plans no AI Systems rewrite without its own decision.
+- The AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions`, a separate repository with its own history and policy. Its history also carries these files. This packet records that risk and plans no AI Systems rewrite without its own decision.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -71,7 +71,7 @@ It does **not** run the scan now, install a tool, rewrite history, force push, d
 
 > "Skilled Transcriber will be the name of our app."
 
-> "when we renamed we should also rename muesli-app folder to /app"
+> "when we renamed we should also rename transcriber-app folder to /app"
 
 > "And ofcourse update all path references"
 
@@ -81,7 +81,7 @@ The repository became public on 2026-12-02. The earlier privacy scan in `specs/s
 
 The current tree was scrubbed in places, including two real meeting titles in `references/history-and-open-items.md` and colleague names replaced in commit `aa87809`. Those edits created newer commits; they did not remove the earlier blobs from git history. Commit `fad49d6` imported upstream `.github/` files, 152 screenshots and sample audio files that were later removed from the tree. A commit-level and blob-level scan has never run over all branches and tags.
 
-A hit report must not become a second leak. The blocklist is built at run time from the live library through `muesli-cli` and kept in temporary files outside the repository. Tracked output carries counts and commit ids only, never a real person, meeting, email, secret or local path.
+A hit report must not become a second leak. The blocklist is built at run time from the live library through `transcriber-cli` and kept in temporary files outside the repository. Tracked output carries counts and commit ids only, never a real person, meeting, email, secret or local path.
 
 ### Purpose
 
@@ -136,7 +136,7 @@ The history holds 154 commits on `HEAD`, with a speaker-identification worktree 
 - A read-only scan of every commit, branch, tag, remote ref and file version in the nested repository's git history, plus the current tracked tree, including diffs, commit messages, deleted paths, binary screenshots and audio.
 - Secret scan with `gitleaks` or `trufflehog`, both read-only, with all output written outside the repository.
 - Email address scan across file contents, diffs and commit author and committer headers.
-- Person name, meeting title and company domain scan with a blocklist built at run time from `/Applications/Muesli.app/Contents/MacOS/muesli-cli` output into temporary files outside the repository.
+- Person name, meeting title and company domain scan with a blocklist built at run time from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` output into temporary files outside the repository.
 - Triage of each finding class: private, harmless, or operator review.
 - Three decision options: (a) accept, (b) rewrite history with `git filter-repo` or BFG, (c) archive this repository and start a fresh public repository from a clean tree under the new name Skilled Transcriber.
 - Rollback, verification, and ordering relative to `078-fork-rebrand-and-sponsor-removal` and `079-public-release-and-licensing`.
@@ -146,7 +146,7 @@ The history holds 154 commits on `HEAD`, with a speaker-identification worktree 
 
 - Running the scan or installing gitleaks, trufflehog, BFG or any package in this planning packet.
 - Writing any real person name, meeting title, email address, secret value, local path, blocklist entry or raw hit into any tracked file.
-- Reading `meeting-notes/`, `local-settings.json`, `config.json` under the skill, or anything under `~/Library/Application Support/Muesli`. The blocklist comes only from the documented `muesli-cli` output.
+- Reading `meeting-notes/`, `local-settings.json`, `config.json` under the skill, or anything under `~/Library/Application Support/Skilled Transcriber`. The blocklist comes only from the documented `transcriber-cli` output.
 - Rewriting git history, force pushing, deleting or archiving branches, tags or the repository, changing visibility, or creating a repository in this packet.
 - Any AI Systems mirror rewrite or rewrite plan. The AI Systems mirror is a separate repository with its own policy and needs its own decision.
 - Licensing layout and notices, which belong to `079-public-release-and-licensing`; the rebrand and `app/` rename, which belong to `078` and `074`.
@@ -176,7 +176,7 @@ Added after the draft: `goal.md`, `decision-record.md`, `implementation-summary.
 1. Scanning is read-only on the repository. No branch, tag, ref, index, worktree or config is changed. Record `git status --porcelain` and `git rev-parse HEAD` before and after.
 2. Every tool output, raw hit list and blocklist lives in a temporary folder outside the repository, for example under `${TMPDIR}`. Nothing is copied into a tracked file.
 3. The tracked report holds counts, commit ids, dates, rule ids, file path categories and role placeholders only. It never holds a raw match, a person name, a meeting title, an email address, a secret value, a password, a token, a key or a private local path.
-4. The blocklist is built at run time from the installed CLI at `/Applications/Muesli.app/Contents/MacOS/muesli-cli`, using `muesli-cli speakers people` and `muesli-cli meetings list` (and only what Q3 approves). The output is parsed straight into temporary files outside the repository; the temp files are deleted after the report is accepted, or kept outside the repository only if Q3 says so.
+4. The blocklist is built at run time from the installed CLI at `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`, using `transcriber-cli speakers people` and `transcriber-cli meetings list` (and only what Q3 approves). The output is parsed straight into temporary files outside the repository; the temp files are deleted after the report is accepted, or kept outside the repository only if Q3 says so.
 5. A live secret is never copied into the report. The report names the rule id, commit id and file path category; the operator rotates the credential through its provider before any rewrite.
 
 ### Scan Steps
@@ -187,7 +187,7 @@ Added after the draft: `goal.md`, `decision-record.md`, `implementation-summary.
 | 2. Refs and objects | `git rev-list --all`, `git log --all --format=...`, and `git cat-file` over every commit and blob; note unreachable objects per Q2 | Writes only to stdout or temp files outside the repository |
 | 3. Secret scan | `gitleaks git --all` or `trufflehog git file://<repo> --json`, output redirected to a temp file outside the repository | Exit status and summary count recorded; no repo write |
 | 4. Email scan | Pattern search over `git log -p --all`, commit author and committer headers, tracked file contents and binary metadata | Matches written only to temp files; report keeps counts and commit ids |
-| 5. Person and meeting scan | Blocklist built from `muesli-cli speakers people` and `muesli-cli meetings list` into temp files outside the repository; scan every version with `git grep` over each commit tree or a `git rev-list --all` loop | No blocklist word enters the report; counts and commit ids only |
+| 5. Person and meeting scan | Blocklist built from `transcriber-cli speakers people` and `transcriber-cli meetings list` into temp files outside the repository; scan every version with `git grep` over each commit tree or a `git rev-list --all` loop | No blocklist word enters the report; counts and commit ids only |
 | 6. Working tree check | Same blocklist and email pattern over tracked files and current assets, excluding the forbidden paths | No file read under `meeting-notes/`, `local-settings.json`, `config.json` or the app support folder |
 | 7. Triage and report | Classify every hit by category, record counts and commit ids, propose option and wait for operator | Only the sanitized report is considered for the packet |
 
@@ -248,7 +248,7 @@ Rewrite every branch and tag to remove the private paths, blobs or strings, then
 - a dated full backup mirror or `git clone --mirror` bundle outside the repository before any rewrite, and a tested restore path;
 - a force push over every affected branch and tag, which requires the operator's explicit go-ahead;
 - a GitHub support request to purge cached views, because force pushing does not clear GitHub's cached commit views or existing forks;
-- coordination with the AI Systems mirror `AI Systems/Muesli Meeting Transcriptions`: its own history also carries these files under its separate repository and policy. This packet notes it and plans no AI Systems rewrite without a separate AI Systems decision;
+- coordination with the AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions`: its own history also carries these files under its separate repository and policy. This packet notes it and plans no AI Systems rewrite without a separate AI Systems decision;
 - rotation of any live credential first, because rewriting history does not retract a secret that was already public.
 
 ### Option (c): Archive This Repository and Start a Fresh Public Repository
@@ -318,7 +318,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 | REQ-001 | The packet records that the repository is already PUBLIC since 2026-12-02 and that earlier commits contain private content later redacted, including two real meeting titles in `references/history-and-open-items.md`, with no real titles or names in this packet |
 | REQ-002 | The scan plan is read-only over the whole history, all branches and tags plus the current tracked tree, with before and after repository state proof and all raw output outside the repository |
 | REQ-003 | Secret scanning uses gitleaks or trufflehog, both read-only, with the install choice in Q1 and no installation in this packet |
-| REQ-004 | Email address, person name, meeting title and company domain scanning uses a blocklist built at run time from `/Applications/Muesli.app/Contents/MacOS/muesli-cli` into temporary files outside the repository; no blocklist entry is written to a tracked file |
+| REQ-004 | Email address, person name, meeting title and company domain scanning uses a blocklist built at run time from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` into temporary files outside the repository; no blocklist entry is written to a tracked file |
 | REQ-005 | Triage classifies every finding as private or harmless, including public GitHub handles and `example.com` fixtures as harmless, with borderline rows decided by Q5 |
 | REQ-006 | The three options (a) accept, (b) rewrite history with `git filter-repo` or BFG, and (c) archive and start a fresh public repository under the new name Skilled Transcriber are each described with their costs, force push, clone and fork impact, GitHub cached-view support request, rollback and verification |
 | REQ-007 | The AI Systems mirror history is noted as a separate repository with its own policy; no AI Systems rewrite is planned without its own decision |
@@ -338,7 +338,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 
 - **SC-001**: A reader sees the already-public fact, the creation date and the known redacted-history examples with no real names or titles, and sees the HIGH urgency.
 - **SC-002**: The scan plan names every step from baseline reflog to working tree check, proves it is read-only, and keeps all raw output and the blocklist outside the repository.
-- **SC-003**: The blocklist source is the runtime `muesli-cli` output path, and no real name, meeting title, email or secret appears in any packet file.
+- **SC-003**: The blocklist source is the runtime `transcriber-cli` output path, and no real name, meeting title, email or secret appears in any packet file.
 - **SC-004**: The triage table separates private from harmless classes, naming public GitHub handles and `example.com` fixtures explicitly.
 - **SC-005**: Each option (a), (b) and (c) carries its impact, rollback, verification and AI Systems note; the recommendation is option (c) with reasons.
 - **SC-006**: The order relative to 078 and 079 is stated, and DeepSeek is scanning owner while the operator decides.
@@ -363,7 +363,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 | Dependency | Operator facts of 2026-12-14 | Repository already public and history has redacted private content | Treat as HIGH urgency and run scan early |
 | Dependency | `078-fork-rebrand-and-sponsor-removal` | New name Skilled Transcriber and repository name Q5 affect option (c) | Decision informs 078 Q5; fresh repository waits for rename answer |
 | Dependency | `079-public-release-and-licensing` | Release phase 6 waits for this decision | 079 phase 4 links here; release after chosen option completes |
-| Dependency | `muesli-cli` live path | Blocklist built at run time | Use `/Applications/Muesli.app/Contents/MacOS/muesli-cli`; never read the database or meeting-notes directly |
+| Dependency | `transcriber-cli` live path | Blocklist built at run time | Use `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`; never read the database or meeting-notes directly |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -375,12 +375,12 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 |----|----------|----------------|------------------|
 | Q1 | Which secret scanner is installed for the read-only scan: `gitleaks`, `trufflehog`, or both as a cross-check? | Neither is on PATH on 2026-12-14; install method and tool choice must be approved and kept outside the repo | Install `gitleaks` through the operator's package manager and use it as the primary read-only history scan; add `trufflehog` only if the operator approves a second tool |
 | Q2 | Does the scan include unreachable or dangling objects and GitHub pull request refs in addition to all local and remote branches and tags? | Deleted branches and unreachable blobs can hold earlier private content; PR refs can add more commits | Scan all branches, tags and remote refs plus the current tree; check PR refs and unreachable objects in a separate pass and record counts |
-| Q3 | Which `muesli-cli` outputs feed the blocklist, and is the temporary blocklist deleted after sign-off or kept outside the repository? | Blocklist size and retention decide exposure risk | Use `muesli-cli speakers people` and `muesli-cli meetings list` only, plus any company domain the operator names; keep temp files outside the repo and delete after sign-off |
+| Q3 | Which `transcriber-cli` outputs feed the blocklist, and is the temporary blocklist deleted after sign-off or kept outside the repository? | Blocklist size and retention decide exposure risk | Use `transcriber-cli speakers people` and `transcriber-cli meetings list` only, plus any company domain the operator names; keep temp files outside the repo and delete after sign-off |
 | Q4 | Where does the sanitized report live: a tracked file in this packet or a local-only report with only a summary tracked? | Counts and commit ids are required; raw hits must never be tracked | Track a sanitized report in this packet with counts, commit ids, categories and role placeholders; keep the raw hit list local-only outside the repo |
 | Q5 | How are borderline findings classed: personal emails in commit headers, public handles that look like names, historical screenshots, public company names or domains? | Private versus harmless changes the option and the report count | Personal emails outside public GitHub noreply are private; public GitHub handles are harmless; historical screenshots without visible people are harmless unless the operator says otherwise; public company names and domains are harmless unless blocklisted |
 | Q6 | Which option does the operator choose: (a) accept, (b) rewrite history with `git filter-repo` or BFG, or (c) archive this repository and start a fresh public repository under the new name? | It decides whether history changes, clones and links break, and which repository is public | Option (c): fresh public repository from the clean tree under Skilled Transcriber, old repository made private or deleted after verification; AI Systems mirror decided separately |
 | Q7 | When does the chosen option land relative to 078 (rename) and 079 (release)? | Rewriting before or after 078 commits changes SHA history and links; 079 release waits on the decision | Scan and decide first; option (c) creates the fresh repo after 078 rename; option (b) rewrites once, before 078 commits or after all of them; 079 phase 6 after either completes |
-| Q8 | How does the AI Systems mirror `AI Systems/Muesli Meeting Transcriptions` handle its own history? | Its history also carries these files under a separate repository and policy; a rewrite there is outside this repo's decision | Note the risk here and open a separate AI Systems-policy decision; do not rewrite or touch the AI Systems mirror in this packet |
+| Q8 | How does the AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions` handle its own history? | Its history also carries these files under a separate repository and policy; a rewrite there is outside this repo's decision | Note the risk here and open a separate AI Systems-policy decision; do not rewrite or touch the AI Systems mirror in this packet |
 | Q9 | If a live secret is found, who rotates it and before which step? | Rotation is the only step that stops a leaked credential; a rewrite does not retract it | Operator or credential owner rotates through the provider first, before any rewrite, archive or fresh repository; report records only that rotation completed |
 
 ### Answers
@@ -406,6 +406,6 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 - The earlier scan `specs/system/privacy-scan.md` covered 755 files under `specs/system/` in the current tree and reported zero hits; it is the method and report shape to reuse, not evidence that history is clean.
 - The live repository facts on 2026-12-14: `gh repo view` reports name `meeting-transcription_agent-skill` and visibility PUBLIC; `git rev-list --count HEAD` is 154; branches include `main`, the speaker-identification worktree and remote worktree refs; `git tag -l` is empty; gitleaks and trufflehog are not on PATH; `git-filter-repo` is present.
 - Known history leads: commit `aa87809` replaced colleague names, commit `fad49d6` imported upstream `.github/`, 152 screenshots and sample audio later removed, and older `references/history-and-open-items.md` held two real meeting titles later redacted. No real names or titles are copied here.
-- Nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli` was read; the blocklist is built at run time through `muesli-cli` during the later scan.
+- Nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber` was read; the blocklist is built at run time through `transcriber-cli` during the later scan.
 - The task numbering follows sibling 071: `L` is logic and docs (DeepSeek), `W` is the later builder's work folder.
 <!-- /ANCHOR:context -->

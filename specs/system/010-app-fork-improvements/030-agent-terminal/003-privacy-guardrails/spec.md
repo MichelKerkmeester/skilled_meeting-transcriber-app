@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3** of the Muesli Agent terminal. Phase 002 built the screen with a Start button and nothing more. This phase makes the screen safe to install by putting the operator's three answers into code and into the rule text.
+This is **Phase 3** of the Skilled Transcriber Agent terminal. Phase 002 built the screen with a Start button and nothing more. This phase makes the screen safe to install by putting the operator's three answers into code and into the rule text.
 
 **Scope Boundary**: One pure start policy, the notice, the private-mode behavior, a catalog entry and a playbook scenario, and the amendment text. No edit to the root `AGENTS.md`: the operator applies it.
 
@@ -56,7 +56,7 @@ This is **Phase 3** of the Muesli Agent terminal. Phase 002 built the screen wit
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Line 13 of the root `AGENTS.md` says meeting content never goes into a request to an outside service, with one exception, Muesli's own summary call to the backend the operator set. An agent in the terminal reads files and `muesli-cli` output and sends them to its own provider. That path breaks the rule as written. A process the app starts probably also inherits the app's microphone, contacts, calendar and automation permissions, which is an inference from the entitlements and not a measured fact.
+Line 13 of the root `AGENTS.md` says meeting content never goes into a request to an outside service, with one exception, Skilled Transcriber's own summary call to the backend the operator set. An agent in the terminal reads files and `transcriber-cli` output and sends them to its own provider. That path breaks the rule as written. A process the app starts probably also inherits the app's microphone, contacts, calendar and automation permissions, which is an inference from the entitlements and not a measured fact.
 
 ### Purpose
 The terminal is allowed by an explicit, narrow exception to the rule, and three guardrails make the exception visible and controllable: it starts only when the operator starts it, it shows a notice about where content goes, and it is off in private mode.
@@ -66,12 +66,12 @@ The terminal is allowed by an explicit, narrow exception to the rule, and three 
 ### Measured Behavior
 ```text
 $ sed -n 13p AGENTS.md
-- Meeting content, names and email addresses stay in this folder, Muesli and the chat. They never go into a request to an outside service. The one exception is Muesli's own summary call to the backend the operator set in its settings (Claude Code). A session never adds another, and `transcribe --summarize` waits for the operator's yes.
-$ grep -n "privateMode" muesli-app/native/muesli-native/sources/muesli-native-app/app-state.swift
+- Meeting content, names and email addresses stay in this folder, Skilled Transcriber and the chat. They never go into a request to an outside service. The one exception is Skilled Transcriber's own summary call to the backend the operator set in its settings (Claude Code). A session never adds another, and `transcribe --summarize` waits for the operator's yes.
+$ grep -n "privateMode" transcriber-app/native/sources/native-app/app-state.swift
 189:    var privateMode = ContentPrivacy.shared.isEnabled
-$ grep -n "isEnabled" muesli-app/native/muesli-native/sources/muesli-core/content-privacy.swift | head -1
+$ grep -n "isEnabled" transcriber-app/native/sources/transcriber-core/content-privacy.swift | head -1
 19:    public var isEnabled: Bool { lock.withLock { enabled } }
-$ grep -rn 'ContentPrivacy.shared' muesli-app/native/muesli-native/sources --include='*.swift' | wc -l
+$ grep -rn 'ContentPrivacy.shared' transcriber-app/native/sources --include='*.swift' | wc -l
 191
 ```
 Private mode is a local content retention policy that 191 call sites already read. The terminal reuses it and adds no second switch.
@@ -84,7 +84,7 @@ Private mode is a local content retention policy that 191 call sites already rea
 
 ### In Scope
 - Add a start policy that allows a start only from an explicit operator action, and refuses it while private mode is on. App launch, opening the tab, preparing the folder, changing the setting and any restored state never start a shell
-- Show a permanent notice in the idle, running and exited states: what an agent reads, including text it fetches with `muesli-cli`, goes to that agent's own model provider and not to the backend set for Muesli's summaries
+- Show a permanent notice in the idle, running and exited states: what an agent reads, including text it fetches with `transcriber-cli`, goes to that agent's own model provider and not to the backend set for Skilled Transcriber's summaries
 - Turn the screen off in private mode: the sidebar row is hidden, the route shows a disabled message and a running session ends when private mode turns on
 - State the amendment to line 13 of the root `AGENTS.md`, below, and leave that file alone
 - Add one catalog entry and one playbook scenario that pass both checkers
@@ -94,7 +94,7 @@ Private mode is a local content retention policy that 191 call sites already rea
 The operator answered on 2026-12-09: `Only when you start it (Recommended)`, `Visible notice (Recommended)` and `Off in private mode (Recommended)`. They change line 13 as follows. Line 13 now ends with the sentence `A session never adds another, and transcribe --summarize waits for the operator's yes.` The proposed text adds one exception after the summary call and keeps the rest:
 
 ```text
-- Meeting content, names and email addresses stay in this folder, Muesli and the chat. They never go into a request to an outside service. There are two exceptions. The first is Muesli's own summary call to the backend the operator set in its settings (Claude Code). The second is an agent the operator starts in Muesli's Agent terminal, which sends what it reads to its own provider. That terminal starts only when the operator starts it, shows a notice about where content goes and is off in private mode. A session never adds another, and `transcribe --summarize` waits for the operator's yes.
+- Meeting content, names and email addresses stay in this folder, Skilled Transcriber and the chat. They never go into a request to an outside service. There are two exceptions. The first is Skilled Transcriber's own summary call to the backend the operator set in its settings (Claude Code). The second is an agent the operator starts in Skilled Transcriber's Agent terminal, which sends what it reads to its own provider. That terminal starts only when the operator starts it, shows a notice about where content goes and is off in private mode. A session never adds another, and `transcribe --summarize` waits for the operator's yes.
 ```
 
 The operator decides whether and when line 13 changes. Until then the terminal is not installed.
@@ -107,20 +107,20 @@ The operator decides whether and when line 13 changes. Until then the terminal i
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/muesli-native/sources`. Line numbers were read at commit `ff66b23`.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources`. Line numbers were read at commit `ff66b23`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/muesli-native-app/agent-terminal-start-policy.swift` | Create | Pure policy: start allowed only for an operator action and only when private mode is off |
-| `muesli-app/native/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift` | Create | Suite `AgentTerminalGuardrailTests` |
-| `$S/muesli-native-app/agent-terminal-screen.swift` | Modify | Notice, disabled message and end-on-private-mode |
-| `$S/muesli-native-app/sidebar-view.swift`, `sidebar-order.swift`, `dashboard-root-view.swift` (route at lines 299-301) | Modify | Hide the row and show the disabled route while private mode is on |
+| `$S/native-app/agent-terminal-start-policy.swift` | Create | Pure policy: start allowed only for an operator action and only when private mode is off |
+| `transcriber-app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift` | Create | Suite `AgentTerminalGuardrailTests` |
+| `$S/native-app/agent-terminal-screen.swift` | Modify | Notice, disabled message and end-on-private-mode |
+| `$S/native-app/sidebar-view.swift`, `sidebar-order.swift`, `dashboard-root-view.swift` (route at lines 299-301) | Modify | Hide the row and show the disabled route while private mode is on |
 | `scripts/fork.sh` (gate list at line 133) | Modify | One more suite name |
-| `muesli-app/feature-catalog/app-shell/agent-terminal.md` and the catalog root | Create / Modify | One entry with source, test and anchor lines, marked as the fork's |
-| `muesli-app/manual-testing-playbook/` scenario for the entry and its root index | Create / Modify | One scenario for the guardrails |
+| `transcriber-app/feature-catalog/app-shell/agent-terminal.md` and the catalog root | Create / Modify | One entry with source, test and anchor lines, marked as the fork's |
+| `transcriber-app/manual-testing-playbook/` scenario for the entry and its root index | Create / Modify | One scenario for the guardrails |
 | `references/history-and-open-items.md` | Modify | One dated line after the phase lands |
 
-> **Path note:** packet 074-flatten-app-layout moved `muesli-app/` to `app/`. The files named here live under `app/muesli-native/...`, `app/feature-catalog/...` and `app/manual-testing-playbook/...` today. The terminal now lives in the separate chat window after packet 070, so the sidebar row and screen changes attach there (`chat-window-controller.swift:153`, `sidebar-view.swift:861`).
+> **Path note:** packet 074-flatten-app-layout moved `transcriber-app/` to `app/`. The files named here live under `app/native/...`, `app/feature-catalog/...` and `app/manual-testing-playbook/...` today. The terminal now lives in the separate chat window after packet 070, so the sidebar row and screen changes attach there (`chat-window-controller.swift:153`, `sidebar-view.swift:861`).
 <!-- /ANCHOR:scope -->
 
 ---

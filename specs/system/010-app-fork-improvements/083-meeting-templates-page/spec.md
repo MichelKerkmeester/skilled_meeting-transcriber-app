@@ -43,18 +43,18 @@ contextType: "implementation"
 
 **Scope Boundary**: the meeting template surface of the app: the custom template model and snapshot, the templates page that replaces the Manage Templates modal as the template management surface, structured output skeletons with placeholders, the placeholder engine, versioned import and export, the built-in starter definitions, and the tests, renders, docs, skill reference alignment and changelog line that follow.
 
-It does **not** change how a summary is generated beyond appending the validated skeleton block to the summarisation instructions. It does not change providers, transports, retries, transcript handling, notes storage, the Chat skill editor sheet that reuses the current modal, or the live skill library. It does not convert existing prompt-only templates in place, touch `meeting-notes/`, read `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`, and it does not edit `muesli-app/design-system/styles/raycast/DESIGN.md` or any other packet.
+It does **not** change how a summary is generated beyond appending the validated skeleton block to the summarisation instructions. It does not change providers, transports, retries, transcript handling, notes storage, the Chat skill editor sheet that reuses the current modal, or the live skill library. It does not convert existing prompt-only templates in place, touch `meeting-notes/`, read `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`, and it does not edit `transcriber-app/design-system/styles/raycast/DESIGN.md` or any other packet.
 
-Paths in this packet are read from the tree on 2026-12-16 with `muesli-app/` present. If packet `074-flatten-app-layout` has landed before the build starts, the same paths sit under `app/`; re-read the line anchors at build start.
+Paths in this packet are read from the tree on 2026-12-16 with `transcriber-app/` present. If packet `074-flatten-app-layout` has landed before the build starts, the same paths sit under `app/`; re-read the line anchors at build start.
 
 **Dependencies**:
 
-- `muesli-app/AGENTS.md`, Typography and design system: Dark only, Inter, semantic `MuesliTheme` roles, `rem` tokens, no system button styles, shared rows and empty states.
-- `muesli-app/design-system/README.md`: Settings tab order (`:89-91`), main-window empty states (`:150-158`), page width (`:248-255`), row and action rules (`:333-343`), sidebar density and sections (`:455-466`).
+- `transcriber-app/AGENTS.md`, Typography and design system: Dark only, Inter, semantic `TranscriberTheme` roles, `rem` tokens, no system button styles, shared rows and empty states.
+- `transcriber-app/design-system/README.md`: Settings tab order (`:89-91`), main-window empty states (`:150-158`), page width (`:248-255`), row and action rules (`:333-343`), sidebar density and sections (`:455-466`).
 - `specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md:44-50` and `:184-186`: the operator chose C for folders and rejected a new sidebar destination that duplicates navigation.
 - `specs/system/018-batch-resummarize-workflow` and `specs/system/019-generic-template-names`: the skill's Meeting and Daily templates, the canonical Meeting layout and the batch re-summarize workflow.
 - `scripts/fork.sh:133-149`: the gated `TEST_FILTERS` that must list any new suite.
-- `muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift:1-121`: fixture-only renders, `MUESLI_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME` and `MUESLI_SCREENSHOT_ROOT`.
+- `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift:1-121`: fixture-only renders, `TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_ROOT`.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -68,7 +68,7 @@ Paths in this packet are read from the tree on 2026-12-16 with `muesli-app/` pre
 
 ### Screenshot Context
 
-The operator's screenshot, described and not available to this packet, shows the current "Manage Templates" modal with Import, Export, New template and Done buttons at the top and two templates listed below. That matches the 760 by 520 point sheet at `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift:63-101` and `:175-181`.
+The operator's screenshot, described and not available to this packet, shows the current "Manage Templates" modal with Import, Export, New template and Done buttons at the top and two templates listed below. That matches the 760 by 520 point sheet at `transcriber-app/native/sources/native-app/meeting-templates-manager-view.swift:63-101` and `:175-181`.
 
 ### Problem Statement
 
@@ -90,17 +90,17 @@ Read on 2026-12-16 from the tree, planning only, no app run and no live library 
 
 ```text
 # Model and storage
-muesli-core/meeting-templates.swift:8-50      CustomMeetingTemplate: id, name, prompt, icon (Codable, UUID id default, normalized icon)
-muesli-core/meeting-templates.swift:53-65     MeetingTemplateSnapshot: id, name, kind, prompt
-muesli-core/meeting-templates.swift:68-93     MeetingTemplateDefinition: id, title, category, icon, kind, promptBody
-muesli-core/meeting-templates.swift:107-131   auto template prompt
-muesli-core/meeting-templates.swift:133-256   five built-ins: one-to-one, customer-discovery, hiring, stand-up, weekly-team-meeting
-muesli-core/meeting-templates.swift:258-301   icon options and normalization
-muesli-core/meeting-templates.swift:318-405   allDefinitions, resolveDefinition, resolveSnapshot, snapshot(for:)
+transcriber-core/meeting-templates.swift:8-50      CustomMeetingTemplate: id, name, prompt, icon (Codable, UUID id default, normalized icon)
+transcriber-core/meeting-templates.swift:53-65     MeetingTemplateSnapshot: id, name, kind, prompt
+transcriber-core/meeting-templates.swift:68-93     MeetingTemplateDefinition: id, title, category, icon, kind, promptBody
+transcriber-core/meeting-templates.swift:107-131   auto template prompt
+transcriber-core/meeting-templates.swift:133-256   five built-ins: one-to-one, customer-discovery, hiring, stand-up, weekly-team-meeting
+transcriber-core/meeting-templates.swift:258-301   icon options and normalization
+transcriber-core/meeting-templates.swift:318-405   allDefinitions, resolveDefinition, resolveSnapshot, snapshot(for:)
 models.swift:2318, 2404, 2551, 2618, 2778, 2917   AppConfig defaultMeetingTemplateID and customMeetingTemplates in config.json
 storage-models.swift:501-505                  MeetingRecord stores selectedTemplateID, Name, Kind, Prompt
 dictation-store.swift:161-164, 267-276        meetings.selected_template_* columns and ALTER migrations
-muesli-app/database-schema.md:332             applied notes template snapshot: selected_template_*
+transcriber-app/database-schema.md:332             applied notes template snapshot: selected_template_*
 ```
 
 ```text
@@ -111,14 +111,14 @@ meeting-templates-manager-view.swift:107-115  only customMeetingTemplates() list
 meeting-templates-manager-view.swift:204-239  row: icon, name, two prompt lines, Edit, Delete
 meeting-templates-manager-view.swift:242-321  inline editor: Name, Icon disclosure, Prompt, Save
 meeting-templates-manager-view.swift:350-374  save trims name and prompt, both required
-meeting-templates-manager-view.swift:449-479  JSON open and save panels, suggested muesli-templates.json
+meeting-templates-manager-view.swift:449-479  JSON open and save panels, suggested transcriber-templates.json
 meetings-view.swift:476-488                   sheet presented from Meetings
 settings-view.swift:2435-2467                 Settings, Meetings, Meeting notes: Default template and Manage Templates...
 meetings-view.swift:1252                      Meetings action panel: Meeting templates...
 meeting-detail-view.swift:1291-1368            recording template menu and Manage Templates...
 meeting-detail-view.swift:2970-2996            action panel template page and Manage templates...
 meeting-chat-view.swift:177-186                same modal reused as Chat skill editor sheet
-muesli-history-skill.swift:33-38               custom templates also appear as Chat skills
+history-skill.swift:33-38               custom templates also appear as Chat skills
 ```
 
 ```text
@@ -134,11 +134,11 @@ meeting-summary-client.swift:241-251          templateSnapshot appends "Write th
 meeting-summary-client.swift:682-705          summaryInstructions appends "Follow this note template exactly:" + template.prompt
 meeting-summary-client.swift:707-752          summaryUserPrompt carries title, participants, context, notes, transcript
 meeting-summary-client.swift:386, 905, 980, 1039, 1090, 1316, 1390   every backend uses summaryInstructions
-muesli-controller.swift:7030-7049             selectRecordingTemplate stores chosen snapshot on the meeting
-muesli-controller.swift:7059-7120             resummarize uses snapshot and saves selectedTemplate* fields
-muesli-controller.swift:8549, 8962            new recordings start from defaultMeetingTemplate()
+controller.swift:7030-7049             selectRecordingTemplate stores chosen snapshot on the meeting
+controller.swift:7059-7120             resummarize uses snapshot and saves selectedTemplate* fields
+controller.swift:8549, 8962            new recordings start from defaultMeetingTemplate()
 audio-file-import-controller.swift:140, 251-256, 287-290   import uses snapshot for summary and storage
-muesli-controller.swift:7377, 10543           retranscription and resume regenerate with saved snapshot
+controller.swift:7377, 10543           retranscription and resume regenerate with saved snapshot
 ```
 
 ```text
@@ -148,7 +148,7 @@ assets/config-snapshot/meeting-templates.json:4-16   two custom entries with id,
 scripts/render_summary.py:68-120               DIVIDER, SECTION_ORDER, SECTION_ALIASES, canonical Meeting layout
 app-state.swift:10-29, 45-63, 210              DashboardTab, SettingsPane, isMeetingTemplatesManagerPresented
 sidebar-order.swift:11-13, 49, 90-110          SidebarOrder defaults and footer, SidebarSection library/capture/app
-muesli-settings-definitions.swift:748-753      meeting_template setting choices and updateDefaultMeetingTemplate
+settings-definitions.swift:748-753      meeting_template setting choices and updateDefaultMeetingTemplate
 design-system/README.md:89-91, 455-466         Settings tab order, sidebar section order and row density
 ```
 
@@ -183,31 +183,31 @@ Facts that shape the design:
 - Per-template output language, localized skeletons or translated headings.
 - Changing providers, summary retries, transcript capping, notes rendering, meeting storage other than the optional snapshot column, or the chat skill editor flow.
 - Editing the live library templates in `config.json` or `meeting-notes/`; the operator migrates their own templates after review.
-- Changing `muesli-app/design-system/styles/raycast/DESIGN.md`, `muesli-app/design-system/styles/mapping.md` or any theme token.
+- Changing `transcriber-app/design-system/styles/raycast/DESIGN.md`, `transcriber-app/design-system/styles/mapping.md` or any theme token.
 - Any other packet, including `wednesday-queue.md`.
 
 ### Files to Change (planned for the later build)
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-core/meeting-templates.swift` | Modify | Optional `skeleton` on `CustomMeetingTemplate`, `MeetingTemplateDefinition` and `MeetingTemplateSnapshot`; built-in starter skeletons; snapshot fallback carries skeleton |
-| `muesli-app/native/muesli-native/sources/muesli-core/meeting-template-skeleton.swift` | Create | Placeholder registry, tokenizer, validator, app-fill renderer, model-placeholder legend, instruction composer, preview renderer |
-| `muesli-app/native/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift` | Modify | Versioned v2 encode and decode, legacy array and config shape decoding, unknown-version refusal, merge comparing skeleton |
-| `muesli-app/native/muesli-native/sources/muesli-core/storage-models.swift` | Modify | Optional `selectedTemplateSkeleton` on `MeetingRecord` |
-| `muesli-app/native/muesli-native/sources/muesli-core/dictation-store.swift` | Modify | Migration adding nullable `selected_template_skeleton`, read and write on the meeting paths, legacy nil read |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/models.swift` | Modify | Config decode and encode of optional `skeleton` on `custom_meeting_templates`, no change for old configs |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift` | Modify | Create and update accept skeleton; duplicate and reorder helpers; default and delete rules; page navigation; pass template context to summarisation |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Modify | `summaryInstructions` appends skeleton block when present; prompt-only output unchanged; `templateSnapshot` preserves skeleton; accept title, date and attendees context |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift`, `audio-file-import-controller.swift` | Modify | Pass meeting title, start date and participant names into summarisation template context |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift` | Modify | Templates destination under Library, page state, sidebar row and order test updates |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Create | The dedicated page: list, detail, editor, preview, empty states, import and export actions |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift`, `meeting-template-file-operations.swift` | Modify | Remove template management from the old modal path or keep it only as Chat skill editor; import and export messages cover skeleton |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift`, `meetings-view.swift`, `meeting-detail-view.swift` | Modify | Manage Templates entries open the page; Settings keeps Default template |
-| `muesli-app/native/muesli-native/tests/muesli-tests/*` | Create, Modify | Model, codec, file operation, placeholder, instruction and page logic tests; add new suites to `scripts/fork.sh` `TEST_FILTERS` |
-| `muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Modify | Fixture templates and the new Templates page shots |
-| `muesli-app/feature-catalog/summaries-and-templates/*`, `feature-catalog.md`, `muesli-app/manual-testing-playbook/summaries-and-templates/*`, `muesli-app/database-schema.md` | Modify | Document the page, skeleton, placeholders, v2 format and snapshot column |
-| `muesli-app/assets/screenshots/screens/index.md` and `dark/` | Modify | Generated shot rows and PNGs from the render run |
-| `muesli-app/changelog/` pending fork file | Modify | One line naming the Templates page and structured templates, following the current version scheme |
+| `transcriber-app/native/sources/transcriber-core/meeting-templates.swift` | Modify | Optional `skeleton` on `CustomMeetingTemplate`, `MeetingTemplateDefinition` and `MeetingTemplateSnapshot`; built-in starter skeletons; snapshot fallback carries skeleton |
+| `transcriber-app/native/sources/transcriber-core/meeting-template-skeleton.swift` | Create | Placeholder registry, tokenizer, validator, app-fill renderer, model-placeholder legend, instruction composer, preview renderer |
+| `transcriber-app/native/sources/transcriber-core/custom-meeting-template-codec.swift` | Modify | Versioned v2 encode and decode, legacy array and config shape decoding, unknown-version refusal, merge comparing skeleton |
+| `transcriber-app/native/sources/transcriber-core/storage-models.swift` | Modify | Optional `selectedTemplateSkeleton` on `MeetingRecord` |
+| `transcriber-app/native/sources/transcriber-core/dictation-store.swift` | Modify | Migration adding nullable `selected_template_skeleton`, read and write on the meeting paths, legacy nil read |
+| `transcriber-app/native/sources/native-app/models.swift` | Modify | Config decode and encode of optional `skeleton` on `custom_meeting_templates`, no change for old configs |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modify | Create and update accept skeleton; duplicate and reorder helpers; default and delete rules; page navigation; pass template context to summarisation |
+| `transcriber-app/native/sources/native-app/meeting-summary-client.swift` | Modify | `summaryInstructions` appends skeleton block when present; prompt-only output unchanged; `templateSnapshot` preserves skeleton; accept title, date and attendees context |
+| `transcriber-app/native/sources/native-app/meeting-session.swift`, `audio-file-import-controller.swift` | Modify | Pass meeting title, start date and participant names into summarisation template context |
+| `transcriber-app/native/sources/native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift` | Modify | Templates destination under Library, page state, sidebar row and order test updates |
+| `transcriber-app/native/sources/native-app/meeting-templates-view.swift` | Create | The dedicated page: list, detail, editor, preview, empty states, import and export actions |
+| `transcriber-app/native/sources/native-app/meeting-templates-manager-view.swift`, `meeting-template-file-operations.swift` | Modify | Remove template management from the old modal path or keep it only as Chat skill editor; import and export messages cover skeleton |
+| `transcriber-app/native/sources/native-app/settings-view.swift`, `meetings-view.swift`, `meeting-detail-view.swift` | Modify | Manage Templates entries open the page; Settings keeps Default template |
+| `transcriber-app/native/tests/transcriber-tests/*` | Create, Modify | Model, codec, file operation, placeholder, instruction and page logic tests; add new suites to `scripts/fork.sh` `TEST_FILTERS` |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Fixture templates and the new Templates page shots |
+| `transcriber-app/feature-catalog/summaries-and-templates/*`, `feature-catalog.md`, `transcriber-app/manual-testing-playbook/summaries-and-templates/*`, `transcriber-app/database-schema.md` | Modify | Document the page, skeleton, placeholders, v2 format and snapshot column |
+| `transcriber-app/assets/screenshots/screens/index.md` and `dark/` | Modify | Generated shot rows and PNGs from the render run |
+| `transcriber-app/changelog/` pending fork file | Modify | One line naming the Templates page and structured templates, following the current version scheme |
 | `references/templates-and-vocabulary.md`, `assets/config-snapshot/meeting-templates.json` | Modify | Skill reference alignment: document skeleton and v2 format, align Meeting and Daily with the placeholder vocabulary |
 <!-- /ANCHOR:scope -->
 
@@ -251,21 +251,21 @@ Templates page
 
 | Region | Behaviour |
 |--------|-----------|
-| Header | The shared `MuesliActionBar` replaces `PageHeader` (revised by the UI review fixes, 2026-12-17): count line "2 custom, 6 starters", New template with Command-N, a primary action that is Save, Edit template or Duplicate to edit for the selection, and Actions with Command-K. The Command-K panel holds Duplicate, Set as default, Move up, Move down and Delete for the selected template, plus New template, Import templates and Export templates. No search bar, because section 6 leaves search out until the custom list grows |
-| List column | About 260 to 280 points wide at normal width. Two sections with `MuesliListSectionHeader`: "Starters" (Auto and the five built-ins, read-only, fixed order) and "Custom" (the operator's templates in their saved array order). Rows are 28 to 36 points: icon, name, a default badge or star on the default template, and a skeleton badge on custom rows with an output skeleton (revised by the UI review fixes, 2026-12-17: starter rows drop the Skeleton chip, custom rows keep it, every row has a full-name tooltip and VoiceOver labels still state whether a template has a skeleton). Search is omitted until the custom list exceeds a practical size. If added later it uses the shared search bar. Selection is single, keyboard Up and Down moves selection, Return opens the editor focused on the name |
+| Header | The shared `TranscriberActionBar` replaces `PageHeader` (revised by the UI review fixes, 2026-12-17): count line "2 custom, 6 starters", New template with Command-N, a primary action that is Save, Edit template or Duplicate to edit for the selection, and Actions with Command-K. The Command-K panel holds Duplicate, Set as default, Move up, Move down and Delete for the selected template, plus New template, Import templates and Export templates. No search bar, because section 6 leaves search out until the custom list grows |
+| List column | About 260 to 280 points wide at normal width. Two sections with `TranscriberListSectionHeader`: "Starters" (Auto and the five built-ins, read-only, fixed order) and "Custom" (the operator's templates in their saved array order). Rows are 28 to 36 points: icon, name, a default badge or star on the default template, and a skeleton badge on custom rows with an output skeleton (revised by the UI review fixes, 2026-12-17: starter rows drop the Skeleton chip, custom rows keep it, every row has a full-name tooltip and VoiceOver labels still state whether a template has a skeleton). Search is omitted until the custom list exceeds a practical size. If added later it uses the shared search bar. Selection is single, keyboard Up and Down moves selection, Return opens the editor focused on the name |
 | Detail: viewing a starter | Icon, title, category, kind badge, "Read-only starter", the prompt and skeleton in reading typography, a "Duplicate to edit" primary action and "Set as default" when it is not the default (revised by the UI review fixes, 2026-12-17: this stays a button because starter detail is read-only and the spec allows a switch or a button, and one control for every case would need a starter switch that cannot be turned off). No delete or edit |
-| Detail: viewing or editing a custom template | Name field, a labelled "Set as default" switch in its own row under Name and above the Icon disclosure (revised by the UI review fixes, 2026-12-17), then two stacked or tabbed editors: "Output skeleton" with placeholder insertion, live validation and a "Placeholders" legend, and "Prompt" as the existing text editor. A "Preview" tab or lower panel renders a chosen fixture meeting. The Icon disclosure label shows the selected glyph and its name. The skeleton editor, prompt editor, preview and instruction tail share `TemplateEditorChrome` with `cornerMedium` and the boxed field edge from `MuesliFieldStyle.edge`, `borderStrong` at rest, accent when focused and destructive when invalid, matching the Name field. The instruction tail is 12 pt in the same box as the preview. The placeholder legend is a `Grid` at full width so the filler and description columns line up and the card reaches the editors' right edge |
+| Detail: viewing or editing a custom template | Name field, a labelled "Set as default" switch in its own row under Name and above the Icon disclosure (revised by the UI review fixes, 2026-12-17), then two stacked or tabbed editors: "Output skeleton" with placeholder insertion, live validation and a "Placeholders" legend, and "Prompt" as the existing text editor. A "Preview" tab or lower panel renders a chosen fixture meeting. The Icon disclosure label shows the selected glyph and its name. The skeleton editor, prompt editor, preview and instruction tail share `TemplateEditorChrome` with `cornerMedium` and the boxed field edge from `TranscriberFieldStyle.edge`, `borderStrong` at rest, accent when focused and destructive when invalid, matching the Name field. The instruction tail is 12 pt in the same box as the preview. The placeholder legend is a `Grid` at full width so the filler and description columns line up and the card reaches the editors' right edge |
 | Editor actions | Save appears only when the draft is dirty and Cancel appears when the draft is dirty or new (revised by the UI review fixes, 2026-12-17: Cancel stays on an untouched new draft because without it the only way out of a new draft is to pick another row). The action bar primary action is Save for a dirty or new draft, Edit template for a stored custom row and Duplicate to edit for a starter, and the Command-K panel holds Duplicate, Set as default, Move up, Move down, Delete, Import templates and Export templates. A dirty draft asks before switching selection, navigating away or closing |
 | Create | "New template" selects an unsaved draft in the detail pane named empty; Save validates a non-empty name and at least one of prompt or skeleton; a new UUID is assigned on save. A "Start from a starter" option copies a built-in or existing template into the draft |
 | Duplicate | Copies a starter or custom template to a new custom draft named "<Name> Copy" with a unique suffix, fresh UUID, same icon, prompt and skeleton, never the default flag; opens the draft for editing before saving |
 | Edit | Selecting a custom row loads it into the detail pane. Changes stay local until Save. Save trims the name and both texts, validates placeholders and writes through `updateConfig`; existing meetings keep their saved snapshot |
-| Delete | Destructive action with the existing confirmation alert wording about saved meeting snapshots; deleting the default resets `defaultMeetingTemplateID` to Auto as today (`muesli-controller.swift:4437-4444`) |
+| Delete | Destructive action with the existing confirmation alert wording about saved meeting snapshots; deleting the default resets `defaultMeetingTemplateID` to Auto as today (`controller.swift:4437-4444`) |
 | Reorder | Drag and drop within the Custom section only, plus Move up and Move down in the context menu and team action panel for keyboard and accessibility. Order is the array order of `customMeetingTemplates` in `config.json`; starters stay fixed |
-| Default template | Default badge in the list and detail. Setting it calls the existing `updateDefaultMeetingTemplate(id:)` path (`muesli-controller.swift:4408-4413`). The Settings picker and the page read the same value and stay in sync |
+| Default template | Default badge in the list and detail. Setting it calls the existing `updateDefaultMeetingTemplate(id:)` path (`controller.swift:4408-4413`). The Settings picker and the page read the same value and stay in sync |
 | Import | Opens the existing JSON panel. Keeps merge-by-name semantics and the running-import guard. A result banner or alert reports added, updated and skipped counts and names updated templates, including skeleton changes. Unknown newer-version files are refused with a clear message |
-| Export | Exports all custom templates in the v2 format through the save panel, suggested name `muesli-templates.json`. Starters are not exported. Reports the count |
+| Export | Exports all custom templates in the v2 format through the save panel, suggested name `transcriber-templates.json`. Starters are not exported. Reports the count |
 | Preview against a fixture meeting | Deterministic local render, no provider call and no network. The person picks one of two invented fixture meetings, for example "Fixture Planning Session" with participants "Fixture Owner, Fixture Reviewer" and date 2026-10-14, or "Fixture Customer Call" with one participant and no date. The preview fills app placeholders with the fixture values, shows model placeholders as labelled sample content from the fixture, and displays the final system-prompt tail that would be sent. The fixture data lives in code or tests, never in the live library |
-| Empty states | No custom templates: Custom section uses `MuesliEmptyState` with title "No custom templates yet", a short detail and "New template" and "Import" actions; starters stay visible. No selection: detail pane reads "Select a template or create one". No placeholders in a skeleton: neutral helper "This skeleton has no placeholders". Skeleton-only template: prompt tab shows "No prompt instructions; the output skeleton is sent alone" |
+| Empty states | No custom templates: Custom section uses `TranscriberEmptyState` with title "No custom templates yet", a short detail and "New template" and "Import" actions; starters stay visible. No selection: detail pane reads "Select a template or create one". No placeholders in a skeleton: neutral helper "This skeleton has no placeholders". Skeleton-only template: prompt tab shows "No prompt instructions; the output skeleton is sent alone" |
 | Narrow window | Below the list and detail threshold the page shows one column: the list, and a selected template opens the detail with a Back control, matching the meetings document pattern at 860 points (`assets/screenshots/screens/index.md:49`). At 520 by 600 the action bar stays below the editor with the count, New template and the Actions panel, and all targets stay at least 28 points (revised by the UI review fixes, 2026-12-17) |
 | Accessibility | List rows read name, kind, default and skeleton presence; the skeleton editor and validation messages are labelled and announced; drag reorder has Move up and Move down alternatives; focus returns to the row after save or cancel; selection never changes font weight |
 
@@ -294,7 +294,7 @@ skeleton: String?      // markdown output skeleton with placeholders; nil or abs
 
 - `CustomMeetingTemplate` decoding uses `decodeIfPresent` for `skeleton`; encoding omits the key when nil so prompt-only entries in `config.json` stay byte-for-byte compatible and no config migration runs.
 - `MeetingTemplateDefinition` gains `skeleton: String?` (default nil) and `MeetingTemplateSnapshot` gains `skeleton: String?` (default nil), so existing initialisers keep compiling.
-- `MeetingRecord` gains `selectedTemplateSkeleton: String?`, stored in a nullable `selected_template_skeleton` column added by the existing `ALTER TABLE meetings ADD COLUMN` migration style (`dictation-store.swift:267-276`). Older rows read as nil and behave as prompt-only. `muesli-app/database-schema.md` is updated alongside.
+- `MeetingRecord` gains `selectedTemplateSkeleton: String?`, stored in a nullable `selected_template_skeleton` column added by the existing `ALTER TABLE meetings ADD COLUMN` migration style (`dictation-store.swift:267-276`). Older rows read as nil and behave as prompt-only. `transcriber-app/database-schema.md` is updated alongside.
 - `MeetingTemplates.snapshot(for:)` (`meeting-templates.swift:376-405`) uses the stored prompt and skeleton when present; if the skeleton key is missing on an older stored meeting it stays nil and the prompt is used as today.
 - A template is valid when its name is non-empty and at least one of `prompt` or `skeleton` is non-empty. Existing templates always have a prompt, so they stay valid. The controller's create and update methods accept `skeleton: String? = nil` so current call sites keep compiling.
 
@@ -355,7 +355,7 @@ Output skeleton:
 ```
 
 - The model-filled placeholders stay visible as `{{summary}}`, `{{action_items}}` and `{{decisions}}` in the skeleton so the model knows where each block goes, and the short legend tells it what to write. The model returns the completed markdown; the app does not post-process it beyond existing manual-note retention and transcript cap notices.
-- The app receives one new context value (`title`, `date`, `attendees`) through `summarize` and `summaryInstructions`. Callers that already have the meeting (`muesli-controller.swift` resummarize, regenerate, retranscription and resume; `meeting-session.swift`; `audio-file-import-controller.swift`) pass title, start date and participant names. Defaults keep existing tests compiling.
+- The app receives one new context value (`title`, `date`, `attendees`) through `summarize` and `summaryInstructions`. Callers that already have the meeting (`controller.swift` resummarize, regenerate, retranscription and resume; `meeting-session.swift`; `audio-file-import-controller.swift`) pass title, start date and participant names. Defaults keep existing tests compiling.
 - `templateSnapshot(_:outputLanguage:)` (`meeting-summary-client.swift:241-251`) preserves the skeleton field and still appends the language sentence at the end.
 - The skill renderer's section aliases (`scripts/render_summary.py:72-90`) stay the canonical Meeting and Daily layout. Starter skeletons and the skill snapshot use those same section names so a structured template's output still renders through `render_summary.py`.
 
@@ -372,7 +372,7 @@ Output skeleton:
 
 ```json
 {
-  "format": "muesli-templates",
+  "format": "transcriber-templates",
   "version": 2,
   "templates": [
     {
@@ -386,8 +386,8 @@ Output skeleton:
 ```
 
 - v2 fields per entry: `name` (required), `icon` (optional, normalised as today), `prompt` (required unless skeleton is present), `skeleton` (optional; omitted for prompt-only entries).
-- Decoder checks `format` and `version` when the root is an object with `version`; version 1 or a bare array is read as legacy; a version above 2 is refused with a message such as "This template file was made with a newer version of Muesli."
-- The app config shape `{ "custom_meeting_templates": [...] }` stays readable and can carry the optional `skeleton` key once Muesli saves it.
+- Decoder checks `format` and `version` when the root is an object with `version`; version 1 or a bare array is read as legacy; a version above 2 is refused with a message such as "This template file was made with a newer version of Skilled Transcriber."
+- The app config shape `{ "custom_meeting_templates": [...] }` stays readable and can carry the optional `skeleton` key once Skilled Transcriber saves it.
 - `CustomMeetingTemplateCodec` tests cover v2 round trip, v1 array import, config shape import, unknown version refusal, merge with skeleton change, and no-change re-import.
 
 ### 5.8 How App Templates and Skill Templates Relate Today and After
@@ -513,7 +513,7 @@ After this packet, both sides share one explicit vocabulary. App templates gain 
 | Import file with one valid and one invalid skeleton entry | Valid entry imports; invalid entry counted as skipped with the placeholder error |
 | Reorder with a selection and unsaved draft | Reorder is refused or blocked while dirty; selection and draft stay put |
 | Narrow window and 200 percent zoom | Single-column page with Back; actions stay reachable; text never shrinks below design minimums |
-| Templates list empty | Starters section remains; Custom shows the `MuesliEmptyState` with New template and Import |
+| Templates list empty | Starters section remains; Custom shows the `TranscriberEmptyState` with New template and Import |
 | Chat skill editor opened while Templates page exists | The old modal path still edits and saves a custom template as a Chat skill, or the entry routes to the page if the team decides to unify (not in this packet) |
 | Skill Meeting or Daily template opened in the page | Shown as a custom template; if converted, its headings stay readable by `render_summary.py` |
 <!-- /ANCHOR:edge-cases -->
@@ -549,7 +549,7 @@ After this packet, both sides share one explicit vocabulary. App templates gain 
 | Risk | Live library conversion happens by accident while testing | Operator data changes | No build task touches `meeting-notes/`, `config.json` or Application Support; preview and tests use invented fixtures |
 | Dependency | `MeetingSummaryClient.summaryInstructions` and every provider path | Engine must compose through one function | Add context defaults and pin integration tests for at least OpenAI-style, ChatGPT and local calls or the shared `summaryInstructions` helper |
 | Dependency | `scripts/fork.sh` `TEST_FILTERS` | A new suite not listed never runs in the gate | Add the new suite names in the same commit as the tests |
-| Dependency | `ScreenshotReferenceRenderTests` with `CFFIXED_USER_HOME` | Renders refuse the real home | Use the documented command with `MUESLI_SCREENSHOT_RENDER=1` and a synthetic home; extend `Fixture` config seeding only with invented templates |
+| Dependency | `ScreenshotReferenceRenderTests` with `CFFIXED_USER_HOME` | Renders refuse the real home | Use the documented command with `TRANSCRIBER_SCREENSHOT_RENDER=1` and a synthetic home; extend `Fixture` config seeding only with invented templates |
 | Dependency | Packet 074 path rename and 078 visible name | Paths and labels may differ before build | Re-read paths and screenshot index at build start; write current paths in any doc you touch |
 <!-- /ANCHOR:risks -->
 
@@ -579,7 +579,7 @@ After this packet, both sides share one explicit vocabulary. App templates gain 
 <!-- ANCHOR:context -->
 ## 14. CONTEXT
 
-This packet was written on 2026-12-16 from the repository tree only. It read app source, tests, design-system documentation, feature catalog, skill references and the two skill packets 018 and 019. It did not read `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Muesli` or `~/Library/Application Support/CleanShot`. The screenshot described by the operator was not available and is recorded only as a description. Every example template, fixture meeting and person in this packet is invented ("Fixture Follow-up", "Fixture Planning Session", "Fixture Customer Call", "Fixture Owner", "Fixture Reviewer"). No local screenshot or mockup exists in this packet folder.
+This packet was written on 2026-12-16 from the repository tree only. It read app source, tests, design-system documentation, feature catalog, skill references and the two skill packets 018 and 019. It did not read `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Skilled Transcriber` or `~/Library/Application Support/CleanShot`. The screenshot described by the operator was not available and is recorded only as a description. Every example template, fixture meeting and person in this packet is invented ("Fixture Follow-up", "Fixture Planning Session", "Fixture Customer Call", "Fixture Owner", "Fixture Reviewer"). No local screenshot or mockup exists in this packet folder.
 
-Related documents outside this packet: `specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md` (navigation decision), `specs/system/010-app-fork-improvements/071-models-list-row-fields/` (packet shape), `specs/system/018-batch-resummarize-workflow/spec.md` and `specs/system/019-generic-template-names/spec.md` (skill template history), `muesli-app/design-system/README.md` and `muesli-app/assets/screenshots/screens/index.md` (visual rules and the current 38/40 sheet shots).
+Related documents outside this packet: `specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md` (navigation decision), `specs/system/010-app-fork-improvements/071-models-list-row-fields/` (packet shape), `specs/system/018-batch-resummarize-workflow/spec.md` and `specs/system/019-generic-template-names/spec.md` (skill template history), `transcriber-app/design-system/README.md` and `transcriber-app/assets/screenshots/screens/index.md` (visual rules and the current 38/40 sheet shots).
 <!-- /ANCHOR:context -->

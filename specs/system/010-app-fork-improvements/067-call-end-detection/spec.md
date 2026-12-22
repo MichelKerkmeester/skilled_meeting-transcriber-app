@@ -42,7 +42,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: how a call end is detected for every source, how a running meeting recording reacts to one call ending and another starting, and how an already stored long recording is split. It covers one shared end-signal reader, one pure end policy per source class, the auto-stop decision in the controller, the boundary handoff, one silence scanner and meter, one repair service, one new `muesli-cli` command, one diagnostic command, one new app action, the countdown notice for unreliable sources, the post-stop notice for reliable ones, and the tests, catalog, playbook, changelog and skill references.
+**Scope Boundary**: how a call end is detected for every source, how a running meeting recording reacts to one call ending and another starting, and how an already stored long recording is split. It covers one shared end-signal reader, one pure end policy per source class, the auto-stop decision in the controller, the boundary handoff, one silence scanner and meter, one repair service, one new `transcriber-cli` command, one diagnostic command, one new app action, the countdown notice for unreliable sources, the post-stop notice for reliable ones, and the tests, catalog, playbook, changelog and skill references.
 
 It does **not** change how a call is detected at its start, the Slack helper attribution, the capture pipeline, the recording format, the transcription model, the summary pipeline, the folders or the meeting list layout. It does not add a new permission, a new network call or a second summary provider.
 <!-- /ANCHOR:phase-context -->
@@ -75,7 +75,7 @@ Give every call a real end, close the meeting it belongs to, start a new one onl
 ### Measured Behavior
 
 ```text
-$ muesli-cli (not run; the app is recording and the library is out of bounds for this packet)
+$ transcriber-cli (not run; the app is recording and the library is out of bounds for this packet)
 Reported by the operator, with a screenshot of the Meetings list:
   meeting title       Slack
   auto-started        15:09
@@ -105,11 +105,11 @@ The app can read five things about a call: an IOKit power assertion held by a pr
 
 | Step | Source |
 |------|--------|
-| The platform switch is read from `auto_record_detected_meeting_platforms`, which this setup sets to `["slack"]` | `muesli-controller.swift:11806`, `models.swift:2338`, `references/system-map.md` section 2 |
+| The platform switch is read from `auto_record_detected_meeting_platforms`, which this setup sets to `["slack"]` | `controller.swift:11806`, `models.swift:2338`, `references/system-map.md` section 2 |
 | A Slack process must be running input and output at once before it is a candidate | `meeting-candidate-resolver.swift:550-556`, full-duplex set at `:299-302` |
 | Slack helper processes are attributed to Slack | `meeting-candidate-resolver.swift:675-690` |
-| An auto-record decision starts the recording with the detected origin and the title Slack | `muesli-controller.swift:11805-11839`, title at `:11826` |
-| The source is armed from the candidate, with its bundle and room identity | `muesli-controller.swift:11837`, `meeting-auto-stop-policy.swift:193-200` |
+| An auto-record decision starts the recording with the detected origin and the title Slack | `controller.swift:11805-11839`, title at `:11826` |
+| The source is armed from the candidate, with its bundle and room identity | `controller.swift:11837`, `meeting-auto-stop-policy.swift:193-200` |
 | Liveness afterwards comes from CoreAudio process objects and the Control Center attribution stream | `audio-process-attribution-collector.swift:40-66`, `meeting-monitor.swift:818-874` |
 
 ### 3.2 The browser rule as written
@@ -120,7 +120,7 @@ The app can read five things about a call: an IOKit power assertion held by a pr
 | The reader walks `IOPMCopyAssertionsByProcess` and counts a process when its pid is the browser root pid or its executable path starts with `<root>/Contents/` | `meeting-assertion-auto-stop.swift:136-155`, path match at `:145-147` |
 | The target is built only for an accepted source, and only when a candidate was observed | `meeting-auto-stop-policy.swift:164-175` |
 | Chromium's assertion is process-wide, so another tab can prolong or be mistaken for this meeting | `meeting-auto-stop-policy.swift:170-173`, the comment on the browser branch |
-| The observer starts only with the setting on, a live recording and a target, and polls every 3 seconds | `muesli-controller.swift:11672-11705`, `meeting-assertion-auto-stop.swift:218` |
+| The observer starts only with the setting on, a live recording and a target, and polls every 3 seconds | `controller.swift:11672-11705`, `meeting-assertion-auto-stop.swift:218` |
 | A stop needs the assertion observed once, then absent, plus a known network and, online, a reachable probe and 15 seconds | `meeting-assertion-auto-stop.swift:55-70`, `:72-83` |
 
 Four gates therefore stand between a closed tab and a stop: the assertion must have been seen at least once, it must clear, the network state must be known, and the connectivity probe must answer. A recording that started on the join screen before the call connected may never see the first one, and the last two are unrelated to the call.
@@ -157,9 +157,9 @@ So a closed Meet tab has three independent ways to leave the recording running: 
 | Aspect | Finding |
 |--------|---------|
 | End rule today | None. The detected origin maps to `warnOnly` (`meeting-auto-stop-policy.swift:71-80`), and Slack has no assertion target (`:164-175`) |
-| What remains | A 30 second notice with one Stop button (`muesli-controller.swift:11773-11796`, `meeting-auto-stop-policy.swift:111`) |
-| Why it never returns | An auto-dismiss suppresses the notice for the rest of the recording (`muesli-controller.swift:11790-11794`, `meeting-auto-stop-policy.swift:150-152`, guard at `:118`) |
-| The 20 second grace | Consulted only to decide whether to show that notice (`muesli-controller.swift:991`, `:11655-11663`) |
+| What remains | A 30 second notice with one Stop button (`controller.swift:11773-11796`, `meeting-auto-stop-policy.swift:111`) |
+| Why it never returns | An auto-dismiss suppresses the notice for the rest of the recording (`controller.swift:11790-11794`, `meeting-auto-stop-policy.swift:150-152`, guard at `:118`) |
+| The 20 second grace | Consulted only to decide whether to show that notice (`controller.swift:991`, `:11655-11663`) |
 | Likely miss | The call ends and no rule reads the Slack process at all, so the recording can only stop by hand |
 | Best end signal | The retained Slack process object reports input false for the grace, with the Control Center mic line clear as corroboration. Helper attribution already maps Slack helpers to Slack (`meeting-candidate-resolver.swift:675-690`) |
 | Open risk | Slack may keep a call process open between huddles, which Q1 measures |
@@ -262,7 +262,7 @@ The last two rows are the inferred half of the verdict. A stale positive attribu
 
 ### 3.15 Why there is no split
 
-No code path creates a second meeting from a running one. A new call while recording is merged by design: auto-record refuses while recording (`scheduled-meeting-notification-policy.swift:39`), the prompt is suppressed (`meeting-prompt-state-machine.swift:80`), and a recording is one meeting row from start to stop. The one handoff that does exist is the calendar recording switch, which stops one recording and starts another for a scheduled event (`muesli-controller.swift:5153-5192`). It is the pattern to generalise, not a call-boundary feature.
+No code path creates a second meeting from a running one. A new call while recording is merged by design: auto-record refuses while recording (`scheduled-meeting-notification-policy.swift:39`), the prompt is suppressed (`meeting-prompt-state-machine.swift:80`), and a recording is one meeting row from start to stop. The one handoff that does exist is the calendar recording switch, which stops one recording and starts another for a scheduled event (`controller.swift:5153-5192`). It is the pattern to generalise, not a call-boundary feature.
 <!-- /ANCHOR:root-cause -->
 
 ---
@@ -348,7 +348,7 @@ No code path creates a second meeting from a running one. A new call while recor
 | Risk | A reliable signal is wrongly classified | A prompt the operator did not want, or no prompt where one was needed | The class is measured per source in Phase 0 and stored as an override; a wrong class costs one setting change |
 | Risk | The split duplicates audio on disk | Storage growth on a library with 130 meetings | Each half is a slice of the source; the source file is kept once; dry run prints the size before writing |
 | Risk | Slack or a browser changes its signals | The rule silently stops firing | The end decision is logged with every signal and the chosen class, and the playbook scenario reads that log |
-| Dependency | Packet 062 capture mode | It edits the same capture session lifecycle in `muesli-controller.swift` | Land 062 first, or confirm it touches no function the split edits; 066 requires the same |
+| Dependency | Packet 062 capture mode | It edits the same capture session lifecycle in `controller.swift` | Land 062 first, or confirm it touches no function the split edits; 066 requires the same |
 | Dependency | `scripts/fork.sh` `TEST_FILTERS` | A suite not listed never runs in the gate | Add each new suite in the same commit as the test |
 <!-- /ANCHOR:risks -->
 

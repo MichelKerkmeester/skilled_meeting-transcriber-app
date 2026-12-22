@@ -20,22 +20,22 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `muesli-app/native/MuesliNative`, bash for `scripts/fork.sh` |
+| **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Foundation `FileManager`, POSIX `open` with `O_EXCL` as today |
-| **Storage** | `meeting-markdown-export-index.json` and `meeting-markdown-export.log.1` in the Muesli support directory, beside the existing log |
-| **Testing** | Swift Testing suites in `MuesliTests`, run with `swift test --filter 'MeetingMarkdownAutoExporterTests'` |
+| **Storage** | `meeting-markdown-export-index.json` and `meeting-markdown-export.log.1` in the Skilled Transcriber support directory, beside the existing log |
+| **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'MeetingMarkdownAutoExporterTests'` |
 
 ### Overview
 Give the exporter a small index of what it wrote for each meeting and let a second export replace that file. Keep the no-overwrite rule for everything the index does not name. Rotate the export log at one megabyte with a private helper.
 
 ### Patch
-- **File**: `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`
+- **File**: `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`
 - **Size estimate**: M, about 70 source lines and 60 test lines in 1 source file
 - **Applies after**: every patch with a lower number. It is saved in the authoring clone on top of them.
-- **Patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`.
+- **Patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`.
 
 ### Unknowns
-- Whether a resumed meeting reaches the exporter twice. INFERRED from `MuesliController.swift:10048-10066`. The first Setup test settles it.
+- Whether a resumed meeting reaches the exporter twice. INFERRED from `TranscriberController.swift:10048-10066`. The first Setup test settles it.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -44,9 +44,9 @@ Give the exporter a small index of what it wrote for each meeting and let a seco
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `ls muesli-app/fork/patches | wc -l` prints 8, so every earlier patch is saved
+- [ ] `ls transcriber-app/fork/patches | wc -l` prints 8, so every earlier patch is saved
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
-- [ ] `git status --short -- muesli-app scripts/fork.sh` shows only changes that earlier phases of this packet made
+- [ ] `git status --short -- transcriber-app scripts/fork.sh` shows only changes that earlier phases of this packet made
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -126,7 +126,7 @@ The one command is `gate 'MeetingMarkdownAutoExporterTests'`. It must exit 0 and
 |-----------|-------|-------|
 | Unit | Replace, cross-meeting safety, moved file, bad index, index shape and rotation in `MeetingMarkdownAutoExporterTests` | Swift Testing with a temporary folder |
 | Integration | None beyond the exporter's own file system tests | N/A |
-| Manual | Record, stop, resume and stop one meeting after install point B | Muesli and the export folder |
+| Manual | Record, stop, resume and stop one meeting after install point B | Skilled Transcriber and the export folder |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -137,9 +137,9 @@ The one command is `gate 'MeetingMarkdownAutoExporterTests'`. It must exit 0 and
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Muesli-HQ/muesli` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Muesli closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 
 <!-- /ANCHOR:dependencies -->
 
@@ -149,7 +149,7 @@ The one command is `gate 'MeetingMarkdownAutoExporterTests'`. It must exit 0 and
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: An export replaces a file that belongs to another meeting, or the filing hook stops finding the notes export.
-- **Procedure**: Run `git apply --directory=muesli-app --reverse muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `muesli-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Muesli and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/muesli-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. After the rollback, delete `meeting-markdown-export-index.json` from the support directory with Muesli closed. The upstream exporter ignores it, so leaving it is harmless.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. After the rollback, delete `meeting-markdown-export-index.json` from the support directory with Skilled Transcriber closed. The upstream exporter ignores it, so leaving it is harmless.
 <!-- /ANCHOR:rollback -->
 
 ---

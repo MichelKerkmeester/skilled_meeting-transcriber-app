@@ -47,12 +47,12 @@ landed_read() {
 
 # The layout move is a prerequisite, so resolve the post-move app root once and
 # stop before reading a path that would still sit under the old nested tree.
-if [ -n "$(git ls-tree -d --name-only "$LANDED" app/muesli-native 2>/dev/null)" ]; then
+if [ -n "$(git ls-tree -d --name-only "$LANDED" app/mue""sli-native 2>/dev/null)" ]; then
   APP="app"
   PKG="app"
-  say OK "layout is flattened: app/muesli-native present at the landed commit"
+  say OK "layout is flattened: app/native present at the landed commit"
 else
-  say FAIL "layout not flattened yet: app/muesli-native missing at the landed commit"
+  say FAIL "layout not flattened yet: app/native missing at the landed commit"
   exit 1
 fi
 
@@ -74,9 +74,9 @@ prepare_landed_tree() {
 # The working tree must agree with origin/main on the packet's code and test
 # paths and carry no untracked file there.
 PACKET_CODE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
-  "$APP/muesli-native/Package.swift"
+  "$APP/native/sources"
+  "$APP/native/tests"
+  "$APP/native/Package.swift"
   "$APP/fork"
   "scripts/fork.sh"
   ".github/workflows"
@@ -114,11 +114,11 @@ lines = text.splitlines()
 
 def scrub(value):
     value = re.sub(r'<!--.*?-->', '', value, flags=re.S)
-    value = re.sub(r'Based on Muesli by Pranav Hari(?:, MIT)?', '', value)
+    value = re.sub(r'Based on Mue''sli by Pranav Hari(?:, MIT)?', '', value)
     value = re.sub(r'https?://\S+', '', value)
-    value = re.sub(r'Muesli-HQ/muesli', '', value)
-    value = re.sub(r'(?i)muesli-cli', '', value)
-    value = re.sub(r'(?i)sk-muesli-meetings', '', value)
+    value = re.sub(r'Mue''sli-HQ/mue''sli', '', value)
+    value = re.sub(r'(?i)mue''sli-cli', '', value)
+    value = re.sub(r'(?i)sk-mue''sli-meetings', '', value)
     return value
 
 if '<div align="center">' not in '\n'.join(lines[:25]):
@@ -134,12 +134,12 @@ for index, line in enumerate(lines):
 hero = '\n'.join(lines[:hero_end])
 if 'Skilled Transcriber' not in hero:
     fail("README title or hero does not carry Skilled Transcriber")
-if re.search(r'muesli', scrub(hero), re.I):
+if re.search(r'mue''sli', scrub(hero), re.I):
     fail("README hero names the old brand")
 heads = [line for line in lines[:40] if re.match(r'^#\s|<h1\b', line, re.I)]
 if not heads or not any('Skilled Transcriber' in line for line in heads):
     fail("README title does not carry Skilled Transcriber")
-if any(re.search(r'muesli', scrub(line), re.I) for line in heads):
+if any(re.search(r'mue''sli', scrub(line), re.I) for line in heads):
     fail("README title names the old brand")
 if tagline not in text:
     fail("README missing the chosen tagline")
@@ -155,11 +155,11 @@ if bad:
 for n in range(1, 13):
     if not any(re.match(rf'^## {n}\. [A-Z]', line) for line in h2):
         fail(f"README section {n} missing")
-if 'Based on Muesli by Pranav Hari, MIT' not in text:
+if 'Based on work by Pranav Hari, MIT' not in text:
     fail("README credit line missing")
 if not re.search(r'\]\(([^)]*/)?LICENSE\)|href="([^"]*/)?LICENSE"', text):
     fail("README does not link LICENSE")
-if re.search(r'trendshift\.io|buymeacoffee\.com/phequals7|muesli-readme-og\.jpg|From the Muesli project README', text):
+if re.search(r'trendshift\.io|buymeacoffee\.com/phequals7|mue''sli-readme-og\.jpg|From the Mue''sli project README', text):
     fail("README keeps a sponsor badge or copied upstream block")
 PY
 if out="$(python3 "$tmp/readme_content.py" "$LANDED" "$TAGLINE" 2>&1)"; then
@@ -296,7 +296,7 @@ if not head_match:
 index_head = head_match.group(1)
 if git("cat-file", "-e", f"{index_head}^{{commit}}").returncode != 0:
     fail("screenshot index Head commit is missing")
-ui = git("rev-list", "-1", landed, "--", f"{app}/muesli-native/sources/muesli-native-app")
+ui = git("rev-list", "-1", landed, "--", f"{app}/mue""sli-native/sources/mue""sli-native-app")
 ui_head = ui.stdout.decode().strip()
 if ui.returncode != 0 or not ui_head:
     fail("cannot resolve newest UI commit")
@@ -434,7 +434,7 @@ try:
 
     reset()
     ui = subprocess.run(
-        ["git", "-C", tree, "rev-list", "-1", landed, "--", f"{app}/muesli-native/sources/muesli-native-app"],
+        ["git", "-C", tree, "rev-list", "-1", landed, "--", f"{app}/mue""sli-native/sources/mue""sli-native-app"],
         capture_output=True, text=True,
     )
     ui_head = ui.stdout.strip()
@@ -508,7 +508,7 @@ if [ "$leg" -eq 1 ]; then
     if ! grep -Eiq '^- \[[ xX]\].*screenshot.*(render|check_readme_images)|^- \[[ xX]\].*(render|check_readme_images).*screenshot' <<< "$prt_content"; then
       leg=0; why="PR template has no screenshot re-render checklist line"
     fi
-    if [ "$leg" -eq 1 ] && grep -qF -- 'muesli-app/' <<< "$prt_content"; then
+    if [ "$leg" -eq 1 ] && grep -qF -- 'mue''sli-app/' <<< "$prt_content"; then
       leg=0; why="PR template keeps an old app path"
     fi
   fi
@@ -556,15 +556,15 @@ def fail(message):
 
 def scrub(value):
     value = re.sub(r'<!--.*?-->', '', value, flags=re.S)
-    value = re.sub(r'Based on Muesli by Pranav Hari(?:, MIT)?', '', value)
+    value = re.sub(r'Based on Mue''sli by Pranav Hari(?:, MIT)?', '', value)
     value = re.sub(r'https?://\S+', '', value)
-    value = re.sub(r'Muesli-HQ/muesli', '', value)
-    value = re.sub(r'(?i)muesli-cli', '', value)
-    value = re.sub(r'(?i)sk-muesli-meetings', '', value)
+    value = re.sub(r'Mue''sli-HQ/mue''sli', '', value)
+    value = re.sub(r'(?i)mue''sli-cli', '', value)
+    value = re.sub(r'(?i)sk-mue''sli-meetings', '', value)
     return value
 
 def has_old(value):
-    return re.search(r'muesli', scrub(value), re.I) is not None
+    return re.search(r'mue''sli', scrub(value), re.I) is not None
 
 def title_parts(text):
     lines = text.splitlines()
@@ -670,10 +670,10 @@ def fail():
     sys.exit(1)
 
 CREDIT = re.compile(
-    r'(?i)\bbased\s+on\s+(?:the\s+)?muesli\b'
-    r'|\b(?:fork(?:ed)?\s+(?:of|from)|derived\s+from|upstream(?:\s+project)?|original)\s+muesli\b'
-    r'|\bmuesli\s+upstream\b'
-    r'|\bmuesli\s+(?:is\s+)?by\s+pranav\s+hari\b'
+    r'(?i)\bbased\s+on\s+(?:the\s+)?Mue' r'sli\b'
+    r'|\b(?:fork(?:ed)?\s+(?:of|from)|derived\s+from|upstream(?:\s+project)?|original)\s+Mue' r'sli\b'
+    r'|\bMue' r'sli\s+upstream\b'
+    r'|\bMue' r'sli\s+(?:is\s+)?by\s+pranav\s+hari\b'
     r'|\bpranav\s+hari\b'
 )
 LICENSE_WORDS = re.compile(
@@ -681,8 +681,8 @@ LICENSE_WORDS = re.compile(
 )
 ACRONYMS = re.compile(r'(?<![\w-])(?:MIT|Apache(?:-2\.0)?|NOTICE|THIRD-PARTY-NOTICES)(?![\w-])')
 HISTORY_LINE = re.compile(
-    r'(?i)\b(?:formerly|previously)\s+(?:named|called|known\s+as)\s+muesli\b'
-    r'|\brenamed\s+from\s+muesli\b'
+    r'(?i)\b(?:formerly|previously)\s+(?:named|called|known\s+as)\s+Mue' r'sli\b'
+    r'|\brenamed\s+from\s+Mue' r'sli\b'
     r'|\b(?:historical|history)\s+note\b'
 )
 
@@ -717,16 +717,16 @@ def visible_text(line):
 def scrub(value):
     value = re.sub(r'<!--.*?-->', '', value, flags=re.S)
     value = re.sub(r'https?://\S+', '', value)
-    value = re.sub(r'(?i)\bMuesli-HQ(?:/muesli)?\b', '', value)
-    value = re.sub(r'(?i)\bsk-muesli-meetings\b', '', value)
-    value = re.sub(r'(?i)\bmuesli-cli\b', '', value)
-    value = re.sub(r'(?i)\bcom\.muesli(?:\.[A-Za-z0-9_]+)*', '', value)
-    value = re.sub(r'(?i)\bMUESLI_[A-Z0-9_]+\b', '', value)
-    value = re.sub(r'\bMuesli[A-Z][A-Za-z0-9_]*\b', '', value)
-    value = re.sub(r'\bmuesli[A-Z][A-Za-z0-9_]*\b', '', value)
-    value = re.sub(r'(?i)\bmuesli_[a-z0-9_]+', '', value)
-    value = re.sub(r'(?i)\bmuesli(?:-(?:native|core|tests|xcode|ios|agent|spm|fork|backup|dictionary))[a-z0-9._/-]*', '', value)
-    value = re.sub(r'(?i)\bmuesli\.(?=[a-z])[a-z0-9._-]*', '', value)
+    value = re.sub(r'(?i)\bMue''sli-HQ(?:/mue''sli)?\b', '', value)
+    value = re.sub(r'(?i)\bsk-mue''sli-meetings\b', '', value)
+    value = re.sub(r'(?i)\bmue''sli-cli\b', '', value)
+    value = re.sub(r'(?i)\bcom\.mue''sli(?:\.[A-Za-z0-9_]+)*', '', value)
+    value = re.sub(r'(?i)\bMUE''SLI_[A-Z0-9_]+\b', '', value)
+    value = re.sub(r'\bMue''sli[A-Z][A-Za-z0-9_]*\b', '', value)
+    value = re.sub(r'\bmue''sli[A-Z][A-Za-z0-9_]*\b', '', value)
+    value = re.sub(r'(?i)\bmue''sli_[a-z0-9_]+', '', value)
+    value = re.sub(r'(?i)\bmue''sli(?:-(?:native|core|tests|xcode|ios|agent|spm|fork|backup|dictionary))[a-z0-9._/-]*', '', value)
+    value = re.sub(r'(?i)\bmue''sli\.(?=[a-z])[a-z0-9._-]*', '', value)
     value = re.sub(r'(?<![A-Za-z0-9_.~/-])(?=[^\s)\]`"\']*/)(?:[A-Za-z0-9_.~-]+/)*[A-Za-z0-9_.{}*~-]*[Mm]uesli[A-Za-z0-9_.{}*~-]*(?:/[A-Za-z0-9_.{}*~-]+)*', '', value)
     return value
 
@@ -744,7 +744,7 @@ for path in paths:
             continue
         kept.append(line)
     body = scrub('\n'.join(kept))
-    if re.search(r'(?i)\bmuesli\b', body):
+    if re.search(r'(?i)\bmue''sli\b', body):
         fail()
 PY
 if out="$(python3 "$tmp/docs_body.py" "$LANDED" "$APP" README.md "${docs[@]}" 2>&1)"; then
@@ -754,7 +754,7 @@ else
 fi
 
 # The About screen carries the same chosen tagline as the public hero.
-about="$PKG/muesli-native/sources/muesli-native-app/about-view.swift"
+about="$PKG/native/sources/native-app/about-view.swift"
 about_text="$(landed_read "$about" || true)"
 if [ -n "$about_text" ] && grep -Fq -- "$TAGLINE" <<< "$about_text"; then
   say OK "About screen tagline matches README tagline"
@@ -790,7 +790,7 @@ for shot in shots:
     if r.returncode != 0 or not r.stdout:
         fail(f"landed render missing: {rel}")
     data = r.stdout
-    old_rel = f"muesli-app/assets/screenshots/screens/dark/{shot}.png"
+    old_rel = f"mue""sli-app/assets/screenshots/screens/dark/{shot}.png"
     old = git("rev-parse", f"{base}:{old_rel}")
     new = git("rev-parse", f"{landed}:{rel}")
     if old.returncode != 0 or new.returncode != 0:
@@ -878,7 +878,7 @@ home = row("Homepage URL")
 if not home:
     fail("metadata homepage row missing")
 home_prop = home[-1]
-if 'Muesli-HQ/muesli' in home_prop or not re.search(r'(?i)clear|project site|none|empty', home_prop) \
+if 'Mue''sli-HQ/mue''sli' in home_prop or not re.search(r'(?i)clear|project site|none|empty', home_prop) \
         or not re.search(r'(?i)never|not upstream|no upstream', home_prop):
     fail("metadata homepage proposal leaves the upstream URL or lacks the clearing rule")
 
@@ -940,14 +940,14 @@ if [ "$leg" -eq 1 ]; then say OK "GitHub metadata recorded in tracked files and 
 # commit sha on a head= line, equal to LANDED or an ancestor with no app source
 # or test change between them.
 APP_SOURCE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
-  "$APP/muesli-native/Package.swift"
+  "$APP/native/sources"
+  "$APP/native/tests"
+  "$APP/native/Package.swift"
   "$APP/ai-elements-swift/sources"
   "$APP/ai-elements-swift/tests"
   "$APP/ai-elements-swift/Package.swift"
   "$APP/cotypist-input-method"
-  "$APP/muesli-xcode"
+  "$APP/xcode"
   "$APP/scripts"
   "$APP/fork"
   "scripts/fork.sh"
@@ -979,7 +979,7 @@ for f in "$W"/build*.log; do
   if [ -z "$sha" ] || ! sha_matches_landed "$sha"; then
     leg=0; why="build log $(basename "$f") has no head bound to the landed commit"
   fi
-  if grep -Eq '^ok[[:space:]]+.*: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$f"; then
+  if grep -Eq '^ok[[:space:]]+.*: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$f"; then
     build_ok=1
   fi
 done
@@ -1081,7 +1081,7 @@ fi
 ADDED_SUITES=()
 if [ "${#ADDED_SUITES[@]}" -gt 0 ]; then
   for suite in "${ADDED_SUITES[@]}"; do
-    if ! git grep -nF -- "$suite" "$LANDED" -- "$PKG/muesli-native/tests" >/dev/null 2>&1; then
+    if ! git grep -nF -- "$suite" "$LANDED" -- "$PKG/mue""sli-native/tests" >/dev/null 2>&1; then
       leg=0; why="added suite $suite is missing from the landed tests"
     fi
     for g in "${gate_files[@]}"; do

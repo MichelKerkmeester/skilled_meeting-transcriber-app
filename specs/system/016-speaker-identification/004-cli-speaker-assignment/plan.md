@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 4: cli-speaker-assignment"
-description: "Move the two speaker services to MuesliCore so the app and the CLI share one rule, then add `muesli-cli speakers` with read, write, review and decision commands, a cross-process notice for a running app and a diarizer wrapper for the review. Every suite is written first and every behavior test is checked with a mutant."
+description: "Move the two speaker services to TranscriberCore so the app and the CLI share one rule, then add `transcriber-cli speakers` with read, write, review and decision commands, a cross-process notice for a running app and a diarizer wrapper for the review. Every suite is written first and every behavior test is checked with a mutant."
 trigger_phrases:
   - "cli speaker assignment plan"
 importance_tier: "normal"
@@ -38,13 +38,13 @@ _memory:
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 package `muesli-native`, targets `MuesliCore`, `MuesliNativeApp` and `MuesliCLI` |
+| **Language/Stack** | Swift 6 package `transcriber-native`, targets `TranscriberCore`, `TranscriberApp` and `TranscriberCLI` |
 | **Framework** | swift-argument-parser for the CLI, FluidAudio `DiarizerModels` for the review |
-| **Storage** | The existing speaker tables in `muesli.db`, WAL, one connection per store call, 5 s busy timeout. No schema change |
-| **Testing** | Swift Testing in `MuesliTests`, which already depends on `MuesliCLI`, run through `/private/tmp/muesli-cli/bin/gate.sh` |
+| **Storage** | The existing speaker tables in `transcriber.db`, WAL, one connection per store call, 5 s busy timeout. No schema change |
+| **Testing** | Swift Testing in `TranscriberTests`, which already depends on `TranscriberCLI`, run through `/private/tmp/transcriber-cli/bin/gate.sh` |
 
 ### Overview
-The two speaker services move from the app target to `MuesliCore` with their bodies unchanged, and the app keeps compiling through two small initializers over `AppConfig`. A new `speakers` command group in `muesli-cli` calls those services and the public store calls, prints the existing JSON envelope and posts a distributed notice after each write, which a relay in the app turns into the in-process notice the views already follow. The review runs in the CLI process through a public diarizer wrapper in the app target.
+The two speaker services move from the app target to `TranscriberCore` with their bodies unchanged, and the app keeps compiling through two small initializers over `AppConfig`. A new `speakers` command group in `transcriber-cli` calls those services and the public store calls, prints the existing JSON envelope and posts a distributed notice after each write, which a relay in the app turns into the in-process notice the views already follow. The review runs in the CLI process through a public diarizer wrapper in the app target.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -53,7 +53,7 @@ The two speaker services move from the app target to `MuesliCore` with their bod
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] Baseline gate recorded: `Test run with 1422 tests in 114 suites passed after 32.576 seconds`, `gate exit=0 seconds=74` in `/private/tmp/muesli-cli/logs/gate-baseline.log`
+- [x] Baseline gate recorded: `Test run with 1422 tests in 114 suites passed after 32.576 seconds`, `gate exit=0 seconds=74` in `/private/tmp/transcriber-cli/logs/gate-baseline.log`
 - [x] `names.sh` on that log printed `baseline names: 1547 missing: 0 new: 151`
 - [x] Premise checks against the code recorded in `scratch/state.md`
 - [x] `validate.sh "$P4" --strict` prints `RESULT: PASSED`, before T003 and again after the closing docs
@@ -79,7 +79,7 @@ Shared core services. The CLI is a thin command layer over the same core types t
 - **`SpeakerIdentitySettings` (core)**: voice memory flag, auto naming flag and matcher thresholds, loaded from the named speaker keys of `config.json` only, with defaults for an absent file or key
 - **`SpeakerRoster` (core)**: the read model of one meeting for `speakers show`, built from `speakerAssignments`, the rejection rows and the transcript labels
 - **`speaker-core-bridge.swift` (app)**: two initializers over `() -> AppConfig` and `SpeakerIdentitySettings.init(config:)`, so every existing caller and test compiles unchanged. Without it, every call site and test in the app would change in the same step as the move
-- **`SpeakerNameChangeRelay` (app)**: observes `com.muesli.speakerNamesChanged` and posts `SpeakerNameChanges.didChange`. Without it, an open meeting view keeps a stale name after a CLI write, because `SpeakerNameChanges.post()` is in-process only
+- **`SpeakerNameChangeRelay` (app)**: observes `com.skilled.transcriber.speakerNamesChanged` and posts `SpeakerNameChanges.didChange`. Without it, an open meeting view keeps a stale name after a CLI write, because `SpeakerNameChanges.post()` is in-process only
 - **`NativeRecordingDiarizer` (app, public)**: wraps `TranscriptionCoordinator.diarizeRecordedAudioWithPrints` and returns `SpeakerBackfillDiarization`, and refuses to fetch the model unless the caller allowed it (ADR-011). Without it, the CLI cannot reach the internal coordinator
 - **`speakers-command.swift` and `speakers-review-command.swift` (CLI)**: the 13 subcommands, split into the read and single-label write commands and the six review commands, with argument checks, the envelope, `--dry-run`, the undo line, stderr progress and the SIGINT handler
 
@@ -87,7 +87,7 @@ Shared core services. The CLI is a thin command layer over the same core types t
 
 **Read (people, show).** The command opens the store from `--db-path` or `--support-dir`. `people` calls `peopleWithVoices` and `searchMeetingPeople`. `show` builds a `SpeakerRoster` from `speakerAssignments(meetingID:)`, `speakerRejectionRecords(meetingID:)` and the meeting's transcript labels, scores each suggestion with the thresholds of `SpeakerIdentitySettings` and prints one envelope. Nothing is written.
 
-**Write (assign, rename, clear, accept, reject).** The command resolves `--person` to one person id, reads the label's current row as `before` and computes `after`. With `--dry-run` it prints both and stops, and skips the schema upgrade (ADR-009). Otherwise it calls the core service in one store transaction with what it read about the label, so the write fails when another writer changed the name meanwhile (ADR-008), reads the row back, prints `before`, `after` and the undo command, then posts `com.muesli.speakerNamesChanged`. The app's relay posts `SpeakerNameChanges.didChange`, and the meeting view and the People page reload.
+**Write (assign, rename, clear, accept, reject).** The command resolves `--person` to one person id, reads the label's current row as `before` and computes `after`. With `--dry-run` it prints both and stops, and skips the schema upgrade (ADR-009). Otherwise it calls the core service in one store transaction with what it read about the label, so the write fails when another writer changed the name meanwhile (ADR-008), reads the row back, prints `before`, `after` and the undo command, then posts `com.skilled.transcriber.speakerNamesChanged`. The app's relay posts `SpeakerNameChanges.didChange`, and the meeting view and the People page reload.
 
 **Review run.** The command lists the candidates, keeps the newest N with `--limit`, and with `--dry-run` prints the count and the stored durations. With nothing waiting it stops there and succeeds. Otherwise it checks the speaker model cache through the wrapper: a cache that is not `complete` stops with `not_found` unless `--allow-download` is set. It starts the service run in a task with `autoNamingEnabled: false`, writes one progress line per meeting to stderr and cancels the task on SIGINT. The service removes the batch rows when it sees the cancel, and `settleInterruptedRun` removes them when it did not (ADR-010). The command then prints `cancelled: true` and exits 130.
 
@@ -104,7 +104,7 @@ Shared core services. The CLI is a thin command layer over the same core types t
 | `SpeakerAssignmentService`, `SpeakerBackfillService` | Internal app types that own the naming rules | Update: move to core, public | Every existing speaker suite passes after T003 |
 | Callers of the two services in the app | Build them with `() -> AppConfig` | Unchanged through the bridge initializers | `swift build` and the speaker suites |
 | `SpeakerNameChanges.post()` | In-process notice the views reload on | Unchanged. The relay feeds it from the distributed notice | `SpeakerCrossProcessTests` |
-| `MuesliNotifications.postDataDidChange()` | The existing distributed notice | Not a consumer. The speaker views do not listen to it | `rg -n 'dataDidChange' "$S"` |
+| `TranscriberNotifications.postDataDidChange()` | The existing distributed notice | Not a consumer. The speaker views do not listen to it | `rg -n 'dataDidChange' "$S"` |
 | `config.json` | Written whole by the app's `ConfigStore.save` | Not written. The CLI reads named speaker keys only | A test reads a fixture file and the file is byte-identical after |
 | `meetings get`, `meetings update-notes` | Resolve applied names at read time | Unchanged | `SpeakerNameCLITests` |
 
@@ -154,7 +154,7 @@ Setup records the baseline and validates these docs (T001, T002). Implementation
 | Privacy | Every command's JSON searched for vector bytes, an address and an audio path | A privacy test in the read and review suites |
 | Whole gate | Every suite in `TEST_FILTERS` and the 1547 baseline names | `gate.sh`, `names.sh` |
 
-Muesli is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failure under load is read with `uptime` and the run time first, and the failing suite reruns alone before it counts.
+Skilled Transcriber is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failure under load is read with `uptime` and the run time first, and the failing suite reruns alone before it counts.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -165,8 +165,8 @@ Muesli is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failure un
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Phases 1 to 3 on `main` | Internal | Green, gate 1422 tests in 114 suites | Nothing to call |
-| Public store calls in `MuesliCore` | Internal | Green, read in `speaker-identity-store.swift` and `dictation-store.swift` | The services cannot move to core |
-| `MuesliTests` depends on `MuesliCLI` | Internal | Green, `Package.swift` test target | The CLI suites cannot import the commands |
+| Public store calls in `TranscriberCore` | Internal | Green, read in `speaker-identity-store.swift` and `dictation-store.swift` | The services cannot move to core |
+| `TranscriberTests` depends on `TranscriberCLI` | Internal | Green, `Package.swift` test target | The CLI suites cannot import the commands |
 | FluidAudio `DiarizerModels` in the local cache | External | Not checked on this Mac | `review run` stops with `not_found` until the app downloads the model |
 | cli-pi route for the review | External | Ran on OpenScale, `openscale/deepseek/deepseek-v4.1-flash`, by the operator's change of the brief's `opencode-go` route. Canary answered `READY`. Two slices hit "temporarily at capacity" once and were rerun | The independent review waits |
 | No new package | None | Green | None |
@@ -200,7 +200,7 @@ Muesli is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failure un
 
 ### Pre-Task Checklist
 - Read the task line in `tasks.md` and the files it names
-- Check `pgrep -x Muesli`. When it prints a pid, every Swift step runs under `nice -n 19` through `gate.sh`
+- Check `pgrep -x Skilled Transcriber`. When it prints a pid, every Swift step runs under `nice -n 19` through `gate.sh`
 - Copy each file a mutant will touch before the mutant, so `cmp` can prove the revert
 
 ### Task Execution Rules
@@ -284,7 +284,7 @@ T003 move to core ──► T004 roster and reads ──► T005 read commands �
 
 | Milestone | Description | Success Criteria | Target |
 |-----------|-------------|------------------|--------|
-| M1 | One rule | `rg -l 'final class SpeakerAssignmentService' "$S"` prints one file under `muesli-core/` and the speaker suites pass | After T003 |
+| M1 | One rule | `rg -l 'final class SpeakerAssignmentService' "$S"` prints one file under `transcriber-core/` and the speaker suites pass | After T003 |
 | M2 | Reads and writes | `SpeakerCLIReadTests`, `SpeakerCLIWriteTests` and `SpeakerCrossProcessTests` pass | After T007 |
 | M3 | Ready for the commit go-ahead | The whole gate, `names.sh`, the build and the patch rebuild pass | After T014 |
 <!-- /ANCHOR:milestones -->
@@ -297,7 +297,7 @@ The design records live in `decision-record.md`. Each is the implementer's choic
 
 | ADR | Decision |
 |-----|----------|
-| ADR-001 | Move the two services and their value types to `MuesliCore`, with a settings value in place of `AppConfig` |
+| ADR-001 | Move the two services and their value types to `TranscriberCore`, with a settings value in place of `AppConfig` |
 | ADR-002 | No lock and no refusal while the app runs. A distributed notice and an app relay keep open views fresh |
 | ADR-003 | The review runs in the CLI process through a public diarizer wrapper, names nothing and downloads only with `--allow-download` |
 | ADR-004 | Review batches are read back from the store. Undo uses a time rule for rejections |

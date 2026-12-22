@@ -15,7 +15,7 @@ One line per thing that must be true. A line is ticked only when the command or 
 
 ## Call notices
 
-- [x] CHK-001 The countdown, post-stop Undo and signal-lost notices draw through shared `MuesliCallNotice` with the approved Signal board anatomy, copy and role colours. Open: `T005` to `T007`, renders `58`, `58b`, `58c`, `58d`.
+- [x] CHK-001 The countdown, post-stop Undo and signal-lost notices draw through shared `TranscriberCallNotice` with the approved Signal board anatomy, copy and role colours. Open: `T005` to `T007`, renders `58`, `58b`, `58c`, `58d`.
 - [x] CHK-002 Only the countdown notice carries the timed strip and says recording stops at expiry. The signal-lost advisory states recording continues if dismissed, moves "Stop recording" off the message line and allows wrapping before truncation. Open: `R2`, `R3`, `FloatingSurfacesTests`, `T006`.
 - [x] CHK-003 The final second reads "1 second" singular when it fits, the final title and strip take warning amber, and the Undo notice shows its remaining time and returns focus predictably. Open: `R4`, `R6`, `FloatingSurfacesTests`, `T006`.
 - [x] CHK-004 The Undo notice keeps its source glyph and hit space outside the card when clamped to a screen edge. Open: `R7`, `T007`.
@@ -33,7 +33,7 @@ One line per thing that must be true. A line is ticked only when the command or 
 - [x] CHK-010 The review state matches the approved Review board at 420x184 with the 388x152 panel, leads with Review needed, gives Review in app the sole primary action and groups Dismiss and Review in app on one baseline. Open: `R17`, `R18`, `T015`, render `50`.
 - [x] CHK-011 A pending Space press at the former Cancel position cannot dismiss the result and focus moves to Review in app. Open: `R19`, `T016`.
 - [x] CHK-012 The Working spinner uses textSecondary, the latest safe operation summary shows when available and Cancel stays pinned through updates. Open: `R20`, `T015`, render `49`.
-- [x] CHK-013 The preview trigger reads Preview state and opens its choices in `MuesliActionPanel` with the sample-only caption visible, the stage keeps its top anchor and Selected text room and shrinks before losing the caption or Done. Open: `R21`, `R23`, `T017`, render `48`.
+- [x] CHK-013 The preview trigger reads Preview state and opens its choices in `TranscriberActionPanel` with the sample-only caption visible, the stage keeps its top anchor and Selected text room and shrinks before losing the caption or Done. Open: `R21`, `R23`, `T017`, render `48`.
 - [x] CHK-014 The collapse button is quiet with a visible focus ring, collapse keeps the instruction and focus returns to its trigger. Open: `R22`, `T016`.
 
 ## Recording indicator style picker
@@ -57,7 +57,7 @@ One line per thing that must be true. A line is ticked only when the command or 
 ## Design system, code and docs
 
 - [x] CHK-024 The seven components are registered in `components.json` with A1 component folders holding five-heading README pages, relative symlinks with Git mode 120000 to their implementing Swift files and dedicated gallery PNGs, dedicated gallery renders, README entries, HTML anchors and references, and `DESIGN.md` carries the floating surface sections and six-board role map. Open: `T027` to `T030`, `DesignSystemManifestTests`, `DesignSystemCatalogTests`, `DesignTokenExportTests`.
-- [x] CHK-025 No raw colour, radius, spacing, type or motion literal is added, the convention ratchet stays at or below baseline and every menu goes through `MuesliActionPanel`. Open: `T031`, `DesignSystemConventionTests`, `NativeDropdownGuardTests`.
+- [x] CHK-025 No raw colour, radius, spacing, type or motion literal is added, the convention ratchet stays at or below baseline and every menu goes through `TranscriberActionPanel`. Open: `T031`, `DesignSystemConventionTests`, `NativeDropdownGuardTests`.
 - [x] CHK-026 Floating sources hold no private search highlight implementation and the parent ledger assigns no call site to 006. Open: `FloatingSurfacesTests.noSearchHighlightInFloatingSources`.
 - [x] CHK-027 Catalog, playbook, changelog and ARCHITECTURE are aligned and the four checkers keep their baselines. Open: `T032`.
 - [x] CHK-028 No colleague name, private meeting title, email address or board PNG is tracked in the packet, and everything remains local and Dark only. Open: done-check leg 7.

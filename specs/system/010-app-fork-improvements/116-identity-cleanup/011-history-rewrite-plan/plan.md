@@ -75,7 +75,7 @@ A plan-only child with a documented execution sequence for a mirror clone, rule 
 
 ### Data Flow
 
-No data flows in this child. The plan describes the later flow: close 116 at the post-012 head where child 010's zero-hit commands return only the named A10 exception and child 012 has deleted the migration code and encoded legacy table, clone public repo as mirror, record backup bundle and rollback tag, generate rule tables from the build-time scratch rule table, run filter-repo once, land pinned hash updates as one new commit on top of the rewritten head, re-mint `Commit-Id` trailers with the initial commit rule, verify on a fresh clone including pin resolution, update parent AI Systems pinned references through the operator, request the fresh push yes and push only after it.
+No data flows in this child. The plan describes the later flow: close 116 at the post-012 head where child 010's zero-hit commands return only the named A10 exception and child 012 has deleted the migration code and encoded legacy table, clone public repo as mirror, record backup bundle and rollback tag, generate rule tables from the build-time scratch rule table, run filter-repo once, land pinned hash updates as one new commit on top of the rewritten head (the tree otherwise differs only in the loop record folder of packet 113), re-mint `Commit-Id` trailers with the initial commit rule, verify on a fresh clone including pin resolution, update parent AI Systems pinned references through the operator, request the fresh push yes and push only after it.
 <!-- /ANCHOR:architecture -->
 
 ---

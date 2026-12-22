@@ -44,8 +44,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | One `MuesliNotice` model covers the four notice views and the action-bar toast. |
-| D2 | A custom row that needs more than the `MuesliListRow` accessory model stays custom and is listed with its reason in the row doc page. |
+| D1 | One `TranscriberNotice` model covers the four notice views and the action-bar toast. |
+| D2 | A custom row that needs more than the `TranscriberListRow` accessory model stays custom and is listed with its reason in the row doc page. |
 
 <!-- /ANCHOR:directive -->
 
@@ -54,9 +54,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
-- [x] `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
-- [x] Each of the 14 custom row structs uses `MuesliListRow` or is listed in the row doc page with the reason it stays custom.
+- [x] `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' transcriber-app/native/sources/native-app` prints nothing.
+- [x] `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' transcriber-app/native/sources/native-app` prints nothing.
+- [x] Each of the 14 custom row structs uses `TranscriberListRow` or is listed in the row doc page with the reason it stays custom.
 - [x] Every main-window `Menu` label uses the shared menu label modifier or is allowlisted, and the molecule look-alike ratchet counts reach zero.
 - [x] Each molecule has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->

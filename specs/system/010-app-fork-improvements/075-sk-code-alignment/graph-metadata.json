@@ -10,7 +10,7 @@
     "depends_on": [
       {
         "packet_id": "system/010-app-fork-improvements/013-code-conventions",
-        "reason": "That phase wrote the Swift form of the sk-code rules into muesli-app/fork/code-conventions.md because sk-code named no Swift surface, and wrote the checker this packet folds in.",
+        "reason": "That phase wrote the Swift form of the sk-code rules into transcriber-app/fork/code-conventions.md because sk-code named no Swift surface, and wrote the checker this packet folds in.",
         "source": "spec.md",
         "spec_folder": "system/010-app-fork-improvements/013-code-conventions",
         "title": "code-conventions"
@@ -77,25 +77,23 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh",
       "records/ratchet-proof.txt",
-      "scratch/shape.txt",
-      "scratch/decisions.md",
-      "scratch/skilled-head.txt",
-      "scratch/order.txt",
+      "app/assets/screenshots/screens/index.md",
       "records/baseline.tsv",
       "records/vendored.md",
       "records/python-shell.md",
-      "records/guards.log",
-      "records/validate.log",
-      "records/gate1.log",
-      "records/gate2.log",
-      "records/build.log"
+      "app/assets/screenshots/components/index.md",
+      "changelog/v2.4.0.0.md",
+      "specs/system/010-app-fork-improvements/075-sk-code-alignment/spec.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/075-sk-code-alignment/spec.md",
         "source": "derived"
       },
       {
@@ -129,33 +127,21 @@
         "source": "derived"
       },
       {
+        "name": "node-check.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh",
+        "source": "derived"
+      },
+      {
         "name": "ratchet-proof.txt",
         "kind": "file",
         "path": "records/ratchet-proof.txt",
         "source": "derived"
       },
       {
-        "name": "shape.txt",
-        "kind": "file",
-        "path": "scratch/shape.txt",
-        "source": "derived"
-      },
-      {
-        "name": "decisions.md",
+        "name": "index.md",
         "kind": "doc",
-        "path": "scratch/decisions.md",
-        "source": "derived"
-      },
-      {
-        "name": "skilled-head.txt",
-        "kind": "file",
-        "path": "scratch/skilled-head.txt",
-        "source": "derived"
-      },
-      {
-        "name": "order.txt",
-        "kind": "file",
-        "path": "scratch/order.txt",
+        "path": "app/assets/screenshots/screens/index.md",
         "source": "derived"
       },
       {
@@ -177,33 +163,21 @@
         "source": "derived"
       },
       {
-        "name": "guards.log",
-        "kind": "file",
-        "path": "records/guards.log",
+        "name": "v2.4.0.0.md",
+        "kind": "doc",
+        "path": "changelog/v2.4.0.0.md",
         "source": "derived"
       },
       {
-        "name": "validate.log",
-        "kind": "file",
-        "path": "records/validate.log",
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
         "source": "derived"
       },
       {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "records/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "records/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "records/build.log",
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
         "source": "derived"
       },
       {
@@ -235,11 +209,35 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "How Swift",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "sk-code owns no Swift",
     "created_at": "2026-12-14T19:45:00.000Z",
-    "last_save_at": "2026-12-18T23:08:24.258Z",
+    "last_save_at": "2026-12-21T23:51:07.269Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T19:45:00.000Z",
     "source_docs": [
@@ -250,13 +248,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7626898fa77c7757b60fd384a0a4daa955756a04c30c9764764a9d97a659f47f",
+    "source_fingerprint": "sha256:ca948c56b7df1c82da0eba07edad9fc4386764f2e7550275eed565d16197785c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ce5c67050d37c1b2df46324bd59279bcd8dfbc83a13ca2895ee8dc2f5dc111af",
-      "plan.md": "586910eacb95ce6d8961e2ab9011d013238359764d53f476a3c4c27a0308dc75",
-      "tasks.md": "350f2773e16a3cb3789fb34a8f2eb361cec872758fa490c740504cebcf30035d",
-      "implementation-summary.md": "2fc65178db265e0580b6ceb4c8c8ca232fa4b48d1cf4889af4ec08fc9e3ec295"
+      "spec.md": "97418a187fe715cf4b16a75f6acfabb21ec3e7a5a9bc63f349b71be9f2aa13c0",
+      "plan.md": "0d029977361a77881307e20c22fe0ccc2eea4fabd51d3d014b9cbcd20db18d15",
+      "tasks.md": "e81f7a465791c99eaf702b0011de33b0bfa6a108c2a37617a49e0103a2a67362",
+      "implementation-summary.md": "c7049343047e8d4cbab7068e2942801dc27e49f1fcfaecfbf4fe5ff36c8f0883"
     },
     "last_active_child_id": null,
     "last_active_at": null

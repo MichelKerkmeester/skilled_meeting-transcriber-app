@@ -47,19 +47,9 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "scratch/make_root.py",
-      "muesli-app/fork/conversion/check_catalog_anchors.py",
-      "muesli-app/feature-catalog/feature-catalog.md",
-      "muesli-app/fork/conversion/test_check_catalog_anchors.py",
-      "muesli-app/fork/conversion/README.md",
-      "muesli-app/fork/README.md",
-      "references/system-map.md",
-      "references/history-and-open-items.md",
-      "scratch/state.md",
-      "scratch/fixes.tsv",
-      "scratch/inventory.tsv",
       ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
-      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md"
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md",
+      ".skilled/commands/create/feature-catalog.md"
     ],
     "entities": [
       {
@@ -105,66 +95,6 @@
         "source": "derived"
       },
       {
-        "name": "make_root.py",
-        "kind": "file",
-        "path": "scratch/make_root.py",
-        "source": "derived"
-      },
-      {
-        "name": "check_catalog_anchors.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/check_catalog_anchors.py",
-        "source": "derived"
-      },
-      {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "muesli-app/feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "test_check_catalog_anchors.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/test_check_catalog_anchors.py",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/conversion/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "state.md",
-        "kind": "doc",
-        "path": "scratch/state.md",
-        "source": "derived"
-      },
-      {
-        "name": "fixes.tsv",
-        "kind": "file",
-        "path": "scratch/fixes.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "inventory.tsv",
-        "kind": "file",
-        "path": "scratch/inventory.tsv",
-        "source": "derived"
-      },
-      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
@@ -177,7 +107,19 @@
         "source": "derived"
       },
       {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": ".skilled/commands/create/feature-catalog.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -205,11 +147,59 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Inventory",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Nothing lists what the forked app can do",
     "created_at": "2026-12-06T15:19:35Z",
-    "last_save_at": "2026-12-14T19:59:18.350Z",
+    "last_save_at": "2026-12-21T23:50:56.259Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,15 +211,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4121cdedc5a108fd2ef775042a7387b3dbd6f7b4b796873b19aadf411285c391",
+    "source_fingerprint": "sha256:91dbb8a972aa8afa3859b7d35be0ba04dc8e19d0944cc70b2c9334af42ab95cc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7200584fe68427ed46ceeca1b8f4981d71a596aa36607949ca0b3bc5f7c8da82",
-      "plan.md": "075db6446c3b57a3b6ae3474770634d9025afeb0309e25c2911f9fc2c99f1bd3",
-      "tasks.md": "6c65b902e275a637c5656bed580578132a0e46c2af661c35d20613587b14bef4",
-      "decision-record.md": "59554564356be9043b28bda50c7c22f67fcd81441cdaef73110aed46e617dcc4",
-      "implementation-summary.md": "fae0f90809efd43518ba79116a1619798a57805ed6de389fbd12b23e62eedb8f"
+      "spec.md": "4ee037af3c0b90c126bf8c35575fc401d106913d2e81120df4cd3ffdbefb22b8",
+      "plan.md": "f1ece4cc60e1ec49ab5a06991d59366410d1bbbce23fcde8b59cb36d10186119",
+      "tasks.md": "11624b88b1ac2ed16927451cec1afb786802ad859e2e9499e9739af95fb8a08b",
+      "decision-record.md": "a4dcd336de06772bde9f035a1cdc87888c66bd6ef5aa5941abcf83c59089040a",
+      "implementation-summary.md": "2b10992d496ab31451e4f4cc74e4e26960ba803514febb43168cb575ab16ad56"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

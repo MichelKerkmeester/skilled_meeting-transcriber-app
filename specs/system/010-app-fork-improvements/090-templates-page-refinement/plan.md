@@ -23,14 +23,14 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS 14.2 and later, Swift Testing |
-| **Files** | `meeting-templates-view.swift`, new `muesli-form-parts.swift`, `muesli-item-context-menu.swift`, `muesli-theme.swift`, tests, renders, design system, catalog, playbook, changelog and skill reference |
+| **Files** | `meeting-templates-view.swift`, new `form-parts.swift`, `item-context-menu.swift`, `theme.swift`, tests, renders, design system, catalog, playbook, changelog and skill reference |
 | **Storage** | No write and no schema change. The stored `prompt` and `skeleton` keep their names |
 | **Testing** | New `MeetingTemplatesGuidedStackTests` in `scripts/fork.sh` `TEST_FILTERS`, the existing Templates suites, `ScreenshotReferenceRenderTests` fixture renders |
 | **Workers** | None. The session wrote and reviewed everything itself |
 
 ### Overview
 
-The rules that decide what the page says live in `MeetingTemplatesPageLogic` as pure functions: the list order, the heading reader at both levels, the section outline, the count of sections a layout would leave without content, the helper note, the status line, the default switch line and the help lines. The view draws them on new shared form parts. The two native menus on the page go: the placeholder menu becomes chips and Start from a starter opens the Menu panel through a new `MuesliMenuButton`.
+The rules that decide what the page says live in `MeetingTemplatesPageLogic` as pure functions: the list order, the heading reader at both levels, the section outline, the count of sections a layout would leave without content, the helper note, the status line, the default switch line and the help lines. The view draws them on new shared form parts. The two native menus on the page go: the placeholder menu becomes chips and Start from a starter opens the Menu panel through a new `TranscriberMenuButton`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -39,7 +39,7 @@ The rules that decide what the page says live in `MeetingTemplatesPageLogic` as 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] 089 passed its gates, per `~/muesli-recovery/builds/q089-summary.md`: 2957 tests in 253 suites twice
+- [x] 089 passed its gates, per `~/transcriber-recovery/builds/q089-summary.md`: 2957 tests in 253 suites twice
 - [x] Option A of `decision.md` approved by the operator with the design system instruction
 - [x] Defaults named in the brief: renames on this page only, Fallback in the list, no custom placeholder editor
 - [x] `decision.md` section 1.6 confirms the `###` heading fix is in scope
@@ -60,10 +60,10 @@ The rules that decide what the page says live in `MeetingTemplatesPageLogic` as 
 |-------|-------|--------|
 | Page rules | `MeetingTemplatesPageLogic` | `listOrder`, `promptHeadings`, `promptHeadingOutline`, `modelPlaceholder(forHeading:)`, `sectionsWithoutModelPlaceholder`, `headingHelperNote`, `statusLine`, `defaultSwitchHelp`, help lines and notes. Pure and tested |
 | Page | `TemplatesPage` | Custom first, starters note, Fallback tag, sidebar alignment, guided editor, chips, callouts, outline preview, icon popover |
-| Shared form parts | `MuesliFormSectionHeader`, `MuesliCallout`, `MuesliTagGroup`, `MuesliInsertTag`, `MuesliPopoverTitle` | Added once for every guided form |
-| Shared menu trigger | `MuesliMenuButton` | The Menu panel from a primary click, in place of a native `Menu` |
+| Shared form parts | `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle` | Added once for every guided form |
+| Shared menu trigger | `TranscriberMenuButton` | The Menu panel from a primary click, in place of a native `Menu` |
 | Token | `editorColumnMaxWidth` | 760 points through `rem` |
-| Design system | `README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Guided Form entry |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Guided Form entry |
 <!-- /ANCHOR:architecture -->
 
 ---

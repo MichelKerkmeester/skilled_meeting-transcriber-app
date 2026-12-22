@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/047`. `W` is the work folder `~/muesli-recovery/047-work`.
+`C` is the clone `~/transcriber-recovery/047`. `W` is the work folder `~/transcriber-recovery/047-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone at `459bdae` into C, a clean worktree in `~/muesli-recovery/047-base`, the cache `~/Library/Caches/muesli-fork-recovery-047` with its 046 paths repaired. Verify: the compile prints `compile exit=0`.
+- [x] T001 Clone at `459bdae` into C, a clean worktree in `~/transcriber-recovery/047-base`, the cache `~/Library/Caches/transcriber-fork-recovery-047` with its 046 paths repaired. Verify: the compile prints `compile exit=0`.
 - [x] T002 Take the checker baseline on the clean tree. Verify: anchors `violations=42`, playbook 0, convention 21 and 0.
 - [x] T003 Render the mockups and write the ranked audit (`audit.md`). Verify: the gap list names every screen of option A.
 <!-- /ANCHOR:phase-1 -->
@@ -43,7 +43,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Tokens and shared pieces: key cap, row, section header, search bar, scope chip, bare field, action bar, action panel (`muesli-theme.swift`, `muesli-list-components.swift`, `muesli-control-styles.swift`).
+- [x] T010 Tokens and shared pieces: key cap, row, section header, search bar, scope chip, bare field, action bar, action panel (`theme.swift`, `list-components.swift`, `control-styles.swift`).
 - [x] T011 Sidebar: rows, header, sections, counts, Chat in App, no All Meetings row (`sidebar-view.swift`, `sidebar-order.swift`).
 - [x] T012 Meetings and Today band: band across the page, cards, day line, Command-T, first selection, detail pane, Move (`meetings-view.swift`, `meetings-list-layout.swift`, `meetings-today-overview.swift`, `dashboard-root-view.swift`).
 - [x] T013 Meeting page: one header line, segment caps, full-width notes, transparent title bar (`meeting-detail-view.swift`, `meeting-detail-chrome.swift`, `meeting-notes-view.swift`, `recent-history-window-controller.swift`).
@@ -137,7 +137,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, real person or real meeting in the code, docs or committed pictures; the real-window capture stays in `W/real/`
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

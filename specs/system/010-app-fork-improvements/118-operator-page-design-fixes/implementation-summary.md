@@ -15,11 +15,11 @@ _memory:
     blockers:
       - "Manual checks need the installed app"
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift"
-      - "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift"
-      - "app/muesli-native/sources/muesli-native-app/people-view.swift"
-      - "app/muesli-native/sources/muesli-core/speaker-identity-store.swift"
-      - "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift"
+      - "app/native/sources/native-app/design-system/organisms/action-bar.swift"
+      - "app/native/sources/native-app/dashboard-root-view.swift"
+      - "app/native/sources/native-app/people-view.swift"
+      - "app/native/sources/transcriber-core/speaker-identity-store.swift"
+      - "app/native/sources/native-app/meeting-templates-view.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "n118-2026-12-20"
@@ -61,7 +61,7 @@ The brief sets the gate floor at 3772 tests for the base `4f407c7c`, where `raw-
 
 ### Header action bar
 
-`MuesliActionBarPlacement` sets the bar's surface and rule. The dashboard draws the list screens' bar along the top of the detail column, and Dictionary, Templates, Models, Shortcuts and Insights lead with their own bar. The title uses `calloutSemibold`, which also ends the double zoom scaling that made it oversized. The Actions panel drops from the header bar. Global search, the meeting page and the chat history column keep a footer bar with the smaller title.
+`TranscriberActionBarPlacement` sets the bar's surface and rule. The dashboard draws the list screens' bar along the top of the detail column, and Dictionary, Templates, Models, Shortcuts and Insights lead with their own bar. The title uses `calloutSemibold`, which also ends the double zoom scaling that made it oversized. The Actions panel drops from the header bar. Global search, the meeting page and the chat history column keep a footer bar with the smaller title.
 
 ### People
 

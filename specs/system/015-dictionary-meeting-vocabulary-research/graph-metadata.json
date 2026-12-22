@@ -43,18 +43,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md",
-      "research/finding-review.md",
-      "scripts/fork.sh",
-      "references/templates-and-vocabulary.md",
-      "muesli-app/fork/README.md",
-      "references/history-and-open-items.md",
-      "references/cli-capabilities.md",
-      "muesli-app/fork/markers.json",
-      "research/research-v1.md",
-      "scratch/gate-baseline.txt",
-      "scratch/corpus-report-baseline.txt"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -94,72 +83,6 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "finding-review.md",
-        "kind": "doc",
-        "path": "research/finding-review.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "research-v1.md",
-        "kind": "doc",
-        "path": "research/research-v1.md",
-        "source": "derived"
-      },
-      {
-        "name": "gate-baseline.txt",
-        "kind": "file",
-        "path": "scratch/gate-baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "corpus-report-baseline.txt",
-        "kind": "file",
-        "path": "scratch/corpus-report-baseline.txt",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -186,13 +109,13 @@
       {
         "name": "Halvern Inc",
         "kind": "proper_noun",
-        "path": "research/research.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
         "name": "Zorvanta Halvern",
         "kind": "proper_noun",
-        "path": "research/research.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
@@ -200,11 +123,77 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Corpus",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Change Catalog",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The custom word dictionary replaces a whole space-separated token, so a saved meeting transcript loses Dutch endings, loses text glued to a name and gets doubled words, with no record of the original",
     "created_at": "2026-12-06T15:22:26Z",
-    "last_save_at": "2026-12-14T19:59:29.494Z",
+    "last_save_at": "2026-12-21T23:51:22.708Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,18 +202,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e9d52f7d3753e497ea93a1c3dfac59aca15d3d4fa7482eedb03b8a4ed652e049",
+    "source_fingerprint": "sha256:04e37db980441f7e3e7157aee25a79ba0c2f6fb9cb3932bf29ad3ef0e0fc0a43",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "92304b8ed29a46dd5290151bb30f5f01896ca245a761e3cf5000a3b200625462",
-      "plan.md": "8660f79f0d1fa9849d040f5962c8e1b276a7a40e46a889d743604d1ba150099d",
-      "tasks.md": "77c50d71bc1a607902ff86a91fe477fa8a2ca32c87f930ec337e692fa5508d8c",
-      "implementation-summary.md": "4e9ad6ed0591be66c62504b823377a7789b0fbc1872470ab3942142881b54772",
-      "research/research.md": "91e0af081334c1473b09a48500ac37345067448734c5700d3b8a0383fd8b5738"
+      "spec.md": "e885bbe1c13328acbe8398c55ccb4413203b4b5ccc3569e7a5f6feffe4cc298c",
+      "plan.md": "ea2a318636901d313b9533388b9bd0078eacd57f61b56b629ff73f48e219840a",
+      "tasks.md": "c16910305e963ad8cd060f1a938be8752369a744bee04cdcb8033b0217a9aa0d",
+      "implementation-summary.md": "4e9ad6ed0591be66c62504b823377a7789b0fbc1872470ab3942142881b54772"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

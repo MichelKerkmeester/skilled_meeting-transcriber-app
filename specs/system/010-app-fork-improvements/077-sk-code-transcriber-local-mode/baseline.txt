@@ -1,0 +1,21 @@
+Lane l077 baseline, 2026-12-18
+Head before lane work: 2a15bfa945c34fbc1fe05f324bf35fa2f6dd240f
+Closure state before lane work: Planned, planning and scaffold only (packet Status), origin/main 6ebeae95
+
+Dependencies
+- 075 Track A: not landed. 075 implementation-summary.md:54 says Track A and Track B stay planned. Skilled sk-code-skilled references/swift and assets/checklists/swift-checklist.md are absent. The l077 brief directed the mode scaffold now, so the Swift reference points at the planned shared surface and records the gap.
+- 074 flatten: landed (spec.md:29, commits 67502b8, 81c61c3, 47c3169, 34ae7a7). app/native exists and transcriber-app is absent.
+- 078 rename tier 1: landed (spec.md:28, commits 427d132, f4446f6, 98741ac, cd2439b, 952f28e). Tier 2 and tier 3 parked.
+- 076 fork.sh: usage lists only status, build and install (scripts/fork.sh:592). The 076 spec Status still reads Planned, a record outside this lane's scope.
+- 073 prerelease version renumber: closed 2026-12-17 (spec.md:27).
+- 072 app docs to skill references: closed (spec.md:28); references/code-conventions.md is the live path.
+- 061 component library: component code and app/design-system/README.md exist, spec Status reads Draft.
+
+Source line ranges read on 2026-12-18
+- app/AGENTS.md: 299 lines at 2a15bfa9 before slimming.
+- app/CONTRIBUTING.md: 224 lines at 2a15bfa9 before slimming.
+- references/code-conventions.md: 403 lines at 2a15bfa9 before becoming a pointer.
+- scripts/fork.sh: TEST_FILTERS 79-370, check 372-374, tests 376-392, verify_app 455-478, cmd_status 480-495, cmd_build 497-541, cmd_install 543-575, dispatch 589-592.
+- 059 gate.sh: TEST_FILTERS read 50, rerun mapping 40-48, queue and lock 55-107, tests 109-125, log 127-136.
+- 059 node-check.sh: baselines 32-35, check_gate 105-120, check_build_and_gates 122-145, check_doc_checkers 155-169, check_change_set 199-223, check_mirrored 229-236, cmd_land 291-317.
+- Screenshot harness app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift: env 6-30, suite 28-31, requirements 67-76, print 129.

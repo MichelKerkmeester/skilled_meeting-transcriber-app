@@ -20,13 +20,13 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/044`, a clone of the nested repo at `b0a1090`; `~/muesli-recovery/044-base` is a clean checkout for baselines and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-044` |
-| **Work folder** | `~/muesli-recovery/044-work`: `bin/render.sh`, gate logs, renders, build log |
+| **Clone** | `~/transcriber-recovery/044`, a clone of the nested repo at `b0a1090`; `~/transcriber-recovery/044-base` is a clean checkout for baselines and the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-044` |
+| **Work folder** | `~/transcriber-recovery/044-work`: `bin/render.sh`, gate logs, renders, build log |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
-Every decision the page makes is a pure function in `meeting-detail-chrome.swift`: which key does what, what Return runs, which actions the panel lists in each state and how a key is routed by focus. The view only draws and calls them, and the panel reuses the list's `MuesliActionPanel` with a shared `MuesliActionPanelState`.
+Every decision the page makes is a pure function in `meeting-detail-chrome.swift`: which key does what, what Return runs, which actions the panel lists in each state and how a key is routed by focus. The view only draws and calls them, and the panel reuses the list's `TranscriberActionPanel` with a shared `TranscriberActionPanelState`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -79,7 +79,7 @@ Gate twice, build, checkers, render and review, packet docs, patch with `git app
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- `MeetingDetailPrimaryActionTests`, `MeetingDetailActionPanelTests` (each meeting state, unique keys), `MeetingDetailKeyTests` (Escape, composer first, Return, editor keys, a collision check against the real main menu), `MeetingDetailHeaderTests`, `MeetingsComposerPanelTests`, `MuesliActionPanelStateTests`, `MeetingsListGapTests` (band scope, saved recording symbol, card actions).
+- `MeetingDetailPrimaryActionTests`, `MeetingDetailActionPanelTests` (each meeting state, unique keys), `MeetingDetailKeyTests` (Escape, composer first, Return, editor keys, a collision check against the real main menu), `MeetingDetailHeaderTests`, `MeetingsComposerPanelTests`, `TranscriberActionPanelStateTests`, `MeetingsListGapTests` (band scope, saved recording symbol, card actions).
 - The full gate twice with a delta against the baseline.
 <!-- /ANCHOR:testing -->
 

@@ -25,12 +25,12 @@ SPEC_PREFIX="system/010-app-fork-improvements"
 PARENT_REPO="$(git -C "${REPO}/.." rev-parse --show-toplevel)"
 MIRROR_PREFIX="${REPO#"${PARENT_REPO}"/}"
 LOOP_CJS="${REPO}/.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
-INSTALLED_BIN="/Applications/Muesli.app/Contents/MacOS/Muesli"
+INSTALLED_BIN="/Applications/Skilled Transcriber.app/Contents/MacOS/Transcriber"
 # The main checkout's build cache follows the same per-tree rule as scripts/fork.sh,
-# so this check finds the staged main build without MUESLI_FORK_CACHE being set.
+# so this check finds the staged main build without TRANSCRIBER_FORK_CACHE being set.
 MAIN_TREE_ID="$(basename "${REPO}" | tr -cs 'A-Za-z0-9._-' '-')$(printf '%s' "${REPO}" | shasum -a 256 | cut -c1-12)"
-MAIN_CACHE="${MUESLI_FORK_CACHE:-${HOME}/Library/Caches/muesli-fork/${MAIN_TREE_ID}}"
-MAIN_STAGE_BIN="${MAIN_CACHE}/stage/Muesli.app/Contents/MacOS/Muesli"
+MAIN_CACHE="${TRANSCRIBER_FORK_CACHE:-${HOME}/Library/Caches/transcriber-fork/${MAIN_TREE_ID}}"
+MAIN_STAGE_BIN="${MAIN_CACHE}/stage/Mue""sli.app/Contents/MacOS/Mue""sli"
 # Checker counts on nested main 9d42410 (after the doc alignment fixes); a land may lower them, never raise them.
 ANCHOR_MAX=7
 PLAYBOOK_MAX=0
@@ -144,9 +144,9 @@ check_build_and_gates() {
     if ! git -C "${REPO}" apply --numstat "${patch}" | cut -f3 | grep -q '^app/'; then
         return 0
     fi
-    clone="${HOME}/muesli-recovery/${node}"
-    cache="${HOME}/Library/Caches/muesli-fork-recovery-${node}"
-    bin="${cache}/stage/Muesli.app/Contents/MacOS/Muesli"
+    clone="${HOME}/mue""sli-recovery/${node}"
+    cache="${HOME}/Library/Caches/mue""sli-fork-recovery-${node}"
+    bin="${cache}/stage/Mue""sli.app/Contents/MacOS/Mue""sli"
     git -C "${clone}" rev-parse --git-dir >/dev/null 2>&1 || fail "${clone} is not a git clone"
     [[ -x "${bin}" ]] || fail "no staged build at ${bin}"
     [[ -z "$(find "${clone}/app" -name '*.swift' -newer "${bin}" -print -quit)" ]] || fail "a Swift file in ${clone} is newer than the staged build"
@@ -208,7 +208,7 @@ covered_by_catchup() {
         055) screen='dictionary' ;;
         056) screen='models' ;;
         057) screen='shortcuts' ;;
-        058) screen='muesli-cli ui|ui command' ;;
+        058) screen='transcriber-cli ui|ui command' ;;
         *) return 1 ;;
     esac
     tracker="$(landed_commit "${CHANGELOG_NODE}" 2>/dev/null)" || return 1
@@ -371,7 +371,7 @@ cmd_real_window_checks() {
         evidence="$(printf '%s' "${line}" | cut -d' ' -f4-)"
         [[ -e "${evidence}" ]] || fail "evidence ${evidence} for ${check} does not exist"
     done
-    pass "every real-window check has a result and its muesli-cli ui evidence"
+    pass "every real-window check has a result and its transcriber-cli ui evidence"
 }
 
 cmd_audit() {

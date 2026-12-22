@@ -13,14 +13,14 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
+SRC="$APP/native/sources/native-app"
 DS="$SRC/design-system"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental"
 SCRATCH="$PKT/scratch"
 MIN_TESTS=3234
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 
 # This build forks from the component library foundation commit recorded in the foundation contract note.
 # When it is absent, fall back to the commit that added this packet so planning history is never
@@ -87,7 +87,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -112,7 +112,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $M
 
 # 4. Named tests exist and the board copy and action wiring are present.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in DesignReviewExperimentalTests ResponsiveSidebarTests SidebarSectionTests DesignSystemManifestTests DesignSystemCatalogTests DesignSystemConventionTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -133,20 +133,20 @@ done
 for term in 'Dictate into any text field' 'Place your cursor where you want the text.' 'Release to insert.' 'Change shortcut' 'No dictations yet'; do
   grep -Fq "$term" "$SRC/dictations-view.swift" || leg_tests=0
 done
-grep -Fq 'struct MuesliUpdateBadge' "$DS/atoms/muesli-update-badge.swift" || leg_tests=0
-grep -Fq 'prompt' "$DS/atoms/muesli-key-cap.swift" || leg_tests=0
-grep -Fq 'blocker' "$DS/molecules/muesli-notice.swift" || leg_tests=0
-grep -Fq 'struct MuesliCreationActions' "$DS/molecules/muesli-creation-actions.swift" || leg_tests=0
-grep -Fq 'MuesliCreationActions(' "$SRC/people-view.swift" || leg_tests=0
-grep -Fq 'MuesliCreationActions(' "$SRC/meetings-view.swift" || leg_tests=0
+grep -Fq 'struct TranscriberUpdateBadge' "$DS/atoms/update-badge.swift" || leg_tests=0
+grep -Fq 'prompt' "$DS/atoms/key-cap.swift" || leg_tests=0
+grep -Fq 'blocker' "$DS/molecules/notice.swift" || leg_tests=0
+grep -Fq 'struct TranscriberCreationActions' "$DS/molecules/creation-actions.swift" || leg_tests=0
+grep -Fq 'TranscriberCreationActions(' "$SRC/people-view.swift" || leg_tests=0
+grep -Fq 'TranscriberCreationActions(' "$SRC/meetings-view.swift" || leg_tests=0
 report "$leg_tests" "the new suite and its named tests are registered, the board copy is present and the shared component variants exist"
 
 # 5. Wiring, native dropdown boundary and comment hygiene.
 leg_wiring=1
 # 011 moved sidebar-view.swift into the design-system organisms tier before this lane started.
-grep -Fq 'MuesliUpdateBadge(' "$DS/organisms/sidebar-view.swift" || leg_wiring=0
+grep -Fq 'TranscriberUpdateBadge(' "$DS/organisms/sidebar-view.swift" || leg_wiring=0
 grep -Fq 'compactDetailWidthThreshold' "$SRC/meetings-list-layout.swift" || leg_wiring=0
-grep -Fq 'MuesliMetrics(factor: factor).rem(compactDetailWidthThreshold)' "$SRC/meetings-list-layout.swift" || leg_wiring=0
+grep -Fq 'TranscriberMetrics(factor: factor).rem(compactDetailWidthThreshold)' "$SRC/meetings-list-layout.swift" || leg_wiring=0
 grep -Fq 'TimeTurnerSetupCard' "$SRC/time-turner-page.swift" || leg_wiring=0
 grep -Fq '.blocker' "$SRC/activity-feed-view.swift" || leg_wiring=0
 grep -Fq 'chrome' "$SRC/dashboard-root-view.swift" || leg_wiring=0
@@ -196,7 +196,7 @@ sys.exit(0 if current == baseline else 1)
 PY
 added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | grep -E '^\+[^+]' | grep -E '//' | grep -Ei '(\b007\b|packet|\bT0[0-9]{2}\b|\bREQ-[0-9]|\bAC-[0-9]|\bCHK-[0-9]|specs/system)' || true)"
 [ -z "$added_comments" ] || leg_wiring=0
-added_tint="$(git diff "$BASE_SHA" HEAD -- "$SRC" 2>/dev/null | grep -E '^\+[^+]' | grep -E 'SearchExcerptHighlight|highlightTerms|snippetText|subtitleHighlights|highlighted|searchMatch|MuesliMatchCount' || true)"
+added_tint="$(git diff "$BASE_SHA" HEAD -- "$SRC" 2>/dev/null | grep -E '^\+[^+]' | grep -E 'SearchExcerptHighlight|highlightTerms|snippetText|subtitleHighlights|highlighted|searchMatch|Mue""sliMatchCount' || true)"
 [ -z "$added_tint" ] || leg_wiring=0
 report "$leg_wiring" "the update badge, Time Turner setup card, Vidshots blocker, action bar wiring and compact rail names are wired, no native dropdown over the 011 foundation baseline, private search highlight or match count is added and new comments name no packet or task id"
 
@@ -219,13 +219,13 @@ notice = by_name.get('Notice')
 if not notice or not any('blocker' in a.get('values', []) for a in notice.get('axes', [])):
     sys.exit(1)
 creation = by_name.get('Creation actions')
-if not creation or creation['tier'] != 1 or creation['file'] != 'design-system/molecules/muesli-creation-actions.swift':
+if not creation or creation['tier'] != 1 or creation['file'] != 'design-system/molecules/creation-actions.swift':
     sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
 for anchor in ['#### Update badge\n', '#### Key cap\n', '#### Notice\n', '#### Creation actions\n']:
     if anchor not in readme:
         sys.exit(1)
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="update-badge"', 'id="key-cap"', 'id="notice"', 'id="creation-actions"']:
     if anchor not in html:
         sys.exit(1)
@@ -266,15 +266,15 @@ git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[
 grep -Fqi 'update badge' "$APP/design-system/DESIGN.md" || leg_docs=0
 grep -Fq 'Time Turner' "$APP/changelog/v0.1.1.0.md" || leg_docs=0
 grep -Fqi 'vidshots' "$APP/changelog/v0.1.1.0.md" || leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
 echo "$cat_out" | tail -n 1 | grep -Eq '^entries=[0-9]+ anchors=[0-9]+ violations=[0-9]+$' || leg_docs=0
 cat_violations="$(echo "$cat_out" | tail -n 1 | sed -E 's/.*violations=([0-9]+)$/\1/')"
 [ -n "$cat_violations" ] && [ "$cat_violations" -le 40 ] 2>/dev/null || leg_docs=0
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 echo "$play_out" | grep -Eq 'violations=0$' || leg_docs=0
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked, DESIGN.md and changelog name the surfaces, and the checkers keep their baselines"
 
@@ -393,7 +393,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):

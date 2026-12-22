@@ -36,7 +36,7 @@ contextType: "implementation"
 |-------|-----|---------------------|--------------|--------|--------|
 | AC-001 | REQ-001, REQ-002, REQ-003 | Given the research phase, When read, Then the libraries are recorded, nothing third-party is tracked and 18 families are referenced | `research/libraries.md`, `research/component-reference.md`, done-check leg 11 | Met | - |
 | AC-002 | REQ-004, REQ-005 | Given the decision, When read, Then each wave packet has its changes and the architecture is adopted | `decision.md` section 3 and Operator decisions | Met | - |
-| AC-003 | REQ-006 | Given the app source, When the unlisted check runs, Then every shared Muesli view is a listed component, part or internal | `unlistedViews` prints 0 findings, done-check leg 2 | Met | - |
+| AC-003 | REQ-006 | Given the app source, When the unlisted check runs, Then every shared Skilled Transcriber view is a listed component, part or internal | `unlistedViews` prints 0 findings, done-check leg 2 | Met | - |
 | AC-004 | REQ-007 | Given the manifest, When parity runs, Then every type, part, model and axis matches Swift | `manifestParity` report, `checkersFindDrift` | Met | - |
 | AC-005 | REQ-008 | Given the Swift theme, When it and `tokens.json` differ, Then the gate fails with the regenerate command | `committedFileMatchesTheme`, `everyTokenIsExported`, the canary run | Met | - |
 | AC-006 | REQ-009 | Given drift between the manifest and the docs, When the guards run, Then they print and pass | `enforced = false`, the report lines in both gate logs | Met | - |

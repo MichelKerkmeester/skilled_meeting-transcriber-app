@@ -1,6 +1,6 @@
 ---
 title: "Personal Spec Track"
-description: "Spec track for your own work on the Muesli Meetings system. Git tracks only this README, the archive README and their .gitkeep files."
+description: "Spec track for your own work on the Skilled Transcriber Meetings system. Git tracks only this README, the archive README and their .gitkeep files."
 trigger_phrases:
   - "personal spec track"
   - "my own spec folders"
@@ -15,7 +15,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`specs/` holds two tracks. `system/` has the spec folders that build and maintain the Muesli Meetings system itself. They ship with the repository. `personal/` is yours, for spec folders about your own changes and experiments.
+`specs/` holds two tracks. `system/` has the spec folders that build and maintain the Skilled Transcriber Meetings system itself. They ship with the repository. `personal/` is yours, for spec folders about your own changes and experiments.
 
 Keeping them apart means your work never mixes with the system's own history. An update to the system never touches your folders.
 

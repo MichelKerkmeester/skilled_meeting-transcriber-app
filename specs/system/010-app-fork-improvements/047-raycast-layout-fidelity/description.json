@@ -3,7 +3,7 @@
   "description": "Raycast fidelity pass: one key cap per shortcut, bare search bars, the Today band in one row, a one-line meeting header with full-width notes, the mockup sidebar and grouped global search",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "fidelity",
     "mockup",
     "today band",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-fidelity",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

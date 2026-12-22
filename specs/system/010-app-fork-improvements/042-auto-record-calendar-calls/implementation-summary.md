@@ -3,7 +3,7 @@ title: "Implementation Summary"
 description: "With calendar auto-record on, a detected call whose room matches a calendar event records without the prompt, late joins included, and Aside is read for meeting URLs; handed back as a patch."
 trigger_phrases:
   - "auto record calendar calls implementation summary"
-  - "muesli calendar call auto record"
+  - "Skilled Transcriber calendar call auto record"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,9 +15,9 @@ _memory:
     next_safe_action: "Operator merges the patch with the theme work, commits, builds and installs"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift"
+      - "transcriber-app/native/sources/native-app/scheduled-meeting-notification-policy.swift"
+      - "transcriber-app/native/sources/native-app/controller.swift"
+      - "transcriber-app/native/sources/native-app/meeting-candidate-resolver.swift"
     completion_pct: 100
     open_questions:
       - "Should a calendar-proximity call with no room URL also record when calendar auto-record is on?"
@@ -40,7 +40,7 @@ _memory:
 | **Status** | Complete |
 | **Completed** | 2026-12-11 |
 | **Level** | 2 |
-| **Built from** | nested repo main `250fa18`, in the clone `~/muesli-recovery/042`, uncommitted |
+| **Built from** | nested repo main `250fa18`, in the clone `~/transcriber-recovery/042`, uncommitted |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,8 +59,8 @@ Aside (`at.studio.AsideBrowser`) is a meeting browser: its helper audio is attri
 | File | Action | Purpose |
 |------|--------|---------|
 | `scheduled-meeting-notification-policy.swift` | Modified | `recordDetectedCall` and `shouldAutoRecordDetectedCall` |
-| `muesli-controller.swift` | Modified | Both auto-record paths use the policy |
-| `meeting-detector.swift`, `meeting-candidate-resolver.swift`, `browser-meeting-activity-collector.swift`, `muesli-settings-options.swift` | Modified | Aside listed |
+| `controller.swift` | Modified | Both auto-record paths use the policy |
+| `meeting-detector.swift`, `meeting-candidate-resolver.swift`, `browser-meeting-activity-collector.swift`, `settings-options.swift` | Modified | Aside listed |
 | `meeting-notification-controller-tests.swift`, `google-calendar-tests.swift`, `meeting-candidate-resolver-tests.swift` | Modified | Three new tests, one updated |
 <!-- /ANCHOR:what-built -->
 
@@ -93,7 +93,7 @@ Written by hand, tests first, in the clone. No workers. The red run built the th
 |-------|--------|
 | Test first | `red-tests-first.log`: build errors, no member `shouldAutoRecordDetectedCall`, no member `recordDetectedCall`, extra argument `detectedCallMatchesEvent` |
 | Gate, twice | `Test run with 1961 tests in 167 suites passed` both runs; baseline 1958 in 167; the 3 added tests sit in suites already in `TEST_FILTERS` |
-| Build | `ok ... signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (staging only, `~/muesli-recovery/042-work/build.log`) |
+| Build | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (staging only, `~/transcriber-recovery/042-work/build.log`) |
 | Patch | `scratch/042.patch`, 9 files modified, `git apply --check` on a fresh `250fa18` checkout exits 0 |
 <!-- /ANCHOR:verification -->
 
@@ -102,7 +102,7 @@ Written by hand, tests first, in the clone. No workers. The red run built the th
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. Reading Aside's URL needs macOS Automation consent for Muesli to control Aside; without it the call stays URL-less and keeps the prompt.
+1. Reading Aside's URL needs macOS Automation consent for Skilled Transcriber to control Aside; without it the call stays URL-less and keeps the prompt.
 2. A calendar-proximity call with no room URL still asks.
 3. Not installed and not seen in the running app.
 <!-- /ANCHOR:limitations -->

@@ -12,21 +12,22 @@
   },
   "derived": {
     "trigger_phrases": [
-      "muesli improvement research",
-      "muesli improvements ranked",
-      "muesli quick wins",
-      "muesli export move failed filing",
-      "muesli export move plan",
-      "muesli rollback rule fix",
-      "muesli folder path dot dot fix",
-      "muesli quick wins tasks",
-      "muesli export move tasks",
-      "muesli gitignore database copies",
-      "muesli quick wins summary",
-      "muesli export move fix"
+      "Skilled Transcriber improvement research",
+      "Skilled Transcriber improvements ranked",
+      "Skilled Transcriber quick wins",
+      "Skilled Transcriber export move failed filing",
+      "Skilled Transcriber export move plan",
+      "Skilled Transcriber rollback rule fix",
+      "Skilled Transcriber folder path dot dot fix",
+      "Skilled Transcriber quick wins tasks",
+      "Skilled Transcriber export move tasks",
+      "Skilled Transcriber gitignore database copies",
+      "Skilled Transcriber quick wins summary",
+      "Skilled Transcriber export move fix"
     ],
     "key_topics": [
-      "muesli",
+      "skilled",
+      "transcriber",
       "improvement",
       "research",
       "improvements",
@@ -36,8 +37,7 @@
       "export",
       "move",
       "failed",
-      "filing",
-      "plan"
+      "filing"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -46,22 +46,7 @@
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      "research/research.md",
-      "scratch/build-fixture.py",
-      "scripts/file_new_meeting.py",
-      "scripts/collect_meetings.py",
-      "scripts/export_notes.py",
-      "scripts/move_meetings.py",
-      "scripts/README.md",
-      "scratch/hook-order-check.py",
-      "specs/system/008-improvement-research/scratch/build-fixture.py",
-      "muesli-app/fork/README.md",
-      "references/README.md",
-      "scripts/fork.sh",
-      "references/cli-capabilities.md",
-      "assets/export-footer.txt",
-      "assets/config-snapshot/meeting-templates.json",
-      "references/history-and-open-items.md"
+      "scripts/README.md"
     ],
     "entities": [
       {
@@ -89,81 +74,9 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "build-fixture.py",
-        "kind": "file",
-        "path": "scratch/build-fixture.py",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "export_notes.py",
-        "kind": "file",
-        "path": "scripts/export_notes.py",
-        "source": "derived"
-      },
-      {
-        "name": "move_meetings.py",
-        "kind": "file",
-        "path": "scripts/move_meetings.py",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
         "path": "scripts/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "hook-order-check.py",
-        "kind": "file",
-        "path": "scratch/hook-order-check.py",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "export-footer.txt",
-        "kind": "file",
-        "path": "assets/export-footer.txt",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-templates.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/meeting-templates.json",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
@@ -173,13 +86,19 @@
         "source": "derived"
       },
       {
-        "name": "The Muesli Meetings",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement The Muesli Meetings",
+        "name": "The Skilled Transcriber Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The Skilled Transcriber Meetings",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -187,7 +106,7 @@
       {
         "name": "Action Items",
         "kind": "proper_noun",
-        "path": "research/research.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
@@ -197,38 +116,102 @@
         "source": "derived"
       },
       {
-        "name": "Purpose Fix",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Five",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Five",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "What Was Built",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Files Changed",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "How It Was Delivered Built",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The Muesli Meetings system has grown through seven packets",
+    "causal_summary": "The Skilled Transcriber Meetings system has grown through seven packets",
     "created_at": "2026-12-04T16:57:57.042Z",
-    "last_save_at": "2026-12-14T19:59:16.558Z",
+    "last_save_at": "2026-12-21T23:50:51.310Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b06513547921df6f6501dc856794f0c9a134b9f30336d5f626c07e51c7c2ec25",
+    "source_fingerprint": "sha256:ec8e6e3d3965c75d305d23569352bb67243a71736a4df9ab2c5b1bf6ea366ad4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bb334e6c39f9f0ccaed9171a3fe16c6ed7ac68934809818dac156e9729d11404",
-      "plan.md": "e0a8adac64854955cc8cb5b2724975a46bf1e521ae618f1b0b14d7cab4a1001a",
-      "tasks.md": "a31ef5b74a9c35d46f53dcee26a1f8dc3bd1cacfd7156f1a04a4605debf05d16",
-      "implementation-summary.md": "cd0053e3f396df8dbef93f50a974d5b19c9f7d94223e90155fff91752c3d27cf",
-      "research/research.md": "26810a5e8a2f5c7620c6b5b84c974816617de38fa89445bc8410194575875da1"
+      "spec.md": "e411d101c9f8bab27f02602fa694d14c1400347762a815fe37a2bbe045607425",
+      "plan.md": "96cf4144c6d0575353161eb5f7bf600550df8babc4a9f277d43de077780e4647",
+      "tasks.md": "2dbf83fb38b81c40f8754b9119dd6b6d004fe359311522091b828722ed155e67",
+      "implementation-summary.md": "573a67548f3667a573519d25aacb64c365337833ea7b2ddff24d11c6eea62abf"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Write `muesli-app/feature-catalog/` so that every user-visible feature of the forked app has one entry in the sk-doc shape, each with a file and line anchor that a checker proves and a mark that says whether the feature is upstream's or the fork's.
+**Objective:** Write `transcriber-app/feature-catalog/` so that every user-visible feature of the forked app has one entry in the sk-doc shape, each with a file and line anchor that a checker proves and a mark that says whether the feature is upstream's or the fork's.
 
 ### Decisions
 
@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The catalog lives in `muesli-app/feature-catalog/`. The skill's catalog in the root `feature-catalog/` is not touched here |
+| D1 | The catalog lives in `transcriber-app/feature-catalog/`. The skill's catalog in the root `feature-catalog/` is not touched here |
 | D2 | One entry per feature from an inventory derived from the code. Three readings are reconciled by the orchestrator |
 | D3 | Every entry has a row that starts with `line N: <symbol>`, and `check_catalog_anchors.py` proves it. sk-doc has no such rule, so this one is the project's |
 | D4 | Workers run on `go`, `vibe` and `devin`, 20 at most. `codex` writes the checker and reads a sample. The orchestrator writes the root file and makes every check |
@@ -57,10 +57,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `python3 -I muesli-app/fork/conversion/check_catalog_anchors.py --catalog muesli-app/feature-catalog --root muesli-app | tail -1` ends with `violations=0`
+- [x] `python3 -I transcriber-app/fork/conversion/check_catalog_anchors.py --catalog transcriber-app/feature-catalog --root transcriber-app | tail -1` ends with `violations=0`
 - [x] The count of per-feature files equals the count of rows in this phase's `scratch/inventory.tsv`
 - [x] The sk-doc validator named in this phase's `scratch/validator.txt` reports no violation
-- [x] Each row of kind `feature` in `muesli-app/fork/features.tsv` is named by an origin line of one entry or more
+- [x] Each row of kind `feature` in `transcriber-app/fork/features.tsv` is named by an origin line of one entry or more
 - [x] `gate "$(gate_list)"` prints `gate exit=0` and `bash scripts/fork.sh build` ends with a line that starts with `ok`
 - [ ] This phase's `scratch/commit.txt` holds a commit id that `main` contains
 <!-- /ANCHOR:completion -->

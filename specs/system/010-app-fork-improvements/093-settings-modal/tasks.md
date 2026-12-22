@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline
 
-- [x] T001 092 passed its gates: 2998 tests in 260 suites twice, per `~/muesli-recovery/builds/q092-summary.md`. The clone starts from its head `418aa70b`
+- [x] T001 092 passed its gates: 2998 tests in 260 suites twice, per `~/transcriber-recovery/builds/q092-summary.md`. The clone starts from its head `418aa70b`
 - [x] T002 Checker baseline at `418aa70b`: catalog 277 entries with the one known agent-terminal finding, playbook 277 and 0, convention 0, README images PASS
 - [x] T003 The c107 reference read for 093: give the tabs a toolbar type with the tabs keyboard and write the Escape layering once. Untitled UI's Tabs read in the local library copy
 <!-- /ANCHOR:phase-1 -->
@@ -39,7 +39,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Shared part and design system
 
-- [x] T004 `MuesliToolbarTabs`, `MuesliToolbarTabButton`, `MuesliToolbarTab` with count and dot badges, and `MuesliToolbarTabsKeys` in `muesli-toolbar-tabs.swift`
+- [x] T004 `TranscriberToolbarTabs`, `TranscriberToolbarTabButton`, `TranscriberToolbarTab` with count and dot badges, and `TranscriberToolbarTabsKeys` in `toolbar-tabs.swift`
 - [x] T005 Design system README section "Settings window and toolbar tabs", the HTML Settings Window and Toolbar Tabs entry and a mapping row, with Untitled UI, React Aria and Radix named
 <!-- /ANCHOR:phase-2 -->
 
@@ -50,7 +50,7 @@ contextType: "implementation"
 
 - [x] T006 `settings-window.swift`: `SettingsTab`, `SettingsWindowStore`, `SettingsWindowMetrics`, `SettingsWindowEscape`, `SettingsWindowTitle`, `SettingsWindowSearch`, `SettingsWindowContent`, `SettingsWindowResults`, `SettingsPanelWindow` and `SettingsWindowController`
 - [x] T007 `SettingsDestination` gains Shortcuts and About, `SettingsSearchIndex.open` selects the tab and asks the window to come forward, `SettingsPageLayout` drops the section list and its native menu
-- [x] T008 `MuesliController.openSettings`, `openSettings(movedPage:)` and `presentSettingsWindow`, with `openHistoryWindow(tab:)`, `presentHistoryWindow(tab:)`, `openSidebarDestination`, the tour and the permission flows redirected
+- [x] T008 `TranscriberController.openSettings`, `openSettings(movedPage:)` and `presentSettingsWindow`, with `openHistoryWindow(tab:)`, `presentHistoryWindow(tab:)`, `openSidebarDestination`, the tour and the permission flows redirected
 - [x] T009 `AppState.selectedSettingsTab`, `settingsOpenedFrom` and `settingsWindowPresenter`
 <!-- /ANCHOR:phase-3 -->
 
@@ -147,7 +147,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-120 [P0] `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests` and `MuesliToolbarTabsKeysTests` in `TEST_FILTERS`
+- [x] CHK-120 [P0] `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests` and `TranscriberToolbarTabsKeysTests` in `TEST_FILTERS`
 - [x] CHK-121 [P0] Both gate runs pass at or above 2928 tests. Evidence: 3012 tests in 264 suites twice
 - [ ] CHK-122 [P1] Manual and VoiceOver checks, deferred to the operator
 <!-- /ANCHOR:testing -->

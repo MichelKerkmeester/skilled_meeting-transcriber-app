@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 11 of 12 |
 | **Predecessor** | 010-meeting-chat-cap-stop-words |
 | **Successor** | 012-dictionary-ui-sort-filter-tags |
-| **Handoff Criteria** | `muesli-app/fork/patches/0013-meeting-custom-words.patch` is saved and applied to the tree, the gate filter `MeetingVocabularyTests\|TranscriptReconcilerTests\|MeetingRecordingTranscriberTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0013-meeting-custom-words.patch` is saved and applied to the tree, the gate filter `MeetingVocabularyTests\|TranscriptReconcilerTests\|MeetingRecordingTranscriberTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 11** of the Muesli app fork improvements specification. The operator added it on 2026-12-05 with the request for better vocabulary integration during live meeting transcriptions. It covers ideas 1 and 4 of the competitor research in `specs/system/014-competitor-research/research/research.md` and ships as one fork patch.
+This is **Phase 11** of the Skilled Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request for better vocabulary integration during live meeting transcriptions. It covers ideas 1 and 4 of the competitor research in `specs/system/014-competitor-research/research/research.md` and ships as one fork patch.
 
 **Scope Boundary**: One new fork file, `MeetingVocabulary.swift`, and small call-site hunks in the three places that save a meeting transcript, in the live caption callback, in the two meeting functions of the transcription coordinator and in the Whisper decode call. `CustomWordMatcher.swift`, `TranscriptReconciler.swift`, `TranscriptFormatter.swift` and `MeetingRecordingTranscriber.swift` get no hunk.
 
@@ -45,14 +45,14 @@ This is **Phase 11** of the Muesli app fork improvements specification. The oper
 - Phase 010 only for patch order
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0013-meeting-custom-words.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0013-meeting-custom-words.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `MeetingVocabularyTests|TranscriptReconcilerTests|MeetingRecordingTranscriberTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2, with the attribution for the ported prompt budget
+- Patch row in `transcriber-app/fork/README.md` section 2, with the attribution for the ported prompt budget
 - A decision record with the four design decisions and the Parakeet boosting verdict
 
-**Patch decision for files shared with patch 0001**: `MuesliController.swift` is shared with patches 0001, 0003 and 0007. This phase adds four hunks there, near lines 7149, 7193, 9000 and 9072 as read at the pin. The nearest hunks of the other patches are at lines 4826, 4876, 8779 and 10058, so no two patches change the same line. `Models.swift` gets no hunk.
+**Patch decision for files shared with patch 0001**: `TranscriberController.swift` is shared with patches 0001, 0003 and 0007. This phase adds four hunks there, near lines 7149, 7193, 9000 and 9072 as read at the pin. The nearest hunks of the other patches are at lines 4826, 4876, 8779 and 10058, so no two patches change the same line. `Models.swift` gets no hunk.
 
-**Upstream overlap**: Issue #414, open, asks for the dictionary in meetings among other things. `MeetingSession.swift`, `MuesliController.swift` and `AudioFileImportController.swift` are in the file lists of #642, #644 and #648. `TranscriptionRuntime.swift` is in #644 and #648. `WhisperCppBackend.swift` is in none. Read with `gh` on 2026-12-05.
+**Upstream overlap**: Issue #414, open, asks for the dictionary in meetings among other things. `MeetingSession.swift`, `TranscriberController.swift` and `AudioFileImportController.swift` are in the file lists of #642, #644 and #648. `TranscriptionRuntime.swift` is in #644 and #648. `WhisperCppBackend.swift` is in none. Read with `gh` on 2026-12-05.
 
 **Repin conflict risk**: High. Four of the five changed source files are in the speaker stack. The patch keeps each hunk to one to four lines and puts all logic in the new fork file, which upstream cannot conflict with. An upstream answer to #414 would replace the patch.
 
@@ -77,22 +77,22 @@ A meeting transcript and its live captions show the operator's dictionary spelli
 - Idea 4, confirmed with a moved anchor. The research cites `WhisperCppBackend.swift:244`, which is `makeDecodeOptions`. The decode call that would carry the prompt is at line 131. The WhisperKit revision at the pin has `DecodingOptions.promptTokens` (`Configurations.swift:180`) and uses it at `TextDecoder.swift:198-206`.
 - The research says replacement belongs after chunk reconciliation. Confirmed, and one step later than that: the formatter joins consecutive segments of one speaker into one line (`TranscriptFormatter.swift:97-125`), so a two-word entry can straddle two segments. The replacement therefore runs on the formatted transcript, line by line.
 - The matcher cannot take the formatted transcript whole. It splits on spaces only (`CustomWordMatcher.swift:89`), so the last word of a line and the next line's timestamp are one token. Measured below: the line break and the timestamp are lost, and a speaker label is replaced like any word.
-- Not in the research: three places save a meeting transcript, not one. The live session (`MeetingSession.swift:1025-1031`), re-transcription (`MuesliController.swift:7193`) and audio import (`AudioFileImportController.swift:195-215`).
+- Not in the research: three places save a meeting transcript, not one. The live session (`MeetingSession.swift:1025-1031`), re-transcription (`TranscriberController.swift:7193`) and audio import (`AudioFileImportController.swift:195-215`).
 - Parakeet boosting. The research credits Meeting Transcriber with it. The pinned engine has it too: FluidAudio 0.17.3 ships `VocabularyBoostingSession.rescore` (`VocabularyBoostingSession.swift:98`). It is recorded and not built, see `decision-record.md` ADR-003.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n 1626p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/TranscriptionRuntime.swift
+$ sed -n 1626p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptionRuntime.swift
         // Meeting chunks intentionally skip Qwen/custom-word post-processing for reconciliation.
-$ grep -c 'CustomWordMatcher\|customWords' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSession.swift
+$ grep -c 'CustomWordMatcher\|customWords' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift
 0
-$ grep -c 'promptTokens' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/WhisperCppBackend.swift
+$ grep -c 'promptTokens' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperCppBackend.swift
 0
-$ sed -n 89p muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift
+$ sed -n 89p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
         let words = text.components(separatedBy: " ")
-$ sed -n 26p muesli-app/native/MuesliNative/Package.swift
+$ sed -n 26p transcriber-app/native/TranscriberNative/Package.swift
         .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.17.3"),
 
 Scratch run of 2026-12-05, outside the repository: the pinned CustomWordMatcher.swift compiled
@@ -100,7 +100,7 @@ with a prototype of this phase's helper. Entry: word Caivex, default threshold 0
 input          [10:00:05] Speaker 1: we talked to caivex\n[10:00:09] You: yes
 plain matcher  [10:00:05] Speaker 1: we talked to Caivex] You: yes
 line by line   [10:00:05] Speaker 1: we talked to Caivex\n[10:00:09] You: yes
-Entry muesli at 0.85 on "we use mues li daily" gives "we use Muesli li daily". At 0.95 the text is unchanged.
+Entry Skilled Transcriber at 0.85 on "we use mues li daily" gives "we use Skilled Transcriber li daily". At 0.95 the text is unchanged.
 1,500 lines against 101 entries took 0.64 seconds in an optimized build.
 
 Scratch run of the final review, 2026-12-05, outside the repository: the same matcher with the functions of
@@ -109,7 +109,7 @@ the Design Contract, optimized build, 101 entries.
 the same 37,500 words as one line without label 1.74 seconds
 one caption line of 15, 60 and 150 words       0.7, 2.8 and 7.1 milliseconds
 The cost is about 0.5 microseconds per word and dictionary entry. The run of 0.64 seconds above does not state its words per line.
-$ grep -n 'meetingRetranscriptionTasks\[meeting.id\] = Task { @MainActor' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift
+$ grep -n 'meetingRetranscriptionTasks\[meeting.id\] = Task { @MainActor' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift
 7104:        meetingRetranscriptionTasks[meeting.id] = Task { @MainActor [weak self] in
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -136,19 +136,19 @@ $ grep -n 'meetingRetranscriptionTasks\[meeting.id\] = Task { @MainActor' muesli
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/MeetingVocabulary.swift` | Create | The line-wise replacement and its form that runs off the main actor, the live caption line, the hint terms, the token budget and the task-local that carries the hint |
-| `$S/MuesliNativeApp/MeetingSession.swift` | Modify | Lines 1025-1031, the formatted transcript passes through the replacement. One hunk |
-| `$S/MuesliNativeApp/MuesliController.swift` | Modify | Lines 7149 and 9000 set the hint terms, line 7193 replaces after re-transcription and awaits it off the main actor, line 9072 builds the live caption line |
-| `$S/MuesliNativeApp/AudioFileImportController.swift` | Modify | Line 171 sets the hint terms, lines 215-217 replace after import |
-| `$S/MuesliNativeApp/TranscriptionRuntime.swift` | Modify | Lines 478-483 hint state and setter, lines 1568 and 1640 bind the hint around the two meeting routes |
-| `$S/MuesliNativeApp/WhisperCppBackend.swift` | Modify | Line 131, the decode options take the prompt tokens when a hint is bound |
+| `$S/TranscriberApp/MeetingVocabulary.swift` | Create | The line-wise replacement and its form that runs off the main actor, the live caption line, the hint terms, the token budget and the task-local that carries the hint |
+| `$S/TranscriberApp/MeetingSession.swift` | Modify | Lines 1025-1031, the formatted transcript passes through the replacement. One hunk |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Lines 7149 and 9000 set the hint terms, line 7193 replaces after re-transcription and awaits it off the main actor, line 9072 builds the live caption line |
+| `$S/TranscriberApp/AudioFileImportController.swift` | Modify | Line 171 sets the hint terms, lines 215-217 replace after import |
+| `$S/TranscriberApp/TranscriptionRuntime.swift` | Modify | Lines 478-483 hint state and setter, lines 1568 and 1640 bind the hint around the two meeting routes |
+| `$S/TranscriberApp/WhisperCppBackend.swift` | Modify | Line 131, the decode options take the prompt tokens when a hint is bound |
 | `$T/MeetingVocabularyTests.swift` | Create | Eleven tests for replacement, labels, live line, hint terms, budget and the meeting-only binding |
 | `scripts/fork.sh` | Modify | Three suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row with attribution and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row with attribution and patch count |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -201,7 +201,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | A fuzzy match replaces an ordinary word across a whole meeting when a common word scores above the threshold against a short custom entry | Med. The replaced text is what the store keeps | Each entry has its own threshold, which the dictionary slider sets up to 95 percent. Re-transcribe after fixing the entry while the recording is retained. The stderr count shows how many lines changed |
 | Risk | The saved transcript cannot be turned back into the engine's text | Med | The retained recording re-transcribes it. The live checkpoints keep the engine's text until the meeting is saved |
 | Risk | A Whisper prompt makes the decoder write a dictionary term into silence | Low | Silent chunks are skipped before decoding (`TranscriptionRuntime.swift:1628-1635`) and the budget is 32 tokens |
-| Risk | The replacement holds the main actor. The re-transcription task is `@MainActor` (`MuesliController.swift:7104`) and so is the live caption callback (`MuesliController.swift:9037`) | Med. 37,500 words against 101 entries took 2.0 seconds in the scratch run | Re-transcription awaits `MeetingVocabulary.applyOffMain`, which runs detached. The live session and the import already run off the main actor. A caption line holds one chunk and took 7.1 milliseconds for 150 words against 101 entries |
+| Risk | The replacement holds the main actor. The re-transcription task is `@MainActor` (`TranscriberController.swift:7104`) and so is the live caption callback (`TranscriberController.swift:9037`) | Med. 37,500 words against 101 entries took 2.0 seconds in the scratch run | Re-transcription awaits `MeetingVocabulary.applyOffMain`, which runs detached. The live session and the import already run off the main actor. A caption line holds one chunk and took 7.1 milliseconds for 150 words against 101 entries |
 | Risk | The task-local hint does not reach the Whisper backend through the model gate | Low | The test `meetingChunksCarryTheHintAndDictationDoesNot` reads the hint inside the route. The backend read itself is not run with a model, see Open Questions |
 | Risk | The speaker stack rewrites the lines around a hunk | High at a repin | Small hunks and one fork file. The parent's repin order names this patch |
 <!-- /ANCHOR:risks -->

@@ -1,11 +1,11 @@
 ---
-title: "Feature Specification: Muesli component library and design system setup"
+title: "Feature Specification: Skilled Transcriber component library and design system setup"
 description: "Turn the app's scattered buttons, fields, pills, cards and rows into one tiered SwiftUI component library with a living catalog and convention tests, so a shared look is edited in one place and one-off look-alikes stop appearing."
 trigger_phrases:
-  - "muesli component library"
-  - "muesli design system setup"
+  - "Skilled Transcriber component library"
+  - "Skilled Transcriber design system setup"
   - "swiftui component catalog"
-  - "design token tiers muesli"
+  - "design token tiers Skilled Transcriber"
 importance_tier: "important"
 contextType: "planning"
 _memory:
@@ -32,13 +32,13 @@ _memory:
       - "Enforcement: keep the ratchet for all rules, because a zero row already fails on any new literal"
       - "Off-scale values: add few roles, snap the rest"
       - "Exempt surfaces: default research recommendation, keep the notch, floating panels and share card outside the component layer"
-      - "Switch and notices: default research recommendation, one MuesliNotice model and the shared switch atom"
+      - "Switch and notices: default research recommendation, one TranscriberNotice model and the shared switch atom"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: phase-parent-spec | v2.3 -->
 
 <!-- SPECKIT_LEVEL: 2 -->
 
-# Feature Specification: Muesli component library and design system setup
+# Feature Specification: Skilled Transcriber component library and design system setup
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
@@ -63,7 +63,7 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The Muesli fork already has a token file (`muesli-theme.swift`) and a shared style layer (`muesli-control-styles.swift`, `muesli-list-components.swift`, `muesli-search-bar.swift` and a few more), but most screens draw around it. An audit of the 70 main-window screen and layout files (91 files declare a View or ViewModifier; the theme, shared style files and exempt surfaces are removed) found 1,299 raw layout and type literals: 415 fixed font sizes, 75 corner-radius literals, 335 padding literals, 444 stack-spacing literals and 30 raw color expressions. The 16 distinct font sizes stand against 9 named sizes; 12 distinct radii against 4 tokens. 58 hand-drawn `.buttonStyle(.plain)` buttons remain in those files (76 app-wide), with 3 private button styles and 1 private toggle style. The shared card modifier has exactly one call site while 18 views in the same set paint their own rounded surface (28 app-wide). Changing how a badge or a card looks today means finding every look-alike by hand, and new screens keep adding more. The full counts, method and file:line offenders are in `research.md` section 2.
+The Skilled Transcriber fork already has a token file (`theme.swift`) and a shared style layer (`control-styles.swift`, `list-components.swift`, `search-bar.swift` and a few more), but most screens draw around it. An audit of the 70 main-window screen and layout files (91 files declare a View or ViewModifier; the theme, shared style files and exempt surfaces are removed) found 1,299 raw layout and type literals: 415 fixed font sizes, 75 corner-radius literals, 335 padding literals, 444 stack-spacing literals and 30 raw color expressions. The 16 distinct font sizes stand against 9 named sizes; 12 distinct radii against 4 tokens. 58 hand-drawn `.buttonStyle(.plain)` buttons remain in those files (76 app-wide), with 3 private button styles and 1 private toggle style. The shared card modifier has exactly one call site while 18 views in the same set paint their own rounded surface (28 app-wide). Changing how a badge or a card looks today means finding every look-alike by hand, and new screens keep adding more. The full counts, method and file:line offenders are in `research.md` section 2.
 
 ### Purpose
 Give the app one tiered component library (tokens, atoms, molecules, organisms) that every screen consumes, a catalog that renders every component in every state, and convention tests that stop raw values and look-alikes from coming back.
@@ -77,16 +77,16 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 ## 3. SCOPE
 
 ### In Scope
-- Split `MuesliTheme` into three token tiers (primitive palette, semantic roles, component tokens) without changing a rendered pixel.
+- Split `TranscriberTheme` into three token tiers (primitive palette, semantic roles, component tokens) without changing a rendered pixel.
 - Rebuild every reusable control as a SwiftUI style protocol or a small view with variant and size enums: buttons, icon buttons, toggles, fields, key caps, badges and pills, avatars, dividers.
 - Consolidate molecules and organisms: list rows, section and pane headers, search bar, scope chip, menus, notices and toasts, empty states, action bar, action panel, player controls and cards.
 - Extend the screenshot reference render suite into a full component render sheet (every variant, size and state), shown on the existing contact sheet.
 - Add a design-system convention suite with a ratchet baseline that fails on any new raw color, font size, radius or spacing literal and on known look-alike shapes.
-- Write one documentation page per component under `muesli-app/design-system/components/`.
+- Write one documentation page per component under `transcriber-app/design-system/components/`.
 - Migrate screens tier by tier, worst offenders first, with a screenshot diff proving each step.
 
 ### Out of Scope
-- A visual redesign. The Raycast Style Reference in `muesli-app/design-system/styles/raycast/DESIGN.md` stays the look; this packet changes structure, not style, except where an off-scale value is snapped with operator approval.
+- A visual redesign. The Raycast Style Reference in `transcriber-app/design-system/styles/raycast/DESIGN.md` stays the look; this packet changes structure, not style, except where an off-scale value is snapped with operator approval.
 - Light mode or theming. The app is dark only.
 - Surfaces the convention suite exempts today (notch, floating panels, permission guides, Time Turner, the exported share card) unless the operator brings them in.
 - A token build pipeline (Style Dictionary or DTCG JSON code generation). `research.md` section 5 explains why.
@@ -95,13 +95,13 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift` | Modify | 001-token-tiers | Separate primitive palette from semantic roles; add missing component tokens |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift` | Modify/Split | 002-atoms | Button, field and badge styles move into one file per component |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Modify/Split | 003-molecules, 004-organisms | Rows, headers, action bar and action panel split per component |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/*-view.swift` | Modify | 002 to 006 | Screens consume shared components instead of look-alikes |
-| `muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Modify | 005-catalog | Component render sheet with forced interaction states |
-| `muesli-app/native/muesli-native/tests/muesli-tests/design-system-convention-tests.swift` | Create | 006-enforcement-and-migration | Raw-value and look-alike rules with a ratchet baseline |
-| `muesli-app/design-system/components/*.md` | Create | 002 to 005 | One page per component |
+| `transcriber-app/native/sources/native-app/theme.swift` | Modify | 001-token-tiers | Separate primitive palette from semantic roles; add missing component tokens |
+| `transcriber-app/native/sources/native-app/control-styles.swift` | Modify/Split | 002-atoms | Button, field and badge styles move into one file per component |
+| `transcriber-app/native/sources/native-app/list-components.swift` | Modify/Split | 003-molecules, 004-organisms | Rows, headers, action bar and action panel split per component |
+| `transcriber-app/native/sources/native-app/*-view.swift` | Modify | 002 to 006 | Screens consume shared components instead of look-alikes |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | 005-catalog | Component render sheet with forced interaction states |
+| `transcriber-app/native/tests/transcriber-tests/design-system-convention-tests.swift` | Create | 006-enforcement-and-migration | Raw-value and look-alike rules with a ratchet baseline |
+| `transcriber-app/design-system/components/*.md` | Create | 002 to 005 | One page per component |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -113,8 +113,8 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-token-tiers/ | Primitive, semantic and component token tiers over `MuesliTheme`, the ratchet baseline captured, folder layout decided | Complete |
-| 2 | 002-atoms/ | Buttons and icon buttons, toggles (land `MuesliSwitchStyle`), fields, key caps, badges and pills, avatars, dividers | Done |
+| 1 | 001-token-tiers/ | Primitive, semantic and component token tiers over `TranscriberTheme`, the ratchet baseline captured, folder layout decided | Complete |
+| 2 | 002-atoms/ | Buttons and icon buttons, toggles (land `TranscriberSwitchStyle`), fields, key caps, badges and pills, avatars, dividers | Done |
 | 3 | 003-molecules/ | List rows, section and pane headers, search bar, scope chip, menus and pickers, notices and toasts, empty states, settings rows | Done |
 | 4 | 004-organisms/ | Action bar, action panel, player, list screen shell, cards and card groups | Done |
 | 5 | 005-catalog/ | Component render sheet with forced states, contact sheet section, optional debug Components screen | Done |
@@ -132,9 +132,9 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
 | 001-token-tiers | 002-atoms | Token tiers in place, no rendered change, baseline counts recorded | Screenshot render diff is empty; baseline TSV committed beside the suite |
-| 002-atoms | 003-molecules | Every atom is a style or view with variant and size enums, has a gallery and a doc page | Render sheet lists each atom; `ls muesli-app/design-system/components/` shows each page |
+| 002-atoms | 003-molecules | Every atom is a style or view with variant and size enums, has a gallery and a doc page | Render sheet lists each atom; `ls transcriber-app/design-system/components/` shows each page |
 | 003-molecules | 004-organisms | Look-alike rows, headers, badges and notices replaced by the shared molecules | Ratchet counts for those rules fall; render diff reviewed |
-| 004-organisms | 005-catalog | Action bar, panel, player and cards consumed from one source each | `.muesliCard` (or its successor) call sites cover every card look-alike named in research.md |
+| 004-organisms | 005-catalog | Action bar, panel, player and cards consumed from one source each | `.transcriberCard` (or its successor) call sites cover every card look-alike named in research.md |
 | 005-catalog | 006-enforcement-and-migration | Render sheet covers every component and state | Catalog completeness test passes |
 <!-- /ANCHOR:phase-map -->
 
@@ -150,7 +150,7 @@ These are the operator's to decide; `research.md` section 7 and `scratch/proposa
 - Enforcement: answered 2026-12-19 in `006-enforcement-and-migration/decision-record.md` Q002. Keep the ratchet for all rules. A zero row in the baseline already fails on any new literal, so no separate hard-fail switch is added.
 - Off-scale values (radius 10, 12, 14; text 15 pt; padding 10): snap them to the scale, which changes pixels, or add tokens for them?
 - Exempt surfaces: keep the notch, floating panels and share card outside the component layer, or bring them onto component tokens at fixed metrics?
-- Land `MuesliSwitchStyle` from the recovery tree as the switch atom? Its doc comment says the on track is Success Green while `toggleAccent` is now Ash, so it must be reconciled first.
+- Land `TranscriberSwitchStyle` from the recovery tree as the switch atom? Its doc comment says the on track is Success Green while `toggleAccent` is now Ash, so it must be reconciled first.
 <!-- /ANCHOR:questions -->
 
 ---

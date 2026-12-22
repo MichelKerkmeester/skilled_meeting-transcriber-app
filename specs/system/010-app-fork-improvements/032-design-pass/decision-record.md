@@ -48,7 +48,7 @@ ADR-001 and ADR-003 are decisions taken as recommended, because no brief covered
 <!-- ANCHOR:adr-001-context -->
 ### Context
 
-The brief asked to regenerate or check `muesli-app/fork/conversion/fork-delta.txt` with the fork's own delta tool. That tool is `logic_diff.py --old-dir <upstream> --new-dir muesli-app --write`, the same call `fork.sh repin` makes. Run against the cached upstream tree it lists 111 lines that the file does not hold. Those lines name the speaker and chat files of earlier phases, so the file was already behind before this phase.
+The brief asked to regenerate or check `transcriber-app/fork/conversion/fork-delta.txt` with the fork's own delta tool. That tool is `logic_diff.py --old-dir <upstream> --new-dir transcriber-app --write`, the same call `fork.sh repin` makes. Run against the cached upstream tree it lists 111 lines that the file does not hold. Those lines name the speaker and chat files of earlier phases, so the file was already behind before this phase.
 
 ### Constraints
 
@@ -117,7 +117,7 @@ The brief asked to regenerate or check `muesli-app/fork/conversion/fork-delta.tx
 ### Implementation
 
 **What changes**:
-- `muesli-app/fork/conversion/fork-delta.txt` gains 13 lines
+- `transcriber-app/fork/conversion/fork-delta.txt` gains 13 lines
 
 **How to roll back**: `git apply -R scratch/032.patch`
 <!-- /ANCHOR:adr-001-impl -->
@@ -154,9 +154,9 @@ The operator asked for browser-style zoom of the whole main window with Command 
 <!-- ANCHOR:adr-002-decision -->
 ### Decision
 
-**We chose**: one observable `MuesliZoom` model (`MuesliTheme.zoom`) whose factor every theme token and every `rem(_:)` call multiplies, with a host-scoped exemption key for the surfaces that stay at 100 percent.
+**We chose**: one observable `TranscriberZoom` model (`TranscriberTheme.zoom`) whose factor every theme token and every `rem(_:)` call multiplies, with a host-scoped exemption key for the surfaces that stay at 100 percent.
 
-**How it works**: SwiftUI re-renders the views that read the factor, so no view is rebuilt and its state stays. The factor is `rawValue / 100`, which is exactly 1.0 at 100 percent, so every size is bit for bit what it was. AppKit embeds (the terminal, the notes editor, text fields) listen for `MuesliZoomDidChange` and rescale in place. The level is stored in UserDefaults under `dashboard.zoom.v1`. The design is recovered at `~/muesli-recovery/032z/rem-design.md`.
+**How it works**: SwiftUI re-renders the views that read the factor, so no view is rebuilt and its state stays. The factor is `rawValue / 100`, which is exactly 1.0 at 100 percent, so every size is bit for bit what it was. AppKit embeds (the terminal, the notes editor, text fields) listen for `TranscriberZoomDidChange` and rescale in place. The level is stored in UserDefaults under `dashboard.zoom.v1`. The design is recovered at `~/transcriber-recovery/032z/rem-design.md`.
 <!-- /ANCHOR:adr-002-decision -->
 
 ---
@@ -211,7 +211,7 @@ The operator asked for browser-style zoom of the whole main window with Command 
 ### Implementation
 
 **What changes**:
-- `muesli-zoom.swift` is new, `muesli-theme.swift` reads the factor, 88 more source files change, most of them to `rem` sizes, and `app-delegate.swift` adds the View menu items
+- `zoom.swift` is new, `theme.swift` reads the factor, 88 more source files change, most of them to `rem` sizes, and `app-delegate.swift` adds the View menu items
 
 **How to roll back**: `git apply -R scratch/032.patch`, which also removes the design pass
 <!-- /ANCHOR:adr-002-impl -->
@@ -306,7 +306,7 @@ A reboot at about 12:07 CET wiped `/private/tmp`, with the pre-032 snapshot and 
 **What changes**:
 - `scratch/032.patch` and `scratch/032.files` cover 207 files
 
-**How to roll back**: the old files are kept at `~/muesli-recovery/032z/old-032/`
+**How to roll back**: the old files are kept at `~/transcriber-recovery/032z/old-032/`
 <!-- /ANCHOR:adr-003-impl -->
 <!-- /ANCHOR:adr-003 -->
 
@@ -354,7 +354,7 @@ Each item uses the same id as its operator decision. The answers are quoted as t
 - Q007, 2026-12-10: "Full rem"
 - Q008, 2026-12-10: "Remember it (Recommended)"
 - Q009, 2026-12-10: "Build now on the main tree (Recommended)"
-- Q010, 2026-12-10: approved, as relayed by the MUESLI (8) session; no verbatim answer was relayed
+- Q010, 2026-12-10: approved, as relayed by the TRANSCRIBER (8) session; no verbatim answer was relayed
 
 The brief also records that every install needs the operator's go-ahead, and this phase installed nothing.
 
@@ -442,7 +442,7 @@ Recheck, fix if zoom-caused (Recommended)
 
 Question:
 ```text
-The Add-person row worker stopped when the session restarted. It finished the code, the 19 new tests (red with 49 issues, then green) and 26 mutants, all kept in ~/muesli-recovery/addperson. It had not yet run the full gate, the renders, the build or the patch. How should it continue?
+The Add-person row worker stopped when the session restarted. It finished the code, the 19 new tests (red with 49 issues, then green) and 26 mutants, all kept in ~/transcriber-recovery/addperson. It had not yet run the full gate, the renders, the build or the patch. How should it continue?
 ```
 
 Options:

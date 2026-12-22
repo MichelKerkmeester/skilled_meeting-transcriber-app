@@ -44,7 +44,7 @@ contextType: "implementation"
 | AC-008 | REQ-009 | Given the final tree, When the gates run, Then the link check is clean, this packet prints `RESULT: PASSED`, and `git status` names only intended files | The link check, `validate.sh --strict`, the `git status` output | Met | The link check is clean. Strict validation runs on the landed records commit and the orchestrator runs the build, the render and both gates at the landed commit |
 | AC-009 | REQ-010 | Given every edited file, When it is scanned, Then it holds no meeting title, id, participant name, email address or key | A read of the diff and the privacy scan | Met | Diff inspected and done-check leg 8 checks email and key patterns at the landed commit |
 | AC-010 | REQ-011 | Given the gates are green, When the work stops, Then no commit, tag or push ran before the operator's explicit go-ahead | The shell history and `git log -1` | Waived | Waived by the overnight directive default, 2026-12-17: commits `6fe413e`, `2d0cf16`, `8246495` and `f582d21` and this single closing records commit ran under the overnight default with the Spec trailer. No tag, release or push ran, and a git tag or release is parked for the operator |
-| AC-011 | REQ-011 | Given the app source and bundle default changed, When the work stops, Then the hidden install runs only after the no-recording check on the operator's decision | `fork.sh install` target and bundle ID conflict check | Deferred to the operator | `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, default taken under the overnight directive, 2026-12-16, and the operator decides at 06:00 |
+| AC-011 | REQ-011 | Given the app source and bundle default changed, When the work stops, Then the hidden install runs only after the no-recording check on the operator's decision | `fork.sh install` target and bundle ID conflict check | Deferred to the operator | `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID `com.skilled.transcriber`, default taken under the overnight directive, 2026-12-16, and the operator decides at 06:00 |
 
 ### Status values
 
@@ -70,7 +70,7 @@ contextType: "implementation"
 | AC-008 | The Python link check over `changelog/README.md` and `app/changelog/README.md` printed no broken target on 2026-12-17. Local `git status --porcelain` named only the intended closing files before the commit. Strict validation, the build, the render and both gates at the landed commit are run by the orchestrator on this records commit |
 | AC-009 | Diff review of commits `6fe413e`, `2d0cf16`, `8246495`, `f582d21` and this records commit found no meeting content, email address or key. Done-check leg 8 checks email and key patterns at the landed commit |
 | AC-010 | Commits `6fe413e`, `2d0cf16`, `8246495` and `f582d21` and this single closing records commit carry the Spec trailer and ran under the overnight directive default. No push ran here, and no git tag or release exists |
-| AC-011 | Deferred to the operator: `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, and the operator decides at 06:00 |
+| AC-011 | Deferred to the operator: `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID `com.skilled.transcriber`, and the operator decides at 06:00 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -89,8 +89,8 @@ the bundle default is 0.1.1.0. The packet landed in commits `6fe413e`,
 the landed commit are run by the orchestrator on this records commit. The hidden
 install is deferred to the operator, default taken under the overnight directive,
 2026-12-16, because `fork.sh install` targets `/Applications/Skilled
-Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle
-ID `com.muesli.app`, and the operator decides at 06:00. No git tag or release is
+Transcriber.app` beside the earlier app under its former name with the same bundle
+ID `com.skilled.transcriber`, and the operator decides at 06:00. No git tag or release is
 created, parked for the operator. The known follow-up outside this packet is the
 feature tour marker 0.8.6 above the new 0.1.x version, which stops the tour
 invitation from showing.

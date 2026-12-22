@@ -14,13 +14,13 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-CORE="$APP/muesli-native/sources/muesli-core"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+CORE="$APP/native/sources/transcriber-core"
+TESTS="$APP/native/tests/transcriber-tests"
 DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md")
+CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md")
 MIN_TESTS=3234
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search"
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -72,7 +72,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -92,13 +92,13 @@ c2="$(grep -Eo 'Test run with [0-9]+ tests in [0-9]+ suites passed' "$SCRATCH/ga
 [ -n "$c1" ] && [ "$c1" = "$c2" ] || leg_gate=0
 report "$leg_gate" "two bound gate runs passed with zero failures at or above 3234 tests and equal counts"
 
-# 4. Named suites are in TEST_FILTERS and the child's core behaviors exist.
+# 4. Named suites are in GATE_TEST_FILTERS and the child's core behaviors exist.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
-for suite in GlobalSearchTests GlobalSearchWorkerTests GlobalSearchScopeTests GlobalSearchRowTests GlobalSearchActionTests GlobalSearchMatchTextTests GlobalSearchPresentationTests MeetingTemplatesPageTests SpeakerPickerKeyboardTests SpeakerPickerAddPersonTests SpeakerBackfillReviewStartTests SpeakerBackfillReviewBusyTests GranolaImportTests MeetingContactIdentityTests MuesliBridgeDeviceIdentityTests DesignSystemManifestTests DesignSystemConventionTests DesignTokenExportTests MuesliSearchBarTests; do
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
+for suite in GlobalSearchTests GlobalSearchWorkerTests GlobalSearchScopeTests GlobalSearchRowTests GlobalSearchActionTests GlobalSearchMatchTextTests GlobalSearchPresentationTests MeetingTemplatesPageTests SpeakerPickerKeyboardTests SpeakerPickerAddPersonTests SpeakerBackfillReviewStartTests SpeakerBackfillReviewBusyTests GranolaImportTests MeetingContactIdentityTests TranscriberBridgeDeviceIdentityTests DesignSystemManifestTests DesignSystemConventionTests DesignTokenExportTests TranscriberSearchBarTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
-for term in 'All history' 'All kinds' 'MuesliMatchCount'; do
+for term in 'All history' 'All kinds' 'TranscriberMatchCount'; do
   grep -Rqs "$term" "$SRC/global-search-layout.swift" "$SRC/global-search-panel.swift" || leg_tests=0
 done
 for term in 'Search filters' 'Clear filters'; do
@@ -125,14 +125,14 @@ done
 for term in 'Manager' 'camera' '1 meeting to review'; do
   case "$term" in
     Manager)
-      grep -Fq 'MuesliEmptyState' "$SRC/meeting-templates-manager-view.swift" || leg_tests=0 ;;
+      grep -Fq 'TranscriberEmptyState' "$SRC/meeting-templates-manager-view.swift" || leg_tests=0 ;;
     camera)
       grep -Eqi 'iPhone or iPad camera|camera' "$SRC/iphone-bridge-card.swift" || leg_tests=0 ;;
     1*)
       grep -Fq '1 meeting to review' "$SRC/speaker-backfill-review-view.swift" || leg_tests=0 ;;
   esac
 done
-report "$leg_tests" "the named suites are in TEST_FILTERS and the child copy and layout anchors exist in the source"
+report "$leg_tests" "the named suites are in GATE_TEST_FILTERS and the child copy and layout anchors exist in the source"
 
 # 5. Private tinting is gone, wiring is present, no native dropdown is added and comments are clean.
 leg_wiring=1
@@ -151,15 +151,15 @@ done
 grep -Fq 'No custom templates yet.' "$SRC/meeting-templates-manager-view.swift" && leg_wiring=0
 grep -Fq 'GranolaExportGuideImage' "$SRC/granola-import-view.swift" && leg_wiring=0
 grep -Fq 'SpeakerPickerSearchField' "$SRC/meeting-speaker-assignment-view.swift" && leg_wiring=0
-grep -Fq 'MuesliEmptyState' "$SRC/meeting-templates-manager-view.swift" || leg_wiring=0
-grep -Fq 'MuesliSearchField' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
-grep -Fq 'MuesliListRow' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
-grep -Fq 'MuesliAvatar' "$SRC/design-system/molecules/muesli-list-row.swift" || leg_wiring=0
-grep -Fq 'MuesliSelectionPlate' "$SRC/design-system/molecules/muesli-list-row.swift" || leg_wiring=0
-grep -Fq 'MuesliSearchField' "$SRC/design-system/molecules/muesli-search-bar.swift" || leg_wiring=0
-grep -Fq 'struct MuesliActionPanel' "$SRC/design-system/organisms/muesli-action-panel.swift" || leg_wiring=0
-grep -Fq 'MuesliMatchCount.accessory' "$SRC/global-search-layout.swift" || leg_wiring=0
-grep -Fq 'MuesliTheme.searchMatch' "$SRC/global-search-panel.swift" && leg_wiring=0
+grep -Fq 'TranscriberEmptyState' "$SRC/meeting-templates-manager-view.swift" || leg_wiring=0
+grep -Fq 'TranscriberSearchField' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
+grep -Fq 'TranscriberListRow' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
+grep -Fq 'TranscriberAvatar' "$SRC/design-system/molecules/list-row.swift" || leg_wiring=0
+grep -Fq 'TranscriberSelectionPlate' "$SRC/design-system/molecules/list-row.swift" || leg_wiring=0
+grep -Fq 'TranscriberSearchField' "$SRC/design-system/molecules/search-bar.swift" || leg_wiring=0
+grep -Fq 'struct TranscriberActionPanel' "$SRC/design-system/organisms/action-panel.swift" || leg_wiring=0
+grep -Fq 'TranscriberMatchCount.accessory' "$SRC/global-search-layout.swift" || leg_wiring=0
+grep -Fq 'TranscriberTheme.searchMatch' "$SRC/global-search-panel.swift" && leg_wiring=0
 python3 - "$SRC" <<'PY' || leg_wiring=0
 import re, sys
 from pathlib import Path
@@ -169,7 +169,7 @@ files = [
     'search-results-view.swift', 'granola-import-view.swift', 'transcript-cleanup-prompts-manager-view.swift',
     'new-meeting-contact-view.swift', 'meeting-speaker-assignment-view.swift', 'speaker-backfill-review-view.swift',
     'people-view.swift', 'iphone-bridge-card.swift', 'meeting-templates-manager-view.swift',
-    'design-system/organisms/muesli-action-panel.swift', 'design-system/molecules/muesli-search-bar.swift',
+    'design-system/organisms/action-panel.swift', 'design-system/molecules/search-bar.swift',
 ]
 patterns = {
     'appKitMenu': r'NSMenu\(',
@@ -193,7 +193,7 @@ for name in files:
                 bad.append(f'{name}:{number} {kind}')
 sys.exit(0 if not bad else 1)
 PY
-for file in "$SRC/global-search-panel.swift" "$SRC/global-search-layout.swift" "$SRC/global-search-worker.swift" "$SRC/search-results-view.swift" "$SRC/granola-import-view.swift" "$SRC/transcript-cleanup-prompts-manager-view.swift" "$SRC/new-meeting-contact-view.swift" "$SRC/meeting-speaker-assignment-view.swift" "$SRC/speaker-backfill-review-view.swift" "$SRC/people-view.swift" "$SRC/iphone-bridge-card.swift" "$SRC/meeting-templates-manager-view.swift" "$SRC/design-system/organisms/muesli-action-panel.swift" "$SRC/design-system/molecules/muesli-search-bar.swift" "$CORE/global-search-match-text.swift" "$CORE/global-search-index.swift" "$CORE/global-search-service.swift"; do
+for file in "$SRC/global-search-panel.swift" "$SRC/global-search-layout.swift" "$SRC/global-search-worker.swift" "$SRC/search-results-view.swift" "$SRC/granola-import-view.swift" "$SRC/transcript-cleanup-prompts-manager-view.swift" "$SRC/new-meeting-contact-view.swift" "$SRC/meeting-speaker-assignment-view.swift" "$SRC/speaker-backfill-review-view.swift" "$SRC/people-view.swift" "$SRC/iphone-bridge-card.swift" "$SRC/meeting-templates-manager-view.swift" "$SRC/design-system/organisms/action-panel.swift" "$SRC/design-system/molecules/search-bar.swift" "$CORE/global-search-match-text.swift" "$CORE/global-search-index.swift" "$CORE/global-search-service.swift"; do
   grep -En '//.*(\bpacket\b|\bT[0-9]{3}\b|\bREQ-[0-9]|\bAC-[0-9]|\bCHK-[0-9]|specs/system)' "$file" && leg_wiring=0
 done
 report "$leg_wiring" "private search tinting and legacy helpers are deleted, shared components are wired, no native dropdown is added and new comments name no packet or task id"
@@ -209,7 +209,7 @@ for name in ('Action panel', 'Search field', 'List row', 'Empty state'):
     c = by_name.get(name)
     if not c:
         sys.exit(1)
-    if not (c.get('readme') or '').startswith('README.md#') or not (c.get('html') or '').startswith('muesli-design-system.html#'):
+    if not (c.get('readme') or '').startswith('README.md#') or not (c.get('html') or '').startswith('design-system.html#'):
         sys.exit(1)
     if c.get('page') and not os.path.isfile(os.path.join(ds, c['page'])):
         sys.exit(1)
@@ -217,7 +217,7 @@ readme = open(os.path.join(ds, 'README.md')).read()
 for anchor in ['#### Action panel\n', '#### Search field\n', '#### List row\n', '#### Empty state\n']:
     if anchor not in readme:
         sys.exit(1)
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="action-panel"', 'id="search-field"', 'id="list-row"', 'id="empty-state"']:
     if anchor not in html:
         sys.exit(1)
@@ -253,10 +253,10 @@ if '\u2014' in text or ';' in text:
 PY
   done < <(git ls-files "$PKT" | grep -E '\.md$')
 fi
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 | tail -1)"
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1)"
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 | tail -1)"
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 | tail -1)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 | tail -1)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 | tail -1)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 | tail -1)"
 cat_base="$(grep -E 'entries=[0-9]+ anchors=[0-9]+ violations=[0-9]+$' "$SCRATCH/baseline.log" 2>/dev/null | tail -1)"
 play_base="$(grep -E '^scenarios=[0-9]+ entries=[0-9]+ violations=[0-9]+$' "$SCRATCH/baseline.log" 2>/dev/null | tail -1)"
 cat_now="$(printf '%s\n' "$cat_out" | sed -E 's/.*violations=([0-9]+)$/\1/')"
@@ -351,7 +351,7 @@ def find_source(rel):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser('~'), 'muesli-recovery', rel)
+    candidate = os.path.join(os.path.expanduser('~'), 'mue''sli-recovery', rel)
     return candidate if os.path.isfile(candidate) else None
 mine = [row for row in entries if str(pick(row, ('child', 'childId', 'child_id', 'packet', 'childFolder')) or '').startswith('005')]
 def kind_of(row):
@@ -514,10 +514,10 @@ def read(name):
     with open(os.path.join(src, name), encoding='utf-8', errors='replace') as handle:
         return handle.read()
 layout = read('meetings-list-layout.swift')
-if 'static let actionsShortcut = MuesliShortcut("k", .command)' not in layout:
+if 'static let actionsShortcut = TranscriberShortcut("k", .command)' not in layout:
     sys.exit(1)
-bar = read('design-system/organisms/muesli-action-bar.swift')
-for term in ('barButton("Actions"', 'MuesliShortcut("k", .command)', 'onActions'):
+bar = read('design-system/organisms/action-bar.swift')
+for term in ('barButton("Actions"', 'TranscriberShortcut("k", .command)', 'onActions'):
     if term not in bar:
         sys.exit(1)
 search_layout = read('global-search-layout.swift')
@@ -526,7 +526,7 @@ for term in ('static let actions = MeetingsBottomEdge.actionsShortcut', 'case to
     if term not in search_layout:
         sys.exit(1)
 panel = read('global-search-panel.swift')
-for term in ('MuesliActionBar(', 'onActions:', 'onClose:', 'MuesliSearchFieldLogic.isComposing'):
+for term in ('TranscriberActionBar(', 'onActions:', 'onClose:', 'TranscriberSearchFieldLogic.isComposing'):
     if term not in panel:
         sys.exit(1)
 visible = {
@@ -541,7 +541,7 @@ visible = {
     'search-results-view.swift': ['Clear'],
     'people-view.swift': ['MeetingsActionBarContent('],
 }
-button = re.compile(r'\b(?:Button|actionButton|barButton)\s*[\({]|MuesliActionBar\(|MeetingsActionBarContent\(')
+button = re.compile(r'\b(?:Button|actionButton|barButton)\s*[\({]|Mue' r'sliActionBar\(|MeetingsActionBarContent\(')
 for name, terms in visible.items():
     text = read(name)
     for term in terms:

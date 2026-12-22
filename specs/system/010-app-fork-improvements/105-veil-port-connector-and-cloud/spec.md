@@ -66,7 +66,7 @@ Give our app Veil's connector shape as a local, themes-only server with sync as 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our CLI today: muesli-cli under app/muesli-native/sources/muesli-cli, no MCP server (rg verified 2026-12-18).
+Our CLI today: transcriber-cli under app/native/sources/transcriber-cli, no MCP server (rg verified 2026-12-18).
 Veil connector: VeilConnector at Veil/Sources/Veil/VeilConnector.swift:9-46, stdio JSON-RPC.
 Veil tools: get_theme_format, list_themes, create_theme, update_theme, set_scene, preview_theme and others at Veil/Sources/Veil/VeilConnector.swift:13-40.
 Veil cloud library: two-way sync with Keychain token at Veil/Sources/Veil/CloudLibrary.swift:9-580.
@@ -92,7 +92,7 @@ Veil connector bundle: Resources/Connector/manifest.json.
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

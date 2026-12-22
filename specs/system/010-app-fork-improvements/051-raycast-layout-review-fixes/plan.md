@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/051` at `855f64e`; `~/muesli-recovery/051-work/base` is a clean worktree for the baseline and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-051`, seeded from the 048 SwiftPM cache |
-| **Work folder** | `~/muesli-recovery/051-work`: scripts, gate, render and build logs, the after render and the side-by-side images |
+| **Clone** | `~/transcriber-recovery/051` at `855f64e`; `~/transcriber-recovery/051-work/base` is a clean worktree for the baseline and the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-051`, seeded from the 048 SwiftPM cache |
+| **Work folder** | `~/transcriber-recovery/051-work`: scripts, gate, render and build logs, the after render and the side-by-side images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render and set check |
 
 ### Overview
@@ -53,9 +53,9 @@ The review lists each gap with its file, line and fix, and the mockup CSS gives 
 ## 3. ARCHITECTURE
 
 - `DashboardWindowLayout.sidebarWidth` and `DashboardContentLayout`: the 196 point column; beside a sidebar the detail ignores the top safe area and the sidebar is padded by the titlebar height read from a `GeometryReader`.
-- `.muesliWindowDragArea()` and `.muesliListSearchBar(dragsWindow:)`: a `WindowDragStrip` (AppKit `performDrag`) behind the bars that sit in the titlebar strip, on every supported macOS.
+- `.transcriberWindowDragArea()` and `.transcriberListSearchBar(dragsWindow:)`: a `WindowDragStrip` (AppKit `performDrag`) behind the bars that sit in the titlebar strip, on every supported macOS.
 - `DashboardTopEdge`, `DashboardReachesTopEdgeKey` and `.dashboardReachesTopEdge()`: a screen opts in to the top edge; the layout grants it beside a sidebar that clears the traffic lights.
-- `MuesliSelectionPlate`, `.muesliTopHighlight(radius:)`, `MuesliTheme.listAsh`: the `surfaceSelected` plate with a white 7 percent top line, and Ash row accessories.
+- `TranscriberSelectionPlate`, `.transcriberTopHighlight(radius:)`, `TranscriberTheme.listAsh`: the `surfaceSelected` plate with a white 7 percent top line, and Ash row accessories.
 - `DashboardICloudSyncAction`: the iCloud command for each screen's action panel.
 - `GlobalSearchPanelLayout`, `GlobalSearchRowLogic.shortDate`, `subtitle(excerpt:title:)`, `sectionOrder`: the panel size and the row content.
 - `MeetingNotesRhythm`: per line spacing of notes on a meeting page.

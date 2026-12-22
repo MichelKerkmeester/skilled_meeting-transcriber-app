@@ -20,8 +20,8 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/035` (integration), worker clones `035-wa` and `035-wb` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-035` and one per worker clone |
+| **Clone** | `~/transcriber-recovery/035` (integration), worker clones `035-wa` and `035-wb` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-035` and one per worker clone |
 | **Testing** | `035-work/bin/gate.sh` (the `TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the zoom page render harness |
 
 ### Overview
@@ -50,11 +50,11 @@ The integration clone takes worker commits lane by lane. Each phase is gated in 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- Shared parts land where the theme and control styles live: `MuesliEmptyState` (new file), `PageHeader`, `muesliPage()`, `muesliField(...)`, `MuesliBadge`, `muesliCard(...)`, the `borderStrong` role and the named opacity set.
+- Shared parts land where the theme and control styles live: `TranscriberEmptyState` (new file), `PageHeader`, `transcriberPage()`, `transcriberField(...)`, `TranscriberBadge`, `transcriberCard(...)`, the `borderStrong` role and the named opacity set.
 - Notes bundle: `showsMyNotes` threads through the static notes helpers of `MeetingDetailView`, so display, copy, edit, save and export agree; `MeetingRegenerateUndo` is a pure value type held in view state.
 - Review tools: `TranscriptFind`, `TranscriptPlayback` and `MeetingSearchTarget` are pure helpers with tests; `MeetingPlaybackModel` (new file) owns the audio player so a transcript line can seek it.
 - `UIPolishConventionTests` reads the main window sources and fails on a system button style, a raw accent glyph, an accent glow, a platform empty state, a selection weight change, raw state colors, a raw state hue or raw accent anywhere in a foreground call, text under 11 pt in any metrics form, a native rounded field, or a titled native field under the field style.
-- `muesliField(_:value:isFocused:...)` draws the placeholder in `textPlaceholder` and the resting value in SwiftUI, and shows the native text only while the field edits; `MuesliFieldStyle` names both inks so a test can hold them apart.
+- `transcriberField(_:value:isFocused:...)` draws the placeholder in `textPlaceholder` and the resting value in SwiftUI, and shows the native text only while the field edits; `TranscriberFieldStyle` names both inks so a test can hold them apart.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -99,7 +99,7 @@ Review the diff item by item against both plans, the operator answers and the de
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Recovery cache `~/Library/Caches/muesli-fork-recovery-035` | Internal | Green | No gate or build outside the main cache |
+| Recovery cache `~/Library/Caches/transcriber-fork-recovery-035` | Internal | Green | No gate or build outside the main cache |
 | Render harness `035-work/bin/render-harness.swift` | Internal | Green | Visual changes go unchecked |
 | DeepSeek workers on OpenScale, shared two-slot lock | External | Green for phases 1 and 2, opencode-go route from phase 3 | Bulk edits fall back to a second route |
 <!-- /ANCHOR:dependencies -->

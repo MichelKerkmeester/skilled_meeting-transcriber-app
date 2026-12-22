@@ -25,13 +25,13 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Superseded: closed on 2026-12-18 in the recD lane, the People hero blocks removed on purpose by 089-people-inline-fields and the player color moved from Info Blue to Mist by a later pass, nothing restored, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/052` at `d81a564` and handed back as `scratch/052.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/052` at `d81a564` and handed back as `scratch/052.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 52 of 52 |
 | **Predecessor** | 051-raycast-layout-review-fixes |
 | **Successor** | None |
 | **Handoff Criteria** | The patch applies with `git apply --check` to a fresh `d81a564`, the gate passes twice, `fork.sh build` prints its `ok` line, the checkers hold the baseline and each change has a before and after image |
-| **Closure** | 2026-12-18, recD lane, operator decision: close as superseded. The People hero blocks were removed on purpose by 089-people-inline-fields, which makes their absence its acceptance test at `specs/system/010-app-fork-improvements/089-people-inline-fields/spec.md:61`, and no PeopleSectionHero, mostHeard or ACTION NEEDED string remains under `app/muesli-native/sources/`. The player's Info Blue was reversed to Mist by a later pass at `app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift:551-555`, asserted at `app/muesli-native/tests/muesli-tests/meeting-playback-model-tests.swift:79-80` and recorded at `app/design-system/styles/mapping.md:142,193` and `app/changelog/v0.1.0.0.md:193`. Nothing is restored. The ADRs sit in `decision-record.md` and the operator items in `implementation-summary.md` |
+| **Closure** | 2026-12-18, recD lane, operator decision: close as superseded. The People hero blocks were removed on purpose by 089-people-inline-fields, which makes their absence its acceptance test at `specs/system/010-app-fork-improvements/089-people-inline-fields/spec.md:61`, and no PeopleSectionHero, mostHeard or ACTION NEEDED string remains under `app/native/sources/`. The player's Info Blue was reversed to Mist by a later pass at `app/native/sources/native-app/meeting-recording-player-view.swift:551-555`, asserted at `app/native/tests/transcriber-tests/meeting-playback-model-tests.swift:79-80` and recorded at `app/design-system/styles/mapping.md:142,193` and `app/changelog/v0.1.0.0.md:193`. Nothing is restored. The ADRs sit in `decision-record.md` and the operator items in `implementation-summary.md` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -39,12 +39,12 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Meetings list detail pane, the meeting page as opened from the Meetings list, the recording player row and the People list sections; their tests, screenshots and records. Settings and Models, and Chat are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the Meetings list detail pane, the meeting page as opened from the Meetings list, the recording player row and the People list sections; their tests, screenshots and records. Settings and Models, and Chat are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `d81a564`, which carries the Raycast screens, the review fixes, Settings and Models, and Chat. The work began on `4391285` and was moved onto `40385e5` and then `d81a564` as those landed; the conflicts were a catalog anchor line, the user guide list, the screen count and the two chat-panel pictures, all redrawn or merged by hand.
 - The design review in `review.md`, whose must-fix and should-fix items are built here.
-- The Raycast Style Reference and its mapping ledger in `muesli-app/design-system/styles/`. There is no mockup for these changes.
+- The Raycast Style Reference and its mapping ledger in `transcriber-app/design-system/styles/`. There is no mockup for these changes.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -118,7 +118,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The images in `~/muesli-recovery/052-work/sbs/` show each change before and after.
+- **SC-001**: The images in `~/transcriber-recovery/052-work/sbs/` show each change before and after.
 - **SC-002**: `git apply --check` of `scratch/052.patch` exits 0 on a fresh `d81a564`.
 <!-- /ANCHOR:success-criteria -->
 
@@ -129,7 +129,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Risk | `meeting-notes-view.swift` and `muesli-list-components.swift` are shared | A parallel patch conflicts | Additive changes only: a `compact` option and quote lines; the list components are read, not changed |
+| Risk | `meeting-notes-view.swift` and `list-components.swift` are shared | A parallel patch conflicts | Additive changes only: a `compact` option and quote lines; the list components are read, not changed |
 | Risk | Two key monitors on the meeting page | A key handled twice | The page passes keys it has no action for; the column takes only its three keys |
 | Risk | Unnamed voices first changes the first selection on People | The bar opens on "Name voice" | Intended; playbook and catalog follow |
 | Dependency | Patch on `d81a564` | Applies only there | `git apply --check` on a fresh checkout |

@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Competitor idea designs for the Muesli fork"
+title: "Tasks: Competitor idea designs for the Skilled Transcriber fork"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "competitor idea designs tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Competitor idea designs for the Muesli fork
+# Tasks: Competitor idea designs for the Skilled Transcriber fork
 
 <!-- SPECKIT_LEVEL: 1 -->
 

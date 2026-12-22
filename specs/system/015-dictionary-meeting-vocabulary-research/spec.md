@@ -61,7 +61,7 @@ N=100 saved400x12=0.245s live8w=0.41ms sink=35650
 N=500 saved400x12=1.293s live8w=2.16ms sink=35650
 N=2000 saved400x12=5.075s live8w=8.54ms sink=35650
 # A third harness with 35 entries over the same 400 lines printed: N=35 full words: 0.094793 seconds
-$ for f in CustomWordMatcherTests MeetingVocabularyTests CustomWordDictionaryTests CustomWordMetadataTests DictionaryBrowserTests; do echo "$f $(grep -c '@Test' Tests/MuesliTests/$f.swift)"; done
+$ for f in CustomWordMatcherTests MeetingVocabularyTests CustomWordDictionaryTests CustomWordMetadataTests DictionaryBrowserTests; do echo "$f $(grep -c '@Test' Tests/TranscriberTests/$f.swift)"; done
 CustomWordMatcherTests 26
 MeetingVocabularyTests 11
 CustomWordDictionaryTests 12
@@ -91,21 +91,21 @@ DictionaryBrowserTests 12
 
 ### Files to Change
 
-`S/` is `muesli-app/native/MuesliNative/Sources/` and `T/` is `muesli-app/native/MuesliNative/Tests/MuesliTests/`. Line numbers are those of commit `dce2325`. The conversion in packet 010 renames every Swift file, so a builder finds each place by the symbol named in `plan.md`.
+`S/` is `transcriber-app/native/TranscriberNative/Sources/` and `T/` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/`. Line numbers are those of commit `dce2325`. The conversion in packet 010 renames every Swift file, so a builder finds each place by the symbol named in `plan.md`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `T/CustomWordCorpusTests.swift` | Create | C01, the matcher corpus and its per-class report |
 | `T/MeetingVocabularyCorpusTests.swift` | Create | C02, the meeting-layer corpus |
 | `scripts/fork.sh` | Modify | C01 and C02, two suite names in `TEST_FILTERS` |
-| `S/MuesliCore/CustomWordMatcher.swift` | Modify | C03, C04, C07, C09, C10 and C11 |
-| `S/MuesliNativeApp/MeetingVocabulary.swift` | Modify | C03 and C06 |
-| `S/MuesliCore/CustomWordDictionary.swift` | Modify | C05, and the format comment in C08 |
-| `S/MuesliCore/DictationStore.swift` | Modify | C06, a text transform on the two recovery functions |
-| `S/MuesliNativeApp/MuesliController.swift` | Modify | C06, the recovery call site |
-| `S/MuesliNativeApp/DictionaryBrowser.swift` | Modify | C09, the fold helper moves to the core module |
+| `S/TranscriberCore/CustomWordMatcher.swift` | Modify | C03, C04, C07, C09, C10 and C11 |
+| `S/TranscriberApp/MeetingVocabulary.swift` | Modify | C03 and C06 |
+| `S/TranscriberCore/CustomWordDictionary.swift` | Modify | C05, and the format comment in C08 |
+| `S/TranscriberCore/DictationStore.swift` | Modify | C06, a text transform on the two recovery functions |
+| `S/TranscriberApp/TranscriberController.swift` | Modify | C06, the recovery call site |
+| `S/TranscriberApp/DictionaryBrowser.swift` | Modify | C09, the fold helper moves to the core module |
 | `T/CustomWordMatcherTests.swift`, `T/CustomWordDictionaryTests.swift`, `T/MeetingVocabularyTests.swift` | Modify | Unit tests per change |
-| `references/templates-and-vocabulary.md`, `muesli-app/fork/README.md`, `references/history-and-open-items.md` | Modify | C08 and one timeline line per change |
+| `references/templates-and-vocabulary.md`, `transcriber-app/fork/README.md`, `references/history-and-open-items.md` | Modify | C08 and one timeline line per change |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -186,7 +186,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:edge-cases -->
 ## L2: EDGE CASES
 
-- Empty input: an empty text or an empty dictionary returns the text unchanged, as today. [SOURCE: muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift:101]
+- Empty input: an empty text or an empty dictionary returns the text unchanged, as today. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:101]
 - Maximum input: 2000 entries over 400 lines completes in about 5 seconds today and must not get slower by more than a tenth.
 - Failure path: a corpus row whose output differs from its baseline fails the suite and prints the row id, the expected text and the actual text.
 <!-- /ANCHOR:edge-cases -->

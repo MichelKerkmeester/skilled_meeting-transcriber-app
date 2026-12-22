@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Write `muesli-app/manual-testing-playbook/` so that every entry of the app's feature catalog has one scenario in the sk-doc shape that states its needs, preconditions, steps, expected result and what counts as a fail, with invented content only.
+**Objective:** Write `transcriber-app/manual-testing-playbook/` so that every entry of the app's feature catalog has one scenario in the sk-doc shape that states its needs, preconditions, steps, expected result and what counts as a fail, with invented content only.
 
 ### Decisions
 
@@ -44,8 +44,8 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The playbook lives in `muesli-app/manual-testing-playbook/` with the catalog's folders and file names. Ids are `MUE-NNN` |
-| D2 | Every scenario has a `Needs:` line and one `FAIL when` sentence or more. Every step goes through the app or one `muesli-cli` command |
+| D1 | The playbook lives in `transcriber-app/manual-testing-playbook/` with the catalog's folders and file names. Ids are `MUE-NNN` |
+| D2 | Every scenario has a `Needs:` line and one `FAIL when` sentence or more. Every step goes through the app or one `transcriber-cli` command |
 | D3 | Fixtures are invented and written by the orchestrator. No scenario uses an existing meeting, a real name or a key |
 | D4 | Workers run on `go`, `vibe` and `devin`, 20 at most. The orchestrator makes every check and writes the root file and the sample list |
 | D5 | No scenario runs in this phase. The operator runs the sample at install point E |
@@ -57,7 +57,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `python3 -I muesli-app/fork/conversion/check_playbook_scenarios.py --playbook muesli-app/manual-testing-playbook --catalog muesli-app/feature-catalog | tail -1` ends with `violations=0`. Evidence: re-run on 2026-12-18 in the recB lane at `app/fork/conversion/check_playbook_scenarios.py` with the flattened paths prints `scenarios=281 entries=281 violations=0` (packet 074 moved the tree to `app/`)
+- [x] `python3 -I transcriber-app/fork/conversion/check_playbook_scenarios.py --playbook transcriber-app/manual-testing-playbook --catalog transcriber-app/feature-catalog | tail -1` ends with `violations=0`. Evidence: re-run on 2026-12-18 in the recB lane at `app/fork/conversion/check_playbook_scenarios.py` with the flattened paths prints `scenarios=281 entries=281 violations=0` (packet 074 moved the tree to `app/`)
 - [x] The count of scenario files equals the count of catalog entries. Evidence: the same re-run prints `scenarios=281 entries=281`
 - [ ] The sk-doc validator named in this phase's `scratch/validator.txt` reports no violation. Evidence at landing: T014 records `PASS violations=0` on 2026-12-08. Open at the recB head: the current validator prints `FAIL_CLOSED violations=1 warnings=5` with `INDEX_ORPHAN_FILE app-shell/custom-menu-panel.md`, pre-existing on the clean head and outside this packet
 - [x] This phase's `scratch/sample.txt` holds 40 scenario ids that exist. Evidence: T011 and AC-008 record the 40 ids observed on 2026-12-08. `scratch/` is gitignored (`.gitignore:41`), so the file is absent from a fresh clone by design

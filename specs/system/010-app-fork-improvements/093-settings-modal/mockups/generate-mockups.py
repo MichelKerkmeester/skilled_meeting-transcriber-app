@@ -2,7 +2,7 @@
 """Generate the 093 settings-modal mockups: three option pages and an index.
 
 Every page is self-contained: inline CSS and inline SVG, no external requests.
-Colors are the MuesliTheme Dark roles from app/design-system/styles/mapping.md.
+Colors are the TranscriberTheme Dark roles from app/design-system/styles/mapping.md.
 """
 import sys, pathlib
 
@@ -513,7 +513,7 @@ def build_index():
             '<h1>Settings as a modal: three options</h1>'
             '<p class="lead">The operator asked for a Settings that is "a modal that easily closable and viewable like raycast does", with Models and Shortcuts in it too, '
             'and a rule that "only main items can be pages in main window". Each option below shows the open state, search, a Models deep link with the row chips, and Shortcuts. '
-            'Dark only, built from the MuesliTheme roles in app/design-system/styles/mapping.md. The decision and its reasons are in decision.md.</p>'
+            'Dark only, built from the TranscriberTheme roles in app/design-system/styles/mapping.md. The decision and its reasons are in decision.md.</p>'
             '<div class="note"><b>Recommendation: A, a separate settings window with a top toolbar.</b> It is the Raycast pattern the operator named, it opens from the menu bar without the dashboard, '
             'it leaves the main window usable, and it is the only option where the Models list keeps its detail pane.</div>'
             '<h2>The three options</h2><div class="thumbs">'

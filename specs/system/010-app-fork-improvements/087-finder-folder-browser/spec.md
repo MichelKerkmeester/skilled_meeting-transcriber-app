@@ -54,8 +54,8 @@ Make Folder mode a Finder-style browser. Folders are closed timeline tiles with 
 ### Measured Behavior
 
 ```text
-$ git show bc920348:app/muesli-native/sources/muesli-native-app/meetings-view.swift | grep -c 'folderBrowserPage'
-$ git show bc920348:app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift | grep -c 'struct FolderSummary'
+$ git show bc920348:app/native/sources/native-app/meetings-view.swift | grep -c 'folderBrowserPage'
+$ git show bc920348:app/native/sources/native-app/meetings-list-layout.swift | grep -c 'struct FolderSummary'
 ```
 
 Both are 0 at the base: Folder mode drew folder sections of meeting rows and had no folder summary, no tile, no path bar and no second view. REQ-001 to REQ-004 are met when Folder mode draws the browser, its three views and the timeline tiles, and no meeting spills onto the landing page.
@@ -79,7 +79,7 @@ Both are 0 at the base: Folder mode drew folder sections of meeting rows and had
 - A sidebar folder click opens that folder in the same browser through the shared history.
 - The Today band folds to one line in Folder mode and the stats strip leaves. The icon-size slider sits at the right of the path bar in icon view with no key.
 - View, sort and icon size remembered per folder with Use as defaults in the action panel.
-- Shared design-system components: `MuesliTileGrid` (Tier 2, model plus Root with media, label and meta slots), `MuesliSlider` (Tier 1) over the `MuesliSliderTrack` it shares with `MuesliSteppedSlider`, `MuesliSortChip` (Tier 1), `MuesliPathBar` (Tier 2) and `FolderTile` (Tier 1), with the Segmented switch entry written, registered in `components.json`, with README entries under the five headings and a Folder Browser entry in the HTML catalogue.
+- Shared design-system components: `TranscriberTileGrid` (Tier 2, model plus Root with media, label and meta slots), `TranscriberSlider` (Tier 1) over the `TranscriberSliderTrack` it shares with `TranscriberSteppedSlider`, `TranscriberSortChip` (Tier 1), `TranscriberPathBar` (Tier 2) and `FolderTile` (Tier 1), with the Segmented switch entry written, registered in `components.json`, with README entries under the five headings and a Folder Browser entry in the HTML catalogue.
 - Docs: feature catalog entry and anchors, playbook scenario MUE-278, changelog, README and ARCHITECTURE. Renders re-taken and new browser renders and a tile specimen.
 - Swift Testing coverage registered in `TEST_FILTERS`.
 
@@ -95,23 +95,23 @@ Both are 0 at the base: Folder mode drew folder sections of meeting rows and had
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-core/storage-models.swift` | New `FolderMeetingRow` light row |
-| `app/muesli-native/sources/muesli-core/dictation-store.swift` | New `folderMeetingRows(origin:)` and `meetingParticipantNames()` reads |
-| `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | New `MeetingsFolderLocation`, `FolderMeetingSpan`, `FolderLatestMeeting`, `FolderSummary`, `FolderSummaryLogic`, `FolderSortKey`, `FolderSort`, `FolderBrowserViewMode`, `FolderIconSize`, `FolderTileTier`, `MuesliTileState`, `FolderBrowserSettings`, `FolderBrowserStore`, `MeetingsFolderBrowserMemory`, `FolderBrowserItem`, `FolderBrowserEntries`, `FolderBrowserColumn`, `FolderBrowserCrumb`, `FolderBrowserMenuChoice`, `FolderBrowserHistory`, `FolderListColumn`, `FolderBrowserLogic` and the render-state environment key |
-| `app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | New: `FolderTile`, `FolderTileLabel`, `FolderTileMeta`, `MeetingThumbnail`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow`, `FolderBrowserColumnView` |
-| `app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift` | New shared Tier 2 `MuesliTileGrid`, `MuesliTileGridCell`, `MuesliTileGridLayout` |
-| `app/muesli-native/sources/muesli-native-app/muesli-slider.swift` | New shared Tier 1 `MuesliSlider` over the shared track |
-| `app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift` | The track part `MuesliSliderTrack` lifted out of `MuesliSteppedSlider`, so both sliders draw one track |
-| `app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift` | New shared Tier 2 `MuesliPathBar` with `MuesliPathBarItem`, `MuesliPathBarLink` and `MuesliPathBarSeparator` |
-| `app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift` | New shared Tier 1 `MuesliSortChip` |
-| `app/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift` | Optional `accessibilityTitle` for icon-only segments |
-| `app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift` | Optional `onTypeSelect` on the key monitor |
-| `app/muesli-native/sources/muesli-native-app/meetings-view.swift` | Folder mode branch, folder tools in the search row, `folderBrowserPage` and its views, panel, bar and key handling |
-| `app/muesli-native/sources/muesli-native-app/app-state.swift` | `folderBrowserHistory`, `folderBrowserMeetings`, `meetingPeopleByMeeting`, `folderBrowserLocation` |
-| `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | Browser loads in `syncAppState`, history in `showMeetingsHome`, new `openFolderBrowser`, `folderBrowserBack`, `folderBrowserForward`, folder cleanup in `deleteFolder` |
-| `app/muesli-native/sources/muesli-native-app/sidebar-view.swift` | The Meetings row leaves the selection to Unfiled while the browser sits there |
-| `app/muesli-native/tests/muesli-tests/meetings-folder-browser-tests.swift` | New suites `FolderSummaryTests`, `FolderBrowserTests`, `MuesliTileGridTests`, `FolderMeetingRowsStoreTests` |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Folder browser fixture seed, re-taken folder shots, new browser shots and component galleries |
+| `app/native/sources/transcriber-core/storage-models.swift` | New `FolderMeetingRow` light row |
+| `app/native/sources/transcriber-core/dictation-store.swift` | New `folderMeetingRows(origin:)` and `meetingParticipantNames()` reads |
+| `app/native/sources/native-app/meetings-list-layout.swift` | New `MeetingsFolderLocation`, `FolderMeetingSpan`, `FolderLatestMeeting`, `FolderSummary`, `FolderSummaryLogic`, `FolderSortKey`, `FolderSort`, `FolderBrowserViewMode`, `FolderIconSize`, `FolderTileTier`, `TranscriberTileState`, `FolderBrowserSettings`, `FolderBrowserStore`, `MeetingsFolderBrowserMemory`, `FolderBrowserItem`, `FolderBrowserEntries`, `FolderBrowserColumn`, `FolderBrowserCrumb`, `FolderBrowserMenuChoice`, `FolderBrowserHistory`, `FolderListColumn`, `FolderBrowserLogic` and the render-state environment key |
+| `app/native/sources/native-app/meetings-folder-browser.swift` | New: `FolderTile`, `FolderTileLabel`, `FolderTileMeta`, `MeetingThumbnail`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow`, `FolderBrowserColumnView` |
+| `app/native/sources/native-app/tile-grid.swift` | New shared Tier 2 `TranscriberTileGrid`, `TranscriberTileGridCell`, `TranscriberTileGridLayout` |
+| `app/native/sources/native-app/slider.swift` | New shared Tier 1 `TranscriberSlider` over the shared track |
+| `app/native/sources/native-app/stepped-slider.swift` | The track part `TranscriberSliderTrack` lifted out of `TranscriberSteppedSlider`, so both sliders draw one track |
+| `app/native/sources/native-app/transcriber-path-bar.swift` | New shared Tier 2 `TranscriberPathBar` with `TranscriberPathBarItem`, `TranscriberPathBarLink` and `TranscriberPathBarSeparator` |
+| `app/native/sources/native-app/sort-chip.swift` | New shared Tier 1 `TranscriberSortChip` |
+| `app/native/sources/native-app/transcriber-segmented-switch.swift` | Optional `accessibilityTitle` for icon-only segments |
+| `app/native/sources/native-app/list-keyboard.swift` | Optional `onTypeSelect` on the key monitor |
+| `app/native/sources/native-app/meetings-view.swift` | Folder mode branch, folder tools in the search row, `folderBrowserPage` and its views, panel, bar and key handling |
+| `app/native/sources/native-app/app-state.swift` | `folderBrowserHistory`, `folderBrowserMeetings`, `meetingPeopleByMeeting`, `folderBrowserLocation` |
+| `app/native/sources/native-app/controller.swift` | Browser loads in `syncAppState`, history in `showMeetingsHome`, new `openFolderBrowser`, `folderBrowserBack`, `folderBrowserForward`, folder cleanup in `deleteFolder` |
+| `app/native/sources/native-app/sidebar-view.swift` | The Meetings row leaves the selection to Unfiled while the browser sits there |
+| `app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | New suites `FolderSummaryTests`, `FolderBrowserTests`, `TranscriberTileGridTests`, `FolderMeetingRowsStoreTests` |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Folder browser fixture seed, re-taken folder shots, new browser shots and component galleries |
 | `scripts/fork.sh` | Four suites in `TEST_FILTERS` |
 | `app/design-system/` | `components.json` entries, README Folder browser section and four entries, HTML Folder Browser entry and specimens, mapping ledger rows |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `README.md` | Docs aligned with the folder browser |

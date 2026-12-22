@@ -1,9 +1,9 @@
 {
   "level": "1",
   "specFolder": "system/010-app-fork-improvements/027-speaker-identification-research",
-  "description": "Muesli separates speakers in a meeting but does not know who they are",
+  "description": "Skilled Transcriber separates speakers in a meeting but does not know who they are",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "separates",
     "speakers",
     "meeting",
@@ -14,7 +14,7 @@
   "folderSlug": "speaker-identification-research",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 3,

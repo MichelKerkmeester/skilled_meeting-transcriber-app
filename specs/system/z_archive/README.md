@@ -1,5 +1,5 @@
 ---
-title: "Muesli Meetings System Archive"
+title: "Skilled Transcriber Meetings System Archive"
 description: "Finished spec folders from the system track. They ship with the repository."
 trigger_phrases:
   - "system spec archive"

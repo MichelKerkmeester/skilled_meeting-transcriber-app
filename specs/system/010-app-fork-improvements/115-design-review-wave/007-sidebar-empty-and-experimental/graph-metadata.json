@@ -63,21 +63,21 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/manual.md",
       "app/design-system/components/update-badge/README.md",
       "app/design-system/components.json",
       "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
+      "app/design-system/design-system.html",
       "app/design-system/DESIGN.md",
-      "app/muesli-native/sources/muesli-native-app/time-turner-view.swift",
       "app/design-system/components/pane-header/README.md",
       "app/design-system/components/creation-actions/README.md",
-      "app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift",
-      "scripts/fork.sh",
+      "app/design-system/components/action-panel/README.md",
+      "app/native/tests/transcriber-tests/design-review-experimental-tests.swift",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
-      "scratch/build.log"
+      "scripts/done-check.sh",
+      "app/native/sources/native-app/design-system/atoms/update-badge.swift",
+      "app/native/sources/native-app/design-system/atoms/key-cap.swift"
     ],
     "entities": [
       {
@@ -111,12 +111,6 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
         "path": "app/design-system/components/update-badge/README.md",
@@ -129,9 +123,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "design-system.html",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "app/design-system/design-system.html",
         "source": "derived"
       },
       {
@@ -141,21 +135,9 @@
         "source": "derived"
       },
       {
-        "name": "time-turner-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/time-turner-view.swift",
-        "source": "derived"
-      },
-      {
         "name": "design-review-experimental-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/design-review-experimental-tests.swift",
         "source": "derived"
       },
       {
@@ -177,9 +159,21 @@
         "source": "derived"
       },
       {
-        "name": "build.log",
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "update-badge.swift",
         "kind": "file",
-        "path": "scratch/build.log",
+        "path": "app/native/sources/native-app/design-system/atoms/update-badge.swift",
+        "source": "derived"
+      },
+      {
+        "name": "key-cap.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/atoms/key-cap.swift",
         "source": "derived"
       },
       {
@@ -223,11 +217,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Eight surfaces in the audit-experimental group leave the operator without a clear next step or hide identifying content",
     "created_at": "2026-12-19T08:00:00.000Z",
-    "last_save_at": "2026-12-19T22:15:48.561Z",
+    "last_save_at": "2026-12-21T23:51:18.572Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -237,13 +237,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1a3395d00e4db7a9898e99c3b319d506daf013310bde47162eaf7bd47e04e15b",
+    "source_fingerprint": "sha256:4edf79af9fbef1bfc43e27d71124136e17035e0ef1b00076552f60a02d2975a3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "be54979c495a65140967a08b97a0f26cea15de836a083079cf573393caa98e03",
-      "plan.md": "0c68ea7e57cce1c85e319b90c50ac3164942593dc821418a8f584c6c3ff0239e",
-      "tasks.md": "4adee8fb724ae9688ab1bb531f3ae9030b0b682812d15d795bd350942b7a4248",
-      "implementation-summary.md": "604505f671dc872f1b940c99625e89a26a49d176e305e569c10e2f1df9c5024b"
+      "spec.md": "6f88a98163ae8ce1ad8d0ebd31e9d79dd10b678addb2d453dfb315f7f57940bf",
+      "plan.md": "4b1cdf8ce8d9417c1b5eb0d5a1d317c29217fe26d08ba6d503f99764c47fe8ce",
+      "tasks.md": "659f0ea4e76bd7628bed6513ed4baa7385d68114601399dd0dae4bbf68313735",
+      "implementation-summary.md": "ed400c0cc7da3aade3e621c2bdcf8a24c67c64c4a9a83fc43ad99a7930ae8af7"
     },
     "last_active_child_id": null,
     "last_active_at": null

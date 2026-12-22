@@ -3,7 +3,7 @@
   "description": "Third Raycast layout step: Timeline and Dictations as keyboard lists with one-line rows, a gray figure line, paste to the front app and the invitation cards as an action bar notice",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "keyboard",
     "timeline",
     "dictations",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-timeline-dictations",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

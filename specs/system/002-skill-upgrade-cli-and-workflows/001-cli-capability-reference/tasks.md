@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`CLI` is `/Applications/Muesli.app/Contents/MacOS/muesli-cli`. `REF` is `references/cli-capabilities.md`.
+`CLI` is `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`. `REF` is `references/cli-capabilities.md`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -54,7 +54,7 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [x] T007 Run the coverage check against the installed CLI (`references/cli-capabilities.md`). Verify: it prints `missing commands: []` and `missing models: []`.
-- [x] T008 Run the router on a CLI request (`ROUTER.md`). Verify: "which transcription models does muesli-cli have" selects `references/cli-capabilities.md`.
+- [x] T008 Run the router on a CLI request (`ROUTER.md`). Verify: "which transcription models does transcriber-cli have" selects `references/cli-capabilities.md`.
 <!-- /ANCHOR:phase-3 -->
 
 ---

@@ -44,11 +44,11 @@ The app sets glyphs heavy today and its text in Inter. Measured (see `research/p
 Two exceptions:
 
 - **Fill** for every glyph whose SF form is `.fill` and means a state (play, pause, stop, record, checked, selected). `mapping.tsv` marks those rows.
-- **Regular** for the 28 pt empty-state glyph (`MuesliEmptyState`) and anything 24 pt or larger, where Bold would draw a 2.6 pt line heavier than the 20 pt title above it.
+- **Regular** for the 28 pt empty-state glyph (`TranscriberEmptyState`) and anything 24 pt or larger, where Bold would draw a 2.6 pt line heavier than the 20 pt title above it.
 
 ## 4. How the design system documents icons
 
-These are new semantic roles in `MuesliTheme`, recorded in `design-system/styles/mapping.md` section 8 and in `design-system/README.md`:
+These are new semantic roles in `TranscriberTheme`, recorded in `design-system/styles/mapping.md` section 8 and in `design-system/README.md`:
 
 | Role | Value | Replaces | Use |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ These are new semantic roles in `MuesliTheme`, recorded in `design-system/styles
 | `glyphWeightState` | Fill | `.fill` symbol variants | Active or selected state |
 | `glyphWeightDisplay` | Regular | n/a | `glyphDisplay` only |
 
-All four sizes go through `rem` like every other length. The old `iconSmall`, `iconMedium` and `iconLarge` stay until the last slice, then go. A glyph takes its colour from the text role of its row, as the ledger already says (`mapping.md`, "Icons follow the text step of the row they sit in"). It is decorative by default, so an icon-only button carries its own `accessibilityLabel`. The design reference page `muesli-design-system.html` gets an Icons section generated from `mapping.tsv`.
+All four sizes go through `rem` like every other length. The old `iconSmall`, `iconMedium` and `iconLarge` stay until the last slice, then go. A glyph takes its colour from the text role of its row, as the ledger already says (`mapping.md`, "Icons follow the text step of the row they sit in"). It is decorative by default, so an icon-only button carries its own `accessibilityLabel`. The design reference page `design-system.html` gets an Icons section generated from `mapping.tsv`.
 
 ## 5. Migration plan in safe slices
 
@@ -75,7 +75,7 @@ Each slice is its own packet child, its own commit set and its own render diff. 
 
    Tests: geometry and coverage tests like the Lucide ones, plus one test that every Phosphor name in `mapping.tsv` resolves.
 3. **Name translation.** One `SF → AIIconName` table built from `mapping.tsv`, used when rendering a stored name: template icons, chat skill icons and `menu_bar_icon`. Unknown names fall back to `Image(systemName:)`. Stored data is never rewritten. The menu bar choices stay template images at 18 pt.
-4. **Shared renderers.** Route `MuesliAction.symbol`, `MuesliEmptyState(symbol:)`, `MuesliTheme.menuLabelSymbol` and the sidebar item helpers through the translator. That one change moves every actions panel, context menu and the sidebar, which is most of the visible surface, with few files touched.
+4. **Shared renderers.** Route `TranscriberAction.symbol`, `TranscriberEmptyState(symbol:)`, `TranscriberTheme.menuLabelSymbol` and the sidebar item helpers through the translator. That one change moves every actions panel, context menu and the sidebar, which is most of the visible surface, with few files touched.
 5. **Chat and AI elements.** Point the 25 drawn Lucide cases at Phosphor. Remove `upstream/lucide/`, the Lucide licence file and its notices in the same change if no Lucide path remains. Touches the chat views, so it waits for 091 and 092.
 6. **Main window screens.** The meetings list, Today, the meeting page and player, Search, Insights, Time Turner, Terminal and Models, one screen per commit.
 7. **Floating and AppKit surfaces.** The notch, floating indicators, the recording panel, notifications and the dictionary suggestion prompt, through the `NSImage` helper.
@@ -85,7 +85,7 @@ Rollback: every slice reverts on its own. Slices 3 and 4 hold behind one switch 
 
 ## 6. Avoiding conflicts with packets 088 to 093
 
-- The chain runs one at a time in clones under `~/muesli-recovery/land/q088` to `q093`. It touches the Dictionary, People, Templates, Chat and Settings views, which are exactly the files slices 5 and 8 change. On 2026-12-17 only `q088` exists, and it is not yet a git checkout. So the chain has not started landing.
+- The chain runs one at a time in clones under `~/transcriber-recovery/land/q088` to `q093`. It touches the Dictionary, People, Templates, Chat and Settings views, which are exactly the files slices 5 and 8 change. On 2026-12-17 only `q088` exists, and it is not yet a git checkout. So the chain has not started landing.
 - Nothing in this packet edits app source, so nothing conflicts today.
 - Building starts after q093 is on `main`, from a fresh worktree of that commit, with the inventory regenerated first. A slice that would touch a file still open in a later packet waits for it.
 

@@ -15,9 +15,9 @@ _memory:
     packet_purpose: "Purpose: Every in-scope file of the test targets passes the convention check, and a token comparison proves that the commit changed no logic."
     blockers: []
     key_files:
-      - "muesli-app/fork/README.md"
+      - "transcriber-app/fork/README.md"
       - "references/history-and-open-items.md"
-      - "muesli-app/fork/code-conventions.md"
+      - "transcriber-app/fork/code-conventions.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-020-test-sources"
@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "edfea7e4-afb3-4e3e-953a-6e2165ae180f"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-07T14:58:51Z"
       locatorKind: "transcript_path"
       version: 1
@@ -62,7 +62,7 @@ The 247 files of the test targets follow the code conventions in the working tre
 ### Phase 20: test-sources
 
 - The scope holds 247 files and 103,127 lines: 245 Swift, 1 Objective-C and 1 header. The plan and the spec counted 245 files and 102,303 lines on 2026-12-06. The dictionary corpora commit added `CustomWordCorpusTests` and `MeetingVocabularyCorpusTests` after that count. Counts are read at run time, so the run went on with 247.
-- 240 files are in `native/MuesliNative/Tests/MuesliTests`, 2 in `native/MuesliNative/Tests/AudioGraphTestSupport` (one `.m` and one `.h`), 1 in `native/MuesliNative/Tests/GemmaAudioEvaluationTests` and 4 in `native/AIElementsSwift/Tests/AIElementsSwiftTests`.
+- 240 files are in `native/TranscriberNative/Tests/TranscriberTests`, 2 in `native/TranscriberNative/Tests/AudioGraphTestSupport` (one `.m` and one `.h`), 1 in `native/TranscriberNative/Tests/GemmaAudioEvaluationTests` and 4 in `native/AIElementsSwift/Tests/AIElementsSwiftTests`.
 - `apply_mechanical.py --renames` gave every file its header and printed `changed=247 headers=247 capitalized=77 moved=234 skipped=0`. A second pass changed nothing. After it the checker printed `violations=4`, the four issue ids.
 - The orchestrator read the 77 capitalized lines and the 234 moved trailing comments. Each moved comment sits directly above its own code line at its indentation.
 - Tests take no section dividers. The scope holds 62 `// MARK:` lines before and after. One label changed: `// MARK: - Source Attribution (Issue #97)` in `transcript-formatter-tests.swift` lost ` (Issue #97)`, because the checker counts an issue number in every comment kind. The brief of slice s038 named that one exception. No divider was added, numbered or capitalized.
@@ -75,8 +75,8 @@ The 247 files of the test targets follow the code conventions in the working tre
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 247 test files under `muesli-app/native/MuesliNative/Tests` and `muesli-app/native/AIElementsSwift/Tests` | Changed, not staged | Headers, comment form and comment hygiene. The list is `scratch/files.txt` |
-| `muesli-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
+| 247 test files under `transcriber-app/native/TranscriberNative/Tests` and `transcriber-app/native/AIElementsSwift/Tests` | Changed, not staged | Headers, comment form and comment hygiene. The list is `scratch/files.txt` |
+| `transcriber-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
 | `references/history-and-open-items.md` | Changed, not staged | One dated timeline line |
 | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `implementation-summary.md` and `goal.md` of this folder | Updated | The built state, the evidence and the deviations. The packet docs are git-ignored |
 <!-- /ANCHOR:what-built -->
@@ -86,7 +86,7 @@ The 247 files of the test targets follow the code conventions in the working tre
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The orchestrator ran every check itself on 2026-12-07. It seeded a work copy from the tree under `~/Library/Caches/muesli-fork`, applied the mechanical layer there and cut the file list into 40 slices. The two long files ran as two runs each, one after another: `dictation-store-tests.swift` in s011 with 4,367 lines and `models-tests.swift` in s031 with 4,674 lines. So 42 briefs went out for 40 slices.
+The orchestrator ran every check itself on 2026-12-07. It seeded a work copy from the tree under `~/Library/Caches/transcriber-fork`, applied the mechanical layer there and cut the file list into 40 slices. The two long files ran as two runs each, one after another: `dictation-store-tests.swift` in s011 with 4,367 lines and `models-tests.swift` in s031 with 4,674 lines. So 42 briefs went out for 40 slices.
 
 The preflight found all four routes in. The read-only canaries of `go`, `devin` and `codex` replied. No `devin` edit canary ran: its edit shape ran in phases 018 and 019. `vibe` was dispatched first. 42 write dispatches ran and all finished. No route returned `429` or `402`, and no slice was retried. Every slice printed `logic_changes=0` and `violations=0` in `slice_check`, with 0 files outside its list. The LLM Gateway was not used.
 
@@ -150,7 +150,7 @@ The gate review read the whole diff of landing 1. Two of its findings were fixed
 | Worker ceiling 18, `go` capped at 3, `vibe` first | Deviation from the plan text of 7, 7 and 6, by the orchestrator rulings. At most 7 writers ran at once, in one wave |
 | Lanes, not two fixed waves | Workers ran in lanes that take slices from a queue per route (`lane.sh`) |
 | 42 briefs for 40 slices | Each of the two long files has one brief per run |
-| Slice worktrees under `/private/tmp` | They sat under `/private/tmp/muesli-fork-020/wt`, so no brief holds the account name |
+| Slice worktrees under `/private/tmp` | They sat under `/private/tmp/transcriber-fork-020/wt`, so no brief holds the account name |
 | The brief for tests | It has no divider rule. It says that a test source takes no section dividers and that no `// MARK:` line changes. The four label rules stand in it as one paragraph for app sources, and in the inlined conventions file. It adds that test names, display strings, assertion messages and fixture strings are code, and that step labels and short notes beside an assertion stay |
 | One `// MARK:` line lost an issue number | The checker counts an issue number in every comment kind, and `violations=0` needs it. The brief of slice s038 named that one exception |
 | Two restores on the orchestrator's verdict | The reader had passed both rewordings. The orchestrator read them as a changed meaning and put them back |
@@ -183,14 +183,14 @@ The gate review read the whole diff of landing 1. Two of its findings were fixed
 | Warnings | 2,084 warning lines on a recompile of the test target that named 242 of the 247 files, 18 distinct messages. None is missing from the last full recompile |
 | Land | Landing 1: `tree-ok`. Landing 2: `tree-ok` |
 | Delta | `delta=same files=68` before the edits and after landing 1. After landing 2: `delta=same files=68` |
-| Logic and checker, tree | After landing 1: `logic_changes=0 files_checked=247` from `logic_diff.py --repo . --base HEAD --worktree --path muesli-app/native --path muesli-app/scripts`, and `violations=0` over the 247 files. Whole app `violations=0`. A second pass of the tool prints `changed=0`. Fix worktree of landing 2: `logic_changes=0 files_checked=2`, `violations=0`. The tree after landing 2: `logic_changes=0 files_checked=247`, `violations=0` over the 247 files, whole app `violations=0`, second tool pass `changed=0` |
+| Logic and checker, tree | After landing 1: `logic_changes=0 files_checked=247` from `logic_diff.py --repo . --base HEAD --worktree --path transcriber-app/native --path transcriber-app/scripts`, and `violations=0` over the 247 files. Whole app `violations=0`. A second pass of the tool prints `changed=0`. Fix worktree of landing 2: `logic_changes=0 files_checked=2`, `violations=0`. The tree after landing 2: `logic_changes=0 files_checked=247`, `violations=0` over the 247 files, whole app `violations=0`, second tool pass `changed=0` |
 | Gate, tree | After landing 1: `Test run with 906 tests in 43 suites passed after 24.605 seconds.`, `gate exit=0`, 904 names. `scratch/gate-names-diff.txt` is empty. 948 `passed after` lines. After landing 2: `Test run with 906 tests in 43 suites passed after 21.666 seconds.`, `gate exit=0`, the same 904 test names and 948 `passed after` lines |
-| Build | After landing 1: `build exit=0` and the last line `ok    ~/Library/Caches/muesli-fork/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers`. After landing 2: `build exit=0` and the same `ok` line |
+| Build | After landing 1: `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`. After landing 2: `build exit=0` and the same `ok` line |
 | Scope | 0 changed files outside the list and the fork README. `git diff --name-only` holds 249 paths, equal to `scratch/commit-paths.txt`. Nothing is staged |
 | Landed diff | After landing 1: 247 files, 1,218 lines added and 246 removed. After landing 2: 247 files, 1,217 lines added and 245 removed. 741 of the added lines are header lines |
 | License guard, tree | 0 on the tree diff after landing 1. No comment of the 247 files holds a license or provenance word. The words `license` and `Imported from` stand in code and strings of 4 files, which did not change |
 | Hygiene | 0 added lines hold a spec id, a spec path or a phase number. 0 changed lines hold a mail address. CHK-030 prints 1: the brief of slice s024 names the source file `meeting-notes-inline-markdown-tests.swift`, and by the orchestrator ruling a match on a source file name is no finding. No line of `scratch/dispatch.tsv` holds `--auto` |
-| Gate coverage | The gate runs the package `native/MuesliNative`. It does not compile the 4 test files of `native/AIElementsSwift/Tests` or the header `AudioGraphTestSupport.h` by name. The token comparison covers all 247 files |
+| Gate coverage | The gate runs the package `native/TranscriberNative`. It does not compile the 4 test files of `native/AIElementsSwift/Tests` or the header `AudioGraphTestSupport.h` by name. The token comparison covers all 247 files |
 | Edge cases | Empty input: 189 files got the header and nothing else. Maximum input: the two long files ran in two runs each. Failure path: no slice changed a file outside its list. The record in `scratch/baseline.txt`: three lines that start with `edge_` |
 | Worktrees | `git worktree list` in this repository: 1 line before and after |
 | Acceptance | 8 criteria: 5 Met, 3 Superseded by ADR-001, none waived. Checklist: P0 8 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
@@ -251,6 +251,6 @@ The part was copied into this repository and the clone was deleted. `ls -la .ski
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 247 converted test files are present at HEAD under `app/muesli-native/tests/` and `app/ai-elements-swift/tests/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`. The 24 test-target `spdx-missing` findings at HEAD belong to files added after the fresh-history baseline and are outside this packet's 247-file scope. Tests take the light form with no section dividers. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
+Closed in the recA lane after the 2026-12-18 audit. The 247 converted test files are present at HEAD under `app/native/tests/` and `app/ai-elements-swift/tests/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`. The 24 test-target `spdx-missing` findings at HEAD belong to files added after the fresh-history baseline and are outside this packet's 247-file scope. Tests take the light form with no section dividers. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
 
 Operator item: confirm the push of the landed conversion from the working repository. This packet has no manual app check.

@@ -39,7 +39,7 @@ The rules live in pure types: `ChatRequestOverlay` builds a request's config fro
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] 090 passed its gates, per `~/muesli-recovery/builds/q090-summary.md`: 2967 tests in 254 suites twice
+- [x] 090 passed its gates, per `~/transcriber-recovery/builds/q090-summary.md`: 2967 tests in 254 suites twice
 - [x] Option A of `decision.md` approved by the operator with the design system instruction
 - [x] Defaults named in the brief: a chat default model stored per chat in the JSON column, no web search
 - [x] The operator's dropdown and component-reference rules read, and the c107 reference read for 091
@@ -63,11 +63,11 @@ The rules live in pure types: `ChatRequestOverlay` builds a request's config fro
 | Overlay | `ChatRequestOverlay` | The request config, the model choice that keeps other settings, the instructions block |
 | Catalog | `ChatModelCatalog`, `ChatCreativityPolicy` | Groups, display names, badges, temperature support |
 | Picker | `ChatModelPickerSections` | Rows, the Command-Return default, the model settings page |
-| Menu panel | `MuesliAction`, `MuesliActionPanel`, `MuesliContextMenuCoordinator`, `MuesliMenuTrigger` | Badges, alternate, detail page, identifier, placeholder, footer, width, kept titles, side-arrow keys |
-| Panel | `ChatSettingsInspector`, `MuesliSteppedSlider` | The side panel and the shared stepped slider |
+| Menu panel | `TranscriberAction`, `TranscriberActionPanel`, `TranscriberContextMenuCoordinator`, `TranscriberMenuTrigger` | Badges, alternate, detail page, identifier, placeholder, footer, width, kept titles, side-arrow keys |
+| Panel | `ChatSettingsInspector`, `TranscriberSteppedSlider` | The side panel and the shared stepped slider |
 | Chat view | `MeetingChatView`, `ChatHeaderBar`, `ChatComposerBar` | Chip, picker, panel placement, keys, composer row and plus |
 | Requests | `MeetingTextGenerationRequest.init`, `makeRequest`, the native transport | Instructions once per request, temperature where allowed |
-| Design system | `README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Model Picker and Side Panel entry, composer rules |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Model Picker and Side Panel entry, composer rules |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -78,7 +78,7 @@ The rules live in pure types: `ChatRequestOverlay` builds a request's config fro
 1. Read 090's summary, clone and branch from its head, copy the packet, read the c107 reference.
 2. Data and config: the settings record, the store setter, the chat default and the request-only fields.
 3. Catalog, overlay and creativity policy, wired into the request builders.
-4. Menu panel extensions and `MuesliMenuTrigger`, then the picker sections.
+4. Menu panel extensions and `TranscriberMenuTrigger`, then the picker sections.
 5. Header chip, chat settings panel, stepped slider, keys and Escape order.
 6. Composer fix: centred row, 24 point plus on the Menu panel, shared insets, docked fill.
 7. Suites, focused runs, preview renders, then a full render at the code commit.
@@ -115,7 +115,7 @@ The rules live in pure types: `ChatRequestOverlay` builds a request's config fro
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-This packet builds on the 090 commit `5d53b507` and its `MuesliMenuButton` and form parts.
+This packet builds on the 090 commit `5d53b507` and its `TranscriberMenuButton` and form parts.
 <!-- /ANCHOR:dependencies -->
 
 ---

@@ -13,7 +13,7 @@ One line per thing that had to be true. A line is only ticked when the command o
 
 ## Premise and evidence
 
-- [ ] The request is quoted verbatim and the premise correction states upstream is MIT with `app/LICENSE:1-3` (measured today as `muesli-app/LICENSE:1-3`).
+- [ ] The request is quoted verbatim and the premise correction states upstream is MIT with `app/LICENSE:1-3` (measured today as `transcriber-app/LICENSE:1-3`).
 - [ ] The vendored Apache-2.0 components are named with paths: FluidAudio Qwen3 ASR, AI Elements Swift and the Gemma audio port.
 - [ ] The repository visibility is recorded as PUBLIC from `gh repo view` with its created date and current name.
 - [ ] The root LICENSE is recorded as MIT, Copyright (c) 2026 Michel Kerkmeester.

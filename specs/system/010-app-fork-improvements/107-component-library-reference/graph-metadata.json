@@ -62,10 +62,9 @@
       "app/design-system/tokens/tokens.json",
       "app/design-system/component-entry-template.md",
       "app/design-system/README.md",
-      "app/design-system/muesli-design-system.html",
-      "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift",
-      "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
-      "scripts/fork.sh",
+      "app/design-system/design-system.html",
+      "app/native/tests/transcriber-tests/design-token-export-tests.swift",
+      "app/native/tests/transcriber-tests/design-system-manifest-tests.swift",
       "app/feature-catalog/app-shell/theme.md",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
@@ -133,27 +132,21 @@
         "source": "derived"
       },
       {
-        "name": "muesli-design-system.html",
+        "name": "design-system.html",
         "kind": "file",
-        "path": "app/design-system/muesli-design-system.html",
+        "path": "app/design-system/design-system.html",
         "source": "derived"
       },
       {
         "name": "design-token-export-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift",
+        "path": "app/native/tests/transcriber-tests/design-token-export-tests.swift",
         "source": "derived"
       },
       {
         "name": "design-system-manifest-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/design-system-manifest-tests.swift",
         "source": "derived"
       },
       {
@@ -215,11 +208,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The app's shared components had no list, no record of their variants and no token export, so a designer had nothing to import and a new shared view could appear without a spec",
     "created_at": "2026-12-17T13:03:00Z",
-    "last_save_at": "2026-12-18T21:45:42.116Z",
+    "last_save_at": "2026-12-21T23:51:18.031Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -230,13 +229,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5301c71850c03db8435bd15c5339bbba950afae124246f93abd23eea263f8ebf",
+    "source_fingerprint": "sha256:64591dcb6814a508b46c02275f047ec3d692a19b5cf24ac00154a1b45cf3d9af",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "32d3c0acf1cd7c8e2c83f123d00030f989892d1c74e4fa09f3dc4425f4b92b13",
-      "plan.md": "39b3f67e4365dba980bb6f1a63693cc0a2be06d30c4cedcd041171194cc60c03",
-      "tasks.md": "b11c84aa320bdb53499ae846bd55f79434076c70c1453007448fd5125be517dd",
-      "implementation-summary.md": "d8d14f35d350a9da56fc40576aa4e0e2480979d6fa002ccc2875ee02fec51475"
+      "spec.md": "f20ba7370263676df87a2c298b2314e569aa7dec8cd3535b6c4db089de01faed",
+      "plan.md": "bbff45493be2560c097fff22a6c7e179cbe66987c3118beaedfd1ef9cbb193ed",
+      "tasks.md": "cf9a5d37a4483e5536129ec8b1f5d17d1d84203fbdc64420b078249cd4d94e55",
+      "implementation-summary.md": "b315d9c843078f70b0ae400180ebe8ca61ebda81ffd5c629209be4c9365e49fa"
     },
     "last_active_child_id": null,
     "last_active_at": null

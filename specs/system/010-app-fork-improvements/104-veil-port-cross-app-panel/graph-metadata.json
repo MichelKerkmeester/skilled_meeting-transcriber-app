@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md",
-      "scripts/fork.sh"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "064 decided the meeting overlay stays inside our window",
     "created_at": "2026-12-18T21:16:04.528Z",
-    "last_save_at": "2026-12-18T21:16:04.529Z",
+    "last_save_at": "2026-12-22T09:40:11.989Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:d927c529e81e4ce418c26a9774e4c1fca1a8381d3e0b10a43ef38494751b07c4",
+    "source_fingerprint": "sha256:16b3ac6e0b0e327b98c828bf52579d24ed56bc5a7775f799a4cbfa44c39fd43d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a8142e09609cd4ff9e595ed9b7a3cb07fdf9912fb932d55cb98eaef57ca8cba3",
+      "spec.md": "a024ed2f6a2a54d6cb4248f9c6d2e8869119bc4ac67ed233ada3e3efcc353aad",
       "plan.md": "9cdb06591fd65a1494d8aeb0de314427a999e77dca556888b1704ea2c4666841",
-      "tasks.md": "d6a58f6c2560f293f0849b935fb2718e28876f826ec38372eab0028e9e66aeab"
+      "tasks.md": "ecd874df655832364abd4ca557d449b34b9fcf0d51288e894c970456d1b37241"
     },
     "last_active_child_id": null,
     "last_active_at": null

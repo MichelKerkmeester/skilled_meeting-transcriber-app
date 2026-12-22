@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/093-settings-modal",
-  "description": "Settings as a separate Raycast-style window, Option A of the approved decision: Settings, Models, Shortcuts and About in one window with a toolbar of eight tabs and one search over settings and shortcuts, Command-comma to open, Escape or Command-W to close, the last tab on reopen, every deep link through one route including muesli-cli ui navigate, and a sidebar that keeps the main pages with one Settings row carrying the update badges, on a toolbar tab list added to the design system",
+  "description": "Settings as a separate Raycast-style window, Option A of the approved decision: Settings, Models, Shortcuts and About in one window with a toolbar of eight tabs and one search over settings and shortcuts, Command-comma to open, Escape or Command-W to close, the last tab on reopen, every deep link through one route including transcriber-cli ui navigate, and a sidebar that keeps the main pages with one Settings row carrying the update badges, on a toolbar tab list added to the design system",
   "keywords": [
     "settings window",
     "settings modal",
@@ -14,7 +14,7 @@
   "folderSlug": "settings-modal",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

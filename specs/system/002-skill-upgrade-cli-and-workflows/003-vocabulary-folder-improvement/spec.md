@@ -4,7 +4,7 @@ description: "The vocabulary reference implies custom words fix meeting transcri
 trigger_phrases:
   - "vocabulary folder improvement"
   - "phase 3 vocabulary folder improvement"
-  - "muesli vocabulary review"
+  - "Skilled Transcriber vocabulary review"
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -36,7 +36,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3** of the Muesli skill upgrade: CLI capabilities and improvement workflows specification.
+This is **Phase 3** of the Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
 
 **Scope Boundary**: Vocabulary and folder structure workflows, the helper script, and the release wiring for all three phases (catalog, playbook, changelog, guide, manifest).
 
@@ -140,7 +140,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | `config.json` shape | A Muesli update renames `custom_words` | `export` exits 2 with a named error when the key is missing |
+| Dependency | `config.json` shape | A Skilled Transcriber update renames `custom_words` | `export` exits 2 with a named error when the key is missing |
 | Risk | The script prints or copies an API key | High | It reads one named key and writes three named fields; a test greps the output |
 <!-- /ANCHOR:risks -->
 

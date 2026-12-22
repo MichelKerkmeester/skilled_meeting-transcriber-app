@@ -47,12 +47,9 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "app/muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-vocabulary-tests.swift",
       "specs/system/014-competitor-research/research/research.md",
-      "scripts/file_new_meeting.py",
-      "app/muesli-native/sources/muesli-native-app/transcription-runtime.swift"
+      "app/native/sources/native-app/transcription-runtime.swift"
     ],
     "entities": [
       {
@@ -98,33 +95,15 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "meeting-vocabulary-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
+        "path": "app/native/tests/transcriber-tests/meeting-vocabulary-tests.swift",
         "source": "derived"
       },
       {
         "name": "transcription-runtime.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/transcription-runtime.swift",
+        "path": "app/native/sources/native-app/transcription-runtime.swift",
         "source": "derived"
       },
       {
@@ -152,13 +131,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "The Whisper",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -198,11 +177,29 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Dictation applies the personal dictionary (`TranscriptionRuntime.swift:1539`)",
     "created_at": "2026-12-05T13:33:23Z",
-    "last_save_at": "2026-12-18T20:02:32.523Z",
+    "last_save_at": "2026-12-21T23:50:51.492Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,14 +211,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:899c30ddeab7f4b796c93b2c900f1b88fdb77a109dcb2cb6e2fe0b58d6cdfc87",
+    "source_fingerprint": "sha256:cee7290897b004b19bd26150e418871f261ea5524147a1663d7e6326547a1119",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8e7f4889cdcd229c9939732a9016846938986ee4560d2e02a40e859100e3464b",
-      "plan.md": "9a7d42554877cc9e09580d537fa65ec70932cd127dfd355c59366b26ae0d9148",
-      "tasks.md": "8b8df66ba204312b7cbd6af19b0686f2cf5e716868e1e388e8647d2c600a45ac",
-      "decision-record.md": "d88d3305219cac5fc8439a51dc536d497adb74f32af5ccaacc58579a1241c7e6",
-      "implementation-summary.md": "f8475616803a45dcd30d14453b8942c438ea6d4825cbf2c0f57073f89448b8d2"
+      "spec.md": "b8c06e24ea0a229fa373b5709c6a5e57659a3eeeac0da0e344dbaf9a0dca1b1d",
+      "plan.md": "27878a086388bfe4c941e08ebd972533cf3f3a2492b1859d55a185a7d6a028ea",
+      "tasks.md": "287f84dc363041795d134a888a9950726b12f1f7d51cc5c17773918537205154",
+      "decision-record.md": "9f3a5c9a6ed47d581a159941a071bbde7b8f0565926c37ab1d9598284d28f584",
+      "implementation-summary.md": "009427a86e514356ae09633dd615bd8587e41317b57be91b221d5d65d5922a3a"
     },
     "last_active_child_id": null,
     "last_active_at": null

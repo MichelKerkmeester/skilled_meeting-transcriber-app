@@ -29,7 +29,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Baseline and reading
 
-- [x] T001 q095 passed its gates at `5a5d227e` per `~/muesli-recovery/builds/q095-summary.md`. The clone starts from that head
+- [x] T001 q095 passed its gates at `5a5d227e` per `~/transcriber-recovery/builds/q095-summary.md`. The clone starts from that head
 - [x] T002 `decision.md` section 7, `round-4/menu-panel-v2.md`, `round-4/conversion-map.md`, `round-3/inventory.md`, `round-3/ordering.md`, `round-3/design-system-menu.md` and the 107 architecture analysis read in full
 - [x] T003 Round-three inventory search re-run over the q095 sources and the B1 guard allowlist seeded with today's offenders
 <!-- /ANCHOR:phase-1 -->
@@ -40,12 +40,12 @@ contextType: "implementation"
 ## Phase 2: B1 to B8, core, triggers and the status panel
 
 - [x] T004 B1: Menu panel v2 core, mark column, radio and checkbox groups, back row, value, type-to-select, keyboard table, AppKit accessibility tree, floating host, `NativeDropdownGuardTests` and `MenuPanelV2Tests`
-- [x] T005 B2: `MuesliPopUpButton`, `MuesliMenuButton`, `muesliMenuButton` modifier and `MenuPanelTriggerTests`
+- [x] T005 B2: `TranscriberPopUpButton`, `TranscriberMenuButton`, `transcriberMenuButton` modifier and `MenuPanelTriggerTests`
 - [x] T006 B3: context menus to the floating host at the pointer, outline and showMenu action, `MenuContextV2Tests`
 - [x] T007 B4: status bar panel, `StatusPanelMenu`, `StatusPanelMenuTests`
 - [x] T008 B5: native App menu About and Services
 - [x] T009 B6: notification chevron pull-down, `NotificationChevronMenuTests`
-- [x] T010 B7: settings, paste and onboarding pop-ups on `MuesliPopUpButton`, `SettingsDefinitionOrderTests`
+- [x] T010 B7: settings, paste and onboarding pop-ups on `TranscriberPopUpButton`, `SettingsDefinitionOrderTests`
 - [x] T011 B8: Export page PDF and Markdown choices, `ExportFormatAccessory` removed, `ExportFormatTests`
 <!-- /ANCHOR:phase-2 -->
 
@@ -57,7 +57,7 @@ contextType: "implementation"
 - [x] T012 B9: scope chips and shared sort chip
 - [x] T013 B10: inline menus M1 to M22 without M17
 - [x] T014 B11: pickers and custom date field and calendar, every `DatePicker`, `DateFieldCalendarTests`
-- [x] T015 B12: `MuesliFolderSections`, speaker picker, tag picker, template icon picker, chat history list, recap sources, `FolderSectionsTests`
+- [x] T015 B12: `TranscriberFolderSections`, speaker picker, tag picker, template icon picker, chat history list, recap sources, `FolderSectionsTests`
 - [x] T016 B13: narrow meeting header Actions button and M23 to M26 removal
 - [x] T017 B14: Command-K copy and order pass P1 to P11, `ActionCopyOrderTests`
 <!-- /ANCHOR:phase-3 -->
@@ -167,7 +167,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/muesli-native/sources/muesli-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and design rounds live in the packet folder
 <!-- /ANCHOR:file-org -->
 

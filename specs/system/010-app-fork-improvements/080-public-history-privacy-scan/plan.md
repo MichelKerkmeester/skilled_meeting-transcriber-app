@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 80: public-history-privacy-scan"
-description: "How the read-only whole-history privacy scan is run: baseline and tool decision, secret, email, person and meeting scans with a run-time muesli-cli blocklist outside the repository, triage, sanitized report and the operator's choice among accept, rewrite or fresh repository."
+description: "How the read-only whole-history privacy scan is run: baseline and tool decision, secret, email, person and meeting scans with a run-time transcriber-cli blocklist outside the repository, triage, sanitized report and the operator's choice among accept, rewrite or fresh repository."
 trigger_phrases:
   - "public history privacy scan plan"
   - "phase 80 plan"
@@ -21,7 +21,7 @@ contextType: "implementation"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Git history, shell, Python checkers, gitleaks or trufflehog, `muesli-cli`, Markdown |
+| **Language/Stack** | Git history, shell, Python checkers, gitleaks or trufflehog, `transcriber-cli`, Markdown |
 | **Files** | The packet's documents, including `fresh-tree-scan.md` added at closure. The scan reads every commit, branch, tag, remote ref and the current tracked tree, and raw output lives outside the repository |
 | **Testing** | Before and after git state equality, tool exit status and counts, temp blocklist path outside repo, sanitized report read, post-change scan if option (b) or (c) is chosen |
 | **Owner** | DeepSeek for scanning, triage and report; the operator decides Q1 to Q9 and the option |
@@ -41,12 +41,12 @@ The repository is already PUBLIC and its earlier commits hold private content th
 - [x] This packet validates with `RESULT: PASSED`
 - [x] Operator answers Q1 to Q9, especially Q1 tool install choice and Q6 option
 - [x] Temp output folder outside the repository exists and is writable
-- [x] `muesli-cli` is present at the installed app path and answers `speakers people` and `meetings list` without reading forbidden paths
+- [x] `transcriber-cli` is present at the installed app path and answers `speakers people` and `meetings list` without reading forbidden paths
 - [x] Before-state recorded: `git status --porcelain`, `git rev-parse HEAD`, `git branch -a`, `git tag -l`, remote refs
 
 ### Definition of Done
 - [x] Secret, email, person, meeting and path scans ran read-only over all refs and the current tree at the 2026-12-16 scan, with counts and commit ids recorded in temp output. At closure the tracked fresh-tree scan in `fresh-tree-scan.md` records the same classes over the tracked tree of the fresh history
-- [x] The blocklist was built at run time from `muesli-cli` outside the repository and never appeared in a tracked file
+- [x] The blocklist was built at run time from `transcriber-cli` outside the repository and never appeared in a tracked file
 - [x] Every finding has a triage class (private, harmless, operator review)
 - [x] The sanitized report carries counts, commit ids, categories and role placeholders only
 - [x] The operator's option (a), (b) or (c) is recorded in `spec.md` with a date, and any required backup, support request or fresh repository step is named. Q004 closed option (b) as moot on 2026-12-18 after the repository restart gave the public repo fresh history (ADR-004)
@@ -62,11 +62,11 @@ Closure note, 2026-12-18 (recD lane): the snapshot scan above was run on 2026-12
 
 ### Read-Only Boundary
 
-The scan reads the repository through git plumbing (`git rev-list --all`, `git cat-file`, `git log -p --all`, `git grep` over each tree) and writes only to stdout or a temporary folder outside the repository, for example `${TMPDIR}/privacy-scan-<date>/`. It writes nothing under the repository, changes no ref, index or config, and never reads `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`.
+The scan reads the repository through git plumbing (`git rev-list --all`, `git cat-file`, `git log -p --all`, `git grep` over each tree) and writes only to stdout or a temporary folder outside the repository, for example `${TMPDIR}/privacy-scan-<date>/`. It writes nothing under the repository, changes no ref, index or config, and never reads `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 ### Blocklist Pipeline
 
-1. Run `/Applications/Muesli.app/Contents/MacOS/muesli-cli speakers people` and `muesli-cli meetings list` and parse the output with a small local script into temporary files outside the repository: one person-name list, one meeting-title list, plus email and company-domain patterns per Q3.
+1. Run `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli speakers people` and `transcriber-cli meetings list` and parse the output with a small local script into temporary files outside the repository: one person-name list, one meeting-title list, plus email and company-domain patterns per Q3.
 2. Normalize without printing: trim, drop single generic words, keep full names and titles, write the temp files with restrictive permissions.
 3. Scan every commit tree and the current tracked tree against the temp files; record only hit counts and commit ids in the working hit log, never the matched text in the tracked report.
 4. Delete the temp blocklist and raw hit log after the report is accepted, or keep outside the repository only if Q3 says so.
@@ -98,7 +98,7 @@ Run the chosen tool over all refs and the working tree with output redirected to
 
 ### Phase 2: Email, name, title and path scan (logic owner, DeepSeek)
 
-Build the blocklist at run time from `muesli-cli` into temp files outside the repository. Run the email pattern across history, commit metadata and tracked files. Run the blocklist across every commit tree and the current tracked tree. Record counts and commit ids only. Records: temp blocklist, `W/email-summary.txt`, `W/name-summary.txt`.
+Build the blocklist at run time from `transcriber-cli` into temp files outside the repository. Run the email pattern across history, commit metadata and tracked files. Run the blocklist across every commit tree and the current tracked tree. Record counts and commit ids only. Records: temp blocklist, `W/email-summary.txt`, `W/name-summary.txt`.
 
 ### Phase 3: Triage and sanitized report (logic owner, DeepSeek; borderline rows reviewed by operator)
 
@@ -123,7 +123,7 @@ Re-run the before-state checks and compare: `git status --porcelain`, HEAD, bran
 - **Blocklist verification:** temp blocklist path is outside the repository; a synthetic fixture name or title inserted in a temp clone is found; no blocklist word appears in the tracked report.
 - **Sanitized report verification:** search the report for every blocklist term, email pattern, secret pattern and local home path; expect zero matches; read it back.
 - **Post-change verification:** if option (b) rewrites or option (c) starts a fresh repository, run the same secret, email and blocklist scans over the new history and expect zero private hits; test backup restore on a scratch clone.
-- **No forbidden reads:** confirm no command opened `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`.
+- **No forbidden reads:** confirm no command opened `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -132,12 +132,12 @@ Re-run the before-state checks and compare: `git status --porcelain`, HEAD, bran
 ## 6. DEPENDENCIES
 
 - Operator answers Q1 to Q9; Q1 tool install and Q6 option block phase 1 and any later change.
-- `/Applications/Muesli.app/Contents/MacOS/muesli-cli` for the run-time blocklist.
+- `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` for the run-time blocklist.
 - `gitleaks` or `trufflehog` installed outside the repository after Q1 approval.
 - `git filter-repo` (present 2026-12-14) or BFG for option (b), plus a dated backup mirror or bundle and GitHub support request.
 - `078-fork-rebrand-and-sponsor-removal`, for the new name Skilled Transcriber and repository name Q5; `079-public-release-and-licensing`, whose release phase 6 waits for this decision.
 - `specs/system/privacy-scan.md`, for the report shape and blocklist method to reuse.
-- The AI Systems mirror `AI Systems/Muesli Meeting Transcriptions` is noted only; a separate AI Systems decision is required before any change there.
+- The AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions` is noted only; a separate AI Systems decision is required before any change there.
 <!-- /ANCHOR:dependencies -->
 
 ---

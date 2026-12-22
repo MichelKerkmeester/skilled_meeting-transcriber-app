@@ -87,6 +87,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -105,13 +111,7 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Agent",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber Agent",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -142,12 +142,6 @@
       },
       {
         "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -187,11 +181,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The skill is a folder at the root of this repository",
     "created_at": "2026-12-09T07:53:56Z",
-    "last_save_at": "2026-12-18T22:00:07.024Z",
+    "last_save_at": "2026-12-21T23:50:56.319Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +202,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d79bdaf914ad333670aea20a84f1ad8b920267768344bd831248780f70e1c449",
+    "source_fingerprint": "sha256:cfa773777328ed6c38c97e50c76dcb788d1cc44bc779b4a6a3ba9b00d6b3c545",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d630985e3f2d3c8e1e047fb4cf6703201e43b9335009211cd43a50346025bb2c",
-      "plan.md": "4359bdf6d5333683da247649f5f73c7d063dd0b552f25ad648e5c8743fb564fe",
-      "tasks.md": "3b873ddd8ccb8112ecadd055bf23fa12f417638fde777c9130970b1b31e96cbd",
-      "implementation-summary.md": "bc1bef70eea9e1987caada4b9b5aeda96f733f6b1524164780e495f30b349097"
+      "spec.md": "cae5dc8844b08ab488edeaf48b8da9297499c3257af129c18c866fed86e53bf4",
+      "plan.md": "9780f1cc25c84449c44a5cb0eec6d3f370b3194742e382bdd8083be30b3e3834",
+      "tasks.md": "022ef9ca360c386f196d4c40cf4c9164bea74771d8544dd57354c5e8321df404",
+      "implementation-summary.md": "8167b35475c69bf5262b79dc05048ef57ef32988be3ea8c7a1153bc77c4b83b1"
     },
     "last_active_child_id": null,
     "last_active_at": null

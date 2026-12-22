@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Move the Muesli fork source into this repo with a one-command repin to the latest upstream release"
+title: "Decision Record: Move the Skilled Transcriber fork source into this repo with a one-command repin to the latest upstream release"
 description: "Operator decisions and their verbatim answers for this packet."
 trigger_phrases:
   - "007-fork-in-repo-and-repin operator decisions"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Decision Record: Move the Muesli fork source into this repo with a one-command repin to the latest upstream release
+# Decision Record: Move the Skilled Transcriber fork source into this repo with a one-command repin to the latest upstream release
 
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -34,10 +34,10 @@ _memory:
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| Q001 | The full Muesli source lives in the public repo under muesli-app/, with its license files kept. | Not stated. | None | REQ-001, spec.md |
+| Q001 | The full Skilled Transcriber source lives in the public repo under transcriber-app/, with its license files kept. | Not stated. | None | REQ-001, spec.md |
 | Q002 | The older uncommitted work goes in too, as two commits beside the fork. | Not stated. | None | REQ-009, tasks.md T029 |
 | Q003 | Push the commits to main on GitHub after committing. | Not stated. | None | REQ-009, tasks.md T039 |
-| Q004 | Delete the separate clone at ~/Developer/muesli and its build leftovers once the commit holds its patch. | Not stated. | None | spec.md Files to Change |
+| Q004 | Delete the separate clone at ~/Developer/Skilled Transcriber and its build leftovers once the commit holds its patch. | Not stated. | None | spec.md Files to Change |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -52,7 +52,7 @@ Each appendix item uses the same id as its operator decision. The options are in
 
 Question:
 ```text
-How should the fork live inside meeting-transcription-agent-cli-skill (public, 73 files, about 150 KB today)? Muesli is MIT-licensed, so either way is allowed with its license files kept.
+How should the fork live inside meeting-transcription-agent-cli-skill (public, 73 files, about 150 KB today)? Skilled Transcriber is MIT-licensed, so either way is allowed with its license files kept.
 ```
 
 Options:
@@ -109,7 +109,7 @@ Yes, push to main
 
 Question:
 ```text
-Delete the separate clone ~/Developer/muesli once the commit holds its patch? Its build leftovers go too (~/Developer/muesli-build, ~/Developer/LocalVQE, ~/Library/Caches/muesli-spm/fork). The upstream app backup in ~/Developer/backups stays.
+Delete the separate clone ~/Developer/Skilled Transcriber once the commit holds its patch? Its build leftovers go too (~/Developer/transcriber-build, ~/Developer/LocalVQE, ~/Library/Caches/transcriber-spm/fork). The upstream app backup in ~/Developer/backups stays.
 ```
 
 Options:

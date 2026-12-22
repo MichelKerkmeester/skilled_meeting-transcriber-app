@@ -40,21 +40,7 @@
       "plan.md",
       "tasks.md",
       "implementation-summary.md",
-      "scripts/render_summary.py",
-      "scripts/resummarize_meetings.py",
-      "scripts/status.sh",
-      "scripts/collect_meetings.py",
-      "tests/test_render_summary.py",
-      "tests/test_resummarize_meetings.py",
-      "assets/config-snapshot/meeting-templates.json",
-      "assets/config-snapshot/README.md",
-      "changelog/v1.1.5.0.md",
-      "changelog/v1.1.6.0.md",
-      "changelog/v1.1.7.0.md",
-      "changelog/README.md",
-      "specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md",
-      "references/history-and-open-items.md",
-      "meeting-notes/2026-12-04-meeting-notes.md"
+      "specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md"
     ],
     "entities": [
       {
@@ -82,91 +68,19 @@
         "source": "derived"
       },
       {
-        "name": "render_summary.py",
-        "kind": "file",
-        "path": "scripts/render_summary.py",
-        "source": "derived"
-      },
-      {
-        "name": "resummarize_meetings.py",
-        "kind": "file",
-        "path": "scripts/resummarize_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_render_summary.py",
-        "kind": "file",
-        "path": "tests/test_render_summary.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_resummarize_meetings.py",
-        "kind": "file",
-        "path": "tests/test_resummarize_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-templates.json",
-        "kind": "config",
-        "path": "assets/config-snapshot/meeting-templates.json",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "assets/config-snapshot/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.5.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.5.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.6.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.6.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.7.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.7.0.md",
-        "source": "derived"
-      },
-      {
         "name": "ui-improvements-plan.md",
         "kind": "doc",
         "path": "specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md",
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "2026-12-04-meeting-notes.md",
-        "kind": "doc",
-        "path": "meeting-notes/2026-12-04-meeting-notes.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -196,15 +110,87 @@
         "source": "derived"
       },
       {
-        "name": "File Path",
+        "name": "Implementation Plan",
         "kind": "proper_noun",
-        "path": "spec.md",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Perform",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Exact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Relaunch Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "only",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "What Was Built The",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The public skill repository named its meeting templates after one organization, so external readers saw branded template names in docs, scripts, snapshot data and test fixtures",
     "created_at": "2026-12-15T22:03:41Z",
-    "last_save_at": "2026-12-15T22:06:36.668Z",
+    "last_save_at": "2026-12-21T23:51:24.730Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +199,15 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d4a8ab6f5c9a4d51f3f6a5ef2a6fcb9ce2272da65fc90d572bcdf03ee66279f",
+    "source_fingerprint": "sha256:e4b019ef34f42d26ab1bdd2b89428acbf8c489a6e73cf106bb97072720902d8e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e73195c61f99082097634d29f3a076861866b00010e1ceb2f93cde8db0fe52e4",
-      "plan.md": "d86c2a21581a2ef1d79fc3d874246bb6ede71e33f23b12c13d66074996a7a9f1",
-      "tasks.md": "3cdd13925d6ed52baecc23d3ec2c5fcfb6fb1822c9859ceca804479f765cf15c",
-      "implementation-summary.md": "bc9ea38990e2a7f762e23a3ddd684c424af375ebb0bc38f1829180c9def26c53"
+      "spec.md": "bbe3c1f3f9c4da6bdce3c4401a525c68a78864477f913706332be9f001148bb7",
+      "plan.md": "0e9251c6606f2408cc458891f10b540e7d3256061dde3bb4a96ac74f1bfcf41c",
+      "tasks.md": "f27b683b1cf4bb5bf1c369d3faf9ad8eb40e4d0885bc42fc556d90cedfcfae92",
+      "implementation-summary.md": "d6f8df18c4b6058aa5d7ccb363b5b176c40173fb734c7ba0f71ed6d523bde0a9"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

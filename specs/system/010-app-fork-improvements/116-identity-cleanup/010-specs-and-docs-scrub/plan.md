@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 010: specs and docs scrub"
-description: "Rename the three spec folders and 26 tracked spec paths carrying the inherited name, rewrite every mention across specs, changelogs, notices, licence files, READMEs, catalogs, playbooks, assets, root scripts, .gitignore files, app/maintenance and tests with the shared deterministic map, reduce the inherited attribution in NOTICE, THIRD-PARTY-NOTICES and both LICENSE files to the MIT copyright line Copyright (c) 2026 Pranav Hari plus the full permission text with no project name and no Muesli-HQ link, keep every other third-party notice intact, scrub local working folder names and close with a done-check running both whole-tree zero-hit commands with only the named A10 blocked model source table exception."
+description: "Rename the three spec folders and 26 tracked spec paths carrying the inherited name, rewrite every mention across specs, changelogs, notices, licence files, READMEs, catalogs, playbooks, assets, root scripts, .gitignore files, app/maintenance and tests with the shared deterministic map, reduce the inherited attribution in NOTICE, THIRD-PARTY-NOTICES and both LICENSE files to the MIT copyright line Copyright (c) 2026 Pranav Hari plus the full permission text with no project name and no Oldname-HQ link, keep every other third-party notice intact, scrub local working folder names and close with a done-check running both whole-tree zero-hit commands with only the named A10 blocked model source table exception."
 trigger_phrases:
   - "specs and docs scrub plan"
   - "spec folder rename plan"
@@ -25,7 +25,7 @@ contextType: "implementation"
 | **Language** | Markdown, JSON, HTML, TSV, Swift tests, shell and Python checkers |
 | **Spec renames** | 3 folders, 26 files |
 | **Content scope** | 50578 occurrences in 2911 files at head `d0eb685a`, specs 22489 in 1167 files and outside specs 28089 in 1744 files |
-| **Licence rule** | MIT copyright line `Copyright (c) 2026 Pranav Hari` plus full permission text, no project name, no `Muesli-HQ` link, every other third-party notice intact |
+| **Licence rule** | MIT copyright line `Copyright (c) 2026 Pranav Hari` plus full permission text, no project name, no `Oldname-HQ` link, every other third-party notice intact |
 | **Branch** | `identity-010`, builds sequentially after 009 in packet 116 |
 | **Gate** | `scripts/app.sh` build, two full gate runs, four checkers, `check_licenses.sh`, `check_set.py`, strict validation and both whole-tree zero-hit commands |
 
@@ -68,7 +68,7 @@ One shared deterministic name map applies to every remaining file class in order
 
 - `scratch/scrub-map.tsv` holds every old token to new token row, shared with 002, 003, 007 and 009.
 - Three renamed spec folders with repaired `description.json` and `graph-metadata.json` and strict validation.
-- Rewritten specs, changelogs, READMEs, catalogs, playbooks, `sk-skilled-transcriber/` references, script docs and tests with anchors, links and facts preserved.
+- Rewritten specs, changelogs, READMEs, catalogs, playbooks, `sk-cli--skilled-transcriber/` references, script docs and tests with anchors, links and facts preserved.
 - `NOTICE`, `THIRD-PARTY-NOTICES`, `app/LICENSE`, root `LICENSE`, `app/NOTICE`, retained licence texts, `about-acknowledgements.swift` and `scripts/check_licenses.sh` reduced or updated per the credit rule.
 - `scratch/local-folder-map.tsv` and `scratch/orchestrator-folder-renames.md` for local working folder names.
 - `scripts/done-check.sh` with fragment-built old token, the named A10 blocked model source table exception filter and both whole-tree zero-hit commands.
@@ -87,7 +87,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. Record the baseline counts, the shared scrub map and the local folder map.
 2. Rename the three spec folders and their 26 paths with `git mv`, repair derived metadata and validate.
-3. Rewrite tests and fixtures, repository and skill scripts and GitHub files, docs, catalogs, playbooks, changelogs, notices, licence texts and specs under `sk-skilled-transcriber/`, `sk-code-skilled-transcriber/` and the repository root, then this child folder and the legacy rename map last.
+3. Rewrite tests and fixtures, repository and skill scripts and GitHub files, docs, catalogs, playbooks, changelogs, notices, licence texts and specs under `sk-cli--skilled-transcriber/`, `sk-code--skilled-transcriber/` and the repository root, then this child folder and the legacy rename map last.
 4. Reduce the inherited attribution with a block diff proof, update `check_licenses.sh` and acknowledgements, rerun build, checkers, gates and strict validation, record the final sweep and close on both zero-hit commands.
 <!-- /ANCHOR:phases -->
 

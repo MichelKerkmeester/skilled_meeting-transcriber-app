@@ -53,11 +53,11 @@ Put the operator's templates first, name each block for what it does with one li
 ### Measured Behavior
 
 ```text
-$ git show 51f7b1a2:app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift | grep -n 'hasPrefix("## ")\|MuesliListSectionHeader(title:\|muesliPage(wide: true)'
+$ git show 51f7b1a2:app/native/sources/native-app/meeting-templates-view.swift | grep -n 'hasPrefix("## ")\|TranscriberListSectionHeader(title:\|transcriberPage(wide: true)'
 181:            guard trimmed.hasPrefix("## ") else { return nil }
-475:            .muesliPage(wide: true)
-608:                MuesliListSectionHeader(title: "Starters")
-612:                MuesliListSectionHeader(title: "Custom")
+475:            .transcriberPage(wide: true)
+608:                TranscriberListSectionHeader(title: "Starters")
+612:                TranscriberListSectionHeader(title: "Custom")
 ```
 
 At the base the heading helper reads `## ` only, the page centres in the wide cap and Starters come first. REQ-001, REQ-002 and REQ-006 are met when the code commit lists Custom first, drops the wide-page frame and reads `### ` too.
@@ -97,14 +97,14 @@ At the base the heading helper reads `## ` only, the page centres in the wide ca
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | List order and note, Fallback tag, page alignment, the guided editor, chips, heading helper, outline preview, starter callouts, icon popover, Start from a starter on the Menu panel, and the pure helpers in `MeetingTemplatesPageLogic` |
-| `app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift` | New: `MuesliFormSectionHeader`, `MuesliCallout`, `MuesliTagGroup`, `MuesliInsertTag`, `MuesliPopoverTitle` |
-| `app/muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | New `MuesliMenuButton`, the Menu panel opened from a primary click |
-| `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | New `editorColumnMaxWidth` token, 760 points through `rem` |
-| `app/muesli-native/tests/muesli-tests/meeting-templates-guided-stack-tests.swift` | New `MeetingTemplatesGuidedStackTests` |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | New `57g` screen and `form-parts` gallery, updated 57 descriptions |
+| `app/native/sources/native-app/meeting-templates-view.swift` | List order and note, Fallback tag, page alignment, the guided editor, chips, heading helper, outline preview, starter callouts, icon popover, Start from a starter on the Menu panel, and the pure helpers in `MeetingTemplatesPageLogic` |
+| `app/native/sources/native-app/form-parts.swift` | New: `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle` |
+| `app/native/sources/native-app/item-context-menu.swift` | New `TranscriberMenuButton`, the Menu panel opened from a primary click |
+| `app/native/sources/native-app/design-system/tokens/theme.swift` | New `editorColumnMaxWidth` token, 760 points through `rem` |
+| `app/native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift` | New `MeetingTemplatesGuidedStackTests` |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | New `57g` screen and `form-parts` gallery, updated 57 descriptions |
 | `scripts/fork.sh` | `MeetingTemplatesGuidedStackTests` in `TEST_FILTERS` |
-| `app/design-system/README.md`, `muesli-design-system.html`, `styles/mapping.md` | The Guided Form entry |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Guided Form entry |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `references/templates-and-vocabulary.md` | Docs aligned with the page |
 | `app/assets/screenshots/` | Templates renders, the new `57g` screen and `form-parts` gallery |
 <!-- /ANCHOR:scope -->
@@ -149,7 +149,7 @@ At the base the heading helper reads `## ` only, the page centres in the wide ca
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Risk | A chip click moves focus | The token would append at the end instead of at the caret | A plain-style button takes no first responder on a click. The fallback still puts the token on its own line. Left for the operator's manual check |
-| Risk | The Menu panel from a primary click | The anchored presenter was built for secondary clicks | `MuesliMenuButton` reuses the registered region and its trigger path, which the context-menu key already uses |
+| Risk | The Menu panel from a primary click | The anchored presenter was built for secondary clicks | `TranscriberMenuButton` reuses the registered region and its trigger path, which the context-menu key already uses |
 | Risk | Copy drift | The helper and help lines could disagree with the summary call | The rule text comes from one constant and its wording mirrors `MeetingTemplateSkeleton.instructionBlock` |
 | Dependency | The 089 head | The branch starts after 089's gates passed | `51f7b1a2`, both 089 gates at 2957 tests |
 <!-- /ANCHOR:risks -->
@@ -164,12 +164,12 @@ The layout follows `mockups/option-a.html`. Values come from the design system o
 | Part | Values |
 |------|--------|
 | Page | `pageInset` 32 and `pageTop`, leading. List column 270 through `rem`, editor capped at `editorColumnMaxWidth` 760 |
-| Block header | `MuesliFormSectionHeader`: `headline` title, neutral "Optional" badge, metadata caption, `caption` help line |
-| Chips | `MuesliTagGroup`: metadata group title, 22 point tags in 11 medium fixed pitch on `surfacePrimary` with a `surfaceBorder` edge at `cornerSmall`, a 9 point sparkle on model chips |
-| Callouts | `MuesliCallout`: `backgroundRaised`, `surfaceBorder` edge, `cornerMedium`, semibold lead words |
-| Default switch | `muesliCard` at a 12 point inset, `callout` title, `caption` help, `muesliSwitch` |
-| Icon button | 36 point `raised` button, popover with `MuesliPopoverTitle` over the existing grid |
-| Start from a starter | `MuesliMenuButton`, quiet with a 9 point chevron, opening the Menu panel |
+| Block header | `TranscriberFormSectionHeader`: `headline` title, neutral "Optional" badge, metadata caption, `caption` help line |
+| Chips | `TranscriberTagGroup`: metadata group title, 22 point tags in 11 medium fixed pitch on `surfacePrimary` with a `surfaceBorder` edge at `cornerSmall`, a 9 point sparkle on model chips |
+| Callouts | `TranscriberCallout`: `backgroundRaised`, `surfaceBorder` edge, `cornerMedium`, semibold lead words |
+| Default switch | `transcriberCard` at a 12 point inset, `callout` title, `caption` help, `transcriberSwitch` |
+| Icon button | 36 point `raised` button, popover with `TranscriberPopoverTitle` over the existing grid |
+| Start from a starter | `TranscriberMenuButton`, quiet with a 9 point chevron, opening the Menu panel |
 
 Keyboard: Up and Down walk Custom then Starters. Tab reaches each chip and Space runs it. The menu button opens on Return or Space and the panel keeps its own keys.
 <!-- /ANCHOR:design -->

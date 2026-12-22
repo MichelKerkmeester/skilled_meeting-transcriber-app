@@ -1,10 +1,10 @@
 ---
 title: "Feature Specification: Phase 50: raycast-layout-chat"
-description: "The Chat page of the muesli Raycast redesign: no page title, a 48 point top bar with the chat crumb and title, history, New chat and the Chat and Terminal switch, and the composer's bottom line in the action bar style with Skills and model pickers and Send with one Command-Return key cap."
+description: "The Chat page of the Skilled Transcriber Raycast redesign: no page title, a 48 point top bar with the chat crumb and title, history, New chat and the Chat and Terminal switch, and the composer's bottom line in the action bar style with Skills and model pickers and Send with one Command-Return key cap."
 trigger_phrases:
   - "raycast layout chat"
   - "phase 50 raycast"
-  - "muesli chat page raycast"
+  - "Skilled Transcriber chat page raycast"
   - "chat send command return"
 importance_tier: "normal"
 contextType: "general"
@@ -24,12 +24,12 @@ contextType: "general"
 | **Priority** | P2 |
 | **Status** | Superseded: replaced by 070-chat-popover-redesign, closed on 2026-12-18 |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/050`, first at `31e36ad`, then moved to `855f64e`, `4391285` and finally `40385e5`, and handed back as `scratch/050.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/050`, first at `31e36ad`, then moved to `855f64e`, `4391285` and finally `40385e5`, and handed back as `scratch/050.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 50 |
 | **Predecessor** | 047-raycast-layout-fidelity |
 | **Successor** | None |
-| **Handoff Criteria** | The patch applies with `git apply --check` to a fresh `40385e5`, the gate passes twice, `fork.sh build` prints its `ok` line, the checkers hold the baseline and the changed screens sit beside the mockup in `~/muesli-recovery/050-work/sbs/` |
+| **Handoff Criteria** | The patch applies with `git apply --check` to a fresh `40385e5`, the gate passes twice, `fork.sh build` prints its `ok` line, the checkers hold the baseline and the changed screens sit beside the mockup in `~/transcriber-recovery/050-work/sbs/` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Chat page (screens 19 and 20): its top bar, the index without a page title, and the composer's bottom line on that page; their tests, screenshots and records. The floating Command-J composer keeps its look. People, Settings and Models are built by other designers and are not touched. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the Chat page (screens 19 and 20): its top bar, the index without a page title, and the composer's bottom line on that page; their tests, screenshots and records. The floating Command-J composer keeps its look. People, Settings and Models are built by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `40385e5`, which carries the fidelity pass, People, the review-fix pass and Settings and Models.
@@ -73,7 +73,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 ### In Scope
 - Top bar: one 48 point line with a gray "Chat ›" crumb and the chat title in a conversation, then history, New chat, a hairline and the Chat and Terminal switch on the right, drawn by the same keyed-segments view as the meeting header (Mist plate); the Terminal face gets the same bar.
-- Index (operator decision): a plain 48 point "Search chats…" bar that filters the saved chats; full-width 36 point one-line rows grouped Today, Yesterday and by day, title on the left and message count and date as gray accessories; up and down, Return opens, Command-K with Open chat, Rename (Command-R) and Delete chat (Control-X, confirmed) in coral; the list action bar under the composer; `MuesliEmptyState` with no chats.
+- Index (operator decision): a plain 48 point "Search chats…" bar that filters the saved chats; full-width 36 point one-line rows grouped Today, Yesterday and by day, title on the left and message count and date as gray accessories; up and down, Return opens, Command-K with Open chat, Rename (Command-R) and Delete chat (Control-X, confirmed) in coral; the list action bar under the composer; `TranscriberEmptyState` with no chats.
 - Composer bottom line on the page: @, context, question presets and attachments as gray icons on the left; Skills and model pickers as Raycast dropdown chips, a hairline and Send with one `⌘↵` key cap on the right; Stop with an `esc` cap in its place while an answer runs; the line stays drawn when the field is empty.
 - Only Command-Return sends, on the page and in the floating composer; Return types a new line (and still picks from an open suggestion list). Escape stops a streaming answer and otherwise still closes the floating panel.
 - Tests, renders of a conversation (19b), the index with saved chats (19c) and a streaming answer (19d), screenshots, user guide, catalog and playbook.
@@ -113,7 +113,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The comparison images in `~/muesli-recovery/050-work/sbs/` show the mockup, before and after.
+- **SC-001**: The comparison images in `~/transcriber-recovery/050-work/sbs/` show the mockup, before and after.
 - **SC-002**: `git apply --check` of `scratch/050.patch` exits 0 on a fresh `40385e5`.
 <!-- /ANCHOR:success-criteria -->
 

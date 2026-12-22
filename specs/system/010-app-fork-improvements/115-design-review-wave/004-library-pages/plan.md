@@ -25,11 +25,11 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by the gate wrapper at the build head |
 | **Design source** | `builds/audit-library/` with `AUDIT.md`, `DESIGN-NOTES.md`, `png/` and `project/` |
 | **Shared foundation** | Phase 011 shared search highlight, theme token, match count style and design-system components |
-| **Planning clone** | `/Users/michelkerkmeester/muesli-recovery/lanes/design-004/src`, branch `design-004` |
+| **Planning clone** | `/Users/michelkerkmeester/transcriber-recovery/lanes/design-004/src`, branch `design-004` |
 
 ### Overview
 
@@ -75,9 +75,9 @@ View plus pure layout logic, shared design-system components, thin mutation thro
 - **Dictations model and view.** `dictations-view.swift` owns the header, search state and action sections. `activity-list-layout.swift` owns the row words, notice and paste policy shared with the activity feed, so 004 keeps its changes narrow to dictation rows and does not rewrite the feed. `activity-list-components.swift` draws the row and details.
 - **Dictionary model and view.** `dictionary-list-layout.swift` owns columns, thresholds, selection logic and tag helpers. `dictionary-view.swift` draws the table, create row, action panel, bulk bar and tag editor. `dictionary-browser-views.swift` holds the picker and browser helpers. The compact rail scroll for W6 sits in `sidebar-view.swift` with its wiring in `dashboard-root-view.swift`, kept narrow so child 007 can build the 600 pt rail later.
 - **Templates model and view.** `meeting-templates-view.swift` owns `MeetingTemplatesPageLogic` and `TemplatesPage`. A new shared `Line-numbered editor` component draws the layout editor with gutter, line numbers and error line marking, mapping `MeetingTemplateSkeletonDiagnostic.range` to a line. A new shared `Sample notes preview` component draws the reading-type sample card. Draft state stays in the existing `Draft` model and is preserved across Edit and Preview switches.
-- **Shared search highlight.** The component, theme token and `MuesliMatchCount` style come from 011. 004 only passes terms and counts into them, deleting `DictionaryListLogic.highlightTerms`, `PeopleTable.highlightTerms`, the `highlight` parameters and the `SearchExcerptHighlight.attributed` calls in the 004 files.
+- **Shared search highlight.** The component, theme token and `TranscriberMatchCount` style come from 011. 004 only passes terms and counts into them, deleting `DictionaryListLogic.highlightTerms`, `PeopleTable.highlightTerms`, the `highlight` parameters and the `SearchExcerptHighlight.attributed` calls in the 004 files.
 - **Design system.** New or changed components get the A1 folder treatment under `app/design-system/components/<name>/` with their five-heading `README.md`, relative symlinks with Git mode 120000 to their real Swift files and dedicated gallery PNG, a dedicated gallery render, and a manifest entry whose `page` points at `components/<name>/README.md` and `gallery` stays extensionless. Updated entries for List row, Tag group, Editable table, Action bar and Notice, new entries for Line-numbered editor and Sample notes preview, their README entries, HTML specimens and DESIGN.md sections.
-- **Common actions.** People, Dictations, Dictionary and Templates action bars keep common actions visible and clickable beside `Actions` with its Command-K hint, expose the full command list through `MuesliActionPanel` and reserve Return for typing.
+- **Common actions.** People, Dictations, Dictionary and Templates action bars keep common actions visible and clickable beside `Actions` with its Command-K hint, expose the full command list through `TranscriberActionPanel` and reserve Return for typing.
 - **Board ledger.** The five 004 rows for Voices, Matches, Tags, Repair and Preview live in `../board-ledger.json`, set equal to the five approved source boards with source and render hashes, viewports, code SHA bound to the rendered tree, Pass side-by-side decisions and fixes covering REQ-001 to REQ-037.
 - **Tests and renders.** New named tests live in the existing People, activity, Dictionary, sidebar, Templates and design-system suites, including `DesignSystemCatalogTests` for the A1 folders, symlinks and gallery renders, plus `ScreenshotReferenceRenderTests` for the refreshed and new states and component galleries.
 
@@ -108,10 +108,10 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation, Docum
 |-----------|-------|-------|
 | Unit | People unnamed row label, compact count, editing bar, action copy, empty route | `PeopleTableTests`, `PeopleListLayoutTests`, `PeopleViewModelTests` |
 | Unit | Dictations period header, match highlighting and counts, action panel header and destination, tip dismissal | `ActivityRowTests`, `ActivityActionTests`, `ActivityKeyTests`, `ActivityHeaderTests` |
-| Unit | Dictionary create row alignment, Match wording, single Tags submenu, check gutter, count labels, tags count panel, reveal on create, narrow bar | `DictionaryTableTests`, `DictionaryBrowserTests`, `MuesliInlineTableTests` |
+| Unit | Dictionary create row alignment, Match wording, single Tags submenu, check gutter, count labels, tags count panel, reveal on create, narrow bar | `DictionaryTableTests`, `DictionaryBrowserTests`, `TranscriberInlineTableTests` |
 | Unit | Dictionary rail zoom targeting | `ResponsiveSidebarTests` |
 | Unit | Templates metadata line, instruction height, validation line mapping and repair, Go to error, preview mode and draft preserve, narrow header and focus, heading decision, Auto and starter copy | `MeetingTemplatesPageTests`, `MeetingTemplatesGuidedStackTests`, `MeetingTemplatePlaceholderTests` |
-| Unit | Design system manifest, A1 folders, symlinks, dedicated gallery renders, tokens, new components and shared highlight usage | `DesignSystemManifestTests`, `DesignSystemConventionTests`, `DesignTokenExportTests`, `DesignSystemComponentsTests`, `DesignSystemCatalogTests`, `MuesliSearchBarTests` |
+| Unit | Design system manifest, A1 folders, symlinks, dedicated gallery renders, tokens, new components and shared highlight usage | `DesignSystemManifestTests`, `DesignSystemConventionTests`, `DesignTokenExportTests`, `DesignSystemComponentsTests`, `DesignSystemCatalogTests`, `TranscriberSearchBarTests` |
 | Integration | Both full gate runs with the existing `TEST_FILTERS` suites at equal counts | `scripts/fork.sh` gate wrapper |
 | Action bars | Common actions stay visible and clickable with Command-K hints on People, Dictations, Dictionary and Templates | done-check leg 5 action bar checks, `PeopleListLayoutTests`, `ActivityActionTests`, `DictionaryBrowserTests`, `MeetingTemplatesPageTests` |
 | Board ledger | Five 004 rows in `../board-ledger.json` for Voices, Matches, Tags, Repair and Preview set equal to the approved boards | done-check leg 9, `scratch/side-by-side.md` |

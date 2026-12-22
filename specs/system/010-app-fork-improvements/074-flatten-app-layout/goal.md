@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Move the four packages under `muesli-app/native/` to the `app/` root, rename `muesli-app/` to `app/` with every path reference updated, and keep the design system beside the packages.
+**Objective:** Move the four packages under `transcriber-app/native/` to the `app/` root, rename `transcriber-app/` to `app/` with every path reference updated, and keep the design system beside the packages.
 
 ### Decisions
 
@@ -45,9 +45,9 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Runs as one item in the 010 parent's single `/deep:loop` graph loop. Open questions Q1 to Q6 take each question's proposed default; no edit rests on an unanswered question |
-| D2 | One-way decision held by this packet: the folder rename, `muesli-app/` becoming `app/` with the four packages moved to the `app/` root in the same release window as 078. The loop stops for the operator's go-ahead before it. The bundle ID change stays with 078, the history rewrite or new public repo stays with 080, and this packet deletes no user data |
-| D3 | Upstream Muesli is an ideas reference only and is never repinned again. This packet carries no repin decision, edits no repin tooling (`UPSTREAM.json`, `renames.json`, `fork-delta.txt`, repin-only tools and tests), and leaves their retirement to `076-retire-upstream-repin` |
-| D4 | Flatten `muesli-app/native/` into one `git mv` move commit then one reference commit, leaving no `muesli-app/native/` folder. `app/design-system/` stays beside the packages as the single docs home, `DESIGN.md` and `mapping.md` stay under `styles/` and the queued move is superseded, and `muesli-xcode/` stays a separate root folder. No Swift source, package, target, product or test name, app behavior, database, setting or meeting changes; completed spec packets and `~/muesli-recovery` are not rewritten, and the operator's uncommitted two-line edit in `styles/raycast/DESIGN.md` stays unstaged |
+| D2 | One-way decision held by this packet: the folder rename, `transcriber-app/` becoming `app/` with the four packages moved to the `app/` root in the same release window as 078. The loop stops for the operator's go-ahead before it. The bundle ID change stays with 078, the history rewrite or new public repo stays with 080, and this packet deletes no user data |
+| D3 | The upstream project is an ideas reference only and is never repinned again. This packet carries no repin decision, edits no repin tooling (`UPSTREAM.json`, `renames.json`, `fork-delta.txt`, repin-only tools and tests), and leaves their retirement to `076-retire-upstream-repin` |
+| D4 | Flatten `transcriber-app/native/` into one `git mv` move commit then one reference commit, leaving no `transcriber-app/native/` folder. `app/design-system/` stays beside the packages as the single docs home, `DESIGN.md` and `mapping.md` stay under `styles/` and the queued move is superseded, and `xcode/` stays a separate root folder. No Swift source, package, target, product or test name, app behavior, database, setting or meeting changes; completed spec packets and `~/transcriber-recovery` are not rewritten, and the operator's uncommitted two-line edit in `styles/raycast/DESIGN.md` stays unstaged |
 | D5 | Done on the final tree: `scripts/fork.sh build` prints its `ok` line, `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` passes twice, `validate.sh --strict` prints `RESULT: PASSED`, and the closing `/local-skilled-alignment` report-only run on the landed commits is recorded in `implementation-summary.md`. Landing: commit, push the public repo, AI Systems mirror and push, and a hidden install after the no-recording check where the app changed; Q6 takes no install unless the operator says otherwise |
 
 <!-- /ANCHOR:directive -->
@@ -57,12 +57,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `ls app/` lists `ai-elements-swift`, `cotypist-input-method`, `muesli-native`, `muesli-xcode` and `design-system`, and `ls muesli-app` and `ls app/native` each fail
+- [ ] `ls app/` lists `ai-elements-swift`, `cotypist-input-method`, `transcriber-native`, `xcode` and `design-system`, and `ls transcriber-app` and `ls app/native` each fail
 - [ ] Move commit `git diff --cached --summary` lists rename lines equal in count to moved files at 100 percent similarity with no content line changed, and `git log --follow` on one moved file reaches its old path
-- [ ] `bash scripts/fork.sh build` prints one `ok` line ending with the Shortcuts metadata check, and `xcodegen generate` ran from `app/muesli-xcode/` leaving `app/muesli-xcode/MuesliXcode.xcodeproj` present
+- [ ] `bash scripts/fork.sh build` prints one `ok` line ending with the Shortcuts metadata check, and `xcodegen generate` ran from `app/xcode/` leaving `app/xcode/TranscriberXcode.xcodeproj` present
 - [ ] `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` run twice from the final tree prints the test and suite counts captured before the move and no suite name is missing
 - [ ] `rg -n "native/" app/fork/conversion/exclusions.txt` returns nothing, `python3 -I -m unittest discover -s app/fork/conversion -p 'test_convention_check.py'` prints `OK`, the catalog, playbook and convention checkers each equal their phase 0 baseline, and `git diff --name-only` holds no repin-only path (`UPSTREAM.json`, `renames.json`, `fork-delta.txt`, repin-only tools and tests)
-- [ ] `rg -n "muesli-app/|src/native/" --glob '!specs/**'` returns only intended history lines, the two screenshot index files name the flattened paths and `check_set.py` prints `RESULT: PASS`, and `app/design-system/` is the single docs home with `DESIGN.md` and `mapping.md` under `styles/` and the operator's edit in `app/design-system/styles/raycast/DESIGN.md` unstaged
+- [ ] `rg -n "transcriber-app/|src/native/" --glob '!specs/**'` returns only intended history lines, the two screenshot index files name the flattened paths and `check_set.py` prints `RESULT: PASS`, and `app/design-system/` is the single docs home with `DESIGN.md` and `mapping.md` under `styles/` and the operator's edit in `app/design-system/styles/raycast/DESIGN.md` unstaged
 - [ ] `validate.sh --strict` on this packet prints `RESULT: PASSED`, a `/local-skilled-alignment` report-only run on the landed commits is recorded in `implementation-summary.md`, `references/history-and-open-items.md` gains a dated history row with `../spec.md` naming phase 074 and the seven packet documents agree on the counts, and `scripts/status.sh` prints no `FAIL` line after an install or the packet states that no install was taken
 <!-- /ANCHOR:completion -->
 

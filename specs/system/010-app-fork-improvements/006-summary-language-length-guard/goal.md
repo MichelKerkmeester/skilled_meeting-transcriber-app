@@ -45,7 +45,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | Both keys are config only, with no settings screen and no entry in `muesli-app/fork/settings.json`. `meeting_summary_output_language` is an empty string by default. `meeting_summary_max_transcript_characters` is 0 by default, and 0 or a negative value means no cap |
+| D1 | Both keys are config only, with no settings screen and no entry in `transcriber-app/fork/settings.json`. `meeting_summary_output_language` is an empty string by default. `meeting_summary_max_transcript_characters` is 0 by default, and 0 or a negative value means no cap |
 | D2 | The change sits once in `summarize` in `MeetingSummaryClient.swift`, not in the two prompt builders, and with both keys at their defaults the prompts are byte-identical to today's |
 | D3 | A cap sends at most the cap characters. The line `[... N characters omitted ...]` counts inside the cap and the kept text is 60 percent leading and 40 percent trailing around it. The cap writes one stderr line that states N and ends the notes with one line that states N |
 | D4 | The phase ends with a commit and push of its patch, which waits for the operator's go-ahead for this phase |
@@ -63,7 +63,7 @@ Frozen choices. Changing one is an amendment.
 - [x] Test `outputLanguageAppendsOneSentence` passes: the key set to `Dutch` makes the system prompt end with `Write the notes in Dutch.`. Evidence: `meeting-summary-client-tests.swift:2077`, AC-002 row, and `meeting-summary-client.swift:242-253,307`
 - [x] Tests `transcriptCapKeepsHeadAndTail` and `transcriptAtCapIsUnchanged` pass: a cap of 1,000 on a 5,000 character transcript sends 579 leading and 386 trailing characters with a marker naming 4035, 1,000 characters in all, and a 1,000 character transcript is sent unchanged. Evidence: AC-004 row, `meeting-summary-client-tests.swift:2111,2122`, and `meeting-summary-client.swift:255-271`
 - [x] `AppConfigTests` passes with the new asserts in `ModelsTests.swift`: a config without the keys decodes to an empty language and a cap of 0, and both keys survive an encode and decode round trip. Evidence: `models-tests.swift:1233-1234,1475-1476,1571-1572,1795-1796` and `models.swift:2433-2434,2660-2661,2981-2982`
-- [x] After `bash scripts/fork.sh build` ends with its `ok` line, `grep -caF meeting_summary_output_language "$HOME/Library/Caches/muesli-fork/stage/Muesli.app/Contents/MacOS/Muesli"` and the same for `meeting_summary_max_transcript_characters` each print 1 or more. Evidence: tasks.md T017 and T018 recorded the build ok line and both greps printing 1
+- [x] After `bash scripts/fork.sh build` ends with its `ok` line, `grep -caF meeting_summary_output_language "$HOME/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app/Contents/MacOS/Transcriber"` and the same for `meeting_summary_max_transcript_characters` each print 1 or more. Evidence: tasks.md T017 and T018 recorded the build ok line and both greps printing 1
 - [ ] After install point B and a backed-up `config.json`, a re-summarize with the language key set returns notes in that language, and with the key empty the notes come out as before. Operator item: the running-app check stays unticked in `scratch/user-check.txt`
 <!-- /ANCHOR:completion -->
 
@@ -85,7 +85,7 @@ and findings belong here.
 | Goal amended | Done | `create-goal-auto.yaml` run 2026-12-05 with operation `amend`, from the amended spec.md, plan.md, tasks.md and acceptance-criteria.md |
 | Patch 0008 implemented | Done | Gate printed `Test run with 152 tests in 2 suites passed` and `gate exit=0`, the whole list 456 tests in 18 suites, `bash scripts/fork.sh build` printed its `ok` line and both key names are in the staged binary. The install point B check and the commit wait |
 | D3 amended | The fix phase of packet 011 counts the marker inside the cap and ends capped notes with a notice line. Amended 2026-12-06 on the operator's approval D |
-| Packet records closed | Done | recC lane, 2026-12-18: six of seven completion boxes hold at HEAD (keys at `app/muesli-native/sources/muesli-native-app/models.swift:2433-2434,2660-2661,2981-2982`, language sentence and cap at `meeting-summary-client.swift:242-271,307,341`, feature record `app/fork/features.tsv:9`). The unchecked box is the operator's installed-app re-summarize check. Patch file `0008` was retired by `014-fork-model-switch` and the feature survives |
+| Packet records closed | Done | recC lane, 2026-12-18: six of seven completion boxes hold at HEAD (keys at `app/native/sources/native-app/models.swift:2433-2434,2660-2661,2981-2982`, language sentence and cap at `meeting-summary-client.swift:242-271,307,341`, feature record `app/fork/features.tsv:9`). The unchecked box is the operator's installed-app re-summarize check. Patch file `0008` was retired by `014-fork-model-switch` and the feature survives |
 
 ### Deviations and findings
 

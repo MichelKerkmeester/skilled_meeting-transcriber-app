@@ -69,7 +69,7 @@ def main() -> int:
 
     def file_of(name: str) -> str:
         component = by_gallery.get(name)
-        return f"`app/muesli-native/sources/muesli-native-app/{component['file']}`" if component and component.get("file") else ""
+        return f"`app/native/sources/native-app/{component['file']}`" if component and component.get("file") else ""
 
     tiers: dict[int, list[str]] = {1: [], 2: []}
     for name in sorted(names):
@@ -95,7 +95,7 @@ def main() -> int:
         f"pictures: {len(names)} component galleries, grouped by tier and stored under `dark/`",
         "font: Inter, bundled with the app; Phosphor icons for glyphs",
         "",
-        "Each picture is one gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`.",
+        "Each picture is one gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `TranscriberForcedInteractionState`.",
         "",
         "The component manifest in `app/design-system/components.json` names each component, its tier, its variants and its doc page under `app/design-system/components/`.",
         "",
@@ -109,7 +109,7 @@ def main() -> int:
             row = old_rows.get(name)
             state = (row[4] if row and len(row) >= 5 else "") or names[name][7] if len(names[name]) >= 8 else ""
             inputs = row[3] if row and len(row) >= 4 else "variants, sizes and forced states"
-            roles = row[5] if row and len(row) >= 6 else "MuesliTheme semantic roles and component tokens"
+            roles = row[5] if row and len(row) >= 6 else "TranscriberTheme semantic roles and component tokens"
             lines.append(
                 f"| {index} | {name} | {component_of(name)} | {file_of(name)} | {inputs} | {state} | {roles} | [dark](./dark/{name}.png) |"
             )

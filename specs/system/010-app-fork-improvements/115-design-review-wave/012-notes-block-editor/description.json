@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor",
-  "description": "Phase 012: always-editable notes block editor from the nine approved notes-editor boards and operator amendment A7, with a persistent Notes toolbar and narrow overflow, hover plus and grip handles, drag and cross-owner task moves, keyboard Move to, block action menu and slash inserter through MuesliActionPanel, selection bubble and Ask suggestion card, action item chips and owner groups, timestamp seek, visible page actions, transcript and meetings action bars, lossless Markdown round trip with a corpus test, TextKit 2 single-view engine decision with a spike first, undo, IME, VoiceOver, Reduce Motion and shared search highlight consumption, building after 001",
+  "description": "Phase 012: always-editable notes block editor from the nine approved notes-editor boards and operator amendment A7, with a persistent Notes toolbar and narrow overflow, hover plus and grip handles, drag and cross-owner task moves, keyboard Move to, block action menu and slash inserter through TranscriberActionPanel, selection bubble and Ask suggestion card, action item chips and owner groups, timestamp seek, visible page actions, transcript and meetings action bars, lossless Markdown round trip with a corpus test, TextKit 2 single-view engine decision with a spike first, undo, IME, VoiceOver, Reduce Motion and shared search highlight consumption, building after 001",
   "keywords": [
     "notes block editor",
     "always editable notes",

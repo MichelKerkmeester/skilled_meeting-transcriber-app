@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/043`, a clone of the nested repo at `250fa18` with `041.patch` committed locally as the base |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-043`, a copy of the 041 cache with its module caches removed |
-| **Work folder** | `~/muesli-recovery/043-work`: `bin/gate.sh`, `bin/render.sh`, `bin/docchecks.sh`, `bin/dispatch.sh`, `bin/run-batches.sh`, `bin/fix-anchors.py`, briefs, worker logs, gate logs, renders |
+| **Clone** | `~/transcriber-recovery/043`, a clone of the nested repo at `250fa18` with `041.patch` committed locally as the base |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-043`, a copy of the 041 cache with its module caches removed |
+| **Work folder** | `~/transcriber-recovery/043-work`: `bin/gate.sh`, `bin/render.sh`, `bin/docchecks.sh`, `bin/dispatch.sh`, `bin/run-batches.sh`, `bin/fix-anchors.py`, briefs, worker logs, gate logs, renders |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
@@ -51,9 +51,9 @@ Every decision the list makes is a pure function: selection moves and reconcilia
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `MuesliListSelection`: `moved` and `reconciled`, so a surviving item keeps the selection and a removed one hands it to the next survivor.
-- `MuesliKeyRouting`: arrows, Return and Escape become list commands only with no field focused, arrows also from a single-line field; Delete and plain typing are never taken; a command or control key becomes a shortcut unless the main menu owns it; a multi-line editor gives up only the keys it lists.
-- `MuesliActionPanelLogic`: word filter without case or accents, sections, the first enabled row, and shortcut lookup that skips disabled and menu-owned actions.
+- `TranscriberListSelection`: `moved` and `reconciled`, so a surviving item keeps the selection and a removed one hands it to the next survivor.
+- `TranscriberKeyRouting`: arrows, Return and Escape become list commands only with no field focused, arrows also from a single-line field; Delete and plain typing are never taken; a command or control key becomes a shortcut unless the main menu owns it; a multi-line editor gives up only the keys it lists.
+- `TranscriberActionPanelLogic`: word filter without case or accents, sections, the first enabled row, and shortcut lookup that skips disabled and menu-owned actions.
 - `TodayOverviewLogic`: cards for today from the meetings and the upcoming events, a recording live for 24 hours across midnight, events deduped against recorded meetings, the count line, the day window and the next-event line.
 - `MeetingsBottomEdge.layout`: which composer and bar each screen shows. `MeetingsListChrome` carries the bar and the requests between the dashboard and the list, so the composer stays one instance in the dashboard.
 <!-- /ANCHOR:architecture -->
@@ -78,7 +78,7 @@ Gate twice, build, checkers, render and review, packet docs, patch with `git app
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- `MuesliListSelectionTests`, `MuesliKeyRoutingTests` (with a collision check against `AppDelegate().standardMenus()`), `MuesliActionPanelTests`, `TodayOverviewTests` (grouping, empty day, midnight, live across midnight, filters, many meetings, durations), `MeetingsBottomEdgeTests` (layouts, chrome toggle, row accessories).
+- `TranscriberListSelectionTests`, `TranscriberKeyRoutingTests` (with a collision check against `AppDelegate().standardMenus()`), `TranscriberActionPanelTests`, `TodayOverviewTests` (grouping, empty day, midnight, live across midnight, filters, many meetings, durations), `MeetingsBottomEdgeTests` (layouts, chrome toggle, row accessories).
 - `WindowAppearanceTests` keeps the persistent composer and its draft across screens.
 - The full gate twice with a delta against the baseline.
 <!-- /ANCHOR:testing -->

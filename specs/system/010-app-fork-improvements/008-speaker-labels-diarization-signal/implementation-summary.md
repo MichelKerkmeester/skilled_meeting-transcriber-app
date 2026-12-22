@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:27Z"
       locatorKind: "transcript_path"
       version: 1
@@ -58,7 +58,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Patch `muesli-app/fork/patches/0010-system-diarization-failure-signal.patch` is saved and applied to the tree. When speaker labeling of system audio fails, `MeetingSession.swift` now catches the error, writes one stderr line that starts `[meeting] system diarization failed:` and appends one line with the time and the privacy-safe reason to `meeting-diarization-failures.log` in the Muesli support folder, with or without the diagnostics flag file. The writer lives in the new `SystemDiarizationFailureLog.swift`. No transcript label changes. `MeetingSessionDiagnostics.swift` and `TranscriptFormatter.swift` have no hunk.
+Patch `transcriber-app/fork/patches/0010-system-diarization-failure-signal.patch` is saved and applied to the tree. When speaker labeling of system audio fails, `MeetingSession.swift` now catches the error, writes one stderr line that starts `[meeting] system diarization failed:` and appends one line with the time and the privacy-safe reason to `meeting-diarization-failures.log` in the Skilled Transcriber support folder, with or without the diagnostics flag file. The writer lives in the new `SystemDiarizationFailureLog.swift`. No transcript label changes. `MeetingSessionDiagnostics.swift` and `TranscriptFormatter.swift` have no hunk.
 
 Four tests cover the writer: no flag file, append order, never throws and a multi-line description stays one line. The suites `MeetingSessionDiagnosticsTests` and `TranscriptFormatterTests` joined `TEST_FILTERS`, `markers.json` holds a marker for the patch and the fork README and the timeline carry the row.
 
@@ -101,7 +101,7 @@ The feature landed as fork patch 0010 on 2026-12-06, and packets 074, 076, 078 a
 
 | Check | Result |
 |-------|--------|
-| `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` | Present in the tree and in `scripts/fork.sh` `TEST_FILTERS`. Re-verified in code at `app/muesli-native/sources/muesli-native-app/meeting-session.swift:1083` and `system-diarization-failure-log.swift:10` on 2026-12-18 |
+| `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` | Present in the tree and in `scripts/fork.sh` `TEST_FILTERS`. Re-verified in code at `app/native/sources/native-app/meeting-session.swift:1083` and `system-diarization-failure-log.swift:10` on 2026-12-18 |
 | `bash scripts/fork.sh build` | Attempted in the recA lane for the divider-comment change. It stops at the first check because the screenshot index Head is stale on pristine HEAD too, before compiling. The two gate runs pass at HEAD |
 | Strict validation of this folder | `RESULT: PASSED` on 2026-12-18 in the recA lane |
 <!-- /ANCHOR:verification -->

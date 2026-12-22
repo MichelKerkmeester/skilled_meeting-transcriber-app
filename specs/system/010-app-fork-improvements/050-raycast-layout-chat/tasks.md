@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/050`. `W` is the work folder `~/muesli-recovery/050-work`.
+`C` is the clone `~/transcriber-recovery/050`. `W` is the work folder `~/transcriber-recovery/050-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -49,7 +49,7 @@ contextType: "general"
 - [x] T013 Tests (`chat-page-mode-tests.swift`) and the 19b conversation render (`screenshot-reference-render-tests.swift`).
 - [x] T014 User guide, catalog and playbook; the quick-actions anchor moved to line 1050.
 - [x] T015 Screenshots: 19 and 20 redrawn, 19b added, index and contact sheet updated.
-- [x] T016 Review fixes: shared `MuesliKeyedSegments` for both switches, only Command-Return sends (page and floating), Escape stops a streaming answer, `MuesliEmptyState` on the empty index (`muesli-keyed-segments.swift`, `meeting-detail-view.swift`, `chat-terminal-page.swift`, `meeting-chat-view.swift`).
+- [x] T016 Review fixes: shared `TranscriberKeyedSegments` for both switches, only Command-Return sends (page and floating), Escape stops a streaming answer, `TranscriberEmptyState` on the empty index (`transcriber-keyed-segments.swift`, `meeting-detail-view.swift`, `chat-terminal-page.swift`, `meeting-chat-view.swift`).
 - [x] T018 Index list (operator decision): search bar, day sections, rows with counts and dates, keys, Command-K actions, action bar; message counts in the store (`chat-index-layout.swift`, `meeting-chat-view.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-store.swift`).
 - [x] T019 Renders 19e (twelve chats) and 19f (search); five tests for the list.
 - [x] T020 Second review fixes: a page key monitor stops a streaming answer on Escape outside the composer (test `pageEscapeStopsAnswer`); closing the action panel keeps the caret in the composer; render 19g with the panel open; fixture chats dated from the fixed fixture day with the list's now pinned; the time instead of the date under Today; the preset search drawn as typed text. Verify: `W/r403/gate3.log` and `gate4.log` pass; 19g shows coral Delete with `⌘R` and `⌃X`.
@@ -137,7 +137,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret, real person or real meeting in code, docs or pictures; the conversation is fixture text
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

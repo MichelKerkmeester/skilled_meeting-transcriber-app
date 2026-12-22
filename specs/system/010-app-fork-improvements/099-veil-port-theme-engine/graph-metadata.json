@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "Our app has one dark appearance",
     "created_at": "2026-12-18T21:15:34.434Z",
-    "last_save_at": "2026-12-18T21:15:34.459Z",
+    "last_save_at": "2026-12-22T09:40:12.021Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:219a7eeec0d3e669ac50d27e16edc11de1b3199f8b5fe5b32c98b5725c3aa6af",
+    "source_fingerprint": "sha256:820a4d80d706fc00dd1e5198608d25b306c1d5bcad5000d517045856229c760e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9c10920332f3c8c6cf0a579e78d038ef21543c70dac52c57a243b56577997445",
+      "spec.md": "04ae01fb8a2fd865f5b962c226bc226edede183c90d3c164d90872a9c3c08029",
       "plan.md": "c67cf265b77b5a7e1ffe6b6ad65ab0c93a478f9fd401d6c2a5e2a748210ce90f",
-      "tasks.md": "d401eaf46d64bf02830780b5f9a215d20e4283bbb7344fe7d96752a3a717bc54"
+      "tasks.md": "63a245eb259393cb13c7329d6019f6187885c45e561276a72c60d16809bb9d87"
     },
     "last_active_child_id": null,
     "last_active_at": null

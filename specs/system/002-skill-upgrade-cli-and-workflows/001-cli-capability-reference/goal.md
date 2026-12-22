@@ -16,7 +16,7 @@ _memory:
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "muesli-skill-upgrade-2026-12-01"
+      session_id: "transcriber-skill-upgrade-2026-12-01"
       parent_session_id: null
     completion_pct: 100
     open_questions: []
@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Give an agent every muesli-cli capability, with its output contract and whether this setup allows it.
+**Objective:** Give an agent every transcriber-cli capability, with its output contract and whether this setup allows it.
 
 ### Decisions
 
@@ -41,7 +41,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The installed `muesli-cli spec` outranks the reference; the reference says so and names the version it was checked against |
+| D1 | The installed `transcriber-cli spec` outranks the reference; the reference says so and names the version it was checked against |
 | D2 | Time Turner and captures commands are listed as off, with the 2026-11-28 decision as the reason |
 
 <!-- /ANCHOR:directive -->

@@ -42,11 +42,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/054.patch",
-      "muesli-app/design-system/styles/raycast/DESIGN.md",
-      "scripts/fork.sh",
-      "muesli-app/changelog/v0.8.6-fork.1.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -77,30 +73,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "054.patch",
-        "kind": "file",
-        "path": "scratch/054.patch",
-        "source": "derived"
-      },
-      {
-        "name": "DESIGN.md",
-        "kind": "doc",
-        "path": "muesli-app/design-system/styles/raycast/DESIGN.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v0.8.6-fork.1.md",
-        "kind": "doc",
-        "path": "muesli-app/changelog/v0.8.6-fork.1.md",
         "source": "derived"
       },
       {
@@ -192,11 +164,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Each list screen built its own search field from the shared pieces, so small differences crept in, and Escape did different things on different screens",
     "created_at": "2026-12-12T19:05:00.000Z",
-    "last_save_at": "2026-12-14T19:59:24.099Z",
+    "last_save_at": "2026-12-21T23:51:01.348Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +202,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f0eb85c41a7876f0ef96552ae3001a71d912177a9b79a4898ee16f8ead1e5a95",
+    "source_fingerprint": "sha256:c1d3e2832c3e709575201a3760e4e644a9da829723a348c559151c23aff6bf77",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dca7bbd7e746b431de1b4c0d8256c438e6cdb9d0490b7b7ab37e0267fa771e20",
-      "plan.md": "876496287e3c75ce286197473cfb6af5b1263c0d8d43c7ad1d07d5537a3741f9",
-      "tasks.md": "8ad0da8676387780f0228a6aaa28f4c26582b76d79b0788dee6912f5e134d605",
-      "implementation-summary.md": "86bd958ed993a824762d1b634e43045d64c28c68d4dcad3e1204c91fcbe6ad0e"
+      "spec.md": "d29bfa553d520a96e68fc70ec9adac176e4daacd9a806d9e64908b573987922a",
+      "plan.md": "09294fc6b37e821960219fa4922a7756f04a04be54b154f9d3dd8575ca896ecf",
+      "tasks.md": "304a5154883a29fdbae8a79a6d459bbeac871bce9ac1b6c94ff914cdb694ff2f",
+      "implementation-summary.md": "439ec70a37aea071241338240e4319aed9fec8d2e400c3e4030eb341451b9e89"
     },
     "last_active_child_id": null,
     "last_active_at": null

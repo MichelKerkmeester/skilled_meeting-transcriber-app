@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md",
-      "scripts/fork.sh"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "Our app has no widgets",
     "created_at": "2026-12-18T21:15:47.031Z",
-    "last_save_at": "2026-12-18T21:15:47.031Z",
+    "last_save_at": "2026-12-22T09:40:11.992Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:2fcd33a3462ea294b50dfd2fe50efcd98c87fff4c29ee7ccfeda3e464f27707c",
+    "source_fingerprint": "sha256:976fc27a6fc777a8a2e5fb3d74985eb7325c09b4a3de95e5021e095949a67a3f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ba8a973b4b73a2b2a1f299d6328081e65813bb14de99ddb76fc7fde90a57fba5",
+      "spec.md": "69d3cf25123885eba2b9c470dadb4391c917d7caf0ba3456b847de66103eac51",
       "plan.md": "5730b6ca22ba065d4f0d85f7aef49831f16251ca8fea665f30e9ef3983fb9303",
-      "tasks.md": "59ae8fe9fdaa9b93cc3231259001750bc639fb53220ade2c60a7b11dce062c2d"
+      "tasks.md": "15caa229381485143d0c996b906d1cbb45889ff7956e54cc8c06f4fe1c8cc884"
     },
     "last_active_child_id": null,
     "last_active_at": null

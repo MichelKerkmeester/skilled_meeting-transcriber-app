@@ -11,10 +11,10 @@
   },
   "derived": {
     "trigger_phrases": [
-      "muesli component render sheet",
-      "muesli components catalog screen",
-      "muesli component render sheet plan",
-      "muesli component render sheet tasks",
+      "Skilled Transcriber component render sheet",
+      "Skilled Transcriber components catalog screen",
+      "Skilled Transcriber component render sheet plan",
+      "Skilled Transcriber component render sheet tasks",
       "packet goal",
       "durable directive",
       "completion criteria",
@@ -22,7 +22,8 @@
       "005-catalog implementation summary"
     ],
     "key_topics": [
-      "muesli",
+      "skilled",
+      "transcriber",
       "component",
       "render",
       "sheet",
@@ -32,8 +33,7 @@
       "plan",
       "tasks",
       "packet",
-      "goal",
-      "durable"
+      "goal"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -82,6 +82,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -101,12 +107,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -142,12 +142,6 @@
         "source": "derived"
       },
       {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -178,21 +172,27 @@
         "source": "derived"
       },
       {
-        "name": "Phase 3: Verification",
-        "kind": "heading",
-        "path": "tasks.md",
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
         "source": "derived"
       },
       {
-        "name": "Decisions Frozen",
-        "kind": "proper_noun",
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
         "path": "goal.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The screenshot reference suite draws 27 component galleries, and the contact sheet shows them, but hover, press and keyboard focus are state each control keeps to itself, so no picture shows them, and nothing fails when a new component ships without a gallery or a doc page",
     "created_at": "2026-12-13T16:50:14Z",
-    "last_save_at": "2026-12-19T03:19:47.082Z",
+    "last_save_at": "2026-12-21T23:51:06.885Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +202,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:85a6fe9390711d7bf1d4c2bfda4a8f48545ff308a97ea0e6bc52c5e06aff0c2c",
+    "source_fingerprint": "sha256:7eee0126db625f6da61a1de73a060e5e95a2c82f04dc88cc1a8723d0c16dabbd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "291224e2941a995a62c87d21aac615cbf2ae7cf3bffd01815c0f72a882d35335",
-      "plan.md": "20a900c5db6ba6179780816689fe7aa6c85b6d258a9284b087e2efc789807936",
-      "tasks.md": "6c2aaa24e96a8ea74a8338f4865710f120dbdea185abfcbac22c59d71a95282c",
-      "implementation-summary.md": "84ad2ca35878d6940e088f5b7d07a01dbe53036a3899fed85a08c246d858f34f"
+      "spec.md": "f0b3925f0f9fff0d19ac827f807bb9471349871769e1c73e951478aa4c131955",
+      "plan.md": "53801422835d3602bfdc8d684503d467906b15919a0c141ed4418f163c7a0351",
+      "tasks.md": "6ff0dbe196394963cb07af6dde82e222f1f179bdfbfe4e73812d0ef690a9d987",
+      "implementation-summary.md": "c91cf1d51711ec332ea37ed153e00cb4f1e11f3f931dcc23498176e31162645f"
     },
     "last_active_child_id": null,
     "last_active_at": null

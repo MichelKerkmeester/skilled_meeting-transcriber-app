@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 3: Molecules"
 description: "Rows, headers, search bars, menus, notices and empty states are shared in some screens and rewritten in others: 14 custom row structs, two drifting pane headers and four separate notice views. This phase gives each molecule one shared form."
 trigger_phrases:
-  - "muesli molecule components"
-  - "muesli rows headers notices"
+  - "Skilled Transcriber molecule components"
+  - "Skilled Transcriber rows headers notices"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3** of the Muesli component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 3** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Molecules only. The action bar, action panel, player and cards wait for phase 004.
 
@@ -44,16 +44,16 @@ This is **Phase 3** of the Muesli component library and design system setup spec
 - Operator decision on one notice model (research.md section 7, decision 7)
 
 **Deliverables**:
-- `MuesliListRow` extended with the variants custom rows need
-- `MuesliPaneHeader` replacing both pane headers
-- `MuesliNotice` with info, success, failure and progress styles
+- `TranscriberListRow` extended with the variants custom rows need
+- `TranscriberPaneHeader` replacing both pane headers
+- `TranscriberNotice` with info, success, failure and progress styles
 - Shared menu label and scope chip
 - Doc pages per molecule
 
 **Acceptance criteria**:
-1. `MuesliPaneHeader` replaces `ModelsPaneHeader` and `PeoplePaneHeader`, and both old struct names are gone.
-2. One `MuesliNotice` model replaces the four notice views and still feeds the action-bar toast.
-3. Each of the 14 custom row structs either uses `MuesliListRow` or is documented with the reason it stays custom.
+1. `TranscriberPaneHeader` replaces `ModelsPaneHeader` and `PeoplePaneHeader`, and both old struct names are gone.
+2. One `TranscriberNotice` model replaces the four notice views and still feeds the action-bar toast.
+3. Each of the 14 custom row structs either uses `TranscriberListRow` or is documented with the reason it stays custom.
 4. Every main-window `Menu` label uses the shared menu label modifier or is allowlisted.
 5. Each molecule has a gallery and a doc page.
 <!-- /ANCHOR:phase-context -->
@@ -64,7 +64,7 @@ This is **Phase 3** of the Muesli component library and design system setup spec
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`MuesliListRow` has 8 call sites while 14 custom row structs in 11 files draw their own rows. `ModelsPaneHeader` and `PeoplePaneHeader` are one header written twice and already differ in padding and subtitle ink. Toasts are a string on the action bar while `ActivityNoticeView`, `ModelsUpdateNotice`, `PeopleErrorNotice` and `MeetingPreparationBanner` each draw a notice their own way, and 35 `Menu` sites style their labels by hand.
+`TranscriberListRow` has 8 call sites while 14 custom row structs in 11 files draw their own rows. `ModelsPaneHeader` and `PeoplePaneHeader` are one header written twice and already differ in padding and subtitle ink. Toasts are a string on the action bar while `ActivityNoticeView`, `ModelsUpdateNotice`, `PeopleErrorNotice` and `MeetingPreparationBanner` each draw a notice their own way, and 35 `Menu` sites style their labels by hand.
 
 ### Purpose
 One shared row, section header, pane header, search bar, scope chip, menu label, notice and empty state, each consumed by every screen that shows that part.
@@ -72,7 +72,7 @@ One shared row, section header, pane header, search bar, scope chip, menu label,
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `muesli-app/native/muesli-native/sources/muesli-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
 $ grep -nE "struct (ModelsPaneHeader|PeoplePaneHeader|ModelsStatusChip|ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)\b" *.swift
 activity-list-layout.swift:430:struct ActivityNoticeView: View {
@@ -90,11 +90,11 @@ people-view.swift:1060:struct PeopleErrorNotice: View {
 ## 3. SCOPE
 
 ### In Scope
-- Extend `MuesliListRow` and its accessory enum so the custom rows can move onto it, or document why a row stays custom.
-- Replace `ModelsPaneHeader` and `PeoplePaneHeader` with one `MuesliPaneHeader` reading `paneTitle`.
-- Create `MuesliNotice` and move the four notice views and the action bar toast onto it.
+- Extend `TranscriberListRow` and its accessory enum so the custom rows can move onto it, or document why a row stays custom.
+- Replace `ModelsPaneHeader` and `PeoplePaneHeader` with one `TranscriberPaneHeader` reading `paneTitle`.
+- Create `TranscriberNotice` and move the four notice views and the action bar toast onto it.
 - Unify menu labels and the scope chip as one documented modifier.
-- Keep `MuesliEmptyState`, `MuesliSearchBar` and settings rows, moving them into the molecules folder with doc pages.
+- Keep `TranscriberEmptyState`, `TranscriberSearchBar` and settings rows, moving them into the molecules folder with doc pages.
 
 ### Out of Scope
 - Organisms such as the action panel - phase 004
@@ -104,11 +104,11 @@ people-view.swift:1060:struct PeopleErrorNotice: View {
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Split | Row, headers, scope chip to their own files |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/models-list-layout.swift` | Modify | Pane header, notice, row onto shared molecules |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift` | Modify | Pane header onto `MuesliPaneHeader` |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Modify | Notice onto `MuesliNotice` |
-| `muesli-app/native/muesli-native/sources/muesli-native-app/people-view.swift` | Modify | Error notice onto `MuesliNotice` |
+| `transcriber-app/native/sources/native-app/list-components.swift` | Split | Row, headers, scope chip to their own files |
+| `transcriber-app/native/sources/native-app/models-list-layout.swift` | Modify | Pane header, notice, row onto shared molecules |
+| `transcriber-app/native/sources/native-app/person-voice-detail-view.swift` | Modify | Pane header onto `TranscriberPaneHeader` |
+| `transcriber-app/native/sources/native-app/activity-list-layout.swift` | Modify | Notice onto `TranscriberNotice` |
+| `transcriber-app/native/sources/native-app/people-view.swift` | Modify | Error notice onto `TranscriberNotice` |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -121,9 +121,9 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | One pane header | `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing |
-| REQ-002 | One notice model | `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing |
-| REQ-003 | Custom rows accounted for | Each of the 14 custom row structs either uses `MuesliListRow` or is listed in the row doc page with the reason it stays custom |
+| REQ-001 | One pane header | `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' transcriber-app/native/sources/native-app` prints nothing |
+| REQ-002 | One notice model | `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' transcriber-app/native/sources/native-app` prints nothing |
+| REQ-003 | Custom rows accounted for | Each of the 14 custom row structs either uses `TranscriberListRow` or is listed in the row doc page with the reason it stays custom |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -148,7 +148,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | `MuesliActionBar` toast string | Notice model must still feed the bar | Give the bar a `MuesliNotice?` in place of `toast: String?` |
+| Dependency | `TranscriberActionBar` toast string | Notice model must still feed the bar | Give the bar a `TranscriberNotice?` in place of `toast: String?` |
 | Risk | Row variants grow into a configuration knot | Med | Cap the row API at the Raycast accessory model; a row that needs more stays a documented custom view |
 <!-- /ANCHOR:risks -->
 

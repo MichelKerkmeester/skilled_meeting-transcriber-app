@@ -23,13 +23,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
-| **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/muesli-recovery/q061-work/bin/gate.sh` |
-| **Clone** | `~/muesli-recovery/land/q112/src`, branch `q112` from the o109 head `40697b68` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
+| **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` |
+| **Clone** | `~/transcriber-recovery/land/q112/src`, branch `q112` from the o109 head `40697b68` |
 
 ### Overview
 
-`meetings-list-layout.swift` holds the pure rules: the All meetings place, the merged columns, the date sections, the default view, the picked view and the migration. `meetings-folder-browser.swift` holds the views: the one-row `MuesliPathBar`, the columns and the Up next line. `muesli-person-card.swift` is new and holds the browser metrics, the avatar stack, the person trigger and the person card. `meetings-view.swift` composes the page and routes keys, people links and the person filter. `sidebar-view.swift` drops the folder tree. Tests live in `meetings-folder-browser-tests.swift`.
+`meetings-list-layout.swift` holds the pure rules: the All meetings place, the merged columns, the date sections, the default view, the picked view and the migration. `meetings-folder-browser.swift` holds the views: the one-row `TranscriberPathBar`, the columns and the Up next line. `person-card.swift` is new and holds the browser metrics, the avatar stack, the person trigger and the person card. `meetings-view.swift` composes the page and routes keys, people links and the person filter. `sidebar-view.swift` drops the folder tree. Tests live in `meetings-folder-browser-tests.swift`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -53,11 +53,11 @@ contextType: "implementation"
 ## 3. ARCHITECTURE
 
 - **Places.** `MeetingsFolderLocation` gains `.all`. `.library` is the root, whose entries pin All meetings and Unfiled above the top-level folders. `FolderBrowserLogic.columns` always starts with the root column and adds one column per level.
-- **Sections.** `FolderBrowserLogic.sections` groups rows by day, or by This week, Last week, Earlier in the month and month inside a folder. The view draws them through `MuesliListSectionHeader`.
+- **Sections.** `FolderBrowserLogic.sections` groups rows by day, or by This week, Last week, Earlier in the month and month inside a folder. The view draws them through `TranscriberListSectionHeader`.
 - **Default view.** `FolderBrowserSettings.pickedView` is nil until the person picks. The page passes the main width and the zoom to `defaultView(width:zoom:)` on every render, so resize and zoom re-resolve it.
 - **Migration.** `MeetingsFolderBrowserMemory.migrate` re-encodes the store once behind the `.responsive` marker. The old `view` key is not decoded, so only the view is lost.
-- **Header.** `MuesliPathBar(crumbs:meta:history:onBack:onForward:menuSections:controls:)` replaces the location row and the foot path bar.
-- **People.** `browserParticipants` reads each meeting's people with person ids through the People identity union. `personLinks` builds a `MuesliPersonLink` per person with the card, the People route through `AppState.peopleDestination`, the filter and the rename. The card is a Menu panel request with a header slot.
+- **Header.** `TranscriberPathBar(crumbs:meta:history:onBack:onForward:menuSections:controls:)` replaces the location row and the foot path bar.
+- **People.** `browserParticipants` reads each meeting's people with person ids through the People identity union. `personLinks` builds a `TranscriberPersonLink` per person with the card, the People route through `AppState.peopleDestination`, the filter and the rename. The card is a Menu panel request with a header slot.
 <!-- /ANCHOR:architecture -->
 
 ---

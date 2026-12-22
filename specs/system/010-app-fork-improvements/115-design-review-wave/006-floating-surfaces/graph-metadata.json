@@ -83,21 +83,21 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/manual.md",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-      "app/muesli-native/tests/muesli-tests/floating-surfaces-tests.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/tests/transcriber-tests/floating-surfaces-tests.swift",
       "app/design-system/DESIGN.md",
       "app/ARCHITECTURE.md",
       "app/design-system/components.json",
       "app/design-system/README.md",
       "app/changelog/v0.1.1.0.md",
-      "scripts/fork.sh",
-      "scratch/check-set.log",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/validate.log"
+      "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+      "scripts/done-check.sh",
+      "app/native/sources/native-app/design-system/organisms/call-notice.swift",
+      "app/native/sources/native-app/meeting-notification-controller.swift",
+      "app/native/sources/native-app/meeting-capture-mode-control.swift",
+      "app/native/sources/native-app/notch-indicator-controller.swift",
+      "app/native/sources/native-app/notch-instruction-preview.swift",
+      "app/native/sources/native-app/recording-indicator-style-picker.swift"
     ],
     "entities": [
       {
@@ -131,21 +131,15 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-controller.swift",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "app/native/sources/native-app/controller.swift",
         "source": "derived"
       },
       {
         "name": "floating-surfaces-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/floating-surfaces-tests.swift",
+        "path": "app/native/tests/transcriber-tests/floating-surfaces-tests.swift",
         "source": "derived"
       },
       {
@@ -179,45 +173,51 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "board-ledger.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
-        "name": "check-set.log",
+        "name": "call-notice.swift",
         "kind": "file",
-        "path": "scratch/check-set.log",
+        "path": "app/native/sources/native-app/design-system/organisms/call-notice.swift",
         "source": "derived"
       },
       {
-        "name": "build.log",
+        "name": "meeting-notification-controller.swift",
         "kind": "file",
-        "path": "scratch/build.log",
+        "path": "app/native/sources/native-app/meeting-notification-controller.swift",
         "source": "derived"
       },
       {
-        "name": "gate1.log",
+        "name": "meeting-capture-mode-control.swift",
         "kind": "file",
-        "path": "scratch/gate1.log",
+        "path": "app/native/sources/native-app/meeting-capture-mode-control.swift",
         "source": "derived"
       },
       {
-        "name": "gate2.log",
+        "name": "notch-indicator-controller.swift",
         "kind": "file",
-        "path": "scratch/gate2.log",
+        "path": "app/native/sources/native-app/notch-indicator-controller.swift",
         "source": "derived"
       },
       {
-        "name": "render.log",
+        "name": "notch-instruction-preview.swift",
         "kind": "file",
-        "path": "scratch/render.log",
+        "path": "app/native/sources/native-app/notch-instruction-preview.swift",
         "source": "derived"
       },
       {
-        "name": "validate.log",
+        "name": "recording-indicator-style-picker.swift",
         "kind": "file",
-        "path": "scratch/validate.log",
+        "path": "app/native/sources/native-app/recording-indicator-style-picker.swift",
         "source": "derived"
       },
       {
@@ -247,7 +247,7 @@
     ],
     "causal_summary": "The floating surfaces are the app's least consistent layer",
     "created_at": "2026-12-19T08:30:00Z",
-    "last_save_at": "2026-12-19T22:47:07.389Z",
+    "last_save_at": "2026-12-21T23:51:17.883Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -257,13 +257,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8428ee8032c7b988d3dc052ab7f42e9a2e5b24e688c84b4359383bd1c9365c97",
+    "source_fingerprint": "sha256:eae4931e17f51c1d4c29ef20a248bc60b4c500cc8c62eeda74adeb0b2bf00e2f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0ad691d1b1682261238c84fa4a2e0cc910db1c7dbd4c4fda013fc7adee3e30a4",
-      "plan.md": "c39c1c6fba9fb7cf29b1e60038308d637bf32af8d26c75f8e275e4d10ffe4f13",
-      "tasks.md": "459851d41f2521c8ebcc24a5453eb2a171c7231b4d98a68e7eef4fd112bb3c87",
-      "implementation-summary.md": "12981f3d683fdd7f25cbe8526b0c11577dca0befd75b51a41fc48b31851d61b9"
+      "spec.md": "202f7b8f31b05eafdb03ba6dd7de1688107cb15a4d92898b4eb43f0027806a40",
+      "plan.md": "deed3c9797128a9acb0ab775d30c4d9f6f7ca22ee6088d21580d77c436db49c2",
+      "tasks.md": "8f9e8234af69e0581caa4dec42e8eb5ebef58de58c7d78ba3f015cd59dd29c65",
+      "implementation-summary.md": "20a93b01a2710eee7065d04f80653e22d7c292afd8c03f6c9921fbf25ca42221"
     },
     "last_active_child_id": null,
     "last_active_at": null

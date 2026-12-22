@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-Shell variables: `S` is `muesli-app/native/muesli-native/sources`, `T` is `muesli-app/native/muesli-native/tests/muesli-tests` and `SK` is `specs/system/010-app-fork-improvements/030-agent-terminal/003-privacy-guardrails`. Run every command from the repository root.
+Shell variables: `S` is `transcriber-app/native/sources`, `T` is `transcriber-app/native/tests/transcriber-tests` and `SK` is `specs/system/010-app-fork-improvements/030-agent-terminal/003-privacy-guardrails`. Run every command from the repository root.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,9 +34,9 @@ Shell variables: `S` is `muesli-app/native/muesli-native/sources`, `T` is `muesl
 ## Phase 1: Setup
 
 <!-- agent: direct | deps: [] | touched-files: ["SK/scratch/baseline.txt"] -->
-- [x] T001 Confirm phase 002 is committed and record the start commit and the gate count (`SK/scratch/baseline.txt`). Verify: `git log --oneline -1 -- "$S/muesli-native-app/agent-terminal-screen.swift"` prints a commit and `rg -c 'tests in .* suites' "$SK/scratch/baseline.txt"` prints 1. Evidence: start commit `2a15bfa9`, baseline 3179 tests in 290 suites (the earlier t030 run at this head with the 15 guardrail tests read 3194 in 291), recorded in `scratch/baseline.txt`.
+- [x] T001 Confirm phase 002 is committed and record the start commit and the gate count (`SK/scratch/baseline.txt`). Verify: `git log --oneline -1 -- "$S/native-app/agent-terminal-screen.swift"` prints a commit and `rg -c 'tests in .* suites' "$SK/scratch/baseline.txt"` prints 1. Evidence: start commit `2a15bfa9`, baseline 3179 tests in 290 suites (the earlier t030 run at this head with the 15 guardrail tests read 3194 in 291), recorded in `scratch/baseline.txt`.
 <!-- agent: direct | deps: [T001] | touched-files: ["SK/scratch/private-mode-readers.txt"] -->
-- [x] T002 List where private mode is read for the sidebar and the route (`SK/scratch/private-mode-readers.txt`). Verify: `rg -n 'privateMode' "$S/muesli-native-app/sidebar-view.swift" "$S/muesli-native-app/dashboard-root-view.swift"` output is copied into the file, with the line at `dashboard-root-view.swift:114` among them. Evidence: `sidebar-view.swift:861`, `sidebar-view.swift:894` and `dashboard-root-view.swift:594` (the route line moved from 114 since the plan was written), saved in `scratch/private-mode-readers.txt`.
+- [x] T002 List where private mode is read for the sidebar and the route (`SK/scratch/private-mode-readers.txt`). Verify: `rg -n 'privateMode' "$S/native-app/sidebar-view.swift" "$S/native-app/dashboard-root-view.swift"` output is copied into the file, with the line at `dashboard-root-view.swift:114` among them. Evidence: `sidebar-view.swift:861`, `sidebar-view.swift:894` and `dashboard-root-view.swift:594` (the route line moved from 114 since the plan was written), saved in `scratch/private-mode-readers.txt`.
 <!-- agent: direct | deps: [T001] | touched-files: ["SK/scratch/notice-draft.txt"] -->
 - [ ] T003 Draft the notice with the three facts of REQ-005 and show it to the operator (`SK/scratch/notice-draft.txt`). Verify: `rg -c 'provider|folder|probably' "$SK/scratch/notice-draft.txt"` prints 3 or more and the operator approved the text in the chat. Partial: the draft with the three facts and the no-enforcement line is in `scratch/notice-draft.txt` and the constant is pinned by test. The operator's approval of the final wording is a manual chat decision, deferred to the operator and not claimed done.
 <!-- /ANCHOR:phase-1 -->
@@ -47,19 +47,19 @@ Shell variables: `S` is `muesli-app/native/muesli-native/sources`, `T` is `muesl
 ## Phase 2: Implementation
 
 <!-- agent: direct | deps: [T001] | touched-files: ["T/agent-terminal-guardrail-tests.swift"] -->
-- [x] T004 Write the guardrail tests first: one refusal per non-operator trigger, one allow, private-mode refusal, notice constant, end-on-private-mode (`$T/agent-terminal-guardrail-tests.swift`). Verify: `swift test --filter AgentTerminalGuardrailTests` fails because the policy does not exist yet. Evidence: `app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift` holds 15 tests and the suite passed in both t030 gates on 2026-12-18 (`AgentTerminalGuardrailTests` in both logs).
-<!-- agent: direct | deps: [T004] | touched-files: ["S/muesli-native-app/agent-terminal-start-policy.swift"] -->
-- [x] T005 Write the start policy and the notice constant (`$S/muesli-native-app/agent-terminal-start-policy.swift`). Verify: `swift test --filter AgentTerminalGuardrailTests` exits 0. Evidence: `app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` holds `AgentTerminalStartPolicy`, `AgentTerminalContentNotice`, `AgentTerminalScreenFace` and `AgentTerminalScreenPolicy`. The suite passed in both gates.
-<!-- agent: direct | deps: [T005, T003] | touched-files: ["S/muesli-native-app/agent-terminal-screen.swift"] -->
-- [x] T006 Show the notice in the idle, running and exited states, route Start through the policy and end a running session when private mode turns on (`$S/muesli-native-app/agent-terminal-screen.swift`). Verify: `swift build --package-path muesli-app/native/muesli-native` exits 0. Evidence: the screen consults `AgentTerminalScreenPolicy.noticeVisible` above its face switch, `AgentTerminalStartPolicy.decide` in `start()`, and `AgentTerminalSession` observes `ContentPrivacy.didChangeNotification`. `bash scripts/fork.sh build` printed its `ok` line in the t030 lane.
-<!-- agent: direct | deps: [T006, T002] | touched-files: ["S/muesli-native-app/sidebar-view.swift", "S/muesli-native-app/sidebar-order.swift", "S/muesli-native-app/dashboard-root-view.swift"] -->
-- [x] T007 Hide the sidebar row and show the disabled message on the route while private mode is on (`$S/muesli-native-app/sidebar-view.swift` and the files named). Verify: `swift build --package-path muesli-app/native/muesli-native` exits 0 and `git diff --name-only -- "$S" | rg -c 'meeting-chat'` prints 0. Evidence: `sidebar-view.swift:861` and `:894` hide the Terminal row through `AgentTerminalScreenPolicy.sidebarItemVisible`. The screen face `disabledPrivateMode` shows the disabled message and the open window keeps that face. No `meeting-chat` file changed. Build passed.
+- [x] T004 Write the guardrail tests first: one refusal per non-operator trigger, one allow, private-mode refusal, notice constant, end-on-private-mode (`$T/agent-terminal-guardrail-tests.swift`). Verify: `swift test --filter AgentTerminalGuardrailTests` fails because the policy does not exist yet. Evidence: `app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift` holds 15 tests and the suite passed in both t030 gates on 2026-12-18 (`AgentTerminalGuardrailTests` in both logs).
+<!-- agent: direct | deps: [T004] | touched-files: ["S/native-app/agent-terminal-start-policy.swift"] -->
+- [x] T005 Write the start policy and the notice constant (`$S/native-app/agent-terminal-start-policy.swift`). Verify: `swift test --filter AgentTerminalGuardrailTests` exits 0. Evidence: `app/native/sources/native-app/agent-terminal-start-policy.swift` holds `AgentTerminalStartPolicy`, `AgentTerminalContentNotice`, `AgentTerminalScreenFace` and `AgentTerminalScreenPolicy`. The suite passed in both gates.
+<!-- agent: direct | deps: [T005, T003] | touched-files: ["S/native-app/agent-terminal-screen.swift"] -->
+- [x] T006 Show the notice in the idle, running and exited states, route Start through the policy and end a running session when private mode turns on (`$S/native-app/agent-terminal-screen.swift`). Verify: `swift build --package-path transcriber-app/native` exits 0. Evidence: the screen consults `AgentTerminalScreenPolicy.noticeVisible` above its face switch, `AgentTerminalStartPolicy.decide` in `start()`, and `AgentTerminalSession` observes `ContentPrivacy.didChangeNotification`. `bash scripts/fork.sh build` printed its `ok` line in the t030 lane.
+<!-- agent: direct | deps: [T006, T002] | touched-files: ["S/native-app/sidebar-view.swift", "S/native-app/sidebar-order.swift", "S/native-app/dashboard-root-view.swift"] -->
+- [x] T007 Hide the sidebar row and show the disabled message on the route while private mode is on (`$S/native-app/sidebar-view.swift` and the files named). Verify: `swift build --package-path transcriber-app/native` exits 0 and `git diff --name-only -- "$S" | rg -c 'meeting-chat'` prints 0. Evidence: `sidebar-view.swift:861` and `:894` hide the Terminal row through `AgentTerminalScreenPolicy.sidebarItemVisible`. The screen face `disabledPrivateMode` shows the disabled message and the open window keeps that face. No `meeting-chat` file changed. Build passed.
 <!-- agent: direct | deps: [T005] | touched-files: ["scripts/fork.sh"] -->
 - [x] T008 Add the suite to the gate list (`scripts/fork.sh`). Verify: `rg -c 'AgentTerminalGuardrailTests' scripts/fork.sh` prints 1. Evidence: `scripts/fork.sh:184` names `AgentTerminalGuardrailTests`, count 1.
-<!-- agent: direct | deps: [T007] | touched-files: ["muesli-app/feature-catalog/app-shell/agent-terminal.md", "muesli-app/feature-catalog/feature-catalog.md"] -->
-- [x] T009 Write the catalog entry with its source, test and anchor lines, marked as the fork's (`muesli-app/feature-catalog/app-shell/agent-terminal.md`). Verify: `python3 muesli-app/fork/conversion/check_catalog_anchors.py` prints `violations=0` with entries raised by one. Evidence: `app/feature-catalog/app-shell/agent-terminal.md` has `Origin: fork-added (agent-terminal)` and root entry `feature-catalog.md:4479` with fork row at `:4658`. Entries=282 anchors=1134. The checker prints 147 pre-existing stale anchors in unrelated files at this head. The known `agent-terminal` feature finding cleared (`--features` count equals plain 147, down from 148) and our entry adds 0 findings.
-<!-- agent: direct | deps: [T009] | touched-files: ["muesli-app/manual-testing-playbook/app-shell/agent-terminal.md", "muesli-app/manual-testing-playbook/manual-testing-playbook.md"] -->
-- [x] T010 Write the playbook scenario: notice visible, Start only from the button, private mode ends a session (`muesli-app/manual-testing-playbook/app-shell/agent-terminal.md`). Verify: `python3 muesli-app/fork/conversion/check_playbook_scenarios.py` prints `violations=0` with scenarios raised by one. Evidence: `app/manual-testing-playbook/app-shell/agent-terminal.md` MUE-282, root playbook entry at `:4656` and cross-reference `:4965`. `scenarios=282 entries=282 violations=0`.
+<!-- agent: direct | deps: [T007] | touched-files: ["transcriber-app/feature-catalog/app-shell/agent-terminal.md", "transcriber-app/feature-catalog/feature-catalog.md"] -->
+- [x] T009 Write the catalog entry with its source, test and anchor lines, marked as the fork's (`transcriber-app/feature-catalog/app-shell/agent-terminal.md`). Verify: `python3 transcriber-app/fork/conversion/check_catalog_anchors.py` prints `violations=0` with entries raised by one. Evidence: `app/feature-catalog/app-shell/agent-terminal.md` has `Origin: fork-added (agent-terminal)` and root entry `feature-catalog.md:4479` with fork row at `:4658`. Entries=282 anchors=1134. The checker prints 147 pre-existing stale anchors in unrelated files at this head. The known `agent-terminal` feature finding cleared (`--features` count equals plain 147, down from 148) and our entry adds 0 findings.
+<!-- agent: direct | deps: [T009] | touched-files: ["transcriber-app/manual-testing-playbook/app-shell/agent-terminal.md", "transcriber-app/manual-testing-playbook/manual-testing-playbook.md"] -->
+- [x] T010 Write the playbook scenario: notice visible, Start only from the button, private mode ends a session (`transcriber-app/manual-testing-playbook/app-shell/agent-terminal.md`). Verify: `python3 transcriber-app/fork/conversion/check_playbook_scenarios.py` prints `violations=0` with scenarios raised by one. Evidence: `app/manual-testing-playbook/app-shell/agent-terminal.md` MUE-282, root playbook entry at `:4656` and cross-reference `:4965`. `scenarios=282 entries=282 violations=0`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -120,7 +120,7 @@ A terminal build without this phase is not installed, so a P0 failure here also 
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] The three operator answers are on file. Verify: `rg -c 'Only when you start it|Visible notice|Off in private mode' ../decision-record.md` prints 3 or more. [EVIDENCE: rg printed 3]
-- [x] CHK-002 [P0] Phase 002 is committed. Verify: `git log --oneline -1 -- app/muesli-native/sources/muesli-native-app/agent-terminal-launch-plan.swift` prints a commit. [EVIDENCE: commit 6ebeae95 is in history]
+- [x] CHK-002 [P0] Phase 002 is committed. Verify: `git log --oneline -1 -- app/native/sources/native-app/agent-terminal-launch-plan.swift` prints a commit. [EVIDENCE: commit 6ebeae95 is in history]
 - [ ] CHK-003 [P1] The notice wording is approved. Verify: `scratch/notice-draft.txt` exists and the chat holds the operator's yes. Deferred to the operator: the draft exists with the three facts and the no-enforcement line, and the final wording approval is a manual chat decision, not claimed done.
 <!-- /ANCHOR:pre-impl -->
 
@@ -129,7 +129,7 @@ A terminal build without this phase is not installed, so a P0 failure here also 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [x] CHK-010 [P0] The package builds. Verify: `swift build --package-path app/muesli-native` exits 0. [EVIDENCE: `bash scripts/fork.sh build` ended with its `ok ... fork markers, Shortcuts metadata` line. Both gates built the package]
+- [x] CHK-010 [P0] The package builds. Verify: `swift build --package-path app/native` exits 0. [EVIDENCE: `bash scripts/fork.sh build` ended with its `ok ... fork markers, Shortcuts metadata` line. Both gates built the package]
 - [x] CHK-011 [P0] The new files follow the conventions. Verify: `python3 app/fork/conversion/convention_check.py` prints `violations=0`. [EVIDENCE: on the eight touched files `convention_check.py` printed files=8 violations=0. The whole app prints 55 pre-existing spdx-missing in unrelated files]
 - [x] CHK-012 [P1] The policy refuses by default. Verify: the unknown-trigger test passes. [EVIDENCE: `refusesUnknownTrigger` passed in both t030 gate runs]
 <!-- /ANCHOR:code-quality -->
@@ -149,7 +149,7 @@ A terminal build without this phase is not installed, so a P0 failure here also 
 <!-- ANCHOR:security -->
 ## Security
 
-- [x] CHK-030 [P0] No path starts a shell except the operator's action. Verify: `rg -n 'Process\(\)|LocalProcess|startProcess' app/muesli-native/sources/muesli-native-app/agent-terminal-*.swift` lists calls only inside the wrapper that the screen's Start action reaches. [EVIDENCE: only `agent-terminal-view.swift` holds `LocalProcessTerminalView` and `startProcess`. Every other terminal file is clean and the wiring test asserts it]
+- [x] CHK-030 [P0] No path starts a shell except the operator's action. Verify: `rg -n 'Process\(\)|LocalProcess|startProcess' app/native/sources/native-app/agent-terminal-*.swift` lists calls only inside the wrapper that the screen's Start action reaches. [EVIDENCE: only `agent-terminal-view.swift` holds `LocalProcessTerminalView` and `startProcess`. Every other terminal file is clean and the wiring test asserts it]
 - [x] CHK-031 [P0] The root rule file is unchanged. Verify: `git diff --stat -- AGENTS.md` prints nothing. [EVIDENCE: `git diff --stat -- AGENTS.md` printed nothing]
 - [x] CHK-032 [P1] The notice claims no enforcement. Verify: `rg -c 'cannot|does not stop|not a control' scratch/notice-draft.txt` prints 1 or more. [EVIDENCE: rg printed 1]
 <!-- /ANCHOR:security -->

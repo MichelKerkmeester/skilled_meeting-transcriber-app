@@ -47,21 +47,21 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/011-contract.md",
       "app/design-system/components.json",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
       "app/README.md",
       "app/assets/screenshots/screens/index.md",
       "app/assets/screenshots/components/index.md",
-      "scratch/baseline.md",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/check-set.log",
-      "scratch/side-by-side.md",
-      "scripts/done-check.sh"
+      "scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+      "app/native/sources/native-app/people-table-layout.swift",
+      "app/native/sources/native-app/people-table.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/people-list-layout.swift",
+      "app/native/sources/native-app/people-view-model.swift",
+      "app/native/sources/native-app/dictations-view.swift",
+      "app/native/sources/native-app/activity-list-layout.swift"
     ],
     "entities": [
       {
@@ -95,12 +95,6 @@
         "source": "derived"
       },
       {
-        "name": "011-contract.md",
-        "kind": "doc",
-        "path": "scratch/011-contract.md",
-        "source": "derived"
-      },
-      {
         "name": "components.json",
         "kind": "config",
         "path": "app/design-system/components.json",
@@ -131,51 +125,57 @@
         "source": "derived"
       },
       {
-        "name": "baseline.md",
-        "kind": "doc",
-        "path": "scratch/baseline.md",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "check-set.log",
-        "kind": "file",
-        "path": "scratch/check-set.log",
-        "source": "derived"
-      },
-      {
-        "name": "side-by-side.md",
-        "kind": "doc",
-        "path": "scratch/side-by-side.md",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "board-ledger.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+        "source": "derived"
+      },
+      {
+        "name": "people-table-layout.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/people-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-table.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/people-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-list-layout.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/people-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view-model.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/people-view-model.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictations-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/dictations-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "activity-list-layout.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/activity-list-layout.swift",
         "source": "derived"
       },
       {
@@ -211,7 +211,7 @@
     ],
     "causal_summary": "The library pages carry a cluster of blocking and friction findings from the library audit",
     "created_at": "2026-12-19T06:57:31Z",
-    "last_save_at": "2026-12-19T22:33:49.540Z",
+    "last_save_at": "2026-12-21T23:51:18.270Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:170e88cd21aefa4cc635d7a19fcfb2f82c1e46f4f8c86fbb325103b943707a6b",
+    "source_fingerprint": "sha256:c46ef242c3267471f44ffa7d51dae3c3c8af9abf66ddbee07172b243c750f977",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "428688cd1d2c9103592d55f72076510d48e2548d644466551981fdf9c99ed6b5",
-      "plan.md": "0b2d50b3ff7b28fdb2ac64c409784f524e72029e1faf311b6befe61657c18037",
-      "tasks.md": "d00eef49b36d577357fe202df842e66f200e5913299b73fe6252925eb5ff289c",
-      "implementation-summary.md": "25ac8843b6def5253af80a95baf3a627734dee5519b0aaa667250ace34a05ff7"
+      "spec.md": "ca31ace3dab0ef8c7dfa369060b3fafbbb8350b285fd34f32aba57f391657811",
+      "plan.md": "c0dcfa1c9586df5fdb8f34c9d55abefd503953562632b42739044856cc9f3e86",
+      "tasks.md": "8817368ceb68329c92552e264ab732ec163366cafd6665ba32395be5aa9778cc",
+      "implementation-summary.md": "9683582a8d3cf9d85996ef87cfe54a8fc1c5a153b2fe0f3f9fe2228f5648b51d"
     },
     "last_active_child_id": null,
     "last_active_at": null

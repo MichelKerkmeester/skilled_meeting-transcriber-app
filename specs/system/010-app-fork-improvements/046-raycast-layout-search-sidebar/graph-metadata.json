@@ -20,7 +20,7 @@
       "raycast layout search sidebar tasks",
       "raycast layout search sidebar acceptance criteria",
       "raycast layout search sidebar implementation summary",
-      "muesli search sidebar keyboard summary"
+      "Skilled Transcriber search sidebar keyboard summary"
     ],
     "key_topics": [
       "raycast",
@@ -43,10 +43,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/046.patch.files.txt",
-      "scripts/fork.sh",
-      "scratch/046.patch"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -80,25 +77,13 @@
         "source": "derived"
       },
       {
-        "name": "046.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/046.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "046.patch",
-        "kind": "file",
-        "path": "scratch/046.patch",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -123,12 +108,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +171,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The global search panel carries a row of eleven scope chips that runs past the panel edge and scrolls sideways, and its results are three-line cards with a separate key legend",
     "created_at": "2026-12-12T03:57:55.788Z",
-    "last_save_at": "2026-12-14T19:59:22.340Z",
+    "last_save_at": "2026-12-21T23:51:01.088Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +203,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ed0667db3fd32da1eb311091b200f87064359d624cff0b86203971de34668aea",
+    "source_fingerprint": "sha256:216606d9cf589d29b318fea8551dc5794fce6eac5a33bb60f4fc035c78d9f4c1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "25fde03923f22c4ae4133aaf68dabfecd1e8f40516019e100a0b7898ac688022",
-      "plan.md": "2b31e356084b0a12aa7caf56c1d7fd5deba49fb941c841288a8e90fb74309c1c",
-      "tasks.md": "a299c00e09db755bc49b89c36f956cc3628d37826417ed9cc43e8ecbb47131d3",
-      "implementation-summary.md": "fe459d59b8b671ec3a3a52c48887e9d16f347e555dfde5bab1ec85492640baae"
+      "spec.md": "656bc475e09c508e7a70d22f1acb2bf9b5de901cb29de95a0ed25211ca6f683c",
+      "plan.md": "b64fd88293d3eb56ca8875c9600dd793241a04c048dd55b7240f6493b74f871a",
+      "tasks.md": "720f8bc10df6d44c90e457402fbf10e0a3e8166b4efea2631cc3385f025000fe",
+      "implementation-summary.md": "8fc8ed617ad7ab63efc5f91103c22bb7c33a4c05ec99123ff65e97462d05970a"
     },
     "last_active_child_id": null,
     "last_active_at": null

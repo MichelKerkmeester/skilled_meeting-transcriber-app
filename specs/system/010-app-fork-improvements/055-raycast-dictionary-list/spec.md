@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Superseded: replaced by 088-dictionary-inline-fields, closed on 2026-12-18 |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/055` at `40385e5`, rebased after review into `~/muesli-recovery/055r` at `d81a564`, and handed back as `scratch/055.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/055` at `40385e5`, rebased after review into `~/transcriber-recovery/055r` at `d81a564`, and handed back as `scratch/055.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 55 of 55 |
 | **Predecessor** | 052-raycast-layout-user-feedback-1 |
@@ -80,7 +80,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 ### In Scope
 - A plain 48 point search bar ("Search 6 words…", no focus ring) with one scope chip holding Show, Threshold, Tag and Sort and naming the active filter.
-- A one-line suggestions switch (with a "Suggestions" header and one line per pending suggestion only when muesli has some), also in Command-K.
+- A one-line suggestions switch (with a "Suggestions" header and one line per pending suggestion only when Skilled Transcriber has some), also in Command-K.
 - 36 point word lines: a W tile, the word, an arrow and the replacement in gray (a faint dash when empty), the threshold band and up to two tags as chips; hover swaps the chips for edit, tags and more.
 - Return edits in place (word, Tab to replacement, threshold beside them), Return saves and Escape cancels; Command-N adds a word the same way.
 - A Command-K panel per word: Edit word, Set threshold (presets and custom), Edit tags, Duplicate, Select, Delete word in coral with a confirmation; a Dictionary section with Add word, Import, Export, the suggestions switch and Clear filters.
@@ -123,7 +123,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The comparison images in `~/muesli-recovery/055-work/sbs/` show each state next to the mock and the 40385e5 render.
+- **SC-001**: The comparison images in `~/transcriber-recovery/055-work/sbs/` show each state next to the mock and the 40385e5 render.
 - **SC-002**: `git apply --check` of `scratch/055.patch` exits 0 on a fresh `d81a564`.
 <!-- /ANCHOR:success-criteria -->
 
@@ -136,7 +136,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 |------|------|--------|------------|
 | Risk | The suggestions switch is a feature tour target | Moving it only into Command-K would leave the tour pointing at nothing | The switch stays as one line in the list and is also in Command-K |
 | Risk | The mock's Command-M is Minimize in the Window menu | The key would never reach the list | Set threshold takes Shift-Command-M; a test pins every key free of the menu |
-| Risk | Parallel tint and search-bar work | Conflicts with hard-coded colors or a private search field | Only theme tokens and the shared `muesliField(chrome: .bare)`, `muesliListSearchBar()` and scope chip are used |
+| Risk | Parallel tint and search-bar work | Conflicts with hard-coded colors or a private search field | Only theme tokens and the shared `transcriberField(chrome: .bare)`, `transcriberListSearchBar()` and scope chip are used |
 | Dependency | Patch on `d81a564` | Applies only there | `git apply --check` on a fresh checkout |
 <!-- /ANCHOR:risks -->
 

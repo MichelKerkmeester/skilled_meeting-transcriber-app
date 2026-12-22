@@ -9,6 +9,8 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; return 0; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi; }
 PKT="specs/system/010-app-fork-improvements/116-identity-cleanup/010-specs-and-docs-scrub"
 SCRATCH="$PKT/scratch"
+# The loop packet belongs to the orchestrator and quotes the commands of this cleanup.
+LOOP_EXCLUDED=":(exclude)specs/system/010-app-fork-improvements/113-loop-finish-all-open-and"
 old_a="mu"
 old_b="esli"
 old="${old_a}${old_b}"
@@ -71,12 +73,12 @@ done
 report "$leg" "the three renamed spec folders exist and validate and the three old folders are gone"
 
 leg=1
-whole="$(git grep -n -i -- "$old" 2>/dev/null || true)"
+whole="$(git grep -n -i -e "$old" -- . "$LOOP_EXCLUDED" 2>/dev/null || true)"
 if [ -n "$whole" ]; then
   left="$(printf '%s\n' "$whole" | grep -v '^app/native/sources/transcriber-core/model-source-table\.swift:' || true)"
   [ -z "$left" ] || leg=0
 fi
-paths="$(git ls-files | grep -i -- "$old" | head -3)"
+paths="$(git ls-files -- . "$LOOP_EXCLUDED" | grep -i -- "$old" | head -3)"
 [ -z "$paths" ] || leg=0
 for k in MedASR Cohere Gemma LFM Bodhan SenseVoice s1-mini; do
   grep -q "$k" "$PKT/spec.md" || leg=0

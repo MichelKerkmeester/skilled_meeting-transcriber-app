@@ -46,10 +46,8 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "references/history-and-open-items.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
-      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md",
-      "app/fork/conversion/check_playbook_scenarios.py"
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md"
     ],
     "entities": [
       {
@@ -89,12 +87,6 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
@@ -107,13 +99,13 @@
         "source": "derived"
       },
       {
-        "name": "check_playbook_scenarios.py",
-        "kind": "file",
-        "path": "app/fork/conversion/check_playbook_scenarios.py",
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -138,12 +130,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "New Markdown",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -195,11 +181,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The app has more than 700 automated tests, and none of them is a person using the app",
     "created_at": "2026-12-06T15:19:35Z",
-    "last_save_at": "2026-12-18T20:14:17.893Z",
+    "last_save_at": "2026-12-21T23:50:56.284Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +208,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d6cf94edb051b4ec31c360487261ce0e61f7382256b6e05d978f7b63cbc1aa5",
+    "source_fingerprint": "sha256:6ac993a6cc150d7f23648e2957327233ab8c9276bfcb3a9d156bd4714f008cec",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f62b8db98a5bb51a3b437ea2cc1c98dedc232df0f197f8cafed8c91e9a807d8d",
-      "plan.md": "40065a29c7442077987dca13e5b3a740c42d128c61a8e29ae20c62edfd9273c8",
-      "tasks.md": "930cdad0b3b970d8852a70bc75cf13df346155611ee87d42ce23a0ff5f4de716",
-      "implementation-summary.md": "74265c7a46bc2fb8cd9875d5a0d5f4b1f8e9196d2afad7bd5fc20797097ca5fb"
+      "spec.md": "662beea06e9eebd8122469c7137bb493b4512add1afd367782fe9fe4063f4f87",
+      "plan.md": "e4117cf5805d6ec85d7ae79dbedbfd7f23a779c91deab3df8511effebbe1727f",
+      "tasks.md": "53c18ae69abe3abd39cfbdd6a83f99b9fad63722ab62f990d895cf2d872b8a9b",
+      "implementation-summary.md": "0815c20002ee50c08263df98d456c456a4a6074aaf9108852067263ba1e89595"
     },
     "last_active_child_id": null,
     "last_active_at": null

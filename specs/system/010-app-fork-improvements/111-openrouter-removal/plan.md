@@ -23,7 +23,7 @@ contextType: "implementation"
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing |
 | **Scope** | OpenRouter removal across sources, CLI, tests, docs, catalog, playbook and screenshot index |
 | **Storage** | `ConfigStore` deletes `openrouter-auth` vault item and `openrouter-auth.json`, rewrites sanitized config on load when removed keys remain |
-| **Testing** | Migration tests in `ConfigStoreTests`, `CredentialMigrationTests`, `MuesliCLITests`, adapted mixed suites, new `HostedDictationPolicyTests` |
+| **Testing** | Migration tests in `ConfigStoreTests`, `CredentialMigrationTests`, `TranscriberCLITests`, adapted mixed suites, new `HostedDictationPolicyTests` |
 | **Verification** | Fork build, two gates, fixture render plus `check_set.py`, four checkers, strict validator and packet done-check |
 <!-- /ANCHOR:summary -->
 
@@ -110,9 +110,9 @@ Migration tests cover old OpenRouter config load, unrelated key preservation, re
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-- `CredentialFileMigration` in `muesli-core/credential-vault.swift`.
+- `CredentialFileMigration` in `transcriber-core/credential-vault.swift`.
 - `scripts/fork.sh` and `gate.sh` for the shared gate cache.
-- `ScreenshotReferenceRenderTests` with `CFFIXED_USER_HOME` and `MUESLI_SCREENSHOT_ROOT`.
+- `ScreenshotReferenceRenderTests` with `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_ROOT`.
 - `app/fork/conversion/` checkers and the Skilled validator for strict packet checks.
 <!-- /ANCHOR:dependencies -->
 

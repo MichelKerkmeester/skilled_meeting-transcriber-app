@@ -3,7 +3,7 @@
   "description": "Raycast People screen: one keyboard list of named and unnamed voices, a 330 point pane with samples and meetings, the action bar and Command-K with Play sample, Rename, Merge and Forget voice",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "people",
     "voices",
     "pane",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-people",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

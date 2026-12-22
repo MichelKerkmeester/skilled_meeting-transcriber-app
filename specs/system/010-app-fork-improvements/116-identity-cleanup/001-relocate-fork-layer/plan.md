@@ -25,12 +25,12 @@ contextType: "implementation"
 | **Paths** | scripts/checks/, app/maintenance/, scripts/app.sh, scripts/gate-config.sh |
 | **Branch** | `identity-001`, builds sequentially in packet 116 |
 | **Gate** | `scripts/app.sh` build, shared `scripts/gate-config.sh`, two full gate runs and child `scripts/done-check.sh` |
-| **Freeze** | Pre-116 reference and inventory verified at head `fb96315` |
+| **Freeze** | Pre-116 reference and inventory verified at head `dffacabf` in `scratch/freeze-head.md` (planned at `fb96315`, see the spec deviation note) |
 
 ### Overview
 
-Move app/fork/conversion to scripts/checks, move features.tsv, settings.json and markers.json to app/maintenance, rename scripts/fork.sh to scripts/app.sh, update 65 callers and both external runners, and share one package and filter definition with empty-filter and missing-suite guards.
-**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-skilled-transcriber/` and `sk-code-skilled-transcriber/` at the repository root and updates the same references.
+Move app/fork/conversion to scripts/checks, move features.tsv, settings.json and markers.json to app/maintenance, rename scripts/fork.sh to scripts/app.sh, update every active caller and both external runners, and share one package and filter definition with empty-filter and missing-suite guards.
+**Ordering:** This child builds before child 006. At this child's head the agent skill lives at the repository root and the code skill at `local-skills/local-skilled-transcriber/`, so the root skill and local-skill paths in this plan are their pre-006 locations. Child 006 moves both skills to `sk-cli--skilled-transcriber/` and `sk-code--skilled-transcriber/` at the repository root and updates the same references.
 
 <!-- /ANCHOR:summary -->
 
@@ -41,16 +41,16 @@ Move app/fork/conversion to scripts/checks, move features.tsv, settings.json and
 
 ### Definition of Ready
 
-- [ ] The previous child closed on strict validation, done-check and two gate runs and the tree is clean.
-- [ ] Inventory and compatibility rows for this child are recorded in `scratch/` and rechecked at head.
-- [ ] Required tools and fixtures are present and the four checker baselines are recorded before editing.
+- [x] The previous child closed on strict validation, done-check and two gate runs and the tree is clean. Observed 2026-12-21: this child is the first in packet 116 and the lane start head `dffacabf` is the clean predecessor.
+- [x] Inventory and compatibility rows for this child are recorded in `scratch/` and rechecked at head. Observed 2026-12-21: `scratch/freeze-head.md` and `scratch/repin-tooling-absence.md`.
+- [x] Required tools and fixtures are present and the four checker baselines are recorded before editing. Observed 2026-12-21: baselines in `scratch/freeze-head.md` before the first edit.
 
 ### Definition of Done
 
-- [ ] Every requirement R-001 to R-008 is met and proven by its verification command with observed exit status and output.
-- [ ] Both full gate runs print zero failures and equal counts at or above the recorded baseline.
-- [ ] `scripts/done-check.sh` prints no automated FAIL and only operator manual rows stay open.
-- [ ] `validate.sh --strict --no-recursive` prints `RESULT: PASSED`.
+- [x] Every requirement R-001 to R-008 is met and proven by its verification command with observed exit status and output. Observed 2026-12-21: evidence in the task notes, `scratch/` and `acceptance-criteria.md`.
+- [x] Both full gate runs print zero failures and equal counts at or above the recorded baseline. Observed 2026-12-21: both print `Test run with 3883 tests in 334 suites passed` with `gate exit=0`.
+- [x] `scripts/done-check.sh` prints no automated FAIL and only operator manual rows stay open. Observed 2026-12-21: `scratch/done-check.log` ends `RESULT: PASS` with every leg OK.
+- [x] `validate.sh --strict --no-recursive` prints `RESULT: PASSED`. Observed 2026-12-21: the final closure run prints exactly one `RESULT: PASSED` with 0 errors and 0 warnings.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -67,7 +67,7 @@ One build wrapper and one checker folder outside the app tree with maintenance d
 - scripts/app.sh owns status, build, previews and install and reads app/maintenance records.
 - scripts/gate-config.sh owns package path and TEST_FILTERS and rejects empty filters and missing suites.
 - scripts/checks holds 4 checkers, 4 test files, exclusions.txt and README with 119 tests.
-- app/maintenance holds features.tsv 50 rows, markers.json 32 markers and settings.json 2 keys with exact moved bytes. Child 008 later rewrites the five old-name marker strings with their matching source literals in lockstep.
+- app/maintenance holds features.tsv 54 rows, markers.json 32 markers and settings.json 2 keys with exact moved bytes. Child 008 later rewrites the five old-name marker strings with their matching source literals in lockstep.
 
 ### Data Flow
 
@@ -83,7 +83,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. Record freeze head, checker baselines and suite count in scratch/freeze-head.md.
 2. Move features.tsv, settings.json and markers.json to app/maintenance and prove exact bytes and counts.
-3. Update 65 callers, workflows, checkers fixtures, scripts check_licenses.sh and docs path references.
+3. Update every active caller, workflows, checkers fixtures, scripts check_licenses.sh and docs path references.
 4. Run strict validation and close the child done-check.
 <!-- /ANCHOR:phases -->
 

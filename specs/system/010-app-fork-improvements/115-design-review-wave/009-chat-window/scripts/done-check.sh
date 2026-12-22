@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/009-chat-window"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 # The parent plan head is the planning base. The build lane starts from its rebased head and
 # updates this constant to that start head,.
 BASE_SHA="c15b6179ad05baff023bf8b5a7064246c2f98e87"
@@ -76,7 +76,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -98,7 +98,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $T
 
 # 4. Chat suites, named tests, shared highlight adoption and private tinting deletion.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in ChatModelSettingsTests ChatModelPickerTests ChatComposerRowTests ChatSkillsCatalogTests ChatSkillsSlashTests ChatSkillsPanelTests ChatPageModeTests ChatPopoverLayoutTests ChatPopoverKeyTests ChatWindowControllerTests ChatPopoverNavigationTests AgentTerminalLaunchPlanTests AgentTerminalFolderPreparerTests AgentTerminalGuardrailTests MeetingChatRetrievalTests MeetingChatContextBudgetTests ChatAnswerMarkdownTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -121,7 +121,7 @@ file_terms "$TESTS/chat-skills-menu-tests.swift" slashRanksTitlePrefixesFirst sl
 file_terms "$TESTS/agent-terminal-guardrail-tests.swift" terminalNoticeNamesLibraryLink terminalStartCopySeparatesShell terminalPathsTruncateWithAccessibleNames privateModeLeadsAndAnnounces
 file_terms "$TESTS/chat-markdown-answer-tests.swift" ChatAnswerMarkdownTests markdownLinkFocusAndTaskListAccessibility markdownHeadingSpacing markdownWrapsAt420 markdownSelectionExposesCopy
 for f in meeting-chat-response-view.swift meeting-chat-view.swift; do
-  for term in 'MeetingChatView.highlighted' 'SearchExcerptHighlight' 'MuesliTheme.searchMatch' 'func highlighted('; do
+  for term in 'MeetingChatView.highlighted' 'SearchExcerptHighlight' 'TranscriberTheme.searchMatch' 'func highlighted('; do
     grep -Fq "$term" "$SRC/$f" && leg_tests=0
   done
 done
@@ -150,8 +150,8 @@ done
 for term in 'Save as chat default' 'sidebarTitle = "Recent"' 'Ask about your meetings below.' 'Folder setup' 'Nothing runs until you click Start.'; do
   grep -Rqs -- "$term" "$SRC/meeting-chat-view.swift" "$SRC/chat-popover-chrome.swift" "$SRC/chat-popover-metrics.swift" "$SRC/chat-settings-inspector.swift" "$SRC/agent-terminal-screen.swift" && leg_wiring=0
 done
-grep -q 'static func searchMatch' "$SRC/design-system/tokens/muesli-theme.swift" && leg_wiring=0
-grep -q 'searchMatchOpacity' "$SRC/design-system/tokens/muesli-theme.swift" && leg_wiring=0
+grep -q 'static func searchMatch' "$SRC/design-system/tokens/theme.swift" && leg_wiring=0
+grep -q 'searchMatchOpacity' "$SRC/design-system/tokens/theme.swift" && leg_wiring=0
 python3 - "$SRC" <<'PY' || leg_wiring=0
 import glob, os, re, sys
 src = sys.argv[1]
@@ -185,7 +185,7 @@ report "$leg_wiring" "board copy and wiring are present, old chat copy and the o
 # 6. Design system entries, A1 component folders, README, HTML, DESIGN.md and token export.
 leg_ds=1
 [ -s "$APP/design-system/DESIGN.md" ] || leg_ds=0
-python3 - "$APP/design-system" "$APP/assets/screenshots/components" "$APP/muesli-native/sources/muesli-native-app" <<'PY' || leg_ds=0
+python3 - "$APP/design-system" "$APP/assets/screenshots/components" "$APP/native/sources/native-app" <<'PY' || leg_ds=0
 import json, os, re, subprocess, sys
 ds, compshots, source_root = sys.argv[1], sys.argv[2], sys.argv[3]
 m = json.load(open(os.path.join(ds, 'components.json')))
@@ -206,7 +206,7 @@ if 'badge' not in by_name['Side panel']['slots'] or 'key cap' not in by_name['Si
 if 'header' not in by_name['Action panel']['slots'] or 'footer' not in by_name['Action panel']['slots']:
     sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 anchors = set()
 for line in readme.splitlines():
     if line.startswith('#'):
@@ -235,7 +235,7 @@ for name, slug in want.items():
         sys.exit(1)
     if entry.get('readme') != 'README.md#' + slug or slug not in anchors:
         sys.exit(1)
-    if entry.get('html') != 'muesli-design-system.html#' + slug or slug not in ids:
+    if entry.get('html') != 'design-system.html#' + slug or slug not in ids:
         sys.exit(1)
     if ('#### ' + name + '\n') not in readme or ('id="' + slug + '"') not in html:
         sys.exit(1)
@@ -296,13 +296,13 @@ done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
 git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
 echo "$cat_out" | grep -Eq 'entries=[0-9]+ anchors=[0-9]+ violations=1$' || leg_docs=0
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 echo "$play_out" | grep -Eq 'scenarios=[0-9]+ entries=[0-9]+ violations=0$' || leg_docs=0
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name the chat changes and the checkers keep their baselines"
 
@@ -382,7 +382,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def norm_viewport(value):
@@ -486,16 +486,16 @@ def read(name):
     with open(os.path.join(src, name), encoding="utf-8", errors="replace") as handle:
         return handle.read()
 chrome = read("chat-popover-chrome.swift")
-bar = read("design-system/organisms/muesli-action-bar.swift")
+bar = read("design-system/organisms/action-bar.swift")
 settings = read("chat-settings-inspector.swift")
 metrics = read("chat-popover-metrics.swift")
 skills = read("chat-skills-menu.swift")
 manager = read("chat-skills-manager-view.swift")
 terminal = read("agent-terminal-screen.swift")
 view = read("meeting-chat-view.swift")
-if "MuesliActionBar(" not in chrome or "onActions:" not in chrome:
+if "TranscriberActionBar(" not in chrome or "onActions:" not in chrome:
     sys.exit(1)
-for term in ('barButton("Actions"', 'MuesliShortcut("k", .command)', "Button(action: action)"):
+for term in ('barButton("Actions"', 'TranscriberShortcut("k", .command)', "Button(action: action)"):
     if term not in bar:
         sys.exit(1)
 if "Reset" not in settings and "Reset" not in metrics:

@@ -15,8 +15,8 @@ _memory:
     next_safe_action: "Operator reviews the decisions in the running app"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift"
-      - "app/muesli-native/sources/muesli-core/speaker-identity-store.swift"
+      - "app/native/sources/native-app/design-system/organisms/action-bar.swift"
+      - "app/native/sources/transcriber-core/speaker-identity-store.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "n118-2026-12-20"
@@ -49,7 +49,7 @@ The operator asked for the bar at the top of every page that uses it, as one hea
 
 ### Decision
 
-**We chose**: a `MuesliActionBarPlacement` with `header`, `headerWithRule` and `footer`. `header` paints the page surface with no rule, so the bar and the search row or pane header beneath read as one block whose rule is the one already under that row. `headerWithRule` is for a page with no header row of its own, Templates and the Models pane, where the bar is the header and draws the rule itself. The Actions panel takes the same value and drops from the top-trailing corner.
+**We chose**: a `TranscriberActionBarPlacement` with `header`, `headerWithRule` and `footer`. `header` paints the page surface with no rule, so the bar and the search row or pane header beneath read as one block whose rule is the one already under that row. `headerWithRule` is for a page with no header row of its own, Templates and the Models pane, where the bar is the header and draws the rule itself. The Actions panel takes the same value and drops from the top-trailing corner.
 
 ### Alternatives Considered
 

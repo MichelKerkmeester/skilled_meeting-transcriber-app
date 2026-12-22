@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Generic meeting template names"
-description: "Rename the two branded meeting templates to the generic names Meeting and Daily across the public skill repository, config snapshot, scripts, tests, live Muesli metadata and exports."
+description: "Rename the two branded meeting templates to the generic names Meeting and Daily across the public skill repository, config snapshot, scripts, tests, live Skilled Transcriber metadata and exports."
 trigger_phrases:
   - "generic template names"
   - "meeting template rename"
@@ -32,7 +32,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The public skill repository named its meeting templates after one organization, so external readers saw branded template names in docs, scripts, snapshot data and test fixtures. The names also appeared in the live Muesli config, meeting metadata and exported notes.
+The public skill repository named its meeting templates after one organization, so external readers saw branded template names in docs, scripts, snapshot data and test fixtures. The names also appeared in the live Skilled Transcriber config, meeting metadata and exported notes.
 
 ### Purpose
 Use the generic template names **Meeting** (default) and **Daily** everywhere, with the skill scripts, status check, router signals, docs, snapshot and live library matching the same names.
@@ -62,7 +62,7 @@ ok    templates: Meeting,Daily; default Meeting; summaries via claude_code
 - Rename the template names to **Meeting** and **Daily** in the config snapshot, references, feature catalog, playbook, changelog, README files and tracked spec packets.
 - Rename script constants, docstrings, display keys and test fixtures from the old branded names to generic names.
 - Update the router and skill keyword signals to use `meeting template` and `daily template`.
-- Rename the live Muesli custom template names and stored meeting template names with Muesli closed after config and database backups.
+- Rename the live Skilled Transcriber custom template names and stored meeting template names with Skilled Transcriber closed after config and database backups.
 - Refresh the notes exports so the Template header uses the generic names.
 
 ### Out of Scope
@@ -80,7 +80,7 @@ ok    templates: Meeting,Daily; default Meeting; summaries via claude_code
 | `changelog/v1.1.5.0.md`, `changelog/v1.1.6.0.md`, `changelog/v1.1.7.0.md`, `changelog/README.md` | Create, Modify | Historical wording and release note |
 | `tests/test_render_summary.py`, `tests/test_resummarize_meetings.py` | Modify | Generic fixtures and test names |
 | `specs/system/017-summary-template-format/`, `specs/system/018-batch-resummarize-workflow/`, `specs/system/019-generic-template-names/`, `specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md` | Create, Modify | Packet records and historical plan wording |
-| Muesli live config, `muesli.db` and `meeting-notes/` | Modify | Renamed template metadata and refreshed exports, with backups |
+| Skilled Transcriber live config, `transcriber.db` and `meeting-notes/` | Modify | Renamed template metadata and refreshed exports, with backups |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -94,7 +94,7 @@ ok    templates: Meeting,Daily; default Meeting; summaries via claude_code
 |----|-------------|---------------------|
 | REQ-001 | Generic names replace branded names in the skill and public docs | `git grep` finds no branded template names, identifiers or output keys |
 | REQ-002 | Scripts and tests use the generic names | 16 unit tests pass; `--list --exclude 183` prints 173/93/80; `--validate` reports `bad=0` |
-| REQ-003 | Live Muesli metadata matches the snapshot | Config and database counts show Meeting 88 and Daily 93; `status.sh` exits 0 |
+| REQ-003 | Live Skilled Transcriber metadata matches the snapshot | Config and database counts show Meeting 88 and Daily 93; `status.sh` exits 0 |
 | REQ-004 | Exports and history use the generic names | Notes exports have generic Template headers; history records the rename and backups |
 
 ### P1 - Required (complete OR user-approved deferral)

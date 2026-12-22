@@ -1,5 +1,5 @@
 ---
-title: "Goal: Muesli component library and design system setup"
+title: "Goal: Skilled Transcriber component library and design system setup"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "packet goal"
@@ -29,7 +29,7 @@ _memory:
     answered_questions:
       - "Enforcement: keep the ratchet for all rules, because a zero row already fails on any new literal"
 ---
-# Goal: Muesli component library and design system setup
+# Goal: Skilled Transcriber component library and design system setup
 
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -40,7 +40,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Give the Muesli app one tiered component library (tokens, atoms, molecules, organisms) that every screen consumes, a catalog that renders every component in every state, and convention tests that stop raw values and look-alikes from coming back.
+**Objective:** Give the Skilled Transcriber app one tiered component library (tokens, atoms, molecules, organisms) that every screen consumes, a catalog that renders every component in every state, and convention tests that stop raw values and look-alikes from coming back.
 
 ### Decisions
 
@@ -49,7 +49,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Run inside the 010 parent's one `/deep:loop` graph loop. Open questions take the `research.md` section 7 recommended default; the operator's answers of 2026-12-13 bind: design-system subfolder, render sheet plus debug Components screen, ratchet baseline, add few roles and snap the rest. Stop for the operator only on one-way decisions (history rewrite or new public repo, bundle ID change, repo and folder renames, deletion of user data); this packet holds none. |
-| D2 | Phase 001's ready patch `001-token-tiers/scratch/token-tiers.patch` is landed by the queue after a rebase check and gate. Upstream Muesli is never repinned again, and no phase carries a repin decision. |
+| D2 | Phase 001's ready patch `001-token-tiers/scratch/token-tiers.patch` is landed by the queue after a rebase check and gate. The upstream project is never repinned again, and no phase carries a repin decision. |
 | D3 | Done where app code changes: `scripts/fork.sh build` prints its `ok` line, both runs of `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` exit 0, `validate.sh --strict` prints `RESULT: PASSED`, and the closing `/local-skilled-alignment` report-only run is recorded. Landing: commit, push the public repo, mirror and push AI Systems, hidden install after the no-recording check. |
 | D4 | Structure only, not a visual redesign: the Raycast Style Reference stays the look, dark mode only, exempt surfaces stay exempt (notch, floating panels, permission guides, Time Turner, share card), and no token build pipeline. |
 
@@ -86,8 +86,8 @@ string, not these files.
 
 - [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/061-component-library --recursive --strict` prints `RESULT: PASSED` for this packet and all six child folders.
 - [x] `bash scripts/fork.sh build` prints its `ok` line and both runs of `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` end `gate exit=0` for app code on `main`.
-- [x] `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` exits 0 and reports raw-value rule counts at or below `tests/muesli-tests/design-system-baseline.tsv`.
-- [x] `muesli-app/assets/screenshots/components/index.md` lists all component galleries grouped by tier and `swift test --filter DesignSystemCatalogTests` in `muesli-app/native/muesli-native` exits 0.
+- [x] `swift test --filter DesignSystemConventionTests` in `transcriber-app/native` exits 0 and reports raw-value rule counts at or below `tests/transcriber-tests/design-system-baseline.tsv`.
+- [x] `transcriber-app/assets/screenshots/components/index.md` lists all component galleries grouped by tier and `swift test --filter DesignSystemCatalogTests` in `transcriber-app/native` exits 0.
 - [ ] Each of the six child `implementation-summary.md` files records its `/local-skilled-alignment` report path from a report-only run.
 
 Closed on 2026-12-19 in the z061 lane, evidence in `implementation-summary.md`.

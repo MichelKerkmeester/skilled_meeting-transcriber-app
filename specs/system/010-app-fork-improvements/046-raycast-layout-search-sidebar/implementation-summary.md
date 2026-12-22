@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "The muesli global search panel has a scope menu, one-line keyboard rows, an action bar and a Command-K panel, and the sidebar is denser with section headers, counts, a Search row and View menu keys on hover, handed back as a patch on d5120de."
+description: "The Skilled Transcriber global search panel has a scope menu, one-line keyboard rows, an action bar and a Command-K panel, and the sidebar is denser with section headers, counts, a Search row and View menu keys on hover, handed back as a patch on d5120de."
 trigger_phrases:
   - "raycast layout search sidebar implementation summary"
-  - "muesli search sidebar keyboard summary"
+  - "Skilled Transcriber search sidebar keyboard summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,11 +15,11 @@ _memory:
     next_safe_action: "Apply 046.patch on d5120de, then install and try it"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/global-search-layout.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/global-search-panel.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-order.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift"
-      - "muesli-app/native/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift"
+      - "transcriber-app/native/sources/native-app/global-search-layout.swift"
+      - "transcriber-app/native/sources/native-app/global-search-panel.swift"
+      - "transcriber-app/native/sources/native-app/sidebar-order.swift"
+      - "transcriber-app/native/sources/native-app/sidebar-view.swift"
+      - "transcriber-app/native/tests/transcriber-tests/sidebar-layout-tests.swift"
     completion_pct: 100
     open_questions: []
     answered_questions: []
@@ -95,7 +95,7 @@ The pure seams and their tests came first, then the panel and sidebar views and 
 | Baseline gate at `d5120de` | `Test run with 2034 tests in 184 suites passed after 50.545 seconds.` |
 | Final gates | `Test run with 2051 tests in 189 suites passed after 49.501 seconds.` and `after 49.292 seconds.` (+17 tests, +5 suites) |
 | Missing baseline names | None of the 2030 names |
-| Build | `ok    .../muesli-fork-recovery-046/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Build | `ok    .../transcriber-fork-recovery-046/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Checkers | anchors 42 (same set as `d5120de`), playbook 0 (269 for 269), convention 21 (same set) and 0 |
 | Render | `wrote 105 pictures`; the copied shots match it byte for byte; set check `RESULT: PASS` |
 | Patch | `git apply --check` on a clean `d5120de`: exit 0 |

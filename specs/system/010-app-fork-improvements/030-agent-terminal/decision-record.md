@@ -38,7 +38,7 @@ _memory:
 | Q002 | The Agent terminal starts only when the operator starts it. | Relayed in the dispatch brief of the planning run; the transcript sweep printed no key for it. Amends line 13 of the root AGENTS.md. The replacement text is in 003-privacy-guardrails/spec.md section 3, and AGENTS.md is not edited. | None | 003-privacy-guardrails |
 | Q003 | The Agent terminal shows a visible notice about where content goes. | Relayed in the dispatch brief of the planning run; the transcript sweep printed no key for it. Amends line 13 of the root AGENTS.md. The replacement text is in 003-privacy-guardrails/spec.md section 3, and AGENTS.md is not edited. | None | 003-privacy-guardrails |
 | Q004 | The Agent terminal is off in private mode. | Relayed in the dispatch brief of the planning run; the transcript sweep printed no key for it. Amends line 13 of the root AGENTS.md. The replacement text is in 003-privacy-guardrails/spec.md section 3, and AGENTS.md is not edited. | None | 003-privacy-guardrails |
-| Q005 | Phase 001 proves the Muesli skill loads in claude, opencode and pi before any Swift is written. | Relayed in the dispatch brief of the planning run; the transcript sweep printed no key for it. Phase 001 prepares a folder outside the repo with AGENTS.md, a CLAUDE.md that imports it and the skill linked into .claude/skills/, .opencode/skills/ and .pi/skills/, and launches each CLI through Terminal.app. | None | 001-skill-loading-proof |
+| Q005 | Phase 001 proves the Skilled Transcriber skill loads in claude, opencode and pi before any Swift is written. | Relayed in the dispatch brief of the planning run; the transcript sweep printed no key for it. Phase 001 prepares a folder outside the repo with AGENTS.md, a CLAUDE.md that imports it and the skill linked into .claude/skills/, .opencode/skills/ and .pi/skills/, and launches each CLI through Terminal.app. | None | 001-skill-loading-proof |
 | Q006 | The packet lives at specs/system/010-app-fork-improvements/030-agent-terminal as a new phase parent of 010. | Relayed in the dispatch brief of the planning run; the transcript sweep printed no key for it. | None | spec.md |
 | Q007 | The planning run executes in autonomous mode. | Recorded from the session transcript sweep. | None | spec.md |
 | Q008 | The research intent is add_feature. | Recorded from the session transcript sweep. | None | spec.md |
@@ -148,7 +148,7 @@ C) 010/030-agent-terminal (Recommended)
 
 Question:
 ```text
-/speckit:plan setup for the Muesli Agent terminal (new phase 010/030-agent-terminal; first step proves the Muesli skill loads in claude, opencode and pi from a folder outside the repo). Which execution mode?
+/speckit:plan setup for the Skilled Transcriber Agent terminal (new phase 010/030-agent-terminal; first step proves the Skilled Transcriber skill loads in claude, opencode and pi from a folder outside the repo). Which execution mode?
 ```
 
 Options:

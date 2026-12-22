@@ -25,8 +25,8 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="9cbcaefb"
 MIN_TESTS=2928
 COMPONENTS=31
-SRC="app/muesli-native/sources/muesli-native-app"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+TESTS="app/native/tests/transcriber-tests"
 DS="app/design-system"
 TOKEN_TESTS="$TESTS/design-token-export-tests.swift"
 MANIFEST_TESTS="$TESTS/design-system-manifest-tests.swift"
@@ -49,7 +49,7 @@ fi
 
 # 1. No component looks or behaves differently: the app source is the base's.
 leg=0
-if [ -n "$CODE" ] && git diff --quiet "$BASE_COMMIT" "$CODE" -- "$SRC" app/muesli-native/Package.swift 2>/dev/null; then
+if [ -n "$CODE" ] && git diff --quiet "$BASE_COMMIT" "$CODE" -- "$SRC" app/mue''sli-native/Package.swift 2>/dev/null; then
   leg=1
 fi
 report "$leg" "no app source changed between $BASE_COMMIT and the code commit, so no component look or behaviour changed"
@@ -87,7 +87,7 @@ report "$leg" "components.json lists $COMPONENTS components with tier, Swift typ
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  python3 -I -B - <(blob "$CODE" "$DS/tokens/tokens.json") <(blob "$CODE" "$SRC/design-system/tokens/muesli-palette.swift") <<'PY' || leg=0
+  python3 -I -B - <(blob "$CODE" "$DS/tokens/tokens.json") <(blob "$CODE" "$SRC/design-system/tokens/palette.swift") <<'PY' || leg=0
 import json, re, sys
 doc = json.load(open(sys.argv[1]))
 palette = open(sys.argv[2]).read()
@@ -114,7 +114,7 @@ leg=0
 if [ -n "$CODE" ]; then
   leg=1
   for want in '@Suite("Design token export", .serialized)' "func committedFileMatchesTheme" "func everyTokenIsExported" \
-              "func rolesAliasPrimitives" "func writerAndReaders" 'MUESLI_WRITE_TOKENS'; do
+              "func rolesAliasPrimitives" "func writerAndReaders" 'TRANSCRIBER_WRITE_TOKENS'; do
     has "$CODE" "$TOKEN_TESTS" "$want" || leg=0
   done
   for want in '@Suite("Design system manifest")' "static let enforced = false" "func manifestIsWellFormed" \
@@ -122,7 +122,7 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$MANIFEST_TESTS" "$want" || leg=0
   done
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in DesignTokenExportTests DesignSystemManifestTests MuesliModeStyleTests MuesliTokenTierTests; do
+  for suite in DesignTokenExportTests DesignSystemManifestTests TranscriberModeStyleTests TranscriberTokenTierTests; do
     grep -qx "$suite" <<< "$filters" || leg=0
   done
 fi
@@ -139,8 +139,8 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$DS/README.md" "### Component manifest and entries" || leg=0
   has "$CODE" "$DS/README.md" "Follows Untitled UI's Badge" || leg=0
   has "$CODE" "$DS/README.md" "[\`tokens/tokens.json\`](./tokens/tokens.json)" || leg=0
-  has "$CODE" "$DS/muesli-design-system.html" '<h3 id="component-manifest">Component Manifest and Tokens</h3>' || leg=0
-  has "$CODE" "$DS/muesli-design-system.html" '<h4 id="badge"' || leg=0
+  has "$CODE" "$DS/design-system.html" '<h3 id="component-manifest">Component Manifest and Tokens</h3>' || leg=0
+  has "$CODE" "$DS/design-system.html" '<h4 id="badge"' || leg=0
   [ "$(blob "$BASE_COMMIT" "$DS/styles/mapping.md")" = "$(blob "$CODE" "$DS/styles/mapping.md")" ] || leg=0
 fi
 report "$leg" "the entry template and the README Badge entry carry the five headings, the README and HTML describe the manifest and tokens with Untitled UI named, and the colour mapping is unchanged"
@@ -206,7 +206,7 @@ for n in 1 2; do
        && grep -q 'Suite "Design system manifest" passed' "$log" \
        && grep -q '^DESIGN-SYSTEM-MANIFEST parity: [0-9]* finding(s), report mode' "$log" \
        && grep -q '^DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s), report mode' "$log" \
-       && grep -q 'Suite "MuesliTokenTiers" passed' "$log"; then
+       && grep -q 'Suite "TranscriberTokenTiers" passed' "$log"; then
       leg=1
     fi
   fi

@@ -57,13 +57,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK` and `test_upstream_merge.py` holds 11 or more tests
+- [x] `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` ends with `OK` and `test_upstream_merge.py` holds 11 or more tests
 - [x] `bash scripts/fork.sh repin v0.8.6; echo "exit=$?"` prints `Already at v0.8.6.` and `exit=0`, and `git status --short` is unchanged by it. Evidence: AC-003 records the observation on 2026-12-09 in a scratch clone with the phase committed (`Already at v0.8.6.`, `exit=0`, no file changed). The command no longer exists at the recB head because 076-retire-upstream-repin retired `repin` (decision-record.md ADR-001)
 - [x] `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` prints nothing
 - [x] `scratch/rehearsal.txt` of this phase holds the report and the exit line of a rehearsal in a scratch copy of the repository
 - [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and ends with `fork settings, fork markers`, and `swift test` over the whole filter list exits 0
-- [x] `git diff --quiet "$(cat scratch/commit.txt)~1" "$(cat scratch/commit.txt)" -- muesli-app/native muesli-app/scripts muesli-app/fork/UPSTREAM.json` exits 0. Evidence: re-run on 2026-12-18 in the recB lane against the landing commit 9fb527b7 with the same path list, exit 0. The commit object is present in this clone, `scratch/commit.txt` is gitignored and absent, so the id was taken from the git object itself
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more. Open at the recB head: the commit landed as 9fb527b7 on 2026-12-09 and 026-conversion-install tasks.md T001 records it as an ancestor of HEAD that day, but the 2026-12-17 fresh-history rewrite (108) replaced the remote history, so `git branch -r --contains` no longer resolves. The push is the operator's step and stays unticked. No operator action remains, because 076-retire-upstream-repin retired the flow
+- [x] `git diff --quiet "$(cat scratch/commit.txt)~1" "$(cat scratch/commit.txt)" -- transcriber-app/native transcriber-app/scripts transcriber-app/fork/UPSTREAM.json` exits 0. Evidence: re-run on 2026-12-18 in the recB lane against the landing commit 9fb527b7 with the same path list, exit 0. The commit object is present in this clone, `scratch/commit.txt` is gitignored and absent, so the id was taken from the git object itself
+- [ ] After the operator's go-ahead for this phase, `git status --short -- transcriber-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more. Open at the recB head: the commit landed as 9fb527b7 on 2026-12-09 and 026-conversion-install tasks.md T001 records it as an ancestor of HEAD that day, but the 2026-12-17 fresh-history rewrite (108) replaced the remote history, so `git branch -r --contains` no longer resolves. The push is the operator's step and stays unticked. No operator action remains, because 076-retire-upstream-repin retired the flow
 <!-- /ANCHOR:completion -->
 
 ---

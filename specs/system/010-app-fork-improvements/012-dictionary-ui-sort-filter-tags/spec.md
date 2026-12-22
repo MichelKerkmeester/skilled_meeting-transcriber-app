@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 12 of 12 |
 | **Predecessor** | 011-meeting-custom-words |
 | **Successor** | None |
-| **Handoff Criteria** | `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` is saved and applied to the tree, the gate filter `CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch` is saved and applied to the tree, the gate filter `CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 12** of the Muesli app fork improvements specification. The operator added it on 2026-12-05 with the request to upgrade the Dictionary screen: sort the words, search and filter them, group them in categories and make the list easier to manage by hand. It ships as one fork patch.
+This is **Phase 12** of the Skilled Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request to upgrade the Dictionary screen: sort the words, search and filter them, group them in categories and make the list easier to manage by hand. It ships as one fork patch.
 
-**Scope Boundary**: The entry type `CustomWord` gains two optional fields. Three new fork files hold the logic and the new views. `DictionaryView.swift` gets the hunks that place them, the dictionary codec carries the fields through export and import and `MuesliController.swift` gets one changed line. The matching code, `Models.swift`, `AppState.swift`, `DictionaryFileOperations.swift`, the CLI and `scripts/vocabulary.py` get no change.
+**Scope Boundary**: The entry type `CustomWord` gains two optional fields. Three new fork files hold the logic and the new views. `DictionaryView.swift` gets the hunks that place them, the dictionary codec carries the fields through export and import and `TranscriberController.swift` gets one changed line. The matching code, `Models.swift`, `AppState.swift`, `DictionaryFileOperations.swift`, the CLI and `scripts/vocabulary.py` get no change.
 
 **Dependencies**:
 - Phase 002, patch 0004. This phase edits three files that 0004 changed: `CustomWordMatcher.swift`, `CustomWordDictionary.swift` and `DictionaryView.swift`. It leaves `CustomWord.thresholdRange` and the 0004 import messages as they are, and no line it adds reads that range. Test 8 of `CustomWordMetadataTests` calls `decodeReportingAdjustments`, which 0004 adds. The hunks of the two patches do not overlap: in the final review's scratch tree patch 0004 reversed cleanly with this phase applied
@@ -45,12 +45,12 @@ This is **Phase 12** of the Muesli app fork improvements specification. The oper
 - Phases 003 to 010 only for patch order
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filters `CustomWordMetadataTests` and `DictionaryBrowserTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 - A decision record with the five design decisions and the operator's amendment of parent decision D2
 
-**Patch decision for files shared with earlier patches**: `CustomWordMatcher.swift`, `CustomWordDictionary.swift` and `DictionaryView.swift` are shared with patch 0004 only. Patch 0004 changed the threshold range line, the decoder walk, the error cases and the slider bounds. This phase changes the entry type above that range line, the merge function and the export shape below that walk and the list part of the view. `MuesliController.swift` is shared with patches 0001, 0003, 0007 and 0013. This phase changes one line there, near line 5289 as read in the tree of 2026-12-05. The nearest hunks of the other patches are near lines 4897 and 7149. The tests go into two new files, so no test file is shared.
+**Patch decision for files shared with earlier patches**: `CustomWordMatcher.swift`, `CustomWordDictionary.swift` and `DictionaryView.swift` are shared with patch 0004 only. Patch 0004 changed the threshold range line, the decoder walk, the error cases and the slider bounds. This phase changes the entry type above that range line, the merge function and the export shape below that walk and the list part of the view. `TranscriberController.swift` is shared with patches 0001, 0003, 0007 and 0013. This phase changes one line there, near line 5289 as read in the tree of 2026-12-05. The nearest hunks of the other patches are near lines 4897 and 7149. The tests go into two new files, so no test file is shared.
 
 **Upstream overlap**: No open issue or pull request adds sorting, search, tags or dates to the dictionary. Read with `gh` on 2026-12-05: seven searches of the open issues and pull requests and a list of the open pull requests by changed file, none of which touches a dictionary file. Upstream `main` is a different matter. It stands 207 commits past `v0.8.6` with no newer release, and it has reworked the dictionary: `CustomWord` gained `kind` and `aliases`, the list is split into Words and Shortcuts and a word is edited in a sheet. The compare view counts 364 changed lines in `CustomWordMatcher.swift`, 130 in `CustomWordDictionary.swift` and 521 in `DictionaryView.swift`. Upstream `main` also applies vocabulary to meetings.
 
@@ -74,27 +74,27 @@ The operator finds, groups and tidies dictionary words in the Dictionary screen 
 
 ### Facts Checked Against the Source
 - The entry type has four stored fields and fixed coding keys (`CustomWordMatcher.swift:5-16`). Its decoder reads keyed values and ignores a key it does not know, so an older build reads an entry with new fields. Run in a scratch build on 2026-12-05, see Measured Behavior.
-- The same older build writes the entry back without the new fields. Upstream at `v0.8.6` and upstream `main` both have fixed coding keys, so upstream Muesli drops `added_at` and `tags` the next time it saves the config. Recorded as a risk below.
+- The same older build writes the entry back without the new fields. Upstream at `v0.8.6` and upstream `main` both have fixed coding keys, so the upstream project drops `added_at` and `tags` the next time it saves the config. Recorded as a risk below.
 - One entry that fails to decode costs the whole dictionary. The config decoder reads the list with `try?` and falls back to the default list (`Models.swift:2866`), and the next save writes that default. The two new fields therefore never throw.
 - A saved row is rebuilt from its drafts with the four-field initializer (`DictionaryView.swift:489-496`). Without a change there, saving a word would erase its date and tags.
-- A word enters the dictionary at three places: the add row (`DictionaryView.swift:358-365`), an accepted suggestion (`MuesliController.swift:5289`, reached from the screen and from the suggestion prompt at line 5320) and an import (`CustomWordDictionary.swift:169-175`).
+- A word enters the dictionary at three places: the add row (`DictionaryView.swift:358-365`), an accepted suggestion (`TranscriberController.swift:5289`, reached from the screen and from the suggestion prompt at line 5320) and an import (`CustomWordDictionary.swift:169-175`).
 - The app export writes three fields through a private shape (`CustomWordDictionary.swift:196-212`), and the import merges by normalized word (`CustomWordDictionary.swift:121-186`).
-- `scripts/vocabulary.py` copies three named fields and no other (`scripts/vocabulary.py:44,62-63`). `muesli-cli transcribe --dictionary` reads its file through the same codec (`TranscribeCommand.swift:451`). Neither needs a change.
+- `scripts/vocabulary.py` copies three named fields and no other (`scripts/vocabulary.py:44,62-63`). `transcriber-cli transcribe --dictionary` reads its file through the same codec (`TranscribeCommand.swift:451`). Neither needs a change.
 - The screen is rebuilt when the operator leaves it and returns (`DashboardRootView.swift:292`), so a choice kept in view state would reset on every visit.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c 'addedAt\|added_at\|tags' muesli-app/native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift
+$ grep -c 'addedAt\|added_at\|tags' transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
 0
-$ grep -c 'searchText\|\.searchable\|sorted(' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift
+$ grep -c 'searchText\|\.searchable\|sorted(' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
 0
-$ grep -n 'ForEach(appState.config.customWords)' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift
+$ grep -n 'ForEach(appState.config.customWords)' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
 287:                ForEach(appState.config.customWords) { word in
-$ sed -n 2866p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/Models.swift
+$ sed -n 2866p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/Models.swift
         customWords = (try? c.decode([CustomWord].self, forKey: .customWords)) ?? defaults.customWords
-$ grep -n 'config.customWords.append(suggestion.customWord)' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift
+$ grep -n 'config.customWords.append(suggestion.customWord)' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift
 5289:                config.customWords.append(suggestion.customWord)
 
 Scratch run of 2026-12-05, outside the repository. Two builds with swiftc 6.3.3.
@@ -126,9 +126,9 @@ $ grep -c 'added_at\|tags\|api_key' <scratch file>
 
 Upstream, read with gh on 2026-12-05
 compare v0.8.6...main   ahead_by=207
-modified 364  native/MuesliNative/Sources/MuesliCore/CustomWordMatcher.swift
-modified 130  native/MuesliNative/Sources/MuesliCore/CustomWordDictionary.swift
-modified 521  native/MuesliNative/Sources/MuesliNativeApp/DictionaryView.swift
+modified 364  native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
+modified 130  native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift
+modified 521  native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
 latest release          v0.8.6
 ```
 
@@ -146,8 +146,8 @@ whole contract applied
   DictionaryBrowserTests    12 tests in 1 suite passed
   phase filter              65 tests in 6 suites passed
   with ten tests of a MeetingVocabulary prototype of phase 011   75 tests in 7 suites passed
-  warnings   MuesliController.swift 9, every other changed or new file 0
-  numstat    CustomWordMatcher.swift 19 1   CustomWordDictionary.swift 16 4   DictionaryView.swift 95 9   MuesliController.swift 1 1
+  warnings   TranscriberController.swift 9, every other changed or new file 0
+  numstat    CustomWordMatcher.swift 19 1   CustomWordDictionary.swift 16 4   DictionaryView.swift 95 9   TranscriberController.swift 1 1
   new files  CustomWordMetadata.swift 33 lines   DictionaryBrowser.swift 220   DictionaryBrowserViews.swift 322
   tests      CustomWordMetadataTests.swift 162 lines   DictionaryBrowserTests.swift 191
 controller line taken out again
@@ -191,21 +191,21 @@ the controller hunk applied with and without simulated hunks at lines 4876, 4897
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the tree on 2026-12-05, which held patches 0001 to 0005. The final review confirmed every anchor with patch 0006 in the tree. Patches 0006 to 0013 change none of the four source files below except `MuesliController.swift`.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the tree on 2026-12-05, which held patches 0001 to 0005. The final review confirmed every anchor with patch 0006 in the tree. Patches 0006 to 0013 change none of the four source files below except `TranscriberController.swift`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliCore/CustomWordMatcher.swift` | Modify | Lines 5-31, two stored fields, two coding keys, two initializer parameters, two decode lines and an `encode(to:)`. The matcher below line 52 gets no hunk |
-| `$S/MuesliCore/CustomWordMetadata.swift` | Create | Tag normalization, the date format and the stamp, as a public extension of `CustomWord` |
-| `$S/MuesliCore/CustomWordDictionary.swift` | Modify | Line 121 a `now` parameter, lines 142-175 the merge carries date and tags, lines 196-212 the export shape carries them |
-| `$S/MuesliNativeApp/DictionaryBrowser.swift` | Create | Sort, search, filters, tag counts, labels, selection and the tag and delete edits, as pure functions |
-| `$S/MuesliNativeApp/DictionaryBrowserViews.swift` | Create | The session state object, three controller functions and the five new views |
-| `$S/MuesliNativeApp/DictionaryView.swift` | Modify | Lines 18-23 state, 53-63 confirmation, 274-299 list, 317-335 header, 336-384 add row, 440-510 word row |
-| `$S/MuesliNativeApp/MuesliController.swift` | Modify | Line 5289, an accepted suggestion gets its added date. One changed line |
+| `$S/TranscriberCore/CustomWordMatcher.swift` | Modify | Lines 5-31, two stored fields, two coding keys, two initializer parameters, two decode lines and an `encode(to:)`. The matcher below line 52 gets no hunk |
+| `$S/TranscriberCore/CustomWordMetadata.swift` | Create | Tag normalization, the date format and the stamp, as a public extension of `CustomWord` |
+| `$S/TranscriberCore/CustomWordDictionary.swift` | Modify | Line 121 a `now` parameter, lines 142-175 the merge carries date and tags, lines 196-212 the export shape carries them |
+| `$S/TranscriberApp/DictionaryBrowser.swift` | Create | Sort, search, filters, tag counts, labels, selection and the tag and delete edits, as pure functions |
+| `$S/TranscriberApp/DictionaryBrowserViews.swift` | Create | The session state object, three controller functions and the five new views |
+| `$S/TranscriberApp/DictionaryView.swift` | Modify | Lines 18-23 state, 53-63 confirmation, 274-299 list, 317-335 header, 336-384 add row, 440-510 word row |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Line 5289, an accepted suggestion gets its added date. One changed line |
 | `$T/CustomWordMetadataTests.swift` | Create | Twelve tests for decode, encode, export, import, the matcher guard and the stamp |
 | `$T/DictionaryBrowserTests.swift` | Create | Twelve tests for sort, search, filters, labels, selection, tag edits and the controller functions |
 | `scripts/fork.sh` | Modify | Two suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 | `references/cli-capabilities.md` | Modify | Section 4, one sentence on the two optional fields in a dictionary file |
 | `references/templates-and-vocabulary.md` | Modify | Section 4, one sentence that an entry written by hand may carry `added_at` and `tags` |
 <!-- /ANCHOR:scope -->
@@ -260,7 +260,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |------|------|--------|------------|
 | Dependency | Patch 0004 of phase 002 in three shared files | A hunk of this phase lands on other lines than planned | Setup confirms each anchor by its text. `CustomWord.thresholdRange` and the 0004 import messages are checked by the suites of phase 002, which run in every gate of this phase |
 | Dependency | Patch 0013 of phase 011 reads `CustomWord` | A changed initializer would break it | Both new initializer parameters have defaults. `MeetingVocabularyTests` runs in the baseline and in the clone gate |
-| Risk | Upstream Muesli drops `added_at` and `tags`. Its coding keys are fixed at `v0.8.6` and on `main`, so the signed upstream app writes each entry back without them | Med. Dates and tags are lost when the operator returns to the upstream app or when a build without patch 0014 saves the config. No word, replacement or threshold is lost | The install writes a dated config backup. An export made before the switch keeps both fields, and an import brings them back. The fork README row says it |
+| Risk | The upstream project drops `added_at` and `tags`. Its coding keys are fixed at `v0.8.6` and on `main`, so the signed upstream app writes each entry back without them | Med. Dates and tags are lost when the operator returns to the upstream app or when a build without patch 0014 saves the config. No word, replacement or threshold is lost | The install writes a dated config backup. An export made before the switch keeps both fields, and an import brings them back. The fork README row says it |
 | Risk | The undo line of install point D restores a build without patch 0014 | Low. The restored build ignores both fields and drops them at its next save | The same undo restores the dated config backup of that install, which is the state from before the patch |
 | Risk | A hand-edited entry holds a wrong type in a new field | High if it threw: the whole dictionary would fall back to the default list at `Models.swift:2866` | Both fields decode with `try?` and never throw. Test `badMetadataNeverFailsDecoding` |
 | Risk | A bulk delete removes many words at once | Med. There is no undo in the app | A confirmation names the count and says to export first. Only shown words can be selected. The install's config backup holds the list of that day |
@@ -280,7 +280,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### Security
 - **NFR-S01**: No dictionary word, replacement or tag reaches a log. The patch adds no `fputs`, `print` or logger call.
-- **NFR-S02**: No test reads the Muesli support folder. The controller tests build their config store in a temp folder, as `DictionaryFileOperationsTests` does.
+- **NFR-S02**: No test reads the Skilled Transcriber support folder. The controller tests build their config store in a temp folder, as `DictionaryFileOperationsTests` does.
 
 ### Reliability
 - **NFR-R01**: A new field can never cost the operator the dictionary: decoding throws on nothing the patch adds, and an entry without the fields is written exactly as before.
@@ -320,7 +320,7 @@ None blocks the build. Each line holds the planned answer, the recommendation an
 - Should the sort choice survive a restart of the app? Planned: no, because that needs a stored preference and the parent allows no new setting. Recommended: decide after a week of use. It would be one `UserDefaults` key and an amendment of parent decision D2. Final review: agreed.
 - Should a tag filter take several tags at once? Planned: one tag or Untagged. Recommended: keep one until the tag list grows past what one menu shows well. Final review: agreed.
 - Should an import with a wrong type in `tags` or `added_at` report it, as patch 0004 does for a threshold? Planned: no, the field reads as absent. Recommended: keep it silent, because a strict check on an optional field could reject a file that a hand edit damaged slightly. Final review: agreed. One thing to know: a `tags` list with one wrong item reads as no tags, and the next save writes the entry without them.
-- Is the one changed line in `MuesliController.swift` wanted, in a file four other patches share? Planned: yes, because it is the only line both ways of accepting a suggestion pass. Final review: agreed. The test for it fails without the line, and the hunk applied with and without simulated hunks of patches 0007 and 0013.
+- Is the one changed line in `TranscriberController.swift` wanted, in a file four other patches share? Planned: yes, because it is the only line both ways of accepting a suggestion pass. Final review: agreed. The test for it fails without the line, and the hunk applied with and without simulated hunks of patches 0007 and 0013.
 - Does the session's own snapshot in `assets/config-snapshot/custom-words.json` keep its four keys? Planned: yes, this phase does not touch it. The session that next refreshes the snapshot decides. Final review: agreed.
 - Three lines of phase 011 said it was the last phase. The final review corrected them: `spec.md` lines 27 and 29 and `plan.md` line 266 of that folder.
 <!-- /ANCHOR:questions -->

@@ -21,8 +21,8 @@ contextType: "implementation"
 | Field | Value |
 |-------|-------|
 | **Level** | 2 |
-| **Priority** | P1, operator amendment A3 "move app/cotypist-input-method into muesli-native sources" |
-| **Status** | Planned: child planned in the identity lane on 2026-12-19, build not started |
+| **Priority** | P1, operator amendment A3 "move app/cotypist-input-method into oldname-native sources" |
+| **Status** | Done: closed on 2026-12-21 in the identity lane at head `5033fad3`, build and both gates green, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `identity-005` |
 | **Parent Spec** | `../spec.md` |
@@ -40,7 +40,7 @@ contextType: "implementation"
 
 ### Problem Statement
 
-The Cotypist input method source sits at `app/cotypist-input-method/` outside the native source tree even though it is app code compiled by clang for the app bundle. Its three files, `main.m`, `CotypistController.m` and `README.md`, are referenced from `app/scripts/build_native_app.sh:437` and `:438`, the convention checker's app roots and exclusions, `app/README.md`, `app/ARCHITECTURE.md`, the two typing suggestion catalog entries, `local-skills/local-skilled-transcriber/graph-metadata.json`, `SKILL.md` and `references/history-and-open-items.md`. After the path rename and before the identity migration, the helper must sit in the native sources at a path the final tree can keep without `muesli` or `fork`. The loop `land-116` check explicitly requires `app/*/sources/cotypist-input-method/CotypistController.m`.
+The Cotypist input method source sits at `app/cotypist-input-method/` outside the native source tree even though it is app code compiled by clang for the app bundle. Its three files, `main.m`, `CotypistController.m` and `README.md`, are referenced from `app/scripts/build_native_app.sh:437` and `:438`, the convention checker's app roots and exclusions, `app/README.md`, `app/ARCHITECTURE.md`, the two typing suggestion catalog entries, `local-skills/local-skilled-transcriber/graph-metadata.json`, `SKILL.md` and `references/history-and-open-items.md`. After the path rename and before the identity migration, the helper must sit in the native sources at a path the final tree can keep without `oldname` or `fork`. The loop `land-116` check explicitly requires `app/*/sources/cotypist-input-method/CotypistController.m`.
 
 ### Purpose
 
@@ -60,11 +60,13 @@ app/cotypist-input-method/README.md
 app/cotypist-input-method/main.m
 $ rg -n 'cotypist-input-method' app/scripts/build_native_app.sh
 437:    "$ROOT/cotypist-input-method/main.m" "$ROOT/cotypist-input-method/CotypistController.m" \
-$ rg -l 'cotypist-input-method|MuesliCotypist|CotypistController|cotypist\.sock|cotypistPreviousInputSourceID' app scripts local-skills references .github README.md ROUTER.md AGENTS.md | wc -l
+$ rg -l 'cotypist-input-method|OldnameCotypist|CotypistController|cotypist\.sock|cotypistPreviousInputSourceID' app scripts local-skills references .github README.md ROUTER.md AGENTS.md | wc -l
 15
 $ rg -l '^import AIElementsSwift' app --glob '*.swift' -g '!ai-elements-swift/**' | wc -l
 22 (before child 004)
 ```
+
+Live re-measurement at the child start head 14b282a9 on 2026-12-21 matched the planning counts exactly, so no deviation is recorded: three files in `app/cotypist-input-method`, the clang sources at `app/scripts/build_native_app.sh` line 439 (the planning note named line 437 before later children shifted lines), 15 files matching the broad reference pattern and 10 matching the literal `cotypist-input-method` path. The map of the move and every reference update is in `scratch/rename-map.md`.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -75,13 +77,13 @@ $ rg -l '^import AIElementsSwift' app --glob '*.swift' -g '!ai-elements-swift/**
 ### In Scope
 
 - `git mv` the three files `main.m`, `CotypistController.m` and `README.md` from `app/cotypist-input-method/` to `app/native/sources/cotypist-input-method/`. The folder name `cotypist-input-method` carries no old token and stays.
-- Update `app/scripts/build_native_app.sh` line 437 to `$ROOT/native/sources/cotypist-input-method/main.m` and `$ROOT/native/sources/cotypist-input-method/CotypistController.m`, line 438 output binary, lines 432 and 565 and 768 helper bundle path, and the staged helper Info.plist keys that carry `MuesliSupportDirectoryName`, `MuesliCotypist` and the connection name. The final helper identity values are finalized in child 007, this child updates paths and uses the renamed source folder so the compile path and helper references do not break.
+- Update `app/scripts/build_native_app.sh` line 437 to `$ROOT/native/sources/cotypist-input-method/main.m` and `$ROOT/native/sources/cotypist-input-method/CotypistController.m`, line 438 output binary, lines 432 and 565 and 768 helper bundle path, and the staged helper Info.plist keys that carry `OldnameSupportDirectoryName`, `OldnameCotypist` and the connection name. The final helper identity values are finalized in child 007, this child updates paths and uses the renamed source folder so the compile path and helper references do not break.
 - Update the convention checker `scripts/checks/convention_check.py` app roots and `expected_spdx_identifiers` handling so the input method sources under `native/sources/cotypist-input-method` are checked, and update `exclusions.txt` only if a generated or vendored file enters the path. Remove the old root entry `cotypist-input-method` from the app roots list.
 - Update `app/README.md`, `app/ARCHITECTURE.md`, the two catalog entries `app/feature-catalog/typing-suggestions/cotypist-shaping.md` and `cotypist-suggestions.md` with their updated anchors, the local skill `graph-metadata.json` path markers and `SKILL.md`, and `references/history-and-open-items.md` timeline with a dated entry.
 - Update the helper path constants in `app/native/sources/native-app/cotypist-service.swift` (`Contents/Library/Input Methods/...` and executable name), `cotypist-setup.swift` and `test_packaged_cli.sh` for the moved source folder and helper location using the intermediate helper names that exist before child 007. The final helper identity names (`TranscriberCotypist.app`, executable `TranscriberCotypist`, `com.skilled.transcriber.inputmethod.Cotypist`) are applied by child 007 as an explicit helper alignment task.
 - Verify the helper compiles and signs inside the staged app and that the packaged CLI test expects the new helper path.
 
-**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/` and the library scripts) and the code skill at `local-skills/local-skilled-transcriber/`. The paths `local-skills/local-skilled-transcriber/graph-metadata.json`, `local-skills/local-skilled-transcriber/SKILL.md`, root `SKILL.md` and `references/history-and-open-items.md` in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-skilled-transcriber/` and the code skill to `sk-code-skilled-transcriber/` at the repository root and carries these references to the new paths.
+**Ordering:** This child builds before child 006. At this child's head the agent skill still lives at the repository root (`SKILL.md`, `ROUTER.md`, `references/` and the library scripts) and the code skill at `local-skills/local-skilled-transcriber/`. The paths `local-skills/local-skilled-transcriber/graph-metadata.json`, `local-skills/local-skilled-transcriber/SKILL.md`, root `SKILL.md` and `references/history-and-open-items.md` in this child name those pre-006 locations. Child 006 moves the agent skill to `sk-cli--skilled-transcriber/` and the code skill to `sk-code--skilled-transcriber/` at the repository root and carries these references to the new paths.
 
 ### Out of Scope
 

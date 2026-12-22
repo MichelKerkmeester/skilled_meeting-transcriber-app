@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/109-responsive-sidebar-overlay"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 BASE_SHA="53f4954860f1d6b9db6760776e2a5e362f7caada"
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -73,7 +73,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -104,7 +104,7 @@ done
 for term in '@Suite("Responsive sidebar")' '@Suite("Overlay dismiss layer")' 'breakpointComparesUnzoomedPoints' 'compactStartsWithRail' 'outsideInteractionClosesOverlay' 'collapseButtonClosesOverlay' 'escapeClosesOverlay' 'destinationChoiceClosesOverlay' 'leavingCompactClosesOverlay' 'wideModeMemoryAcrossCompactRoundTrip' 'detailWidthUnchangedWhileOverlayOpen' 'protectedFrameGeometry' '@Suite("Sidebar toggle shortcut")' 'shortcutConstant' 'viewMenuOwnsTheShortcut' 'toggleInRegularMode' 'toggleInCompactMode' 'hiddenSidebarIgnoresTheToggle' 'panelRow' 'shortcutsTableRowIsStable' 'textInputTakesEscapeFirst'; do
   grep -Rq "$term" "$TESTS/responsive-sidebar-tests.swift" || leg_tests=0
 done
-for term in 'DashboardSidebarPresentation' 'DashboardSidebarOverlay' 'MuesliOverlayDismissLayer' 'MuesliOverlayDismissGeometry' 'usesCompactSidebar' 'sidebarOverlayBreakpoint' 'DashboardSidebarCommand'; do
+for term in 'DashboardSidebarPresentation' 'DashboardSidebarOverlay' 'TranscriberOverlayDismissLayer' 'TranscriberOverlayDismissGeometry' 'usesCompactSidebar' 'sidebarOverlayBreakpoint' 'DashboardSidebarCommand'; do
   grep -Rq "$term" "$SRC" || leg_tests=0
 done
 report "$leg_tests" "the three named suites exist and are registered, and the responsive sidebar components and toggle command are present"
@@ -122,11 +122,11 @@ grep -q 'backgroundRaised' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=
 grep -q 'accessibilityHidden(true)' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
 grep -q 'accessibilityLabel("Sidebar")' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
 grep -q 'reduceMotion' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
-grep -q 'MuesliOverlayDismissLayer' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
-grep -q 'MuesliOverlayDismissTrigger' "$SRC/muesli-overlay-dismiss-layer.swift" || leg_wiring=0
-grep -q 'textInputTakesEscape' "$SRC/muesli-overlay-dismiss-layer.swift" || leg_wiring=0
-grep -q 'static let shortcut = MuesliShortcut("s", \[.control, .command\])' "$SRC/dashboard-sidebar-presentation.swift" || leg_wiring=0
-grep -q 'MuesliMotion.perform' "$SRC/dashboard-sidebar-presentation.swift" || leg_wiring=0
+grep -q 'TranscriberOverlayDismissLayer' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
+grep -q 'TranscriberOverlayDismissTrigger' "$SRC/overlay-dismiss-layer.swift" || leg_wiring=0
+grep -q 'textInputTakesEscape' "$SRC/overlay-dismiss-layer.swift" || leg_wiring=0
+grep -q 'static let shortcut = TranscriberShortcut("s", \[.control, .command\])' "$SRC/dashboard-sidebar-presentation.swift" || leg_wiring=0
+grep -q 'TranscriberMotion.perform' "$SRC/dashboard-sidebar-presentation.swift" || leg_wiring=0
 grep -q 'keyEquivalent: DashboardSidebarCommand.menuKeyEquivalent' "$SRC/app-delegate.swift" || leg_wiring=0
 grep -q 'AppDelegate.toggleDashboardSidebar' "$SRC/app-delegate.swift" || leg_wiring=0
 grep -q 'DashboardSidebarCommand.helpText' "$SRC/sidebar-view.swift" || leg_wiring=0
@@ -198,7 +198,7 @@ links = ['https://ui.shadcn.com/docs/components/sidebar', 'https://ui.shadcn.com
          'https://github.com/radix-ui/primitives/blob/main/packages/react/dismissable-layer/src/dismissable-layer.tsx']
 if 'DashboardSidebarCommand' not in by_name['Sidebar']['model'] or 'Control-Command-S' not in readme:
     sys.exit(1)
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for link in links:
     if link not in readme or link not in html:
         sys.exit(1)

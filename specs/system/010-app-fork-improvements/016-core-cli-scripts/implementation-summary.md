@@ -15,7 +15,7 @@ _memory:
     packet_purpose: "Purpose: Every in-scope file of the core library, the CLI, the app shell, the icon library, the C and Objective-C bridges and the build scripts passes the convention check, and a token comparison proves that the commit changed no logic."
     blockers: []
     key_files:
-      - "muesli-app/fork/README.md"
+      - "transcriber-app/fork/README.md"
       - "references/history-and-open-items.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -67,8 +67,8 @@ The 170 files of the core library, the CLI, the app shell, the icon library, the
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 170 code files under `muesli-app/native` and `muesli-app/scripts` | Changed, not staged | Headers, comment form and comment hygiene. The list is `scratch/files.txt` |
-| `muesli-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
+| 170 code files under `transcriber-app/native` and `transcriber-app/scripts` | Changed, not staged | Headers, comment form and comment hygiene. The list is `scratch/files.txt` |
+| `transcriber-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
 | `references/history-and-open-items.md` | Changed, not staged | One dated timeline line |
 <!-- /ANCHOR:what-built -->
 
@@ -77,7 +77,7 @@ The 170 files of the core library, the CLI, the app shell, the icon library, the
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The orchestrator ran `/speckit:implement` in autonomous mode on 2026-12-07 and ran every check itself. It seeded a work copy under `~/Library/Caches/muesli-fork`, applied the mechanical layer there and cut the file list into 12 slices. The 7022-line `dictation-store.swift` was one slice, worked in four runs one after another, so 15 briefs went out for 12 slices.
+The orchestrator ran `/speckit:implement` in autonomous mode on 2026-12-07 and ran every check itself. It seeded a work copy under `~/Library/Caches/transcriber-fork`, applied the mechanical layer there and cut the file list into 12 slices. The 7022-line `dictation-store.swift` was one slice, worked in four runs one after another, so 15 briefs went out for 12 slices.
 
 The preflight found `devin` out on its daily quota, so its share went to `go` and `vibe`. The first wave started six writers. The second wave started about three minutes later, not five. `go` returned 429 on five workers while another session used the same route. Each was stopped by PID after two to four retries and its slice moved to `vibe`: s002, s008, s010, s012 and run 2 of s004. `scratch/dispatch.tsv` holds 24 rows, 19 of them finished. Every slice then printed `logic_changes=0` and `violations=0` in `slice_check`, so no retry for a failed check ran.
 
@@ -124,7 +124,7 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 | Checker, tree | `violations=0` over `scratch/files.txt` |
 | Gate, tree | `Test run with 906 tests in 43 suites passed after 20.457 seconds.`, `gate exit=0`. `scratch/gate-names-diff.txt` is empty |
 | Warnings | 5129 on a full recompile. The last full recompile before this phase printed 5139. No distinct message is new |
-| Build | The last line of `~/Library/Caches/muesli-fork/build-last.log` reads `ok    ~/Library/Caches/muesli-fork/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Build | The last line of `~/Library/Caches/transcriber-fork/build-last.log` reads `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Scope | 0 changed files outside the list and the fork README. The tree logic comparison prints `logic_changes=0 files_checked=170` |
 | Review | Part 09 of `013-phase-reviews`, two lineages with three iterations each. Verdict FAIL from the `scope` and `coverage` gates, with P0 0, P1 0 and P2 3. Triage in `scratch/review-triage.txt`: one P2 fixed, one asked of the operator, one accepted, two refuted |
 | Checks after the review fix | `logic_changes=0 files_checked=170`, `violations=0`, guard 0, `delta=same files=54`, `Test run with 906 tests in 43 suites passed after 20.764 seconds.` with `gate exit=0` and the 904 baseline test names, `build exit=0` with the `ok` line |
@@ -152,6 +152,6 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 170 converted files are present at HEAD under `app/`, for example `app/muesli-native/sources/muesli-core/anthropic-api-request.swift:1`, `app/muesli-native/sources/muesli-cli/muesli-cli.swift:1` and `app/scripts/build_native_app.sh:1`. A read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane made no changes to this packet's code.
+Closed in the recA lane after the 2026-12-18 audit. The 170 converted files are present at HEAD under `app/`, for example `app/native/sources/transcriber-core/anthropic-api-request.swift:1`, `app/native/sources/transcriber-cli/cli.swift:1` and `app/scripts/build_native_app.sh:1`. A read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane made no changes to this packet's code.
 
 Operator item: confirm the push of the landed conversion from the working repository. No manual app check belongs to this packet.

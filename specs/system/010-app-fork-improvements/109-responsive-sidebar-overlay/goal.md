@@ -41,8 +41,8 @@ _memory:
 | ID | Decision |
 |----|----------|
 | D1 | `DashboardSidebarPresentation` owns the regular or compact mode, the remembered regular collapse choice and the compact overlay open state, following shadcn/ui Sidebar's `useSidebar` state split |
-| D2 | Below 760 points at actual size, compared in unzoomed points through `rem(760)`, the sidebar starts as the 68 point rail whatever the wide choice is. Opening it draws the full 196 point sidebar in `DashboardSidebarOverlay` above the detail on `backgroundRaised` with a `listBorder` trailing edge, the floating shadow and a black scrim at `MuesliTheme.opacityStrong` (0.60). The detail keeps its width |
-| D3 | The overlay closes on an outside click or tap, the collapse button, Escape, a chosen destination and the window growing past the breakpoint. Dismissal is the reusable `MuesliOverlayDismissLayer`. Focus moves into the overlay on open and returns to the rail toggle on close |
+| D2 | Below 760 points at actual size, compared in unzoomed points through `rem(760)`, the sidebar starts as the 68 point rail whatever the wide choice is. Opening it draws the full 196 point sidebar in `DashboardSidebarOverlay` above the detail on `backgroundRaised` with a `listBorder` trailing edge, the floating shadow and a black scrim at `TranscriberTheme.opacityStrong` (0.60). The detail keeps its width |
+| D3 | The overlay closes on an outside click or tap, the collapse button, Escape, a chosen destination and the window growing past the breakpoint. Dismissal is the reusable `TranscriberOverlayDismissLayer`. Focus moves into the overlay on open and returns to the rail toggle on close |
 | D4 | Sidebar, Sidebar overlay and Overlay dismiss layer are registered in `components.json` with tiers and axes, documented under the five headings naming shadcn/ui, Untitled UI, React Aria and Radix Primitives, and shown in the design system HTML |
 | D5 | Work stays local on branch `q109` from the q094b head `53f49548`. No push and no install, because the operator may be recording |
 <!-- /ANCHOR:directive -->

@@ -17,7 +17,7 @@ One line per thing that must be true. A line is ticked only when the command or 
 
 - [x] CHK-001 The 011 shared search highlight and match count style are used in People, Dictionary and Dictations. Verified at close. Verify at close: done-check leg 4.
 - [x] CHK-002 No private search tint helper remains in the 004 files, and `DictionaryListLogic.highlightTerms`, `PeopleTable.highlightTerms`, the `highlight` parameters and the `SearchExcerptHighlight.attributed` calls in `dictionary-view.swift`, `people-table.swift` and `people-view.swift` are deleted. Verified at close. Verify at close: `rg -n 'highlightTerms|SearchExcerptHighlight'` over the 004 files prints 0.
-- [x] CHK-003 Match counts distinguish occurrences from records, keep a fixed trailing column and use one `MuesliMatchCount` style. Verified at close. Verify at close: `ActivityRowTests` and `MuesliSearchBarTests`.
+- [x] CHK-003 Match counts distinguish occurrences from records, keep a fixed trailing column and use one `TranscriberMatchCount` style. Verified at close. Verify at close: `ActivityRowTests` and `TranscriberSearchBarTests`.
 - [x] CHK-004 Selection plate, citation highlight and playback line tint remain separate states and never imitate a search match. Verified at close. Verify at close: `PeopleTableTests`, `DictionaryTableTests` and renders.
 
 ## People (Voices board)
@@ -65,7 +65,7 @@ One line per thing that must be true. A line is ticked only when the command or 
 
 - [x] CHK-034 List row, Tag group, Editable table, Action bar, Notice, Line-numbered editor and Sample notes preview each have an A1 component folder `app/design-system/components/<name>/README.md` with its five headings, relative symlinks with Git mode 120000 to its Swift files and dedicated gallery PNG, a dedicated gallery render indexed in the component index and contact sheet, and a manifest entry in `components.json` whose `page` points at the folder README and whose `gallery` is extensionless. README entries, HTML anchors and specimens and the DESIGN.md sections touched are updated. Verified at close. Verify at close: `DesignSystemManifestTests`, `DesignSystemComponentsTests`, `DesignSystemCatalogTests` and done-check leg 6.
 - [x] CHK-035 `DesignSystemConventionTests` reports 0 violations and the raw-value ratchet holds, `DesignTokenExportTests` passes, tokens stay in `tokens.json` and `DesignSystemCatalogTests` enforces the A1 folders, relative symlinks, gallery decodes and folder README pages. Verified at close. Verify at close: both gate runs.
-- [x] CHK-036 No new native dropdown, menu, picker, pop-up button or context menu is added, all menus use `MuesliActionPanel` and the app stays Dark and local. Verified at close. Verify at close: done-check leg 5.
+- [x] CHK-036 No new native dropdown, menu, picker, pop-up button or context menu is added, all menus use `TranscriberActionPanel` and the app stays Dark and local. Verified at close. Verify at close: done-check leg 5.
 - [x] CHK-037 Feature catalog, playbook, changelog, README, ARCHITECTURE and design-system docs are updated and the four checkers keep `scratch/baseline.md`. Verified at close. Verify at close: done-check leg 7.
 - [x] CHK-038 No real name, email address, private meeting content, third-party image or binary is tracked under the packet. Verified at close. Verify at close: done-check leg 7.
 - [x] CHK-039 The 26 library renders are re-taken and the five board renders are indexed and `check_set.py` passes with plain `python3`. Verified at close. Verify at close: done-check leg 8.

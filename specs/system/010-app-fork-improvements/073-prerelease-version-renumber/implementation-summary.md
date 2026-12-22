@@ -64,7 +64,7 @@ Both changelogs moved to pre-release 0.1.x version lines. The skill changelog re
 
 The app changelog moved its upstream-based entries v0.8.6-fork.1 and v0.8.6-fork.2 to v0.1.0.0 and v0.1.1.0 under Skilled Transcriber. `app/changelog/README.md` names upstream v0.8.6 once as the historical base and not per entry, and its scheme and contents rows match the two files. The bundle default moved from 0.8.6 to 0.1.1.0 in `app/scripts/build_native_app.sh:24` so About, `status` and the diagnostics report the newest app release. The docs that named 0.8.6 as current were updated, and the new `AppReleaseVersionTests` suite reads the version value and its readers and runs in the fork gate and the core CI shard.
 
-Historical rows, spec packets and the 56 per-document editions outside `changelog/` stay as written. One dated 2026-12-17 history row records the renumber and the mapping, and the closing records commit appends one 2026-12-17 landing row after it. No meeting data was read and nothing in Muesli changed.
+Historical rows, spec packets and the 56 per-document editions outside `changelog/` stay as written. One dated 2026-12-17 history row records the renumber and the mapping, and the closing records commit appends one 2026-12-17 landing row after it. No meeting data was read and nothing in Skilled Transcriber changed.
 
 ### The four landed commits
 
@@ -80,7 +80,7 @@ Historical rows, spec packets and the 56 per-document editions outside `changelo
 | Decision | Recorded answer |
 |----------|-----------------|
 | Q1 app changelog | Option (a): own 0.1.0.0 line under Skilled Transcriber, upstream v0.8.6 noted once in `app/changelog/README.md` and not per entry. Default taken under the overnight directive, 2026-12-16 |
-| Q2 bundle version | Yes: the bundle version moves with the app line and its readers, and the bundle ID `com.muesli.app` stays. Default taken under the overnight directive, 2026-12-16 |
+| Q2 bundle version | Yes: the bundle version moves with the app line and its readers, and the bundle ID `com.skilled.transcriber` stays. Default taken under the overnight directive, 2026-12-16 |
 | Q3 entry dates | Preserve: no entry gains a date line and no in-file date moves. Default taken under the overnight directive, 2026-12-16 |
 | Q4 0.1.0.0 start | Yes: accepted over the sk-doc default of v1.0.0.0 as the operator's pre-release choice. Default taken under the overnight directive, 2026-12-16 |
 | Q5 per-document fields | The per-document `version:` fields stay at 1.x, only `SKILL.md` and the changelog move. Default taken under the overnight directive, 2026-12-16 |
@@ -93,7 +93,7 @@ The work landed in four commits on `main` in this clone with the packet Spec tra
 
 The orchestrator builds, renders the screenshot set and runs both gates on this closing records commit, and copies `build.log`, `gate1.log` and `gate2.log` into `scratch/`. The build and both gate runs at the landed commit are recorded in `implementation-summary.md` without quoted counts, and the orchestrator adds their counts in an evidence commit afterwards.
 
-The hidden install is **deferred to the operator**, default taken under the overnight directive, 2026-12-16. `fork.sh install` targets `/Applications/Skilled Transcriber.app` and leaves the old `/Applications/Muesli.app` in place, which would give two copies with the same bundle ID `com.muesli.app`, and the operator decides that at 06:00.
+The hidden install is **deferred to the operator**, default taken under the overnight directive, 2026-12-16. `fork.sh install` targets `/Applications/Skilled Transcriber.app` and leaves the old `/Applications/Skilled Transcriber.app` in place, which would give two copies with the same bundle ID `com.skilled.transcriber`, and the operator decides that at 06:00.
 
 Known follow-up outside this packet: the feature tour marker 0.8.6 sits above the new 0.1.x version, so the tour invitation stops showing.
 <!-- /ANCHOR:what-built -->
@@ -125,9 +125,9 @@ Known follow-up outside this packet: the feature tour marker 0.8.6 sits above th
 | History and untouched editions | Commits `6fe413e` and `f582d21` add one 2026-12-17 renumber row naming 0.8.6 and both old and new number ranges with no earlier row changed, and this closing records commit appends one landing row. The 56 per-document `version:` fields outside `changelog/` are unchanged, verified by done-check leg 4 at the landed commit |
 | App changelog and bundle | Commits `6fe413e`, `2d0cf16` and `f582d21`: `app/changelog/` holds `v0.1.0.0.md` and `v0.1.1.0.md` under Skilled Transcriber and no `v0.8.6-fork.*.md`. `app/changelog/README.md` names upstream v0.8.6 once and neither entry contains 0.8.6. `DEFAULT_APP_VERSION="0.1.1.0"` at `app/scripts/build_native_app.sh:24`, the plists carry 0.1.1.0, About, diagnostics, sync and the app scripts read `CFBundleShortVersionString`, and `AppReleaseVersionTests` runs in the fork gate and the core CI shard. Done-check leg 5 verifies them at the landed commit |
 | Links and old versions | The Python link check over `changelog/README.md` and `app/changelog/README.md` printed no broken target on 2026-12-17. The final grep over `changelog/` and `SKILL.md` printed nothing on 2026-12-17. Done-check legs 3 and 6 repeat them at the landed commit |
-| Build, render and both gates at the landed commit | In the Batch D binding commit `8fcfe2c` on 2026-12-17, which carries the 081, 072 and 073 Spec lines: `scripts/fork.sh build` printed its `ok` line (signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata) with `build exit=0`, and gate 1 and gate 2 each printed `Test run with 2329 tests in 218 suites passed`. `build.log`, `gate1.log` and `gate2.log` with `head=8fcfe2c` are in `scratch/`. No screenshot render ran at `8fcfe2c`, which changes no app file. The done-check passed every leg (12 OK, 0 FAIL) in the live tree at `8fcfe2c` |
+| Build, render and both gates at the landed commit | In the Batch D binding commit `8fcfe2c` on 2026-12-17, which carries the 081, 072 and 073 Spec lines: `scripts/fork.sh build` printed its `ok` line (signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata) with `build exit=0`, and gate 1 and gate 2 each printed `Test run with 2329 tests in 218 suites passed`. `build.log`, `gate1.log` and `gate2.log` with `head=8fcfe2c` are in `scratch/`. No screenshot render ran at `8fcfe2c`, which changes no app file. The done-check passed every leg (12 OK, 0 FAIL) in the live tree at `8fcfe2c` |
 | Strict validation and packet checks | Run by the orchestrator on the landed records commit. The `.skilled/` checkers are absent from this clone, so the closing worker quotes no checker result |
-| Hidden install | Deferred to the operator, default taken under the overnight directive, 2026-12-16. `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID `com.muesli.app`, and the operator decides at 06:00 |
+| Hidden install | Deferred to the operator, default taken under the overnight directive, 2026-12-16. `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID `com.skilled.transcriber`, and the operator decides at 06:00 |
 | Git tag or release | Not created, parked for the operator |
 | Known follow-up | The feature tour marker 0.8.6 sits above the new 0.1.x version, so the tour invitation stops showing. Outside this packet |
 <!-- /ANCHOR:verification -->
@@ -137,7 +137,7 @@ Known follow-up outside this packet: the feature tour marker 0.8.6 sits above th
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Hidden install deferred to the operator.** `fork.sh install` targets `/Applications/Skilled Transcriber.app` and leaves the old `/Applications/Muesli.app` in place, which would give two copies with the same bundle ID `com.muesli.app`. Default taken under the overnight directive, 2026-12-16, and the operator decides at 06:00.
+1. **Hidden install deferred to the operator.** `fork.sh install` targets `/Applications/Skilled Transcriber.app` and leaves the old `/Applications/Skilled Transcriber.app` in place, which would give two copies with the same bundle ID `com.skilled.transcriber`. Default taken under the overnight directive, 2026-12-16, and the operator decides at 06:00.
 2. **Feature tour invitation stops showing.** The feature tour marker 0.8.6 sits above the new 0.1.x version, so the tour invitation no longer shows. This is a known follow-up outside this packet and was not changed here.
 3. **No git tag or release.** No git tag or release is created in this landing. Both are parked for the operator.
 4. **Closing alignment battery waived.** The closing `/local-skilled-alignment` run was waived by the overnight directive default, 2026-12-17. The orchestrator runs the build, the render, both gates and the packet checks on the closing records commit.

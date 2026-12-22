@@ -8,11 +8,11 @@ contextType: "general"
 ---
 # Audit: Phase 49: raycast-layout-settings-models
 
-Mockup: `~/muesli-recovery/mockups/settings.png` (980 by 640 points at 2x) and the `#settings` CSS of `proposal/index.html`. Renders: `~/muesli-recovery/049-work/before4391/` (clean 4391285) and `after12/` (final tree), 1225 by 800 points at 1x.
+Mockup: `~/transcriber-recovery/mockups/settings.png` (980 by 640 points at 2x) and the `#settings` CSS of `proposal/index.html`. Renders: `~/transcriber-recovery/049-work/before4391/` (clean 4391285) and `after12/` (final tree), 1225 by 800 points at 1x.
 
 ## Comparison images
 
-Mockup, before and after at one height, in `~/muesli-recovery/049-work/sbs/`: `settings-general.png`, `settings-dictation.png`, `settings-meetings.png`, `settings-appearance.png`, `settings-experimental.png`, `models-dictation.png`, `models-streaming.png`, `models-postprocessing.png`, `models-quill.png`, `models-cotypist.png`, `settings-general-narrow.png`, `settings-general-minimum.png`, `settings-meetings-narrow.png` (the three new shots show mockup and after only). The mockup has one settings picture, so every image shows it as the reference.
+Mockup, before and after at one height, in `~/transcriber-recovery/049-work/sbs/`: `settings-general.png`, `settings-dictation.png`, `settings-meetings.png`, `settings-appearance.png`, `settings-experimental.png`, `models-dictation.png`, `models-streaming.png`, `models-postprocessing.png`, `models-quill.png`, `models-cotypist.png`, `settings-general-narrow.png`, `settings-general-minimum.png`, `settings-meetings-narrow.png` (the three new shots show mockup and after only). The mockup has one settings picture, so every image shows it as the reference.
 
 ## Matched numbers (measured on the renders, in points)
 
@@ -37,7 +37,7 @@ Mockup, before and after at one height, in `~/muesli-recovery/049-work/sbs/`: `s
 
 - Switch 36 by 16 with a white off thumb against 30 by 18 with a gray thumb: native switch sizes and colors.
 - A 28 point slot left of "Granted" for the hover System Settings link: kept so the link stays reachable.
-- A "Restart muesli…" row and a Data group show below the mockup's last row: real settings the mockup leaves out.
+- A "Restart Skilled Transcriber…" row and a Data group show below the mockup's last row: real settings the mockup leaves out.
 - Section icons are SF Symbols, not the mockup's placeholder squares, as in the sidebar.
 - The Models group lists the app's categories (Dictation, Live meetings, Cleanup, Quill, Cotypist), not the mockup's placeholder names.
 - Model groups keep several lines each; there is no Models mockup, and turning each model into one row would move its variant, language and progress controls.

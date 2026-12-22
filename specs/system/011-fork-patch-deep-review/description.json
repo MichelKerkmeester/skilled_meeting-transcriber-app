@@ -1,12 +1,12 @@
 {
   "level": "2",
   "specFolder": "system/011-fork-patch-deep-review",
-  "description": "Deep review of the shipped Muesli fork patches 0003 to 0008",
+  "description": "Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008",
   "keywords": [
     "deep",
     "review",
     "shipped",
-    "muesli",
+    "Skilled Transcriber",
     "fork",
     "patches"
   ],
@@ -15,10 +15,10 @@
   "folderSlug": "fork-patch-deep-review",
   "parentChain": [
     "personal",
-    "muesli"
+    "Skilled Transcriber"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [
-    "05-12-26_21-40__fan-out-deep-review-of-muesli-fork-patches-0003.md"
+    "05-12-26_21-40__fan-out-deep-review-of-transcriber-fork-patches-0003.md"
   ]
 }

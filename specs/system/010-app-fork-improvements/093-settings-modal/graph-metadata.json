@@ -49,18 +49,15 @@
       "implementation-summary.md",
       "scripts/done-check.sh",
       "mockups/option-a-window.html",
-      "app/muesli-native/sources/muesli-native-app/settings-window.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-toolbar-tabs.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/app-state.swift",
-      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-      "app/muesli-native/sources/muesli-native-app/settings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/ui-inspection-server.swift",
-      "app/muesli-native/tests/muesli-tests/settings-window-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scripts/fork.sh",
-      "app/changelog/v0.1.1.0.md"
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/ui-inspection-server.swift",
+      "app/native/tests/transcriber-tests/settings-window-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md"
     ],
     "entities": [
       {
@@ -112,75 +109,57 @@
         "source": "derived"
       },
       {
-        "name": "settings-window.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-window.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-toolbar-tabs.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-toolbar-tabs.swift",
-        "source": "derived"
-      },
-      {
         "name": "settings-section-list.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+        "path": "app/native/sources/native-app/settings-section-list.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-controller.swift",
+        "name": "controller.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "app/native/sources/native-app/controller.swift",
         "source": "derived"
       },
       {
         "name": "app-state.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/app-state.swift",
-        "source": "derived"
-      },
-      {
-        "name": "sidebar-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "path": "app/native/sources/native-app/app-state.swift",
         "source": "derived"
       },
       {
         "name": "settings-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+        "path": "app/native/sources/native-app/settings-view.swift",
         "source": "derived"
       },
       {
         "name": "ui-inspection-server.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/ui-inspection-server.swift",
+        "path": "app/native/sources/native-app/ui-inspection-server.swift",
         "source": "derived"
       },
       {
         "name": "settings-window-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/settings-window-tests.swift",
+        "path": "app/native/tests/transcriber-tests/settings-window-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
@@ -206,11 +185,29 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Settings, Models, Shortcuts and About were pages of the main window",
     "created_at": "2026-12-17T18:58:59.411Z",
-    "last_save_at": "2026-12-18T21:45:29.983Z",
+    "last_save_at": "2026-12-21T23:51:12.503Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:da176e72f2780e5ad5dc12aa3b2397abaf8e80cd3b644b42c155463b1e3af0c5",
+    "source_fingerprint": "sha256:8de18083c2ac2100594608a9895c05136d40cb7ab215c1c58e9b276be8ca2e11",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cd1d0fafea1d3ab5173c88a446275940ef80265feab2f7acfa1482fbfcd4b892",
-      "plan.md": "7f80dcbd799bfb4491eec2205f35538bad18f8d7d339d45c06d0e69a3b1d95cc",
-      "tasks.md": "36828ec7a7b12f07e30024d149991a955270cb73a47a2c6da07bcfc7f13819be",
-      "implementation-summary.md": "11bf11ac2e1c4bbbc52356ab6de0fd2d222341da835e66b5c5706662f8f987be"
+      "spec.md": "a24278855621841d00f32a814408034b7a5d76fd6c1535af3e5f9403104c32f0",
+      "plan.md": "2a9bb6b80bef7599660d1d9a565f5a2770c33c406c7a9b2acee67dc10103439a",
+      "tasks.md": "16c7a7e5d78acce3522357d9304fa0680d10b02ff0e0d7b819aba8ba33dfc1b7",
+      "implementation-summary.md": "381ea434a37ce609b72a4774193bd54be85622ccdc09b90b5111fb4d4e8bfbe3"
     },
     "last_active_child_id": null,
     "last_active_at": null

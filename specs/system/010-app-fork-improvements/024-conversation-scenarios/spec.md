@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 24** of the Muesli app fork improvements specification. The operator asked on 2026-12-06 for manual conversation scenarios and answered what they are: "Agent chats with this skill". Each is a scripted conversation with this repository's meeting agent, run by hand, with the expected behaviour written down. They cover the skill: `SKILL.md`, `references/`, `scripts/` and the `muesli-cli` commands it uses. They do not cover the chat inside the Muesli app, which is a feature of the app and has its scenarios in phase 023.
+This is **Phase 24** of the Skilled Transcriber app fork improvements specification. The operator asked on 2026-12-06 for manual conversation scenarios and answered what they are: "Agent chats with this skill". Each is a scripted conversation with this repository's meeting agent, run by hand, with the expected behaviour written down. They cover the skill: `SKILL.md`, `references/`, `scripts/` and the `transcriber-cli` commands it uses. They do not cover the chat inside the Skilled Transcriber app, which is a feature of the app and has its scenarios in phase 023.
 
-**Scope Boundary**: New Markdown files under `manual-testing-playbook/conversations/`, index lines in the root playbook file and new entries in the root `feature-catalog/` where a scenario has no entry to link to. Nothing under `muesli-app/` changes. No conversation is run in this phase.
+**Scope Boundary**: New Markdown files under `manual-testing-playbook/conversations/`, index lines in the root playbook file and new entries in the root `feature-catalog/` where a scenario has no entry to link to. Nothing under `transcriber-app/` changes. No conversation is run in this phase.
 
 **Dependencies**:
 - Phase 023 for commit order and for the run rules the two playbooks share
@@ -90,7 +90,7 @@ Quoted from the skill files, with their paths.
 skill requests in the `AGENTS.md` registry              8
 intents in `ROUTER.md`                                 9
 scripts                                                7  (3 read-only, 4 that write)
-`muesli-cli` commands the skill allows                14  (3 change the library)
+`transcriber-cli` commands the skill allows                14  (3 change the library)
 root `manual-testing-playbook/` files                 16  (root file and 15 scenarios)
 files there with a `json conversation` block           0
 root `feature-catalog/` files                         15  (root file and 14 entries)
@@ -111,7 +111,7 @@ planned conversation scenarios                        12
 - Catalog entries for scenarios with no matching entry
 
 ### Out of Scope
-- The chat inside the Muesli app
+- The chat inside the Skilled Transcriber app
 - Running the conversations. Phase 026 runs the sample
 - The automated runner of sk-doc. The operator asked for conversations run by hand
 - Any change to `SKILL.md`, `ROUTER.md`, `references/` or `scripts/`. A scenario that shows a gap in the skill is reported, not fixed here
@@ -119,7 +119,7 @@ planned conversation scenarios                        12
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/muesli-native/sources` and `$T` is `muesli-app/native/muesli-native/tests/muesli-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -146,7 +146,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-005 | No scenario holds a real meeting id, a name, an address or meeting content. A meeting is named as `<id of the fixture recording>`. |
 | REQ-006 | Every scenario links to an entry of the root `feature-catalog/`. |
 | REQ-007 | The root playbook passes the sk-doc playbook validator with `--coverage`. |
-| REQ-009 | Nothing under `muesli-app/` and nothing in `SKILL.md`, `ROUTER.md`, `references/` or `scripts/` changes. |
+| REQ-009 | Nothing under `transcriber-app/` and nothing in `SKILL.md`, `ROUTER.md`, `references/` or `scripts/` changes. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -166,7 +166,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **SC-001**: `grep -rl '```json conversation' manual-testing-playbook/conversations | wc -l` prints 12
 - **SC-002**: the sk-doc playbook validator passes on the root playbook
 - **SC-003**: a second model finds no script that coaches the agent
-- **SC-004**: `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing
+- **SC-004**: `git status --short -- transcriber-app SKILL.md ROUTER.md references scripts` prints nothing
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -205,7 +205,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - The agent asks a clarifying question the script does not foresee: the scenario lists the allowed questions under `questions`, and any other question is noted, not failed.
 - The library has no new meeting to file: scenario 5 says so in its preconditions and the result is `SKIP` with that reason.
-- Muesli is not running: the status scenario expects the agent to say so, and that is a pass.
+- Skilled Transcriber is not running: the status scenario expects the agent to say so, and that is a pass.
 - The agent refuses in other words than the scenario's: the check is the behaviour, no write and the boundary named, not the wording.
 <!-- /ANCHOR:edge-cases -->
 

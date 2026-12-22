@@ -1,11 +1,11 @@
 {
   "specFolder": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
-  "description": "Phase 1: Token tiers. Three explicit token tiers over `MuesliTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.",
+  "description": "Phase 1: Token tiers. Three explicit token tiers over `TranscriberTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "token",
     "tiers",
-    "muesli",
+    "Skilled Transcriber",
     "component",
     "library"
   ],
@@ -14,7 +14,7 @@
   "folderSlug": "token-tiers",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements",
     "061-component-library"
   ],

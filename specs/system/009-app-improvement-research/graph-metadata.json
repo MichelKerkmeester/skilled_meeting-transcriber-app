@@ -13,7 +13,7 @@
   "derived": {
     "trigger_phrases": [
       "app improvement research",
-      "muesli app improvement research",
+      "Skilled Transcriber app improvement research",
       "app improvement research plan",
       "app improvement research tasks",
       "app improvement research implementation summary"
@@ -22,15 +22,15 @@
       "app",
       "improvement",
       "research",
-      "muesli",
+      "skilled",
+      "transcriber",
       "plan",
       "tasks",
       "implementation",
       "summary",
       "fork",
       "carries",
-      "patches",
-      "nobody"
+      "patches"
     ],
     "importance_tier": "normal",
     "status": "draft",
@@ -38,11 +38,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "research/research.md",
-      "research/frontier-seed.json",
-      "research/findings-registry.json",
-      "research/fanout-attribution.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -70,31 +66,13 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "frontier-seed.json",
-        "kind": "config",
-        "path": "research/frontier-seed.json",
-        "source": "derived"
-      },
-      {
-        "name": "findings-registry.json",
-        "kind": "config",
-        "path": "research/findings-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-attribution.md",
-        "kind": "doc",
-        "path": "research/fanout-attribution.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -119,12 +97,6 @@
       },
       {
         "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "File Path",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -160,12 +132,6 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow Lineage",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -188,29 +154,58 @@
         "kind": "key_phrase",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "gh",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "What Was Built",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Files Changed",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The fork carries few patches and nobody has ranked what else in the Muesli app is worth patching",
+    "causal_summary": "The fork carries few patches and nobody has ranked what else in the Skilled Transcriber app is worth patching",
     "created_at": "2026-12-04T19:16:39Z",
-    "last_save_at": "2026-12-14T19:59:16.373Z",
+    "last_save_at": "2026-12-21T23:50:51.194Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3f3fe41a2c3407d7c2c601095bb459aaa41c2d77b7357e7e5ec2d7ffc75e98bc",
+    "source_fingerprint": "sha256:bdede55d53139f47e48511cc01407dbe09fc70b06482793fac4467d356323de1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9cd82639e30905658d48f21ed17080b3492d4ef5b8ca00b14b17fd7b330903bf",
-      "plan.md": "1783cd25a6b5839917db648a1ba92505a1ebe855e480765c290b265f04407ca0",
-      "tasks.md": "f63aee0536e94a003c91fa0fc72d3f41c58bb875910e66cd8c9391e771bac52f",
-      "implementation-summary.md": "18fea7ea27e458f22e53bf53d4604b84b55e7820966a3e28cd7d19a2f4df2eac",
-      "research/research.md": "68956022980ca11c21ee0f365e983b4fd049893471f53d9891d411234271174f"
+      "spec.md": "f547c4f634cbc0a7bf6837c1768b550ac1c5c29ba7d0a7e28797c337a57868e6",
+      "plan.md": "a2bae2a9d78d3dae92074eb985ffdc813e7f1a6b444ec4ad874712e3388d3302",
+      "tasks.md": "37b6a9e31698113906ab7dc5dc7b46d70a7994e942b6b23fcf85e7bcf7b94422",
+      "implementation-summary.md": "ec65fcd201c120181af476e5c7d3fbfa9d0bb3ba237a79e425f41de52b41b4bd"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

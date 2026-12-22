@@ -44,20 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scratch/evidence.md",
-      "muesli-app/native/muesli-native/sources/muesli-core/speaker-name-layer.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-layer-tests.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-assignment-service-tests.swift",
-      "muesli-app/native/muesli-native/sources/muesli-core/speaker-backfill-alignment.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-backfill-alignment-tests.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-sample-player.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-sample-player-tests.swift",
-      "muesli-app/native/muesli-native/sources/muesli-core/speaker-threshold-calibration.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-threshold-calibration-tests.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-name-summary-input.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-summary-input-tests.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -103,84 +90,6 @@
         "source": "derived"
       },
       {
-        "name": "evidence.md",
-        "kind": "doc",
-        "path": "scratch/evidence.md",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-name-layer.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-name-layer.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-name-layer-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-layer-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-assignment-service-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-assignment-service-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-backfill-alignment.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-backfill-alignment.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-backfill-alignment-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-backfill-alignment-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-sample-player.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-sample-player.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-sample-player-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-sample-player-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-threshold-calibration.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-threshold-calibration.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-threshold-calibration-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-threshold-calibration-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-name-summary-input.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-name-summary-input.swift",
-        "source": "derived"
-      },
-      {
-        "name": "speaker-name-summary-input-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-summary-input-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-controller.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -203,11 +112,89 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Pure",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Ultra Dark",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Answers The",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The People directory lives inside Meetings and hides anyone with no visible meeting (`database-schema.md:389`)",
     "created_at": "2026-12-08T09:00:46Z",
-    "last_save_at": "2026-12-14T19:59:28.890Z",
+    "last_save_at": "2026-12-21T23:51:23.132Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,15 +206,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8457421e1b9dee92e190ae32b7ac8fb3ea76dc7eb2e3e3b6ba8bb274de5e7b9d",
+    "source_fingerprint": "sha256:a4022c75a7d70443dadab61069f7f0346cb53332f839674003e2ac8d958f5efb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ba52f811e922432b5673002dd658391808487698d9a81ea3c9aead45ff3f4f80",
-      "plan.md": "c8eafe7d41c04aac90958d94a6a64238add99d80a433fe652a64ccce10f90c22",
-      "tasks.md": "641e287ccfcf0ae0108f165d9ec00ac800356506ee4fb2055cd8acd3b889914d",
-      "decision-record.md": "632c5c6c0f09e97a1feed166a2425cc1922203a15024d63e434f2621644b05ba",
-      "implementation-summary.md": "8ff3b47a01dd674070a083c0c621c8258d20724444e2b441731ec6e61d93b72d"
+      "spec.md": "1f0444e6cf98abfdc5c4ac092b3b6a1ca9b5927ed4430c2b68ebe82ad6a4a946",
+      "plan.md": "5396f44b0fc6a9b9a0c5d3e4d3a4bb626fde84f141a6c6a4069037efdedf05fc",
+      "tasks.md": "f1a21560731ff266985c81d57f04f8f1f9d7411154a891b0a651c644b87701e5",
+      "decision-record.md": "c66108a7511d3480fa8bf7fc1ccffb4993f2642654d19b42a284c1bb55a0f6eb",
+      "implementation-summary.md": "72d6e75b5d4dae9976aaa38304d5338cee169206ab3767cc86d32cf32052d5e4"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

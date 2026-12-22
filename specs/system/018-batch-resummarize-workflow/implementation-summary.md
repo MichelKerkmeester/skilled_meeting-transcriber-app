@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The Muesli skill now carries a reusable batch resummarize helper, workflow reference, route intent, tests, catalog and playbook entry for regenerating many summaries after template changes."
+description: "The Skilled Transcriber skill now carries a reusable batch resummarize helper, workflow reference, route intent, tests, catalog and playbook entry for regenerating many summaries after template changes."
 trigger_phrases:
   - "batch resummarize workflow implementation summary"
 importance_tier: "normal"
@@ -49,7 +49,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The Muesli skill now knows how to re-summarize many existing meetings after Meeting or Daily template changes. A batch helper and reference cover targets, template mapping, generation, validation, backups, apply, closed-app metadata update, canonical render and re-export.
+The Skilled Transcriber skill now knows how to re-summarize many existing meetings after Meeting or Daily template changes. A batch helper and reference cover targets, template mapping, generation, validation, backups, apply, closed-app metadata update, canonical render and re-export.
 
 ### Files Changed
 
@@ -80,10 +80,10 @@ Used the `sk-create-skill` workflow packet to place deterministic code in `scrip
 
 | Decision | Why |
 |----------|-----|
-| Keep generation prompt text in the helper | Reproduces Muesli's summary call without loading the app UI; the reference requires checking app source and operator approval for alternate providers. |
+| Keep generation prompt text in the helper | Reproduces Skilled Transcriber's summary call without loading the app UI; the reference requires checking app source and operator approval for alternate providers. |
 | Default mapping Dailies folder to Daily | Matches the operator's template mapping and folder tree. |
-| Refuse meetings with written notes in batch generation | Written notes require Muesli's app retention behavior; the helper stops instead of risking loss. |
-| Direct DB write only for template metadata with Muesli closed | The CLI cannot update selected_template fields; one transaction after a backup matches the data-model contract. |
+| Refuse meetings with written notes in batch generation | Written notes require Skilled Transcriber's app retention behavior; the helper stops instead of risking loss. |
+| Direct DB write only for template metadata with Skilled Transcriber closed | The CLI cannot update selected_template fields; one transaction after a backup matches the data-model contract. |
 | Follow sk-code-skilled Python and sk-create-skill reference shapes | Typed, documented functions with named constants and specific exceptions keep the helper reviewable; the reference skeleton carries core principle, boundaries, checkpoints and related resources for consistent routing. |
 | Keep ROUTER bullets and machine keywords in lockstep | The router parses the machine block while readers see the bullets; identical keywords keep routing deterministic and discoverable. |
 <!-- /ANCHOR:decisions -->
@@ -111,6 +111,6 @@ Used the `sk-create-skill` workflow packet to place deterministic code in `scrip
 ## Known Limitations
 
 1. **Alternate generation engines require explicit operator approval** - the helper supports `--engine opencode` with a supplied model, but the reference enforces approval because of the meeting-content boundary.
-2. **Written-notes meetings are skipped by batch generation** - use Muesli's app regeneration for those meetings.
-3. **Baseline skill folder-name mismatch is unchanged** - `validate_skill_package.py` still reports the pre-existing `sk-muesli-meetings` vs folder name difference.
+2. **Written-notes meetings are skipped by batch generation** - use Skilled Transcriber's app regeneration for those meetings.
+3. **Baseline skill folder-name mismatch is unchanged** - `validate_skill_package.py` still reports the pre-existing `sk-cli-skilled-transcriber` vs folder name difference.
 <!-- /ANCHOR:limitations -->

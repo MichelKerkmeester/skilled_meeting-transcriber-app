@@ -1,5 +1,5 @@
 ---
-title: "Goal: Speaker Identification for the Muesli Fork"
+title: "Goal: Speaker Identification for the Skilled Transcriber Fork"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "speaker identification goal"
@@ -30,7 +30,7 @@ _memory:
       - "Consent, retention and defaults (2026-12-08)"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
-# Goal: Speaker Identification for the Muesli Fork
+# Goal: Speaker Identification for the Skilled Transcriber Fork
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 <!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
@@ -40,7 +40,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** The forked Muesli app recognises people the operator has named before: it names them after a meeting, shows those names wherever the transcript is read, offers the same for older meetings with a kept recording, manages people and voice samples on a People page, and shows provisional names while a meeting runs, with voiceprints kept on this Mac.
+**Objective:** The forked Skilled Transcriber app recognises people the operator has named before: it names them after a meeting, shows those names wherever the transcript is read, offers the same for older meetings with a kept recording, manages people and voice samples on a People page, and shows provisional names while a meeting runs, with voiceprints kept on this Mac.
 
 ### Decisions
 

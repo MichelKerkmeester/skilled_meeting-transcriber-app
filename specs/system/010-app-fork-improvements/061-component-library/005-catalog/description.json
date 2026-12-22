@@ -2,11 +2,11 @@
   "specFolder": "system/010-app-fork-improvements/061-component-library/005-catalog",
   "description": "Phase 5: Catalog. A render sheet that shows every component in every variant, size and state, grouped by tier on the contact sheet, and a test that fails when a component lacks a gallery or a doc page.",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "component",
     "render",
     "sheet",
-    "muesli",
+    "Skilled Transcriber",
     "component",
     "library"
   ],
@@ -15,7 +15,7 @@
   "folderSlug": "catalog",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements",
     "061-component-library"
   ],

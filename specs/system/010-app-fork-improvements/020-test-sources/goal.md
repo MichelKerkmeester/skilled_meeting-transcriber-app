@@ -57,8 +57,8 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Superseded on purpose by packets 076 and 108: `logic_diff.py` is retired and the commit-based check cannot rerun. The phase recorded `logic_changes=0 files_checked=247` on 2026-12-07, and the tree at HEAD passes `convention_check.py`
-- [x] `python3 -I muesli-app/fork/conversion/convention_check.py` over the 247 files of this phase prints `violations=0`. Observed 2026-12-07 on the tree after landing 1: `violations=0`
-- [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`. Observed 2026-12-07 after landing 1: `delta=same files=68`
+- [x] `python3 -I transcriber-app/fork/conversion/convention_check.py` over the 247 files of this phase prints `violations=0`. Observed 2026-12-07 on the tree after landing 1: `violations=0`
+- [x] `python3 -I transcriber-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `transcriber-app` with `--expect transcriber-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`. Observed 2026-12-07 after landing 1: `delta=same files=68`
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the test and suite counts that phase 013 recorded as its baseline. Observed 2026-12-07 after landing 1: 906 tests in 43 suites, `gate exit=0`. After landing 2: `Test run with 906 tests in 43 suites passed after 21.666 seconds.`, `gate exit=0`, the same 904 test names and 948 `passed after` lines
 - [x] `bash scripts/fork.sh build` ends with its `ok` line. Observed 2026-12-07 after landing 1: `build exit=0` and the `ok` line. After landing 2: `build exit=0` and the same `ok` line
 - [ ] Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
@@ -103,7 +103,7 @@ and findings belong here.
 | Lanes | Workers ran in lanes that take slices from a queue per route (`lane.sh`), not in two fixed waves |
 | Dispatch | 42 write dispatches, all finished: 27 on `vibe`, 9 on `go` and 6 on `devin`. No `429` or `402`, no retry |
 | Briefs | 42 briefs for 40 slices, because each of the two long files has one brief per run. The brief has no divider rule and says that no `// MARK:` line changes |
-| Worktrees | Slice worktrees under `/private/tmp/muesli-fork-020/wt`, so no brief holds the account name. The work copy under the cache |
+| Worktrees | Slice worktrees under `/private/tmp/transcriber-fork-020/wt`, so no brief holds the account name. The work copy under the cache |
 | One label changed | `// MARK: - Source Attribution (Issue #97)` in `transcript-formatter-tests.swift` lost its issue number, as the brief of slice s038 named |
 | Restores | Two rewordings went back to the original on the orchestrator's verdict, though the reader had passed them |
 | Two landings | Two P2 findings of the gate review were fixed through landing 2, though the task names P0 and P1 |

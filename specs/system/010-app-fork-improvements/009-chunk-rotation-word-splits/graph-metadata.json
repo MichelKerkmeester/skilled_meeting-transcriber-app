@@ -44,7 +44,9 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/native/tests/transcriber-tests/streaming-vad-controller-tests.swift",
+      "app/manual-testing-playbook/meeting-recording/forced-chunk-rotation.md"
     ],
     "entities": [
       {
@@ -84,6 +86,18 @@
         "source": "derived"
       },
       {
+        "name": "streaming-vad-controller-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/streaming-vad-controller-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "forced-chunk-rotation.md",
+        "kind": "doc",
+        "path": "app/manual-testing-playbook/meeting-recording/forced-chunk-rotation.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -108,13 +122,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -178,23 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`StreamingVadController` rotates the audio chunk when speech ends, and also every 5 seconds whatever is being said (`StreamingVadController.swift:38-47,139-153`)",
     "created_at": "2026-12-05T11:11:25Z",
-    "last_save_at": "2026-12-18T19:59:19.419Z",
+    "last_save_at": "2026-12-21T23:50:51.261Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9ee9e6afc6a7c73c93600b4465b02c2555e5a0a2ee483bf0efab530b8a313e26",
+    "source_fingerprint": "sha256:f22b71326e2c36f0075162208732eecf318627cb910e6b98431f1a743c1df8f7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a12a4c6dda970c0809b9e7c972d61c55bf7b0c68ee561a635eb9d619c39f07ab",
-      "plan.md": "044683ed62bb328a27d88f4b7690b224736e8826083f1b3819f67ad105041841",
-      "tasks.md": "3e6fcaf00c8a87d42b03f9d85efb5a3ea3f35acfd957ea60bacdc3b0b7bdc377",
-      "implementation-summary.md": "c6297e348877a3c4fd6e0f8ea3ed1f955600d0a6efd0f81a1a16d0e4aaa47601"
+      "spec.md": "f262a4bb3fc7f6f891c662979722b33e06b77b6f8eee81b2cd373bfafed0b2a2",
+      "plan.md": "9329a5fa51a5592d219220e99e0abddd68ef8b08f719658c2535f5aea26edf07",
+      "tasks.md": "1ac96d8c7e2893470204816b5fea60beb0a5bbad0307cbff171c3ee6d5ba6231",
+      "implementation-summary.md": "2bf9275d10aece6e29448d69e0780ef559ad482d7cf9cb1f05d1d1dabd385955"
     },
     "last_active_child_id": null,
     "last_active_at": null

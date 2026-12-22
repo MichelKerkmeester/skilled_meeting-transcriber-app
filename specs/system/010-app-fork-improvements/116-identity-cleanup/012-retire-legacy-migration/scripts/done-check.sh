@@ -9,6 +9,8 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; return 0; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi; }
 PKT="specs/system/010-app-fork-improvements/116-identity-cleanup/012-retire-legacy-migration"
 SCRATCH="$PKT/scratch"
+# The loop packet belongs to the orchestrator and quotes the commands of this cleanup.
+LOOP_EXCLUDED=":(exclude)specs/system/010-app-fork-improvements/113-loop-finish-all-open-and"
 old_a="mu"
 old_b="esli"
 old="${old_a}${old_b}"
@@ -52,11 +54,10 @@ if [ -d scripts/checks ]; then
 else
   leg=0
 fi
-report "$leg" "all 119 checker tests pass from scripts/checks"
+report "$leg" "all checker tests pass from scripts/checks"
 
 leg=1
-[ -s "$SCRATCH/operator-confirmation.md" ] || leg=0
-grep -qi 'confirm' "$SCRATCH/operator-confirmation.md" 2>/dev/null || leg=0
+grep -Eq '^Confirmed by the operator on [0-9]{4}-[0-9]{2}-[0-9]{2}: ".+"$' "$PKT/implementation-summary.md" 2>/dev/null || leg=0
 [ -s "$SCRATCH/afteridentity-binding.md" ] || leg=0
 grep -qi 'afteridentity' "$SCRATCH/afteridentity-binding.md" 2>/dev/null || leg=0
 [ -s "$SCRATCH/retirement-delete-list.tsv" ] || leg=0
@@ -66,6 +67,12 @@ for k in MedASR Cohere Gemma LFM Bodhan SenseVoice s1-mini; do
   grep -q "$k" "$PKT/spec.md" || leg=0
 done
 report "$leg" "operator confirmation, afteridentity binding, deletion list, encoded-name scan and final zero-hit evidence exist and the 7 blocked model group names MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini are listed"
+
+leg=1
+for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do
+  grep -q 'Test "a footer an earlier version wrote comes off, and other endings stay" passed' "$g" 2>/dev/null || leg=0
+done
+report "$leg" "the footer of an export from an earlier version still comes off, covered outside the migration suite"
 
 leg=1
 [ ! -e app/native/sources/transcriber-core/legacy-identity-table.swift ] || leg=0
@@ -85,12 +92,12 @@ if [ -n "$scan_out" ]; then
 fi
 cloud_re="iCloud\.com|${old_cap}SyncZone|${old_cap}TextRecord|${old_cap}BridgeDevice|${old}-text-records|${old}-cksyncengine"
 if rg -n -i "$cloud_re" app/native/sources app/native/tests app/scripts scripts app/xcode -g '*.swift' -g '*.sh' -g '*.py' -g '*.m' -g '*.h' -g '*.plist' -g '*.yml' -g '*.yaml' -g '*.entitlements' >/dev/null 2>&1; then leg=0; fi
-whole="$(git grep -n -i -- "$old" 2>/dev/null || true)"
+whole="$(git grep -n -i -e "$old" -- . "$LOOP_EXCLUDED" 2>/dev/null || true)"
 if [ -n "$whole" ]; then
   whole_left="$(printf '%s\n' "$whole" | grep -v '^app/native/sources/transcriber-core/model-source-table\.swift:' || true)"
   [ -z "$whole_left" ] || leg=0
 fi
-paths="$(git ls-files | grep -i -- "$old" | head -3)"
+paths="$(git ls-files -- . "$LOOP_EXCLUDED" | grep -i -- "$old" | head -3)"
 [ -z "$paths" ] || leg=0
 report "$leg" "no encoded old names remain and both whole-tree zero-hit commands return only the named A10 exception MedASR, Cohere Transcribe conversion, Gemma 4, LFM 2.5, Bodhan, SenseVoice Small and s1-mini in the one model source table"
 

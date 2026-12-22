@@ -23,18 +23,18 @@ say() {
 
 # The fork layout is flattened by an earlier item, so resolve from the
 # flattened tree rather than assuming either old or new package nesting.
-if [ -d "app/muesli-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say FAIL "layout is not flattened yet: app/muesli-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
-SRC="$PKG/muesli-native/sources/muesli-native-app"
-CORE="$PKG/muesli-native/sources/muesli-core"
-CLI="$PKG/muesli-native/sources/muesli-cli"
-TESTS="$PKG/muesli-native/tests/muesli-tests"
+SRC="$PKG/native/sources/native-app"
+CORE="$PKG/native/sources/transcriber-core"
+CLI="$PKG/native/sources/transcriber-cli"
+TESTS="$PKG/native/tests/transcriber-tests"
 CAT="$APP/feature-catalog/meeting-recording"
 PLAY="$APP/manual-testing-playbook/meeting-recording"
 
@@ -385,7 +385,7 @@ else
 fi
 
 # 3. Filter settings readback and In person mic diarization default test.
-if [ "$(count_i 'bleed' "$SRC/muesli-settings-definitions.swift")" -ge 2 ] &&
+if [ "$(count_i 'bleed' "$SRC/settings-definitions.swift")" -ge 2 ] &&
   has_i "bleed" "$SRC/models.swift" &&
   has_i "bleed" "$SRC/meeting-session.swift" &&
   has "0.8" "$TESTS/computer-use-settings-tests.swift" &&
@@ -411,10 +411,10 @@ if at_landed "$SRC/meeting-transcript-repair.swift" &&
   has "updateRawTranscript" "$SRC/meeting-transcript-repair.swift" &&
   has_ie 'recording' "$SRC/meeting-transcript-repair.swift" &&
   has_ie 'dry' "$SRC/meeting-transcript-repair.swift" &&
-  has "repair-transcript" "$CLI/muesli-cli.swift" &&
-  has "--dry-run" "$CLI/muesli-cli.swift" &&
-  has "--apply" "$CLI/muesli-cli.swift" &&
-  has "--force" "$CLI/muesli-cli.swift" &&
+  has "repair-transcript" "$CLI/cli.swift" &&
+  has "--dry-run" "$CLI/cli.swift" &&
+  has "--apply" "$CLI/cli.swift" &&
+  has "--force" "$CLI/cli.swift" &&
   has_e 'func updateRawTranscript\([^)]*expected' "$CORE/dictation-store.swift" &&
   at_landed "$RTEST" &&
   has "MeetingTranscriptRepairTests" "$RTEST" &&
@@ -425,7 +425,7 @@ if at_landed "$SRC/meeting-transcript-repair.swift" &&
   has_ie "force" "$RTEST" &&
   has_ie "stale" "$RTEST" &&
   has "backup" "$RTEST" &&
-  has "repair-transcript" "$TESTS/muesli-cli-tests.swift" &&
+  has "repair-transcript" "$TESTS/cli-tests.swift" &&
   [ "$(count_f 'MeetingTranscriptRepairTests' scripts/fork.sh)" -ge 1 ] &&
   test_func "$RTEST" 'dry' &&
   test_func "$RTEST" 'apply|backup|undo' &&
@@ -435,9 +435,9 @@ if at_landed "$SRC/meeting-transcript-repair.swift" &&
   test_func "$RTEST" 'force' &&
   test_func "$RTEST" 'stale|compare|swap' &&
   test_func "$RTEST" 'in.?person|mic.?only|filter.?mode' &&
-  test_func "$TESTS/muesli-cli-tests.swift" 'repair' &&
+  test_func "$TESTS/cli-tests.swift" 'repair' &&
   suite_passed_both "$RTEST" "MeetingTranscriptRepairTests" &&
-  suite_passed_both "$TESTS/muesli-cli-tests.swift" "MuesliCLITests"; then
+  suite_passed_both "$TESTS/cli-tests.swift" "TranscriberCLITests"; then
   say OK "repair service, CLI, compare-and-swap and refusal tests present at landed commit"
 else
   say FAIL "repair service, CLI, compare-and-swap and refusal tests present at landed commit"
@@ -467,7 +467,7 @@ fi
 build_sha="$(log_sha "$build_log")" || build_sha=""
 if [ -n "$build_sha" ] &&
   sha_bound_to_landed "$build_sha" &&
-  grep -qE '^ok    [^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" 2>/dev/null; then
+  grep -qE '^ok    [^:]+: signature, com\.[a-z]*\.[a-z]*, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" 2>/dev/null; then
   say OK "build log bound to landed commit with the fork ok line"
 else
   say FAIL "build log missing, unbound to the landed commit or lacking the fork ok line"
@@ -508,7 +508,7 @@ play_out=""
 base_cat_out=""
 base_play_out=""
 if [ -n "$LANDED" ]; then
-  tmp_land="$(mktemp -d "${TMPDIR:-/tmp}/muesli-bleed-check.XXXXXX" 2>/dev/null || true)"
+  tmp_land="$(mktemp -d "${TMPDIR:-/tmp}/transcriber-bleed-check.XXXXXX" 2>/dev/null || true)"
   if [ -n "$tmp_land" ] &&
     git archive "$LANDED" -- "$APP" 2>/dev/null | tar -x -C "$tmp_land" 2>/dev/null; then
     leg8_landed=1
@@ -518,7 +518,7 @@ if [ -n "$LANDED" ]; then
   fi
   [ -n "$tmp_land" ] && rm -rf "$tmp_land"
   if [ -n "$PREV" ]; then
-    tmp_base="$(mktemp -d "${TMPDIR:-/tmp}/muesli-bleed-base.XXXXXX" 2>/dev/null || true)"
+    tmp_base="$(mktemp -d "${TMPDIR:-/tmp}/transcriber-bleed-base.XXXXXX" 2>/dev/null || true)"
     if [ -n "$tmp_base" ] &&
       git archive "$PREV" -- "$APP" 2>/dev/null | tar -x -C "$tmp_base" 2>/dev/null; then
       leg8_base=1
@@ -576,7 +576,7 @@ if [ "$landed_count" -eq 1 ] &&
   [ -n "$summary_text" ] &&
   grep -qiE 'installed hidden|hidden install|hidden with' <<< "$summary_text" &&
   grep -qiE 'nothing recording|no-recording|no recording' <<< "$summary_text" &&
-  grep -qi "muesli-cli" <<< "$summary_text"; then
+  grep -qi "transcriber-cli" <<< "$summary_text"; then
   say OK "single landing commit and hidden install recorded after no-recording check"
 else
   say FAIL "single landing commit and hidden install recorded after no-recording check"

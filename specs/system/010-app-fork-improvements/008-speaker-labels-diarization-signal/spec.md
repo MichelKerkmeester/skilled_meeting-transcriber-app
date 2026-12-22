@@ -27,7 +27,7 @@ contextType: "general"
 | **Phase** | 8 of 10 |
 | **Predecessor** | 007-auto-export-overwrite-log-rotation |
 | **Successor** | 009-chunk-rotation-word-splits |
-| **Handoff Criteria** | `muesli-app/fork/patches/0010-system-diarization-failure-signal.patch` is saved and applied to the tree, the gate filter `MeetingSessionDiagnosticsTests|TranscriptFormatterTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `transcriber-app/fork/patches/0010-system-diarization-failure-signal.patch` is saved and applied to the tree, the gate filter `MeetingSessionDiagnosticsTests|TranscriptFormatterTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 8** of the Muesli app fork improvements specification. It covers research items 14 and the speaker labeling item and ships as one fork patch.
+This is **Phase 8** of the Skilled Transcriber app fork improvements specification. It covers research items 14 and the speaker labeling item and ships as one fork patch.
 
 **Scope Boundary**: The diarization call in `MeetingSession.swift` and one new fork file that appends the failure reason to a log. `MeetingSessionDiagnostics.swift` and `TranscriptFormatter.swift` get no hunk. The formatter is guarded by its existing tests.
 
@@ -43,17 +43,17 @@ This is **Phase 8** of the Muesli app fork improvements specification. It covers
 - Phase 007 only for patch order
 
 **Deliverables**:
-- Patch file `muesli-app/fork/patches/0010-system-diarization-failure-signal.patch`, saved with `git diff --full-index` on top of every earlier patch
+- Patch file `transcriber-app/fork/patches/0010-system-diarization-failure-signal.patch`, saved with `git diff --full-index` on top of every earlier patch
 - Test filter `MeetingSessionDiagnosticsTests|TranscriptFormatterTests` added to the gate in `scripts/fork.sh`
-- Patch row in `muesli-app/fork/README.md` section 2
+- Patch row in `transcriber-app/fork/README.md` section 2
 
-**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `MuesliController.swift` nor `Models.swift`.
+**Patch decision for files shared with patch 0001**: Not applicable. This phase touches neither `TranscriberController.swift` nor `Models.swift`.
 
 **Upstream overlap**: #638 is the roadmap issue for speaker identity. #642 adds speaker editing and sample playback, #644 recognizes the enrolled owner on a shared microphone and #648 attributes action items to resolved speakers. All three PRs are open and change `MeetingSession.swift`. #648 also changes `MeetingSessionDiagnostics.swift`. #611 is the bug where system audio goes silent mid-meeting with no warning, which is the same class of silent failure in the same file. What this patch takes from upstream is listed under Upstream Reuse below.
 
 **Repin conflict risk**: High for one hunk, none for the rest. The hunk at `MeetingSession.swift:934-940` sits on the `try?` lines that commit `83163f7158` of PR #648 deletes, so the patch conflicts at the first repin after #648 lands. Drop it then, because upstream brings its own failed state. `MeetingSessionDiagnostics.swift` has no hunk. The new source file is fork-owned, and `MeetingSessionDiagnosticsTests.swift` is in none of the file lists of #642, #644 and #648 as read on 2026-12-05.
 
-**User-visible check after install**: A call with two remote speakers still shows `Speaker 1` and `Speaker 2` in the transcript, and a one-to-one call still shows `Speaker 1` for the other side. Nothing new is visible on success. After a failure the Muesli support folder holds `meeting-diarization-failures.log` with one line for it, written without any diagnostics flag. The operator reads that file. No agent does.
+**User-visible check after install**: A call with two remote speakers still shows `Speaker 1` and `Speaker 2` in the transcript, and a one-to-one call still shows `Speaker 1` for the other side. Nothing new is visible on success. After a failure the Skilled Transcriber support folder holds `meeting-diarization-failures.log` with one line for it, written without any diagnostics flag. The operator reads that file. No agent does.
 
 **Worth patching**: Built by the operator's decision of 2026-12-05, with upstream code reused where the pinned tree holds it. The gain is a recorded reason for a rare failure. The cost is one hunk that the upstream speaker stack will replace.
 <!-- /ANCHOR:phase-context -->
@@ -78,7 +78,7 @@ A failed speaker labeling of system audio leaves its reason in a log file the ap
 - Renaming a speaker does not exist in the pinned version. Upstream PR #642 adds it.
 
 ### Upstream Reuse
-The operator asked on 2026-12-05 to reuse from upstream what is more efficient. Upstream is `Muesli-HQ/muesli`, MIT licence. PRs #642, #644 and #648 and roadmap issue #638 were read with `gh` on 2026-12-05. All three PRs are open, with heads `ceceb3780d`, `2a13770211` and `8678cd53ef`. Only code that applies to the pinned `v0.8.6` tree is used.
+The operator asked on 2026-12-05 to reuse from upstream what is more efficient. Upstream is `the upstream project`, MIT licence. PRs #642, #644 and #648 and roadmap issue #638 were read with `gh` on 2026-12-05. All three PRs are open, with heads `ceceb3780d`, `2a13770211` and `8678cd53ef`. Only code that applies to the pinned `v0.8.6` tree is used.
 
 | Piece | Upstream source | In the pinned tree | Decision | Size |
 |-------|-----------------|--------------------|----------|------|
@@ -97,12 +97,12 @@ Roadmap issue #638 lists labels that survive a failed or timed out diarization, 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n 937p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSession.swift
+$ sed -n 937p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift
             if let diarizationResult = try? await transcriptionCoordinator.diarizeSystemAudio(at: systemAudioURL) {
-$ sed -n -e 155p -e 156p muesli-app/native/MuesliNative/Sources/MuesliNativeApp/TranscriptFormatter.swift
+$ sed -n -e 155p -e 156p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptFormatter.swift
         if labelMap.count == 1 {
             return labelMap.values.first ?? fallback
-$ grep -n 'static let maximumSpeakers' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingRecordingTranscriber.swift
+$ grep -n 'static let maximumSpeakers' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingRecordingTranscriber.swift
 172:    static let maximumSpeakers = 128
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -114,7 +114,7 @@ $ grep -n 'static let maximumSpeakers' muesli-app/native/MuesliNative/Sources/Mu
 
 ### In Scope
 - Catch the error of system audio diarization instead of dropping it, and log one stderr line through `ContentPrivacy.shared.logDescription`
-- Append one line with the time and the privacy-safe reason to `meeting-diarization-failures.log` in the Muesli support folder, with no diagnostics flag
+- Append one line with the time and the privacy-safe reason to `meeting-diarization-failures.log` in the Skilled Transcriber support folder, with no diagnostics flag
 - Keep every label rule as it is and prove that with the existing formatter tests
 
 ### Out of Scope
@@ -130,15 +130,15 @@ $ grep -n 'static let maximumSpeakers' muesli-app/native/MuesliNative/Sources/Mu
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Line ranges are those of the pinned tree at `v0.8.6` with patches 0001 and 0002 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/MuesliNativeApp/MeetingSession.swift` | Modify | Lines 934-940, catch the error, log it and record it. One hunk |
-| `$S/MuesliNativeApp/SystemDiarizationFailureLog.swift` | Create | An extension of `MeetingSessionDiagnostics` with `recordSystemDiarizationFailure`, which appends to the failure log without reading the diagnostics flag |
+| `$S/TranscriberApp/MeetingSession.swift` | Modify | Lines 934-940, catch the error, log it and record it. One hunk |
+| `$S/TranscriberApp/SystemDiarizationFailureLog.swift` | Create | An extension of `MeetingSessionDiagnostics` with `recordSystemDiarizationFailure`, which appends to the failure log without reading the diagnostics flag |
 | `$T/MeetingSessionDiagnosticsTests.swift` | Modify | Three tests of the failure log, added to the existing suite |
 | `scripts/fork.sh` | Modify | Two suites added to the test filter list |
-| `muesli-app/fork/README.md` | Modify | Patch row and patch count |
+| `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -161,7 +161,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-004 | A failure writes one stderr line that starts with `[meeting] system diarization failed:` and holds no transcript text. |
 | REQ-005 | A meeting still completes with a transcript when diarization fails. Remote lines are labelled `Others`, as today. |
-| REQ-006 | A failure appends one line to `meeting-diarization-failures.log` in the Muesli support folder, whether or not the flag file `MeetingDiagnostics.enabled` exists. The line holds the time and the privacy-safe description and no transcript text. A failed append never fails the meeting. |
+| REQ-006 | A failure appends one line to `meeting-diarization-failures.log` in the Skilled Transcriber support folder, whether or not the flag file `MeetingDiagnostics.enabled` exists. The line holds the time and the privacy-safe description and no transcript text. A failed append never fails the meeting. |
 | REQ-007 | `MeetingSessionDiagnostics.swift` has no hunk in the patch. The writer lives in the new file `SystemDiarizationFailureLog.swift`. |
 | REQ-008 | The fork README row for patch 0010 names the upstream code the patch follows, with PR and commit, and the MIT licence. |
 

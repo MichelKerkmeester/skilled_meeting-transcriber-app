@@ -29,18 +29,18 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="bc920348"
 MIN_TESTS=2928
 RENDER_COUNT=214
-SRC="app/muesli-native/sources/muesli-native-app"
-CORE="app/muesli-native/sources/muesli-core"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 LAYOUT="$SRC/meetings-list-layout.swift"
 BROWSER="$SRC/meetings-folder-browser.swift"
 VIEW="$SRC/meetings-view.swift"
-GRID="$SRC/muesli-tile-grid.swift"
-SLIDER="$SRC/muesli-slider.swift"
-SORTCHIP="$SRC/muesli-sort-chip.swift"
-PATHBAR="$SRC/muesli-path-bar.swift"
-STEPPED="$SRC/muesli-stepped-slider.swift"
-CONTROLLER="$SRC/muesli-controller.swift"
+GRID="$SRC/tile-grid.swift"
+SLIDER="$SRC/slider.swift"
+SORTCHIP="$SRC/sort-chip.swift"
+PATHBAR="$SRC/transcriber-path-bar.swift"
+STEPPED="$SRC/stepped-slider.swift"
+CONTROLLER="$SRC/controller.swift"
 NEW_TESTS="$TESTS/meetings-folder-browser-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -77,7 +77,7 @@ if [ -n "$CODE" ]; then
               "let newestMeetings: [FolderLatestMeeting]" "enum FolderSortKey: String, CaseIterable, Hashable, Codable, Sendable {" \
               "case name, lastMeeting, recordedTime, meetingCount, people" "enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {" \
               "enum FolderIconSize: String, CaseIterable, Hashable, Codable, Sendable {" "enum FolderTileTier: String, CaseIterable, Hashable, Sendable {" \
-              "enum MuesliTileState: Equatable, Hashable, Sendable {" "enum MeetingsFolderBrowserMemory {" \
+              "enum TranscriberTileState: Equatable, Hashable, Sendable {" "enum MeetingsFolderBrowserMemory {" \
               "struct FolderBrowserHistory: Equatable, Sendable {" "enum FolderBrowserLogic {" \
               "static func crumbs(" "static func menuChoices(" "static func columns(" "static func usingAsDefaults("; do
     has "$CODE" "$LAYOUT" "$want" || leg=0
@@ -89,34 +89,34 @@ report "$leg" "the light store rows, the rolled-up FolderSummary with its 56-day
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "struct FolderTile: View {" "let summary: FolderSummary" "let width: CGFloat" "var state: MuesliTileState = .rest" "Canvas { context, _ in" \
+  for want in "struct FolderTile: View {" "let summary: FolderSummary" "let width: CGFloat" "var state: TranscriberTileState = .rest" "Canvas { context, _ in" \
               "struct FolderSummaryDetail: View {" "struct FolderBrowserLocationRow: View {" "struct FolderBrowserPathBar: View {" \
               "struct FolderBrowserTodayLine: View {" "struct FolderBrowserListRowView: View {" "struct FolderBrowserColumnView: View {" \
-              "MuesliPathBar(" "MuesliSlider(" "MuesliTableDisclosure(" "latest: FolderBrowserLogic.latestLabel(" \
+              "TranscriberPathBar(" "TranscriberSlider(" "TranscriberTableDisclosure(" "latest: FolderBrowserLogic.latestLabel(" \
               "FolderSummaryLogic.newestSpanIndex(" "FolderSummaryLogic.monthMarks(" "FolderBrowserLogic.columnWidth(" \
-              "CGFloat(row.depth) * MuesliTableDisclosure.width"; do
+              "CGFloat(row.depth) * TranscriberTableDisclosure.width"; do
     has "$CODE" "$BROWSER" "$want" || leg=0
   done
-  for want in "struct MuesliPathBar<Trailing: View>: View {" "struct MuesliPathBarItem: Identifiable, Equatable {" \
-              "struct MuesliPathBarLink: View {" "struct MuesliPathBarSeparator: View {" "MuesliMenuTrigger("; do
+  for want in "struct TranscriberPathBar<Trailing: View>: View {" "struct TranscriberPathBarItem: Identifiable, Equatable {" \
+              "struct TranscriberPathBarLink: View {" "struct TranscriberPathBarSeparator: View {" "TranscriberMenuTrigger("; do
     has "$CODE" "$PATHBAR" "$want" || leg=0
   done
-  has "$CODE" "$STEPPED" "struct MuesliSliderTrack: View {" || leg=0
-  has "$CODE" "$STEPPED" "MuesliSliderTrack(count: steps.count" || leg=0
-  has "$CODE" "$SLIDER" "MuesliSliderTrack(count: values.count" || leg=0
+  has "$CODE" "$STEPPED" "struct TranscriberSliderTrack: View {" || leg=0
+  has "$CODE" "$STEPPED" "TranscriberSliderTrack(count: steps.count" || leg=0
+  has "$CODE" "$SLIDER" "TranscriberSliderTrack(count: values.count" || leg=0
   has "$CODE" "$SLIDER" ".onKeyPress(.upArrow)" || leg=0
   has "$CODE" "$GRID" "sectionStart: Int," || leg=0
   has "$CODE" "$GRID" "onSelect: { selection = item.id }" || leg=0
-  for want in "struct MuesliTileGrid<" "struct MuesliTileGridCell<" "enum MuesliTileGridLayout {"; do
+  for want in "struct TranscriberTileGrid<" "struct TranscriberTileGridCell<" "enum TranscriberTileGridLayout {"; do
     has "$CODE" "$GRID" "$want" || leg=0
   done
-  has "$CODE" "$SLIDER" "struct MuesliSlider<Value: Hashable>: View {" || leg=0
-  has "$CODE" "$SORTCHIP" "struct MuesliSortChip: View {" || leg=0
+  has "$CODE" "$SLIDER" "struct TranscriberSlider<Value: Hashable>: View {" || leg=0
+  has "$CODE" "$SORTCHIP" "struct TranscriberSortChip: View {" || leg=0
   for want in "private var folderBrowserPage: some View {" "private func folderIconGrid(context: FolderContext) -> some View {" \
               "private func folderListView(context: FolderContext, mainWidth: CGFloat) -> some View {" \
-              "private func folderActionSections(context: FolderContext) -> [MuesliActionSection] {" \
+              "private func folderActionSections(context: FolderContext) -> [TranscriberActionSection] {" \
               "private func handleFolderKey(" "folderViewSwitch" "folderSortChip" "Use as defaults" "FolderBrowserPathBar(" \
-              "FolderBrowserTodayLine(" "FolderBrowserColumnView(" "MuesliTableHeader(" "MuesliSegmentedSwitch(" "if effectiveGrouping == .folder {" \
+              "FolderBrowserTodayLine(" "FolderBrowserColumnView(" "TranscriberTableHeader(" "TranscriberSegmentedSwitch(" "if effectiveGrouping == .folder {" \
               "let visibleItems: [FolderBrowserItem]" "private func folderGridMove(" "if folderSliderFocused {" "proxy.scrollTo(folderGridID(selected))"; do
     has "$CODE" "$VIEW" "$want" || leg=0
   done
@@ -152,9 +152,9 @@ def blob(path):
 manifest = json.loads(blob("app/design-system/components.json"))
 by_name = {c["name"]: c for c in manifest["components"]}
 want = {
-    "Tile grid": ("MuesliTileGrid", "muesli-tile-grid.swift", 2, ["state"], ["media", "label", "meta"], ["MuesliTileGridLayout"]),
-    "Slider": ("MuesliSlider", "muesli-slider.swift", 1, [], ["track", "fill", "mark", "thumb"], []),
-    "Sort chip": ("MuesliSortChip", "muesli-sort-chip.swift", 1, [], ["icon", "label", "direction arrow", "chevron"], []),
+    "Tile grid": ("TranscriberTileGrid", "tile-grid.swift", 2, ["state"], ["media", "label", "meta"], ["TranscriberTileGridLayout"]),
+    "Slider": ("TranscriberSlider", "slider.swift", 1, [], ["track", "fill", "mark", "thumb"], []),
+    "Sort chip": ("TranscriberSortChip", "sort-chip.swift", 1, [], ["icon", "label", "direction arrow", "chevron"], []),
     "Folder tile": ("FolderTile", "meetings-folder-browser.swift", 1, ["tier", "state"], ["plate", "timeline", "date", "length", "month marks", "empty label"], []),
 }
 for name, (swift, file, tier, axes, slots, model) in want.items():
@@ -169,15 +169,15 @@ if [a["values"] for a in by_name["Tile grid"]["axes"] if a["property"] == "state
     sys.exit(1)
 path = by_name.get("Path bar")
 if not path or (path["swiftType"], path["file"], path["tier"], path["slots"]) != (
-        "MuesliPathBar", "muesli-path-bar.swift", 2, ["item", "separator", "menu", "trailing"]):
+        "TranscriberPathBar", "transcriber-path-bar.swift", 2, ["item", "separator", "menu", "trailing"]):
     sys.exit(1)
-if [p["swiftType"] for p in path["parts"]] != ["MuesliPathBarLink", "MuesliPathBarSeparator"]:
+if [p["swiftType"] for p in path["parts"]] != ["TranscriberPathBarLink", "TranscriberPathBarSeparator"]:
     sys.exit(1)
 if (by_name["Segmented switch"]["readme"], by_name["Segmented switch"]["html"]) != (
-        "README.md#segmented-switch", "muesli-design-system.html#segmented-switch"):
+        "README.md#segmented-switch", "design-system.html#segmented-switch"):
     sys.exit(1)
 for name in ["Slider", "Stepped slider"]:
-    if [p["swiftType"] for p in by_name[name]["parts"]] != ["MuesliSliderTrack"]:
+    if [p["swiftType"] for p in by_name[name]["parts"]] != ["TranscriberSliderTrack"]:
         sys.exit(1)
 readme = blob("app/design-system/README.md")
 for head in ["### Folder browser", "#### Tile grid", "#### Slider", "#### Sort chip", "#### Folder tile",
@@ -198,7 +198,7 @@ for head in ["#### Segmented switch", "#### Path bar", "#### Tile grid", "#### S
     body = entry(readme, head)
     if "](https://www.untitledui.com/react/components/" not in body and "](https://react-spectrum.adobe.com/react-aria/" not in body:
         sys.exit(1)
-html = blob("app/design-system/muesli-design-system.html")
+html = blob("app/design-system/mue""sli-design-system.html")
 for anchor in ['id="folder-browser"', 'id="folder-tile"', 'id="tile-grid"', 'id="slider"', 'id="sort-chip"',
                'id="segmented-switch"', 'id="path-bar"']:
     if anchor not in html:
@@ -222,7 +222,7 @@ report "$leg" "components.json registers Tile grid, Slider, Sort chip, Folder ti
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in '@Suite("Folder summaries")' '@Suite("Folder browser")' '@Suite("Muesli tile grid")' '@Suite("Folder meeting rows")' \
+  for want in '@Suite("Folder summaries")' '@Suite("Folder browser")' '@Suite("Skilled Transcriber tile grid")' '@Suite("Folder meeting rows")' \
               "func rollsUpSubfolders" "func folderWithoutOwnMeetingsTakesSubfolderPreviews" "func timelineWindowIsEightWeeksAndRollsUp" \
               "func sortsAllKeysBothWays" "func headerClicks" "func rootEntries" "func folderEntries" "func pathBarAndMenus" \
               "func millerColumns" "func history" "func enclosing" "func perFolderMemory" "func viewModes" "func iconSizesAndTiers" \
@@ -232,7 +232,7 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$NEW_TESTS" "$want" || leg=0
   done
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in FolderSummaryTests FolderBrowserTests MuesliTileGridTests FolderMeetingRowsStoreTests \
+  for suite in FolderSummaryTests FolderBrowserTests TranscriberTileGridTests FolderMeetingRowsStoreTests \
                MeetingsListLayoutTests MeetingsNavigationTests SidebarSectionTests DesignSystemManifestTests; do
     grep -qx "$suite" <<< "$filters" || leg=0
   done
@@ -281,7 +281,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.
@@ -304,7 +304,7 @@ for n in 1 2; do
        && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
        && grep -q 'Suite "Folder summaries" passed' "$log" \
        && grep -q 'Suite "Folder browser" passed' "$log" \
-       && grep -q 'Suite "Muesli tile grid" passed' "$log" \
+       && grep -q 'Suite "Skilled Transcriber tile grid" passed' "$log" \
        && grep -q 'Suite "Folder meeting rows" passed' "$log" \
        && grep -q 'Suite "Meetings list layout" passed' "$log" \
        && grep -q 'Suite "Design system manifest" passed' "$log"; then

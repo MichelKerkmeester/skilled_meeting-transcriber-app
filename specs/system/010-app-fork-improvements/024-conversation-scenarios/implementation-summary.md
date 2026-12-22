@@ -22,7 +22,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "10275955-6b9c-4cc1-a668-525dd53de2f0"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-08T22:48:04Z"
       locatorKind: "transcript_path"
       version: 1

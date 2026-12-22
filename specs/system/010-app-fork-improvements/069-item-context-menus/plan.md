@@ -25,27 +25,27 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Tree** | `muesli-app/native/muesli-native`, edited directly and built with `scripts/fork.sh` |
-| **Cache** | `$HOME/Library/Caches/muesli-spm`, one channel per build, per `muesli-app/AGENTS.md` |
+| **Tree** | `transcriber-app/native`, edited directly and built with `scripts/fork.sh` |
+| **Cache** | `$HOME/Library/Caches/transcriber-spm`, one channel per build, per `transcriber-app/AGENTS.md` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, then `scripts/fork.sh build` |
 | **Checkers** | the catalog anchor checker, the playbook checker and `UIPolishConventionTests` in the gate |
 | **Testing** | Pure placement and hit tests, a keyboard mapping test, one source convention test, the render suite |
-| **Out of bounds** | the running app, `~/Library/Application Support/Muesli`, `meeting-notes/`, `config.json`, `local-settings.json` |
+| **Out of bounds** | the running app, `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/`, `config.json`, `local-settings.json` |
 
 ### Overview
 
-The panel already knows how to draw item actions, filter them, page them and run them (`muesli-list-components.swift:571-825`). What is missing is a second place to put it and a pointer path to open it. The plan adds an anchored request to one coordinator, one window-level presenter, one placement function and one AppKit region that reports a secondary click. Each surface then hands the modifier the item array it already builds and drops its native menu. The only visual work is the anchored panel's look and its renders; every decision, hit rule, key path and test is logic.
+The panel already knows how to draw item actions, filter them, page them and run them (`list-components.swift:571-825`). What is missing is a second place to put it and a pointer path to open it. The plan adds an anchored request to one coordinator, one window-level presenter, one placement function and one AppKit region that reports a secondary click. Each surface then hands the modifier the item array it already builds and drops its native menu. The only visual work is the anchored panel's look and its renders; every decision, hit rule, key path and test is logic.
 
 ### What this plan deliberately reuses
 
 | Reuse | Source | Why |
 |-------|--------|-----|
-| The panel view | `muesli-list-components.swift:711` | The request is "similar to actions", so one view must serve both |
-| The panel state and logic | `muesli-list-components.swift:595-706` | Filtering, pages, selection and Escape are already solved |
+| The panel view | `list-components.swift:711` | The request is "similar to actions", so one view must serve both |
+| The panel state and logic | `list-components.swift:595-706` | Filtering, pages, selection and Escape are already solved |
 | Item versus screen sections | `meetings-view.swift:1125-1134` | The separation exists; the modifier takes the first array only |
 | The outside-click catcher pattern | `meetings-view.swift:1304-1308` | It is the same dismissal contract |
 | The focus return pattern | `meetings-view.swift:1358-1361` | Closing the panel already restores the list's field |
-| The row hit area | `muesli-list-components.swift:262-268` | The row is already one content shape; the region sits in its background |
+| The row hit area | `list-components.swift:262-268` | The row is already one content shape; the region sits in its background |
 <!-- /ANCHOR:summary -->
 
 ---
@@ -75,34 +75,34 @@ The panel already knows how to draw item actions, filter them, page them and run
 
 ### 3.1 The modifier, item (a)
 
-New file `muesli-item-context-menu.swift`.
+New file `item-context-menu.swift`.
 
 ```swift
 extension View {
-    func muesliItemContextMenu(
+    func transcriberItemContextMenu(
         itemID: String,
         title: String,
-        sections: [MuesliActionSection],
+        sections: [TranscriberActionSection],
         isEnabled: Bool = true
     ) -> some View
 }
 ```
 
-- The modifier adds `.background(MuesliSecondaryClickRegion { point in ... })`. The region is an `NSView` whose `hitTest` returns nil, so a primary click, a drag and a double click reach the row exactly as they do today.
-- `MuesliSecondaryClickRegistry` keeps one `NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown)` per window. Each visible region registers its frame in window coordinates and a closure. On a press, the topmost registered frame that contains the point wins, its closure runs, and the event is consumed. The monitor is removed when the last region is dismantled.
+- The modifier adds `.background(TranscriberSecondaryClickRegion { point in ... })`. The region is an `NSView` whose `hitTest` returns nil, so a primary click, a drag and a double click reach the row exactly as they do today.
+- `TranscriberSecondaryClickRegistry` keeps one `NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown)` per window. Each visible region registers its frame in window coordinates and a closure. On a press, the topmost registered frame that contains the point wins, its closure runs, and the event is consumed. The monitor is removed when the last region is dismantled.
 - Control-click is reported by the same region: the monitor also matches `.leftMouseDown` and acts only when `.control` is in `modifierFlags`. This keeps the control path identical to the right-click path, and a Control-click on a text range is left alone by Q5.
-- The closure builds a `MuesliContextMenuRequest(itemID:title:sections:anchor:pointX:)` and hands it to the window's `MuesliContextMenuCoordinator`. Opening a second request replaces the first, which is the one-menu rule.
+- The closure builds a `TranscriberContextMenuRequest(itemID:title:sections:anchor:pointX:)` and hands it to the window's `TranscriberContextMenuCoordinator`. Opening a second request replaces the first, which is the one-menu rule.
 - If Q1 is answered yes, the modifier first calls the surface's `onSelect` through the request, and only then opens. The selection is stored in the row, not inferred by the presenter.
 - `isEnabled: false` removes the region, so a pending chat mutation or a busy recording cannot offer a menu that runs a disabled command.
 
 ### 3.2 The presenter and the placement, item (b)
 
-- `MuesliItemContextMenuPresenter` is mounted once per window, in `dashboard-root-view.swift` beside the existing overlays, inside the same content `ZStack` and below sheets and notifications.
-- It draws the outside-click catcher (`Color.clear.contentShape(Rectangle()).onTapGesture { close() }`), then `MuesliActionPanel` with the coordinator's panel state, `.offset(x: placement.x, y: placement.y)`.
-- `MuesliContextMenuPlacement` is pure and testable:
+- `TranscriberItemContextMenuPresenter` is mounted once per window, in `dashboard-root-view.swift` beside the existing overlays, inside the same content `ZStack` and below sheets and notifications.
+- It draws the outside-click catcher (`Color.clear.contentShape(Rectangle()).onTapGesture { close() }`), then `TranscriberActionPanel` with the coordinator's panel state, `.offset(x: placement.x, y: placement.y)`.
+- `TranscriberContextMenuPlacement` is pure and testable:
 
 ```text
-size     = CGSize(width: MuesliListMetrics.actionPanelWidth,   // 330
+size     = CGSize(width: TranscriberListMetrics.actionPanelWidth,   // 330
                   height: min(measuredHeight, actionPanelMaxHeight))  // capped 375
 x        = clamp(pointX, container.minX + margin, container.maxX - margin - size.width)
 below    = anchor.maxY + gap
@@ -111,18 +111,18 @@ y        = below + size.height <= container.maxY - margin ? below
                                                           : max(container.minY + margin, above)
 ```
 
-- Numbers are the panel's own: width 330 (`muesli-list-components.swift:761`), search 34 (`:728`), hairline 1 (`:730`), scroll cap 340 (`:753`), row 32 (`:817`). Those become `MuesliListMetrics.actionPanelWidth` and `actionPanelMaxHeight` and the panel reads them, so the placement and the view cannot drift apart.
+- Numbers are the panel's own: width 330 (`list-components.swift:761`), search 34 (`:728`), hairline 1 (`:730`), scroll cap 340 (`:753`), row 32 (`:817`). Those become `TranscriberListMetrics.actionPanelWidth` and `actionPanelMaxHeight` and the panel reads them, so the placement and the view cannot drift apart.
 - `measuredHeight` comes from `.onGeometryChange` on the panel, the pattern already used at `global-search-panel.swift:858`. Before the first measure, the capped estimate is used, so the menu never jumps from a wrong flip.
 - Below the row means the row's bottom edge plus a 2 point gap, never the pointer's y. The x follows the pointer so a click near the row's end does not drift, and it clamps to the row's leading edge and the window.
 - Closing: outside click, Escape on the first page, `close` from the coordinator, `.onDisappear`, a scroll of the host list, a size change of the window, a resign of key, or a sheet presentation. Closing restores focus with the surface's existing `onChange` pattern.
-- Running an action reuses `MuesliActionPanelState.run`: a page pushes and keeps the menu open, any other action closes and comes back to be performed. The closure is the one the surface already put in the `MuesliAction`, so no action is duplicated.
+- Running an action reuses `TranscriberActionPanelState.run`: a page pushes and keeps the menu open, any other action closes and comes back to be performed. The closure is the one the surface already put in the `TranscriberAction`, so no action is duplicated.
 
 ### 3.3 Keyboard, item (a)
 
-- `MuesliListCommand` gains `contextMenu` (`muesli-list-keyboard.swift:38-41`).
-- `MuesliKeyRouting.command` maps Shift-F10 to it, and maps a context-menu key event where the keyboard sends one. No letter chord is added, so the main-menu collision test is untouched.
+- `TranscriberListCommand` gains `contextMenu` (`list-keyboard.swift:38-41`).
+- `TranscriberKeyRouting.command` maps Shift-F10 to it, and maps a context-menu key event where the keyboard sends one. No letter chord is added, so the main-menu collision test is untouched.
 - Each adopted surface answers the command by opening the request for the selected item. Where a list owns the keyboard, `ActivityListModel.handle` and the Meetings `handleKey` gain one case.
-- Inside the presenter, the panel owns arrows, Return and Escape through its own `muesliKeyMonitor`, exactly as `handlePanelKey` does today (`meetings-view.swift:1414-1437`). Tab leaves the field for the rows.
+- Inside the presenter, the panel owns arrows, Return and Escape through its own `transcriberKeyMonitor`, exactly as `handlePanelKey` does today (`meetings-view.swift:1414-1437`). Tab leaves the field for the rows.
 - On close, the surface's list field or row takes focus back, so the next arrow key moves the list.
 
 ### 3.4 Accessibility
@@ -153,11 +153,11 @@ Meetings first, because the request names it and because it has no menu today, s
 | `ItemContextMenuTests.registry` | Unit | Topmost region wins, a point in no region returns nothing, a dismantled region is not hit, a press during a drag is ignored |
 | `ItemContextMenuTests.command` | Unit | Shift-F10 maps to `.contextMenu`, and the mapping is absent when a field owns the key |
 | `ItemContextMenuTests.state` | Unit | A page action keeps the menu open, a leaf action closes it and returns once, Escape steps back then closes |
-| `ItemContextMenuConventionTests` | Source scan | Zero `.contextMenu` in the app target outside a named text-range allowlist, and every surface row in section 3.2 either uses `.muesliItemContextMenu` or is listed as having no item actions |
+| `ItemContextMenuConventionTests` | Source scan | Zero `.contextMenu` in the app target outside a named text-range allowlist, and every surface row in section 3.2 either uses `.transcriberItemContextMenu` or is listed as having no item actions |
 | `ScreenshotReferenceRenderTests` shots | Render | `context-menu-meetings`, `-today`, `-people`, `-dictionary`, `-chat`, `-flipped`, each in Dark |
 | Gate twice | Whole tree | No regression in the 5 panel hosts, the 9 action builders or the 10 replaced menu sites |
 
-The convention test follows `UIPolishConventionTests` (`tests/muesli-tests/ui-polish-convention-tests.swift:24-76`): it reads `sources/muesli-native-app/*.swift` from `#filePath`, skips nothing, and records one `Issue` per site so the failure names file and line. The allowlist is one entry, `NSView`-based text range menus if Q5 keeps any, and it must be empty at close.
+The convention test follows `UIPolishConventionTests` (`tests/transcriber-tests/ui-polish-convention-tests.swift:24-76`): it reads `sources/native-app/*.swift` from `#filePath`, skips nothing, and records one `Issue` per site so the failure names file and line. The allowlist is one entry, `NSView`-based text range menus if Q5 keeps any, and it must be empty at close.
 <!-- /ANCHOR:design -->
 
 ---
@@ -165,7 +165,7 @@ The convention test follows `UIPolishConventionTests` (`tests/muesli-tests/ui-po
 <!-- ANCHOR:architecture -->
 ### 3.7 The two headers (visual owner, Opus medium, with the logic owner wiring the titles)
 
-`MuesliActionSection.title` exists today but is never drawn (`muesli-list-components.swift:740-745`). The change draws it above its group at the metadata size in the tertiary ink, with the item's title from `meetings-view.swift:1125-1134` as the first header and the page name as the second. The anchored menu passes only the item sections, so it draws one header and never the page one. The visual owner sets the type, the spacing above and below, and the render; the logic owner passes the titles.
+`TranscriberActionSection.title` exists today but is never drawn (`list-components.swift:740-745`). The change draws it above its group at the metadata size in the tertiary ink, with the item's title from `meetings-view.swift:1125-1134` as the first header and the page name as the second. The anchored menu passes only the item sections, so it draws one header and never the page one. The visual owner sets the type, the spacing above and below, and the render; the logic owner passes the titles.
 
 ## 4. ARCHITECTURE
 
@@ -173,35 +173,35 @@ The convention test follows `UIPolishConventionTests` (`tests/muesli-tests/ui-po
 secondary click (rightMouseDown / Control-click)
         |
         v
-MuesliSecondaryClickRegion  (background NSView, hitTest nil)
+TranscriberSecondaryClickRegion  (background NSView, hitTest nil)
         |
         v
-MuesliSecondaryClickRegistry (one window monitor, topmost visible region)
+TranscriberSecondaryClickRegistry (one window monitor, topmost visible region)
         |
         v
-.muesliItemContextMenu  --- request(itemID, title, sections, anchor, pointX)
+.transcriberItemContextMenu  --- request(itemID, title, sections, anchor, pointX)
         |
         v
-MuesliContextMenuCoordinator (one optional request, one panel state)
+TranscriberContextMenuCoordinator (one optional request, one panel state)
         |
         v
-MuesliItemContextMenuPresenter (window root)
+TranscriberItemContextMenuPresenter (window root)
         |                              |
         v                              v
-MuesliContextMenuPlacement       MuesliActionPanel (unchanged view)
+TranscriberContextMenuPlacement       TranscriberActionPanel (unchanged view)
   below / flip / clamp                 |
                                        v
-                            MuesliActionPanelState.run -> surface action
+                            TranscriberActionPanelState.run -> surface action
 ```
 
 | Concern | Home | Why there |
 |---------|------|-----------|
-| Secondary click capture | `muesli-item-context-menu.swift` | One AppKit seam, one monitor per window, no per-row monitors |
+| Secondary click capture | `item-context-menu.swift` | One AppKit seam, one monitor per window, no per-row monitors |
 | Placement and clamp | same file, pure functions | Testable without a window |
-| One open menu | `MuesliContextMenuCoordinator` | A single optional request is the one-menu rule |
-| Drawing and dismissal | `MuesliItemContextMenuPresenter` in `dashboard-root-view.swift` | The window root is above every page and below sheets |
+| One open menu | `TranscriberContextMenuCoordinator` | A single optional request is the one-menu rule |
+| Drawing and dismissal | `TranscriberItemContextMenuPresenter` in `dashboard-root-view.swift` | The window root is above every page and below sheets |
 | Item actions | the surface's existing builder | The packet adds no action |
-| Keyboard open | `muesli-list-keyboard.swift` | It already owns the list command map |
+| Keyboard open | `list-keyboard.swift` | It already owns the list command map |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -243,7 +243,7 @@ The actual right-click delivery from AppKit to a row is checked once per batch b
 
 ### Screenshots
 
-The render suite is disabled unless `MUESLI_SCREENSHOT_RENDER=1` and needs a synthetic `CFFIXED_USER_HOME`. Six new shots, each from fixture data only:
+The render suite is disabled unless `TRANSCRIBER_SCREENSHOT_RENDER=1` and needs a synthetic `CFFIXED_USER_HOME`. Six new shots, each from fixture data only:
 - `context-menu-meetings`: the Meetings list with the third row's menu open below it.
 - `context-menu-today`: the Today band with a card's menu open.
 - `context-menu-people`: a person row's menu with the merge page.
@@ -319,6 +319,6 @@ The seam is Phase 3: DeepSeek lands the modifier and the presenter first, Opus m
 
 - Code: revert the commits. Every native menu that was removed is restored by the revert of the commit that removed it, so no menu is lost by an older build.
 - State: none. No setting, stored value, database row or file moves in this packet.
-- One modifier off: removing `.muesliItemContextMenu` from one surface returns that surface to its current behaviour and leaves the rest on the new path, because the modifier is additive per view.
+- One modifier off: removing `.transcriberItemContextMenu` from one surface returns that surface to its current behaviour and leaves the rest on the new path, because the modifier is additive per view.
 - Convention test: if a surface must stay on a native menu, add it to the allowlist with its reason in the same commit, and name it in `spec.md` section 8.
 <!-- /ANCHOR:rollback -->

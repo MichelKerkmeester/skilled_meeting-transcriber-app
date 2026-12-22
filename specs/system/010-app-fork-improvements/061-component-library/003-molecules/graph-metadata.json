@@ -11,10 +11,10 @@
   },
   "derived": {
     "trigger_phrases": [
-      "muesli molecule components",
-      "muesli rows headers notices",
-      "muesli molecule components plan",
-      "muesli molecule components tasks",
+      "Skilled Transcriber molecule components",
+      "Skilled Transcriber rows headers notices",
+      "Skilled Transcriber molecule components plan",
+      "Skilled Transcriber molecule components tasks",
       "packet goal",
       "durable directive",
       "completion criteria",
@@ -22,7 +22,8 @@
       "003-molecules implementation summary"
     ],
     "key_topics": [
-      "muesli",
+      "skilled",
+      "transcriber",
       "molecule",
       "components",
       "rows",
@@ -32,8 +33,7 @@
       "tasks",
       "packet",
       "goal",
-      "durable",
-      "directive"
+      "durable"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -82,6 +82,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -101,12 +107,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -142,12 +142,6 @@
         "source": "derived"
       },
       {
-        "name": "Pattern Style",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -178,21 +172,27 @@
         "source": "derived"
       },
       {
-        "name": "Phase 3: Verification",
-        "kind": "heading",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
         "name": "Decisions Frozen",
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "`MuesliListRow` has 8 call sites while 14 custom row structs in 11 files draw their own rows",
+    "causal_summary": "`TranscriberListRow` has 8 call sites while 14 custom row structs in 11 files draw their own rows",
     "created_at": "2026-12-13T16:50:12Z",
-    "last_save_at": "2026-12-19T03:19:44.182Z",
+    "last_save_at": "2026-12-21T23:51:06.608Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +202,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d81d52b59a483ac35cc82d64f79086f32aa892aa2e51de39782f3547702a355a",
+    "source_fingerprint": "sha256:d905479bf8e5b8920da698a5c219fb7db4da20d5aaa3cf8a4737eb31a540fe4c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "856d62abcc149ab38e9aae6ed33a93606dddfea039d44229256ae8d0fbec5857",
-      "plan.md": "336649a8d1b94bcee17831bbff20c187099a9dd7090aed3bef0978557958a231",
-      "tasks.md": "b431954e9eb77f085ced290cf269210b633be62949a3d8ff6e7f999e06417d02",
-      "implementation-summary.md": "b210d9b9a875482a6b5d925666834a0c3a0a5a3eb5c8a00e7f56fdc19a20c277"
+      "spec.md": "f3567d4b19b4acafe38f24c425f9c16059e62d7337d41ea60130317e719c5a48",
+      "plan.md": "508f1861ca8b573095bbebe55ff024e6cee8729b7c49c7ecb1bc3d2f0066b684",
+      "tasks.md": "935f0d6a9015a2cfae491a379e4b1d12f8ae5c4f900ec9489f9f13d29b4cc71f",
+      "implementation-summary.md": "ff97a931fac8574f8490b2456a2ace8037eb707e21ca6b90cd4c3a441d26c838"
     },
     "last_active_child_id": null,
     "last_active_at": null

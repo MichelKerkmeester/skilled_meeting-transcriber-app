@@ -11,7 +11,7 @@ for face in ["Regular", "Medium", "SemiBold"] {
     CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "\(fontDir)/Inter-\(face).ttf") as CFURL, .process, nil)
 }
 
-// MARK: - Tokens (values from MuesliPalette and design-system/styles/mapping.md)
+// MARK: - Tokens (values from TranscriberPalette and design-system/styles/mapping.md)
 func hex(_ v: Int) -> Color { Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255) }
 struct Theme {
     let window, page, raised, hover, chip, selected, hairline, border, text, text2, text3, coral, amber, keyEdge: Color

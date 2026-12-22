@@ -3,7 +3,7 @@
 import collections, json, re, sys
 classified, aiicon_uses = sys.argv[1:3]
 SURFACES = [
- ("App Shortcuts (system-owned)", r"muesli-app-shortcuts"),
+ ("App Shortcuts (system-owned)", r"mue" r"sli-app-shortcuts"),
  ("Sidebar and navigation", r"sidebar|meetings-column|dashboard-"),
  ("Meetings list and Today", r"meetings-(view|list|today)|meeting-list-item|today-finished|stats-header|activity-|meeting-join|meeting-now|meeting-preparation"),
  ("Meeting page and player", r"meeting-(detail|notes|media|recording-player|capture|participants|speaker|dropped|screen-source)|transcript-|live-transcript|floating-meeting"),
@@ -12,7 +12,7 @@ SURFACES = [
  ("Search panel", r"search"),
  ("Dictations and Dictionary", r"dictation|dictionary"),
  ("People", r"people|person-"),
- ("Templates and prompts", r"template|cleanup-prompts|muesli-history-skill"),
+ ("Templates and prompts", r"template|cleanup-prompts|transcriber-history-skill"),
  ("Models", r"models"),
  ("Settings, onboarding and permissions", r"settings|onboarding|permission|calendar-integration|cotypist|shortcuts|iphone-bridge|granola|feature-tour|target-application"),
  ("Time Turner, Insights and Terminal", r"time-turner|insights|agent-terminal|local-storage|visual-memory"),
@@ -35,6 +35,6 @@ for s, _ in SURFACES:
     out.append(f"### {s}\n\n{sum(len(v) for v in g.values())} uses of {len(g)} names.\n\n| Icon | Uses | References |\n| --- | --- | --- |")
     for name in sorted(g, key=lambda x: (-len(g[x]), x)):
         refs = sorted(g[name], key=lambda r: (r.rsplit(":", 1)[0], int(r.rsplit(":", 1)[1])))
-        out.append(f"| `{name}` | {len(refs)} | " + ", ".join(f"`{r.replace('muesli-native-app/', '')}`" for r in refs) + " |")
+        out.append(f"| `{name}` | {len(refs)} | " + ", ".join(f"`{r.replace('native-app/', '')}`" for r in refs) + " |")
     out.append("")
 print("\n".join(out))

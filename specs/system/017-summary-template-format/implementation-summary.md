@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Muesli meeting summaries now follow a deterministic canonical Meeting layout, the default template prompt matches it, and the post-meeting hook formats each new summary after the automatic full pass settles."
+description: "Skilled Transcriber meeting summaries now follow a deterministic canonical Meeting layout, the default template prompt matches it, and the post-meeting hook formats each new summary after the automatic full pass settles."
 trigger_phrases:
   - "summary template format implementation summary"
 importance_tier: "normal"
@@ -51,9 +51,9 @@ _memory:
 
 Every meeting summary now follows the canonical Meeting layout. `scripts/render_summary.py` renders the body or the full reference document deterministically, and the default Meeting prompt matches the same section order.
 
-### Muesli canonical Meeting summary format
+### Skilled Transcriber canonical Meeting summary format
 
-The renderer parses the existing `formattedNotes`, maps `Speaker N` and `Local speaker N` labels to names from `muesli-cli speakers show ID`, groups action items by owner, turns bold discussion topics into `#### **Topic**` subheadings, groups quotes by speaker, and puts Sentiment & Tone first inside Meeting Feedback. The document scope adds the reference date title, meeting title, Date/Duration/Words/Template header and dividers. `--write` saves `notes-backup-ID-YYYY-MM-DD.md`, calls `muesli-cli meetings update-notes`, reads the notes back and confirms the transcript is unchanged. `--wait-for ID` lets the post-meeting hook format a new summary after the automatic full pass settles. Existing notes were converted with `--all --write`.
+The renderer parses the existing `formattedNotes`, maps `Speaker N` and `Local speaker N` labels to names from `transcriber-cli speakers show ID`, groups action items by owner, turns bold discussion topics into `#### **Topic**` subheadings, groups quotes by speaker, and puts Sentiment & Tone first inside Meeting Feedback. The document scope adds the reference date title, meeting title, Date/Duration/Words/Template header and dividers. `--write` saves `notes-backup-ID-YYYY-MM-DD.md`, calls `transcriber-cli meetings update-notes`, reads the notes back and confirms the transcript is unchanged. `--wait-for ID` lets the post-meeting hook format a new summary after the automatic full pass settles. Existing notes were converted with `--all --write`.
 
 ### Files Changed
 
@@ -74,7 +74,7 @@ The renderer parses the existing `formattedNotes`, maps `Speaker N` and `Local s
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Muesli was closed for the template edit, a dated `config.json` backup (`config-backup-2026-12-15-1757.json`) was taken, the Meeting prompt was replaced only in `custom_meeting_templates`, the file was parsed back and replaced, Muesli was relaunched and `muesli-cli skills get` showed the new prompt. The renderer was built and tested on synthetic fixtures, then applied to the live library with `--all --write` (174 meetings changed, 5 without summary headings skipped, 0 errors), with each original kept as `notes-backup-ID-2026-12-15.md`. A second `--all --dry-run` reported `0 changed, 0 errors`. The hook now starts the detached waiter after filing.
+Skilled Transcriber was closed for the template edit, a dated `config.json` backup (`config-backup-2026-12-15-1757.json`) was taken, the Meeting prompt was replaced only in `custom_meeting_templates`, the file was parsed back and replaced, Skilled Transcriber was relaunched and `transcriber-cli skills get` showed the new prompt. The renderer was built and tested on synthetic fixtures, then applied to the live library with `--all --write` (174 meetings changed, 5 without summary headings skipped, 0 errors), with each original kept as `notes-backup-ID-2026-12-15.md`. A second `--all --dry-run` reported `0 changed, 0 errors`. The hook now starts the detached waiter after filing.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -85,7 +85,7 @@ Muesli was closed for the template edit, a dated `config.json` backup (`config-b
 | Decision | Why |
 |----------|-----|
 | Clean canonical markdown rather than ClickUp export artifacts | ClickUp's export carries spacer headings, `*   ` bullets and mention links; the canonical body keeps the section order and dividers without them, and `--mentions` supplies ClickUp headers at publish time. |
-| Body in `formatted_notes`, full document in the document scope | Muesli app notes should not repeat the export header, while `--scope document` needs the date title, metadata header and dividers to match the reference markdown. |
+| Body in `formatted_notes`, full document in the document scope | Skilled Transcriber app notes should not repeat the export header, while `--scope document` needs the date title, metadata header and dividers to match the reference markdown. |
 | Decisions Made as `### Decisions Made` | The reference markdown nested it as an H4 inside Discussion Points, an accident of its page nesting; the canonical layout keeps it a top-level section. |
 | Detached `--wait-for` instead of formatting inside the hook | The automatic full pass can re-transcribe and re-summarize after meeting completion; waiting for completed status and stable hashes prevents a race or skipped guard. |
 | Plain discussion bullets stay bullets with a warning | Inventing `#### **Topic**` headings would fabricate structure; a warning keeps the missing source structure visible. |
@@ -104,7 +104,7 @@ Muesli was closed for the template edit, a dated `config.json` backup (`config-b
 | `python3 scripts/render_summary.py --wait-for <id> --settle-seconds 0 --dry-run` | PASS, `meeting <id>: unchanged` |
 | `python3 -I scripts/collect_meetings.py --from 2026-12-15 --to 2026-12-15 --format json` | PASS, sections include Discussion Points and Action Items |
 | `bash scripts/status.sh` | PASS, every line ok, `quick_check ok` |
-| Live template prompt via `muesli-cli skills get` | PASS, contains `### In Short` |
+| Live template prompt via `transcriber-cli skills get` | PASS, contains `### In Short` |
 | `python3 -m json.tool assets/config-snapshot/meeting-templates.json` | PASS |
 <!-- /ANCHOR:verification -->
 

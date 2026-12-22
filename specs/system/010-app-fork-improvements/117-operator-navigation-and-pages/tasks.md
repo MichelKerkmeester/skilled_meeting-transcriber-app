@@ -40,7 +40,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Page history, Settings page and chat drag
 
-- [x] T004 Add `PageHistoryRouter` and one app-level mouse and swipe monitor routing folder browser, meeting document and Settings history. Evidence: `page-history-routing.swift`, `muesli-controller.swift`, `PageHistoryRoutingTests`
+- [x] T004 Add `PageHistoryRouter` and one app-level mouse and swipe monitor routing folder browser, meeting document and Settings history. Evidence: `page-history-routing.swift`, `controller.swift`, `PageHistoryRoutingTests`
 - [x] T005 Turn Settings into a regular main window page with in-page section navigation, `SettingsSectionHistory`, deep links on their section and Command-comma, and remove the separate window controller. Evidence: `settings-page.swift`, `settings-section-list.swift`, `SettingsWindowRoutingTests`, `SettingsSectionListTests`
 - [x] T006 Add the root window drag strip behind the chat window content and keep frame persistence. Evidence: `chat-window-controller.swift`, `ChatWindowControllerTests.windowDragsFromAnywhere`
 <!-- /ANCHOR:phase-2 -->
@@ -50,8 +50,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Dropdown anchoring
 
-- [x] T007 Measure the anchor frame live from its view so scrolling, resizing and moving never leave a stale trigger frame. Evidence: `muesli-menu-panel.swift`, `MenuPanelV2Tests.liveAnchorFrame`
-- [x] T008 Scale gap, margin, status gap, pop-up row offset and title inset with zoom and choose the screen holding the anchor across hosts. Evidence: `MuesliMenuPanelLayout`, `MenuPanelV2Tests.zoomedPlacement`, `anchorScreenSelection`
+- [x] T007 Measure the anchor frame live from its view so scrolling, resizing and moving never leave a stale trigger frame. Evidence: `menu-panel.swift`, `MenuPanelV2Tests.liveAnchorFrame`
+- [x] T008 Scale gap, margin, status gap, pop-up row offset and title inset with zoom and choose the screen holding the anchor across hosts. Evidence: `TranscriberMenuPanelLayout`, `MenuPanelV2Tests.zoomedPlacement`, `anchorScreenSelection`
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -165,7 +165,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] The new routing source lives in `app/muesli-native/sources/muesli-native-app/`
+- [x] CHK-150 [P1] The new routing source lives in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs and scratch logs live in the packet folder
 <!-- /ANCHOR:file-org -->
 

@@ -20,7 +20,7 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift, SwiftPM package `muesli-app/native/muesli-native` |
+| **Language/Stack** | Swift, SwiftPM package `transcriber-app/native` |
 | **Framework** | SwiftUI and AppKit. One terminal view library, pinned with `exact:` |
 | **Storage** | One config key for the folder path. No database change |
 | **Testing** | Swift Testing suites run by the fork gate, plus a manual check of the drawn terminal |
@@ -61,7 +61,7 @@ Pure core, thin view.
 - **Terminal view wrapper** (`agent-terminal-view.swift`): `NSViewRepresentable` over the library's local-process view. It starts the process from the plan and reports exit.
 - **Screen** (`agent-terminal-screen.swift`): states idle, running and exited, a folder row, and the Start, Prepare and Restart buttons.
 - **Page mode and Chat page** (`chat-terminal-page.swift`, amendment 2026-12-09, replaces the tab wiring): `ChatPageMode` has the cases Chat and Terminal, defaults to Chat and carries the switch labels. `AppState.chatPageMode` holds it, so a trip to another page and back keeps it. `ChatTerminalPage` draws one compact segmented switch (Chat | Terminal) in a slim bar at the top, then shows either `MeetingChatView`, unchanged, or `AgentTerminalScreen`. The Chat route in `dashboard-root-view.swift:299-300` shows the page. Switching mode never starts a process, and the session keeps the terminal view, so the shell runs on while the page is in Chat mode and the same shell and output show on return.
-- **Chat entries** (`muesli-controller.swift`): `showMeetingChat` sets Chat mode, because its callers open the chat by intent (the docked chat's Open Chat button and a chat found by search). `showMeetingChatIndex`, which the sidebar row and the chat's own back button use, keeps the mode.
+- **Chat entries** (`controller.swift`): `showMeetingChat` sets Chat mode, because its callers open the chat by intent (the docked chat's Open Chat button and a chat found by search). `showMeetingChatIndex`, which the sidebar row and the chat's own back button use, keeps the mode.
 - **Docked chat**: stays chat only. It is a short strip under three pages, and the terminal view is one AppKit view that the session hands to one host at a time, so a second host would take the shell away from the Chat page.
 - **No tab**: `DashboardTab`, `SidebarOrder` and the three older tests that the first build changed return to their start-commit form.
 

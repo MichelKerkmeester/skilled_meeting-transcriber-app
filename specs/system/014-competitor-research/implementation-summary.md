@@ -12,7 +12,7 @@ _memory:
     last_updated_by: "generate-context"
     recent_action: "Completed 40-iteration competitor research"
     next_safe_action: "Plan vocabulary packet from research.md"
-    packet_purpose: "Purpose: A ranked list of ideas in `research/research.md`, each with a competitor file and line, the matching Muesli file and line, user value, effort and licence note."
+    packet_purpose: "Purpose: A ranked list of ideas in `research/research.md`, each with a competitor file and line, the matching Skilled Transcriber file and line, user value, effort and licence note."
     blockers: []
     key_files:
       - "research/research.md"
@@ -50,11 +50,11 @@ _memory:
 ## What Was Built
 <!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-You now have a ranked list of 15 ideas that Muesli and the Muesli Meetings skill can take from seven open-source meeting apps. Each idea names the competitor file and line, the matching Muesli file and line, the user value, the effort and the licence limit. The top three are the personal dictionary in meeting transcripts, a coverage line on summaries and skill recipes over the existing CLI.
+You now have a ranked list of 15 ideas that Skilled Transcriber and the Skilled Transcriber Meetings skill can take from seven open-source meeting apps. Each idea names the competitor file and line, the matching Skilled Transcriber file and line, the user value, the effort and the licence limit. The top three are the personal dictionary in meeting transcripts, a coverage line on summaries and skill recipes over the existing CLI.
 
-### Competitor research: what Muesli can learn from open-source meeting apps
+### Competitor research: what Skilled Transcriber can learn from open-source meeting apps
 
-Five research lineages read the competitor clones and the Muesli source for 40 iterations. Three ran DeepSeek V4.1 Flash and two ran GPT-6 Luna. The merge joined 575 findings, and `research/research.md` condenses them into one ranking.
+Five research lineages read the competitor clones and the Skilled Transcriber source for 40 iterations. Three ran DeepSeek V4.1 Flash and two ran GPT-6 Luna. The merge joined 575 findings, and `research/research.md` condenses them into one ranking.
 
 The synthesis also records where the models disagreed and which claims a line-by-line check refuted. You can plan fork patches and skill changes from it without rereading the competitor code.
 
@@ -87,7 +87,7 @@ The fan-out runner started five lineages at once and all five finished without a
 | Decision | Why |
 |----------|-----|
 | Rank the meeting dictionary first | Only one lineage saw that meeting chunks skip the dictionary, and the source line confirms it |
-| Move track alignment to the second tier | Muesli already stamps host frames, so the gap needs a sync test before a patch |
+| Move track alignment to the second tier | Skilled Transcriber already stamps host frames, so the gap needs a sync test before a patch |
 | Drop two DeepSeek ideas | The privacy page already names TelemetryDeck and the prompt already weights typed notes |
 | Skip the staging step of the workflow | The operator asked that nothing be staged or committed |
 <!-- /ANCHOR:decisions -->

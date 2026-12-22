@@ -17,12 +17,12 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-001 Custom lists above Starters with the starters note, and Up and Down follow it. Met: `listColumn()` and `orderedIDs` through `MeetingTemplatesPageLogic.listOrder`, proven by `MeetingTemplatesGuidedStackTests.customFirstOrder` and `keyboardFollowsScreenOrder` and renders `57` and `57d`.
 - [x] CHK-002 The page sits against the sidebar and the editor caps at 760 points. Met: the wide-page frame is gone and the editor and starter detail take `editorColumnMaxWidth`, checked by done-check leg 2.
 - [x] CHK-003 The editor reads icon and name, status line, default switch, Instructions, Output layout and Preview with one help line each. Met: `editorPane()`, proven by `statusAndDefaultCopy` and `helpFollowsLayout` and renders `57` and `57g`.
-- [x] CHK-004 Chips insert at the caret, and the legend table and native insert menu are gone. Met: two `MuesliTagGroup` rows feed `insertPlaceholder`, checked by done-check leg 2 and `chipGroups`.
+- [x] CHK-004 Chips insert at the caret, and the legend table and native insert menu are gone. Met: two `TranscriberTagGroup` rows feed `insertPlaceholder`, checked by done-check leg 2 and `chipGroups`.
 - [x] CHK-005 The heading helper reads `##` and `###`, keeps levels, skips fences and states the count. Met: `promptHeadings`, `skeletonFromPromptHeadings` and `headingHelperNote`, proven by `headingsAtBothLevels`, `layoutFromBothLevels`, `sectionsWithoutPlaceholder`, `helperNoteWords` and render `57g`.
 - [x] CHK-006 An instruction-only template previews its sections. Met: `previewPanel` with `promptHeadingOutline`, render `57g`.
 - [x] CHK-007 Auto carries Fallback in the list and detail with its sentence, and every starter says it is read-only. Met: `starterRow` and `starterDetail`, renders `57d` and `57f`.
-- [x] CHK-008 The icon is a button with a titled popover. Met: `iconButton(current:)` with `MuesliPopoverTitle`.
-- [x] CHK-009 No new native dropdown. Met: Start from a starter is a `MuesliMenuButton` and the page has no `Menu {`, checked by done-check leg 2.
+- [x] CHK-008 The icon is a button with a titled popover. Met: `iconButton(current:)` with `TranscriberPopoverTitle`.
+- [x] CHK-009 No new native dropdown. Met: Start from a starter is a `TranscriberMenuButton` and the page has no `Menu {`, checked by done-check leg 2.
 
 ## Design system
 

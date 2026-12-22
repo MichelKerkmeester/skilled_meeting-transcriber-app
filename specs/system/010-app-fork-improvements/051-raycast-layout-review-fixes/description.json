@@ -3,7 +3,7 @@
   "description": "Review fixes of the Raycast fidelity pass: one-line live card footer, content at the top edge, iCloud in Command-K, a fitted 620 point search panel, a 196 point sidebar, the mockup selection plate with Ash accessories, the notes rhythm, short search dates, the coral diamond and one tag per Timeline row",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "review",
     "fidelity",
     "sidebar",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-review-fixes",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

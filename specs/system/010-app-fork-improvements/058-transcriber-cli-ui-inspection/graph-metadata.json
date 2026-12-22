@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/058-transcriber-cli-ui-inspection",
+  "spec_folder": "system/010-app-fork-improvements/058-transcriber-cli-ui-inspection",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "Skilled Transcriber cli ui inspection",
+      "Skilled Transcriber cli ui inspection plan",
+      "Skilled Transcriber cli ui inspection tasks",
+      "Skilled Transcriber cli ui inspection acceptance criteria",
+      "Skilled Transcriber cli ui inspection implementation summary"
+    ],
+    "key_topics": [
+      "skilled",
+      "transcriber",
+      "cli",
+      "inspection",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "agents",
+      "checked"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-cli/ui-command.swift",
+      "app/native/sources/transcriber-core/ui-inspection.swift",
+      "app/native/sources/native-app/ui-inspection-server.swift",
+      "app/feature-catalog/command-line/ui-inspection.md",
+      "app/manual-testing-playbook/command-line/ui-inspection.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "ui-command.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-cli/ui-command.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ui-inspection.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/ui-inspection.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ui-inspection-server.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/ui-inspection-server.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ui-inspection.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/command-line/ui-inspection.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Setup Clone",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Agents checked the real Skilled Transcriber window with macOS computer-use tools",
+    "created_at": "2026-12-12T18:45:12.473Z",
+    "last_save_at": "2026-12-21T23:51:01.166Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3e9daa92a53891fc5001318a33662c8091570285a8a4a6d8ab366668134e81ee",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5c507c6dbd56758f776f67bba91ad735ade51a3d6544b29216ed659b2f3d311c",
+      "plan.md": "463177cd370095948064bf79ea6772620e6250038660606287b9e740b602cd84",
+      "tasks.md": "a962c26e095392384abb9249cec81cd77b63efe1767c1f48ebcae82fb691a6ae",
+      "implementation-summary.md": "e041358044877d0a434500388fb98790df48b0d03abd028e1a165c971ffb4849"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

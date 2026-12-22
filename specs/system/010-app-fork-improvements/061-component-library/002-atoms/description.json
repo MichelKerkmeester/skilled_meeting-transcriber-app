@@ -2,10 +2,10 @@
   "specFolder": "system/010-app-fork-improvements/061-component-library/002-atoms",
   "description": "Phase 2: Atoms. Every atom is one SwiftUI style or small view with `Kind` and `Size` enums, a gallery and a doc page, and its look-alikes are moved onto it.",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "atom",
     "components",
-    "muesli",
+    "Skilled Transcriber",
     "component",
     "library"
   ],
@@ -14,7 +14,7 @@
   "folderSlug": "atoms",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements",
     "061-component-library"
   ],

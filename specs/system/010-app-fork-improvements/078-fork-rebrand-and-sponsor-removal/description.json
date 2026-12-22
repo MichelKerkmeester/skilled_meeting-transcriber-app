@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
-  "description": "Give the Muesli fork its own name under placeholder NEWNAME and remove upstream Muesli sponsor and support material: sponsor inventory with per-hit decisions, counted tiered rename inventory, risks, open questions and a phased plan. Planning and scaffold only.",
+  "description": "Give the Skilled Transcriber fork its own name under placeholder NEWNAME and remove the upstream project sponsor and support material: sponsor inventory with per-hit decisions, counted tiered rename inventory, risks, open questions and a phased plan. Planning and scaffold only.",
   "keywords": [
     "fork rebrand",
     "sponsor removal",
@@ -14,7 +14,7 @@
   "folderSlug": "fork-rebrand-and-sponsor-removal",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

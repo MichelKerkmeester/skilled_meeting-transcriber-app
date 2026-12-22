@@ -61,7 +61,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-006 | REQ-006 | Given every scenario, When its catalog link is followed, Then the file exists | The validator with `--coverage` reports no broken link. Validator `violations=0 warnings=0` and a link check with `broken=0` | Met | - |
 | AC-007 | REQ-007 | Given the root playbook, When the validator runs, Then it passes | `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package manual-testing-playbook --repo-root . --coverage` ends with `violations=0`. `PASS ... violations=0` | Met | - |
 | AC-008 | REQ-008 | Given the sample list, When it is counted, Then it holds 6 ids | `wc -l < specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/sample.txt` prints 6. Observed 6 | Met | - |
-| AC-009 | REQ-009 | Given the working tree, When status is read, Then the app and the skill files are unchanged | `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing. Observed nothing before the timeline line that the tasks require | Met | - |
+| AC-009 | REQ-009 | Given the working tree, When status is read, Then the app and the skill files are unchanged | `git status --short -- transcriber-app SKILL.md ROUTER.md references scripts` prints nothing. Observed nothing before the timeline line that the tasks require | Met | - |
 
 ### Status values
 

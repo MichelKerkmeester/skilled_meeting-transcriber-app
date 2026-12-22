@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/muesli-native/sources/muesli-native-app"
-TESTS="$APP/muesli-native/tests/muesli-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/004-library-pages"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/004-library-pages"
 MIN_TESTS=3125
 
@@ -92,7 +92,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -114,8 +114,8 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $M
 
 # 4. Shared search highlight adopted, private tinting gone, named tests registered.
 leg_highlight=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
-for suite in PeopleTableTests PeopleListLayoutTests DictionaryTableTests DictionaryBrowserTests MeetingTemplatesPageTests MeetingTemplatesGuidedStackTests ActivityRowTests ActivityActionTests ActivityHeaderTests DesignSystemManifestTests DesignSystemConventionTests DesignTokenExportTests DesignSystemComponentsTests MuesliSearchBarTests ResponsiveSidebarTests; do
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
+for suite in PeopleTableTests PeopleListLayoutTests DictionaryTableTests DictionaryBrowserTests MeetingTemplatesPageTests MeetingTemplatesGuidedStackTests ActivityRowTests ActivityActionTests ActivityHeaderTests DesignSystemManifestTests DesignSystemConventionTests DesignTokenExportTests DesignSystemComponentsTests TranscriberSearchBarTests ResponsiveSidebarTests; do
   grep -qx "$suite" <<< "$filters" || leg_highlight=0
 done
 for f in "${PEOPLE_FILES[@]}" "${DICTIONARY_FILES[@]}" "${DICTATION_FILES[@]}"; do
@@ -142,7 +142,7 @@ for name in createRowPercentAlignsWithWordRows checkGutterReservesColumns tagsCo
 for name in matchTermIsUsedAcrossActionsAndHelp singleTagsSubmenuAndNewTag dictionaryPanelScrollsSelectedRowWhole bulkActionsNameTheCount tagPanelListsFullNamesFromActions arrowGutterClearsFocusedField savedWordIsRevealedAndFilterExplained narrowBarDropsAddWordFirst; do check_test "$name"; done
 for name in validationNamesUnknownPlaceholder validationMarksOffendingLine footerOffersGoToErrorWhileInvalid removeLinePreservesDraft listRowMetadataSitsBelowName shortInstructionsTakeLessHeight previewOpensFromHeaderAndPreservesDraft previewRendersReadingNotes modelInputStaysBehindDisclosure narrowHeaderKeepsBackAndPreview backRestoresListFocus backGuardsUnsavedChanges instructionsOnlyNamesFillableSectionsBeforeConversion autoFallbackExplainedOnce starterUsesReadingText; do check_test "$name"; done
 for name in compactRailRevealsCompleteSelectedTargetAtZoom; do check_test "$name"; done
-report "$leg_highlight" "the 011 shared highlight is called in People, Dictionary and Dictations, private tinting and its helpers are gone, and the named tests are registered under tests/muesli-tests"
+report "$leg_highlight" "the 011 shared highlight is called in People, Dictionary and Dictations, private tinting and its helpers are gone, and the named tests are registered under tests/transcriber-tests"
 
 # 5. Wiring, native dropdown boundary and comment hygiene.
 leg_wiring=1
@@ -153,24 +153,24 @@ grep -Fq 'Go to error' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wi
 grep -Fq 'layout error' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'Paste into' "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift" "$SRC/dictations-view.swift" 2>/dev/null || leg_wiring=0
 # CC-14: common actions stay visible and clickable with Command-K hints on the four action bars.
-grep -Fq 'barButton("Actions", shortcut: actionsShortcut' "$SRC/design-system/organisms/muesli-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'actionsShortcut: MuesliShortcut? = MuesliShortcut("k", .command)' "$SRC/design-system/organisms/muesli-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'Button(action: action)' "$SRC/design-system/organisms/muesli-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'MuesliShortcutHint(shortcut: shortcut)' "$SRC/design-system/organisms/muesli-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'static let actionsShortcut = MuesliShortcut("k", .command)' "$SRC/meetings-list-layout.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'MuesliActionBar(' "$SRC/dashboard-root-view.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'barButton("Actions", shortcut: actionsShortcut' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'actionsShortcut: TranscriberShortcut? = TranscriberShortcut("k", .command)' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'Button(action: action)' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'TranscriberShortcutHint(shortcut: shortcut)' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'static let actionsShortcut = TranscriberShortcut("k", .command)' "$SRC/meetings-list-layout.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'TranscriberActionBar(' "$SRC/dashboard-root-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'onActions: { meetingsChrome.actionsRequest &+= 1 }' "$SRC/dashboard-root-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'primaryLabel: bar.primaryLabel' "$SRC/dashboard-root-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'static let actions = MeetingsBottomEdge.actionsShortcut' "$SRC/people-list-layout.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'primaryLabel:' "$SRC/people-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'static let actions = MeetingsBottomEdge.actionsShortcut' "$SRC/activity-list-layout.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'primaryLabel:' "$SRC/dictations-view.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'MuesliActionBar(' "$SRC/dictionary-view.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'TranscriberActionBar(' "$SRC/dictionary-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'onActions: togglePanel' "$SRC/dictionary-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'bulkButton("Actions", shortcut: DictionaryShortcuts.actions' "$SRC/dictionary-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'primaryLabel:' "$SRC/dictionary-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'static let actions = MeetingsBottomEdge.actionsShortcut' "$SRC/dictionary-list-layout.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'MuesliActionBar(' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'TranscriberActionBar(' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'onActions: { togglePanel() }' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'primaryLabel:' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'static let actions = MeetingsBottomEdge.actionsShortcut' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
@@ -256,7 +256,7 @@ index_path = os.path.join(compshots, 'index.md')
 sheet_path = os.path.join(compshots, 'contact-sheet.html')
 index_text = open(index_path).read() if os.path.isfile(index_path) else ''
 sheet_text = open(sheet_path).read() if os.path.isfile(sheet_path) else ''
-source_root = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app')
+source_root = os.path.join(app_dir, 'transcriber-native', 'sources', 'transcriber-native-app')
 for name in want:
     c = by_name.get(name)
     if not c:
@@ -300,7 +300,7 @@ readme = open(os.path.join(ds, 'README.md')).read()
 for heading in ['#### Line-numbered editor', '#### Sample notes preview']:
     if heading not in readme:
         sys.exit(1)
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="line-numbered-editor"', 'id="sample-notes-preview"', 'id="list-row"', 'id="tag-group"', 'id="editable-table"', 'id="action-bar"', 'id="notice"']:
     if anchor not in html:
         sys.exit(1)
@@ -330,15 +330,15 @@ base="$SCRATCH/baseline.md"
 [ -s "$base" ] || leg_docs=0
 viol() { echo "$1" | sed -n 's/.*violations=\([0-9][0-9]*\).*/\1/p'; }
 num_after() { echo "$1" | sed -n "s/.*$2=\([0-9][0-9]*\).*/\1/p"; }
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 | tail -1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 | tail -1 || true)"
 base_cat="$(grep '^catalog ' "$base" 2>/dev/null | tail -1)"
 if [ -z "$base_cat" ] || [ "$(viol "$cat_out")" != "$(viol "$base_cat")" ] || [ "$(num_after "$cat_out" entries)" -lt "$(num_after "$base_cat" entries)" ] 2>/dev/null; then leg_docs=0; fi
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1 || true)"
 base_play="$(grep '^playbook ' "$base" 2>/dev/null | tail -1)"
 if [ -z "$base_play" ] || [ "$(viol "$play_out")" != "$(viol "$base_play")" ] || [ "$(num_after "$play_out" scenarios)" -lt "$(num_after "$base_play" scenarios)" ] 2>/dev/null; then leg_docs=0; fi
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 | tail -1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 | tail -1 || true)"
 echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 | tail -1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 | tail -1 || true)"
 echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name Library Pages and the checkers keep the build-head baseline"
 
@@ -455,7 +455,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):

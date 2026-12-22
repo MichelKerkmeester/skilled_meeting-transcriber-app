@@ -4,9 +4,9 @@
 
 Replacement names used below:
 
-- **Status panel**: the status item's `MuesliMenuPanelWindow` (v2 section 9).
-- **Pop-up**: `MuesliPopUpButton` opening the List variant (v2 section 7.1).
-- **Pull-down**: `MuesliMenuButton` opening the List variant (v2 section 7.2). A chip keeps `muesliScopeChip()` as its label.
+- **Status panel**: the status item's `TranscriberMenuPanelWindow` (v2 section 9).
+- **Pop-up**: `TranscriberPopUpButton` opening the List variant (v2 section 7.1).
+- **Pull-down**: `TranscriberMenuButton` opening the List variant (v2 section 7.2). A chip keeps `transcriberScopeChip()` as its label.
 - **Context**: the Context variant in the floating host, opened at the pointer (v2 section 12).
 - **List with field**: the List variant whose field filters and creates (v2 section 3.1).
 
@@ -25,8 +25,8 @@ Replacement names used below:
 | SwiftUI `Menu`, scope chips (C1 to C8, C6 twice) | 9 | 9 | 0 | 0 | 0 |
 | SwiftUI `Menu`, inline (M1 to M26) | 26 | 21 | 5 (M17, M23 to M26) | 0 | 0 |
 | SwiftUI `Picker` in menu style (K1 to K14) | 14 | 14 | 0 | 0 | 0 |
-| `MuesliActionPanel`, Command-K (P1 to P11) | 11 | 0 | 0 | 0 | 11 |
-| `MuesliActionPanel`, context (X1 to X21) | 21 | 0 | 0 | 0 | 21 |
+| `TranscriberActionPanel`, Command-K (P1 to P11) | 11 | 0 | 0 | 0 | 11 |
+| `TranscriberActionPanel`, context (X1 to X21) | 21 | 0 | 0 | 0 | 21 |
 | Other custom pickers in a native popover (Q1 to Q8) | 8 | 8 (host and rows) | 0 | 0 | 0 |
 | **Total** | **100** | **57** | **6** | **5** | **32** |
 
@@ -62,7 +62,7 @@ Casing in the status panel: round three's R6 gave the status menu title case bec
 
 | ID | Replacement | Order | Commit |
 | --- | --- | --- | --- |
-| U1 `MuesliSettingControl` settings (about 29) | Pop-up. Index-based selection kept. The disabled current custom value stays the first row | 2.2 U1 and the settings definition test | B7 |
+| U1 `TranscriberSettingControl` settings (about 29) | Pop-up. Index-based selection kept. The disabled current custom value stays the first row | 2.2 U1 and the settings definition test | B7 |
 | U2 Paste shortcut | Pop-up | Kept | B7 |
 | U3 Onboarding | Pop-up | Kept | B7 |
 | U4 Export format in the save panel | **Removed.** The format is chosen on the Export page of the meeting panel (Export ▸ PDF, Markdown) before the save panel opens, and `ExportFormatAccessory` (`meeting-exporter.swift:475`) is deleted. A pop-up cannot float over a system save panel (E3) | Kept | B8 |

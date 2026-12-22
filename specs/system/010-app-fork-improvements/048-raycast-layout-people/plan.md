@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/048` at `31e36ad`; `~/muesli-recovery/048-base` is a clean checkout for the checker baseline and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-048`, its package checkouts copied from the 038 cache with an identical `Package.resolved` |
-| **Work folder** | `~/muesli-recovery/048-work`: scripts, logs, the mockup, before and after renders, comparison images |
+| **Clone** | `~/transcriber-recovery/048` at `31e36ad`; `~/transcriber-recovery/048-base` is a clean checkout for the checker baseline and the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-048`, its package checkouts copied from the 038 cache with an identical `Package.resolved` |
+| **Work folder** | `~/transcriber-recovery/048-work`: scripts, logs, the mockup, before and after renders, comparison images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the anchor, playbook and convention checkers, the screenshot render, `measure.py` and `measure_x.py` against the mockup |
 
 ### Overview
@@ -57,7 +57,7 @@ The mockup CSS gives the numbers and the Raycast Style Reference the tokens behi
 - `PeopleViewModel`: meeting counts and the Contacts flag on each person; meetings and merge candidates loaded with the samples; `rename` and `merge`.
 - `PeopleView`: the list screen, publishing its bar through `MeetingsListChrome` and reusing `ActivityListModel` for selection, panel, toast and keys.
 - `PersonVoiceDetailView`, `UnnamedVoiceDetailView` and the pane pieces, set in the mockup's 1.55 line boxes.
-- `MuesliListAvatar` and `MuesliListIcon.swatch`, drawn in the new `listIron` token (Raycast Iron).
+- `TranscriberListAvatar` and `TranscriberListIcon.swatch`, drawn in the new `listIron` token (Raycast Iron).
 <!-- /ANCHOR:architecture -->
 
 ---

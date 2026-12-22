@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "The muesli meeting page is a keyboard document page with a slim header, an action bar and a Command-K panel holding every former header action, and the list gaps of the first step are closed, handed back as a patch on b0a1090."
+description: "The Skilled Transcriber meeting page is a keyboard document page with a slim header, an action bar and a Command-K panel holding every former header action, and the list gaps of the first step are closed, handed back as a patch on b0a1090."
 trigger_phrases:
   - "raycast layout meeting detail implementation summary"
-  - "muesli meeting page keyboard summary"
+  - "Skilled Transcriber meeting page keyboard summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,10 +15,10 @@ _memory:
     next_safe_action: "Apply 044.patch on b0a1090, build, install"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-detail-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/dashboard-root-view.swift"
-      - "muesli-app/native/muesli-native/tests/muesli-tests/meeting-detail-chrome-tests.swift"
+      - "transcriber-app/native/sources/native-app/meeting-detail-chrome.swift"
+      - "transcriber-app/native/sources/native-app/meeting-detail-view.swift"
+      - "transcriber-app/native/sources/native-app/dashboard-root-view.swift"
+      - "transcriber-app/native/tests/transcriber-tests/meeting-detail-chrome-tests.swift"
     completion_pct: 100
     open_questions: []
     answered_questions: []
@@ -94,7 +94,7 @@ Pure seams and tests first, then the views by hand in the clone, then records. N
 | Baseline gate at `b0a1090` | `Test run with 1983 tests in 173 suites passed after 55.022 seconds.` |
 | Final gates | `Test run with 2012 tests in 180 suites passed after 51.293 seconds.` and `after 50.722 seconds.` (+29 tests, +7 suites; none of 1844 baseline names missing) |
 | Earlier full run | `2012 tests in 180 suites failed with 1 issue`: the dictionary CLI test "the live write environment posts the notice the app's relay listens for", which passed alone (47 tests) and in both final runs |
-| Build | `ok    .../muesli-fork-recovery-044/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Build | `ok    .../transcriber-fork-recovery-044/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Checkers | anchors 42 (same set as `b0a1090`), playbook 0 (269 for 269), convention 21 and 0 |
 | Render | `wrote 100 pictures`; the meeting shots reviewed |
 | Patch | `git apply --check` on a clean `b0a1090`: exit 0 |

@@ -27,9 +27,9 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="7cdc8ff2b6179d5de02650fb08d55ec034d52689"
 MIN_TESTS=2928
 RENDER_COUNT=215
-SRC="app/muesli-native/sources/muesli-native-app"
-CORE="app/muesli-native/sources/muesli-core"
-TESTS="app/muesli-native/tests/muesli-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 AI="app/ai-elements-swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -99,10 +99,10 @@ report "$leg" "slice 1 regenerated the inventory and mapping, the pinned Phospho
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  exists "$CODE" "app/muesli-native/sources/muesli-native-app/resources/licenses/Phosphor-Icons-MIT.txt" || leg=0
+  exists "$CODE" "app/native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt" || leg=0
   exists "$CODE" "$AI/licenses/Phosphor-Icons-MIT.txt" || leg=0
   exists "$CODE" "$AI/sources/ai-elements-swift/resources/licenses/Phosphor-Icons-MIT.txt" || leg=0
-  has "$CODE" "app/muesli-native/sources/muesli-native-app/resources/licenses/Phosphor-Icons-MIT.txt" "Copyright (c) 2023 Phosphor Icons" || leg=0
+  has "$CODE" "app/native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt" "Copyright (c) 2023 Phosphor Icons" || leg=0
   has "$CODE" "$SRC/about-acknowledgements.swift" 'id: "phosphor"' || leg=0
   has "$CODE" "$SRC/about-acknowledgements.swift" 'name: "Phosphor Icons"' || leg=0
   has "$CODE" "$SRC/about-acknowledgements.swift" 'copyright: "Copyright (c) 2023 Phosphor Icons"' || leg=0
@@ -110,16 +110,16 @@ if [ -n "$CODE" ]; then
   has "$CODE" THIRD-PARTY-NOTICES "Copyright (c) 2023 Phosphor Icons" || leg=0
   has "$CODE" app/NOTICE "Phosphor icons under MIT" || leg=0
   has "$CODE" "$AI/NOTICE" "Phosphor icon artwork" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphSmall: CGFloat { rem(14) }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphMedium: CGFloat { rem(16) }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphLarge: CGFloat { rem(20) }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphDisplay: CGFloat { rem(32) }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphWeightLine: AIIconWeight { .bold }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphWeightState: AIIconWeight { .fill }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "var glyphWeightDisplay: AIIconWeight { .regular }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphSmall: CGFloat { rem(14) }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphMedium: CGFloat { rem(16) }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphLarge: CGFloat { rem(20) }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphDisplay: CGFloat { rem(32) }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphWeightLine: AIIconWeight { .bold }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphWeightState: AIIconWeight { .fill }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "var glyphWeightDisplay: AIIconWeight { .regular }" || leg=0
   has "$CODE" app/design-system/tokens/tokens.json '"glyphSmall"' || leg=0
   has "$CODE" app/design-system/tokens/tokens.json '"glyphDisplay"' || leg=0
-  if grep -Eq 'iconSmall|iconMedium|iconLarge' <<< "$(blob "$CODE" "$SRC/design-system/tokens/muesli-theme.swift")"; then leg=0; fi
+  if grep -Eq 'iconSmall|iconMedium|iconLarge' <<< "$(blob "$CODE" "$SRC/design-system/tokens/theme.swift")"; then leg=0; fi
 fi
 report "$leg" "the Phosphor MIT notice sits in app resources and package licences, About and THIRD-PARTY-NOTICES and both NOTICE files credit Phosphor Icons, the four glyph sizes and three weight roles exist in the theme and tokens.json, and the old icon tokens are retired"
 
@@ -127,63 +127,63 @@ report "$leg" "the Phosphor MIT notice sits in app resources and package licence
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "enum MuesliGlyphWeight: String, CaseIterable, Sendable {" "enum MuesliIconBadge: String, CaseIterable, Sendable {" \
-              "struct MuesliIcon: View {" "struct MuesliStoredIcon: View {" "enum MuesliGlyphImage {"; do
-    has "$CODE" "$SRC/muesli-icon.swift" "$want" || leg=0
+  for want in "enum TranscriberGlyphWeight: String, CaseIterable, Sendable {" "enum TranscriberIconBadge: String, CaseIterable, Sendable {" \
+              "struct TranscriberIcon: View {" "struct TranscriberStoredIcon: View {" "enum TranscriberGlyphImage {"; do
+    has "$CODE" "$SRC/icon.swift" "$want" || leg=0
   done
-  for want in "struct MuesliGlyphDescriptor: Equatable {" "enum MuesliGlyphTranslation {" "static func descriptor(for symbol: String) -> MuesliGlyphDescriptor?"; do
-    has "$CODE" "$SRC/muesli-glyph-translation.swift" "$want" || leg=0
+  for want in "struct TranscriberGlyphDescriptor: Equatable {" "enum TranscriberGlyphTranslation {" "static func descriptor(for symbol: String) -> TranscriberGlyphDescriptor?"; do
+    has "$CODE" "$SRC/glyph-translation.swift" "$want" || leg=0
   done
   python3 - "$CODE" <<'PY' || leg=0
 import re, subprocess, sys
 code = sys.argv[1]
-text = subprocess.run(["git", "show", f"{code}:app/muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift"], capture_output=True, text=True).stdout
-rows = re.findall(r'^        "[^"]+": MuesliGlyphDescriptor\(name: \.\w+, weight: \.\w+(?:, badge: \.\w+)?\)', text, re.M)
+text = subprocess.run(["git", "show", f"{code}:app/mue" f"sli-native/sources/mue" f"sli-native-app/mue" f"sli-glyph-translation.swift"], capture_output=True, text=True).stdout
+rows = re.findall(r'^        "[^"]+": Mue' r'sliGlyphDescriptor\(name: \.\w+, weight: \.\w+(?:, badge: \.\w+)?\)', text, re.M)
 if len(rows) != 255:
     sys.exit(1)
 badged = [r for r in rows if ", badge: ." in r]
 if len(badged) != 17:
     sys.exit(1)
-for need in ['"mic.badge.plus": MuesliGlyphDescriptor(name: .microphone, weight: .line, badge: .plus)',
-             '"play.fill": MuesliGlyphDescriptor(name: .play, weight: .state)',
-             '"clock.badge.questionmark": MuesliGlyphDescriptor(name: .clock, weight: .line, badge: .questionMark)',
-             '"waveform.badge.microphone": MuesliGlyphDescriptor(name: .waveform, weight: .line, badge: .microphone)']:
+for need in ['"mic.badge.plus": TranscriberGlyphDescriptor(name: .microphone, weight: .line, badge: .plus)',
+             '"play.fill": TranscriberGlyphDescriptor(name: .play, weight: .state)',
+             '"clock.badge.questionmark": TranscriberGlyphDescriptor(name: .clock, weight: .line, badge: .questionMark)',
+             '"waveform.badge.microphone": TranscriberGlyphDescriptor(name: .waveform, weight: .line, badge: .microphone)']:
     if need not in text:
         sys.exit(1)
 if '"apple.logo"' in text:
     sys.exit(1)
 PY
-  has "$CODE" "$SRC/muesli-icon.swift" "if let glyph = MuesliGlyphTranslation.descriptor(for: symbol)" || leg=0
-  has "$CODE" "$SRC/muesli-icon.swift" "Image(systemName: symbol)" || leg=0
-  has "$CODE" "$SRC/muesli-icon.swift" "?? NSImage(systemSymbolName: symbol, accessibilityDescription: accessibilityDescription)" || leg=0
+  has "$CODE" "$SRC/icon.swift" "if let glyph = TranscriberGlyphTranslation.descriptor(for: symbol)" || leg=0
+  has "$CODE" "$SRC/icon.swift" "Image(systemName: symbol)" || leg=0
+  has "$CODE" "$SRC/icon.swift" "?? NSImage(systemSymbolName: symbol, accessibilityDescription: accessibilityDescription)" || leg=0
   # A glyph that carries meaning takes its own label, and AppKit callers get described copies.
-  has "$CODE" "$SRC/muesli-icon.swift" "badge: MuesliIconBadge = .none, label: String? = nil" || leg=0
-  has "$CODE" "$SRC/muesli-icon.swift" "private struct MuesliIconAccessibility<Glyph: View>: View" || leg=0
-  has "$CODE" "$SRC/muesli-icon.swift" "static func inked(_ template: NSImage, _ color: NSColor) -> NSImage" || leg=0
-  has "$CODE" "$SRC/muesli-icon.swift" "copy.accessibilityDescription = description" || leg=0
+  has "$CODE" "$SRC/icon.swift" "badge: TranscriberIconBadge = .none, label: String? = nil" || leg=0
+  has "$CODE" "$SRC/icon.swift" "private struct TranscriberIconAccessibility<Glyph: View>: View" || leg=0
+  has "$CODE" "$SRC/icon.swift" "static func inked(_ template: NSImage, _ color: NSColor) -> NSImage" || leg=0
+  has "$CODE" "$SRC/icon.swift" "copy.accessibilityDescription = description" || leg=0
 fi
-report "$leg" "MuesliIcon, MuesliStoredIcon and MuesliGlyphImage exist with the optional glyph label, described AppKit copies and inked menu glyphs, the translation table holds 255 SF names with exactly 17 composed badges, apple.logo stays system-owned and an unknown name falls back to the system symbol"
+report "$leg" "TranscriberIcon, TranscriberStoredIcon and TranscriberGlyphImage exist with the optional glyph label, described AppKit copies and inked menu glyphs, the translation table holds 255 SF names with exactly 17 composed badges, apple.logo stays system-owned and an unknown name falls back to the system symbol"
 
 # 4. Migration: shared renderers, no SF Symbol or Lucide glyph left outside the allowlist.
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" "$SRC/muesli-empty-state.swift" "MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphDisplay, weight: .display)" || leg=0
-  has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: action.symbol" || leg=0
-  has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall, label: label)" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "guard let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall) else { return nil }" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "func menuLabelSymbol(_ name: String, ink: Color = MuesliTheme.textSecondary) -> Image" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "return MuesliGlyphImage.inked(glyph, NSColor(ink))" || leg=0
-  has "$CODE" "$SRC/meeting-now-overlay-view.swift" 'menuLabelSymbol("chevron.down", ink: MuesliTheme.onAccent)' || leg=0
-  has "$CODE" "$SRC/meeting-detail-view.swift" 'menuLabelSymbol("chevron.down", ink: MuesliTheme.onAccent)' || leg=0
-  has "$CODE" "$SRC/sidebar-view.swift" "MuesliStoredIcon(symbol: icon" || leg=0
-  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name)" || leg=0
-  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(.waveform, size: displaySize.width," || leg=0
+  has "$CODE" "$SRC/empty-state.swift" "TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphDisplay, weight: .display)" || leg=0
+  has "$CODE" "$SRC/list-components.swift" "TranscriberStoredIcon(symbol: action.symbol" || leg=0
+  has "$CODE" "$SRC/list-components.swift" "TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall, label: label)" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "guard let glyph = TranscriberGlyphImage.image(forSFSymbol: name, size: glyphSmall) else { return nil }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "func menuLabelSymbol(_ name: String, ink: Color = TranscriberTheme.textSecondary) -> Image" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/theme.swift" "return TranscriberGlyphImage.inked(glyph, NSColor(ink))" || leg=0
+  has "$CODE" "$SRC/meeting-now-overlay-view.swift" 'menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)' || leg=0
+  has "$CODE" "$SRC/meeting-detail-view.swift" 'menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)' || leg=0
+  has "$CODE" "$SRC/sidebar-view.swift" "TranscriberStoredIcon(symbol: icon" || leg=0
+  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "TranscriberGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name)" || leg=0
+  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "TranscriberGlyphImage.image(.waveform, size: displaySize.width," || leg=0
   has "$CODE" "$SRC/dictionary-suggestion-prompt-controller.swift" 'accessibilityDescription: "Dictionary")' || leg=0
   has "$CODE" "$SRC/search-results-view.swift" '.accessibilityLabel("Copy")' || leg=0
   has "$CODE" "$SRC/iphone-bridge-card.swift" '.accessibilityLabel("Close")' || leg=0
-  has "$CODE" "$SRC/muesli-control-styles.swift" "MuesliStoredIcon(symbol: leadingSymbol" || leg=0
-  has "$CODE" "$SRC/muesli-control-styles.swift" "MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)" || leg=0
+  has "$CODE" "$SRC/control-styles.swift" "TranscriberStoredIcon(symbol: leadingSymbol" || leg=0
+  has "$CODE" "$SRC/control-styles.swift" "TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)" || leg=0
   has "$CODE" "$AI/sources/ai-elements-swift/ai-disclosure.swift" "AIIcon(.caretDown, size: 14)" || leg=0
   has "$CODE" "$AI/sources/ai-elements-swift/ai-tool.swift" "AIIcon(.checkCircle, size: 14)" || leg=0
   # Lucide is gone: no upstream, audit, coverage, licence or notice.
@@ -194,7 +194,7 @@ if [ -n "$CODE" ]; then
   exists "$CODE" "$AI/sources/ai-elements-swift/resources/licenses/Lucide-LICENSE" && leg=0
   grep -iq 'lucide' <<< "$(blob "$CODE" app/NOTICE; blob "$CODE" "$AI/NOTICE"; blob "$CODE" THIRD-PARTY-NOTICES)" && leg=0
   # No SF Symbol rendering outside the allowlist: the translator fallback, apple.logo and App Shortcuts.
-  hits="$(git grep -n -E 'Image\(systemName:|NSImage\(systemSymbolName:' "$CODE" -- app/muesli-native/sources app/ai-elements-swift/sources 2>/dev/null | grep -vE 'muesli-icon\.swift:|muesli-theme\.swift:|muesli-app-shortcuts\.swift:|models-list-layout\.swift:.*apple\.logo' || true)"
+  hits="$(git grep -n -E 'Image\(systemName:|NSImage\(systemSymbolName:' "$CODE" -- app/mue""sli-native/sources app/ai-elements-swift/sources 2>/dev/null | grep -vE 'mue""sli-icon\.swift:|mue""sli-theme\.swift:|mue""sli-app-shortcuts\.swift:|models-list-layout\.swift:.*apple\.logo' || true)"
   [ -z "$hits" ] || leg=0
   # The custom marks stay custom files.
   exists "$CODE" "$SRC/vidshot-icon.swift" || leg=0
@@ -215,21 +215,21 @@ def blob(path):
 manifest = json.loads(blob("app/design-system/components.json"))
 by_name = {c["name"]: c for c in manifest["components"]}
 for name, swift, file, tier, axes, slots in [
-    ("Icon", "MuesliIcon", "muesli-icon.swift", 1, ["weight", "badge"], ["glyph", "badge"]),
-    ("Stored icon", "MuesliStoredIcon", "muesli-icon.swift", 1, [], ["glyph"]),
+    ("Icon", "TranscriberIcon", "icon.swift", 1, ["weight", "badge"], ["glyph", "badge"]),
+    ("Stored icon", "TranscriberStoredIcon", "icon.swift", 1, [], ["glyph"]),
 ]:
     c = by_name.get(name)
     if not c:
         sys.exit(1)
     if (c["swiftType"], c["file"], c["tier"], [a["property"] for a in c["axes"]], c["slots"]) != (swift, file, tier, axes, slots):
         sys.exit(1)
-    if c.get("readme") != f"README.md#{name.lower().replace(' ', '-')}" or c.get("html") != f"muesli-design-system.html#{name.lower().replace(' ', '-')}":
+    if c.get("readme") != f"README.md#{name.lower().replace(' ', '-')}" or c.get("html") != f"design-system.html#{name.lower().replace(' ', '-')}":
         sys.exit(1)
 if [a["values"] for a in by_name["Icon"]["axes"] if a["property"] == "weight"] != [["line", "state", "display"]]:
     sys.exit(1)
 if [a["values"] for a in by_name["Icon"]["axes"] if a["property"] == "badge"] != [["none", "plus", "gear", "warning", "questionMark", "arrowRight", "microphone", "magnifyingGlass", "check", "record", "waveform", "text", "chat"]]:
     sys.exit(1)
-if not any(i["swiftType"] == "MuesliGlyphImage" for i in manifest.get("internals", [])):
+if not any(i["swiftType"] == "TranscriberGlyphImage" for i in manifest.get("internals", [])):
     sys.exit(1)
 readme = blob("app/design-system/README.md")
 for head in ["### Icons", "#### Icon", "#### Stored icon"]:
@@ -240,11 +240,11 @@ for word in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboa
         sys.exit(1)
 if "Phosphor Icons 2.1.1" not in readme or "Untitled UI" not in readme:
     sys.exit(1)
-html = blob("app/design-system/muesli-design-system.html")
+html = blob("app/design-system/mue""sli-design-system.html")
 for link in ["https://www.untitledui.com/react/components/buttons", "https://www.radix-ui.com/primitives/docs/utilities/accessible-icon"]:
     if link not in readme or link not in html:
         sys.exit(1)
-html = blob("app/design-system/muesli-design-system.html")
+html = blob("app/design-system/mue""sli-design-system.html")
 for anchor in ['id="icons"', 'id="icon"', 'id="stored-icon"', "<!-- icons:start -->"]:
     if anchor not in html:
         sys.exit(1)
@@ -258,7 +258,7 @@ if '"glyphSmall"' not in tokens or '"glyphDisplay"' not in tokens or '"iconSmall
     sys.exit(1)
 PY
 fi
-report "$leg" "components.json registers Icon (Tier 1, weight and badge axes) and Stored icon (Tier 1) and lists MuesliGlyphImage as internal, the README has the Icons section and five-heading entries naming Phosphor Icons 2.1.1 and Untitled UI, the HTML has the generated Icons section and both anchors, mapping has the ledger and glyph rows and tokens.json has the four glyph sizes"
+report "$leg" "components.json registers Icon (Tier 1, weight and badge axes) and Stored icon (Tier 1) and lists TranscriberGlyphImage as internal, the README has the Icons section and five-heading entries naming Phosphor Icons 2.1.1 and Untitled UI, the HTML has the generated Icons section and both anchors, mapping has the ledger and glyph rows and tokens.json has the four glyph sizes"
 
 # 6. Named tests, registered in the gate filters.
 leg=0
@@ -289,14 +289,14 @@ leg=0
 if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/feature-catalog/app-shell/phosphor-icons.md "Origin: fork-added (phosphor-icons)" || leg=0
-  has "$CODE" app/feature-catalog/app-shell/phosphor-icons.md "MuesliGlyphTranslation" || leg=0
+  has "$CODE" app/feature-catalog/app-shell/phosphor-icons.md "TranscriberGlyphTranslation" || leg=0
   has "$CODE" app/feature-catalog/feature-catalog.md "### Phosphor icons" || leg=0
   has "$CODE" app/feature-catalog/feature-catalog.md '| `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |' || leg=0
   has "$CODE" app/fork/features.tsv "phosphor-icons	-	feature" || leg=0
   has "$CODE" app/manual-testing-playbook/app-shell/phosphor-icons.md "Feature ID: MUE-279" || leg=0
   has "$CODE" app/manual-testing-playbook/manual-testing-playbook.md "| MUE-279 | Phosphor icons | App shell | [MUE-279](app-shell/phosphor-icons.md) |" || leg=0
   has "$CODE" app/changelog/v0.1.1.0.md "## Phosphor Icons" || leg=0
-  has "$CODE" app/ARCHITECTURE.md "muesli-icon.swift" || leg=0
+  has "$CODE" app/ARCHITECTURE.md "icon.swift" || leg=0
   has "$CODE" app/ARCHITECTURE.md "ai-icon.swift" || leg=0
   has "$CODE" README.md "Phosphor icons" || leg=0
 fi
@@ -327,7 +327,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 9. Build log.

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Built in the working tree on 2026-12-07: 19 folder READMEs, muesli-app/ARCHITECTURE.md and README exclude arguments in the two package manifests. Gate, build, delta and three reviews done. Not staged, not committed."
+description: "Built in the working tree on 2026-12-07: 19 folder READMEs, transcriber-app/ARCHITECTURE.md and README exclude arguments in the two package manifests. Gate, build, delta and three reviews done. Not staged, not committed."
 trigger_phrases:
   - "readmes architecture implementation summary"
 importance_tier: "normal"
@@ -12,12 +12,12 @@ _memory:
     last_updated_by: "build-session"
     recent_action: "Built phase 021 in the working tree, unstaged, three reviews triaged and fixed"
     next_safe_action: "Wait for the operator's go-ahead, then commit the 26 paths of scratch/commit-paths.txt"
-    packet_purpose: "Purpose: Every code folder of the forked app has a README in the sk-doc code-folder shape, and `muesli-app/ARCHITECTURE.md` explains the targets, the dependency direction and the main flows."
+    packet_purpose: "Purpose: Every code folder of the forked app has a README in the sk-doc code-folder shape, and `transcriber-app/ARCHITECTURE.md` explains the targets, the dependency direction and the main flows."
     blockers: []
     key_files:
-      - "muesli-app/ARCHITECTURE.md"
-      - "muesli-app/native/muesli-native/Package.swift"
-      - "muesli-app/fork/conversion/fork-delta.txt"
+      - "transcriber-app/ARCHITECTURE.md"
+      - "transcriber-app/native/Package.swift"
+      - "transcriber-app/fork/conversion/fork-delta.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-021-readmes-architecture"
@@ -49,13 +49,13 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Each of the 19 folders under `muesli-app/` that hold source code and had no README has one, and `muesli-app/ARCHITECTURE.md` describes the two Swift packages, their targets and dependencies, the dictation flow, the meeting flow and the build. The two package manifests exclude the new READMEs from their targets. Nothing is staged or committed.
+Each of the 19 folders under `transcriber-app/` that hold source code and had no README has one, and `transcriber-app/ARCHITECTURE.md` describes the two Swift packages, their targets and dependencies, the dictation flow, the meeting flow and the build. The two package manifests exclude the new READMEs from their targets. Nothing is staged or committed.
 
 ### Phase 21: readmes-architecture
 
 - The READMEs: 19 files, written by DeepSeek workers on the routes `go`, `vibe` and `devin` from a listing of each folder. The orchestrator read each one against the code of its folder and made 20 small edits before the merge.
 - The architecture document: 8 numbered sections, written by one `vibe` worker and read against the two manifests by a `codex` reader.
-- The manifests: 11 targets gained an `exclude` argument, 9 in `native/muesli-native/Package.swift` and 2 in `native/ai-elements-swift/Package.swift`. The arguments name 13 README files. The operator allowed this on 2026-12-07 with `Allow the excludes`.
+- The manifests: 11 targets gained an `exclude` argument, 9 in `native/Package.swift` and 2 in `native/ai-elements-swift/Package.swift`. The arguments name 13 README files. The operator allowed this on 2026-12-07 with `Allow the excludes`.
 - The delta file grew from 69 to 70 lines. The new line is the main package manifest, under its upstream path.
 - The hand-written additions: the row of this phase and the delta count in the fork README, a `Code map` row in the system map and a dated timeline line.
 
@@ -63,10 +63,10 @@ Each of the 19 folders under `muesli-app/` that hold source code and had no READ
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 19 `README.md` files and `muesli-app/ARCHITECTURE.md`, listed in `scratch/landed-paths.txt` | Created, not staged | The code documentation |
-| `muesli-app/native/muesli-native/Package.swift`, `muesli-app/native/ai-elements-swift/Package.swift` | Changed, not staged | README `exclude` arguments and nothing else |
-| `muesli-app/fork/conversion/fork-delta.txt` | Changed, not staged | 70 lines |
-| `muesli-app/fork/README.md`, `references/system-map.md`, `references/history-and-open-items.md` | Changed, not staged | The row of the phase, the delta count, the pointer and the timeline line |
+| 19 `README.md` files and `transcriber-app/ARCHITECTURE.md`, listed in `scratch/landed-paths.txt` | Created, not staged | The code documentation |
+| `transcriber-app/native/Package.swift`, `transcriber-app/native/ai-elements-swift/Package.swift` | Changed, not staged | README `exclude` arguments and nothing else |
+| `transcriber-app/fork/conversion/fork-delta.txt` | Changed, not staged | 70 lines |
+| `transcriber-app/fork/README.md`, `references/system-map.md`, `references/history-and-open-items.md` | Changed, not staged | The row of the phase, the delta count, the pointer and the timeline line |
 <!-- /ANCHOR:what-built -->
 
 ---

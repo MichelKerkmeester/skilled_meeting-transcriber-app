@@ -13,7 +13,7 @@
     "trigger_phrases": [
       "cli capability reference",
       "phase 1 cli capability reference",
-      "muesli cli capabilities",
+      "Skilled Transcriber cli capabilities",
       "cli capability reference plan",
       "cli capability reference tasks",
       "cli capability reference goal",
@@ -24,14 +24,14 @@
       "capability",
       "reference",
       "phase",
-      "muesli",
+      "skilled",
+      "transcriber",
       "capabilities",
       "plan",
       "tasks",
       "goal",
       "implementation",
-      "summary",
-      "references"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -40,9 +40,7 @@
       "plan.md",
       "tasks.md",
       "goal.md",
-      "implementation-summary.md",
-      "references/cli-capabilities.md",
-      "references/system-map.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -76,19 +74,13 @@
         "source": "derived"
       },
       {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -113,12 +105,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -154,12 +140,6 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -188,11 +168,29 @@
         "kind": "heading",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Time Turner",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "`references/system-map.md` names nine of the twenty commands `muesli-cli spec` prints, and its `transcribe` row shows neither `--model` nor `--dictionary`",
+    "causal_summary": "`references/system-map.md` names nine of the twenty commands `transcriber-cli spec` prints, and its `transcribe` row shows neither `--model` nor `--dictionary`",
     "created_at": "2026-12-01T17:58:05Z",
-    "last_save_at": "2026-12-14T19:59:14.204Z",
+    "last_save_at": "2026-12-21T23:50:51.260Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +200,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b0d88910d26cf3d70ac54c288fdef6d62aeeef161a42f944820356dc32178393",
+    "source_fingerprint": "sha256:33042e17e0f007ce24069c17082e9940bb69dc0de43d370069c9779d67e3cf56",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "73b8486e0ab20da651e623f2239dde359a2656190fe181b6c4a3224ae6956b86",
-      "plan.md": "e44b9457f0c185c5cefc7c46bd7e37cd012aabe1f48735afaaf8b736fdda5ae7",
-      "tasks.md": "db35e09902f232981a666e2f0ba7e010507d092e24e2619cea4260488225fc0c",
-      "implementation-summary.md": "6f29eea93a48cd6548cd8c0a46596fdb52eba44db90f9bba526c3773bf204616"
+      "spec.md": "5835ebbe4d54a7d85c0fbd258ebedff66181c291a35bc9207ed8e9356b5da2b7",
+      "plan.md": "8b39280e157de6601f4562091ab71d765d1828cb19514de400ef00fd56ebcdc8",
+      "tasks.md": "a2f8c4d8ea61166743ece7a3a6f1b762a688929a2dbd812bdcb4cfe076013c4e",
+      "implementation-summary.md": "aa9b120308f5ab184cb34ce980a1c37d4f6f0802b88638404bc9dbd6a0d01ac4"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

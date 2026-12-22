@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/049`. `W` is the work folder `~/muesli-recovery/049-work`.
+`C` is the clone `~/transcriber-recovery/049`. `W` is the work folder `~/transcriber-recovery/049-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -43,7 +43,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Form style for the shared settings pieces, additive (`settings-row-layout.swift`, `muesli-setting-control.swift`).
+- [x] T010 Form style for the shared settings pieces, additive (`settings-row-layout.swift`, `setting-control.swift`).
 - [x] T011 Page layout, section list and search (`settings-section-list.swift`, `app-state.swift`).
 - [x] T012 Settings panes in the form: groups, hairlines, the sync, permission, storage and data rows, the search scroll (`settings-view.swift`, `local-storage-usage-view.swift`, `time-turner-settings-view.swift`).
 - [x] T013 Models in the page layout with form groups (`models-view.swift`).
@@ -53,7 +53,7 @@ contextType: "general"
 - [x] T017 Review fixes: full row-label index with a source test, 12 point warnings, section menu under a 320 point form, Cotypist from `settingsModelAvailability`, sentence-case headings, bounded Quill reason, mini switch ledger row.
 - [x] T018 Harness: fixture calendars through `CalendarReader` and a pinned English (Europe) locale.
 - [x] T019 Type and spacing decision B: 14 point labels, 11 point semibold headings, 46 point rows, 18 point heading spacing.
-- [x] T020 Search bar: the Meetings recipe (`muesliField` bare, `muesliListSearchBar()`, `MuesliScopeChipLabel`), no new variant.
+- [x] T020 Search bar: the Meetings recipe (`transcriberField` bare, `transcriberListSearchBar()`, `TranscriberScopeChipLabel`), no new variant.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -137,7 +137,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; the one picture that shows this Mac's calendar names (28 full) was not recopied, see `audit.md`
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

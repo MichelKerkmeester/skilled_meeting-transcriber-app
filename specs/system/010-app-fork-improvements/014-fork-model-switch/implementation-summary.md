@@ -16,10 +16,10 @@ _memory:
     blockers: []
     key_files:
       - "scripts/fork.sh"
-      - "muesli-app/fork/README.md"
-      - "muesli-app/fork/UPSTREAM.json"
-      - "muesli-app/fork/features.tsv"
-      - "muesli-app/fork/conversion/fork-delta.txt"
+      - "transcriber-app/fork/README.md"
+      - "transcriber-app/fork/UPSTREAM.json"
+      - "transcriber-app/fork/features.tsv"
+      - "transcriber-app/fork/conversion/fork-delta.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-014-fork-model-switch"
@@ -27,7 +27,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "0754effd-98cf-478b-ac78-c6a55180e9a4"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-06T22:07:51Z"
       locatorKind: "transcript_path"
       version: 1
@@ -58,7 +58,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The tree under `muesli-app/` is now the source of the fork. Nothing can rebuild it from upstream and patches any more. No file of the app changed.
+The tree under `transcriber-app/` is now the source of the fork. Nothing can rebuild it from upstream and patches any more. No file of the app changed.
 
 ### Phase 14: fork-model-switch
 
@@ -75,16 +75,16 @@ The tree under `muesli-app/` is now the source of the fork. Nothing can rebuild 
 | File | Action | Purpose |
 |------|--------|---------|
 | `scripts/fork.sh` | Changed | The nine named changes, plus a guarded marker count in `status` and the usage string in `main` |
-| `muesli-app/fork/UPSTREAM.json` | Changed | Four new keys. The old keys keep their values |
-| `muesli-app/fork/markers.json` | Changed | Keys are feature names. Literals unchanged |
-| `muesli-app/fork/features.tsv` | Added | One row per fork feature |
-| `muesli-app/fork/conversion/fork-delta.txt` | Added | The fork's logic delta against the upstream base |
-| `muesli-app/fork/conversion/renames.json` | Added | An empty rename map |
-| `muesli-app/fork/README.md` | Rewritten | The source-tree model, the feature table, the change table, the hand procedure |
-| `muesli-app/fork/patches/` | Deleted | 16 patch files. They stay in git history |
+| `transcriber-app/fork/UPSTREAM.json` | Changed | Four new keys. The old keys keep their values |
+| `transcriber-app/fork/markers.json` | Changed | Keys are feature names. Literals unchanged |
+| `transcriber-app/fork/features.tsv` | Added | One row per fork feature |
+| `transcriber-app/fork/conversion/fork-delta.txt` | Added | The fork's logic delta against the upstream base |
+| `transcriber-app/fork/conversion/renames.json` | Added | An empty rename map |
+| `transcriber-app/fork/README.md` | Rewritten | The source-tree model, the feature table, the change table, the hand procedure |
+| `transcriber-app/fork/patches/` | Deleted | 16 patch files. They stay in git history |
 | `references/system-map.md` | Changed | The Build row |
 | `references/history-and-open-items.md` | Changed | One timeline line and one settled decision |
-| `muesli-app/fork/conversion/kebab_names.py`, `test_kebab_names.py`, `README.md` | Changed, not in the plan | The tool skipped the patch folder by name. The skip is gone, so no tracked file names the folder |
+| `transcriber-app/fork/conversion/kebab_names.py`, `test_kebab_names.py`, `README.md` | Changed, not in the plan | The tool skipped the patch folder by name. The skip is gone, so no tracked file names the folder |
 | `scripts/README.md` | Changed, not in the plan | Three cells said `repin` works |
 <!-- /ANCHOR:what-built -->
 
@@ -131,8 +131,8 @@ The order was: provenance check, gate baseline, delta file and cross-check, feat
 | Checker | `violations=1249`, unchanged |
 | Gate from the tree, after the deletion | `Test run with 906 tests in 43 suites passed`, exit 0 |
 | Build | `build exit=0`. The `ok` line ends with `fork settings, fork markers`. All 11 literals are in the staged app |
-| Readers of the folder | `git grep` prints `muesli-app/fork/README.md` only |
-| App tree untouched | `git status --short -- muesli-app/native muesli-app/scripts muesli-app/fork/settings.json` prints 0 lines |
+| Readers of the folder | `git grep` prints `transcriber-app/fork/README.md` only |
+| App tree untouched | `git status --short -- transcriber-app/native transcriber-app/scripts transcriber-app/fork/settings.json` prints 0 lines |
 | Acceptance | 12 criteria, 12 Met, none waived. Checklist: P0 8 of 8, P1 9 of 9. See `acceptance-criteria.md` |
 | Fan-out review | Part 08, two lineages of three iterations. Verdict FAIL on the coverage gate of one lineage. P0 0, P1 2, P2 17. One P1 fixed, one answered. See `scratch/review-triage.txt` |
 | Gate review of the workflow | First dispatch: REQUESTED_CHANGES with one P1, fixed. Second dispatch: APPROVED, no P0 and no P1. Three of its seven notes were applied to the README |

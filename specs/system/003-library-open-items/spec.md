@@ -1,15 +1,15 @@
 ---
-title: "Feature Specification: Muesli library open items"
+title: "Feature Specification: Skilled Transcriber library open items"
 description: "Five of the operator's open items waited on answers that came on 2026-12-01. This packet carries them out in the library: one meeting's folder, a colleague's vocabulary entry, a post-meeting filing hook, notes auto-export and a model comparison."
 trigger_phrases:
   - "library open items"
-  - "muesli post-meeting filing hook"
-  - "muesli notes auto-export"
+  - "Skilled Transcriber post-meeting filing hook"
+  - "Skilled Transcriber notes auto-export"
 importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Muesli library open items
+# Feature Specification: Skilled Transcriber library open items
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -68,7 +68,7 @@ meeting_transcription_model = FluidInference/parakeet-unified-en-0.6b-coreml
 - Turn on Markdown auto-export of notes to `meeting-notes/`, kept out of git.
 - Compare three models on three clips from three meetings and record the result, then `whisper-large-turbo` on the same clips.
 - File the six meetings left unfiled before the hook, on the operator's later yes.
-- Switch the meeting model to `parakeet-v3` with Muesli closed, on the operator's choice after the comparison.
+- Switch the meeting model to `parakeet-v3` with Skilled Transcriber closed, on the operator's choice after the comparison.
 
 ### Out of Scope
 - Renaming one daily and deleting another. Both are app steps that stay the operator's.
@@ -114,7 +114,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `bash scripts/status.sh` exits 0 with `hook: on` and `export: on`.
-- **SC-002**: A live run of the hook files a new daily into `D. Growth` with Muesli open, and the journal records it.
+- **SC-002**: A live run of the hook files a new daily into `D. Growth` with Skilled Transcriber open, and the journal records it.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -124,8 +124,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | Muesli's hook contract: JSON on stdin, file run directly, 30 s timeout | A changed event stops filing | The script checks `schemaVersion` and exits 2, which Muesli logs |
-| Risk | The hook writes while the app runs | Med | Muesli's source writes `folder_id` only through a one-column update, so nothing overwrites it. The hook writes only when the folder is empty and journals every decision |
+| Dependency | Skilled Transcriber's hook contract: JSON on stdin, file run directly, 30 s timeout | A changed event stops filing | The script checks `schemaVersion` and exits 2, which Skilled Transcriber logs |
+| Risk | The hook writes while the app runs | Med | Skilled Transcriber's source writes `folder_id` only through a one-column update, so nothing overwrites it. The hook writes only when the folder is empty and journals every decision |
 <!-- /ANCHOR:risks -->
 
 ---

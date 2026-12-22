@@ -45,8 +45,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -86,12 +85,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -122,7 +115,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement Settings",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +185,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Settings and Models still drew a page title, a centered segmented strip and rounded cards with uppercase headings",
     "created_at": "2026-12-12T14:07:28.767Z",
-    "last_save_at": "2026-12-18T20:09:52.468Z",
+    "last_save_at": "2026-12-21T23:51:01.325Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,14 +206,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ce800d515086731d5071061e188aa53bc346bfd11f2998da365a606d6c6f1974",
+    "source_fingerprint": "sha256:1885925ce2a0129f51536ce9d95db2f01dc28fcd976e8dace75a6b9d89f77b71",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "881bd708a976ce2281cbc5f7f62357f06af5b69a9a554df4be72a8e50a90b717",
-      "plan.md": "be935191c953980f962954212b6c939a5906e01c734b4e93f8808cb1bb0ba51b",
-      "tasks.md": "83e281aeaf960a82a627e84792387669db6d9318ad5b25441992c50c43ddb22a",
-      "decision-record.md": "73f0ba52220a300a811c18fefa969dd7d26fd3961d49c6f17ba6244fc3a6abfc",
-      "implementation-summary.md": "8509adee0789b94349f81d8f537b68e4bc537885ecf96b4b7eb0dd1f1509d9e1"
+      "spec.md": "a4c2cc9142b4a0dc7d8830dec2cccace801f0ccf90807b3626d29f55d9ba1885",
+      "plan.md": "9d4380da6f6aeb02adbb85533fac59b09ee58b4530066f690b7bba7f765445a6",
+      "tasks.md": "f3cc201d1d718bfb97d387f4826e2ccf7ebf60c447f464252aa1d82b9e2e199d",
+      "decision-record.md": "0549b60b6a7d9074f54ef41a3f48842867f8cbf960455c7fca4aa6418c9c4ab5",
+      "implementation-summary.md": "bb0235589879a2018a8ad4987b915617f3f32096de90b308090bea50821b8db1"
     },
     "last_active_child_id": null,
     "last_active_at": null

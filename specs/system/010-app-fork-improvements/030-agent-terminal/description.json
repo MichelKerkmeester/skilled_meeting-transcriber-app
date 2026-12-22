@@ -1,9 +1,9 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/030-agent-terminal",
-  "description": "Muesli Agent terminal: an embedded agent terminal screen beside the meeting chat, starting with a proof that the Muesli skill loads in claude, opencod",
+  "description": "Skilled Transcriber Agent terminal: an embedded agent terminal screen beside the meeting chat, starting with a proof that the Skilled Transcriber skill loads in claude, opencod",
   "keywords": [
-    "muesli",
+    "Skilled Transcriber",
     "agent",
     "terminal",
     "embedded",
@@ -23,14 +23,14 @@
   "folderSlug": "agent-terminal",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 4,
   "memoryNameHistory": [
-    "09-12-26_09-03__plan-the-muesli-agent-terminal-as-a-phase-parent.md",
-    "09-12-26_09-03__plan-the-muesli-agent-terminal-as-a-phase-parent.md",
-    "09-12-26_09-05__plan-the-muesli-agent-terminal-as-a-phase-parent.md",
+    "09-12-26_09-03__plan-the-transcriber-agent-terminal-as-a-phase-parent.md",
+    "09-12-26_09-03__plan-the-transcriber-agent-terminal-as-a-phase-parent.md",
+    "09-12-26_09-05__plan-the-transcriber-agent-terminal-as-a-phase-parent.md",
     "09-12-26_14-07__build-phase-2-of-the-agent-terminal-the-terminal.md"
   ]
 }

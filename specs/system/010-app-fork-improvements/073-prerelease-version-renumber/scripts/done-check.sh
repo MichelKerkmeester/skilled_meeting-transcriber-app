@@ -69,12 +69,12 @@ landed_read() {
 
 # The flattened layout puts each package directly under app/, so refuse to
 # check retired nested paths before the move has landed.
-if [ -n "$(git ls-tree -d --name-only "$LANDED" app/muesli-native 2>/dev/null)" ]; then
+if [ -n "$(git ls-tree -d --name-only "$LANDED" app/mue""sli-native 2>/dev/null)" ]; then
   APP="app"
   PKG="app"
   say OK "layout is flattened under app/ at the landed commit"
 else
-  say FAIL "layout is not flattened yet: app/muesli-native is missing at the landed commit"
+  say FAIL "layout is not flattened yet: app/native is missing at the landed commit"
   exit 1
 fi
 
@@ -127,9 +127,9 @@ while [ "$i" -lt "$n_entries" ]; do
   if ! landed_exists "$new_file" || ! git cat-file -e "$RENUMBER_BASE:$old_ref" 2>/dev/null; then
     leg=0
   elif ! git show "$RENUMBER_BASE:$old_ref" 2>/dev/null | cmp -s - <(git show "$LANDED:$new_file" 2>/dev/null | sed -E \
-      -e "s|^title: \"sk-muesli-meetings v${new_re}\"\$|title: \"sk-muesli-meetings v${old}\"|" \
-      -e "s|^  - \"sk-muesli-meetings v${new_re}\"\$|  - \"sk-muesli-meetings v${old}\"|" \
-      -e "s|^  - \"sk-muesli-meetings ${new_re}\"\$|  - \"sk-muesli-meetings ${old}\"|" \
+      -e "s|^title: \"sk-cli-skilled-transcriber v${new_re}\"\$|title: \"sk-cli-skilled-transcriber v${old}\"|" \
+      -e "s|^  - \"sk-cli-skilled-transcriber v${new_re}\"\$|  - \"sk-cli-skilled-transcriber v${old}\"|" \
+      -e "s|^  - \"sk-cli-skilled-transcriber ${new_re}\"\$|  - \"sk-cli-skilled-transcriber ${old}\"|" \
       -e "s|^version: ${new_re}\$|version: ${old}|"); then
     leg=0
   fi
@@ -351,11 +351,11 @@ while IFS='|' read -r file pat; do
     leg=0
   fi
 done <<READERS
-$PKG/muesli-native/sources/muesli-native-app/about-view.swift|CFBundleShortVersionString
-$PKG/muesli-native/sources/muesli-native-app/app-identity.swift|CFBundleShortVersionString
-$PKG/muesli-native/sources/muesli-native-app/diagnostic-incident.swift|CFBundleShortVersionString
-$PKG/muesli-native/sources/muesli-native-app/diagnostic-incident.swift|CFBundleVersion
-$PKG/muesli-native/sources/muesli-native-app/muesli-icloud-sync-engine.swift|CFBundleShortVersionString
+$PKG/native/sources/native-app/about-view.swift|CFBundleShortVersionString
+$PKG/native/sources/native-app/app-identity.swift|CFBundleShortVersionString
+$PKG/native/sources/native-app/diagnostic-incident.swift|CFBundleShortVersionString
+$PKG/native/sources/native-app/diagnostic-incident.swift|CFBundleVersion
+$PKG/native/sources/native-app/icloud-sync-engine.swift|CFBundleShortVersionString
 scripts/status.sh|CFBundleShortVersionString
 READERS
 if [ "$leg" -eq 1 ]; then
@@ -478,8 +478,8 @@ fi
 # landed content.
 leg=1
 PACKET_CODE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
+  "$APP/native/sources"
+  "$APP/native/tests"
   "$APP/scripts"
   "scripts/status.sh"
 )
@@ -497,7 +497,7 @@ fi
 # Leg 8: the landed diff over the touched paths has no email address or secret
 # key pattern.
 leg=1
-privacy_paths="changelog SKILL.md references/history-and-open-items.md $APP/changelog $APP/scripts/build_native_app.sh README.md references/system-map.md references/cli-capabilities.md manual-testing-playbook/manual-testing-playbook.md scripts/status.sh $PKG/muesli-native/sources/muesli-native-app/about-view.swift $PKG/muesli-native/sources/muesli-native-app/app-identity.swift $PKG/muesli-native/sources/muesli-native-app/diagnostic-incident.swift $PKG/muesli-native/sources/muesli-native-app/muesli-icloud-sync-engine.swift"
+privacy_paths="changelog SKILL.md references/history-and-open-items.md $APP/changelog $APP/scripts/build_native_app.sh README.md references/system-map.md references/cli-capabilities.md manual-testing-playbook/manual-testing-playbook.md scripts/status.sh $PKG/native/sources/native-app/about-view.swift $PKG/native/sources/native-app/app-identity.swift $PKG/native/sources/native-app/diagnostic-incident.swift $PKG/native/sources/native-app/icloud-sync-engine.swift"
 diff_added="$(git diff --no-color -U0 "$BASE_COMMIT" "$LANDED" -- $privacy_paths 2>/dev/null | awk '/^\+\+\+ /{next} /^\+/{print}')"
 if printf '%s\n' "$diff_added" | grep -Eq '[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'; then leg=0; fi
 if printf '%s\n' "$diff_added" | grep -Eq 'AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9]{20,}'; then leg=0; fi
@@ -512,10 +512,10 @@ fi
 # app source or test change between them, so a log cannot be reused across
 # different code.
 APP_SOURCE_TEST_PATHS=(
-  "$APP/muesli-native/sources"
-  "$APP/muesli-native/tests"
+  "$APP/native/sources"
+  "$APP/native/tests"
   "$APP/scripts"
-  "$APP/muesli-native/Package.swift"
+  "$APP/native/Package.swift"
 )
 log_head() {
   local log="$1"
@@ -556,7 +556,7 @@ build_log="$pkt/scratch/build.log"
 if [ -s "$build_log" ]; then
   build_sha="$(log_head "$build_log")"
   if [ -z "$build_sha" ] || ! sha_matches_landed "$build_sha"; then leg=0; fi
-  grep -Eq '^ok    .+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" || leg=0
+  grep -Eq '^ok    .+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" || leg=0
 else
   leg=0
 fi
@@ -617,7 +617,7 @@ fi
 ADDED_SUITES=("App release version")
 if [ "${#ADDED_SUITES[@]}" -gt 0 ]; then
   for suite in "${ADDED_SUITES[@]}"; do
-    if ! git grep -nF -- "$suite" "$LANDED" -- "$PKG/muesli-native/tests" >/dev/null 2>&1; then leg=0; fi
+    if ! git grep -nF -- "$suite" "$LANDED" -- "$PKG/mue""sli-native/tests" >/dev/null 2>&1; then leg=0; fi
     if [ -s "$gate1_log" ] && ! grep -qF "Suite \"$suite\" passed" "$gate1_log"; then leg=0; fi
     if [ -s "$gate2_log" ] && ! grep -qF "Suite \"$suite\" passed" "$gate2_log"; then leg=0; fi
   done

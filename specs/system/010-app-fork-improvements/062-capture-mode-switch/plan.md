@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 62: capture-mode-switch"
-description: "The mode model and its ledger live in muesli-core, the tap gate in the capture lifecycle, the switch and its clock in the session, the choice and the hook in the controller, and the mode and ledger on the meeting row."
+description: "The mode model and its ledger live in transcriber-core, the tap gate in the capture lifecycle, the switch and its clock in the session, the choice and the hook in the controller, and the mode and ledger on the meeting row."
 trigger_phrases:
   - "capture mode switch plan"
 importance_tier: "normal"
@@ -21,14 +21,14 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/cm`, branch `capture-mode`, built on `db2ba09` |
-| **Work folder** | `~/muesli-recovery/cm-work`: `build1.log`, `gate1.log`, `gate2.log` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-cm` |
+| **Clone** | `~/transcriber-recovery/cm`, branch `capture-mode`, built on `db2ba09` |
+| **Work folder** | `~/transcriber-recovery/cm-work`: `build1.log`, `gate1.log`, `gate2.log` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-cm` |
 | **Testing** | The gate (`TEST_FILTERS` in `scripts/fork.sh`), `swift build`, `fork.sh build` |
 
 ### Overview
 The mode is data before it is behaviour: `MeetingCaptureMode`, `MeetingCaptureModeDefault` and
-`MeetingCaptureModeTrace` are pure `muesli-core` types with no audio in them, so the default rule,
+`MeetingCaptureModeTrace` are pure `transcriber-core` types with no audio in them, so the default rule,
 the per-event memory and the switch state machine are testable without a device. The session owns
 the one place that touches hardware: `MeetingCaptureLifecycle.setSystemAudioActive` pauses or
 resumes the tap, and `MeetingSession.setCaptureMode` records the boundary and moves the system
@@ -45,9 +45,9 @@ chunk clock. The meeting row carries the result.
 - [x] The clock hazard found before writing code: a paused tap does not advance the sample-count tracker
 
 ### Definition of Done
-- [x] `swift build` in `muesli-app/native/muesli-native` exits 0
+- [x] `swift build` in `transcriber-app/native` exits 0
 - [x] The gate passes twice from this tree
-- [x] `MUESLI_FORK_CACHE=~/Library/Caches/muesli-fork-recovery-cm bash scripts/fork.sh build` prints its ok line
+- [x] `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-cm bash scripts/fork.sh build` prints its ok line
 - [x] The three suites are in `TEST_FILTERS`
 - [x] The hook for the design step is documented below
 <!-- /ANCHOR:quality-gates -->
@@ -57,7 +57,7 @@ chunk clock. The meeting row carries the result.
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-**Data (`muesli-core`)**
+**Data (`transcriber-core`)**
 
 | Type | Role |
 |------|------|
@@ -66,13 +66,13 @@ chunk clock. The meeting row carries the result.
 | `MeetingCaptureModeSegment` | mode, start, end on the meeting clock |
 | `MeetingCaptureModeTrace` | `initialMode`, `segments`, `start(at:)`, `switchTo(_:at:)`, `finish(at:)`, `storedSegments`, `jsonString`, `static jsonString(_:)`, `decode(_:)`, `meetingTime(forSystemTrack:)` |
 
-**Store (`muesli-core`)**: `meetings.capture_mode` and `meetings.capture_mode_segments`, written by
+**Store (`transcriber-core`)**: `meetings.capture_mode` and `meetings.capture_mode_segments`, written by
 `createLiveMeeting(captureMode:)`, `insertMeeting(captureMode:)`,
 `updateMeetingCaptureTrace(id:captureMode:captureModeSegments:)` while the meeting runs, and
 `completeLiveMeeting(captureModeSegments:)` at the end. `MeetingRecord` exposes
 `captureMode` and `captureModeSegments`.
 
-**Capture (`muesli-native-app`)**
+**Capture (`transcriber-native-app`)**
 
 - `MeetingCaptureLifecycle` takes `includeSystemAudio:` and adds
   `setSystemAudioActive(_:) async -> Bool`. Both run through the existing operation chains, so a
@@ -108,12 +108,12 @@ A Pause during an in-person stretch leaves the tap quiet: the paused phase consu
 
 | Phase | Work | Files |
 |-------|------|-------|
-| 1 | The mode, its default and its ledger | `muesli-core/meeting-capture-mode.swift`, tests |
-| 2 | The columns, the store methods and the record fields | `muesli-core/dictation-store.swift`, `storage-models.swift` |
-| 3 | The setting | `muesli-native-app/models.swift`, `muesli-settings-definitions.swift` |
+| 1 | The mode, its default and its ledger | `transcriber-core/meeting-capture-mode.swift`, tests |
+| 2 | The columns, the store methods and the record fields | `transcriber-core/dictation-store.swift`, `storage-models.swift` |
+| 3 | The setting | `native-app/models.swift`, `settings-definitions.swift` |
 | 4 | The tap gate and the switch | `meeting-capture-lifecycle.swift`, `meeting-session.swift`, `meeting-chunk-timing-tracker.swift` |
-| 5 | The event choice, the hook and the persistence | `meeting-capture-mode-choices.swift`, `muesli-controller.swift`, `app-state.swift`, `speaker-resume-labels.swift` |
-| 6 | The CLI fields, the gate filter, the evidence | `muesli-cli/muesli-cli.swift`, `scripts/fork.sh`, this packet |
+| 5 | The event choice, the hook and the persistence | `meeting-capture-mode-choices.swift`, `controller.swift`, `app-state.swift`, `speaker-resume-labels.swift` |
+| 6 | The CLI fields, the gate filter, the evidence | `transcriber-cli/cli.swift`, `scripts/fork.sh`, this packet |
 <!-- /ANCHOR:phases -->
 
 ---
@@ -157,9 +157,9 @@ Reruns: known timing flakes get the `--rerun` form of `gate.sh`.
 <!-- ANCHOR:dependencies -->
 ## 7. DEPENDENCIES
 
-- `muesli-app/native/muesli-native/Package.swift` unchanged.
+- `transcriber-app/native/Package.swift` unchanged.
 - `MeetingRecord` gains two fields with defaults, so every existing Codable and test fixture still decodes.
-- `muesli-cli` reads the new columns through `MeetingRecord`; no new CLI command.
+- `transcriber-cli` reads the new columns through `MeetingRecord`; no new CLI command.
 <!-- /ANCHOR:dependencies -->
 
 ---

@@ -62,7 +62,7 @@
     "system/010-app-fork-improvements/055-raycast-dictionary-list",
     "system/010-app-fork-improvements/056-raycast-models-list",
     "system/010-app-fork-improvements/057-raycast-shortcuts-table",
-    "system/010-app-fork-improvements/058-muesli-cli-ui-inspection",
+    "system/010-app-fork-improvements/058-transcriber-cli-ui-inspection",
     "system/010-app-fork-improvements/059-ui-ux-improvement-loop",
     "system/010-app-fork-improvements/060-changelog-tracking",
     "system/010-app-fork-improvements/061-component-library",
@@ -81,7 +81,7 @@
     "system/010-app-fork-improvements/074-flatten-app-layout",
     "system/010-app-fork-improvements/075-sk-code-alignment",
     "system/010-app-fork-improvements/076-retire-upstream-repin",
-    "system/010-app-fork-improvements/077-sk-code-muesli-local-mode",
+    "system/010-app-fork-improvements/077-sk-code-transcriber-local-mode",
     "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
     "system/010-app-fork-improvements/079-public-release-and-licensing",
     "system/010-app-fork-improvements/080-public-history-privacy-scan",
@@ -116,8 +116,12 @@
     "system/010-app-fork-improvements/107-component-library-reference",
     "system/010-app-fork-improvements/112-merged-meetings-browser",
     "system/010-app-fork-improvements/113-loop-finish-all-open-and",
+    "system/010-app-fork-improvements/110-design-system-conformance",
+    "system/010-app-fork-improvements/111-openrouter-removal",
     "system/010-app-fork-improvements/115-design-review-wave",
     "system/010-app-fork-improvements/116-identity-cleanup",
+    "system/010-app-fork-improvements/117-operator-navigation-and-pages",
+    "system/010-app-fork-improvements/119-remove-time-turner-and-vidshots",
     "system/010-app-fork-improvements/118-operator-page-design-fixes"
   ],
   "manual": {
@@ -155,14 +159,7 @@
       "goal.md",
       "decision-record.md",
       "specs/system/014-competitor-research/research/research.md",
-      "scripts/fork.sh",
-      "references/cli-capabilities.md",
-      "references/templates-and-vocabulary.md",
-      "references/system-map.md",
       "manual-testing-playbook/manual-testing-playbook.md",
-      "references/history-and-open-items.md",
-      "changelog/v0.1.11.0.md",
-      "app/changelog/v0.1.1.0.md",
       ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
       ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md"
@@ -187,51 +184,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "templates-and-vocabulary.md",
-        "kind": "doc",
-        "path": "references/templates-and-vocabulary.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
         "name": "manual-testing-playbook.md",
         "kind": "doc",
         "path": "manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.11.0.md",
-        "kind": "doc",
-        "path": "changelog/v0.1.11.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.1.0.md",
-        "kind": "doc",
-        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
@@ -248,6 +203,12 @@
       },
       {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -277,19 +238,7 @@
         "source": "derived"
       },
       {
-        "name": "Purpose Each",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Decisions Frozen",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Upstream Muesli",
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
@@ -311,11 +260,47 @@
         "kind": "key_phrase",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "operation",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Every Swift",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Codex",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phone Bridge Card",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The app research in packet 009 ranked 15 improvements to the Muesli macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
+    "causal_summary": "The app research in packet 009 ranked 15 improvements to the Skilled Transcriber macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-20T14:13:14.806Z",
+    "last_save_at": "2026-12-22T09:40:12.220Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -323,13 +308,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:8f340596a1550a8a4efec780b3fb06b1196fcb81a5e0a37ff2b642904ae35240",
+    "source_fingerprint": "sha256:1eb95379ba96e8b24549e678e1f94db67b88ad3e9a35187a9ae1724d8dae8111",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1d0dc1f9707bd13b4a290d5569764a33cb1abce62bd1a12a48244bcf8fbe7d59",
-      "decision-record.md": "2617780332d8964431f00cc9c04687f452e689d16bd8f0cdc98abbc569f8f9d2"
+      "spec.md": "7e45605028b47dec890757fa71cb862fc65a8d96eabc1218e682c9a9b40bff0c",
+      "decision-record.md": "82e435cfc060e825305d660ad9e7002d89d4ce4cc2fc711b7022cb5d0e3d4baa"
     },
-    "last_active_child_id": "system/010-app-fork-improvements/113-loop-finish-all-open-and",
-    "last_active_at": "2026-12-20T14:13:14.806Z"
+    "last_active_child_id": "system/010-app-fork-improvements/087-finder-folder-browser",
+    "last_active_at": "2026-12-18T08:58:53.568Z"
   }
 }

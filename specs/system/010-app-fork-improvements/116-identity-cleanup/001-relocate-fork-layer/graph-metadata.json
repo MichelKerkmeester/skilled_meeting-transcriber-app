@@ -19,7 +19,9 @@
       "relocate fork layer tasks",
       "identity cleanup relocate fork layer tasks",
       "relocate fork layer acceptance criteria",
-      "identity cleanup relocate fork layer acceptance criteria"
+      "identity cleanup relocate fork layer acceptance criteria",
+      "relocate fork layer implementation summary",
+      "phase 001 implementation summary"
     ],
     "key_topics": [
       "relocate",
@@ -36,28 +38,28 @@
       "tasks"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/fork.sh",
+      "implementation-summary.md",
+      "app/maintenance/README.md",
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
+      "scratch/caller-review.md",
+      "scratch/external-runners.md",
+      "scratch/run-build-gates.sh",
+      "scratch/build-attempts.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/done-check.log",
+      "scratch/manual.md",
+      "app/scripts/run_ci_test_shard.sh",
       "scripts/check_licenses.sh",
-      ".github/PULL_REQUEST_TEMPLATE.md",
-      "app/README.md",
-      "app/ARCHITECTURE.md",
-      "app/fork/features.tsv",
-      "scripts/README.md",
-      "references/system-map.md",
-      "references/code-conventions.md",
-      "references/history-and-open-items.md",
-      "references/upstream-ideas.md",
-      "app/design-system/README.md",
-      "app/feature-catalog/feature-catalog.md",
-      "specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/scripts/verify.sh",
-      "app/fork/README.md",
-      ".github/workflows/conversion-tools.yml"
+      ".github/PULL_REQUEST_TEMPLATE.md"
     ],
     "entities": [
       {
@@ -85,9 +87,87 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/maintenance/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
+        "name": "caller-review.md",
+        "kind": "doc",
+        "path": "scratch/caller-review.md",
+        "source": "derived"
+      },
+      {
+        "name": "external-runners.md",
+        "kind": "doc",
+        "path": "scratch/external-runners.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-build-gates.sh",
+        "kind": "script",
+        "path": "scratch/run-build-gates.sh",
+        "source": "derived"
+      },
+      {
+        "name": "build-attempts.md",
+        "kind": "doc",
+        "path": "scratch/build-attempts.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.log",
+        "kind": "file",
+        "path": "scratch/done-check.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "run_ci_test_shard.sh",
+        "kind": "script",
+        "path": "app/scripts/run_ci_test_shard.sh",
         "source": "derived"
       },
       {
@@ -100,66 +180,6 @@
         "name": "PULL_REQUEST_TEMPLATE.md",
         "kind": "doc",
         "path": ".github/PULL_REQUEST_TEMPLATE.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "references/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "upstream-ideas.md",
-        "kind": "doc",
-        "path": "references/upstream-ideas.md",
-        "source": "derived"
-      },
-      {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "verify.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/scripts/verify.sh",
-        "source": "derived"
-      },
-      {
-        "name": "conversion-tools.yml",
-        "kind": "config",
-        "path": ".github/workflows/conversion-tools.yml",
         "source": "derived"
       },
       {
@@ -185,43 +205,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose Move",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`app/fork/` is the last maintenance layer inside the app tree",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:42:55.660Z",
+    "last_save_at": "2026-12-21T23:51:18.856Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0b72c15682f9662250e16d471711d48abfb45614175e19032ec1501863cd9f70",
+    "source_fingerprint": "sha256:1b9e96be3eb94f776cf897d3a8df74a259a47dcd5f54e727f9142ddb00362499",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c3a9cf1dd3d634a570d1dc80b89246904fadc5561369f816a53e0746eb86d7a2",
-      "plan.md": "26b9135e2a4464ecad29eeb49fb809776d7564e13ae52ccaffdf35930846f70b",
-      "tasks.md": "26aabb932337c834bdb7d114c1ea639da52c55534e6d1d55c145ec9270aee428"
+      "spec.md": "27ba79aa587defabbaa785429f1db9ed9bbe34fd05cf8f05fecfcadcb14fbeaa",
+      "plan.md": "37df2442d0387b11d31f272411bd4bc6e4cc34d7e2d396413a8254ee843abf26",
+      "tasks.md": "d760c2019bcfa05c904684e9f161872611fd2d459020e26fdf920c3ac1930ed0",
+      "implementation-summary.md": "cb086e2c632c7ccabb19ba0209fc1bb336de1e19a68443a9f578ddb9a4614696"
     },
     "last_active_child_id": null,
     "last_active_at": null

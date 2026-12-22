@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "Our app takes meeting notes inside each meeting",
     "created_at": "2026-12-18T21:15:52.822Z",
-    "last_save_at": "2026-12-18T21:15:52.822Z",
+    "last_save_at": "2026-12-22T09:40:11.993Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:5cd38f9033637e426ae274dd662e11660c123abe2bdbaf32d16f360e14e42de1",
+    "source_fingerprint": "sha256:7a704d71778333fc390d6015f53310a19c9ecea526a132b586b09a82b4578df6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0b3eef85117f88e0c74d5bc87f0416f19b1e9482d66a21a794d05b30d012df6c",
+      "spec.md": "f4e1c5a1af1186a12173d801d6baad20b37a27ae3217ceb6b3afb95d4eec247e",
       "plan.md": "a73ed21c64264d7b855c7ae7ee9259123e4618fda06ba9586bf1fccdd314b43e",
-      "tasks.md": "94abc569901e5715c8fa8670f16d3d62721a4ca1af4db77fb2809c5fa84b61e4"
+      "tasks.md": "29250fde4f1e28f0c2745b3617896c0fee5f4bda98ca7eb95d2279101709d305"
     },
     "last_active_child_id": null,
     "last_active_at": null

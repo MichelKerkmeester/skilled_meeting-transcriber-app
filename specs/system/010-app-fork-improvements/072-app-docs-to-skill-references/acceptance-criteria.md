@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:criteria -->
 ## 2. CRITERIA
 
-The first eleven rows close the `app/docs` work (read today as `muesli-app/docs`). Rows twelve to twenty-one close the widened scope: 695 tracked files in rewrite scope, 704 in the record.
+The first eleven rows close the `app/docs` work (read today as `transcriber-app/docs`). Rows twelve to twenty-one close the widened scope: 695 tracked files in rewrite scope, 704 in the record.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
@@ -102,5 +102,5 @@ The first eleven rows close the `app/docs` work (read today as `muesli-app/docs`
 
 **Closeable:** Yes
 
-Every row is `Met` with evidence observed on 2026-12-17. The app docs work landed as one squashed commit, `fcd1375`, which squashes the lane's nine checkpoint commits and its review fix `695b9af`. The eight app notes are routed references under `references/app/`, the two kept paths are byte-identical, and the 48 stale upstream files are deleted. The widened document scope is recorded in `inventory.md` sections 12 and 13 with the Q9 playbook adaptation and the `MUE-221` gap fix. The build and both gate runs at the landed commit are run by the orchestrator, with the screenshot render on the final records commit and the counts added in an evidence commit afterwards. The hidden install is deferred to the operator (default taken under the overnight directive, 2026-12-16) because `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old `/Applications/Muesli.app` with the same bundle ID, and the operator decides at 06:00. Packet 073 lands in the same push and renames the skill changelog files to `v0.1.x`.
+Every row is `Met` with evidence observed on 2026-12-17. The app docs work landed as one squashed commit, `fcd1375`, which squashes the lane's nine checkpoint commits and its review fix `695b9af`. The eight app notes are routed references under `references/app/`, the two kept paths are byte-identical, and the 48 stale upstream files are deleted. The widened document scope is recorded in `inventory.md` sections 12 and 13 with the Q9 playbook adaptation and the `MUE-221` gap fix. The build and both gate runs at the landed commit are run by the orchestrator, with the screenshot render on the final records commit and the counts added in an evidence commit afterwards. The hidden install is deferred to the operator (default taken under the overnight directive, 2026-12-16) because `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the earlier app under its former name with the same bundle ID, and the operator decides at 06:00. Packet 073 lands in the same push and renames the skill changelog files to `v0.1.x`.
 <!-- /ANCHOR:closure -->

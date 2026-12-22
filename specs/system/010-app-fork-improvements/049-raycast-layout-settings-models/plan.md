@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/049` at `4391285` (started at `31e36ad`); `~/muesli-recovery/049-applycheck` is a clean checkout for the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-049`, seeded from the 048 SwiftPM cache |
-| **Work folder** | `~/muesli-recovery/049-work`: scripts, gate, build and render logs, the mockup, before and after renders, comparison images |
+| **Clone** | `~/transcriber-recovery/049` at `4391285` (started at `31e36ad`); `~/transcriber-recovery/049-applycheck` is a clean checkout for the patch check |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-049`, seeded from the 048 SwiftPM cache |
+| **Work folder** | `~/transcriber-recovery/049-work`: scripts, gate, build and render logs, the mockup, before and after renders, comparison images |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
@@ -55,7 +55,7 @@ The mockup CSS gives the numbers (`.setnav`, `.si`, `.form`, `.fr`, `.fh`, `.tg`
 - `SettingsGroupStyle`, `SettingsFormMetrics`, `SettingsGroup` and `SettingsDivider` (`settings-row-layout.swift`): the form numbers and pieces; `SettingsRow`, `SettingsSectionHeading` and `SettingsNote` read the style.
 - `SettingsDestination`, `SettingsSearchIndex`, `SettingsPageLayout`, `SettingsSectionList` and `SettingsSectionRow` (`settings-section-list.swift`): the list, the search and opening a result.
 - `AppState.settingsSearchAnchor`: the heading a result opened, consumed by the Settings scroll view.
-- `MuesliSettingControl`: switches at the mini size in the form.
+- `TranscriberSettingControl`: switches at the mini size in the form.
 - `ModelsView.modelFormGroup()`: a model as a group over a hairline.
 <!-- /ANCHOR:architecture -->
 

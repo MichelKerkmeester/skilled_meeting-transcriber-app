@@ -51,18 +51,17 @@
       "implementation-summary.md",
       "scripts/done-check.sh",
       "mockups/option-a-table.html",
-      "app/muesli-native/sources/muesli-core/dictionary-browser.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
-      "app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
-      "app/muesli-native/tests/muesli-tests/dictionary-table-tests.swift",
-      "app/muesli-native/tests/muesli-tests/muesli-inline-table-tests.swift",
-      "app/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scripts/fork.sh",
-      "app/design-system/README.md"
+      "app/native/sources/transcriber-core/dictionary-browser.swift",
+      "app/native/sources/native-app/inline-table-layout.swift",
+      "app/native/sources/native-app/dictionary-list-layout.swift",
+      "app/native/sources/native-app/dictionary-view.swift",
+      "app/native/sources/native-app/control-styles.swift",
+      "app/native/tests/transcriber-tests/dictionary-table-tests.swift",
+      "app/native/tests/transcriber-tests/inline-table-tests.swift",
+      "app/native/tests/transcriber-tests/dictionary-browser-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/design-system/README.md",
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [
       {
@@ -116,73 +115,67 @@
       {
         "name": "dictionary-browser.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/dictionary-browser.swift",
+        "path": "app/native/sources/transcriber-core/dictionary-browser.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-inline-table-layout.swift",
+        "name": "inline-table-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-inline-table.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
+        "path": "app/native/sources/native-app/inline-table-layout.swift",
         "source": "derived"
       },
       {
         "name": "dictionary-list-layout.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift",
+        "path": "app/native/sources/native-app/dictionary-list-layout.swift",
         "source": "derived"
       },
       {
         "name": "dictionary-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
+        "path": "app/native/sources/native-app/dictionary-view.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-control-styles.swift",
+        "name": "control-styles.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
+        "path": "app/native/sources/native-app/control-styles.swift",
         "source": "derived"
       },
       {
         "name": "dictionary-table-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/dictionary-table-tests.swift",
+        "path": "app/native/tests/transcriber-tests/dictionary-table-tests.swift",
         "source": "derived"
       },
       {
-        "name": "muesli-inline-table-tests.swift",
+        "name": "inline-table-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/muesli-inline-table-tests.swift",
+        "path": "app/native/tests/transcriber-tests/inline-table-tests.swift",
         "source": "derived"
       },
       {
         "name": "dictionary-browser-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift",
+        "path": "app/native/tests/transcriber-tests/dictionary-browser-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
         "name": "README.md",
         "kind": "doc",
         "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
@@ -208,11 +201,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Purpose Show",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Dictionary needs an editable table that exposes each field and supports sorting without opening a separate editor",
     "created_at": "2026-12-17T10:00:00Z",
-    "last_save_at": "2026-12-18T21:45:01.591Z",
+    "last_save_at": "2026-12-21T23:51:12.747Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +222,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d43e45144648cee68f5270f1dc412e3da516125deb8d7ac1a8eec036372c308f",
+    "source_fingerprint": "sha256:a493c2bc076691adafac8945d2eed21efd6feb334d8222858674a9a30ac8f9c1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b7cd5e2f6869e1049270eac3acb240adfa687159efc6bc009b1f8ad82f494eec",
-      "plan.md": "24dc781b50d6ff5c6667ad96b3b3bc577fc2f78894f10d5d46295f57be787610",
-      "tasks.md": "b9fdc2f366388fd3c223dd5b927ba93a7aea22477ca0ec55e733493e4040ec01",
-      "implementation-summary.md": "af3d9a24084f3c114a6900a4b047dfa5ea6e95823e15652a0b06aaee91cb30b5"
+      "spec.md": "cb9f35c63ba3cd55dcef571865dfe1d4ad699f4bff5de823d417e3f5c544af56",
+      "plan.md": "d2502eed54da4a5e31f13c67c3643d7d90491d4e51dafdbd663f6cecb474f527",
+      "tasks.md": "f8718f571e750f2541f3ce7c571e299c6243629dda841bb4a16490ea24e74489",
+      "implementation-summary.md": "824127c1a247b173aef46725b4f44d58f149fccea8412f3ef23f87caebf681c4"
     },
     "last_active_child_id": null,
     "last_active_at": null

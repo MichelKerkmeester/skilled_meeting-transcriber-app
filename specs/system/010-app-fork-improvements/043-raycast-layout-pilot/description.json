@@ -3,7 +3,7 @@
   "description": "First Raycast layout step: shared keyboard list pieces, the Meetings list rebuilt on them, the composer behind Command-J and a Today band",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "keyboard",
     "list",
     "action panel",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-layout-pilot",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

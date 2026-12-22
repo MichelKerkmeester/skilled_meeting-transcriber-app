@@ -47,7 +47,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "decision-record.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/native/sources/native-app/scheduled-meeting-notification-policy.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/tests/transcriber-tests/meeting-notification-controller-tests.swift"
     ],
     "entities": [
       {
@@ -93,6 +96,24 @@
         "source": "derived"
       },
       {
+        "name": "scheduled-meeting-notification-policy.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/scheduled-meeting-notification-policy.swift",
+        "source": "derived"
+      },
+      {
+        "name": "controller.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notification-controller-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-notification-controller-tests.swift",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -123,7 +144,7 @@
         "source": "derived"
       },
       {
-        "name": "Amazon Chime",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -175,29 +196,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "The Setup",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Calendar auto-record considers an event only while it started less than 90 seconds ago (`ScheduledMeetingNotificationPolicy.swift:22,83-91`), so a laptop opened three minutes into a meeting records nothing",
     "created_at": "2026-12-05T11:11:21Z",
-    "last_save_at": "2026-12-18T19:59:19.037Z",
+    "last_save_at": "2026-12-21T23:50:51.364Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,14 +212,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:99f92ab1c89a5d4790aa2d61098c8db57e2cee53450dbd07c62eb582ce23f756",
+    "source_fingerprint": "sha256:1d5e3e6905f26364d14405e36654702683f1512372748f043bd15ae433cbcbb9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fc2fd2e35efede845be43c6094c81731050b7dfbd90198f49f7bb7c5e3805ab0",
-      "plan.md": "b68bea299accf84dfcafab4d2c8daa1277646806aef54a316879c4f39a485ff5",
-      "tasks.md": "33d03b7c2c83c04a236912df854efc74aa1acc3135f999a8d5f3c425c62c901e",
-      "decision-record.md": "0b6b0dbbc38b1f64454966e8a2baccf556eb867a27cae0aaf24d2d3136e5dba3",
-      "implementation-summary.md": "8c0e1a506ea9378763c3a95a983ae730846e79e858c2015d643957683f728091"
+      "spec.md": "016c51b980643131a70979226755293033322317cc73b3aac4f1b4140d4bf9bb",
+      "plan.md": "e74e35095960fee498fc2da9085d1297eb2dfac3bbb84f060a7410a6bd1537df",
+      "tasks.md": "48c9200e3737fb952d8f3d08e776efebb4f0b5e6e0764da116e7d1e276f68cbf",
+      "decision-record.md": "9c776df8881c5a69c1d9fea69c04f59c2407dac927bcca42c435871179a6dad5",
+      "implementation-summary.md": "b943f4b7fdbfd3eb5413b3951d8cff1b61cde36e616cc890b302dbca26a41971"
     },
     "last_active_child_id": null,
     "last_active_at": null

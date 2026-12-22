@@ -12,7 +12,7 @@ _memory:
     last_updated_by: "t030-lane"
     recent_action: "Closed the phase records"
     next_safe_action: "Run the operator manual check"
-    packet_purpose: "Purpose: Terminal mode of the Chat page (now the Terminal face of the separate chat window) opens a login shell in the prepared folder, so one command starts any of the three agents with the Muesli skill already linked."
+    packet_purpose: "Purpose: Terminal mode of the Chat page (now the Terminal face of the separate chat window) opens a login shell in the prepared folder, so one command starts any of the three agents with the Skilled Transcriber skill already linked."
     blockers:
       - "Manual check in the running app deferred to the operator"
     key_files:
@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "4f3cb37d-6792-43db-9db8-c4088f251047"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T22:11:38Z"
       locatorKind: "transcript_path"
       version: 1
@@ -72,10 +72,10 @@ A launch plan decides the shell (`$SHELL`, else `/bin/zsh`, with `-l -i`), the f
 | `agent-terminal-launch-plan.swift`, `agent-terminal-folder-preparer.swift`, `agent-terminal-view.swift`, `agent-terminal-screen.swift` | Created | The plan, the preparer, the session with its SwiftUI host and the screen |
 | `agent-terminal-launch-plan-tests.swift`, `agent-terminal-folder-preparer-tests.swift` | Created | 8 and 5 tests |
 | `chat-terminal-page.swift`, `chat-page-mode-tests.swift` | Created | The mode, the Chat page that hosts the switch and 3 tests (amendment) |
-| `app-state.swift`, `dashboard-root-view.swift`, `muesli-controller.swift` | Modified | The `chatPageMode` property, the Chat route that shows the page and the two chat entry points |
+| `app-state.swift`, `dashboard-root-view.swift`, `controller.swift` | Modified | The `chatPageMode` property, the Chat route that shows the page and the two chat entry points |
 | `models.swift` | Modified | Config keys `agent_terminal_folder` and `agent_terminal_skill_folder`, empty by default |
 | `Package.swift`, `Package.resolved`, `NOTICE` | Modified | SwiftTerm `exact: "1.99.6"`, its two transitive packages and its MIT notice |
-| `scripts/fork.sh` | Modified | Three suites in the gate list, and `MUESLI_TRUST_PACKAGE_PLUGINS=1` for the build |
+| `scripts/fork.sh` | Modified | Three suites in the gate list, and `TRANSCRIBER_TRUST_PACKAGE_PLUGINS=1` for the build |
 | `features.tsv`, `markers.json`, `fork-delta.txt`, fork `README.md` | Modified | The `agent-terminal` feature row, a 73 byte marker, eight `only-new` lines and the README row with its counts |
 | 39 files under `feature-catalog/` | Modified | 43 anchors moved by the lines this change added |
 | `references/history-and-open-items.md` | Modified | One dated timeline row |
@@ -87,7 +87,7 @@ A launch plan decides the shell (`$SHELL`, else `/bin/zsh`, with `-l -i`), the f
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Tests first. Each new suite failed to build before its code existed, then passed, and each behavior test failed on a one-line mutant that was reverted (`scratch/runs.txt`). The amendment followed the same order: the docs were amended before any code, and `ChatPageModeTests` failed to build before `ChatPageMode` existed. The gate and the staged build ran with Muesli open, under `nice -n 19`. The plan and the preparer are plain values so the tests reach every decision. Only the drawn terminal is left to the manual check.
+Tests first. Each new suite failed to build before its code existed, then passed, and each behavior test failed on a one-line mutant that was reverted (`scratch/runs.txt`). The amendment followed the same order: the docs were amended before any code, and `ChatPageModeTests` failed to build before `ChatPageMode` existed. The gate and the staged build ran with Skilled Transcriber open, under `nice -n 19`. The plan and the preparer are plain values so the tests reach every decision. Only the drawn terminal is left to the manual check.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -98,10 +98,10 @@ Tests first. Each new suite failed to build before its code existed, then passed
 | Decision | Why |
 |----------|-----|
 | Pin SwiftTerm v1.99.6, not v1.99.5 | The operator approved the dependency on 2026-12-09 with this change. Tag commit 2ac12e98 is the revision `Package.resolved` records |
-| The folder is a config key with a Choose button, not an entry of `muesli-settings-definitions.swift` | Those settings are choice lists that voice control discovers by itself, and a free path does not fit them |
+| The folder is a config key with a Choose button, not an entry of `settings-definitions.swift` | Those settings are choice lists that voice control discovers by itself, and a free path does not fit them |
 | A second config key holds the skill folder | An installed app has no repository to find the skill from, and the preparer needs it to link |
 | The session owns the terminal view, not the SwiftUI view | The dashboard builds a fresh screen on each tab switch, which would otherwise end the shell |
-| `fork.sh build` sets `MUESLI_TRUST_PACKAGE_PLUGINS=1` | xcodebuild refuses SwiftTerm's build plugin otherwise. It trusts every package plugin of the build. The plugin runs git read-only and writes two Swift files |
+| `fork.sh build` sets `TRANSCRIBER_TRUST_PACKAGE_PLUGINS=1` | xcodebuild refuses SwiftTerm's build plugin otherwise. It trusts every package plugin of the build. The plugin runs git read-only and writes two Swift files |
 | A Chat | Terminal switch on the Chat page, not a tab (amendment 2026-12-09) | The operator rejected the separate page after seeing the build. The first build's tab and the test changes it forced are reverted |
 | A wrapper view hosts the switch, so no chat file changes | The switch needs only a bar above the chat view, and 27 upstream chat files would conflict on every merge |
 | The docked chat stays chat only | It is a short strip under Timeline, Dictations and Meetings. The terminal view is one AppKit view that fits one host, so a second host would take it from the Chat page |
@@ -131,7 +131,7 @@ Tests first. Each new suite failed to build before its code existed, then passed
 ## Known Limitations
 
 1. **The drawn terminal is unproven.** Prompt, `ls`, resize, paste, an agent starting, the mode switch keeping the shell and quitting the app are the operator's check. The switch itself was never shown on screen: only the mode logic is unit tested.
-2. **The app folder is not first on `PATH` inside the shell.** A login zsh runs path_helper and the profile, which moved a fake app folder to place 24 of 25 in a probe. `muesli-cli` still resolves while no earlier folder holds a copy, and none does on this Mac today.
+2. **The app folder is not first on `PATH` inside the shell.** A login zsh runs path_helper and the profile, which moved a fake app folder to place 24 of 25 in a probe. `transcriber-cli` still resolves while no earlier folder holds a copy, and none does on this Mac today.
 3. **SwiftTerm brings two more packages into `Package.resolved`,** swift-png and h. They are conditioned on non-Apple platforms.
 4. **`fork-delta.txt` was already stale.** `delta=changed` at 02883c7 and now with the same lines, because the speaker identification work never updated it. This phase added its own six lines only.
 5. **The link exposes the whole skill repository.** Phase 003 added the permanent notice about where content goes, the start policy and the private-mode behaviour. The manual check of the notice, Start and private mode is the operator's.

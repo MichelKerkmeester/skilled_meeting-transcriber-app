@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Research packet: two lineages ranked fork-patch and upstream-issue ideas for the Muesli app."
+description: "Research packet: two lineages ranked fork-patch and upstream-issue ideas for the Skilled Transcriber app."
 trigger_phrases:
   - "app improvement research implementation summary"
 importance_tier: "normal"
@@ -49,9 +49,9 @@ _memory:
 ## What Was Built
 <!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-Two research lineages ranked fifteen ideas for the Muesli app by value against patch size.
+Two research lineages ranked fifteen ideas for the Skilled Transcriber app by value against patch size.
 
-### Muesli app improvement research
+### Skilled Transcriber app improvement research
 
 The synthesis names two small fork patches (hook runner and dictionary) and several upstream issues. It also lists what upstream already tracks.
 

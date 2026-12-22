@@ -15,12 +15,12 @@
       "phase 43 raycast",
       "meetings keyboard list",
       "today band",
-      "muesli action panel",
+      "Skilled Transcriber action panel",
       "raycast layout pilot plan",
       "raycast layout pilot tasks",
       "raycast layout pilot acceptance criteria",
       "raycast layout pilot implementation summary",
-      "muesli meetings keyboard list summary"
+      "Skilled Transcriber meetings keyboard list summary"
     ],
     "key_topics": [
       "raycast",
@@ -32,9 +32,9 @@
       "list",
       "today",
       "band",
-      "muesli",
-      "action",
-      "panel"
+      "skilled",
+      "transcriber",
+      "action"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -43,10 +43,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/043.patch.files.txt",
-      "scratch/043.patch",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -80,25 +77,13 @@
         "source": "derived"
       },
       {
-        "name": "043.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/043.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "043.patch",
-        "kind": "file",
-        "path": "scratch/043.patch",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -123,12 +108,6 @@
       },
       {
         "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +171,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "After 041 the app reads as Raycast in color and type, but its layout does not: the Meetings page has a page title, a filter field, a round Quick Note button, an Import menu, a Templates button, a folder and trash button on every row, a docked composer and a Coming Up card",
     "created_at": "2026-12-11T23:11:07.947Z",
-    "last_save_at": "2026-12-14T19:59:22.328Z",
+    "last_save_at": "2026-12-21T23:51:01.345Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +203,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:884218ea5e94608886f06120bde5cd46cf93d03495cc0b072a5cb0452ff00763",
+    "source_fingerprint": "sha256:712bde15a2e4c7d2127cf00c3af6d55d46ecbe0ce73423cf0abf39555131a252",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "df70aa495b5d513925d6732adee4d917bca5604e6b141a3b70c4792e7195c089",
-      "plan.md": "27f8b3a0f0cf950190dbced443725ab753aa0777dd7edd923efda629e7c5d962",
-      "tasks.md": "46066c295f4f40f3a28686cf2a9c22a37e4bbda17ee57baa64e40852975c52fe",
-      "implementation-summary.md": "bf155a10c1ec470ab191c44ee41817734dd6c86a150cdf17bbb6907060119bd5"
+      "spec.md": "f62d4b529e87ade3ddc44753e5f95693319184db71d43c596e7b7424d37a3cde",
+      "plan.md": "f06f302d0fb584895e403eccccbb205ec41eb74b8eb049f783b980dc52c4d88b",
+      "tasks.md": "aaaed4716563b2227d54d80729bd5eebf9b8431436d6976a75c2608cf4f44a5d",
+      "implementation-summary.md": "58564b7994397ebf9e7fec121b6db40254bd52914f8cb26273b47f18ffab231d"
     },
     "last_active_child_id": null,
     "last_active_at": null

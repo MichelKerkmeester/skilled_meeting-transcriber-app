@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The phase changes no file of the app tree. Its files live in `muesli-app/fork/`, which the build copy leaves out |
+| D1 | The phase changes no file of the app tree. Its files live in `transcriber-app/fork/`, which the build copy leaves out |
 | D2 | `logic_diff.py` is the proof of every later phase: Swift and C by token comparison, Python by `ast.dump`, shell by pure insertion |
 | D3 | `kebab_names.py` is the only place the kebab rule is code. `main.swift` and `Package.swift` keep their names and the rule has no exception list |
 | D4 | Vendored and generated files are excluded from content changes by `exclusions.txt`: 12 Swift files today |
@@ -57,13 +57,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`, and the test file holds a test for each of ten mutants
-- [ ] `ls muesli-app/fork/conversion` lists `logic_diff.py`, `convention_check.py`, `apply_mechanical.py`, `plan_slices.py`, `kebab_names.py`, `exclusions.txt`, `test_conversion_tools.py` and `README.md`
-- [x] `python3 -I muesli-app/fork/conversion/kebab_names.py check` on the map of the tree ends with `collisions=0`
+- [x] `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py'` ends with `OK`, and the test file holds a test for each of ten mutants
+- [ ] `ls transcriber-app/fork/conversion` lists `logic_diff.py`, `convention_check.py`, `apply_mechanical.py`, `plan_slices.py`, `kebab_names.py`, `exclusions.txt`, `test_conversion_tools.py` and `README.md`
+- [x] `python3 -I transcriber-app/fork/conversion/kebab_names.py check` on the map of the tree ends with `collisions=0`
 - [ ] `scratch/baseline.txt` of this phase holds the line `Test run with 764 tests in 35 suites passed` and the result line after the guard suites were added
 - [x] `scratch/pilot.txt` of this phase holds `logic_changes=0` twice, once per executor, and the merge spike counts
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with a `passed` line and `bash scripts/fork.sh build` ends with its `ok` line
-- [x] `git status --short -- muesli-app/native muesli-app/scripts` prints nothing, so the app tree is unchanged
+- [x] `git status --short -- transcriber-app/native transcriber-app/scripts` prints nothing, so the app tree is unchanged
 <!-- /ANCHOR:completion -->
 
 ---

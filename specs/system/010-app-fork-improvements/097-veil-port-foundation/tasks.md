@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`S` is `app/muesli-native/sources/muesli-native-app/`. `C` is `app/muesli-native/sources/muesli-cli/`. `T` is `app/muesli-native/tests/muesli-tests/`. `D` is `app/design-system/`. `R` is `specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md`.
+`S` is `app/native/sources/native-app/`. `C` is `app/native/sources/transcriber-cli/`. `T` is `app/native/tests/transcriber-tests/`. `D` is `app/design-system/`. `R` is `specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -44,7 +44,7 @@ contextType: "implementation"
 
 - [ ] T003 Write the provenance record at `D/styles/veil-provenance.md`. Verify: the file names the Veil source path, the owner permission of 2026-12-17, the missing LICENSE file and the per-file line convention.
 - [ ] T004 Write the Q2 token rows into `D/styles/mapping.md` beside the role map at lines 33-54. Verify: every Q2 row of `R` has a mapping.md row naming our token or the new token.
-- [ ] T005 Add the motion and artwork tokens to `D/tokens/` and `S/design-system/tokens/muesli-theme.swift`. Verify: the token role tests pass and every new token resolves through the role map.
+- [ ] T005 Add the motion and artwork tokens to `D/tokens/` and `S/design-system/tokens/theme.swift`. Verify: the token role tests pass and every new token resolves through the role map.
 - [ ] T006 Write the per-file provenance line convention into the provenance record and add the grep test at `T/veil-provenance-tests.swift`. Verify: the test fails on a sample ported file without the line and passes with it.
 - [ ] T007 Register the new suites in TEST_FILTERS in `scripts/fork.sh` per D3. Verify: `rg -n 'VeilProvenanceTests|DesignTokenRoleTests' scripts/fork.sh` prints both names inside the filter list.
 <!-- /ANCHOR:phase-2 -->

@@ -66,7 +66,7 @@ Give the operator a planned, reversible path to Veil's cross-app menu without si
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our placement decision: 064-meeting-now-overlay/spec.md:81 and :132, Inside Muesli window.
+Our placement decision: 064-meeting-now-overlay/spec.md:81 and :132, Inside Skilled Transcriber window.
 Our hotkeys today: hotkey-monitor.swift:13 and shortcuts-view.swift:16, in-app shortcuts only.
 Veil menu: MenuOverlayView.swift (1016 lines) and MenuPager.swift (723 lines).
 Veil hotkey: double-Option from any app at Veil/Sources/Veil/DoubleTapHotkey.swift:8-51.
@@ -93,7 +93,7 @@ Veil panel window: NSPanel at Veil/Sources/Veil/OverlayController.swift:8.
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

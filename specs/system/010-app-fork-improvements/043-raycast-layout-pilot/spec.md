@@ -1,12 +1,12 @@
 ---
 title: "Feature Specification: Phase 43: raycast-layout-pilot"
-description: "First layout step of the Raycast redesign of muesli: shared keyboard list pieces (one-line row, selection, action bar, Command-K action panel, key caps), the Meetings list rebuilt on them with a search-first top and a detail pane, the composer moved behind Command-J on that list, and a Today band that replaces the Coming Up card."
+description: "First layout step of the Raycast redesign of Skilled Transcriber: shared keyboard list pieces (one-line row, selection, action bar, Command-K action panel, key caps), the Meetings list rebuilt on them with a search-first top and a detail pane, the composer moved behind Command-J on that list, and a Today band that replaces the Coming Up card."
 trigger_phrases:
   - "raycast layout pilot"
   - "phase 43 raycast"
   - "meetings keyboard list"
   - "today band"
-  - "muesli action panel"
+  - "Skilled Transcriber action panel"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-11 |
-| **Branch** | none; built in the clone `~/muesli-recovery/043` on top of a local base commit that applies `041.patch` to `250fa18`, and handed back as `scratch/043.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/043` on top of a local base commit that applies `041.patch` to `250fa18`, and handed back as `scratch/043.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 43 of 43 |
 | **Predecessor** | 041-raycast-full-look |
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the shared list pieces, the Meetings list, the Today band and the bottom edge of the dashboard; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, fork records and history. Out of bounds: the recording and detection paths of `muesli-controller.swift`, `scheduled-meeting-notification-policy.swift`, `meeting-candidate-resolver.swift`, browser detection and settings option text, which another agent owns. Nothing is committed on main, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the shared list pieces, the Meetings list, the Today band and the bottom edge of the dashboard; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, fork records and history. Out of bounds: the recording and detection paths of `controller.swift`, `scheduled-meeting-notification-policy.swift`, `meeting-candidate-resolver.swift`, browser detection and settings option text, which another agent owns. Nothing is committed on main, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main at `250fa18` with `041-raycast-full-look/scratch/041.patch` applied.
@@ -69,7 +69,7 @@ These came with the brief and bind the build:
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ gate.sh ~/muesli-recovery/043   (base commit: 250fa18 + 041.patch)
+$ gate.sh ~/transcriber-recovery/043   (base commit: 250fa18 + 041.patch)
 Test run with 1958 tests in 168 suites passed after 49.256 seconds.
 $ docchecks.sh (same tree)
 anchors: violations=1   playbook: violations=0   convention sources: violations=21   tests: 0
@@ -82,7 +82,7 @@ anchors: violations=1   playbook: violations=0   convention sources: violations=
 ## 3. SCOPE
 
 ### In Scope
-- Shared pieces in two new files: `muesli-list-components.swift` and `muesli-list-keyboard.swift`.
+- Shared pieces in two new files: `list-components.swift` and `list-keyboard.swift`.
 - The Meetings list rebuilt in `meetings-view.swift` with `meetings-list-layout.swift`; the Today band in `meetings-today-overview.swift`.
 - The dashboard bottom edge: one mounted composer, folded on the Meetings list, and the action bar (`dashboard-root-view.swift`, `meeting-chat-view.swift`).
 - Pure view-model tests, screenshot fixtures and the records that describe the page.
@@ -96,7 +96,7 @@ anchors: violations=1   playbook: violations=0   convention sources: violations=
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `muesli-list-components.swift`, `muesli-list-keyboard.swift` | Create | Shortcut model, key cap, row, selection plate, action bar, action panel and its logic, selection and key routing, key monitor |
+| `list-components.swift`, `list-keyboard.swift` | Create | Shortcut model, key cap, row, selection plate, action bar, action panel and its logic, selection and key routing, key monitor |
 | `meetings-list-layout.swift`, `meetings-today-overview.swift` | Create | List order, accessories, bottom edge layout, chrome model, detail pane; Today overview logic, band, cards and day line |
 | `meetings-view.swift` | Modify | The list rebuilt; old header, filter, menus, round button, Coming Up and banner removed |
 | `dashboard-root-view.swift`, `meeting-chat-view.swift` | Modify | Bottom edge and a composer focus request |

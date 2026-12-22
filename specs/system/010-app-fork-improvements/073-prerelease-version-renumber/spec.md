@@ -48,7 +48,7 @@ It does **not** rewrite history. The timeline rows, the spec packets and the per
 - `060-changelog-tracking`, which wrote the six entries and the app entry.
 - `.skilled/skills/sk-doc/sk-create-changelog/SKILL.md`, the changelog format contract.
 - `.skilled/skills/sk-doc/sk-create-frontmatter/references/frontmatter-versioning.md` section 3, the `SKILL.md` anchor rule.
-- `078-fork-rebrand-and-sponsor-removal`, which names the app Skilled Transcriber and renames `muesli-app/` to `app/` with 074; phase 4 waits for that rename so the app changelog path is `app/changelog/` and its first entry is written once under the new name.
+- `078-fork-rebrand-and-sponsor-removal`, which names the app Skilled Transcriber and renames `transcriber-app/` to `app/` with 074; phase 4 waits for that rename so the app changelog path is `app/changelog/` and its first entry is written once under the new name.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -64,17 +64,17 @@ It does **not** rewrite history. The timeline rows, the spec packets and the per
 
 > "I do not expext to ever repin from source and only take ideas / logic from upstream if they improve a feature we use or add something new we want too"
 
-Upstream Muesli is no longer tracked as a source to repin or merge; it is a reference for ideas only. Constraints that existed only to keep repins working are gone. The app changelog decision therefore leans to its own `0.1.0.0` line with the upstream base noted once in the app changelog README, not in every entry. The bundle version question is left open, with the recommendation updated below. The repin tooling itself is retired in `076-retire-upstream-repin`.
+The upstream project is no longer tracked as a source to repin or merge; it is a reference for ideas only. Constraints that existed only to keep repins working are gone. The app changelog decision therefore leans to its own `0.1.0.0` line with the upstream base noted once in the app changelog README, not in every entry. The bundle version question is left open, with the recommendation updated below. The repin tooling itself is retired in `076-retire-upstream-repin`.
 
 ### New Operator Decisions (verbatim, 2026-12-14)
 
 > "Skilled Transcriber will be the name of our app."
 
-> "when we renamed we should also rename muesli-app folder to /app"
+> "when we renamed we should also rename transcriber-app folder to /app"
 
 > "And ofcourse update all path references"
 
-The product is Skilled Transcriber, its short label is Transcriber and its CLI is `skilled-transcriber`; the bundle ID, the `muesli-cli` binary, the skill name and the repository names stay open (078 Q2 to Q5). The app folder becomes `app/` with every path reference updated (074 and 078). The app changelog line therefore starts at `0.1.0.0` under the new name Skilled Transcriber: the pending app entry becomes `app/changelog/v0.1.0.0.md` naming Skilled Transcriber, and the app changelog README names the app as Skilled Transcriber. Future-state paths in this packet use `app/`; the measured blocks below keep the `muesli-app/` paths read on 2026-12-14.
+The product is Skilled Transcriber, its short label is Transcriber and its CLI is `skilled-transcriber`; the bundle ID, the `transcriber-cli` binary, the skill name and the repository names stay open (078 Q2 to Q5). The app folder becomes `app/` with every path reference updated (074 and 078). The app changelog line therefore starts at `0.1.0.0` under the new name Skilled Transcriber: the pending app entry becomes `app/changelog/v0.1.0.0.md` naming Skilled Transcriber, and the app changelog README names the app as Skilled Transcriber. Future-state paths in this packet use `app/`; the measured blocks below keep the `transcriber-app/` paths read on 2026-12-14.
 
 ### Problem Statement
 
@@ -98,7 +98,7 @@ Read on 2026-12-14 in this folder, planning only, no file renamed or edited:
 $ ls changelog
 README.md  v1.0.0.0.md  v1.1.0.0.md  v1.1.1.0.md  v1.1.2.0.md  v1.1.3.0.md  v1.1.4.0.md
 
-$ ls muesli-app/changelog
+$ ls transcriber-app/changelog
 README.md  v0.8.6-fork.1.md
 
 $ rg -n '^version:' SKILL.md
@@ -107,7 +107,7 @@ $ rg -n '^version:' SKILL.md
 $ git tag -l | wc -l
 0
 
-$ rg -n 'DEFAULT_APP_VERSION' muesli-app/scripts/build_native_app.sh
+$ rg -n 'DEFAULT_APP_VERSION' transcriber-app/scripts/build_native_app.sh
 26:DEFAULT_APP_VERSION="0.8.6"
 
 $ for f in changelog/v*.md; do git log -1 --format='%ad' --date=short -- "$f"; done
@@ -141,7 +141,7 @@ Two facts follow. There are no tags, so no tag has to move. The first four entri
 - Rewriting a timeline row, a spec packet or a frontmatter edition of another document.
 - Any change to an app source file, a test, a build, a bundle or an install, except the bundle version value and its readers that Q2 may select.
 - Any commit, tag or push before the operator's go-ahead.
-- Any read of `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`.
+- Any read of `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 ---
 
@@ -168,7 +168,7 @@ The mapping keeps order and count: twelve releases become twelve releases, one p
 
 **Does the step rule allow a different mapping?** No, not without leaving the lane the operator named. The sk-doc standard computes a patch bump as `{MAJOR}.{MINOR}.{PATCH+1}.0` (`sk-create-changelog/SKILL.md` section 4), which is exactly `+0.0.1.0`. The fourth segment is a build bump, reserved for a hotfix, a typo or a second build of a version that already shipped (`0.1.0.1`). These are twelve separate releases with reader-visible changes, so a build bump would misdescribe eleven of them. Folding two entries into one version would delete a release from the record. Recommendation: the straight patch mapping in the table above. It starts below the standard's default first version of `v1.0.0.0`, which is the operator's deliberate pre-release choice and is recorded as a decision (Q4).
 
-**Tree drift read 2026-12-17.** The tree moved on after this spec was written on 2026-12-14. `changelog/` now holds 12 entries: the six mapped above plus v1.1.5.0, v1.1.6.0, v1.1.7.0, v1.1.8.0, v1.1.9.0 and v1.1.10.0, because packets 019, 020, 078 and 081 added one each. The same patch mapping extends them in order through v0.1.11.0: v1.1.5.0 to v0.1.6.0, v1.1.6.0 to v0.1.7.0, v1.1.7.0 to v0.1.8.0, v1.1.8.0 to v0.1.9.0, v1.1.9.0 to v0.1.10.0 and v1.1.10.0 to v0.1.11.0. `SKILL.md` is anchored at 0.1.11.0. Packet 081's two entries joined the renumber and the bundle default settled at 0.1.1.0, recorded as Q7 in section 7. The app folder is already `app/` after 074 and the product is already named Skilled Transcriber after 078, so the future-state paths in this packet are live paths and the `muesli-app/` blocks above stay as measurements from 2026-12-14. The two app changelog entries, v0.1.0.0.md and v0.1.1.0.md, have no `version:` key in frontmatter and the packet follows the file as the 060 packet wrote it: title, both identity phrases and H1 change, the body stays.
+**Tree drift read 2026-12-17.** The tree moved on after this spec was written on 2026-12-14. `changelog/` now holds 12 entries: the six mapped above plus v1.1.5.0, v1.1.6.0, v1.1.7.0, v1.1.8.0, v1.1.9.0 and v1.1.10.0, because packets 019, 020, 078 and 081 added one each. The same patch mapping extends them in order through v0.1.11.0: v1.1.5.0 to v0.1.6.0, v1.1.6.0 to v0.1.7.0, v1.1.7.0 to v0.1.8.0, v1.1.8.0 to v0.1.9.0, v1.1.9.0 to v0.1.10.0 and v1.1.10.0 to v0.1.11.0. `SKILL.md` is anchored at 0.1.11.0. Packet 081's two entries joined the renumber and the bundle default settled at 0.1.1.0, recorded as Q7 in section 7. The app folder is already `app/` after 074 and the product is already named Skilled Transcriber after 078, so the future-state paths in this packet are live paths and the `transcriber-app/` blocks above stay as measurements from 2026-12-14. The two app changelog entries, v0.1.0.0.md and v0.1.1.0.md, have no `version:` key in frontmatter and the packet follows the file as the 060 packet wrote it: title, both identity phrases and H1 change, the body stays.
 
 ---
 
@@ -206,8 +206,8 @@ The mapping keeps order and count: twelve releases become twelve releases, one p
 
 | Place | Count | Rule |
 |-------|-------|------|
-| `references/*.md`, `feature-catalog/*.md`, `manual-testing-playbook/*.md`, `ROUTER.md` | 56 files outside `changelog/`, `specs/` and `muesli-app/` carry `^version:` | Each is that document's own edition, raised when its body changes |
-| `muesli-app/**/*.md` | 631 files, `muesli-app/ARCHITECTURE.md` among them | Same rule, app docs only |
+| `references/*.md`, `feature-catalog/*.md`, `manual-testing-playbook/*.md`, `ROUTER.md` | 56 files outside `changelog/`, `specs/` and `transcriber-app/` carry `^version:` | Each is that document's own edition, raised when its body changes |
+| `transcriber-app/**/*.md` | 631 files, `transcriber-app/ARCHITECTURE.md` among them | Same rule, app docs only |
 
 The source is explicit: `SKILL.md` carries the skill edition and equals the newest changelog entry, while every other doc carries its own edition (`frontmatter-versioning.md` section 3, and `sk-create-changelog/SKILL.md` step 6: never the `README.md` or a hub `ROUTER.md` version). Recommendation: leave all of them alone. `feature-catalog/feature-catalog.md:9` stays 1.1.0.0, `manual-testing-playbook/manual-testing-playbook.md:9` stays 1.2.0.0 and `ROUTER.md:9` stays 1.0.0.0, because renumbering them would claim a document changed when only the skill edition did (Q5).
 
@@ -226,7 +226,7 @@ The source is explicit: `SKILL.md` carries the skill edition and equals the newe
 
 ### 3.3 The App Changelog Decision (Answered)
 
-The app changelog originally held one pending entry, `muesli-app/changelog/v0.8.6-fork.1.md`, and its README stated the fork had no version of its own: the build set the app version from upstream, and the fork counter lived in the file name only (`muesli-app/changelog/README.md:27` and `:35`). It now holds `app/changelog/v0.1.0.0.md` and `app/changelog/v0.1.1.0.md` under Skilled Transcriber.
+The app changelog originally held one pending entry, `transcriber-app/changelog/v0.8.6-fork.1.md`, and its README stated the fork had no version of its own: the build set the app version from upstream, and the fork counter lived in the file name only (`transcriber-app/changelog/README.md:27` and `:35`). It now holds `app/changelog/v0.1.0.0.md` and `app/changelog/v0.1.1.0.md` under Skilled Transcriber.
 
 **Option (a), the recorded decision: renumber the app changelog to its own pre-release line, starting at v0.1.0.0 under the new name Skilled Transcriber, with the upstream base noted once in the app changelog README, not per entry.** The README's version scheme section is rewritten and names upstream `v0.8.6` once as the historical base. The first entry names Skilled Transcriber and its folder is `app/changelog/` after 074 and 078. This satisfies "all changelogs" literally and gives both components a 0.1.x signal. The cost is that 0.1.0.0 now names two different things, the skill's first entry and the app's first entry, and each README names its component.
 
@@ -241,11 +241,11 @@ This is cheaper and keeps the base visible in the app file name. The cost is tha
 |--------|------|--------------|
 | `app/scripts/build_native_app.sh` | 26 | `DEFAULT_APP_VERSION="0.8.6"`, the source of the value |
 | `app/scripts/build_native_app.sh` | 384, 386, 485, 486 | Writes `CFBundleVersion` and `CFBundleShortVersionString` into both plists |
-| `app/scripts/build_native_app.sh` | 28, 29 | `APP_BUNDLE_VERSION` and `APP_SHORT_VERSION` derive from it, and `MUESLI_BUILD_VERSION` overrides it |
-| `app/muesli-native/sources/muesli-native-app/about-view.swift` | 19 | The About window's `v` value |
-| `app/muesli-native/sources/muesli-native-app/app-identity.swift` | 20 | `marketingVersion`, with the 0.0.0 fallback |
-| `app/muesli-native/sources/muesli-native-app/diagnostic-incident.swift` | 96, 97 | The version and build in a diagnostic report |
-| `app/muesli-native/sources/muesli-native-app/muesli-icloud-sync-engine.swift` | 259, 260 | The version recorded for sync |
+| `app/scripts/build_native_app.sh` | 28, 29 | `APP_BUNDLE_VERSION` and `APP_SHORT_VERSION` derive from it, and `TRANSCRIBER_BUILD_VERSION` overrides it |
+| `app/native/sources/native-app/about-view.swift` | 19 | The About window's `v` value |
+| `app/native/sources/native-app/app-identity.swift` | 20 | `marketingVersion`, with the 0.0.0 fallback |
+| `app/native/sources/native-app/diagnostic-incident.swift` | 96, 97 | The version and build in a diagnostic report |
+| `app/native/sources/native-app/icloud-sync-engine.swift` | 259, 260 | The version recorded for sync |
 | `scripts/fork.sh` | 468 | The `installed` line in `status` |
 | `scripts/status.sh` | 48 | The status check's app line |
 | `app/scripts/create_dmg.sh` | 29 | The DMG name |
@@ -254,11 +254,11 @@ This is cheaper and keeps the base visible in the app file name. The cost is tha
 | `app/scripts/RELEASE_CHECKLIST.md` | 17, 138 | The checklist step that bumps the two keys, and the installed-value check |
 | `app/feature-catalog/app-shell/about-screen.md` | 27 | Records that the Version row reads `CFBundleShortVersionString` |
 
-**Sparkle.** The fork build passes an empty feed, `MUESLI_SPARKLE_FEED_URL=""` (`scripts/fork.sh:752`), and the post-build check refuses a bundle whose `SUFeedURL` is set (`scripts/fork.sh:430-432`). The fork has no update feed, so a bundle version change cannot break an update. It does change what About and `status` print.
+**Sparkle.** The fork build passes an empty feed, `TRANSCRIBER_SPARKLE_FEED_URL=""` (`scripts/fork.sh:752`), and the post-build check refuses a bundle whose `SUFeedURL` is set (`scripts/fork.sh:430-432`). The fork has no update feed, so a bundle version change cannot break an update. It does change what About and `status` print.
 
-**Fork markers and the repin tools.** The marker check reads literal source strings from `app/fork/markers.json` after the app rename (today `muesli-app/fork/markers.json`, `scripts/fork.sh:366`), never the version. `muesli-app/fork/UPSTREAM.json:3` pins `"tag": "v0.8.6"`, but the operator decision of 2026-12-14 retires the pin and `repin` in `076-retire-upstream-repin`. The conversion tools and their tests mention no app version; the one `version: 1.0.0.0` in `conversion/test_check_playbook_scenarios.py:146` is a fixture frontmatter. So a bundle change breaks no repin constraint any more. Under option (a) the app changelog README names `v0.8.6` once as the upstream base the first entry built on.
+**Fork markers and the repin tools.** The marker check reads literal source strings from `app/fork/markers.json` after the app rename (today `transcriber-app/fork/markers.json`, `scripts/fork.sh:366`), never the version. `transcriber-app/fork/UPSTREAM.json:3` pins `"tag": "v0.8.6"`, but the operator decision of 2026-12-14 retires the pin and `repin` in `076-retire-upstream-repin`. The conversion tools and their tests mention no app version; the one `version: 1.0.0.0` in `conversion/test_check_playbook_scenarios.py:146` is a fixture frontmatter. So a bundle change breaks no repin constraint any more. Under option (a) the app changelog README names `v0.8.6` once as the upstream base the first entry built on.
 
-**Documentation that names 0.8.6 as a fact.** `SKILL.md:117`, `references/system-map.md:35` and `:41`, `references/cli-capabilities.md:16`, `README.md:93`, `manual-testing-playbook/manual-testing-playbook.md:69` and `muesli-app/changelog/README.md:27` name it as a current fact, so Q2's answer updates them if the bundle moves. Historical rows and phase records keep 0.8.6 as what it was. `muesli-app/fork/UPSTREAM.json:3` is retired by 076, not updated.
+**Documentation that names 0.8.6 as a fact.** `SKILL.md:117`, `references/system-map.md:35` and `:41`, `references/cli-capabilities.md:16`, `README.md:93`, `manual-testing-playbook/manual-testing-playbook.md:69` and `transcriber-app/changelog/README.md:27` name it as a current fact, so Q2's answer updates them if the bundle moves. Historical rows and phase records keep 0.8.6 as what it was. `transcriber-app/fork/UPSTREAM.json:3` is retired by 076, not updated.
 
 ---
 
@@ -389,7 +389,7 @@ Each question took its proposed default under the overnight directive, 2026-12-1
 | ID | Answer | Decision text |
 |----|--------|---------------|
 | Q1 | Option (a): the app changelog starts its own 0.1.0.0 line under Skilled Transcriber, with upstream v0.8.6 noted once in `app/changelog/README.md` and not per entry | default taken under the overnight directive, 2026-12-16 |
-| Q2 | Yes: the bundle version moves with the app line, to 0.1.1.0 as Q7 extends it, and its readers follow. The bundle ID `com.muesli.app` stays | default taken under the overnight directive, 2026-12-16 |
+| Q2 | Yes: the bundle version moves with the app line, to 0.1.1.0 as Q7 extends it, and its readers follow. The bundle ID `com.skilled.transcriber` stays | default taken under the overnight directive, 2026-12-16 |
 | Q3 | Preserve: no entry gains a date line and no in-file date moves | default taken under the overnight directive, 2026-12-16 |
 | Q4 | Yes: 0.1.0.0 is accepted over the sk-doc default of v1.0.0.0 as the operator's pre-release choice, recorded in the history line | default taken under the overnight directive, 2026-12-16 |
 | Q5 | The per-document `version:` fields stay at 1.x; only `SKILL.md` and the changelog move | default taken under the overnight directive, 2026-12-16 |
@@ -403,5 +403,5 @@ Each question took its proposed default under the overnight directive, 2026-12-1
 <!-- ANCHOR:context -->
 ## 8. CONTEXT
 
-No screenshot or library sample sits in this packet. Every fact above comes from a path, a line and a command in this repository, or from a file under `.skilled/skills/sk-doc/`. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`.
+No screenshot or library sample sits in this packet. Every fact above comes from a path, a line and a command in this repository, or from a file under `.skilled/skills/sk-doc/`. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:context -->

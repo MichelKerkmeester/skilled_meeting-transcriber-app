@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Graph loop for iterative Muesli UI and UX improvement"
+title: "Tasks: Graph loop for iterative Skilled Transcriber UI and UX improvement"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "ui ux improvement loop tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Graph loop for iterative Muesli UI and UX improvement
+# Tasks: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- SPECKIT_LEVEL: 2 -->
 

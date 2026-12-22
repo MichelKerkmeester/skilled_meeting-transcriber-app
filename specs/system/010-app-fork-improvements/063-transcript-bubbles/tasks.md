@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/tr`. `W` is the work folder `~/muesli-recovery/tr-work`.
+`C` is the clone `~/transcriber-recovery/tr`. `W` is the work folder `~/transcriber-recovery/tr-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -59,7 +59,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T030 Targeted suites. Verify: `W/unit1.log` ran 69 tests in 9 suites; its one failure was a wrong fixture in the new citation test, fixed before the gates.
-- [x] T031 Full render and base comparison. Verify: `W/render-full.log` prints `wrote 144 pictures` and `render exit=0`; the base render in `~/muesli-recovery/tr-render-base` shows the live bubble and the notes page pixel-identical.
+- [x] T031 Full render and base comparison. Verify: `W/render-full.log` prints `wrote 144 pictures` and `render exit=0`; the base render in `~/transcriber-recovery/tr-render-base` shows the live bubble and the notes page pixel-identical.
 - [x] T032 Screenshot set. Verify: `W/check_set.log` prints `pngs=144` and `RESULT: PASS`.
 - [x] T033 `nice -n 10 swift build`. Verify: `W/build2.log` ends `Build complete!`, exit 0.
 - [x] T034 Gate twice. Verify: `W/gate1.log` and `W/gate2.log` end `gate exit=0`, 2278 tests in 208 suites passed.
@@ -135,7 +135,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; fixtures use invented names only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; the running app was not touched and no screen was captured
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; the running app was not touched and no screen was captured
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

@@ -19,7 +19,9 @@
       "fold ai-elements-swift into the design system tasks",
       "fold ai-elements-swift tasks",
       "fold ai-elements-swift into the design system acceptance criteria",
-      "fold ai-elements-swift acceptance"
+      "fold ai-elements-swift acceptance",
+      "fold ai-elements-swift implementation summary",
+      "phase 004 implementation summary"
     ],
     "key_topics": [
       "fold",
@@ -36,16 +38,28 @@
       "tasks"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/ai-callsite-map.tsv",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/gate1-attempt1-failed.log",
+      "scratch/done-check.log",
+      "scratch/manual.md",
+      "app/native/sources/native-app/chat-popover-chrome.swift",
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
       "scripts/check_licenses.sh",
+      "app/native/Package.swift",
+      "app/design-system/scripts/generate_icons.py",
       "app/ARCHITECTURE.md",
-      "app/README.md",
-      "scripts/done-check.sh"
+      "app/README.md"
     ],
     "entities": [
       {
@@ -73,9 +87,87 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "ai-callsite-map.tsv",
+        "kind": "file",
+        "path": "scratch/ai-callsite-map.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1-attempt1-failed.log",
+        "kind": "file",
+        "path": "scratch/gate1-attempt1-failed.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.log",
+        "kind": "file",
+        "path": "scratch/done-check.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "chat-popover-chrome.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/chat-popover-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
+        "kind": "script",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
         "name": "check_licenses.sh",
         "kind": "script",
         "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "app/native/Package.swift",
+        "source": "derived"
+      },
+      {
+        "name": "generate_icons.py",
+        "kind": "file",
+        "path": "app/design-system/scripts/generate_icons.py",
         "source": "derived"
       },
       {
@@ -88,12 +180,6 @@
         "name": "README.md",
         "kind": "doc",
         "path": "app/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -119,97 +205,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Replace",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Design",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Reduce Motion",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`app/ai-elements-swift/` is a live local SwiftPM package of 24 Swift files and 23570 lines with 19 component files, 44 declared types and Phosphor icon artwork",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T11:43:02.223Z",
+    "last_save_at": "2026-12-21T23:51:22.664Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:28362aae9d261fa0f2407762e4de06d7a91d8511f9210794b59e18f3f8064099",
+    "source_fingerprint": "sha256:fd2a47a89a98450648a62253d99b0c25d98bd98c937cf481d00f0d189698609a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d1e14ae2f71e1c5b5c77958eb8411230d697a2cd690f0e3064adc5fc3fc5b9c9",
-      "plan.md": "d90e067418eba515e325ab76dd5ffc76e4d6529231f30d5c404456386577a252",
-      "tasks.md": "626421d3523afc758579b2b9217a39211c1d1683832a09b408e276215be4694f"
+      "spec.md": "8fc1e39067b7bd755bb6809d9cb2ac5399903d463377292d15b630050d0803a1",
+      "plan.md": "6dcb7c1eb05b8ca93cc3387732a9e7e106733ed19524dbd541e05680de52f7c2",
+      "tasks.md": "f9af7cb54818f263d28def117cc21e6506f16ed25761a10a60d0523faf4c8b64",
+      "implementation-summary.md": "dd2cd899cb44e121bdfa24a5e2695259fc271ec6ae1abebb480fde23ae82db9d"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -91,7 +91,7 @@ Rows AC-001 to AC-007 are `Met` on code, tests and records observed in the t030 
 
 ### Criterion evidence
 
-- **AC-001**: `AgentTerminalGuardrailTests` in `app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift` holds one refusal test per non-operator trigger (app launch, tab open, folder preparation, setting change, restored state), the allow test for operator action, the private-mode refusal and the unknown-trigger refusal. All 15 tests passed in both t030 gate runs.
+- **AC-001**: `AgentTerminalGuardrailTests` in `app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift` holds one refusal test per non-operator trigger (app launch, tab open, folder preparation, setting change, restored state), the allow test for operator action, the private-mode refusal and the unknown-trigger refusal. All 15 tests passed in both t030 gate runs.
 - **AC-002**: `AgentTerminalScreenPolicy.noticeVisible(in:)` is exhaustive over setup, running, exited and disabled private mode, the screen body consults it once above the face switch, and `noticeVisibleInEveryState` passes.
 - **AC-003**: `AgentTerminalStartPolicy.decide` refuses `privateModeOn`, `sidebarItemVisible(privateMode:)` hides the row, `AgentTerminalScreenPolicy.face` returns `disabledPrivateMode`, and `AgentTerminalSession` observes `ContentPrivacy.didChangeNotification`. `privateModeEndsARunningShell` passed in both gates.
 - **AC-004**: `git diff --stat -- AGENTS.md` prints nothing and `rg -c 'two exceptions' specs/system/010-app-fork-improvements/030-agent-terminal/003-privacy-guardrails/spec.md` prints 1.

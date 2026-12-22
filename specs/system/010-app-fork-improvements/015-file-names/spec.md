@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 15** of the Muesli app fork improvements specification. It applies the kebab-case file rule to every Swift file of the fork. It runs before the comment phases, so the swarm of those phases works on final paths and never edits a file that is being renamed. It is the costliest phase for later upstream merges, and the operator chose it knowing that.
+This is **Phase 15** of the Skilled Transcriber app fork improvements specification. It applies the kebab-case file rule to every Swift file of the fork. It runs before the comment phases, so the swarm of those phases works on final paths and never edits a file that is being renamed. It is the costliest phase for later upstream merges, and the operator chose it knowing that.
 
-**Scope Boundary**: The names of 712 Swift files under `muesli-app/`, and every place that names one of them: the package manifest, tests that open source files, build scripts, docs, CI workflows, the fork README and one reference file of this system. No type, function or other identifier is renamed. No file content changes besides those names.
+**Scope Boundary**: The names of 712 Swift files under `transcriber-app/`, and every place that names one of them: the package manifest, tests that open source files, build scripts, docs, CI workflows, the fork README and one reference file of this system. No type, function or other identifier is renamed. No file content changes besides those names.
 
 **Dependencies**:
 - Phase 013 for `kebab_names.py` and for `logic_diff.py` with `--renames`
@@ -46,7 +46,7 @@ This is **Phase 15** of the Muesli app fork improvements specification. It appli
 **Deliverables**:
 - Commit 1 on `main`: 712 moves, every one with identical content. Landed as `37f1289`
 - Commit 2 on `main`: the reference updates, `renames.json` with 712 entries and two lines of `exclusions.txt`. Landed as `737fbfe`
-- A line in the change table of `muesli-app/fork/README.md`
+- A line in the change table of `transcriber-app/fork/README.md`
 - `scratch/proof.txt`, `scratch/references.txt` and `scratch/commit.txt`. `scratch/commit.txt` holds the full id of `737fbfe` on one line, and its parent is `37f1289`
 - No new test suite. `TEST_FILTERS` in `scripts/fork.sh` still changed: it gained five suite names that a filter used to reach through an old file name, `JaroWinklerTests`, `CustomWordMatcherApplyTests`, `MeetingSummaryCapNoticeTests`, `UpdateActionRoutingTests` and `SidebarHitAreaTests`, and lost `CustomWordMatcherTests`, which matched a file name and no suite. The operator accepted this change on 2026-12-07 with `Accept all four`
 
@@ -74,7 +74,7 @@ Every Swift file but `main.swift` and `Package.swift` has a kebab-case name, eve
 
 ### Rules Applied
 - File names: kebab-case, as sk-code states for TypeScript, JavaScript and shell files (`.skilled/skills/sk-code/sk-code-skilled/references/typescript/style-guide/overview-strict-and-naming.md`, section File Names). The operator's answer to question Q2 on 2026-12-06 applies it to Swift: `Kebab-case every Swift file`.
-- Naming: "Each surface and language has a convention. Follow the convention the repository or its surface declares, and do not invent your own." (`.skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md` section 2). The fork now declares kebab-case for its Swift file names, in `muesli-app/fork/code-conventions.md`.
+- Naming: "Each surface and language has a convention. Follow the convention the repository or its surface declares, and do not invent your own." (`.skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md` section 2). The fork now declares kebab-case for its Swift file names, in `transcriber-app/fork/code-conventions.md`.
 - The exact rule is in the Design Contract of `plan.md` and in `kebab_names.py`. It has eight lines, the last one a list of brand words. Planning chose six on 2026-12-06. The operator added `IPhone` and `QoL` on 2026-12-07 with `Add iPhone and QoL`, so the list has eight words and three files are named `iphone-bridge-card.swift`, `iphone-bridge-links.swift` and `qol-tests.swift`.
 - Two names are kept because the toolchain needs them: `main.swift` and `Package.swift`. The operator named the first. The second is the SwiftPM manifest, and SwiftPM finds a package by that exact name.
 - Vendored and generated files are renamed too, since the operator's answer says every Swift file. Their content stays untouched, by the answer to question Q8.
@@ -84,7 +84,7 @@ Every Swift file but `main.swift` and `Package.swift` has a kebab-case name, eve
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ python3 -I scratchpad/v2/kebab_brand.py muesli-app   # 2026-12-06 at commit dce2325, with the six brand words
+$ python3 -I scratchpad/v2/kebab_brand.py transcriber-app   # 2026-12-06 at commit dce2325, with the six brand words
 swift files 713, kept by name 3 (main.swift, Package.swift twice), renamed 710, already kebab 0
 collisions in one folder, compared without case: 0
 collisions in one SwiftPM target: 0
@@ -93,17 +93,17 @@ case-only renames: 2 (LLM.swift, Models.swift)
 names the brand list changes: 12 (ChatGPT 4, ICloud 3, OpenAI 2, CoreML 1, LiteRT 1, RoPE 1)
 the same run without the list: 710 renamed, 0 collisions
 with the two corpus test files of the dictionary work, not committed yet that day: 715 files, 712 renamed, 0 collisions
-renames per target: MuesliNativeApp 363, MuesliTests 238, MuesliCore 61, AIElementsSwift 17, MuesliNativeAppShell 10, MuesliCLI 6, scripts 6, others 9
-$ swift build   # scratch package with qwen3-asr-config.swift and muesli-controller+dictation-formatting.swift
+renames per target: TranscriberApp 363, TranscriberTests 238, TranscriberCore 61, AIElementsSwift 17, TranscriberAppShell 10, TranscriberCLI 6, scripts 6, others 9
+$ swift build   # scratch package with qwen3-asr-config.swift and controller+dictation-formatting.swift
 Build complete. #filePath printed qwen3-asr-config.swift. Two private types of one name in two files compiled
 $ git mv Models.swift models.swift && git diff -M100% --name-status HEAD~1 HEAD   # scratch folder on this APFS disk
 R100 Models.swift models.swift
-$ git grep -n -I -o -E '[A-Za-z0-9_+]+[.]swift' -- muesli-app ':!muesli-app/fork/patches' scripts references   # filtered to the renamed base names, 2026-12-06
-262 mentions: 130 in 13 Markdown files of the app, 51 in muesli-app/fork/README.md, 43 in 13 Swift files,
+$ git grep -n -I -o -E '[A-Za-z0-9_+]+[.]swift' -- transcriber-app ':!transcriber-app/fork/patches' scripts references   # filtered to the renamed base names, 2026-12-06
+262 mentions: 130 in 13 Markdown files of the app, 51 in transcriber-app/fork/README.md, 43 in 13 Swift files,
 12 in 3 shell scripts, 10 in 5 Python scripts, 8 in 1 HTML file, 2 in 2 CI workflows, 3 in 2 reference files of this system
-$ grep -c 'Tests.swift' muesli-app/native/MuesliNative/Package.swift
+$ grep -c 'Tests.swift' transcriber-app/native/TranscriberNative/Package.swift
 1   # one sources: list that names 11 test files
-$ git grep -l '#filePath' -- 'muesli-app/*.swift' | wc -l
+$ git grep -l '#filePath' -- 'transcriber-app/*.swift' | wc -l
 12   # 19 uses in 12 files. Each takes the folder of the file or reads the file itself
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -130,22 +130,22 @@ $ git grep -l '#filePath' -- 'muesli-app/*.swift' | wc -l
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `muesli-app/native/MuesliNative/Sources` and `$T` is `muesli-app/native/MuesliNative/Tests/MuesliTests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/TranscriberNative/Sources` and `$T` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| 712 Swift files under `muesli-app/native` and `muesli-app/scripts` | Rename | Kebab-case name by the rule, content identical. Commit 1. Planning counted 710, and `013-code-conventions/scratch/counts.txt` holds 715 Swift files |
-| `muesli-app/native/MuesliNative/Package.swift` | Modify | The eleven test file names in the `sources:` list. Commit 2 |
+| 712 Swift files under `transcriber-app/native` and `transcriber-app/scripts` | Rename | Kebab-case name by the rule, content identical. Commit 1. Planning counted 710, and `013-code-conventions/scratch/counts.txt` holds 715 Swift files |
+| `transcriber-app/native/TranscriberNative/Package.swift` | Modify | The eleven test file names in the `sources:` list. Commit 2 |
 | 13 Swift files that name another file in a string or a comment | Modify | The file name only. Four of them are the suites that read source files |
-| 8 scripts under `muesli-app/scripts`, 2 CI workflows and 1 HTML file | Modify | The file name only |
-| 13 Markdown files under `muesli-app/` | Modify | The file name only, 130 mentions |
-| `muesli-app/fork/conversion/renames.json` | Modify | 712 entries, old path to new path |
-| `muesli-app/fork/conversion/exclusions.txt` | Modify | Two file lines get their new names |
-| `muesli-app/fork/README.md` | Modify | 51 mentions and one line in the change table |
+| 8 scripts under `transcriber-app/scripts`, 2 CI workflows and 1 HTML file | Modify | The file name only |
+| 13 Markdown files under `transcriber-app/` | Modify | The file name only, 130 mentions |
+| `transcriber-app/fork/conversion/renames.json` | Modify | 712 entries, old path to new path |
+| `transcriber-app/fork/conversion/exclusions.txt` | Modify | Two file lines get their new names |
+| `transcriber-app/fork/README.md` | Modify | 51 mentions and one line in the change table |
 | `references/data-model.md` | Modify | The mentions of app source files |
 | `references/history-and-open-items.md` | Modify | One new dated line. Old lines stay |
 | `scripts/fork.sh` | Modify | Not in the plan. `TEST_FILTERS` gained five suite names and lost `CustomWordMatcherTests`. Commit 2 |
-| `muesli-app/fork/conversion/kebab_names.py`, `test_kebab_names.py`, `README.md` | Modify | Not in the plan. The brand list gained `IPhone` and `QoL`. Commit 2 |
+| `transcriber-app/fork/conversion/kebab_names.py`, `test_kebab_names.py`, `README.md` | Modify | Not in the plan. The brand list gained `IPhone` and `QoL`. Commit 2 |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -160,7 +160,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-001 | Commit 1 holds only renames with identical content: `git show -M100% --name-status --format=` lists 712 lines, each starting with `R100`. The planned count was 710. |
 | REQ-002 | No Swift file but `main.swift` and `Package.swift` has a capital letter or an underscore in its base name. |
-| REQ-003 | `logic_diff.py` over both commits with the rename map prefixed by `muesli-app/`, on `muesli-app/native` and `muesli-app/scripts`, lists only the workflow `swift.yml`, which it compares byte for byte, and `ForkQueryPlanTests.swift`, whose built file name follows the rename. It prints `logic_changes=2`. The planned wording was `logic_changes=0`, and the operator accepted the change on 2026-12-07. |
+| REQ-003 | `logic_diff.py` over both commits with the rename map prefixed by `transcriber-app/`, on `transcriber-app/native` and `transcriber-app/scripts`, lists only the workflow `swift.yml`, which it compares byte for byte, and `ForkQueryPlanTests.swift`, whose built file name follows the rename. It prints `logic_changes=2`. The planned wording was `logic_changes=0`, and the operator accepted the change on 2026-12-07. |
 | REQ-004 | Every line that `kebab_names.py refs` finds outside the dated timeline sits in a file that holds old names by design: the map, a test fixture, the delta file, tool tests, rule examples and the outside library `LLM.swift`. `dangling` adds only `CustomWordMatcher.swift` and `LLM.swift` to the count it printed before the phase. The planned wording was a count of 0 and the same `dangling` count, and the operator accepted the change on 2026-12-07. |
 | REQ-005 | The whole filter list passes from the tree with the baseline counts, `bash scripts/fork.sh build` ends with its `ok` line and `delta_check` prints `delta=same`. |
 
@@ -181,8 +181,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `git ls-files 'muesli-app/*.swift' | sed 's#.*/##' | grep -vxE 'main\.swift|Package\.swift' | grep -c '[A-Z_]'` prints 0.
-- **SC-002**: `git log --follow --oneline -- muesli-app/native/MuesliNative/Sources/MuesliNativeApp/muesli-controller.swift | wc -l` prints more than 2, so the history of the largest file reads through the rename.
+- **SC-001**: `git ls-files 'transcriber-app/*.swift' | sed 's#.*/##' | grep -vxE 'main\.swift|Package\.swift' | grep -c '[A-Z_]'` prints 0.
+- **SC-002**: `git log --follow --oneline -- transcriber-app/native/TranscriberNative/Sources/TranscriberApp/controller.swift | wc -l` prints more than 2, so the history of the largest file reads through the rename.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -222,7 +222,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: EDGE CASES
 
 - Empty input: a file that already has its kebab-case name is not in the map. Planning found none.
-- Maximum input: 363 files move in the folder `Sources/MuesliNativeApp` alone.
+- Maximum input: 363 files move in the folder `Sources/TranscriberApp` alone.
 - Failure path: a collision makes `kebab_names.py check` end with `collisions=<n>` and exit 1, and no file moves.
 <!-- /ANCHOR:edge-cases -->
 

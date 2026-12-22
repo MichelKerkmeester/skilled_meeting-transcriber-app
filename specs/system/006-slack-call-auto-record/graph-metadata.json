@@ -13,17 +13,17 @@
   "derived": {
     "trigger_phrases": [
       "slack call auto record",
-      "fork muesli so a detected slack huddle starts",
+      "fork Skilled Transcriber so a detected slack huddle starts",
       "auto_record_detected_meeting_platforms",
-      "muesli huddle recording without a click",
-      "muesli fork auto-record-detected",
+      "Skilled Transcriber huddle recording without a click",
+      "Skilled Transcriber fork auto-record-detected",
       "slack call auto record plan",
-      "fork muesli auto record detected meeting",
-      "muesli fork build and install",
+      "fork Skilled Transcriber auto record detected meeting",
+      "Skilled Transcriber fork build and install",
       "slack huddle recording without a click",
       "slack call auto record tasks",
-      "fork muesli detected huddle recording",
-      "muesli fork build install rollback"
+      "fork Skilled Transcriber detected huddle recording",
+      "Skilled Transcriber fork build install rollback"
     ],
     "key_topics": [
       "slack",
@@ -31,13 +31,13 @@
       "auto",
       "record",
       "fork",
-      "muesli",
+      "skilled",
+      "transcriber",
       "detected",
       "huddle",
       "starts",
       "recording",
-      "without",
-      "click"
+      "without"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -47,11 +47,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      "implementation-summary.md",
-      "references/system-map.md",
-      "references/history-and-open-items.md",
-      "scratch/fork-source.diff",
-      "scripts/status.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -91,37 +87,19 @@
         "source": "derived"
       },
       {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork-source.diff",
-        "kind": "file",
-        "path": "scratch/fork-source.diff",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Fork Muesli",
+        "name": "Fork Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -133,19 +111,13 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement Muesli",
+        "name": "Problem Statement Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
         "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -169,12 +141,6 @@
         "source": "derived"
       },
       {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Notation",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -187,21 +153,51 @@
         "source": "derived"
       },
       {
-        "name": "Muesli Meeting Transcriptions",
+        "name": "Skilled Transcriber Meeting Transcriptions",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
       },
       {
-        "name": "App Intents",
+        "name": "Acceptance Criteria",
         "kind": "proper_noun",
-        "path": "tasks.md",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "Muesli 0.8.6 detects a Slack call and shows a \"Meeting detected\" pop-up for about 15 seconds, and the recording starts only when the operator clicks the button",
+    "causal_summary": "Skilled Transcriber 0.8.6 detects a Slack call and shows a \"Meeting detected\" pop-up for about 15 seconds, and the recording starts only when the operator clicks the button",
     "created_at": "2026-12-04T12:06:19Z",
-    "last_save_at": "2026-12-14T19:59:16.492Z",
+    "last_save_at": "2026-12-21T23:50:51.243Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,15 +208,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d5933db27a6b56e3da291991e552e505f873ca2c09600db922dd5377d46fb86",
+    "source_fingerprint": "sha256:0ea4991cc9c729b967572491cab6ea12cb90ac19085685274a1eca76829b3acd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7bcde5e1ff5cbb4d9f3dc1d04d26cac784d048bc664217976554555aec45f4be",
-      "plan.md": "bef29f59d0972981b20e7e99eec3cf69f931868f794e053a70f4105eb9db996d",
-      "tasks.md": "963408b2f7039e5ab5b567afb9cc9a9f1dfd1af4a9aff2f7e1f8c74889b1e83d",
-      "decision-record.md": "1357cbf077014a3ac6cbf17ab366f87f596b1ab992ef51e00464e89dba6947c3",
-      "implementation-summary.md": "889e2d85350394218e6520ae07a98d8bd5ffe61dac8af43e20cea7d243e2a842"
+      "spec.md": "327d5a5f1de96d8660442ec311a21b8d72b3a020b879fb5e1437138d5cef23bf",
+      "plan.md": "c0a9068fac6d4ee66cef2ba82119eb6bf7dc05b8990e737ec9f659307c7668fd",
+      "tasks.md": "f224f2366bed0b511a698f13c28c8eac74addcdd1b94ac9616401f8272a4d87c",
+      "decision-record.md": "c1fc4075b9113af8f1ee27b04ebc6ba6042aedeabc6b6ab09b6d164ecb45ec82",
+      "implementation-summary.md": "51bec806fb86ca7f12c7234920a1128c4ad5a2b3cef587fb858d2e463c08eb4b"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -41,7 +41,12 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/native/sources/native-app/shortcuts-table-layout.swift",
+      "app/native/sources/native-app/shortcuts-view.swift",
+      "app/native/tests/transcriber-tests/shortcuts-table-tests.swift",
+      "app/feature-catalog/app-shell/shortcuts-screen.md",
+      "app/manual-testing-playbook/app-shell/shortcuts-screen.md"
     ],
     "entities": [
       {
@@ -72,6 +77,30 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "shortcuts-table-layout.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/shortcuts-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "shortcuts-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/shortcuts-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "shortcuts-table-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/shortcuts-table-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "shortcuts-screen.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/shortcuts-screen.md",
         "source": "derived"
       },
       {
@@ -163,35 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Shortcuts was a column of cards, one per feature, each with a badge, a \"Change…\" button, a switch and its own captions",
     "created_at": "2026-12-12T16:40:00.000Z",
-    "last_save_at": "2026-12-18T19:59:19.546Z",
+    "last_save_at": "2026-12-21T23:51:01.317Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,13 +206,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:aa52b3ccdaba256fd033c9a2bda2defd4b3f81b95433a4616d3363507f2bdedb",
+    "source_fingerprint": "sha256:74d74c2ebcaf0340ec199a757616f49fe0bbb1393a33df6141a78df650c68820",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4cddb5a1648062c25a1d0b819c47f9bad903c3dd50f3c454b22201354fdbce20",
-      "plan.md": "7a8ac6bd9a62ff62bbaaf2e0a86f2fb9d1b63bf2e5f94be6bba39c7751fcbd94",
-      "tasks.md": "8cc0e1f9bcf5d5597f2e91fb25f4f07bbde88d66c0ab8e3bb08bc3c24fc21880",
-      "implementation-summary.md": "efc5e23395eb83b25fd3f439cf5b0d051e53f5c0b29b03f8fed9c581e9fdc3d7"
+      "spec.md": "90f9ebb3e3851f1b0837d560ba8e4b4dd8c417062e17db34804687ccf7f12a2b",
+      "plan.md": "728c7823f34f78b42f575e6b1707fdd4ea4082ff898b18a3df314ecf76f8f714",
+      "tasks.md": "97b266a836f9c8ae607d11a36b94ad4fe45471cb7482873d914193a564755871",
+      "implementation-summary.md": "38deba735e6ce61b17a92e1c5924d92e624fa45a7218b8fbca09ae22c08f9b23"
     },
     "last_active_child_id": null,
     "last_active_at": null

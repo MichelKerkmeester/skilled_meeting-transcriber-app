@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Muesli app improvement research"
+title: "Tasks: Skilled Transcriber app improvement research"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "app improvement research tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Muesli app improvement research
+# Tasks: Skilled Transcriber app improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 

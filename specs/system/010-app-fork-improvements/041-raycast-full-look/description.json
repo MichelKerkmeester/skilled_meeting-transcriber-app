@@ -1,9 +1,9 @@
 {
   "specFolder": "system/010-app-fork-improvements/041-raycast-full-look",
-  "description": "Make muesli's Dark appearance read as Raycast: neutral accent, no presets, rationed color, Inter, pinned sidebar",
+  "description": "Make Skilled Transcriber's Dark appearance read as Raycast: neutral accent, no presets, rationed color, Inter, pinned sidebar",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "accent",
     "neutral",
     "inter",
@@ -16,7 +16,7 @@
   "folderSlug": "raycast-full-look",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

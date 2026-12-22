@@ -3,7 +3,7 @@
   "description": "The Chat page still looked like the old document pages: a centered Chat and Terminal switch above a second header row, a large \"Chat\" page title",
   "keywords": [
     "raycast",
-    "muesli",
+    "Skilled Transcriber",
     "chat",
     "composer",
     "key cap",
@@ -15,7 +15,7 @@
   "folderSlug": "raycast-layout-chat",
   "parentChain": [
     "personal",
-    "muesli",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

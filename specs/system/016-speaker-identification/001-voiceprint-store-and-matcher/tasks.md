@@ -30,10 +30,10 @@ Rules for the build, which phases 2 and 3 reuse:
 - **Stage 2 only.** The operator answered Q1 to Q5 on 2026-12-08. No task here runs before a new brief starts the build.
 - **Worker routes.** At most 4 slices run on the `go` route at once, pi with `opencode-go/deepseek-v4.1-flash` and `--thinking max`. The rest of a wave runs on `vibe`. On a `429`, `go` drops to 2 and the overflow moves to `vibe`. Never more than 4 on `go`.
 - **Code only in slice copies, landed into the build worktree.** Never in the main tree. Nothing is committed, pushed or merged in this phase.
-- **One file, one slice.** `plan.md` assigns every file. The orchestrator alone edits `scripts/fork.sh` and the three files in `muesli-app/fork/`.
-- **The worktree has its own cache.** Every `gate` and build uses `C` below, never `~/Library/Caches/muesli-fork`, which the main tree's convention phases use.
+- **One file, one slice.** `plan.md` assigns every file. The orchestrator alone edits `scripts/fork.sh` and the three files in `transcriber-app/fork/`.
+- **The worktree has its own cache.** Every `gate` and build uses `C` below, never `~/Library/Caches/transcriber-fork`, which the main tree's convention phases use.
 - **A slice lands only after the six checks of `plan.md`.** Exit status alone is never the verdict.
-- **Never run `fork.sh install`.** Never read `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`. Tests use synthetic vectors and names such as `person-a`.
+- **Never run `fork.sh install`.** Never read `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`. Tests use synthetic vectors and names such as `person-a`.
 - **Stop instead of guessing.** A Verify that prints something else marks the task `[B]` with the output.
 
 Run from the repository root with bash:
@@ -41,16 +41,16 @@ Run from the repository root with bash:
 ```bash
 P="$PWD/specs/system/016-speaker-identification"   # absolute, because land_slice runs git -C "$WT"
 WT="$PWD/.worktrees/001-speaker-identification"
-S=muesli-app/native/muesli-native/sources
-T=muesli-app/native/muesli-native/tests/muesli-tests
-C="$HOME/Library/Caches/muesli-fork-015"
+S=transcriber-app/native/sources
+T=transcriber-app/native/tests/transcriber-tests
+C="$HOME/Library/Caches/transcriber-fork-015"
 PH=001-voiceprint-store-and-matcher   # the phase folder being worked: 001, 002 or 003
-SL=/private/tmp/muesli-015/slices
+SL=/private/tmp/Skilled Transcriber-015/slices
 
 gate() {
   mkdir -p "$C/src"
-  rsync -a --delete --filter='P native/muesli-native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-$WT/muesli-app}/" "$C/src/" || return 1
-  swift test --package-path "$C/src/native/muesli-native" --scratch-path "${3:-$C/spm/test}" --filter "$1" > "$C/gate-last.log" 2>&1
+  rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-$WT/transcriber-app}/" "$C/src/" || return 1
+  swift test --package-path "$C/src/native" --scratch-path "${3:-$C/spm/test}" --filter "$1" > "$C/gate-last.log" 2>&1
   gate_rc=$?
   grep -E ': error:|recorded an issue|Test .* failed after' "$C/gate-last.log" | sort -u | head -n 40
   tail -n 1 "$C/gate-last.log"
@@ -64,9 +64,9 @@ gate_list() {
 
 slice_copy() {
   rm -rf "$SL/$1" && mkdir -p "$SL/$1" &&
-    rsync -a "$WT/muesli-app" "$WT/scripts" "$SL/$1/" &&
+    rsync -a "$WT/transcriber-app" "$WT/scripts" "$SL/$1/" &&
     git -C "$SL/$1" init -q && git -C "$SL/$1" add -A -f &&
-    git -C "$SL/$1" -c user.name=muesli-fork -c user.email=muesli-fork@localhost commit -qm base
+    git -C "$SL/$1" -c user.name=transcriber-fork -c user.email=transcriber-fork@localhost commit -qm base
 }
 
 slice_files() {
@@ -98,28 +98,28 @@ land_slice() {
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T005 [P] Slice 1A: write the matcher (`S/muesli-core/speaker-voiceprint-matcher.swift`). Verify: the six handback checks of `plan.md` pass for `$SL/1A`. Evidence: 1A landed as `scratch/land-1A.diff` and its gate passed.
-- [x] T006 [P] Slice 1A: write the matcher matrix tests (`T/speaker-voiceprint-matcher-tests.swift`). Verify: `gate SpeakerVoiceprintMatcherTests "$SL/1A/muesli-app" "$C/spm/1A"` prints `gate exit=0` and the log names at least 12 tests. Evidence: SpeakerVoiceprintMatcherTests ran 18 tests and passed, gate exit=0.
-- [x] T007 [P] Slice 1B: write the store extension and migration, `speakerDisplayNames(meetingID:)` included (`S/muesli-core/speaker-identity-store.swift`). Verify: the handback checks pass for `$SL/1B`. Evidence: 1B landed as `scratch/land-1B.diff`. Its gate passed with 1A overlaid.
-- [x] T008 [P] Slice 1B: add the five call sites (`S/muesli-core/dictation-store.swift`). Verify: `git -C "$SL/1B" diff -U0 HEAD -- $S/muesli-core/dictation-store.swift | grep '^+[^+]' | grep -c -E 'migrateSpeakerIdentity|deleteSpeakerRows|clearSpeakerRows|moveSpeakerRows|restoreSpeakerRows'` prints 5. Evidence: the dictation-store hunk of `scratch/land-1B.diff` adds 5 matching lines.
-- [x] T009 [P] Slice 1B: document the four tables (`muesli-app/database-schema.md`). Verify: `rg -c 'meeting_speaker_voiceprints|meeting_speaker_assignments|meeting_speaker_rejections|meeting_people_merge_speaker_rows' "$SL/1B/muesli-app/database-schema.md"` prints at least 4. Evidence: the schema hunk of `scratch/land-1B.diff` names the four tables in 5 added lines.
-- [x] T010 [P] Slice 1B: write the store tests, merge and undo and clear included, and a display-name case: an applied row resolves to the person's display name, a suggested row does not, a forgotten voice or an undone assignment drops out of the map (`T/speaker-identity-store-tests.swift`). Verify: `gate "SpeakerIdentityStoreTests|MeetingParticipantStoreTests" "$SL/1B/muesli-app" "$C/spm/1B"` prints `gate exit=0`. Evidence: 31 tests in 2 suites passed, gate exit=0. The test brief was written by the orchestrator after a redispatch.
-- [x] T011 [P] Slice 1C: write the accumulator (`S/muesli-native-app/speaker-print-accumulator.swift`). Verify: the handback checks pass for `$SL/1C`. Evidence: 1C landed as `scratch/land-1C.diff` and its gate passed.
-- [x] T012 [P] Slice 1C: feed it from the session (`S/muesli-native-app/meeting-recording-transcriber.swift`). Verify: `gate "SpeakerPrintAccumulatorTests|MeetingRecordingTranscriberTests" "$SL/1C/muesli-app" "$C/spm/1C"` prints `gate exit=0`. Evidence: 24 tests in 2 suites passed, gate exit=0.
+- [x] T005 [P] Slice 1A: write the matcher (`S/transcriber-core/speaker-voiceprint-matcher.swift`). Verify: the six handback checks of `plan.md` pass for `$SL/1A`. Evidence: 1A landed as `scratch/land-1A.diff` and its gate passed.
+- [x] T006 [P] Slice 1A: write the matcher matrix tests (`T/speaker-voiceprint-matcher-tests.swift`). Verify: `gate SpeakerVoiceprintMatcherTests "$SL/1A/transcriber-app" "$C/spm/1A"` prints `gate exit=0` and the log names at least 12 tests. Evidence: SpeakerVoiceprintMatcherTests ran 18 tests and passed, gate exit=0.
+- [x] T007 [P] Slice 1B: write the store extension and migration, `speakerDisplayNames(meetingID:)` included (`S/transcriber-core/speaker-identity-store.swift`). Verify: the handback checks pass for `$SL/1B`. Evidence: 1B landed as `scratch/land-1B.diff`. Its gate passed with 1A overlaid.
+- [x] T008 [P] Slice 1B: add the five call sites (`S/transcriber-core/dictation-store.swift`). Verify: `git -C "$SL/1B" diff -U0 HEAD -- $S/transcriber-core/dictation-store.swift | grep '^+[^+]' | grep -c -E 'migrateSpeakerIdentity|deleteSpeakerRows|clearSpeakerRows|moveSpeakerRows|restoreSpeakerRows'` prints 5. Evidence: the dictation-store hunk of `scratch/land-1B.diff` adds 5 matching lines.
+- [x] T009 [P] Slice 1B: document the four tables (`transcriber-app/database-schema.md`). Verify: `rg -c 'meeting_speaker_voiceprints|meeting_speaker_assignments|meeting_speaker_rejections|meeting_people_merge_speaker_rows' "$SL/1B/transcriber-app/database-schema.md"` prints at least 4. Evidence: the schema hunk of `scratch/land-1B.diff` names the four tables in 5 added lines.
+- [x] T010 [P] Slice 1B: write the store tests, merge and undo and clear included, and a display-name case: an applied row resolves to the person's display name, a suggested row does not, a forgotten voice or an undone assignment drops out of the map (`T/speaker-identity-store-tests.swift`). Verify: `gate "SpeakerIdentityStoreTests|MeetingParticipantStoreTests" "$SL/1B/transcriber-app" "$C/spm/1B"` prints `gate exit=0`. Evidence: 31 tests in 2 suites passed, gate exit=0. The test brief was written by the orchestrator after a redispatch.
+- [x] T011 [P] Slice 1C: write the accumulator (`S/native-app/speaker-print-accumulator.swift`). Verify: the handback checks pass for `$SL/1C`. Evidence: 1C landed as `scratch/land-1C.diff` and its gate passed.
+- [x] T012 [P] Slice 1C: feed it from the session (`S/native-app/meeting-recording-transcriber.swift`). Verify: `gate "SpeakerPrintAccumulatorTests|MeetingRecordingTranscriberTests" "$SL/1C/transcriber-app" "$C/spm/1C"` prints `gate exit=0`. Evidence: 24 tests in 2 suites passed, gate exit=0.
 - [x] T013 [P] Slice 1C: write the accumulator tests, the 10,000-segment memory case and the key-equality case included (`T/speaker-print-accumulator-tests.swift`). Verify: the log of T012 lists both test names. Evidence: `scratch/land-1C.diff` holds the ten thousand segments case and the key-equality case. The gate log was not kept.
-- [x] T014 [P] Slice 1D: add the config fields (`S/muesli-native-app/models.swift`). Verify: the handback checks pass for `$SL/1D`. Evidence: 1D landed as `scratch/land-1D.diff` and its gate passed.
-- [x] T015 [P] Slice 1D: add the three manual-only toggles (`S/muesli-native-app/muesli-settings-definitions.swift`, `S/muesli-native-app/settings-view.swift`, one brief each). Verify: `gate "SpeakerIdentitySettingsTests|ComputerUseSettingsTests|AppConfigTests" "$SL/1D/muesli-app" "$C/spm/1D"` prints `gate exit=0`. Evidence: SpeakerIdentitySettingsTests with three settings neighbours ran 94 tests in 4 suites, gate exit=0.
+- [x] T014 [P] Slice 1D: add the config fields (`S/native-app/models.swift`). Verify: the handback checks pass for `$SL/1D`. Evidence: 1D landed as `scratch/land-1D.diff` and its gate passed.
+- [x] T015 [P] Slice 1D: add the three manual-only toggles (`S/native-app/settings-definitions.swift`, `S/native-app/settings-view.swift`, one brief each). Verify: `gate "SpeakerIdentitySettingsTests|ComputerUseSettingsTests|AppConfigTests" "$SL/1D/transcriber-app" "$C/spm/1D"` prints `gate exit=0`. Evidence: SpeakerIdentitySettingsTests with three settings neighbours ran 94 tests in 4 suites, gate exit=0.
 - [x] T016 [P] Slice 1D: write the settings tests: old config decode to the placeholder values, the three switches on by default, voice mutation refused (`T/speaker-identity-settings-tests.swift`). Verify: the log of T015 lists `SpeakerIdentitySettingsTests`. Evidence: SpeakerIdentitySettingsTests is one of the 4 passing suites. The test brief was written by the orchestrator after a redispatch.
 - [x] T017 Land wave 1 and add its four suites plus `MeetingParticipantStoreTests` to the gate list (`scripts/fork.sh`). Verify: `land_slice 1A`, `1B`, `1C`, `1D` each print `landed`, then `gate "$(gate_list)"` prints `gate exit=0`. Evidence: the whole gate after wave 1 ran 967 tests in 48 suites and passed, gate exit=0.
-- [x] T018 Refresh the copies 1E and 1F from the landed worktree (`$SL/1E`, `$SL/1F`). Verify: `slice_copy 1E && slice_copy 1F` exits 0 and `rg -l SpeakerVoiceprintMatcher "$SL/1E/muesli-app"` lists the matcher file. Evidence: 1E and 1F landed on top of wave 1 and the whole gate passed after them. The rg output was not recorded.
-- [x] T019 [P] Slice 1E: add the prints variant and its passthrough (`S/muesli-native-app/transcription-runtime.swift`). Verify: the handback checks pass for that brief. Evidence: 1E landed as `scratch/land-1E.diff` and its gate passed.
-- [x] T020 [P] Slice 1E: make the label map visible (`S/muesli-native-app/transcript-formatter.swift`). Verify: the diff of that file is one changed line. Evidence: the formatter hunk of `scratch/land-1E.diff` changes one line, it drops `private` on `speakerLabelMap`.
-- [x] T021 [P] Slice 1E: write the capture (`S/muesli-native-app/speaker-identity-capture.swift`). Verify: the handback checks pass for that brief. Evidence: part of 1E, whose gate passed.
-- [x] T022 [P] Slice 1E: carry prints out of the stop path (`S/muesli-native-app/meeting-session.swift`). Verify: the handback checks pass for that brief. Evidence: part of 1E, whose gate passed. The hunk is 18 added lines against about 12 planned, so prints survive the resume override.
-- [x] T023 [P] Slice 1E: call the capture after save and after import (`S/muesli-native-app/muesli-controller.swift`, `S/muesli-native-app/audio-file-import-controller.swift`, one brief each). Verify: the handback checks pass for both. Evidence: part of 1E, whose gate passed. Re-transcription through `diarizeRecordedAudio` in the controller stores no prints.
-- [x] T024 [P] Slice 1E: write the capture tests: labels match the formatted transcript, a default config stores prints and applies a name at or above the automatic floor, a score between the floors writes `suggested`, voice memory off stores nothing, a locked label is untouched, automatic naming off writes `suggested` even above the automatic floor (`T/speaker-identity-capture-tests.swift`). Verify: `gate "SpeakerIdentityCaptureTests|TranscriptFormatterTests|MeetingRecordingTranscriberTests" "$SL/1E/muesli-app" "$C/spm/1E"` prints `gate exit=0`. Evidence: capture with formatter, transcriber, import and hook neighbours ran 81 tests in 5 suites, gate exit=0.
-- [x] T025 [P] Slice 1F: write the privacy tests over the sync record, Markdown export, CLI JSON, the summary prompt and the insights telemetry payload: no vector bytes, no base64 of a vector and no voice field in any of them. Names are not asserted absent, because phase 2 resolves them on export, the CLI and summary input (`T/speaker-identity-privacy-tests.swift`). Verify: `gate SpeakerIdentityPrivacyTests "$SL/1F/muesli-app" "$C/spm/1F"` prints `gate exit=0`, and the suite fails when one assertion is inverted. Evidence: 6 tests in 1 suite passed. With one assertion inverted it failed (gate exit=1, 3 tests), then passed restored.
-- [x] T026 Land wave 2 and add its two suites to the gate list, the feature row and the marker (`scripts/fork.sh`, `muesli-app/fork/features.tsv`, `muesli-app/fork/markers.json`, `muesli-app/fork/README.md`). Verify: `land_slice 1E` and `land_slice 1F` print `landed`, and `gate_list | tr '|' '\n' | grep -c -E '^Speaker'` prints 6. Evidence: TEST_FILTERS gained 7 suites, 6 named Speaker plus MeetingParticipantStoreTests. The feature row `speaker-identification 0017`, the marker and the README row are in place.
+- [x] T018 Refresh the copies 1E and 1F from the landed worktree (`$SL/1E`, `$SL/1F`). Verify: `slice_copy 1E && slice_copy 1F` exits 0 and `rg -l SpeakerVoiceprintMatcher "$SL/1E/transcriber-app"` lists the matcher file. Evidence: 1E and 1F landed on top of wave 1 and the whole gate passed after them. The rg output was not recorded.
+- [x] T019 [P] Slice 1E: add the prints variant and its passthrough (`S/native-app/transcription-runtime.swift`). Verify: the handback checks pass for that brief. Evidence: 1E landed as `scratch/land-1E.diff` and its gate passed.
+- [x] T020 [P] Slice 1E: make the label map visible (`S/native-app/transcript-formatter.swift`). Verify: the diff of that file is one changed line. Evidence: the formatter hunk of `scratch/land-1E.diff` changes one line, it drops `private` on `speakerLabelMap`.
+- [x] T021 [P] Slice 1E: write the capture (`S/native-app/speaker-identity-capture.swift`). Verify: the handback checks pass for that brief. Evidence: part of 1E, whose gate passed.
+- [x] T022 [P] Slice 1E: carry prints out of the stop path (`S/native-app/meeting-session.swift`). Verify: the handback checks pass for that brief. Evidence: part of 1E, whose gate passed. The hunk is 18 added lines against about 12 planned, so prints survive the resume override.
+- [x] T023 [P] Slice 1E: call the capture after save and after import (`S/native-app/controller.swift`, `S/native-app/audio-file-import-controller.swift`, one brief each). Verify: the handback checks pass for both. Evidence: part of 1E, whose gate passed. Re-transcription through `diarizeRecordedAudio` in the controller stores no prints.
+- [x] T024 [P] Slice 1E: write the capture tests: labels match the formatted transcript, a default config stores prints and applies a name at or above the automatic floor, a score between the floors writes `suggested`, voice memory off stores nothing, a locked label is untouched, automatic naming off writes `suggested` even above the automatic floor (`T/speaker-identity-capture-tests.swift`). Verify: `gate "SpeakerIdentityCaptureTests|TranscriptFormatterTests|MeetingRecordingTranscriberTests" "$SL/1E/transcriber-app" "$C/spm/1E"` prints `gate exit=0`. Evidence: capture with formatter, transcriber, import and hook neighbours ran 81 tests in 5 suites, gate exit=0.
+- [x] T025 [P] Slice 1F: write the privacy tests over the sync record, Markdown export, CLI JSON, the summary prompt and the insights telemetry payload: no vector bytes, no base64 of a vector and no voice field in any of them. Names are not asserted absent, because phase 2 resolves them on export, the CLI and summary input (`T/speaker-identity-privacy-tests.swift`). Verify: `gate SpeakerIdentityPrivacyTests "$SL/1F/transcriber-app" "$C/spm/1F"` prints `gate exit=0`, and the suite fails when one assertion is inverted. Evidence: 6 tests in 1 suite passed. With one assertion inverted it failed (gate exit=1, 3 tests), then passed restored.
+- [x] T026 Land wave 2 and add its two suites to the gate list, the feature row and the marker (`scripts/fork.sh`, `transcriber-app/fork/features.tsv`, `transcriber-app/fork/markers.json`, `transcriber-app/fork/README.md`). Verify: `land_slice 1E` and `land_slice 1F` print `landed`, and `gate_list | tr '|' '\n' | grep -c -E '^Speaker'` prints 6. Evidence: TEST_FILTERS gained 7 suites, 6 named Speaker plus MeetingParticipantStoreTests. The feature row `speaker-identification 0017`, the marker and the README row are in place.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -128,8 +128,8 @@ land_slice() {
 ## Phase 3: Verification
 
 - [x] T027 Run the whole gate in the worktree (`scratch/gate-final.txt`). Verify: `gate "$(gate_list)"` prints `gate exit=0`, N and M exceed the baseline of T001 by this phase's tests, and no baseline test name is missing from the log. Evidence: 981 tests in 50 suites passed, gate exit=0, no baseline test name missing. Recorded in `scratch/evidence.md`, not in a separate `gate-final.txt`.
-- [x] T028 Build the app from the worktree with its own cache (`scratch/build.txt`). Verify: `(cd "$WT" && MUESLI_FORK_CACHE="$C" bash scripts/fork.sh build)` ends with a line that starts with `ok`. Evidence: the build printed `ok .../muesli-fork-015/stage/Muesli.app` with its checks. Recorded in `scratch/evidence.md`.
-- [x] T029 Run the convention and hygiene checks on the phase diff (`scratch/hygiene.txt`). Verify: new files report no violation, changed files are not above `scratch/convention-baseline.txt`, and `git -C "$WT" diff | grep '^+' | grep -c -E 'ADR-|REQ-|T0[0-9]{2}|specs/|@[a-z0-9-]+\.[a-z]'` prints 0. Evidence: convention_check over the worktree `muesli-app` reports violations=0. The id grep over the added lines of the parent `scratch/checkpoints/phase-1.patch` prints 0.
+- [x] T028 Build the app from the worktree with its own cache (`scratch/build.txt`). Verify: `(cd "$WT" && TRANSCRIBER_FORK_CACHE="$C" bash scripts/fork.sh build)` ends with a line that starts with `ok`. Evidence: the build printed `ok .../transcriber-fork-015/stage/Skilled Transcriber.app` with its checks. Recorded in `scratch/evidence.md`.
+- [x] T029 Run the convention and hygiene checks on the phase diff (`scratch/hygiene.txt`). Verify: new files report no violation, changed files are not above `scratch/convention-baseline.txt`, and `git -C "$WT" diff | grep '^+' | grep -c -E 'ADR-|REQ-|T0[0-9]{2}|specs/|@[a-z0-9-]+\.[a-z]'` prints 0. Evidence: convention_check over the worktree `transcriber-app` reports violations=0. The id grep over the added lines of the parent `scratch/checkpoints/phase-1.patch` prints 0.
 - [x] T030 Update the phase docs and the parent map (`implementation-summary.md`, `../spec.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$P" --strict --recursive` prints `RESULT: PASSED`. Phase docs updated and the phase validates. The parent map in `../spec.md` now shows phase 1 built in the worktree, and the parent and all three phases print `RESULT: PASSED` on 2026-12-08.
 <!-- /ANCHOR:phase-3 -->
 
@@ -140,7 +140,7 @@ land_slice() {
 
 The operator's answers of 2026-12-08 were built in round 3. The source of truth is `../scratch/round3/evidence.md`. Nothing is committed.
 
-- [x] T031 Capture prints on re-transcription and re-match by voice, never by label (`S/muesli-native-app/speaker-retranscription-remap.swift`, `S/muesli-native-app/speaker-retranscription-naming.swift`, parent ADR-007). Verify: the suites "Speaker retranscription remap" and "Speaker retranscription naming" pass in the whole gate. Evidence: re-transcription captures prints with route `mixed`. Automatic names are recomputed. A confirmed or locked name stays only on the label whose print matches that person at or above the automatic floor with the margin, else it becomes a suggestion, else it is dropped and counted. Suites "Speaker retranscription remap" (11) and "Speaker retranscription naming" (8). Review fixes P1-1 (re-plan after save), P1-4 (voice memory off keeps no prints), P1-5 (rejections follow a split voice) and P2-3 (empty prints keep rows) landed. The whole gate after the review fixes printed `Test run with 1203 tests in 75 suites passed`, gate exit=0 (`../scratch/round3/evidence.md`). Open: P1-3, a re-transcription gives prints new row ids, so an older merge undo misses that meeting.
+- [x] T031 Capture prints on re-transcription and re-match by voice, never by label (`S/native-app/speaker-retranscription-remap.swift`, `S/native-app/speaker-retranscription-naming.swift`, parent ADR-007). Verify: the suites "Speaker retranscription remap" and "Speaker retranscription naming" pass in the whole gate. Evidence: re-transcription captures prints with route `mixed`. Automatic names are recomputed. A confirmed or locked name stays only on the label whose print matches that person at or above the automatic floor with the margin, else it becomes a suggestion, else it is dropped and counted. Suites "Speaker retranscription remap" (11) and "Speaker retranscription naming" (8). Review fixes P1-1 (re-plan after save), P1-4 (voice memory off keeps no prints), P1-5 (rejections follow a split voice) and P2-3 (empty prints keep rows) landed. The whole gate after the review fixes printed `Test run with 1203 tests in 75 suites passed`, gate exit=0 (`../scratch/round3/evidence.md`). Open: P1-3, a re-transcription gives prints new row ids, so an older merge undo misses that meeting.
 <!-- /ANCHOR:round-3 -->
 
 ---
@@ -195,7 +195,7 @@ The operator's answers of 2026-12-08 were built in round 3. The source of truth 
 - [x] CHK-010 [P0] New files report no convention violation, changed files stay at their baseline. convention_check violations=0
 - [ ] CHK-011 [P0] The build shows no new warning in a new file
 - [ ] CHK-012 [P1] Capture errors are logged without content and never fail a stop or import
-- [ ] CHK-013 [P1] Code follows `muesli-app/fork/code-conventions.md` and the persistence rules of `muesli-app/AGENTS.md`
+- [ ] CHK-013 [P1] Code follows `transcriber-app/fork/code-conventions.md` and the persistence rules of `transcriber-app/AGENTS.md`
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -248,7 +248,7 @@ The operator's answers of 2026-12-08 were built in round 3. The source of truth 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temp files in scratch/ or under `/private/tmp/muesli-015` only
+- [ ] CHK-050 [P1] Temp files in scratch/ or under `/private/tmp/Skilled Transcriber-015` only
 - [ ] CHK-051 [P1] Slice copies and background processes removed before completion
 <!-- /ANCHOR:file-org -->
 

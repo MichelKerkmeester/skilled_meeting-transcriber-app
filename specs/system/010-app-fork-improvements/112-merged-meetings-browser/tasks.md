@@ -42,9 +42,9 @@ contextType: "implementation"
 - [x] T004 The grouping switch, key, hint, preference and 15 grouping tests removed, and column 1 lists All meetings, Unfiled and the top-level folders. Evidence: `meetings-list-layout.swift`, `MergedMeetingsBrowserTests.mergedColumns`
 - [x] T005 Day groups with folder chips for All meetings and Unfiled, subfolders then week and month groups inside a folder, compact rows in a parent column. Evidence: `FolderBrowserLogic.sections`, `MergedMeetingsBrowserTests.weeklySections`
 - [x] T006 The width-driven default view, the picked view, Use as defaults and the one-time migration. Evidence: `MergedMeetingsBrowserTests.responsiveView`, `migrationKeepsSortAndSize`
-- [x] T007 The one 40 point header with `MuesliPathBar`, its Menu panel parts, the meta figure, the slider and the view switch, and the foot path bar removed. Evidence: `meetings-folder-browser.swift`, render `01q-folder-browser-path-menu`
+- [x] T007 The one 40 point header with `TranscriberPathBar`, its Menu panel parts, the meta figure, the slider and the view switch, and the foot path bar removed. Evidence: `meetings-folder-browser.swift`, render `01q-folder-browser-path-menu`
 - [x] T008 The sidebar's folder tree removed, and folder drops move to the browser's rows. Evidence: `sidebar-view.swift`, `UpdateFailureGuidanceTests`
-- [x] T009 Avatar stacks, preview chips, the person card with its three actions, the person filter chip and the Control-Command-P key. Evidence: `muesli-person-card.swift`, `MergedMeetingsBrowserTests.avatarOverflow`, `personFilterByIdentity`, `personKey`, render `01x-browser-person`
+- [x] T009 Avatar stacks, preview chips, the person card with its three actions, the person filter chip and the Control-Command-P key. Evidence: `person-card.swift`, `MergedMeetingsBrowserTests.avatarOverflow`, `personFilterByIdentity`, `personKey`, render `01x-browser-person`
 - [x] T010 The All meetings preview reads the library summary, and the figures line with the Privacy switch stays under the search row. Evidence: render `01y-browser-columns-root`, `01-meetings-list`
 <!-- /ANCHOR:phase-2 -->
 
@@ -160,7 +160,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] The new shared component file lives in `app/muesli-native/sources/muesli-native-app/`
+- [x] CHK-150 [P1] The new shared component file lives in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, mockups and scratch logs live in the packet folder
 <!-- /ANCHOR:file-org -->
 

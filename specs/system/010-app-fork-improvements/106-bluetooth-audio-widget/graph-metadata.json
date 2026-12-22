@@ -37,9 +37,7 @@
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/research.md"
+      "tasks.md"
     ],
     "entities": [
       {
@@ -58,12 +56,6 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -177,7 +169,7 @@
     ],
     "causal_summary": "Our app has no Bluetooth audio surface",
     "created_at": "2026-12-18T21:16:15.873Z",
-    "last_save_at": "2026-12-18T21:16:15.873Z",
+    "last_save_at": "2026-12-22T09:40:12.003Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -185,12 +177,12 @@
       "plan.md",
       "tasks.md"
     ],
-    "source_fingerprint": "sha256:fbd7154cc260737a9a0ad3333c7a53d214d2de152ae2588f0db1b2073fe54400",
+    "source_fingerprint": "sha256:f0ecda0da0d492c84ac3b539d8de661bc09e8441419edd6787ab8679a011bab7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "80c8a89a38881d9d197d394bb2dd162c861ea791efbf398a2861e452f8e98363",
+      "spec.md": "bafdb0703f25ca5e205b47cbb452336d0615267e26556a2537f93df4568b8bf8",
       "plan.md": "a8d7db6d878828de75feb88c35e154bfab41ae2e00732e34be1990591d894e97",
-      "tasks.md": "1619cfff4fd1ad61a08d2e2b2dbcd4730154b2cb613bd8058b457d03e3726f94"
+      "tasks.md": "e1eaa2638352f6802a5f12a5105ac526e405d1db556545dfb9c8557674141fbd"
     },
     "last_active_child_id": null,
     "last_active_at": null

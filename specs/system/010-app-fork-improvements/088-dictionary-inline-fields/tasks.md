@@ -39,8 +39,8 @@ contextType: "implementation"
 ## Phase 2: Sort model and table rules
 
 - [x] T003 `DictionarySortKey` and `DictionarySort` with key and direction in `dictionary-browser.swift`, CLI sort names unchanged
-- [x] T004 `muesli-inline-table-layout.swift`: metrics, columns, layout with drop order, header click, sort words, focus order, edit model
-- [x] T005 `MuesliInlineTableTests` with 10 tests and `DictionaryTableTests` with 10 tests, both in `TEST_FILTERS`
+- [x] T004 `inline-table-layout.swift`: metrics, columns, layout with drop order, header click, sort words, focus order, edit model
+- [x] T005 `TranscriberInlineTableTests` with 10 tests and `DictionaryTableTests` with 10 tests, both in `TEST_FILTERS`
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -48,8 +48,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Shared views and design system
 
-- [x] T006 `muesli-inline-table.swift`: cell state, text cell, header, sort chip, meter, theme roles only
-- [x] T007 `muesliField` takes an optional resting text, additive
+- [x] T006 `transcriber-inline-table.swift`: cell state, text cell, header, sort chip, meter, theme roles only
+- [x] T007 `transcriberField` takes an optional resting text, additive
 - [x] T008 Design system README, HTML Editable Table entry and mapping ledger row
 <!-- /ANCHOR:phase-3 -->
 
@@ -145,7 +145,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [x] CHK-120 [P0] `DictionaryTableTests` and `MuesliInlineTableTests` in `TEST_FILTERS`
+- [x] CHK-120 [P0] `DictionaryTableTests` and `TranscriberInlineTableTests` in `TEST_FILTERS`
 - [x] CHK-121 [P0] Both gate runs pass at or above 2928 tests, 2947 each
 - [ ] CHK-122 [P1] Manual and VoiceOver checks, deferred to the operator
 <!-- /ANCHOR:testing -->

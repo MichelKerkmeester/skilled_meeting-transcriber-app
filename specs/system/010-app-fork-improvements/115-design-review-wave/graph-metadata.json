@@ -54,13 +54,12 @@
       "app/DESIGN.md",
       "app/design-system/DESIGN.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
-      "scripts/fork.sh",
       "specs/system/010-app-fork-improvements/115-design-review-wave/spec.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/description.json",
       "specs/system/010-app-fork-improvements/115-design-review-wave/graph-metadata.json",
       "specs/system/010-app-fork-improvements/spec.md",
       "specs/system/010-app-fork-improvements/graph-metadata.json",
-      "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
+      "app/native/tests/transcriber-tests/search-bar-tests.swift",
       "app/assets/screenshots/screens/index.md",
       "app/design-system/README.md"
     ],
@@ -90,12 +89,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "description.json",
         "kind": "config",
         "path": "specs/system/010-app-fork-improvements/115-design-review-wave/description.json",
@@ -108,9 +101,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-search-bar-tests.swift",
+        "name": "search-bar-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
+        "path": "app/native/tests/transcriber-tests/search-bar-tests.swift",
         "source": "derived"
       },
       {
@@ -164,16 +157,16 @@
     ],
     "causal_summary": "The operator reviewed 60 approved design boards on 2026-12-19 and marked every board Build",
     "created_at": "2026-12-19T06:45:26Z",
-    "last_save_at": "2026-12-20T04:37:39.935Z",
+    "last_save_at": "2026-12-21T23:51:18.019Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:7592ccaea87fb78005ef69e46a0c507742db85d1da34fc626b595264babf5210",
+    "source_fingerprint": "sha256:7694d12162380e3e57343c7d660b0d6ac08bb85038a53c6c7618d1bfc702f676",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3b6b96095399f78289482411b0d8b2567b547f832560862c06a2593d84bb325b"
+      "spec.md": "0f09d4294a02e088e6df0ba7c7debacaea7f989149ce7f20f60fc97f2e401cd9"
     },
     "last_active_child_id": null,
     "last_active_at": null

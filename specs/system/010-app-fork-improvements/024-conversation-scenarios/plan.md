@@ -31,7 +31,7 @@ The orchestrator reads the skill and writes one line per scenario: the rule it t
 ### Carried Artifact
 - **Artifact**: one commit on `main`, made by the last task on the operator's go-ahead
 - **Size estimate**: S. 12 new files and at most 8 changed or added ones
-- **Built in**: a scratch git folder under the cache with a copy of the tracked skill files. Nothing under `muesli-app/` is touched, so `land` is not used
+- **Built in**: a scratch git folder under the cache with a copy of the tracked skill files. Nothing under `transcriber-app/` is touched, so `land` is not used
 - **Order in the stack**: after phase 023. It reverts alone
 
 ### Unknowns
@@ -51,7 +51,7 @@ The orchestrator reads the skill and writes one line per scenario: the rule it t
 ### Definition of Done
 - [x] All acceptance criteria met. Evidence: all nine rows of `acceptance-criteria.md` are `Met`, closure statement of 2026-12-18
 - [x] The sk-doc playbook validator passes on the root playbook. Evidence: re-run on 2026-12-18 in the recB lane prints `PASS ... violations=0 warnings=0`, exit 0
-- [x] `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added. Evidence: AC-009 records the clean status observed on 2026-12-08
+- [x] `git status --short -- transcriber-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added. Evidence: AC-009 records the clean status observed on 2026-12-08
 - [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md and implementation-summary.md
 <!-- /ANCHOR:quality-gates -->
 
@@ -171,12 +171,12 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 2. A role block of six lines. It says: you work in a throwaway copy of a Swift app, you change no logic, you run no shell command and you ignore the build instructions of that copy's own `AGENTS.md`. This replaces the inlined agent persona. The reason is declared here as the skill asks: the task is a mechanical conversion in a throwaway copy outside this repository.
 3. The task text: what to change and what a finished file looks like.
 4. The file list of the slice under the literal heading `ALLOWED WRITE PATHS`. Section 2.2 of the rule file: "Bind the write authority. Say where the delegate may write before it starts."
-5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `muesli-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
+5. The convention rules, named by path and inlined whole, because the worker sees only its slice worktree: `transcriber-app/fork/code-conventions.md` for code, or the sk-doc template of the phase for documents.
 6. The verify command the orchestrator will run on the handback, so the worker knows the bar: the `slice_check` line or the validator line of the phase. The worker does not run it.
 7. The literal heading `BANNED OPERATIONS` with: shell commands, renames, new files outside the list, deleted files, moved declarations, changed code tokens, changed string literals, changed license or attribution lines, commits, pushes and network calls.
 8. The return format: the list of files read, the list of files changed and the single word DONE. The brief holds no preferred conclusion and no private data.
 
-**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- muesli-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
+**Short deep review.** Before the commit question the phase gets one fan-out review in `specs/system/013-phase-reviews`, as the earlier phases did: two lineages with three iterations each, in a new `review/013-phase-reviews-pt-<NN>` part. The lineages are `cli-opencode` on `opencode-go/deepseek-v4.1-flash` at max and `cli-mistral-vibe` on `deepseek-flash`. The config line is `{"executors":[{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":3,"count":1,"label":"go"},{"kind":"cli-mistral-vibe","model":"deepseek-flash","iterations":3,"count":1,"label":"vibe"}],"concurrency":2}`. Earlier reviews ran `cli-pi` on the LLM Gateway as the first lineage. The operator ruled that route out for this work, so the first lineage moves to `cli-opencode`. The review reads the landed diff of the phase, `git diff HEAD -- transcriber-app scripts/fork.sh` before the commit, and changes no file. Its focus is a logic change by accident, a lost license or attribution line, a comment that now says something the code does not do and a file a worker skipped. A diff of this size is reviewed by sample: every file the checker printed a warning for, every file with a license line and one file in ten picked with a fixed seed.
 
 <!-- /ANCHOR:architecture -->
 
@@ -190,7 +190,7 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 | `manual-testing-playbook/` | The skill's playbook with 15 scenarios in 5 categories | gains the category `conversations` with 12 scenarios | The sk-doc validator passes with `--coverage` |
 | `feature-catalog/` | The skill's catalog with 14 entries | gains at most 4 entries | Every new scenario's link resolves |
 | `SKILL.md`, `ROUTER.md`, `references/`, `scripts/` | The skill | unchanged | `git status --short` prints nothing for them |
-| `muesli-app/` | The app source | unchanged | `git status --short -- muesli-app` prints nothing |
+| `transcriber-app/` | The app source | unchanged | `git status --short -- transcriber-app` prints nothing |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---

@@ -17,7 +17,7 @@ _memory:
     next_safe_action: "Operator runs the Xcode canvas check"
     blockers: []
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/sample-library.swift"
+      - "app/native/sources/native-app/sample-library.swift"
       - "scripts/fork.sh"
       - "references/user-guide.md"
     session_dedup:

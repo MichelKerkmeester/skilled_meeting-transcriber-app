@@ -67,8 +67,8 @@ At `b57d455b` the gate ran 2928 tests in 249 suites and passed. The work adds 19
 ## What Was Built
 
 1. **Sort model.** `DictionarySort` is now a key and a direction. Every column sorts. Text starts A to Z, Match from the strictest and Added from the newest, and a word without the value goes last either way. The four sort names the command line knows keep their meaning.
-2. **Shared table rules.** `muesli-inline-table-layout.swift` holds column widths with a drop order, header clicks, sort words, tab order and the commit and revert model of a cell edit. None of it depends on the Dictionary.
-3. **Shared table views.** `muesli-inline-table.swift` draws the text cell, the header, the sort chip and the meter with theme roles and `rem` only. A cell draws nothing at rest, the Slate hairline on a hovered row and the field well with focus. `muesliField` gained an optional resting text, which changes no other caller.
+2. **Shared table rules.** `inline-table-layout.swift` holds column widths with a drop order, header clicks, sort words, tab order and the commit and revert model of a cell edit. None of it depends on the Dictionary.
+3. **Shared table views.** `transcriber-inline-table.swift` draws the text cell, the header, the sort chip and the meter with theme roles and `rem` only. A cell draws nothing at rest, the Slate hairline on a hovered row and the field well with focus. `transcriberField` gained an optional resting text, which changes no other caller.
 4. **Dictionary page.** Heard as and Write as are text cells. Match is a focusable cell with a meter, a percent and a band, stepping on Left and Right and opening the slider and presets on a click or Return. Tags show up to three with a count. A new word row stays above the first word. Rows, marks, Command-K, the bulk bar and the context menu keep working, and the replacement and band filters stay.
 5. **Design system.** The README gains Editable tables, the HTML reference gains an Editable Table entry with a live demo, states and usage, and the mapping ledger records the inset field used as a table cell. No color role was added.
 6. **Docs.** Five catalog entries, 21 anchors, the playbook scenarios, the pending changelog `v0.1.1.0.md` and the README line describe the table.
@@ -130,9 +130,9 @@ The local follow-up in `dd0758ef` keeps Option A. The column headings and new wo
 
 A review of the r088 refinement kept all of its changes and fixed three things in `9dd19c18`, with the renders in `a0536575`.
 
-- The filter and sort chips had lost the three point inset a borderless Menu gives its label, so they were smaller than every other page's chips and the chevron sat against the text. Chip labels inside `MuesliPanelButton` now take `muesliPanelChip()`, and the chip edge in `17-dictionary` is back where the first build drew it.
+- The filter and sort chips had lost the three point inset a borderless Menu gives its label, so they were smaller than every other page's chips and the chevron sat against the text. Chip labels inside `TranscriberPanelButton` now take `transcriberPanelChip()`, and the chip edge in `17-dictionary` is back where the first build drew it.
 - The bulk bar's Set threshold had become a bordered chip in secondary ink beside plain bar actions. It is a plain bar action again in `17d-dictionary-bulk` and still opens the preset panel in place.
-- `MuesliPanelButton` now tells VoiceOver that it opens a menu, as the native pop-up button it replaced did, and the design-system README and HTML name its Untitled UI Dropdown and React Aria MenuTrigger reference.
+- `TranscriberPanelButton` now tells VoiceOver that it opens a menu, as the native pop-up button it replaced did, and the design-system README and HTML name its Untitled UI Dropdown and React Aria MenuTrigger reference.
 
 ## Known Limitations
 

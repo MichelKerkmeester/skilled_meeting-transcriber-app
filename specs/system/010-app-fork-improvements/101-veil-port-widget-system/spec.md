@@ -66,7 +66,7 @@ Give our app Veil's widget surface inside our own windows, with placement the us
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-Our app today: no WidgetKit code and no widget system under app/muesli-native/sources (rg verified 2026-12-18).
+Our app today: no WidgetKit code and no widget system under app/native/sources (rg verified 2026-12-18).
 Veil widget data: WidgetData with today, track, weather, battery at Veil/Sources/Veil/Widgets.swift:8.
 Veil widget kinds: WidgetView and WidgetImages at Veil/Sources/Veil/WidgetKinds.swift:7-686.
 Veil editor: HomeWidgetEditor at Veil/Sources/Veil/HomeWidgetEditor.swift:15-1593.
@@ -93,7 +93,7 @@ Veil system stats: sampled only while a system widget watches at Veil/Sources/Ve
 
 ### Files to Change
 
-Path note: `S` is `app/muesli-native/sources/muesli-native-app/`, `C` is `app/muesli-native/sources/muesli-cli/`, `T` is `app/muesli-native/tests/muesli-tests/` and `D` is `app/design-system/`.
+Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/transcriber-cli/`, `T` is `app/native/tests/transcriber-tests/` and `D` is `app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

@@ -50,19 +50,18 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "app/fork/features.tsv",
-      "app/muesli-native/sources/muesli-native-app/dashboard-sidebar-presentation.swift",
-      "app/muesli-native/sources/muesli-native-app/dashboard-sidebar-overlay.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-overlay-dismiss-layer.swift",
-      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
-      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-      "app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift",
-      "app/muesli-native/tests/muesli-tests/window-appearance-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "scripts/fork.sh",
+      "app/native/sources/native-app/dashboard-sidebar-presentation.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/tests/transcriber-tests/responsive-sidebar-tests.swift",
+      "app/native/tests/transcriber-tests/window-appearance-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
       "app/design-system/components.json",
       "app/feature-catalog/app-shell/sidebar-overlay.md",
-      "app/manual-testing-playbook/app-shell/sidebar-overlay.md"
+      "app/manual-testing-playbook/app-shell/sidebar-overlay.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "app/native/sources/native-app/README.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -108,63 +107,33 @@
         "source": "derived"
       },
       {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
         "name": "dashboard-sidebar-presentation.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dashboard-sidebar-presentation.swift",
-        "source": "derived"
-      },
-      {
-        "name": "dashboard-sidebar-overlay.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dashboard-sidebar-overlay.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-overlay-dismiss-layer.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-overlay-dismiss-layer.swift",
+        "path": "app/native/sources/native-app/dashboard-sidebar-presentation.swift",
         "source": "derived"
       },
       {
         "name": "dashboard-root-view.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "sidebar-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "path": "app/native/sources/native-app/dashboard-root-view.swift",
         "source": "derived"
       },
       {
         "name": "responsive-sidebar-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift",
+        "path": "app/native/tests/transcriber-tests/responsive-sidebar-tests.swift",
         "source": "derived"
       },
       {
         "name": "window-appearance-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/window-appearance-tests.swift",
+        "path": "app/native/tests/transcriber-tests/window-appearance-tests.swift",
         "source": "derived"
       },
       {
         "name": "screenshot-reference-render-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
         "source": "derived"
       },
       {
@@ -177,6 +146,30 @@
         "name": "sidebar-overlay.md",
         "kind": "doc",
         "path": "app/feature-catalog/app-shell/sidebar-overlay.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/native/sources/native-app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -208,11 +201,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Radix Primitives",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The dashboard sidebar toggled one inline column between 196 points and the 68 point rail at every window width",
     "created_at": "2026-12-18T09:00:00Z",
-    "last_save_at": "2026-12-18T21:45:51.842Z",
+    "last_save_at": "2026-12-21T23:51:18.165Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,14 +223,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:36fcfe2bf7cb1485ff6bc6445a18d6543c0c1ecaef462f7064d6f56dd14fcdfd",
+    "source_fingerprint": "sha256:2dc58785323a677c5ae7b1f845f7d83e9a7a08a25331be9c23d364f1d8602582",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3120552c32605ad3a6ce0211eaaf00e8493acb20fce90bb4b2158719e193ff94",
-      "plan.md": "c5c121c0cd4aedd3bd8961bf964c93168d11828ce85fcd88d7d5c19f363759c0",
-      "tasks.md": "67f695a383dd5b367c55e44d6ee1157096f145d0663d820583c0ab93cceddba3",
+      "spec.md": "646c6dca385be6c19e0fc23da7887351009f8ca06ec82023b650ac3588d9a196",
+      "plan.md": "bd8c4e69f11e5c9a9ab6bedbbcac8bcc2c31e712758e494f434222e19f72275e",
+      "tasks.md": "bb2584aeaa7c8f8b4400ed4e33920351cd9021f8f0836f7dbc5cc6f663236859",
       "decision-record.md": "d443ca51acdf335127cf1a7573d50951bb498fd441543fcd63c5e55a365ebc3b",
-      "implementation-summary.md": "ff4d34ef02ed62d078352c7a742746c137f2fc24904d675125ed4c3a7133e79c"
+      "implementation-summary.md": "24604695ecec079d307fca9ed1bd9d53d17aab70a9eb650b64a361c906a649fb"
     },
     "last_active_child_id": null,
     "last_active_at": null

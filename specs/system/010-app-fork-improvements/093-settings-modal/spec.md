@@ -53,8 +53,8 @@ Open Settings, Models, Shortcuts and About in one separate window with a toolbar
 ### Measured Behavior
 
 ```text
-$ git show 418aa70b:app/muesli-native/sources/muesli-native-app/preferences-window-controller.swift | grep -n 'openHistoryWindow(tab: .settings)'
-$ git show 418aa70b:app/muesli-native/sources/muesli-native-app/sidebar-order.swift | grep -n 'static let footer'
+$ git show 418aa70b:app/native/sources/native-app/preferences-window-controller.swift | grep -n 'openHistoryWindow(tab: .settings)'
+$ git show 418aa70b:app/native/sources/native-app/sidebar-order.swift | grep -n 'static let footer'
 ```
 
 At the base `PreferencesWindowController.show()` opens the main window on the settings tab and the footer is `[.meetingChat, .models, .shortcuts, .settings, .about]`. REQ-001, REQ-004 and REQ-006 are met when the code commit opens a `SettingsWindowController` window, routes callers through `openSettings` and the footer is `[.meetingChat, .settings]`.
@@ -70,10 +70,10 @@ At the base `PreferencesWindowController.show()` opens the main window on the se
 - A separate Settings window, 940 by 640 points at 100 percent, that follows the main window's zoom, with minimize and zoom dimmed, centred on the screen of the window in front.
 - A toolbar of eight tabs, General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About, and a search over the settings index and the Shortcuts table with hit counts on the tabs.
 - Command-comma, the app menu, the menu bar menu and the sidebar's Settings row open it, Escape or Command-W closes it, and it reopens on the last tab.
-- One route, `openSettings(_:anchor:source:)`, for every caller, including the feature tour, the permission flows, Chat's provider link, the meeting page, People, Time Turner, iCloud, App formatting, the menu bar menu and `muesli-cli ui navigate`.
+- One route, `openSettings(_:anchor:source:)`, for every caller, including the feature tour, the permission flows, Chat's provider link, the meeting page, People, Time Turner, iCloud, App formatting, the menu bar menu and `transcriber-cli ui navigate`.
 - The sidebar keeps the main pages, Chat and Terminal, and one Settings row at the foot with the merged update badge.
-- `muesli-cli ui` reads the window as `--window settings`.
-- The shared `MuesliToolbarTabs` component with its tokens, states, keys and usage in the design-system README, HTML and mapping, after Untitled UI's Tabs.
+- `transcriber-cli ui` reads the window as `--window settings`.
+- The shared `TranscriberToolbarTabs` component with its tokens, states, keys and usage in the design-system README, HTML and mapping, after Untitled UI's Tabs.
 - Swift Testing coverage registered in the gate filters, docs, and the settings renders.
 
 ### Out of Scope
@@ -88,18 +88,18 @@ At the base `PreferencesWindowController.show()` opens the main window on the se
 
 | File | Change |
 |------|--------|
-| `app/muesli-native/sources/muesli-native-app/settings-window.swift` | New: tabs, last tab store, metrics, Escape and title rules, window search, content, results, window and controller |
-| `app/muesli-native/sources/muesli-native-app/muesli-toolbar-tabs.swift` | New: the shared tab list, its tab, badges and keys |
-| `app/muesli-native/sources/muesli-native-app/settings-section-list.swift` | Destinations gain Shortcuts and About, `open` routes to the window, the page layout drops the section list and its native menu |
-| `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | `openSettings`, `presentSettingsWindow`, moved pages redirected, tour and permission routes |
-| `app/muesli-native/sources/muesli-native-app/app-state.swift` | `selectedSettingsTab`, `settingsOpenedFrom` and the window presenter |
-| `app/muesli-native/sources/muesli-native-app/sidebar-view.swift`, `sidebar-order.swift` | The Settings foot row with the merged badge, the footer and keys |
-| `app/muesli-native/sources/muesli-native-app/settings-view.swift`, `muesli-search-bar.swift` | Shown inside the window, Escape on an empty field can close the window |
-| `meeting-chat-view.swift`, `people-view.swift`, `meeting-detail-view.swift`, `time-turner-view.swift`, `dashboard-icloud-sync-button.swift`, `muesli-controller+dictation-formatting.swift`, `status-bar-controller.swift` | Callers through the one route |
-| `app/muesli-native/sources/muesli-native-app/ui-inspection-server.swift`, `muesli-core/ui-inspection.swift`, `muesli-cli/ui-command.swift` | The `settings` window selector and help text |
-| `app/muesli-native/tests/muesli-tests/settings-window-tests.swift` | New suites `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests`, `MuesliToolbarTabsKeysTests` |
+| `app/native/sources/native-app/settings-window.swift` | New: tabs, last tab store, metrics, Escape and title rules, window search, content, results, window and controller |
+| `app/native/sources/native-app/toolbar-tabs.swift` | New: the shared tab list, its tab, badges and keys |
+| `app/native/sources/native-app/settings-section-list.swift` | Destinations gain Shortcuts and About, `open` routes to the window, the page layout drops the section list and its native menu |
+| `app/native/sources/native-app/controller.swift` | `openSettings`, `presentSettingsWindow`, moved pages redirected, tour and permission routes |
+| `app/native/sources/native-app/app-state.swift` | `selectedSettingsTab`, `settingsOpenedFrom` and the window presenter |
+| `app/native/sources/native-app/sidebar-view.swift`, `sidebar-order.swift` | The Settings foot row with the merged badge, the footer and keys |
+| `app/native/sources/native-app/settings-view.swift`, `search-bar.swift` | Shown inside the window, Escape on an empty field can close the window |
+| `meeting-chat-view.swift`, `people-view.swift`, `meeting-detail-view.swift`, `time-turner-view.swift`, `dashboard-icloud-sync-button.swift`, `controller+dictation-formatting.swift`, `status-bar-controller.swift` | Callers through the one route |
+| `app/native/sources/native-app/ui-inspection-server.swift`, `transcriber-core/ui-inspection.swift`, `transcriber-cli/ui-command.swift` | The `settings` window selector and help text |
+| `app/native/tests/transcriber-tests/settings-window-tests.swift` | New suites `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests`, `TranscriberToolbarTabsKeysTests` |
 | Existing tests | Sidebar footer and keys, settings route, permission route, window selector |
-| `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Settings shots drawn in the window, zoom and update shots |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Settings shots drawn in the window, zoom and update shots |
 | `scripts/fork.sh` | The four suites in `TEST_FILTERS` |
 | `app/design-system/` | The Settings Window and Toolbar Tabs entry |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/fork/features.tsv`, `README.md`, `references/user-guide.md` | Docs aligned with the window |
@@ -116,7 +116,7 @@ At the base `PreferencesWindowController.show()` opens the main window on the se
 | REQ-001 | Settings, Models, Shortcuts and About open in one separate window, 940 by 640 points at 100 percent, never as a page of the main window, and the main window keeps its page |
 | REQ-002 | The window's toolbar holds the eight tabs in order with a search field at the trailing edge, and the title follows the tab |
 | REQ-003 | Command-comma opens or raises it, Escape or Command-W closes it, and it reopens on the last tab |
-| REQ-004 | Every deep link into Settings, Models and Shortcuts, `muesli-cli ui navigate` included, goes through one route and lands on its tab, pane or category and heading |
+| REQ-004 | Every deep link into Settings, Models and Shortcuts, `transcriber-cli ui navigate` included, goes through one route and lands on its tab, pane or category and heading |
 | REQ-005 | One search finds settings and shortcuts, counts hits per tab, Return opens the first hit, and Escape clears a query before it closes |
 | REQ-006 | The sidebar keeps the main pages, Chat and Terminal as chat window buttons, and one Settings row at the foot that carries the update badges and opens the tab that holds the update |
 | REQ-007 | The window follows the main window's zoom, never below its base size and never past 90 percent of the screen |
@@ -180,7 +180,7 @@ Keyboard: Command-comma opens, Escape or Command-W closes, Left and Right move b
 |----|----------|---------------|
 | Q1 | Templates as a page or a settings tab? | Templates stays a main page. Default, pending operator |
 | Q2 | Chat and Terminal | Kept as buttons that open the chat window, under the App heading. Default, pending operator |
-| Q3 | Does the window follow the main window's zoom? | Yes, through `MuesliZoom`, up to 90 percent of the screen. Default, pending operator |
+| Q3 | Does the window follow the main window's zoom? | Yes, through `TranscriberZoom`, up to 90 percent of the screen. Default, pending operator |
 | Q4 | Insights | Kept where it is, reached from the Today card. Default, pending operator |
 | Q5 | Flash on the found row and the "Opened from Chat" crumb | Not built. The route records the source for a later crumb. Default, pending operator |
 | Q6 | Feature tour steps that point at a setting | The tour opens the window on the pane, without the spotlight, which stays in the main window. Default, pending operator |

@@ -2,15 +2,15 @@
 // lane convention before it ran, and the mirror folder and worker models
 // it names are gone. Kept as a record, not maintained.
 export const meta = {
-  name: 'muesli-loop-node-rotation',
-  description: 'Drive graph loop child rotations (Opus high review, Opus medium fixes) for the given Muesli nodes until land as is',
-  whenToUse: 'Muesli UI loop nodes whose seed is verified; args: {nodes: ["056", ...]}',
+  name: 'transcriber-loop-node-rotation',
+  description: 'Drive graph loop child rotations (Opus high review, Opus medium fixes) for the given Skilled Transcriber nodes until land as is',
+  whenToUse: 'Skilled Transcriber UI loop nodes whose seed is verified; args: {nodes: ["056", ...]}',
   phases: [
     { title: 'Rotate', detail: 'per node: review then design, state-driven from loop.cjs, cap 4 rounds' },
   ],
 }
 
-const REPO = `${process.env.HOME}/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions`
+const REPO = `${process.env.HOME}/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions`
 const LOOP = 'specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop'
 const LOOPCJS = '.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs'
 const CAP = 4
@@ -21,7 +21,7 @@ const NODES = {
   '055': { pkt: '055-raycast-dictionary-list', what: 'Dictionary as a Raycast one-line list: inline edit, threshold and tag chips (Default chip shown as approved), Command-K with filters, sort, tags, bulk actions, Select all', ref: 'approved option 2A in specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html section 2' },
   '056': { pkt: '056-raycast-models-list', what: 'Models as one grouped searchable list with a detail pane and status chips; every update that deletes files first asks; an active model with an update keeps its Active mark', ref: 'approved option 3A in specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html section 3' },
   '057': { pkt: '057-raycast-shortcuts-table', what: 'Shortcuts as one grouped table with key-cap recorder cells, conflict notes, Fixed rows, search by action or key; no default shortcut or hotkey registration changed', ref: 'approved option 4A in specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html section 4' },
-  '058': { pkt: '058-muesli-cli-ui-inspection', what: 'muesli-cli ui commands (windows, navigate, snapshot, tree, focus, key, click) where Muesli draws and drives its own window, off by default, local only, snapshots private (0600) at the given path; this is tooling, so review it as code with sk-code, not as visual design', ref: 'the packet spec and the security rules above', code: true },
+  '058': { pkt: '058-transcriber-cli-ui-inspection', what: 'transcriber-cli ui commands (windows, navigate, snapshot, tree, focus, key, click) where Skilled Transcriber draws and drives its own window, off by default, local only, snapshots private (0600) at the given path; this is tooling, so review it as code with sk-code, not as visual design', ref: 'the packet spec and the security rules above', code: true },
 }
 
 const STEP = {
@@ -50,7 +50,7 @@ const NEXT = {
 }
 
 const COMMON = `Repo (nested public git repo, cwd for every command): ${REPO}. Build against current nested main (git log -1).
-Never stage or commit in the main tree, never reset --hard, never launch or quit the installed Muesli, never capture the real screen. Renders use fixture data only; view every PNG you add. No em dashes or semicolons in prose you write; never put packet, task or spec ids in code comments.
+Never stage or commit in the main tree, never reset --hard, never launch or quit the installed Skilled Transcriber, never capture the real screen. Renders use fixture data only; view every PNG you add. No em dashes or semicolons in prose you write; never put packet, task or spec ids in code comments.
 Nested main moves while nodes land: git -C <repo> rev-parse --short main is the truth when you write a patch. gate.sh serializes gates machine-wide with a lock, so a gate may wait before it starts: run gates in the background and wait for them. Run builds and renders with nice -n 10.
 Loop runner: node ${LOOPCJS} (from the repo root). Gate runner: bash ${LOOP}/scripts/gate.sh <clone> <log> <cache>; for a run that fails only in timing suites: bash ${LOOP}/scripts/gate.sh --rerun <clone> <failed log> <same path with -flakes before .log> <cache>.`
 
@@ -62,12 +62,12 @@ async function nextOf(n, child) {
 async function review(n, node, child, round) {
   const reviewer = node.code ? 'opus-medium' : 'opus-high'
   const skill = node.code
-    ? `Load sk-code (${process.env.HOME}/MEGA/Development/AI Systems/.skilled/skills/sk-code/ via its ROUTER; Swift uses the universal floor) and muesli-app/AGENTS.md.`
-    : `Load sk-design first (${process.env.HOME}/MEGA/Development/AI Systems/.skilled/skills/sk-design/SKILL.md and ROUTER.md); Style Reference muesli-app/design-system/styles/raycast/DESIGN.md plus styles/mapping.md.`
+    ? `Load sk-code (${process.env.HOME}/MEGA/Development/AI Systems/.skilled/skills/sk-code/ via its ROUTER; Swift uses the universal floor) and transcriber-app/AGENTS.md.`
+    : `Load sk-design first (${process.env.HOME}/MEGA/Development/AI Systems/.skilled/skills/sk-design/SKILL.md and ROUTER.md); Style Reference transcriber-app/design-system/styles/raycast/DESIGN.md plus styles/mapping.md.`
   return agent(`${COMMON}
 
 You are the ${node.code ? 'code' : 'Opus high design'} reviewer for graph loop node ${n}, round ${round}. READ ONLY except your review note and the loop record command. ${skill}
-Node: ${node.what}. Judge against ${node.ref}. Clone ~/muesli-recovery/${n}, patch specs/system/010-app-fork-improvements/${node.pkt}/scratch/${n}.patch, round notes in ${child}/rounds/ (read the latest design note), renders and ~/muesli-recovery/${n}-work/sbs/. Check every P0 and P1 of ${child}/rounds/r${round - 1}-review.md is really fixed. If ${LOOP}/scratch/deepseek-${n}-review.md exists, weigh its confirmed findings as an independent DeepSeek code lens: confirm or reject each one in your note. User rules: caret only, no focus ring on fields in the Raycast screens; keyboard first; the standing alignment rules at the end of ~/muesli-recovery/mockups/DESIGNER-BRIEF.md (catalog, playbook, docs, sk-code, changelog bullet). Screenshots: the patch must carry a re-rendered full set, so a repo picture that is stale against the code (old logo, old sidebar width, old colors) is a P1.
+Node: ${node.what}. Judge against ${node.ref}. Clone ~/transcriber-recovery/${n}, patch specs/system/010-app-fork-improvements/${node.pkt}/scratch/${n}.patch, round notes in ${child}/rounds/ (read the latest design note), renders and ~/transcriber-recovery/${n}-work/sbs/. Check every P0 and P1 of ${child}/rounds/r${round - 1}-review.md is really fixed. If ${LOOP}/scratch/deepseek-${n}-review.md exists, weigh its confirmed findings as an independent DeepSeek code lens: confirm or reject each one in your note. User rules: caret only, no focus ring on fields in the Raycast screens; keyboard first; the standing alignment rules at the end of ~/transcriber-recovery/mockups/DESIGNER-BRIEF.md (catalog, playbook, docs, sk-code, changelog bullet). Screenshots: the patch must carry a re-rendered full set, so a repo picture that is stale against the code (old logo, old sidebar width, old colors) is a P1.
 Severity: P0 = blocker (broken flow, data loss, privacy or security hole, a rule the user named), P1 = must fix before landing (visible mismatch to the reference, missing ask, keyboard dead end, doc not aligned); minor is listed but not counted. Do not raise new P1s on matters an earlier round already judged acceptable unless the code changed them.
 Write ${child}/rounds/r${round}-review.md: findings (P0 and P1 with file:line and fix, minor separately), then "Verdict: land as is" (p0=0 and p1=0) or "Verdict: land after fixes" (p0=0, p1>0) or "Verdict: rework" (p0>0), one or more "EVIDENCE <absolute path>" lines naming files you read, and last line "COUNTS p0=<n> p1=<n>".
 Then run node ${LOOPCJS} next --packet ${child} for the review item's area and record: node ${LOOPCJS} record --packet ${child} --item review --area '<area>' --run --p0 <p0> --p1 <p1> --fixed 0. Return item "review", verdict, p0, p1, one line per P0 or P1 finding, the printed row status and the check line from its output tail.`,
@@ -77,9 +77,9 @@ Then run node ${LOOPCJS} next --packet ${child} for the review item's area and r
 async function design(n, node, child, round, clean) {
   const body = clean
     ? `The round ${round} review in ${child}/rounds/r${round}-review.md says land as is. Write ${child}/rounds/r${round}-design.md with one sentence saying the round was clean and a last line FIXED 0. Change nothing else.`
-    : `Read ~/muesli-recovery/mockups/DESIGNER-BRIEF.md (standing alignment rules at its end) and load ${node.code ? 'sk-code' : 'sk-design and the sk-code universal floor'}. Node: ${node.what}.
-Fix every P0 and P1 finding of ${child}/rounds/r${round}-review.md in ~/muesli-recovery/${n}, plus cheap minors where safe. Keep catalog, playbook, USER-GUIDE.md, READMEs and the changelog bullet in muesli-app/changelog/v0.8.6-fork.1.md aligned. Re-render the FULL reference screenshot set on the final tree and copy every picture that differs from the repo copy, not only this node's screens (skip 23-about-full and time-dependent text), update the screens index and contact sheet, and get RESULT: PASS from check_set.py; view every changed PNG (fixture data only).
-Hand back: build LAST from the final tree with MUESLI_FORK_CACHE=~/Library/Caches/muesli-fork-recovery-${n} scripts/fork.sh build (ok line, and the stage app newer than every Swift file); write specs/system/010-app-fork-improvements/${node.pkt}/scratch/${n}.patch against current main AFTER the last Swift edit and confirm git apply --check on a clean main checkout; gate twice with the gate runner into ~/muesli-recovery/${n}-work/loop/r${round}-*.log (rerun flakes with --rerun); write ${child}/rounds/r${round}-design.md with a short summary, exactly two lines GATE <absolute full-run log path> and a last line FIXED <n> (P0 and P1 of this review you resolved). Check with bash ${LOOP}/scripts/node-check.sh design ${n} until it prints OK.`
+    : `Read ~/transcriber-recovery/mockups/DESIGNER-BRIEF.md (standing alignment rules at its end) and load ${node.code ? 'sk-code' : 'sk-design and the sk-code universal floor'}. Node: ${node.what}.
+Fix every P0 and P1 finding of ${child}/rounds/r${round}-review.md in ~/transcriber-recovery/${n}, plus cheap minors where safe. Keep catalog, playbook, USER-GUIDE.md, READMEs and the changelog bullet in transcriber-app/changelog/v0.8.6-fork.1.md aligned. Re-render the FULL reference screenshot set on the final tree and copy every picture that differs from the repo copy, not only this node's screens (skip 23-about-full and time-dependent text), update the screens index and contact sheet, and get RESULT: PASS from check_set.py; view every changed PNG (fixture data only).
+Hand back: build LAST from the final tree with TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-${n} scripts/fork.sh build (ok line, and the stage app newer than every Swift file); write specs/system/010-app-fork-improvements/${node.pkt}/scratch/${n}.patch against current main AFTER the last Swift edit and confirm git apply --check on a clean main checkout; gate twice with the gate runner into ~/transcriber-recovery/${n}-work/loop/r${round}-*.log (rerun flakes with --rerun); write ${child}/rounds/r${round}-design.md with a short summary, exactly two lines GATE <absolute full-run log path> and a last line FIXED <n> (P0 and P1 of this review you resolved). Check with bash ${LOOP}/scripts/node-check.sh design ${n} until it prints OK.`
   return agent(`${COMMON}
 
 You are the ${clean ? 'Opus medium' : 'Opus high'} ${node.code ? 'implementer' : 'designer'} for graph loop node ${n}, round ${round} design step.

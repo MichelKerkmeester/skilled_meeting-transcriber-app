@@ -49,8 +49,6 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "references/history-and-open-items.md",
-      "scripts/fork.sh",
       ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
       ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
       ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
@@ -98,18 +96,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -167,13 +153,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -201,11 +187,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Two",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The 247 files of the test targets, 245 in the planning count, carry no component header, mix comment styles and name upstream issue numbers in comments",
     "created_at": "2026-12-06T15:19:30Z",
-    "last_save_at": "2026-12-18T19:55:23.865Z",
+    "last_save_at": "2026-12-21T23:50:56.248Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,14 +215,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1fcb31c4899adf571d726e5d763fdcd2e571d9f85393e75c128ea9d3801e76cb",
+    "source_fingerprint": "sha256:fab16ea08ae3e452d1878d087ca976748c4fd95dd3ade9b60cd468256a30206c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0661223a162b5a734f708ecb933e16532249773d45e8a2b8b86d65435163e18d",
-      "plan.md": "fa154705907bfe8d46a9072c003f68e0d1fccbf4117468922c096f547439dd08",
-      "tasks.md": "c5e5a702cb2890e35f9204b5707581f23370ae1a3f8c4d707bc3bf3097a28c27",
+      "spec.md": "a8fc7b38c32ea8a618bc1b4eaa48275210d6d62188cdda321bc365bbb7173dea",
+      "plan.md": "b8166f5318946fc7b1539ade71bfa062dfcf47155e41af286253990112c936f5",
+      "tasks.md": "9ceff46100a500d5923f6df8ed9cc42ddd1cc1984bf5d43dd9566b8ef1790773",
       "decision-record.md": "6080b6fa7a740681912766a6791f3e047f0a645771ddbe6e0903f7548a8077c7",
-      "implementation-summary.md": "a1e5077fb1b1ecec5eb11feffa5a8dcad0c93a93885c635d7473b850db9fb081"
+      "implementation-summary.md": "71fcb156a803399f50f4ebc911b4b0b02a32135a0deae5b69c766ead750732c4"
     },
     "last_active_child_id": null,
     "last_active_at": null

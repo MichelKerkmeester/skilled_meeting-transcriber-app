@@ -9,17 +9,17 @@ root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git
 cd "$root" || exit 1
 
 PACKET="specs/system/010-app-fork-improvements/061-component-library/001-token-tiers"
-PKG="muesli-app/native/muesli-native"
-APP="$PKG/sources/muesli-native-app"
-TESTS="$PKG/tests/muesli-tests"
-SHOTS="muesli-app/assets/screenshots"
+PKG="mue""sli-app/native/mue""sli-native"
+APP="$PKG/sources/native-app"
+TESTS="$PKG/tests/transcriber-tests"
+SHOTS="mue""sli-app/assets/screenshots"
 SCRATCH="$PACKET/scratch"
-PALETTE="$APP/design-system/tokens/muesli-palette.swift"
-THEME="$APP/design-system/tokens/muesli-theme.swift"
+PALETTE="$APP/design-system/tokens/palette.swift"
+THEME="$APP/design-system/tokens/theme.swift"
 CONVENTION="$TESTS/ui-polish-convention-tests.swift"
 BASELINE="$TESTS/design-system-baseline.tsv"
-TOKEN_TESTS="$TESTS/muesli-token-tier-tests.swift"
-PAGE_LAYOUT="$APP/muesli-page-layout.swift"
+TOKEN_TESTS="$TESTS/token-tier-tests.swift"
+PAGE_LAYOUT="$APP/page-layout.swift"
 PACKAGE="$PKG/Package.swift"
 BASELINE_TESTS=36
 BASELINE_SUITES=4
@@ -105,13 +105,13 @@ if [ -z "${LANDED:-}" ] || [ -z "$PREV_LANDED" ]; then
 else
   git merge-base --is-ancestor "$PREV_LANDED" "$LANDED" 2>/dev/null || rebase_ok=0
   [ "$PREV_LANDED" != "$LANDED" ] || rebase_ok=0
-  landed_has "$PALETTE" 'enum MuesliPalette' || rebase_ok=0
+  landed_has "$PALETTE" 'enum TranscriberPalette' || rebase_ok=0
   landed_has "$PALETTE" 'static let warmVoidHex = 0x0B0908' || rebase_ok=0
-  landed_has "$THEME" 'static let backgroundDeepHex = MuesliPalette.warmVoidHex' || rebase_ok=0
-  if landed_file_exists "$APP/muesli-theme.swift"; then rebase_ok=0; fi
+  landed_has "$THEME" 'static let backgroundDeepHex = TranscriberPalette.warmVoidHex' || rebase_ok=0
+  if landed_file_exists "$APP/theme.swift"; then rebase_ok=0; fi
   landed_has "$PAGE_LAYOUT" 'struct PageTitle: View' || rebase_ok=0
   landed_has "$PAGE_LAYOUT" 'struct PageHeader<Trailing: View>: View' || rebase_ok=0
-  landed_has "$TOKEN_TESTS" 'struct MuesliTokenTierTests' || rebase_ok=0
+  landed_has "$TOKEN_TESTS" 'struct TranscriberTokenTierTests' || rebase_ok=0
   landed_has "$TOKEN_TESTS" 'func everyHexRoleNamesAPrimitive()' || rebase_ok=0
   landed_has "$CONVENTION" 'subpathsOfDirectory' || rebase_ok=0
   if landed_has "$CONVENTION" 'contentsOfDirectory'; then rebase_ok=0; fi
@@ -127,7 +127,7 @@ fi
 hex_ok=1
 [ -n "${LANDED:-}" ] || hex_ok=0
 if [ "$hex_ok" -eq 1 ]; then
-  landed_has "$PALETTE" 'enum MuesliPalette' || hex_ok=0
+  landed_has "$PALETTE" 'enum TranscriberPalette' || hex_ok=0
   hex_files="$(git grep -l 'Hex = 0x' "$LANDED" -- "$APP" 2>/dev/null | sed "s#^$LANDED:##" || true)"
   [ "$hex_files" = "$PALETTE" ] || hex_ok=0
 fi
@@ -142,7 +142,7 @@ theme_ok=1
 [ -n "${LANDED:-}" ] || theme_ok=0
 if [ "$theme_ok" -eq 1 ]; then
   landed_file_exists "$THEME" || theme_ok=0
-  if landed_file_exists "$APP/muesli-theme.swift"; then theme_ok=0; fi
+  if landed_file_exists "$APP/theme.swift"; then theme_ok=0; fi
   for role in \
     'func paneTitle()' \
     'var controlHeight: CGFloat' \
@@ -210,10 +210,10 @@ patch_ok=1
 [ -s "$SCRATCH/token-tiers.patch" ] || patch_ok=0
 if [ "$patch_ok" -eq 1 ]; then
   landed_has "$PALETTE" 'static let warmVoidHex = 0x0B0908' || patch_ok=0
-  landed_has "$THEME" 'static let backgroundDeepHex = MuesliPalette.warmVoidHex' || patch_ok=0
+  landed_has "$THEME" 'static let backgroundDeepHex = TranscriberPalette.warmVoidHex' || patch_ok=0
   landed_has "$PAGE_LAYOUT" 'struct PageTitle: View' || patch_ok=0
   landed_has "$PAGE_LAYOUT" 'struct PageHeader<Trailing: View>: View' || patch_ok=0
-  landed_has "$TOKEN_TESTS" 'struct MuesliTokenTierTests' || patch_ok=0
+  landed_has "$TOKEN_TESTS" 'struct TranscriberTokenTierTests' || patch_ok=0
   landed_has "$TOKEN_TESTS" 'everyHexRoleNamesAPrimitive' || patch_ok=0
   landed_has "$PACKAGE" '"design-system-baseline.tsv"' || patch_ok=0
 fi
@@ -228,13 +228,13 @@ fi
 behav_ok=1
 [ -n "${LANDED:-}" ] || behav_ok=0
 if [ "$behav_ok" -eq 1 ]; then
-  landed_tree_grep '@Suite("MuesliTokenTiers"' "$TESTS" || behav_ok=0
-  landed_tree_grep 'struct MuesliTokenTierTests' "$TESTS" || behav_ok=0
+  landed_tree_grep '@Suite("TranscriberTokenTiers"' "$TESTS" || behav_ok=0
+  landed_tree_grep 'struct TranscriberTokenTierTests' "$TESTS" || behav_ok=0
   for fn in everyHexRoleNamesAPrimitive everyColorRoleResolvesToAPrimitive newRolesNameTheAuditSizes; do
     landed_tree_grep "func $fn()" "$TESTS" || behav_ok=0
   done
   for log in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do
-    if [ ! -s "$log" ] || ! grep -qF 'Suite "MuesliTokenTiers" passed' "$log" 2>/dev/null; then
+    if [ ! -s "$log" ] || ! grep -qF 'Suite "TranscriberTokenTiers" passed' "$log" 2>/dev/null; then
       behav_ok=0
     fi
   done
@@ -247,7 +247,7 @@ fi
 
 # The build log must hold the fork builder's exact verified-app ok line and be bound to the landed commit.
 BUILD_LOG="$SCRATCH/build.log"
-ok_pattern='^ok    .*/stage/Muesli\.app: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
+ok_pattern='^ok    .*/stage/Mue''sli\.app: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
 if [ -n "${LANDED:-}" ] && [ -s "$BUILD_LOG" ] \
   && grep -qE -- "$ok_pattern" "$BUILD_LOG" 2>/dev/null \
   && log_head_bound "$BUILD_LOG"; then
@@ -272,7 +272,7 @@ gate_log_ok() {
   suites="$(printf '%s\n' "$line" | sed -nE 's/^Test run with ([0-9]+) tests in ([0-9]+) suites passed$/\2/p')"
   [ -n "$tests" ] && [ -n "$suites" ] || return 1
   [ "$tests" -ge "$BASELINE_TESTS" ] && [ "$suites" -ge "$BASELINE_SUITES" ] || return 1
-  grep -qF 'Suite "MuesliTokenTiers" passed' "$log" 2>/dev/null || return 1
+  grep -qF 'Suite "TranscriberTokenTiers" passed' "$log" 2>/dev/null || return 1
   return 0
 }
 

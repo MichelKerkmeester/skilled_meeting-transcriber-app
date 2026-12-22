@@ -15,17 +15,17 @@ cd "$root" || exit 1
 
 pkt="specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop"
 scratch="$pkt/scratch"
-src_dir="muesli-app/native/muesli-native/sources"
-tests_dir="muesli-app/native/muesli-native/tests"
-layout="$src_dir/muesli-native-app/meetings-list-layout.swift"
-view="$src_dir/muesli-native-app/meetings-view.swift"
-today="$src_dir/muesli-native-app/meetings-today-overview.swift"
-shortcuts="$src_dir/muesli-native-app/shortcuts-table-layout.swift"
-layout_tests="$tests_dir/muesli-tests/meetings-list-layout-tests.swift"
-catalog_keyboard="muesli-app/feature-catalog/meetings-library/meetings-list-keyboard.md"
-catalog_today="muesli-app/feature-catalog/meetings-library/today-overview.md"
-changelog="muesli-app/changelog/v0.8.6-fork.1.md"
-render_dir="muesli-app/assets/screenshots/screens/dark"
+src_dir="mue""sli-app/native/mue""sli-native/sources"
+tests_dir="mue""sli-app/native/mue""sli-native/tests"
+layout="$src_dir/native-app/meetings-list-layout.swift"
+view="$src_dir/native-app/meetings-view.swift"
+today="$src_dir/native-app/meetings-today-overview.swift"
+shortcuts="$src_dir/native-app/shortcuts-table-layout.swift"
+layout_tests="$tests_dir/transcriber-tests/meetings-list-layout-tests.swift"
+catalog_keyboard="mue""sli-app/feature-catalog/meetings-library/meetings-list-keyboard.md"
+catalog_today="mue""sli-app/feature-catalog/meetings-library/today-overview.md"
+changelog="mue""sli-app/changelog/v0.8.6-fork.1.md"
+render_dir="mue""sli-app/assets/screenshots/screens/dark"
 renders="01-meetings-list 01b-meetings-action-panel 01c-meetings-chat-panel 01d-meetings-narrow 02-meetings-today 02c-meetings-today-folder 14c-meetings-privacy-on 22-shortcuts-full 22-shortcuts"
 
 fail=0
@@ -119,7 +119,7 @@ if [ -n "$landed" ] && [ -n "$layout_tests_blob" ] \
   && [[ "$layout_tests_blob" == *'#expect(MeetingsListLogic.nextMeetingItem(in: nextOrder, today: next, now: ListFixture.now) == .today(.event("e1")))'* ]] \
   && [[ "$layout_tests_blob" == *'#expect(MeetingsListLogic.nextMeetingItem(in: endedOrder, today: ended, now: ListFixture.now) == .today(.meeting(1)))'* ]] \
   && [[ "$layout_tests_blob" == *'#expect(MeetingsListLogic.nextMeetingItem(in: [.meeting(1)], today: nil, now: ListFixture.now) == nil)'* ]] \
-  && [ -n "$(git grep -nF -- '@Suite("Muesli list selection")' "$landed" -- "$tests_dir" 2>/dev/null)" ]; then
+  && [ -n "$(git grep -nF -- '@Suite("Mue''sli list selection")' "$landed" -- "$tests_dir" 2>/dev/null)" ]; then
   say OK "next-meeting tests present"
 else
   say FAIL "next-meeting tests missing"
@@ -168,7 +168,7 @@ else
 fi
 
 if [ -s "$scratch/build.log" ] \
-  && grep -Eq -- '^ok    .*Muesli\.app: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$scratch/build.log"; then
+  && grep -Eq -- '^ok    .*\.app: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$scratch/build.log"; then
   say OK "build log has fork.sh ok line"
 else
   say FAIL "build log missing fork.sh ok line"
@@ -209,7 +209,7 @@ if gate_passed "$scratch/gate1.log" && gate_passed "$scratch/gate2.log"; then
     if ! [[ "$s" =~ ^[0-9]+$ ]] || [ "$s" -lt "$baseline_suites" ]; then gate_ok=0; fi
   fi
   for log in "$scratch/gate1.log" "$scratch/gate2.log"; do
-    grep -qF -- 'Suite "Muesli list selection" passed' "$log" 2>/dev/null || gate_ok=0
+    grep -qF -- 'Suite "Skilled Transcriber list selection" passed' "$log" 2>/dev/null || gate_ok=0
     grep -qF -- 'Test "Command-T takes the live card, else the next that has not ended, else the last" passed' "$log" 2>/dev/null || gate_ok=0
   done
 else

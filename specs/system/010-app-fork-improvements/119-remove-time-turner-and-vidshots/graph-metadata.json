@@ -46,21 +46,21 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-core/retired-feature-cleanup.swift",
+      "app/native/sources/transcriber-core/retired-feature-cleanup.swift",
       "app/scripts/test_ci_test_shards.sh",
-      "app/muesli-native/sources/muesli-native-app/models.swift",
-      "app/muesli-native/sources/muesli-core/dictation-store.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
       "app/database-schema.md",
-      "app/fork/README.md",
-      "app/muesli-native/README.md",
-      "scripts/fork.sh",
-      "scripts/status.sh",
+      "app/native/README.md",
       "app/changelog/v0.1.0.0.md",
-      "changelog/v0.1.2.0.md",
       "app/scripts/build_native_app.sh",
-      "app/scripts/test_meeting_video_encoding.py"
+      "app/scripts/test_meeting_video_encoding.py",
+      "app/scripts/run_ci_test_shard.sh",
+      "app/design-system/DESIGN.md",
+      "app/design-system/components/action-bar/README.md",
+      "app/scripts/test_packaged_cli.sh"
     ],
     "entities": [
       {
@@ -96,7 +96,7 @@
       {
         "name": "retired-feature-cleanup.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/retired-feature-cleanup.swift",
+        "path": "app/native/sources/transcriber-core/retired-feature-cleanup.swift",
         "source": "derived"
       },
       {
@@ -108,13 +108,13 @@
       {
         "name": "models.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "path": "app/native/sources/native-app/models.swift",
         "source": "derived"
       },
       {
         "name": "dictation-store.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/dictation-store.swift",
+        "path": "app/native/sources/transcriber-core/dictation-store.swift",
         "source": "derived"
       },
       {
@@ -138,31 +138,13 @@
       {
         "name": "README.md",
         "kind": "doc",
-        "path": "app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
+        "path": "app/native/README.md",
         "source": "derived"
       },
       {
         "name": "v0.1.0.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.0.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.2.0.md",
-        "kind": "doc",
-        "path": "changelog/v0.1.2.0.md",
         "source": "derived"
       },
       {
@@ -175,6 +157,24 @@
         "name": "test_meeting_video_encoding.py",
         "kind": "file",
         "path": "app/scripts/test_meeting_video_encoding.py",
+        "source": "derived"
+      },
+      {
+        "name": "run_ci_test_shard.sh",
+        "kind": "script",
+        "path": "app/scripts/run_ci_test_shard.sh",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "test_packaged_cli.sh",
+        "kind": "script",
+        "path": "app/scripts/test_packaged_cli.sh",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The operator decided on 2026-12-20 that the app should focus on meetings, people, the dictionary, templates and chat and chose to remove Time Turner (screen memory, its capture, storage, search, timeline, daily recaps, to-dos and its Insights entry strip) and Vidshots completely",
     "created_at": "2026-12-20T11:49:06Z",
-    "last_save_at": "2026-12-20T15:51:13.032Z",
+    "last_save_at": "2026-12-21T23:51:22.762Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2c25a26bb91a355be1a54a5aa024e9a8f83d7df39c9236e4687908fce03cf1e5",
+    "source_fingerprint": "sha256:e7292be1d1834e1cbaa4b61e56312d8b523eb23ee074a8cdd90d9a52187e9763",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "99e1584d6accbb6ebf4acc99e4896a6f54133629e325ce9161cb773b825e665f",
-      "plan.md": "9f5102926dcd5956e87c2769e548324d1302fcfabbfa58e209fb741a21df2083",
-      "tasks.md": "0ceaa8f243cc03114964678a342925a521297f258544c6f10e66767a090a54ac",
-      "implementation-summary.md": "6ab85a37ba5555b0ab686e32f6eef687e89ce0f703b6f5f1a5ad7ffdc622a7eb"
+      "spec.md": "30360af2dfa9da0da3d6b16b20806dd86d425a282b41d65d9639301d050eff6b",
+      "plan.md": "14b9c1012d49e7561fb2a63d2cc1a29c18573fbd11e7bf4eda7def9e0f89c97c",
+      "tasks.md": "788fdfb6773c92fb99525e4c8de537578221942187f99345d8559f486c79600a",
+      "implementation-summary.md": "5e9eddaf112ff41468644db6923940322d17d0a1163236423d1b56553dcaea6c"
     },
     "last_active_child_id": null,
     "last_active_at": null

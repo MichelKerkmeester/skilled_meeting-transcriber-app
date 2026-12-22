@@ -47,10 +47,10 @@ It does **not** add a new provider, change the supported runtimes, alter the gen
 
 **Dependencies**:
 
-- `app/muesli-native/sources/muesli-native-app/llm-backend-option.swift`, `models.swift`, `dictation-provider.swift`, `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `chat-model-catalog.swift`, `config-store.swift`, `muesli-controller.swift`, `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift` and the `muesli-cli` command.
-- `app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift`, `product-analytics-models.swift`, `settings-model-availability.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `meeting-native-tool-transport.swift`, `meeting-chat-context-budget.swift`, `insights-view.swift`, `chat-file-reader.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-client.swift`.
-- `app/muesli-native/sources/muesli-core/credential-vault.swift`: `CredentialFileMigration` and the `openrouter-auth` account.
-- `scripts/fork.sh` `TEST_FILTERS`, `app/scripts/run_ci_test_shard.sh`, `app/fork/conversion/` checkers and `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`.
+- `app/native/sources/native-app/llm-backend-option.swift`, `models.swift`, `dictation-provider.swift`, `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `chat-model-catalog.swift`, `config-store.swift`, `controller.swift`, `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift` and the `transcriber-cli` command.
+- `app/native/sources/native-app/settings-definitions.swift`, `product-analytics-models.swift`, `settings-model-availability.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `meeting-native-tool-transport.swift`, `meeting-chat-context-budget.swift`, `insights-view.swift`, `chat-file-reader.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-client.swift`.
+- `app/native/sources/transcriber-core/credential-vault.swift`: `CredentialFileMigration` and the `openrouter-auth` account.
+- `scripts/fork.sh` `TEST_FILTERS`, `app/scripts/run_ci_test_shard.sh`, `app/fork/conversion/` checkers and `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -86,20 +86,20 @@ Read at the integration head `c65d86fb` before removal:
 
 ```text
 # Provider and backend surface
-app/muesli-native/sources/muesli-native-app/open-router-auth-manager.swift     548 lines: OpenRouterAuthManager, PKCE, OpenRouterCredentialStore
-app/muesli-native/sources/muesli-native-app/open-router-transcription-client.swift  225 lines: OpenRouterTranscriptionClient, catalog client
-app/muesli-native/sources/muesli-native-app/llm-backend-option.swift            OpenRouter in LLMBackendOption.all
-app/muesli-native/sources/muesli-native-app/dictation-provider.swift            DictationProvider.openRouter and visibility
-app/muesli-native/sources/muesli-native-app/models.swift                        OpenRouter model catalog, filter, backend option and config keys
-app/muesli-native/sources/muesli-native-app/meeting-summary-client.swift        summarizeWithOpenRouter, OpenRouter title path and X-OpenRouter-Title
-app/muesli-native/sources/muesli-native-app/transcript-cleanup-client.swift     openRouterURL and cleanup OpenRouter key resolution
-app/muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift OpenRouter wire URL, default model and credential
-app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift            OpenRouter provider order, badges and creativity policy
-app/muesli-native/sources/muesli-native-app/config-store.swift                  legacy OpenRouter key migration into its own vault item
-app/muesli-native/sources/muesli-native-app/muesli-controller.swift             OpenRouter auth, catalog loading, sign-in and sign-out
-app/muesli-native/sources/muesli-native-app/settings-view.swift                 OpenRouter account, model and dictation rows
-app/muesli-native/sources/muesli-native-app/onboarding-view.swift               OpenRouter summary tab and sign-in panel
-app/muesli-native/sources/muesli-cli/transcribe-command.swift             openrouter summary backend and credential read
+app/native/sources/native-app/open-router-auth-manager.swift     548 lines: OpenRouterAuthManager, PKCE, OpenRouterCredentialStore
+app/native/sources/native-app/open-router-transcription-client.swift  225 lines: OpenRouterTranscriptionClient, catalog client
+app/native/sources/native-app/llm-backend-option.swift            OpenRouter in LLMBackendOption.all
+app/native/sources/native-app/dictation-provider.swift            DictationProvider.openRouter and visibility
+app/native/sources/native-app/models.swift                        OpenRouter model catalog, filter, backend option and config keys
+app/native/sources/native-app/meeting-summary-client.swift        summarizeWithOpenRouter, OpenRouter title path and X-OpenRouter-Title
+app/native/sources/native-app/transcript-cleanup-client.swift     openRouterURL and cleanup OpenRouter key resolution
+app/native/sources/native-app/meeting-text-generation-client.swift OpenRouter wire URL, default model and credential
+app/native/sources/native-app/chat-model-catalog.swift            OpenRouter provider order, badges and creativity policy
+app/native/sources/native-app/config-store.swift                  legacy OpenRouter key migration into its own vault item
+app/native/sources/native-app/controller.swift             OpenRouter auth, catalog loading, sign-in and sign-out
+app/native/sources/native-app/settings-view.swift                 OpenRouter account, model and dictation rows
+app/native/sources/native-app/onboarding-view.swift               OpenRouter summary tab and sign-in panel
+app/native/sources/transcriber-cli/transcribe-command.swift             openrouter summary backend and credential read
 app/feature-catalog/feature-catalog.md                                          two OpenRouter entries and links
 app/manual-testing-playbook/manual-testing-playbook.md                          MUE-034 and MUE-097 scenarios
 ```
@@ -141,13 +141,13 @@ The integration head also carried a latent compile break from the settings layou
 |------|----------------------|--------|
 | OpenRouter source | `open-router-auth-manager.swift`, `open-router-transcription-client.swift` | Deleted |
 | Provider options | `llm-backend-option.swift`, `models.swift`, `dictation-provider.swift`, `chat-model-catalog.swift` | OpenRouter cases and catalog removed |
-| Clients | `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `muesli-cli/transcribe-command.swift` | OpenRouter transport and settings removed, generic path kept |
-| State and migration | `config-store.swift`, `muesli-controller.swift`, `app-state.swift`, `settings-model-availability.swift` | Credential deletion, config fallback and UI state removed |
-| Settings and views | `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `insights-view.swift`, `meeting-chat-client.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-context-budget.swift`, `meeting-native-tool-transport.swift`, `chat-file-reader.swift`, `product-analytics-models.swift`, `muesli-settings-definitions.swift` | Rows, cases and probes removed |
+| Clients | `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `transcriber-cli/transcribe-command.swift` | OpenRouter transport and settings removed, generic path kept |
+| State and migration | `config-store.swift`, `controller.swift`, `app-state.swift`, `settings-model-availability.swift` | Credential deletion, config fallback and UI state removed |
+| Settings and views | `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `insights-view.swift`, `meeting-chat-client.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-context-budget.swift`, `meeting-native-tool-transport.swift`, `chat-file-reader.swift`, `product-analytics-models.swift`, `settings-definitions.swift` | Rows, cases and probes removed |
 | Layout call-site repair | `models-view.swift` | `SettingsPageLayout` call matches its current initializer |
 | Tests | `open-router-auth-tests.swift`, `open-router-transcription-client-tests.swift`, `hosted-dictation-policy-tests.swift`, mixed suites | OpenRouter suites deleted, mixed cases adapted, policy coverage ported to OpenAI |
-| Filters | `scripts/fork.sh`, `app/scripts/run_ci_test_shard.sh`, `app/muesli-native/tests/muesli-tests/README.md` | Hosted policy suite registered, OpenRouter suites removed |
-| Docs | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/database-schema.md`, `app/design-system/muesli-design-system.html`, `README.md`, `references/app/`, `app/changelog/v0.1.1.0.md` | OpenRouter offers removed and catalog anchors re-pointed |
+| Filters | `scripts/fork.sh`, `app/scripts/run_ci_test_shard.sh`, `app/native/tests/transcriber-tests/README.md` | Hosted policy suite registered, OpenRouter suites removed |
+| Docs | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/database-schema.md`, `app/design-system/design-system.html`, `README.md`, `references/app/`, `app/changelog/v0.1.1.0.md` | OpenRouter offers removed and catalog anchors re-pointed |
 | Renders | `app/assets/screenshots/screens/dark/27b-settings-dictation-provider-menu.png`, both indexes, `contact-sheet.html` | Re-taken and indexed |
 <!-- /ANCHOR:scope -->
 
@@ -178,8 +178,8 @@ The integration head also carried a latent compile break from the settings layou
 <!-- ANCHOR:testing -->
 ## 5. TESTING
 
-- **Migration tests**: `ConfigStoreTests` proves an old OpenRouter config loads with the supported default, keeps unrelated keys and strips removed keys on disk. A second test proves a stored `openrouter-auth` value and legacy file are deleted on load while unrelated provider credentials remain. `CredentialMigrationTests` proves a failed credential deletion retries without hiding other stored credentials. `MuesliCLITests` proves a stored OpenRouter summary selection loads as the supported default.
-- **Adapted mixed suites**: `ModelsTests`, `MeetingSummaryClientTests`, `MuesliCLITests`, `MeetingsNavigationTests`, `ChatModelSettingsTests`, `ChatModelPickerTests`, `MeetingChatClientTests`, `QuillAssistantTests`, `ChatAttachmentTests`, `ComputerUseSettingsTests`, `CustomLLMHeaderPropagationTests` and `ProductAnalyticsModelTests` drop OpenRouter-only cases, switch example providers to supported providers or assert the fallback.
+- **Migration tests**: `ConfigStoreTests` proves an old OpenRouter config loads with the supported default, keeps unrelated keys and strips removed keys on disk. A second test proves a stored `openrouter-auth` value and legacy file are deleted on load while unrelated provider credentials remain. `CredentialMigrationTests` proves a failed credential deletion retries without hiding other stored credentials. `TranscriberCLITests` proves a stored OpenRouter summary selection loads as the supported default.
+- **Adapted mixed suites**: `ModelsTests`, `MeetingSummaryClientTests`, `TranscriberCLITests`, `MeetingsNavigationTests`, `ChatModelSettingsTests`, `ChatModelPickerTests`, `MeetingChatClientTests`, `QuillAssistantTests`, `ChatAttachmentTests`, `ComputerUseSettingsTests`, `CustomLLMHeaderPropagationTests` and `ProductAnalyticsModelTests` drop OpenRouter-only cases, switch example providers to supported providers or assert the fallback.
 - **New suite**: `HostedDictationPolicyTests` ports fallback policy, stale-session refusal and activation policy coverage to `openAI`, and is listed in `scripts/fork.sh` `TEST_FILTERS` and `app/scripts/run_ci_test_shard.sh`.
 - **Deleted suites**: `open-router-auth-tests.swift` and `open-router-transcription-client-tests.swift` are deleted and removed from the CI shard list because the code under test no longer exists.
 - **Checkers and renders**: catalog, playbook, convention and README-image checkers pass. A fresh fixture render re-takes `27b-settings-dictation-provider-menu` and both screenshot indexes and the contact sheet are rebuilt with `check_set.py` PASS.
@@ -192,7 +192,7 @@ The integration head also carried a latent compile break from the settings layou
 
 - The integration head `c65d86fb` and the source files listed in phase context.
 - `scripts/fork.sh` `TEST_FILTERS` and `app/scripts/run_ci_test_shard.sh` for suite registration.
-- `app/fork/conversion/` checkers and the screenshot harness with `CFFIXED_USER_HOME` and `MUESLI_SCREENSHOT_ROOT`.
+- `app/fork/conversion/` checkers and the screenshot harness with `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_ROOT`.
 - The Skilled spec validator for strict packet validation and graph metadata regeneration.
 <!-- /ANCHOR:dependencies -->
 

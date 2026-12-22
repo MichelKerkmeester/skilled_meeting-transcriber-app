@@ -53,16 +53,15 @@
       "app/feature-catalog/meetings-library/today-overview.md",
       "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
       "app/manual-testing-playbook/meetings-library/today-overview.md",
-      "app/fork/features.tsv",
       "app/changelog/v0.1.1.0.md",
       "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/spec.md",
       "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/tasks.md",
       "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/checklist.md",
       "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/acceptance-criteria.md",
       "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/implementation-summary.md",
-      "references/history-and-open-items.md",
       "specs/system/010-app-fork-improvements/spec.md",
-      "scripts/fork.sh"
+      "app/changelog/README.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh"
     ],
     "entities": [
       {
@@ -120,12 +119,6 @@
         "source": "derived"
       },
       {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
@@ -138,15 +131,15 @@
         "source": "derived"
       },
       {
-        "name": "history-and-open-items.md",
+        "name": "README.md",
         "kind": "doc",
-        "path": "references/history-and-open-items.md",
+        "path": "app/changelog/README.md",
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "gate.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
         "source": "derived"
       },
       {
@@ -208,11 +201,17 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Finished meetings stop competing as full-size Today cards: they fold into one quiet Finished (N) disclosure with compact single-line rows when expanded, while the live and upcoming meetings keep full card size and visual priority.",
     "created_at": "2026-12-16T09:00:00.000Z",
-    "last_save_at": "2026-12-17T07:07:45.186Z",
+    "last_save_at": "2026-12-21T23:51:12.494Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-16T09:00:00.000Z",
     "source_docs": [
@@ -223,14 +222,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f6555850788def7497322223bd7b344eb24d4a761f73af601715fa53bb921bef",
+    "source_fingerprint": "sha256:a04a933527c4bfb8833ee56b86fe71337ef3868e3bbd6b8af024c3d22fe9fbc8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fde02ec75fec1c2c6ff70af609b09a52f240961dc113e35ff60d3ce0cbac8b59",
-      "plan.md": "29a4e0626f1fb1eafb4037e27a91ecabc325b7e40d77ba4eb4d59583a389298f",
-      "tasks.md": "59cb181256df8a51ce4fe781fb0aa797a791717996b4b291fea35ad0d0678c78",
-      "implementation-summary.md": "f7693d75209531a15207e9d4a312fae8322669892de87b808ffafd8e3bae7136"
+      "spec.md": "5f36f080e6a6d8db50caec0d77cdff16be7f5f6d49c89e36a9a19bfd38c4b546",
+      "plan.md": "aa6337021a727e9cfc474c5c30378c7bb04f2d2ef325d456806932f2718d1dee",
+      "tasks.md": "7acae91f3a48c3588d2b68f57544753e795b6019366a25afdb9ae1ce9ee5b0a2",
+      "implementation-summary.md": "8fd2139d68931ef58d4de67d349953dde43e25818275f764304e59558403af49"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

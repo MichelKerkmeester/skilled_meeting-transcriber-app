@@ -44,11 +44,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "references/cli-capabilities.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "scripts/file_new_meeting.py"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -88,30 +84,6 @@
         "source": "derived"
       },
       {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -136,13 +108,13 @@
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -194,11 +166,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Setup",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The global index wraps the whole query in one pair of quotes before it binds it (`GlobalSearchIndex.swift:226,285`), so two words match only when they stand next to each other",
     "created_at": "2026-12-05T11:11:20Z",
-    "last_save_at": "2026-12-18T20:01:38.598Z",
+    "last_save_at": "2026-12-21T23:50:51.298Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +205,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:646bfb29365c05dfd7261157a2f23742a4dbbdb39bd1b12eb1d0f1a50b97ad33",
+    "source_fingerprint": "sha256:5e2a2f1db55fdb2d1e8fd820bb01195ce58513f77a41b901d3e661710f2e58aa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ab9fdaa1a40c1c5e7a86173b8a6369a33aa7ad464ae401d74fe33edb8f9b85bc",
-      "plan.md": "baf8298a43543ce2324061cea0b86766873563099c85ddac7f643974b6118a7e",
-      "tasks.md": "947be87ae5eaaf69e56d3e515ff6275324f353ee194ef87db94352d9b0fbf853",
-      "implementation-summary.md": "00d06c030a186985d02c42b0dd3e9460e8a6cba77c70eacaaf32c3a24f59f4c0"
+      "spec.md": "9424ff7788ca51726f3aea3554db9222c3cc6e7bdedd039347570359420e94f8",
+      "plan.md": "59a797b94df101716bdd5bc4ae62ad87266dd4c1accc5c910818da531f758914",
+      "tasks.md": "cca0df65c594b08aea00565acd0353ea85bd14809487e1f4e7defaea7ba3ac09",
+      "implementation-summary.md": "3916030cb72e3c942ab642bcce4dd0dbd27e0e8aad7512ebb509383785edd177"
     },
     "last_active_child_id": null,
     "last_active_at": null

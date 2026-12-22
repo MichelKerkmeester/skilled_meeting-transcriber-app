@@ -5,7 +5,7 @@ Two drawing modes, kept apart on purpose:
 - native: what AppKit draws (NSMenu, NSAlert). System font, system metrics, and only the
   parts the app controls are changed (titles, order, separators, key equivalents).
 - design system: what the app draws itself (action panels, notch, pill). Inter and the
-  MuesliTheme role values from app/design-system/styles/mapping.md, with no system blue.
+  TranscriberTheme role values from app/design-system/styles/mapping.md, with no system blue.
 """
 from pathlib import Path
 
@@ -46,7 +46,7 @@ h1{font-size:20px;font-weight:600;margin-bottom:6px}
 .note b{color:var(--t1);font-weight:600}
 .note .c{color:var(--coral)}
 
-/* ---------- design system action panel (MuesliActionPanel) ---------- */
+/* ---------- design system action panel (TranscriberActionPanel) ---------- */
 .panel{width:330px;background:var(--raised);border:1px solid var(--listborder);border-radius:12px;
   box-shadow:0 18px 25px rgba(0,0,0,.8);position:relative;overflow:hidden;flex:none}
 .panel:before{content:"";position:absolute;top:1px;left:12px;right:12px;height:1px;background:rgba(255,255,255,.07)}
@@ -315,7 +315,7 @@ def list_panel():
              "Today this panel is one flat section: Open, Copy, Pause, capture mode, Stop, Rename, Move, Delete. "
              "Round two splits it into the same named groups the meeting page uses, and Stop moves above Pause. "
              "<b class=\"c\">Stop and discard…</b> sits in the Delete group, four rows and two hairlines below Stop. "
-             "Drawn as <code>MuesliActionPanel</code> draws it: raised <code>#181513</code>, 12 point corner, <code>#2F3031</code> edge, "
+             "Drawn as <code>TranscriberActionPanel</code> draws it: raised <code>#181513</code>, 12 point corner, <code>#2F3031</code> edge, "
              "32 point Inter 13 medium rows, the <code>#26221F</code> selection plate, key caps on <code>#201C19</code>, coral <code>#FF6363</code> for destructive ink.")
     b = card("Processing after a plain Stop", "same panel, same slot", "Design system", proc,
              "The recording group is gone because nothing records. The discard row keeps its slot at the top of the Delete group and its key. "
@@ -354,7 +354,7 @@ def page_panel():
 
 # ---------------------------------------------------------------- 06 sheets
 def sheets():
-    icon = f'<img src="{ASSETS}/design-system/assets/brand/muesli-icon.png">'
+    icon = f'<img src="{ASSETS}/design-system/assets/brand/icon.png">'
     discard = (f'<div><div class="alert">{icon}<div class="ttl">Stop and discard “Fixture standup”?</div>'
                '<div class="msg">Recording stops now and nothing is processed: no transcript, no summary, no notes export, no filing hook. The audio and live transcript are deleted. This cannot be undone.</div>'
                '<div class="chk"><i></i>Keep my written notes as a note-only meeting</div>'
@@ -407,7 +407,7 @@ def index():
     body = "".join(f'<div class="card"><div class="card-head"><b>{i+1}. {t}</b><span><a style="color:var(--t2)" href="{n}.html">{n}.html</a></span></div>'
                    f'<div class="stage"><img src="{n}.png" style="width:100%;border-radius:8px"></div></div>' for i, (n, t) in enumerate(frames))
     page("index.html", "Stop and discard, round two",
-         "Sort order and design-system pass on Option A. Native frames show what AppKit draws. Design-system frames use the MuesliTheme roles.",
+         "Sort order and design-system pass on Option A. Native frames show what AppKit draws. Design-system frames use the TranscriberTheme roles.",
          body, grid="grid one")
 
 

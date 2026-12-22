@@ -11,10 +11,10 @@
   },
   "derived": {
     "trigger_phrases": [
-      "muesli design system convention tests",
-      "muesli raw value ratchet sweep",
-      "muesli design system convention tests plan",
-      "muesli design system convention tests tasks",
+      "Skilled Transcriber design system convention tests",
+      "Skilled Transcriber raw value ratchet sweep",
+      "Skilled Transcriber design system convention tests plan",
+      "Skilled Transcriber design system convention tests tasks",
       "packet goal",
       "durable directive",
       "completion criteria",
@@ -24,7 +24,8 @@
       "006-enforcement-and-migration implementation summary"
     ],
     "key_topics": [
-      "muesli",
+      "skilled",
+      "transcriber",
       "design",
       "system",
       "convention",
@@ -34,8 +35,7 @@
       "ratchet",
       "sweep",
       "plan",
-      "tasks",
-      "packet"
+      "tasks"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -91,6 +91,12 @@
         "source": "derived"
       },
       {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -110,12 +116,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -151,12 +151,6 @@
         "source": "derived"
       },
       {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -187,15 +181,21 @@
         "source": "derived"
       },
       {
-        "name": "Phase 2: Implementation",
-        "kind": "heading",
-        "path": "tasks.md",
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "reasons",
+        "kind": "key_phrase",
+        "path": "goal.md",
         "source": "derived"
       }
     ],
     "causal_summary": "`UIPolishConventionTests` holds 13 rules, and they have kept raw colors in main-window views down to 30, but no rule covers font sizes, radii, padding, spacing or look-alike recipes",
     "created_at": "2026-12-13T16:50:15Z",
-    "last_save_at": "2026-12-19T10:46:23.299Z",
+    "last_save_at": "2026-12-21T23:51:06.803Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +206,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dd234b6d7d10496893922e197a701bd18ed7b7deee6aa29c804bc0287b709999",
+    "source_fingerprint": "sha256:14a27366bf2eb3057c08191ccb5d6c38d1a26c35511bbaf21dcec0583947c315",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "75a887d25c61086603352bdcc909cf0d0c2c9cab49da4e72bb38a3d8c062dc1d",
-      "plan.md": "eccbe46c656e7c5acb3f5fbe3fb5d1b7ba0fd6d1ae2af7676d70f01b5983b5bc",
-      "tasks.md": "f173346c58b5234d16531eb627f5bf60f571bcf402764d7cc32b5873d1a89357",
-      "decision-record.md": "ffd87aef9d453a37e3dae5e880c93874305d6962f83deba120e2fc6af8a4db70",
-      "implementation-summary.md": "8001a4cc76d81a892ce626e291d4c05d0ae5c6d62ca7e8e3f612c2f88f36a6eb"
+      "spec.md": "291bd41c9625fff734f93f61c0192f0eaa899d4bfb3115644e34c66366d78981",
+      "plan.md": "3b819b701980ba279e18b35088a476b4689cd55142d8c583ad817dfa99dc6129",
+      "tasks.md": "2bbbcf29c48c631f33ae2f454a08c3eba471c5ada93eea65b07e4c45383dc797",
+      "decision-record.md": "c1d3217117a68e006190ee9a204b07dcf9ecb3a01c2cb53cbd1d610622a1fd43",
+      "implementation-summary.md": "3fa2407f102c27a08d0496116e4293cf4a9a8059f083bd4fe3a8dc55bcf0798c"
     },
     "last_active_child_id": null,
     "last_active_at": null

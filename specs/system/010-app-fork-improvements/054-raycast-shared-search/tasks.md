@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/054`. `W` is the work folder `~/muesli-recovery/054-work`.
+`C` is the clone `~/transcriber-recovery/054`. `W` is the work folder `~/transcriber-recovery/054-work`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -43,13 +43,13 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Shared bar: `MuesliSearchBar`, `MuesliSearchField`, `MuesliSearchFieldLogic`, `MuesliMatchCount` (`muesli-search-bar.swift`).
+- [x] T010 Shared bar: `TranscriberSearchBar`, `TranscriberSearchField`, `TranscriberSearchFieldLogic`, `TranscriberMatchCount` (`search-bar.swift`).
 - [x] T011 Counting and excerpts from FTS5 match marks (`global-search-match-text.swift`, `global-search-index.swift`, `global-search-service.swift`, `global-search-worker.swift`).
 - [x] T012 Store counts for the activity lists and people (`dictation-store.swift`, `storage-models.swift`).
-- [x] T013 Global search overlay with the opacity fade, sort by matches and people counts (`global-search-panel.swift`, `global-search-layout.swift`, `dashboard-root-view.swift`, `muesli-list-keyboard.swift`, `muesli-controller.swift`).
+- [x] T013 Global search overlay with the opacity fade, sort by matches and people counts (`global-search-panel.swift`, `global-search-layout.swift`, `dashboard-root-view.swift`, `list-keyboard.swift`, `controller.swift`).
 - [x] T014 Adoption on Meetings, the meetings column, Timeline, Dictations, People, Settings and the Chat index; counts in the Meetings, Timeline and Dictations rows.
-- [x] T015 Tests: `GlobalSearchMatchTextTests` and `MuesliSearchBarTests`, both added to `TEST_FILTERS` in `scripts/fork.sh`.
-- [x] T016 Records: catalog, playbook, `USER-GUIDE.md`, the source READMEs and the changelog bullets in `muesli-app/changelog/v0.8.6-fork.1.md`.
+- [x] T015 Tests: `GlobalSearchMatchTextTests` and `TranscriberSearchBarTests`, both added to `TEST_FILTERS` in `scripts/fork.sh`.
+- [x] T016 Records: catalog, playbook, `USER-GUIDE.md`, the source READMEs and the changelog bullets in `transcriber-app/changelog/v0.8.6-fork.1.md`.
 - [x] T017 Screenshots: six new or redrawn panel and list shots, index and contact sheet.
 <!-- /ANCHOR:phase-2 -->
 
@@ -135,7 +135,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; renders use fixture data only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Muesli`; Muesli was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

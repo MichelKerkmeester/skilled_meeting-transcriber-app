@@ -49,7 +49,7 @@ Frozen choices. Changing one is an amendment.
 | D2 | Matching is unchanged. The matcher reads neither field, and the patch has no hunk in the matching code or in an existing test file |
 | D3 | A date is stored from now on. The add row, an accepted suggestion and an import stamp a new word. An undated word counts as older than every dated word and keeps its list order |
 | D4 | Sort and filter choices live in memory for the app session. The patch adds no config key and no `UserDefaults` key, and has no hunk in `Models.swift` or `AppState.swift` |
-| D5 | Logic lives in the new files `CustomWordMetadata.swift` and `DictionaryBrowser.swift` and the new views in `DictionaryBrowserViews.swift`. `MuesliController.swift` gets one changed line. A bulk action touches shown words only |
+| D5 | Logic lives in the new files `CustomWordMetadata.swift` and `DictionaryBrowser.swift` and the new views in `DictionaryBrowserViews.swift`. `TranscriberController.swift` gets one changed line. A bulk action touches shown words only |
 | D6 | The phase needs patches 0004 and 0013 in the tree, installs at point D together with phase 011 and ends with a commit and push that waits for the operator's go-ahead for this phase |
 
 <!-- /ANCHOR:directive -->
@@ -63,8 +63,8 @@ Frozen choices. Changing one is an amendment.
 - [x] `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` prints `Test run with 65 tests in 6 suites passed` and then `gate exit=0`. Observed 2026-12-06: 67 tests in 6 suites passed. The recA lane gate covers the tree at HEAD
 - [x] Test `legacyEntryEncodesAsBefore` passes: a `CustomWord` with the id `00000000-0000-0000-0000-000000000001` and the word `a` encodes with sorted keys to `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"word":"a"}`. Test `badMetadataNeverFailsDecoding` passes: `{"word":"a","added_at":12,"tags":"client"}` decodes with no date and no tags
 - [x] Test `sortByDateTreatsUndatedWordsAsOldest` passes: of five words, the undated `zebra` and `Caivex` and the dated `beacon deal`, `éclair` and `Beacon`, Oldest first gives `zebra`, `Caivex`, `beacon deal`, `éclair`, `Beacon` and Recently added gives `Beacon`, `éclair`, `beacon deal`, `Caivex`, `zebra`
-- [x] Test `matcherIgnoresMetadata` passes: `we talked to caivex, Kvex and museli native today.` becomes `we talked to Caivex, Kvex and Muesli Native today.` with and without a date and tags on its dictionary entries `Caivex` and `muesli native`
-- [x] Superseded on purpose by packet 014: the patch file is gone, and the feature is verified at `app/muesli-native/sources/muesli-core/custom-word-matcher.swift:14`, `app/muesli-native/sources/muesli-core/custom-word-metadata.swift:19` and `app/muesli-native/sources/muesli-native-app/dictionary-browser.swift:60`
+- [x] Test `matcherIgnoresMetadata` passes: `we talked to caivex, Kvex and museli native today.` becomes `we talked to Caivex, Kvex and Skilled Transcriber Native today.` with and without a date and tags on its dictionary entries `Caivex` and `Skilled Transcriber native`
+- [x] Superseded on purpose by packet 014: the patch file is gone, and the feature is verified at `app/native/sources/transcriber-core/custom-word-matcher.swift:14`, `app/native/sources/transcriber-core/custom-word-metadata.swift:19` and `app/native/sources/native-app/dictionary-browser.swift:60`
 - [ ] Operator item: the feature landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
 - [ ] Operator item: install point D was retired on purpose by packet 014. The recA lane gates pass at HEAD and the build command stops at the baseline README image stale check, and the manual checks in the running app stay with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->

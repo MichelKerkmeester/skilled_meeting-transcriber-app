@@ -24,7 +24,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Complete |
 | **Created** | 2026-12-10 |
-| **Branch** | none; built in the clone `~/muesli-recovery/035`, handed back as `scratch/035.patch` |
+| **Branch** | none; built in the clone `~/transcriber-recovery/035`, handed back as `scratch/035.patch` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 35 |
 | **Predecessor** | 033-ui-references |
@@ -37,10 +37,10 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the view, theme and control files the two plans in `../033-ui-references/` name, their tests, `scripts/fork.sh` test filters, and the catalog, playbook, history and fork bookkeeping those changes make stale. The recording writer, capture and ASR backends and the Models page belong to phase 034, which runs in parallel in `~/muesli-recovery/034`; a shared file gets the smallest change that does the job. Nothing is installed, committed to the main repo or pushed.
+**Scope Boundary**: the view, theme and control files the two plans in `../033-ui-references/` name, their tests, `scripts/fork.sh` test filters, and the catalog, playbook, history and fork bookkeeping those changes make stale. The recording writer, capture and ASR backends and the Models page belong to phase 034, which runs in parallel in `~/transcriber-recovery/034`; a shared file gets the smallest change that does the job. Nothing is installed, committed to the main repo or pushed.
 
 **Dependencies**:
-- The clone `~/muesli-recovery/035` at `a46e415`, gated with its own cache `~/Library/Caches/muesli-fork-recovery-035`
+- The clone `~/transcriber-recovery/035` at `a46e415`, gated with its own cache `~/Library/Caches/transcriber-fork-recovery-035`
 - DeepSeek V4.1 Flash max workers through cli-pi on OpenScale, inside the machine-wide two-slot lock shared with phase 034
 <!-- /ANCHOR:phase-context -->
 
@@ -59,9 +59,9 @@ Build the approved items in the operator's order, each phase gated before the ne
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ gate.sh ~/muesli-recovery/035 gate-baseline.log   (clone at a46e415, before any change)
+$ gate.sh ~/transcriber-recovery/035 gate-baseline.log   (clone at a46e415, before any change)
 Test run with 1785 tests in 140 suites passed after 45.254 seconds.
-$ docchecks.sh ~/muesli-recovery/035
+$ docchecks.sh ~/transcriber-recovery/035
 anchors: entries=264 anchors=755 violations=1
 playbook: scenarios=264 entries=264 violations=0
 convention sources: violations=21
@@ -87,7 +87,7 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, which p
 - Anything 032 shipped or decided, Time Turner (stays off), the notch and floating indicators.
 
 ### Operator answers that bind
-- C3: the 16 prominent buttons switch to `.muesli(.primary)`, no render first.
+- C3: the 16 prominent buttons switch to `.Skilled Transcriber(.primary)`, no render first.
 - L1: capped page frame on every page except Settings, Timeline and Dictations.
 - Sweeps are their own last phase.
 - T2: Command F focuses the transcript find field when a meeting is open.
@@ -141,5 +141,5 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, which p
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- None blocks closure. The live check in the running app (T045) is the operator's, because this run may not launch or quit Muesli.
+- None blocks closure. The live check in the running app (T045) is the operator's, because this run may not launch or quit Skilled Transcriber.
 <!-- /ANCHOR:questions -->

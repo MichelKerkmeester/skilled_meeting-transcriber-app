@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | main, built on branch `capture-mode` in the clone `~/muesli-recovery/cm` on `db2ba09` and landed in the fresh public history `6ebeae95` |
+| **Branch** | main, built on branch `capture-mode` in the clone `~/transcriber-recovery/cm` on `db2ba09` and landed in the fresh public history `6ebeae95` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 62 of 62 |
 | **Predecessor** | 061-component-library |
@@ -38,16 +38,16 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: this is the engine half of one feature. It adds the pure mode model and its ledger in `muesli-core`, the columns and store methods that carry it, `AppConfig.meetingCaptureModeDefault` and its settings definition, the capture lifecycle's system-tap gate, the session's mode switch, the controller's resolution and hook API, the CLI fields, and three test suites.
+**Scope Boundary**: this is the engine half of one feature. It adds the pure mode model and its ledger in `transcriber-core`, the columns and store methods that carry it, `AppConfig.meetingCaptureModeDefault` and its settings definition, the capture lifecycle's system-tap gate, the session's mode switch, the controller's resolution and hook API, the CLI fields, and three test suites.
 
 It does **not** draw anything. No card control, no pill control, no settings screen work beyond the definition: a designer builds those on the hook API this packet documents in `plan.md` under "UI hook for the designer". It does not touch meeting detection, the auto-stop policy, the summary prompt or the meeting chat.
 
-**Closure note (recC lane, 2026-12-18):** the engine half landed first, and the UI step built on that hook landed later in the same packet (`tasks.md` T030-T039 and the UI section of `checklist.md`, all checked). At HEAD the control exists at `app/muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band uses it at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `muesli-settings-definitions.swift:699`, and the catalog and playbook at `app/feature-catalog/meeting-recording/capture-mode.md` and `app/manual-testing-playbook/meeting-recording/capture-mode.md` (MUE-221).
+**Closure note (recC lane, 2026-12-18):** the engine half landed first, and the UI step built on that hook landed later in the same packet (`tasks.md` T030-T039 and the UI section of `checklist.md`, all checked). At HEAD the control exists at `app/native/sources/native-app/meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band uses it at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `settings-definitions.swift:699`, and the catalog and playbook at `app/feature-catalog/meeting-recording/capture-mode.md` and `app/manual-testing-playbook/meeting-recording/capture-mode.md` (MUE-221).
 
 **Dependencies**:
 
 - `meeting-session.swift`, `meeting-capture-lifecycle.swift`, `meeting-chunk-timing-tracker.swift` and their existing Pause behaviour.
-- `dictation-store.swift` migrations and `MeetingRecord`, shared with `muesli-cli`.
+- `dictation-store.swift` migrations and `MeetingRecord`, shared with `transcriber-cli`.
 - The follow-up step (a designer's UI) reads `appState.activeMeetingCaptureMode`, `appState.eventCaptureModes` and `controller.setCaptureMode(_:forEventID:)`.
 <!-- /ANCHOR:phase-context -->
 
@@ -76,7 +76,7 @@ runs, with the meeting itself storing what it recorded.
 Current tree, before this change:
 
 ```
-$ grep -n "useCoreAudioTap\|CoreAudioSystemRecorder()" sources/muesli-native-app/meeting-session.swift
+$ grep -n "useCoreAudioTap\|CoreAudioSystemRecorder()" sources/native-app/meeting-session.swift
 360:        } else if config.useCoreAudioTap {
 361:            self.systemAudioRecorder = CoreAudioSystemRecorder()
 ```
@@ -86,7 +86,7 @@ whether or not the event had a call (`meeting-capture-lifecycle.swift:159`, befo
 No `meetings` column, `MeetingRecord` field or CLI payload field carries a capture mode:
 
 ```
-$ grep -c "capture_mode" sources/muesli-core/dictation-store.swift
+$ grep -c "capture_mode" sources/transcriber-core/dictation-store.swift
 0
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -98,16 +98,16 @@ $ grep -c "capture_mode" sources/muesli-core/dictation-store.swift
 
 **In scope**
 
-- `sources/muesli-core/meeting-capture-mode.swift`: the mode, the configured default, the segment and the trace.
-- `sources/muesli-core/dictation-store.swift` and `storage-models.swift`: `capture_mode` and `capture_mode_segments`, the create, complete and live-update methods, the record fields.
-- `sources/muesli-native-app/models.swift`: `meetingCaptureModeDefault`.
-- `sources/muesli-native-app/muesli-settings-definitions.swift`: one menu definition.
-- `sources/muesli-native-app/meeting-capture-lifecycle.swift`: no tap for in person, and a tap toggle inside a live capture.
-- `sources/muesli-native-app/meeting-capture-mode-choices.swift`: the per-event memory.
-- `sources/muesli-native-app/meeting-session.swift`, `meeting-chunk-timing-tracker.swift`: the switch, the ledger, the clock skip.
-- `sources/muesli-native-app/muesli-controller.swift`, `app-state.swift`, `speaker-resume-labels.swift`: resolution, hook API, persistence.
-- `sources/muesli-cli/muesli-cli.swift`: the mode and the ledger in the JSON output.
-- `tests/muesli-tests/meeting-capture-mode-tests.swift` and three lines in `scripts/fork.sh`.
+- `sources/transcriber-core/meeting-capture-mode.swift`: the mode, the configured default, the segment and the trace.
+- `sources/transcriber-core/dictation-store.swift` and `storage-models.swift`: `capture_mode` and `capture_mode_segments`, the create, complete and live-update methods, the record fields.
+- `sources/native-app/models.swift`: `meetingCaptureModeDefault`.
+- `sources/native-app/settings-definitions.swift`: one menu definition.
+- `sources/native-app/meeting-capture-lifecycle.swift`: no tap for in person, and a tap toggle inside a live capture.
+- `sources/native-app/meeting-capture-mode-choices.swift`: the per-event memory.
+- `sources/native-app/meeting-session.swift`, `meeting-chunk-timing-tracker.swift`: the switch, the ledger, the clock skip.
+- `sources/native-app/controller.swift`, `app-state.swift`, `speaker-resume-labels.swift`: resolution, hook API, persistence.
+- `sources/transcriber-cli/cli.swift`: the mode and the ledger in the JSON output.
+- `tests/transcriber-tests/meeting-capture-mode-tests.swift` and three lines in `scripts/fork.sh`.
 
 **Out of scope**
 
@@ -129,7 +129,7 @@ $ grep -c "capture_mode" sources/muesli-core/dictation-store.swift
 - FR4: a mode chosen for an upcoming event is remembered by event id until that recording starts, and then dropped.
 - FR5: starting a recording uses the chosen mode. In person starts no system tap at all, and the meeting transcribes as the mic channel alone.
 - FR6: switching a live recording stops or starts call audio from that moment, keeps both parts in the transcript, and records the boundary on the meeting clock.
-- FR7: the meeting row stores the opening mode and the segment ledger; `muesli-cli meetings` shows both.
+- FR7: the meeting row stores the opening mode and the segment ledger; `transcriber-cli meetings` shows both.
 - FR8: the controller exposes read and set for the event choice, and set for the live meeting, plus an observable app-state value.
 
 **Non-functional**
@@ -140,7 +140,7 @@ $ grep -c "capture_mode" sources/muesli-core/dictation-store.swift
 
 **Constraints**
 
-- The settings definition follows `muesli-settings-definitions.swift`: one `menu` with stable ids and readback through `AppConfig`.
+- The settings definition follows `settings-definitions.swift`: one `menu` with stable ids and readback through `AppConfig`.
 - The store guards every write with `GlobalSearchIndex.stepSourceWrite`, like its neighbours.
 <!-- /ANCHOR:requirements -->
 
@@ -152,7 +152,7 @@ $ grep -c "capture_mode" sources/muesli-core/dictation-store.swift
 - SC1: `MeetingCaptureMode.defaultForEvent(hasMeetingLink:)` returns call and in person for the two cases, and `MeetingCaptureModeDefault` overrides it in both directions.
 - SC2: the three new suites pass inside the gate: `MeetingCaptureModeTests`, `MeetingCaptureModeTraceTests`, `MeetingCaptureModeChoicesTests`.
 - SC3: a meeting started in person writes a row with `capture_mode = in_person` and no `system_audio_path`.
-- SC4: a call meeting switched to in person and back stores three segments in order and shows them in `muesli-cli meetings --json`.
+- SC4: a call meeting switched to in person and back stores three segments in order and shows them in `transcriber-cli meetings --json`.
 - SC5: `swift build` exits 0, the gate passes twice, `fork.sh build` prints its ok line.
 <!-- /ANCHOR:success-criteria -->
 
@@ -206,7 +206,7 @@ None. The operator chose call versus in person per meeting, switchable before it
 <!-- ANCHOR:complexity -->
 ## 11. COMPLEXITY
 
-Level 2: two `muesli-core` files, six app files, one CLI file, one test file and one line of
+Level 2: two `transcriber-core` files, six app files, one CLI file, one test file and one line of
 `scripts/fork.sh`. The risky part is the clock, not the volume of code: the chunk timing tracker
 and the diarization map are the two places a mistake would show as misplaced speech, and both have
 unit tests that pin the arithmetic.

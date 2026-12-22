@@ -12,15 +12,16 @@
   },
   "derived": {
     "trigger_phrases": [
-      "muesli external-style readme",
-      "muesli public readme",
-      "muesli external-style readme plan",
-      "muesli external-style readme tasks",
+      "Skilled Transcriber external-style readme",
+      "Skilled Transcriber public readme",
+      "Skilled Transcriber external-style readme plan",
+      "Skilled Transcriber external-style readme tasks",
       "004-external-style-readme operator decisions",
-      "muesli external-style readme implementation summary"
+      "Skilled Transcriber external-style readme implementation summary"
     ],
     "key_topics": [
-      "muesli",
+      "skilled",
+      "transcriber",
       "external-style",
       "readme",
       "public",
@@ -30,8 +31,7 @@
       "operator",
       "decisions",
       "implementation",
-      "summary",
-      "meetings"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -41,11 +41,8 @@
       "tasks.md",
       "decision-record.md",
       "implementation-summary.md",
-      "changelog/v1.1.2.0.md",
-      "scripts/file_new_meeting.py",
       "specs/personal/README.md",
-      "specs/personal/z_archive/README.md",
-      "changelog/v1.0.0.0.md"
+      "specs/personal/z_archive/README.md"
     ],
     "entities": [
       {
@@ -79,27 +76,9 @@
         "source": "derived"
       },
       {
-        "name": "v1.1.2.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.2.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
         "path": "specs/personal/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.0.0.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.0.0.0.md",
         "source": "derived"
       },
       {
@@ -109,7 +88,13 @@
         "source": "derived"
       },
       {
-        "name": "The Muesli Meetings",
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Skilled Transcriber Meetings",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -133,12 +118,6 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The Muesli Meetings",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -157,12 +136,6 @@
         "source": "derived"
       },
       {
-        "name": "Pattern Front",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -170,12 +143,6 @@
       },
       {
         "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Related Documents",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -191,11 +158,29 @@
         "kind": "proper_noun",
         "path": "decision-record.md",
         "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber Meetings",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The Muesli Meetings README is a skill README for the operator",
+    "causal_summary": "The Skilled Transcriber Meetings README is a skill README for the operator",
     "created_at": "2026-12-02T07:59:32.089Z",
-    "last_save_at": "2026-12-14T19:59:16.254Z",
+    "last_save_at": "2026-12-21T23:50:51.257Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,14 +190,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:07b4da3793bd78d593af234602acec3525fb4c7ce4dafef9b6bdbad06b99e0e3",
+    "source_fingerprint": "sha256:d798daecec43ecde2d918854c581b839cdb496dd4f1db3347651e3fb38ebee6d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c6a6e8f206e228cdb74aa67feff8cdd91b6f26cb9147bb7f8f53fdba10bb8000",
-      "plan.md": "62cc0243ffe99015885151c3636f3cf84126aa79c9a5a55c45b3caf84ba35d82",
-      "tasks.md": "6556f797030a02557cad5be5fa225ad3eb4e63fa46c5d93c623894aac689dc6d",
-      "decision-record.md": "1f76b4da0769d825e425d924319c9eeb373c35c51d14b6bb35c44308463c2a54",
-      "implementation-summary.md": "18f86b863e8ff1bf17beb16edc19e1d7d08d68860e74765713a78b74a0a20036"
+      "spec.md": "06ad1b810d74859e42591e168a4879c79b88b065c002b6cf07021db9fcee3556",
+      "plan.md": "c9271d57be972257ed915665c483b1876f5f258707c236eec364f734c74da895",
+      "tasks.md": "262985494a2f603815f2562aa30342d5d9fa1f5dd73dccc35ededfd166f614ce",
+      "decision-record.md": "413f468050ecd79b42adf4fe7b5283fa005624dab277f206435d3f6c6aa170ad",
+      "implementation-summary.md": "27a9b8fa369972cb8daec67788553d49715e4dc38bb223ce25b071ddc5566a1a"
     },
     "last_active_child_id": null,
     "last_active_at": null

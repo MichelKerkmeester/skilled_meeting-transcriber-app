@@ -8,22 +8,22 @@ contextType: "general"
 ---
 # Audit: Phase 56: raycast-models-list
 
-Mockup: decision 3A of `specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html` (section 3), its two A figures drawn with headless Chrome at 2x into `~/muesli-recovery/056-work/mock/3a-update.png` and `3a-downloading.png`. The figure is medium fidelity at about 0.72 of app scale (12 pixel base type), so sizes are compared after scaling. Renders: `~/muesli-recovery/056-work/before/` (clean 40385e5) and `after5/` (final tree after the review fixes, on d81a564), 1225 by 800 points at 1x.
+Mockup: decision 3A of `specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html` (section 3), its two A figures drawn with headless Chrome at 2x into `~/transcriber-recovery/056-work/mock/3a-update.png` and `3a-downloading.png`. The figure is medium fidelity at about 0.72 of app scale (12 pixel base type), so sizes are compared after scaling. Renders: `~/transcriber-recovery/056-work/before/` (clean 40385e5) and `after5/` (final tree after the review fixes, on d81a564), 1225 by 800 points at 1x.
 
 ## Comparison images
 
-Mockup, before and after at one height, in `~/muesli-recovery/056-work/sbs/`: `models-list-detail.png`, `models-streaming.png`, `models-cleanup.png`, `models-quill.png`, `models-cotypist.png`; mockup and after only for the new shots: `models-update.png`, `models-downloading.png`, `models-narrow.png`, `models-action-panel.png`, `models-minimum.png`.
+Mockup, before and after at one height, in `~/transcriber-recovery/056-work/sbs/`: `models-list-detail.png`, `models-streaming.png`, `models-cleanup.png`, `models-quill.png`, `models-cotypist.png`; mockup and after only for the new shots: `models-update.png`, `models-downloading.png`, `models-narrow.png`, `models-action-panel.png`, `models-minimum.png`.
 
 ## Matched numbers (measured on the renders, in points)
 
 | Item | Mockup (scaled to app) | After |
 |------|--------|-------|
-| Search bar | 48, "Search models…", scope chip "All categories" right | 48, the shared bare field and `muesliScopeChip` |
+| Search bar | 48, "Search models…", scope chip "All categories" right | 48, the shared bare field and `transcriberScopeChip` |
 | Row height | 26 in the sketch, 36 at app scale | 36 (rows at y 97, 133, 169) |
 | Row parts | glyph 16, name medium, size gray, chip right | glyph 16 (radius 4), name 13 medium, size 11 `listAsh`, chip 18 high |
 | Chips | Active green with dot, Update blue, Download and Downloaded gray, percent white | the same inks on the chip gray, 6 point dot before Active |
-| Group headings | 10.5 gray, by category | `MuesliListSectionHeader`: Dictation, Live meetings, Cleanup, Quill, Cotypist |
-| Selected row | the selected gray plate | `MuesliSelectionPlate`, radius 7 |
+| Group headings | 10.5 gray, by category | `TranscriberListSectionHeader`: Dictation, Live meetings, Cleanup, Quill, Cotypist |
+| Selected row | the selected gray plate | `TranscriberSelectionPlate`, radius 7 |
 | Pane | glyph 28, title 15 semibold, category line 11 gray | glyph 28, 15 semibold, 12 tertiary "Dictation · on device" |
 | Facts | label column 90, two-tone | `PeoplePaneFacts`: 80 point Ash labels, secondary values |
 | Update notice | info blue on a dark tint, hairline | Info Blue text on an 8 percent tint with a 25 percent edge |
@@ -34,7 +34,7 @@ Mockup, before and after at one height, in `~/muesli-recovery/056-work/sbs/`: `m
 
 ## Remaining differences and reasons
 
-- The bar puts Set Active before Update: `MuesliActionBar` draws its second action before the primary, and it is shared.
+- The bar puts Set Active before Update: `TranscriberActionBar` draws its second action before the primary, and it is shared.
 - The bar reads "27 models · 9 downloaded" in place of "3.8 GB on disk": disk size needs a disk read the view may not make.
 - No ↵ key cap inside the pane's main button: the bar names Return's action.
 - Rows with no logo show two letters on the chip gray as the sketch does; in the app the bundle logos show. The render host has no bundle logos.
@@ -45,4 +45,4 @@ Mockup, before and after at one height, in `~/muesli-recovery/056-work/sbs/`: `m
 
 ## Closure update
 
-Closed in the fixB lane on 2026-12-18 at head `c2dbdb47`. Packet 071 restated the Models row into the fixed 100 point status column before the glyph with setting chips after the name, and packet 093 made Models the Models tab of the separate Settings window, retiring 31d and 31f. The fixB lane aligned `references/user-guide.md` and the Models playbook to that row and navigation, removed the dead compact-search fields and recorded clean build and gate runs. The comparison images named above sit in `~/muesli-recovery/056-work/sbs/` outside this repository and are left as an operator item in `implementation-summary.md`.
+Closed in the fixB lane on 2026-12-18 at head `c2dbdb47`. Packet 071 restated the Models row into the fixed 100 point status column before the glyph with setting chips after the name, and packet 093 made Models the Models tab of the separate Settings window, retiring 31d and 31f. The fixB lane aligned `references/user-guide.md` and the Models playbook to that row and navigation, removed the dead compact-search fields and recorded clean build and gate runs. The comparison images named above sit in `~/transcriber-recovery/056-work/sbs/` outside this repository and are left as an operator item in `implementation-summary.md`.

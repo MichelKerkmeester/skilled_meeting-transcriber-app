@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Make the Muesli fork dictionary keep word endings and never delete or double text, as eleven corpus-proven changes built from the reviewed research, with six further changes held for the operator's decision.
+**Objective:** Make the Skilled Transcriber fork dictionary keep word endings and never delete or double text, as eleven corpus-proven changes built from the reviewed research, with six further changes held for the operator's decision.
 
 ### Decisions
 

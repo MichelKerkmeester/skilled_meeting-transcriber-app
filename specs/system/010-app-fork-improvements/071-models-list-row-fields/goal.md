@@ -48,7 +48,7 @@ Frozen choices. Changing one is an amendment.
 | D2 | No one-way decision held: no history rewrite or new public repo, bundle ID change, repo or folder rename, or user-data deletion; these stop parent graph loop for operator |
 | D3 | Scope is `ModelsListRow`, its status chip, entry feeding it, pure `ModelsRowChipResolver`, row menu controls, detail pane Precision label and Download button, tests, three renders, catalog, playbook, changelog. Chips use existing setters, add no setting; catalog, download engine, store, grouping, search and Settings unchanged |
 | D4 | `context/` screenshots are local-only, never copied into app docs, tests, fixtures, screenshot sets or public repo. Renders use invented fixtures and synthetic `CFFIXED_USER_HOME`, never real meetings, people, titles, emails or model data |
-| D5 | This packet runs in 010 parent's `/deep:loop` graph loop. Upstream Muesli is never repinned; no repin decision carried |
+| D5 | This packet runs in 010 parent's `/deep:loop` graph loop. The upstream project is never repinned; no repin decision carried |
 
 <!-- /ANCHOR:directive -->
 
@@ -57,7 +57,7 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `ModelsListRow` draws status, glyph, name, chips and trailing size with fixed-width status column aligning logos and names, proven by row order test in `tests/muesli-tests/models-list-layout-tests.swift` and `list render`
+- [ ] `ModelsListRow` draws status, glyph, name, chips and trailing size with fixed-width status column aligning logos and names, proven by row order test in `tests/transcriber-tests/models-list-layout-tests.swift` and `list render`
 - [ ] `ModelsRowChipResolver` tests in `models-list-layout-tests.swift` pass: no setting returns no chip, two settings return two chips in order, incompatible model returns disabled chips with reason, and one-value setting returns a disabled chip with value
 - [ ] Language chip writes through existing setter and reads back on `ModelsListRow`; Bodhan Precision chip selects on-disk variant without prompt and asks before download; chip click never selects or opens `ModelsListRow`; proven by `models-list-layout-tests.swift` tests and `manual pass` in `checklist.md`
 - [ ] `pane render` shows `Precision` on one line at narrow width and a Download button at `rem(28)` tall matching other card controls
@@ -85,5 +85,5 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| Doc paths | `spec.md` names `muesli-app/` paths while `tasks.md` names `app/` paths for the catalog and playbook; the goal criteria name the artifacts without pinning a folder that the 074 layout rename may change |
+| Doc paths | `spec.md` names `transcriber-app/` paths while `tasks.md` names `app/` paths for the catalog and playbook; the goal criteria name the artifacts without pinning a folder that the 074 layout rename may change |
 <!-- /ANCHOR:log -->

@@ -24,16 +24,16 @@ PKT="specs/system/010-app-fork-improvements/088-dictionary-inline-fields"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="b57d455b"
 MIN_TESTS=2928
-SRC="app/muesli-native/sources"
-TESTS="app/muesli-native/tests/muesli-tests"
-VIEW="$SRC/muesli-native-app/dictionary-view.swift"
-LAYOUT="$SRC/muesli-native-app/dictionary-list-layout.swift"
-CORE="$SRC/muesli-core/dictionary-browser.swift"
-TABLE_RULES="$SRC/muesli-native-app/muesli-inline-table-layout.swift"
-TABLE_VIEWS="$SRC/muesli-native-app/muesli-inline-table.swift"
-FIELD="$SRC/muesli-native-app/muesli-control-styles.swift"
+SRC="app/native/sources"
+TESTS="app/native/tests/transcriber-tests"
+VIEW="$SRC/native-app/dictionary-view.swift"
+LAYOUT="$SRC/native-app/dictionary-list-layout.swift"
+CORE="$SRC/transcriber-core/dictionary-browser.swift"
+TABLE_RULES="$SRC/native-app/inline-table-layout.swift"
+TABLE_VIEWS="$SRC/native-app/transcriber-inline-table.swift"
+FIELD="$SRC/native-app/control-styles.swift"
 TABLE_TESTS="$TESTS/dictionary-table-tests.swift"
-SHARED_TESTS="$TESTS/muesli-inline-table-tests.swift"
+SHARED_TESTS="$TESTS/inline-table-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
 # Reads a file from a commit, or nothing.
@@ -56,17 +56,17 @@ fi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in "enum MuesliInlineTableMetrics" "struct MuesliTableColumn<" "static func layout<" "static func headerClick<" \
-              "enum MuesliInlineTableFocus" "struct MuesliInlineEdit<" "var escape: Escape"; do
+  for want in "enum TranscriberInlineTableMetrics" "struct TranscriberTableColumn<" "static func layout<" "static func headerClick<" \
+              "enum TranscriberInlineTableFocus" "struct TranscriberInlineEdit<" "var escape: Escape"; do
     has "$CODE" "$TABLE_RULES" "$want" || leg=0
   done
-  for want in "enum MuesliInlineCellState" "func muesliInlineCell(" "struct MuesliInlineTextCell<" \
-              "struct MuesliTableHeader<" "struct MuesliTableSortChip<" "struct MuesliInlineMeter"; do
+  for want in "enum TranscriberInlineCellState" "func transcriberInlineCell(" "struct TranscriberInlineTextCell<" \
+              "struct TranscriberTableHeader<" "struct TranscriberTableSortChip<" "struct TranscriberInlineMeter"; do
     has "$CODE" "$TABLE_VIEWS" "$want" || leg=0
   done
   has "$CODE" "$FIELD" "restingText: AttributedString? = nil" || leg=0
 fi
-report "$leg" "shared inline-table rules and views are in the code commit, and muesliField takes a resting text"
+report "$leg" "shared inline-table rules and views are in the code commit, and transcriberField takes a resting text"
 
 # 2. Dictionary table in code.
 leg=0
@@ -81,8 +81,8 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$LAYOUT" "$want" || leg=0
   done
   for want in "struct DictionaryTableRow" "struct DictionaryMatchCell" "struct DictionaryTagsCell" \
-              "struct DictionaryNewWordRow" "struct DictionaryThresholdPopover" "MuesliTableHeader(" \
-              "MuesliTableSortChip(" "private func escapeCell()" "private func moveFocus("; do
+              "struct DictionaryNewWordRow" "struct DictionaryThresholdPopover" "TranscriberTableHeader(" \
+              "TranscriberTableSortChip(" "private func escapeCell()" "private func moveFocus("; do
     has "$CODE" "$VIEW" "$want" || leg=0
   done
   # The old edit row and its two-tag chips are gone.
@@ -102,25 +102,25 @@ if [ -n "$CODE" ]; then
               "func narrowWindowKeepsTheEditableCells" "func tabWalksTheTable" "func cellKeys" "func addedLabels"; do
     has "$CODE" "$TABLE_TESTS" "$want" || leg=0
   done
-  for want in '@Suite("Muesli inline table")' "func wideTableSharesTheSpareWidth" "func narrowTableDropsInOrder" \
+  for want in '@Suite("Skilled Transcriber inline table")' "func wideTableSharesTheSpareWidth" "func narrowTableDropsInOrder" \
               "func headerClickSortsAndReverses" "func tabOrder" "func commitSavesChangedText" "func emptyCells" \
               "func escapeRevertsThenLeaves" "func cellChrome"; do
     has "$CODE" "$SHARED_TESTS" "$want" || leg=0
   done
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in DictionaryTableTests MuesliInlineTableTests DictionaryBrowserTests; do
+  for suite in DictionaryTableTests TranscriberInlineTableTests DictionaryBrowserTests; do
     grep -qx "$suite" <<< "$filters" || leg=0
   done
 fi
-report "$leg" "DictionaryTableTests and MuesliInlineTableTests hold the named sorting, commit, revert and keyboard tests and sit in TEST_FILTERS"
+report "$leg" "DictionaryTableTests and TranscriberInlineTableTests hold the named sorting, commit, revert and keyboard tests and sit in TEST_FILTERS"
 
 # 4. Design system.
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Editable tables" || leg=0
-  has "$CODE" app/design-system/README.md "muesli-inline-table.swift" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html 'id="editable-table"' || leg=0
+  has "$CODE" app/design-system/README.md "transcriber-inline-table.swift" || leg=0
+  has "$CODE" app/design-system/design-system.html 'id="editable-table"' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Inset input field, as a table cell" || leg=0
   # The component adds no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -172,7 +172,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.
@@ -192,7 +192,7 @@ for n in 1 2; do
     count="$(sed -E 's/Test run with ([0-9]+) tests.*/\1/' <<< "$line")"
     if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -ge "$MIN_TESTS" ] \
        && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
-       && grep -q 'Suite "Dictionary table" passed' "$log" && grep -q 'Suite "Muesli inline table" passed' "$log"; then
+       && grep -q 'Suite "Dictionary table" passed' "$log" && grep -q 'Suite "Skilled Transcriber inline table" passed' "$log"; then
       leg=1
     fi
   fi

@@ -57,8 +57,8 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Superseded on purpose by packets 076 and 108: `logic_diff.py` is retired and the commit-based check cannot rerun. The phase recorded `logic_changes=0 files_checked=106` on 2026-12-07, and the tree at HEAD passes `convention_check.py`
-- [x] `python3 -I muesli-app/fork/conversion/convention_check.py` over the 106 files of this phase prints `violations=0`. Observed 2026-12-07 on the tree after landing 2: `violations=0`
-- [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
+- [x] `python3 -I transcriber-app/fork/conversion/convention_check.py` over the 106 files of this phase prints `violations=0`. Observed 2026-12-07 on the tree after landing 2: `violations=0`
+- [x] `python3 -I transcriber-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `transcriber-app` with `--expect transcriber-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the test and suite counts that phase 013 recorded as its baseline
 - [x] `bash scripts/fork.sh build` ends with its `ok` line
 - [ ] Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
@@ -99,10 +99,10 @@ and findings belong here.
 | Worker ceiling | The ceiling of 18 with `go` capped at 3 and `vibe` dispatched first follows the orchestrator rulings of phase 017. At most 10 workers ran at once |
 | Dispatch | 25 write dispatches, all finished: 16 on `vibe`, 6 on `go` and 3 on `devin`. No `429` or `402`, no retry |
 | Slice moves | s004, s008 and s012 were planned for `go` and ran on `devin`. Every other slice ran on its planned route |
-| Long file | `muesli-controller.swift` ran on `vibe` in six runs, not on `go`. Each run read its own 2,600 lines |
+| Long file | `controller.swift` ran on `vibe` in six runs, not on `go`. Each run read its own 2,600 lines |
 | Briefs | 25 briefs for 19 slices, because the two long files have one brief per run. The brief gained three sentences: keep a comment that gives a unit, a value or a limit, copy a label's words letter by letter, and a code name in a label keeps its spelling |
-| Worktrees | Slice worktrees under `/private/tmp/muesli-fork-018/wt`, the work copy under the cache |
-| Orchestrator edits | Three comment edits inside slice worktrees before their read, in `muesli-controller.swift`, `meeting-participants-view.swift` and `meeting-exporter.swift` |
+| Worktrees | Slice worktrees under `/private/tmp/transcriber-fork-018/wt`, the work copy under the cache |
+| Orchestrator edits | Three comment edits inside slice worktrees before their read, in `controller.swift`, `meeting-participants-view.swift` and `meeting-exporter.swift` |
 | s005 | Read twice, because the orchestrator numbered one label after the first read. The row is the second read |
 | Warnings | CHK-012 rests on a recompile of the app target, not a full recompile, by the orchestrator ruling of phase 017 |
 | Gate rerun | The first gate run on the work copy had an incomplete log and was run again |

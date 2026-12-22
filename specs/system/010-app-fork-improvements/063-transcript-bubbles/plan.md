@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/tr`, branch `transcript-bubbles`, from main `db2ba09` |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-tr` |
-| **Work folder** | `~/muesli-recovery/tr-work`: build, unit, gate, render and release build logs, the render script |
+| **Clone** | `~/transcriber-recovery/tr`, branch `transcript-bubbles`, from main `db2ba09` |
+| **Cache** | `~/Library/Caches/transcriber-fork-recovery-tr` |
+| **Work folder** | `~/transcriber-recovery/tr-work`: build, unit, gate, render and release build logs, the render script |
 | **Testing** | `nice -n 10 swift build`, the gate twice (`059-ui-ux-improvement-loop/scripts/gate.sh`), `fork.sh build`, the fixture render and `check_set.py` |
 
 ### Overview

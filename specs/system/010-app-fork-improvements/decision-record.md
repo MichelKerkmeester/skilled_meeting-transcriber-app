@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Muesli app fork improvements"
+title: "Decision Record: Skilled Transcriber app fork improvements"
 description: "Operator decisions and their verbatim answers for this packet."
 trigger_phrases:
   - "010-app-fork-improvements operator decisions"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Decision Record: Muesli app fork improvements
+# Decision Record: Skilled Transcriber app fork improvements
 
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -34,12 +34,12 @@ _memory:
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| Q001 | The conversion covers the whole forked app under muesli-app. | Not stated. | None | spec.md, D6 |
-| Q002 | The muesli-app tree becomes the source of the fork and conversion work lands as direct commits, with no conversion patches. | Not stated. | None | D1, 014-fork-model-switch |
+| Q001 | The conversion covers the whole forked app under transcriber-app. | Not stated. | None | spec.md, D6 |
+| Q002 | The transcriber-app tree becomes the source of the fork and conversion work lands as direct commits, with no conversion patches. | Not stated. | None | D1, 014-fork-model-switch |
 | Q003 | The app's original tests are converted in the light form. | Not stated. | None | 020-test-sources |
 | Q004 | Structure is a module header plus section labels with no reordering, one install at point E, commits per phase on go-ahead, the gate is the filter list plus four source-reading suites, and vendored code content, YAML and config are left out. | Not stated. | None | D5, D6, 013-code-conventions |
 | Q005 | Every Swift file is renamed to kebab-case except main.swift and Package.swift. | Not stated. | None | 015-file-names |
-| Q006 | The feature catalog and manual test scenarios cover the whole Muesli app. | Not stated. | None | 022-feature-catalog, 023-manual-testing-playbook |
+| Q006 | The feature catalog and manual test scenarios cover the whole Skilled Transcriber app. | Not stated. | None | 022-feature-catalog, 023-manual-testing-playbook |
 | Q007 | Manual conversation scenarios are scripted chats with this repository's meeting agent skill. | Not stated. | None | 024-conversation-scenarios |
 | Q008 | The catalog and scenario work sits in extra phases of the conversion plan. | Not stated. | None | 022 to 024 |
 | Q009 | Brand words stay whole in kebab names through a short exception list. | Not stated. | None | 013-code-conventions, kebab_names.py |
@@ -51,17 +51,17 @@ _memory:
 | Q015 | Conversation scenarios live in the skill's root playbook, run records stay in git, and phase 013 may start. | Not stated. | None | 024-conversation-scenarios, 013-code-conventions |
 | Q016 | The 28 minor findings of the phase 013 review are triaged before phase 014 starts. | Not stated. | None | 013-code-conventions |
 | Q017 | A second model reads each slice's comment changes for changed meaning in the comment phases. | Not stated. | None | 016 to 020 plan.md |
-| Q018 | A trailing `#` comment in a Python file is not a convention violation, and the mechanical tool does not move it. | Not stated. | None | 013-code-conventions, muesli-app/fork/conversion/README.md |
+| Q018 | A trailing `#` comment in a Python file is not a convention violation, and the mechanical tool does not move it. | Not stated. | None | 013-code-conventions, transcriber-app/fork/conversion/README.md |
 | Q019 | NFR-R01 of phase 013 states what `logic_diff.py` does with an unreadable file: it lists the file as a logic change, names the reason on stderr and exits 1, and never counts it as unchanged. | Not stated. | None | 013-code-conventions/spec.md, 013-code-conventions/implementation-summary.md |
 | Q020 | The second reader of reworded comments runs on `codex` only, and deleted comments are not read. With `codex` out the phase stops and reports. | Not stated. | None | 016-core-cli-scripts/plan.md, 017-app-sources-a-l, 018-app-sources-m, 019-app-sources-n-w, 020-test-sources |
 | Q021 | Phase 014 is committed and pushed. | Not stated. | None | 7170b88, 014-fork-model-switch/implementation-summary.md |
 | Q022 | Three cleanups landed with phase 014: two stale comments in `scripts/fork.sh` were reworded, the settled decision on `repin` was marked as replaced in the history file, and a role replaced a first name in the system map. The operator's words for the three were relayed on 2026-12-07: `Reword two stale comments`, `Mark the old decision replaced` and `First name becomes a role`. | Not stated. | None | 7170b88, scripts/fork.sh, references/history-and-open-items.md, references/system-map.md |
 | Q023 | The two older defects move to phase 025: `fork.sh status` exits 1 when upstream cannot be reached, and `logic_diff.py` in folder mode does not find the pin file under `fork/`. | Not stated. | None | 025-upstream-update/tasks.md, 025-upstream-update/spec.md |
-| Q024 | The brand list of the kebab rule has eight words: `IPhone` and `QoL` join the six, so three files are named `iphone-bridge-card.swift`, `iphone-bridge-links.swift` and `qol-tests.swift`. | Not stated. | None | 737fbfe, muesli-app/fork/conversion/kebab_names.py, 015-file-names/spec.md |
+| Q024 | The brand list of the kebab rule has eight words: `IPhone` and `QoL` join the six, so three files are named `iphone-bridge-card.swift`, `iphone-bridge-links.swift` and `qol-tests.swift`. | Not stated. | None | 737fbfe, transcriber-app/fork/conversion/kebab_names.py, 015-file-names/spec.md |
 | Q025 | The fan-out review of phase 015 does not run, and the proof of the phase stands in its place. | Not stated. | None | 015-file-names/acceptance-criteria.md, 015-file-names/scratch/proof.txt |
 | Q026 | Four deviations of phase 015 stand: the hand edit of the built file name in `fork-query-plan-tests.swift`, the reworded acceptance rows, the count 712 in place of 710, and the gate list change with five added suites and `CustomWordMatcherTests` removed. | Not stated. | None | 737fbfe, 015-file-names/acceptance-criteria.md, 015-file-names/spec.md, scripts/fork.sh |
 | Q027 | The license guard of the comment phases counts removed lines only. A changed line shows as a removed one, so the guard fails only when a line holding a license or provenance word is removed or changed. An added line, such as a header whose name holds `License`, is not counted. | The first wording counted added lines and printed 3 for one inserted header in phase 016. | None | 016-core-cli-scripts/tasks.md, 016 to 020 plan.md, tasks.md and acceptance-criteria.md |
-| Q028 | The header tool is fixed before phase 017: `apply_mechanical.py` holds the eight brand words and reads a header name from the old stem through `renames.json`. | Phase 016 needed a copy staged under the old names, and six brand words would have written `I Phone Bridge Card` in phase 017. | None | muesli-app/fork/conversion/apply_mechanical.py, muesli-app/fork/conversion/README.md, muesli-app/fork/code-conventions.md |
+| Q028 | The header tool is fixed before phase 017: `apply_mechanical.py` holds the eight brand words and reads a header name from the old stem through `renames.json`. | Phase 016 needed a copy staged under the old names, and six brand words would have written `I Phone Bridge Card` in phase 017. | None | transcriber-app/fork/conversion/apply_mechanical.py, transcriber-app/fork/conversion/README.md, transcriber-app/fork/code-conventions.md |
 | Q029 | The fan-out review of a comment phase runs in a scratch clone, with the tooling links created inside the clone only. No link in this repository is created, changed or removed. | The review tooling reads `.skilled/` from its working folder and may not run in this repository. | Q025 for phase 016 onward | 016-core-cli-scripts/tasks.md, 017 to 020 plan.md, 013-phase-reviews/review/013-phase-reviews-pt-09 |
 | Q030 | Phase 016 is committed and pushed, and phase 017 starts, after the review, the guard and the tool fix of 2026-12-07 are done. | Not stated. | None | 016-core-cli-scripts/tasks.md |
 | Q031 | Phase 015 starts right after the phase 014 push. | Not stated. | None | 015-file-names |
@@ -94,14 +94,14 @@ _memory:
 | Q058 | xcodegen is installed through Homebrew to check `project.yml`. | Not stated. | None | 028-native-folder-names |
 | Q059 | The `exclude` entries for the READMEs in the two `Package.swift` files are allowed. | Not stated. | None | 021-readmes-architecture |
 | Q060 | The warning check reads equal to the baseline of 2 unhandled-file warnings. | Not stated. | None | 021-readmes-architecture |
-| Q061 | The muesli-tests README with roles per group is enough. | Not stated. | None | 021-readmes-architecture |
+| Q061 | The transcriber-tests README with roles per group is enough. | Not stated. | None | 021-readmes-architecture |
 | Q062 | devin stays in the worker pool and its failed slices fail over to the other routes. | Not stated. | None | 022-feature-catalog, 023-manual-testing-playbook |
 | Q063 | AC-004, T012 and the goal line are reworded to the strip proof. | Not stated. | None | 021-readmes-architecture |
 | Q064 | devin is out until its weekly quota resets, for phases 022 to 024. | Not stated. | None | 022-feature-catalog to 024-conversation-scenarios |
 | Q065 | Phase 023 writes one scenario per catalog entry, 229 in all. | Not stated. | None | 023-manual-testing-playbook |
 | Q066 | Open: the operator asked why the session compacted early. No handover threshold is chosen. | Not stated. | None | spec.md OPEN QUESTIONS |
 | Q067 | Move cross-phase decisions from phase 022's record to this parent record. | Not stated. | None | decision-record.md |
-| Q068 | Run the deep research loop on improvements to the Muesli Meetings system, its scripts, workflows and the fork. | Not stated. | None | spec.md |
+| Q068 | Run the deep research loop on improvements to the Skilled Transcriber Meetings system, its scripts, workflows and the fork. | Not stated. | None | spec.md |
 | Q069 | Plan the top quick wins from the 36 ranked improvements of that research. | Not stated. | None | spec.md |
 | Q070 | Run the quick-win planning autonomously. | Not stated. | None | spec.md |
 | Q071 | Treat the quick-win items as bug fixes in planning. | Not stated. | None | spec.md |
@@ -119,7 +119,7 @@ _memory:
 | Q083 | Commit and push each phase's patch after the phase. | Not stated. | None | goal.md |
 | Q084 | Accept the reviewer's other recommendations: exact-phrase chat search, the 5-line template fix, no new test command, no size-cap warning in phase 10, the link kept until the last phase validates. | Not stated. | None | 003-global-search-terms-cli-search, 004-template-transfer-snapshot-fallback, 010-meeting-chat-cap-stop-words |
 | Q085 | Add live meeting vocabulary as phase 011 of this packet. | Not stated. | None | 011-meeting-custom-words |
-| Q086 | The operator quits Muesli, then install A runs. | Not stated. | None | goal.md |
+| Q086 | The operator quits Skilled Transcriber, then install A runs. | Not stated. | None | goal.md |
 | Q087 | Store an added date on dictionary words from now on, so date sorting works. | Not stated. | None | 012-dictionary-ui-sort-filter-tags |
 | Q088 | Dictionary words get tags, several per word. | Not stated. | None | 012-dictionary-ui-sort-filter-tags |
 | Q089 | The dictionary screen gets a search box, a replacement filter, a threshold filter, a word count and bulk delete. | Not stated. | None | 012-dictionary-ui-sort-filter-tags |
@@ -287,13 +287,13 @@ What should the manual testing scenarios and the feature catalog cover?
 Options:
 ```text
 The fork's own features (Recommended)
-The whole Muesli app
+The whole Skilled Transcriber app
 Fork features plus this skill
 ```
 
 Answer:
 ```text
-The whole Muesli app
+The whole Skilled Transcriber app
 ```
 
 ### Q007
@@ -307,7 +307,7 @@ What do you mean by 'manual conversation scenarios'?
 Options:
 ```text
 Agent chats with this skill
-Meeting chat inside Muesli
+Meeting chat inside Skilled Transcriber
 Spoken meeting scripts
 All three
 ```
@@ -1042,7 +1042,7 @@ Brief keeps unit comments (Recommended)
 
 Question:
 ```text
-The only .github folders are upstream Muesli's: muesli-app/.github (its CI workflows, funding, DCO and PR template, none of which run here because they are not at the repo root) and the vendored muesli-app/native/AIElementsSwift/.github. What should replace them?
+The only .github folders are the upstream project's: transcriber-app/.github (its CI workflows, funding, DCO and PR template, none of which run here because they are not at the repo root) and the vendored transcriber-app/native/AIElementsSwift/.github. What should replace them?
 ```
 
 Options:
@@ -1062,7 +1062,7 @@ Root .github like Skilled (Recommended)
 
 Question:
 ```text
-Folder names in native/ keep capitals (MuesliCore, MuesliNativeApp, Sources, Tests and about 30 more) because phase 015 renamed files only: SwiftPM takes each target's folder from its module name, and Swift module names cannot hold a hyphen. Renaming the folders to kebab-case is possible by adding a path: to every target in Package.swift and project.yml; module names stay MuesliCore etc. It makes the upstream update harder. What do you want?
+Folder names in native/ keep capitals (TranscriberCore, TranscriberApp, Sources, Tests and about 30 more) because phase 015 renamed files only: SwiftPM takes each target's folder from its module name, and Swift module names cannot hold a hyphen. Renaming the folders to kebab-case is possible by adding a path: to every target in Package.swift and project.yml; module names stay TranscriberCore etc. It makes the upstream update harder. What do you want?
 ```
 
 Options:
@@ -1082,7 +1082,7 @@ Rename all, new phase (Recommended)
 
 Question:
 ```text
-Deleting muesli-app/.github leaves upstream CI helper scripts that read its workflows: two Python tests (test_ci_runner_routing.py, test_ci_release_cache.py) would then fail if run, and ci_cache_experiment.py, ci_release_cache.py, classify_changed_files.sh plus their docs serve only that CI. Our gate and fork.sh build never run them. What should happen to them?
+Deleting transcriber-app/.github leaves upstream CI helper scripts that read its workflows: two Python tests (test_ci_runner_routing.py, test_ci_release_cache.py) would then fail if run, and ci_cache_experiment.py, ci_release_cache.py, classify_changed_files.sh plus their docs serve only that CI. Our gate and fork.sh build never run them. What should happen to them?
 ```
 
 Options:
@@ -1219,7 +1219,7 @@ Keep capitals (Recommended)
 
 Question:
 ```text
-Two label habits are not yet written down. A label that names a type is written in capital words, such as MUESLI CONTROLLER EXTENSION (522 of 524 labels already are). And a 1. IMPORTS divider sits directly under the file header (41 files here, plus 016 and 017). Write both into code-conventions.md before phase 019?
+Two label habits are not yet written down. A label that names a type is written in capital words, such as TRANSCRIBER CONTROLLER EXTENSION (522 of 524 labels already are). And a 1. IMPORTS divider sits directly under the file header (41 files here, plus 016 and 017). Write both into code-conventions.md before phase 019?
 ```
 
 Options:
@@ -1353,7 +1353,7 @@ Build it (Recommended)
 
 Question:
 ```text
-Ten license or notice lines name a folder that gets renamed: 4 in muesli-app/NOTICE, 1 in the UI package's NOTICE and 1 in its copy, 2 license links in that package's README, and 2 generated header lines in ai-icon.swift. The goal says license lines stay. What happens to them?
+Ten license or notice lines name a folder that gets renamed: 4 in transcriber-app/NOTICE, 1 in the UI package's NOTICE and 1 in its copy, 2 license links in that package's README, and 2 generated header lines in ai-icon.swift. The goal says license lines stay. What happens to them?
 ```
 
 Options:
@@ -1505,7 +1505,7 @@ Add it now
 
 Question:
 ```text
-xcodegen isn't installed, so native/muesli-xcode/project.yml is unproven after the rename. fork.sh build doesn't use it. Install xcodegen to check it?
+xcodegen isn't installed, so native/xcode/project.yml is unproven after the rename. fork.sh build doesn't use it. Install xcodegen to check it?
 ```
 
 Options:
@@ -1562,7 +1562,7 @@ Equals the baseline (Recommended)
 
 Question:
 ```text
-The README for muesli-tests covers 240 test files with general roles per group, not a checked row per file. Is that enough?
+The README for transcriber-tests covers 240 test files with general roles per group, not a checked row per file. Is that enough?
 ```
 
 Options:
@@ -1696,7 +1696,7 @@ Move to parent (Recommended)
 
 Question:
 ```text
-Run a deep research loop on "Improvements to the Muesli Meetings system: existing logic, features, scripts, references, workflows and the fork"?
+Run a deep research loop on "Improvements to the Skilled Transcriber Meetings system: existing logic, features, scripts, references, workflows and the fork"?
 ```
 
 Options:
@@ -1813,7 +1813,7 @@ Answer:
 
 Question:
 ```text
-Run a deep research loop on "feature and logic improvements to the Muesli app worth a fork patch or an upstream issue"?
+Run a deep research loop on "feature and logic improvements to the Skilled Transcriber app worth a fork patch or an upstream issue"?
 ```
 
 Options:
@@ -1988,7 +1988,7 @@ Build it but reuse from upstream what we can if more efficient
 
 Question:
 ```text
-When should each phase's patch be committed and pushed in the Muesli repo?
+When should each phase's patch be committed and pushed in the Skilled Transcriber repo?
 ```
 
 Options:
@@ -2046,18 +2046,18 @@ New phase 011 in packet 010 (Recommended)
 
 Question:
 ```text
-Install A puts the fork (patches 0001 to 0004) into /Applications/Muesli.app. Muesli is running right now and must be quit first. It keeps a dated backup and prints an undo line.
+Install A puts the fork (patches 0001 to 0004) into /Applications/Skilled Transcriber.app. Skilled Transcriber is running right now and must be quit first. It keeps a dated backup and prints an undo line.
 ```
 
 Options:
 ```text
-I'll quit Muesli, then install (Recommended)
+I'll quit Skilled Transcriber, then install (Recommended)
 Install later
 ```
 
 Answer:
 ```text
-I'll quit Muesli, then install (Recommended)
+I'll quit Skilled Transcriber, then install (Recommended)
 ```
 
 ### Q087
@@ -2342,7 +2342,7 @@ Commit 0012, then harden (Recommended)
 
 Question:
 ```text
-Phase 010 is committed and pushed (2039cc4) and Muesli is closed. Run install C now? It replaces /Applications/Muesli.app with the staged build of patches 0001 to 0012, built at 10:55, after the last patch was saved. To undo: the installer first copies the current app to the muesli-fork backups folder and backs up config.json, then prints the exact 'To undo:' command, which I save in install-C.txt. Please keep Muesli closed until I say it is done.
+Phase 010 is committed and pushed (2039cc4) and Skilled Transcriber is closed. Run install C now? It replaces /Applications/Skilled Transcriber.app with the staged build of patches 0001 to 0012, built at 10:55, after the last patch was saved. To undo: the installer first copies the current app to the transcriber-fork backups folder and backs up config.json, then prints the exact 'To undo:' command, which I save in install-C.txt. Please keep Skilled Transcriber closed until I say it is done.
 ```
 
 Options:
@@ -2482,7 +2482,7 @@ The dictionary at stop (Recommended)
 
 Question:
 ```text
-The conversion folder README (muesli-app/fork/conversion/README.md) still says, on lines 3 and 20, that the folder holds five tools that convert the source. The new catalog checker is a sixth tool, which converts nothing, and the usage and exit code sections don't name it. Should I fix that wording?
+The conversion folder README (transcriber-app/fork/conversion/README.md) still says, on lines 3 and 20, that the folder holds five tools that convert the source. The new catalog checker is a sixth tool, which converts nothing, and the usage and exit code sections don't name it. Should I fix that wording?
 ```
 
 Options:
@@ -2790,7 +2790,7 @@ Stop, phase 023 next (Recommended)
 
 Question:
 ```text
-After this fix the delta check prints delta=same files=71, but muesli-app/fork/README.md section 5 still says files=70. Update that number in the same commit?
+After this fix the delta check prints delta=same files=71, but transcriber-app/fork/README.md section 5 still says files=70. Update that number in the same commit?
 ```
 
 Options:
@@ -2866,7 +2866,7 @@ Start now, in parallel (Recommended)
 
 Question:
 ```text
-Pushing the 7 verified speaker commits creates a new branch worktrees/001-speaker-identification on the public Muesli remote, which so far has only main. The main tree also holds phase 023's playbook files, half-landed by a session that is still running and not yet checked (fork README, USER-GUIDE, history, the checker and the playbook folder). What should this commit and push include?
+Pushing the 7 verified speaker commits creates a new branch worktrees/001-speaker-identification on the public Skilled Transcriber remote, which so far has only main. The main tree also holds phase 023's playbook files, half-landed by a session that is still running and not yet checked (fork README, USER-GUIDE, history, the checker and the playbook folder). What should this commit and push include?
 ```
 
 Options:
@@ -2905,13 +2905,13 @@ Keep the 40 (Recommended)
 
 Question:
 ```text
-Run records: the plan writes them to benchmark/reports/ in this repo, but the shared recorder script refuses that folder for a playbook under muesli-app. Where should results go?
+Run records: the plan writes them to benchmark/reports/ in this repo, but the shared recorder script refuses that folder for a playbook under transcriber-app. Where should results go?
 ```
 
 Options:
 ```text
 benchmark/reports/, by hand (Recommended)
-muesli-app/benchmark/reports/
+transcriber-app/benchmark/reports/
 ```
 
 Answer:
@@ -2924,7 +2924,7 @@ benchmark/reports/, by hand (Recommended)
 
 Question:
 ```text
-The fork build has no App Intents metadata, so Muesli's Shortcuts actions don't exist on your install (scenario MUE-228 says SKIP). Look at that in a later phase?
+The fork build has no App Intents metadata, so Skilled Transcriber's Shortcuts actions don't exist on your install (scenario MUE-228 says SKIP). Look at that in a later phase?
 ```
 
 Options:

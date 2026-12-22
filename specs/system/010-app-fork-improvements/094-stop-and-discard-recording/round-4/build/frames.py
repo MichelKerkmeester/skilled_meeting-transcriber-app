@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the round-four frames as static HTML next to this folder.
 
-Every menu here is the design system's Menu panel (v2), drawn in Inter and MuesliTheme roles.
+Every menu here is the design system's Menu panel (v2), drawn in Inter and TranscriberTheme roles.
 Only the macOS menu bar strip is native, because the system draws it. Reuses the round-three
 helpers, which reuse round two's tokens. All names and titles are placeholders. Icons are
 stand-ins, because the icon set is chosen separately.
@@ -345,7 +345,7 @@ def sheet():
     c = card("Menu panel v2", "additions to round three's Menu panel", "Design system", f'<div class="sheet">{body}</div>',
              "Rows, plate, key caps, headers, separators, destructive and disabled ink are round three's. New here: the mark column, the back row, value on a row, "
              "the two triggers, the floating host, keyboard and menu roles. Meeting titles and tag names are placeholders.")
-    page("05-menu-panel-v2-sheet.html", "Design system: Menu panel v2", "Proposed update to app/design-system. Values are MuesliTheme roles.", c)
+    page("05-menu-panel-v2-sheet.html", "Design system: Menu panel v2", "Proposed update to app/design-system. Values are TranscriberTheme roles.", c)
 
 
 def index():

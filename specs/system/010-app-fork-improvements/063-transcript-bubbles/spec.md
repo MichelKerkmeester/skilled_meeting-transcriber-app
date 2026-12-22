@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | main, built on branch `transcript-bubbles` in the clone `~/muesli-recovery/tr`, from `db2ba09`, handed back as `scratch/transcript-bubbles.patch` and landed in the fresh public history `6ebeae95` |
+| **Branch** | main, built on branch `transcript-bubbles` in the clone `~/transcriber-recovery/tr`, from `db2ba09`, handed back as `scratch/transcript-bubbles.patch` and landed in the fresh public history `6ebeae95` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 63 of 63 |
 | **Predecessor** | 062-capture-mode-switch |
@@ -38,11 +38,11 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the meeting page (`meeting-detail-view.swift`, `meeting-detail-chrome.swift`), the transcript views (`live-transcript-view.swift`, `meeting-speaker-assignment-view.swift`, the new `transcript-bubble.swift`, `transcript-turns.swift` and `transcript-pending-view.swift`), their tests, the screenshot harness, `scripts/fork.sh` filters, the catalog, playbook, user guide and the pending app changelog. Other workers hold `muesli-theme.swift` (token tiers), the Today band (Command-T) and the recording pipeline (capture mode), so none of those is touched.
+**Scope Boundary**: the meeting page (`meeting-detail-view.swift`, `meeting-detail-chrome.swift`), the transcript views (`live-transcript-view.swift`, `meeting-speaker-assignment-view.swift`, the new `transcript-bubble.swift`, `transcript-turns.swift` and `transcript-pending-view.swift`), their tests, the screenshot harness, `scripts/fork.sh` filters, the catalog, playbook, user guide and the pending app changelog. Other workers hold `theme.swift` (token tiers), the Today band (Command-T) and the recording pipeline (capture mode), so none of those is touched.
 
 **Dependencies**:
 - Main of the nested repo at `db2ba09`.
-- The live transcript bubble (`LiveTranscriptBubble`) as the visual reference, and upstream v0.8.6's original `TranscriptChatBubble` (`fad49d6`) for what "original muesli" meant.
+- The live transcript bubble (`LiveTranscriptBubble`) as the visual reference, and upstream v0.8.6's original `TranscriptChatBubble` (`fad49d6`) for what "original Skilled Transcriber" meant.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -52,7 +52,7 @@ contextType: "general"
 
 ### User Request (verbatim)
 
-> "Meeting in processing mode needs to have the notes and transcripts tabs too. Transcripts will show a empty state placeholder / loader in that case. As for Transcripts. The ui UX of transcript conversation degraded compared to original muesli. Each person (name), speaker needs but a clickable button or label where you can assign people, seperate from the message. I think the live transcription you see during active meeting is actually better UI of how its like message bubbles. I want that for the finished meeting transcript tab too"
+> "Meeting in processing mode needs to have the notes and transcripts tabs too. Transcripts will show a empty state placeholder / loader in that case. As for Transcripts. The ui UX of transcript conversation degraded compared to original Skilled Transcriber. Each person (name), speaker needs but a clickable button or label where you can assign people, seperate from the message. I think the live transcription you see during active meeting is actually better UI of how its like message bubbles. I want that for the finished meeting transcript tab too"
 
 ### Problem Statement
 A meeting being processed showed only a bare notes editor, with no Notes and Transcript tabs. A finished transcript drew rows beside a monogram, and a transcript whose labels were written names (not the generic `Speaker 1`) parsed as one unnamed block under a "?" monogram with one time, the names inline in the text, so the speakers were neither separate nor assignable.

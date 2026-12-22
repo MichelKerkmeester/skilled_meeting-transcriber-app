@@ -57,23 +57,23 @@ The operator's dictionary now applies to meetings. The saved transcript of a liv
 
 ### Phase 11: meeting-custom-words
 
-The patch is `muesli-app/fork/patches/0013-meeting-custom-words.patch`, 22,641 bytes with 7 file headers.
+The patch is `transcriber-app/fork/patches/0013-meeting-custom-words.patch`, 22,641 bytes with 7 file headers.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `muesli-app/fork/patches/0013-meeting-custom-words.patch` | Created | The patch |
-| `$S/MuesliNativeApp/MeetingVocabulary.swift` | Created | Line-wise replacement, live caption line, hint terms, token budget and the task-local that carries the hint |
-| `$S/MuesliNativeApp/MeetingSession.swift` | Modified | The formatted transcript passes through the replacement and one stderr count line is written |
-| `$S/MuesliNativeApp/MuesliController.swift` | Modified | Hint setters before the meeting preload and after re-transcription setup, the replacement after re-transcription off the main actor, the live caption line |
-| `$S/MuesliNativeApp/AudioFileImportController.swift` | Modified | Hint setter and the replacement after import |
-| `$S/MuesliNativeApp/TranscriptionRuntime.swift` | Modified | Hint state and setter, the task-local bound around both meeting routes |
-| `$S/MuesliNativeApp/WhisperCppBackend.swift` | Modified | The decode options take the prompt tokens when a hint is bound |
+| `transcriber-app/fork/patches/0013-meeting-custom-words.patch` | Created | The patch |
+| `$S/TranscriberApp/MeetingVocabulary.swift` | Created | Line-wise replacement, live caption line, hint terms, token budget and the task-local that carries the hint |
+| `$S/TranscriberApp/MeetingSession.swift` | Modified | The formatted transcript passes through the replacement and one stderr count line is written |
+| `$S/TranscriberApp/TranscriberController.swift` | Modified | Hint setters before the meeting preload and after re-transcription setup, the replacement after re-transcription off the main actor, the live caption line |
+| `$S/TranscriberApp/AudioFileImportController.swift` | Modified | Hint setter and the replacement after import |
+| `$S/TranscriberApp/TranscriptionRuntime.swift` | Modified | Hint state and setter, the task-local bound around both meeting routes |
+| `$S/TranscriberApp/WhisperCppBackend.swift` | Modified | The decode options take the prompt tokens when a hint is bound |
 | `$T/MeetingVocabularyTests.swift` | Created | Eleven tests |
 | `scripts/fork.sh` | Modified | `MeetingVocabularyTests`, `TranscriptReconcilerTests` and `MeetingRecordingTranscriberTests` joined the test list |
-| `muesli-app/fork/README.md` | Modified | The patch row with the attribution, the patch count and the markers row |
-| `muesli-app/fork/markers.json` | Modified | The marker `custom words changed` |
+| `transcriber-app/fork/README.md` | Modified | The patch row with the attribution, the patch count and the markers row |
+| `transcriber-app/fork/markers.json` | Modified | The marker `custom words changed` |
 | `references/history-and-open-items.md` | Modified | The dated timeline line |
 
 <!-- /ANCHOR:what-built -->
@@ -111,8 +111,8 @@ The test file was added first and failed to compile with `cannot find 'MeetingVo
 | `gate 'TranscriptionRuntimeTests'` | `Test run with 56 tests in 8 suites passed`, `gate exit=0` |
 | Guard suites | `Test run with 146 tests in 13 suites passed`, the same as the baseline |
 | Whole test list | `Test run with 740 tests in 33 suites passed`. The plan said 633. The base is 697 after the phase 009 fix, plus 43 |
-| `bash scripts/fork.sh build` | `ok ... signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers` |
-| Warnings | 9 in `MuesliController.swift`, 6 in `MeetingSession.swift`, 0 in the other changed files, the same as the pin |
+| `bash scripts/fork.sh build` | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
+| Warnings | 9 in `TranscriberController.swift`, 6 in `MeetingSession.swift`, 0 in the other changed files, the same as the pin |
 | Mutants | Listed in `scratch/mutants.txt` |
 | Deep review | Part 05: 0 P0, 0 P1, 16 P2. Five P2 findings were fixed, the rest are notes below |
 | Acceptance criteria | 9 of 9 rows Met in `acceptance-criteria.md` |
@@ -123,7 +123,7 @@ The test file was added first and failed to compile with `cannot find 'MeetingVo
 
 ## Closed in the fixA lane (2026-12-18)
 
-The one open code item from the audit of this packet was closed in the fixA lane. REQ-002 and decision D2 say a replacement never changes a line break and the line count stays equal, but a replacement holding an inner newline produced an extra untimestamped line. `applyReporting` in `app/muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift:107` now maps the dictionary through the new private `transcriptEntry(_:)` (`:133`), which flattens `\r\n`, `\n` and `\r` in the replacement text to spaces before matching. The heard word is untouched, so matching is unchanged, and pre-existing line breaks in the transcript body pass through untouched. The test `replacementWithInnerLineBreakKeepsTheLineCount` in `app/muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift` covers the three newline variants and the live caption line, and the corpus row `line-break-inside-replacement` in `meeting-vocabulary-corpus-tests.swift` now baselines the fixed output. Both suites passed in the fixA gate runs of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata. The later research packet's fix task for this defect (`specs/system/015-dictionary-meeting-vocabulary-research/tasks.md:55`) belongs to that packet and was not edited here.
+The one open code item from the audit of this packet was closed in the fixA lane. REQ-002 and decision D2 say a replacement never changes a line break and the line count stays equal, but a replacement holding an inner newline produced an extra untimestamped line. `applyReporting` in `app/native/sources/transcriber-core/meeting-transcript-dictionary.swift:107` now maps the dictionary through the new private `transcriptEntry(_:)` (`:133`), which flattens `\r\n`, `\n` and `\r` in the replacement text to spaces before matching. The heard word is untouched, so matching is unchanged, and pre-existing line breaks in the transcript body pass through untouched. The test `replacementWithInnerLineBreakKeepsTheLineCount` in `app/native/tests/transcriber-tests/meeting-vocabulary-tests.swift` covers the three newline variants and the live caption line, and the corpus row `line-break-inside-replacement` in `meeting-vocabulary-corpus-tests.swift` now baselines the fixed output. Both suites passed in the fixA gate runs of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata. The later research packet's fix task for this defect (`specs/system/015-dictionary-meeting-vocabulary-research/tasks.md:55`) belongs to that packet and was not edited here.
 
 ---
 

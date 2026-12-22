@@ -38,13 +38,13 @@ _memory:
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 package `muesli-native`, app target, core library and the `muesli-cli` target |
-| **Framework** | SwiftUI with `MuesliTheme`, AVFoundation for sample playback |
+| **Language/Stack** | Swift 6 package `transcriber-native`, app target, core library and the `transcriber-cli` target |
+| **Framework** | SwiftUI with `TranscriberTheme`, AVFoundation for sample playback |
 | **Storage** | Phase 1's four tables through the `DictationStore` extension. Round 4 adds `meeting_speaker_dropped_names` in the same extension. `raw_transcript` is never written |
 | **Testing** | Swift Testing suites with synthetic fixtures, plus one manual UI check |
 
 ### Overview
-Pure pieces first: the name layer, the backfill alignment and the calibration. Then the surfaces that read the transcript: export, the CLI and the summary input, each passing the store's names through the layer. Then services that call phase 1's store: assignment and backfill. Then views: the meeting view changes and the People page with its switches. Every view change uses the design system rules of `muesli-app/AGENTS.md`.
+Pure pieces first: the name layer, the backfill alignment and the calibration. Then the surfaces that read the transcript: export, the CLI and the summary input, each passing the store's names through the layer. Then services that call phase 1's store: assignment and backfill. Then views: the meeting view changes and the People page with its switches. Every view change uses the design system rules of `transcriber-app/AGENTS.md`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -72,8 +72,8 @@ Pure pieces first: the name layer, the backfill alignment and the calibration. T
 MVVM for the page. Pure core functions, services as plain types that take the store, views that observe a view model. Surfaces that read the transcript take a names map and pass the text through one pure layer.
 
 ### Key Components
-- **`SpeakerNameLayer`** (`muesli-core/speaker-name-layer.swift`): pure. `displayName(for:names:)` maps one label to its name or returns the label. `resolve(transcript:names:)` replaces exact speaker-label line prefixes, the generic `Speaker N` and `Local speaker N` that the transcript formatter writes, and nothing else. Reserved labels and text inside a line stay as they are
-- **`SpeakerNameSummaryInput`** (`muesli-native-app/speaker-name-summary-input.swift`): reads `speakerDisplayNames(meetingID:)` and returns the resolved transcript for the summary step. On a store error it returns the plain transcript
+- **`SpeakerNameLayer`** (`transcriber-core/speaker-name-layer.swift`): pure. `displayName(for:names:)` maps one label to its name or returns the label. `resolve(transcript:names:)` replaces exact speaker-label line prefixes, the generic `Speaker N` and `Local speaker N` that the transcript formatter writes, and nothing else. Reserved labels and text inside a line stay as they are
+- **`SpeakerNameSummaryInput`** (`native-app/speaker-name-summary-input.swift`): reads `speakerDisplayNames(meetingID:)` and returns the resolved transcript for the summary step. On a store error it returns the plain transcript
 - **Export**: `MeetingExporter.buildMarkdown` and `export` take `speakerNames` and resolve `meeting.rawTranscript` at the three append sites. The automatic exporter takes the names from the controller
 - **CLI**: `MeetingDetailPayload` resolves `rawTranscript` with `store.speakerDisplayNames`. No vector or voice field is in any payload
 - **`SpeakerAssignmentService`**: assign from "who is this", confirm or reject a suggestion, rerun the matcher for one meeting. Never touches a locked row
@@ -97,15 +97,15 @@ MVVM for the page. Pure core functions, services as plain types that take the st
 | `MeetingTranscriptView` label drawing | Shows generic labels | Update: `SpeakerNameLayer.displayName` where the label is drawn | `SpeakerNameLayerTests`, `SpeakerNameSurfaceTests` and the manual check |
 | `MeetingExporter.buildMarkdown` and `export` | Append `meeting.rawTranscript` at about lines 125, 130 and 147 | Update: resolve through the layer with `speakerNames`, default empty | `SpeakerNameExportTests`, `MeetingExporterTests` |
 | `MeetingMarkdownAutoExporter` | Builds Markdown after a meeting saves | Update: takes `speakerNames` from the controller call at about line 10089 | `SpeakerNameExportTests`, `MeetingMarkdownAutoExporterTests` |
-| `MeetingDetailPayload` in `muesli-cli.swift` | Built for `meetings get` and `meetings update-notes`, about lines 266, 539 and 678 | Update: `rawTranscript` resolved through the layer | `SpeakerNameCLITests`, `MuesliCLITests` |
-| `MeetingSummaryClient.summarize` callers in `muesli-controller.swift` | Resummarize at about 7021, re-transcription at about 7224, resume at about 10148 | Update: pass the transcript through `SpeakerNameSummaryInput` | `SpeakerNameSummaryInputTests` |
+| `MeetingDetailPayload` in `cli.swift` | Built for `meetings get` and `meetings update-notes`, about lines 266, 539 and 678 | Update: `rawTranscript` resolved through the layer | `SpeakerNameCLITests`, `TranscriberCLITests` |
+| `MeetingSummaryClient.summarize` callers in `controller.swift` | Resummarize at about 7021, re-transcription at about 7224, resume at about 10148 | Update: pass the transcript through `SpeakerNameSummaryInput` | `SpeakerNameSummaryInputTests` |
 | `MeetingSummaryClient.summarize` in `meeting-session.swift` about 1080 and `audio-file-import-controller.swift` about 241 | First summary at stop and at import | Updated in round 3. Since round 4 the stop step matches in memory, summarizes the named transcript and writes nothing. The save stores the rows. Import reads a read-only matcher preview. A failure or a switch off keeps `Speaker N` | Suites "Speaker stop naming" and "Speaker stop save failure", the parent ADR-002 and ADR-008 |
 | Meetings directory | Lists people with visible meetings | Unchanged | Not a consumer |
 
 Required inventories:
-- Same-class producers: `rg -n 'isLikelySpeakerLabel|TranscriptChatBubble' muesli-app/native/muesli-native/sources`.
-- Readers of the transcript: `rg -n 'rawTranscript' muesli-app/native/muesli-native/sources` before and after. Each reader is either routed through the layer or named here as out of scope.
-- Consumers of changed symbols: `rg -n 'DashboardTab|buildMarkdown|exportIfConfigured|MeetingDetailPayload' muesli-app/native/muesli-native` before and after.
+- Same-class producers: `rg -n 'isLikelySpeakerLabel|TranscriptChatBubble' transcriber-app/native/sources`.
+- Readers of the transcript: `rg -n 'rawTranscript' transcriber-app/native/sources` before and after. Each reader is either routed through the layer or named here as out of scope.
+- Consumers of changed symbols: `rg -n 'DashboardTab|buildMarkdown|exportIfConfigured|MeetingDetailPayload' transcriber-app/native` before and after.
 - Matrix axes: assignment state (none, suggested, applied), source (user, voice), lock (yes, no), rejection (yes, no), backfill batch (none, open, undone), surface (view, export, CLI, summary input), label kind (generic, local, reserved, inside a line).
 - Algorithm invariant: a locked assignment is identical before and after any automatic pass, a batch undo leaves zero rows with that batch id, and the layer never changes a byte outside a speaker-label line prefix.
 <!-- /ANCHOR:affected-surfaces -->
@@ -124,18 +124,18 @@ One slice owns each file. No two slices of this phase edit one file. `go` is pi 
 
 | Slice | Wave | Files it owns | Suites it adds | Worker |
 |-------|------|---------------|----------------|--------|
-| 2A name layer | 1, lands first | Create `S/muesli-core/speaker-name-layer.swift`, `T/speaker-name-layer-tests.swift` | `SpeakerNameLayerTests` | `go` |
-| 2B assignment | 1 | Create `S/muesli-native-app/speaker-assignment-service.swift`, `T/speaker-assignment-service-tests.swift` | `SpeakerAssignmentServiceTests` | `go` |
-| 2C alignment | 1 | Create `S/muesli-core/speaker-backfill-alignment.swift`, `T/speaker-backfill-alignment-tests.swift` | `SpeakerBackfillAlignmentTests` | `go` |
-| 2D sample player | 1 | Create `S/muesli-native-app/speaker-sample-player.swift`, `T/speaker-sample-player-tests.swift` | `SpeakerSamplePlayerTests` | `vibe` |
-| 2E calibration | 1 | Create `S/muesli-core/speaker-threshold-calibration.swift`, `T/speaker-threshold-calibration-tests.swift` | `SpeakerThresholdCalibrationTests` | `go` |
-| 2F controller | 1, after 2A lands. Second pass in 2 | Create `S/muesli-native-app/speaker-name-summary-input.swift`, `T/speaker-name-summary-input-tests.swift`. Modify `S/muesli-native-app/muesli-controller.swift`: accessors, the three regenerate summary calls, and in wave 2 the automatic export call | `SpeakerNameSummaryInputTests` | `go`, in the slot 2A frees |
-| 2J export | 1, after 2A lands | Modify `S/muesli-native-app/meeting-exporter.swift`, `S/muesli-native-app/meeting-markdown-auto-exporter.swift`. Create `T/speaker-name-export-tests.swift` | `SpeakerNameExportTests` | `vibe` |
-| 2K CLI | 1, after 2A lands | Modify `S/muesli-cli/muesli-cli.swift`. Create `T/speaker-name-cli-tests.swift`. `T/muesli-cli-tests.swift` stays as it is | `SpeakerNameCLITests` | `vibe` |
-| 2H meeting view | 2 | Create `S/muesli-native-app/meeting-speaker-assignment-view.swift`. Modify `S/muesli-native-app/meeting-detail-view.swift` | none, manual check | `go` |
-| 2I backfill | 2 | Create `S/muesli-native-app/speaker-backfill-service.swift`, `S/muesli-native-app/speaker-backfill-review-view.swift`, `T/speaker-backfill-service-tests.swift` | `SpeakerBackfillServiceTests` | `go` |
+| 2A name layer | 1, lands first | Create `S/transcriber-core/speaker-name-layer.swift`, `T/speaker-name-layer-tests.swift` | `SpeakerNameLayerTests` | `go` |
+| 2B assignment | 1 | Create `S/native-app/speaker-assignment-service.swift`, `T/speaker-assignment-service-tests.swift` | `SpeakerAssignmentServiceTests` | `go` |
+| 2C alignment | 1 | Create `S/transcriber-core/speaker-backfill-alignment.swift`, `T/speaker-backfill-alignment-tests.swift` | `SpeakerBackfillAlignmentTests` | `go` |
+| 2D sample player | 1 | Create `S/native-app/speaker-sample-player.swift`, `T/speaker-sample-player-tests.swift` | `SpeakerSamplePlayerTests` | `vibe` |
+| 2E calibration | 1 | Create `S/transcriber-core/speaker-threshold-calibration.swift`, `T/speaker-threshold-calibration-tests.swift` | `SpeakerThresholdCalibrationTests` | `go` |
+| 2F controller | 1, after 2A lands. Second pass in 2 | Create `S/native-app/speaker-name-summary-input.swift`, `T/speaker-name-summary-input-tests.swift`. Modify `S/native-app/controller.swift`: accessors, the three regenerate summary calls, and in wave 2 the automatic export call | `SpeakerNameSummaryInputTests` | `go`, in the slot 2A frees |
+| 2J export | 1, after 2A lands | Modify `S/native-app/meeting-exporter.swift`, `S/native-app/meeting-markdown-auto-exporter.swift`. Create `T/speaker-name-export-tests.swift` | `SpeakerNameExportTests` | `vibe` |
+| 2K CLI | 1, after 2A lands | Modify `S/transcriber-cli/cli.swift`. Create `T/speaker-name-cli-tests.swift`. `T/cli-tests.swift` stays as it is | `SpeakerNameCLITests` | `vibe` |
+| 2H meeting view | 2 | Create `S/native-app/meeting-speaker-assignment-view.swift`. Modify `S/native-app/meeting-detail-view.swift` | none, manual check | `go` |
+| 2I backfill | 2 | Create `S/native-app/speaker-backfill-service.swift`, `S/native-app/speaker-backfill-review-view.swift`, `T/speaker-backfill-service-tests.swift` | `SpeakerBackfillServiceTests` | `go` |
 | 2M surfaces | 2 | Create `T/speaker-name-surface-tests.swift`. Tests only | `SpeakerNameSurfaceTests` | `go` |
-| 2G People page | 3 | Create `S/muesli-native-app/people-view.swift`, `person-voice-detail-view.swift`, `people-view-model.swift`, `T/people-view-model-tests.swift`, `T/people-sidebar-order-tests.swift`. Modify `app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | `PeopleViewModelTests`, `PeopleSidebarOrderTests` | `go` |
+| 2G People page | 3 | Create `S/native-app/people-view.swift`, `person-voice-detail-view.swift`, `people-view-model.swift`, `T/people-view-model-tests.swift`, `T/people-sidebar-order-tests.swift`. Modify `app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | `PeopleViewModelTests`, `PeopleSidebarOrderTests` | `go` |
 
 Wave 1 starts 2A, 2B, 2C and 2E on `go` and 2D on `vibe`. When 2A lands, 2F takes its `go` slot and 2J and 2K start on `vibe`. Wave 2 runs four on `go`: 2H, 2I, 2M and the 2F second pass. The orchestrator adds every suite in the table to `TEST_FILTERS` in `scripts/fork.sh` when its slice lands.
 
@@ -164,7 +164,7 @@ static func export(meeting: MeetingRecord, content: MeetingExportContent, notesO
                    speakerNames: [String: String] = [:])
 // MeetingMarkdownAutoExporting gains a requirement with a default in an extension that forwards to the old call
 func exportIfConfigured(meeting: MeetingRecord, config: AppConfig, speakerNames: [String: String])
-// muesli-cli
+// transcriber-cli
 // MeetingDetailPayload.init(_ meeting: MeetingRecord, speakerNames: [String: String] = [:])
 final class SpeakerAssignmentService { init(store: DictationStore, config: () -> AppConfig)
     func assign(meetingID: Int64, route: SpeakerAudioRoute, label: String, personID: String) throws
@@ -180,7 +180,7 @@ public enum SpeakerThresholdCalibration {
                                           steps: [Float], margin: Float) -> [Row]
 }
 struct SpeakerSampleRange { static func clamped(start: Double, end: Double, fileDuration: Double) -> ClosedRange<Double>? }
-// MuesliController accessors (2F): speakerDisplayNames(meetingID:), the speaker config, setters for the three switches,
+// TranscriberController accessors (2F): speakerDisplayNames(meetingID:), the speaker config, setters for the three switches,
 // and the diarize-with-prints call
 ```
 
@@ -191,13 +191,13 @@ struct SpeakerSampleRange { static func clamped(start: Double, end: Double, file
 | `meeting-detail-view.swift` | Name through the layer and source mark where the label draws, a menu on the label, a chip row above the transcript, `speakerNames` passed to the export calls at about 1330 and 1336 and to the copy text at about 1893 | About 45 lines |
 | `meeting-exporter.swift` | A `speakerNames` parameter on `buildMarkdown` and `export`, the layer at three append sites | About 10 lines |
 | `meeting-markdown-auto-exporter.swift` | The new protocol requirement, its default, and the names passed to `buildMarkdown` | About 10 lines |
-| `muesli-cli.swift` | A `speakerNames` parameter on the payload init and the store read at the two call sites | About 8 lines |
+| `cli.swift` | A `speakerNames` parameter on the payload init and the store read at the two call sites | About 8 lines |
 | `app-state.swift` | One enum case | 1 line |
 | `sidebar-order.swift` | `.people` in `defaults` and a case in its two switches | About 5 lines |
 | `sidebar-view.swift` | One sidebar item and one collapsed item | About 6 lines |
 | `dashboard-root-view.swift` | One route | About 3 lines |
 | `feature-tour.swift`, `feature-tour-view.swift` | A `people` case where a switch needs one | About 4 lines |
-| `muesli-controller.swift` | Accessors, three summary calls through the helper, names on the automatic export call | About 25 lines |
+| `controller.swift` | Accessors, three summary calls through the helper, names on the automatic export call | About 25 lines |
 ### Round 4 slices
 
 Round 4 ran 38 one-file briefs from four read-only designs, then a review and a fix wave. The work splits into four proposed commits: 1 the stop and save path, 2 dropped names and the merge undo journal, 3 names in citations and the history SQL tool, 4 backfill Start. Parent ADR-008 changes the stop path: the stop step names in memory and writes nothing, and the save stores the speaker rows once. Tasks T041 to T048 in `tasks.md` hold the proof.
@@ -213,7 +213,7 @@ Round 4 ran 38 one-file briefs from four read-only designs, then a review and a 
 | Unit | Name layer, summary input, export, CLI payload, assignment locks and rejections, alignment, backfill batch and undo, sample range, calibration, view model with its switches, sidebar order | Swift Testing through `gate` |
 | Cross-surface | Apply a name, rename the person, undo the assignment, and check the view label, export, CLI payload and summary input each time. No vector on any | `SpeakerNameSurfaceTests` with a synthetic store |
 | Integration | Whole gate list and release build in the worktree with its own cache | `gate "$(gate_list)"`, `fork.sh build` |
-| Manual | People in the sidebar with its switches, a person with samples, playback, delete, a name over a label, a chip, a name in an exported file, in Light, Dark, Ultra Dark and a narrow window | Operator step: a lane app such as `scripts/dev-test.sh --lane B` installs a separate app into `/Applications`, so the operator starts it and records the result. Never the installed Muesli |
+| Manual | People in the sidebar with its switches, a person with samples, playback, delete, a name over a label, a chip, a name in an exported file, in Light, Dark, Ultra Dark and a narrow window | Operator step: a lane app such as `scripts/dev-test.sh --lane B` installs a separate app into `/Applications`, so the operator starts it and records the result. Never the installed Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
