@@ -36,20 +36,20 @@ With "Watch text appear during hands-free mode" enabled, the hands-free preview 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/bodhan-backend.swift` | Shared | line 249: BodhanTranscriber loads the selected model, decodes preview and full recordings and merges overlapping text |
-| `muesli-native/sources/muesli-native-app/bodhan-model-store.swift` | Shared | Defines `BodhanModel` model IDs, tier names, cache folders and downloads |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Draws the "Bodhan Core" and "Bodhan Flex" cards with the "Precision", "Language" and "Output" controls |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Bodhan language" and "Bodhan output" rows |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the `bodhan_language` and `bodhan_output` settings |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | Routes dictation and meeting audio to the Bodhan transcriber and reports language samples |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Defines the `BackendOption` entries and the `resolvedBodhanLanguage` and `resolvedBodhanOutputMode` values |
+| `native/sources/native-app/bodhan-backend.swift` | Shared | line 249: BodhanTranscriber loads the selected model, decodes preview and full recordings and merges overlapping text |
+| `native/sources/native-app/bodhan-model-store.swift` | Shared | Defines `BodhanModel` model IDs, tier names, cache folders and downloads |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "Bodhan Core" and "Bodhan Flex" cards with the "Precision", "Language" and "Output" controls |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Bodhan language" and "Bodhan output" rows |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `bodhan_language` and `bodhan_output` settings |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Routes dictation and meeting audio to the Bodhan transcriber and reports language samples |
+| `native/sources/native-app/models.swift` | Shared | Defines the `BackendOption` entries and the `resolvedBodhanLanguage` and `resolvedBodhanOutputMode` values |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/bodhan-lifecycle-tests.swift` | Automated test | Exercises `BodhanTranscriber` preview loading, language and output-mode selection and shutdown during preparation |
-| `muesli-native/tests/muesli-tests/bodhan-backend-tests.swift` | Automated test | Checks `BodhanModel` tier names, `BodhanOutputMode` token limits and `BodhanPreviewMetadata` measurements |
+| `native/tests/transcriber-tests/bodhan-lifecycle-tests.swift` | Automated test | Exercises `BodhanTranscriber` preview loading, language and output-mode selection and shutdown during preparation |
+| `native/tests/transcriber-tests/bodhan-backend-tests.swift` | Automated test | Checks `BodhanModel` tier names, `BodhanOutputMode` token limits and `BodhanPreviewMetadata` measurements |
 
 ---
 

@@ -19,13 +19,13 @@ This scenario checks the **Appearance** pane and the one Dark theme: warm off-bl
 Needs: none
 
 Preconditions:
-- Muesli is installed and open, and setup is finished.
+- Skilled Transcriber is installed and open, and setup is finished.
 - At least one switch in the **Appearance** section is on, for example **Play sound effects**, so that the on state is visible.
 
 - Feature ID: MUE-196
 - Feature Name: Theme and appearance
 - Scenario Objective: The **Appearance** pane offers no theme or accent choice, the window stays dark when the Mac is set to Light, and controls are neutral while color marks only meaning.
-- Exact Prompt: `I want to check that muesli is always dark and looks like Raycast, with gray controls and no blue.`
+- Exact Prompt: `I want to check that Skilled Transcriber is always dark and looks like Raycast, with gray controls and no blue.`
 
 ### Exact Command Sequence
 
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Look at another page, such as **Dictations**, because the theme paints the whole window and not only this pane.
 2. Check the Mac appearance in System Settings, because the window must stay dark there and a light window means the app did not apply its own appearance.
-3. Quit and reopen muesli and look again, because the theme is applied at launch.
+3. Quit and reopen Skilled Transcriber and look again, because the theme is applied at launch.
 
 ---
 

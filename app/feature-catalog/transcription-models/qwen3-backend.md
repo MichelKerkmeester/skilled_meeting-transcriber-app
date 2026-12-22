@@ -21,7 +21,7 @@ A person finds the "Qwen3 ASR" row under the "Dictation · Experimental" heading
 
 ## 2. HOW IT WORKS
 
-The `loadModels` method on `Qwen3AsrTranscriber` returns at once when a manager is already loaded. Otherwise it asks `ManagedASRModelDownloader.loadValidated` for the `ManagedASRModelPlans.qwen3ASRInt8` plan, creates a `MuesliQwen3AsrManager`, and runs a silent buffer through it. The warmup moves the first Core ML compilation off the first dictation. A failed warmup clears the manager and rethrows the error.
+The `loadModels` method on `Qwen3AsrTranscriber` returns at once when a manager is already loaded. Otherwise it asks `ManagedASRModelDownloader.loadValidated` for the `ManagedASRModelPlans.qwen3ASRInt8` plan, creates a `TranscriberQwen3AsrManager`, and runs a silent buffer through it. The warmup moves the first Core ML compilation off the first dictation. A failed warmup clears the manager and rethrows the error.
 
 The `transcribe` method requires a loaded manager, resamples the file with `AudioConverter`, and passes the optional ISO code to the manager. A nil value keeps automatic detection. `Qwen3AsrLanguage` supplies that code: `.auto` sends nothing and a pinned case sends its `pinnedCode`. `Qwen3AsrWarmupReadiness.validate` throws `CancellationError` when the load was cancelled or a newer load replaced it.
 
@@ -35,17 +35,17 @@ The `transcribe` method requires a loaded manager, resamples the file with `Audi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/qwen3-asr-backend.swift` | Shared | line 66: Qwen3AsrTranscriber loads the Core ML model, warms it up and transcribes audio |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | BackendOption.qwen3Asr declares the card and Qwen3AsrLanguage declares the automatic and pinned choices |
-| `muesli-native/sources/muesli-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelPlans.qwen3ASRInt8 gives the install plan and the installed check |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | transcribeWithQwen3 selects the backend and passes the pinned language code |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | The "Qwen3 ASR" card shows the "Language" menu and the download controls |
+| `native/sources/native-app/qwen3-asr-backend.swift` | Shared | line 66: Qwen3AsrTranscriber loads the Core ML model, warms it up and transcribes audio |
+| `native/sources/native-app/models.swift` | Shared | BackendOption.qwen3Asr declares the card and Qwen3AsrLanguage declares the automatic and pinned choices |
+| `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelPlans.qwen3ASRInt8 gives the install plan and the installed check |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | transcribeWithQwen3 selects the backend and passes the pinned language code |
+| `native/sources/native-app/models-view.swift` | Handler | The "Qwen3 ASR" card shows the "Language" menu and the download controls |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/qwen3-vendor-tests.swift` | Automated test | Checks the install directory against the managed plan and the Qwen3AsrLanguage parsing, labels and stored round-trip |
+| `native/tests/transcriber-tests/qwen3-vendor-tests.swift` | Automated test | Checks the install directory against the managed plan and the Qwen3AsrLanguage parsing, labels and stored round-trip |
 
 ---
 

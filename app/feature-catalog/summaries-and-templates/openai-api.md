@@ -35,16 +35,16 @@ A user selects "OpenAI" as the "Summary backend" and enters an API key in the "A
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/openai-api-settings.swift` | Shared | line 7: OpenAIAPISettings resolves the API key from an environment value or the saved value |
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Resolves the OpenAI key and routes the request to the Responses API |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "API Key" and "Model" rows |
-| `muesli-native/sources/muesli-cli/transcribe-command.swift` | Handler | Resolves the same key in the `transcribe` command |
+| `native/sources/transcriber-core/openai-api-settings.swift` | Shared | line 7: OpenAIAPISettings resolves the API key from an environment value or the saved value |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the OpenAI key and routes the request to the Responses API |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API Key" and "Model" rows |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key in the `transcribe` command |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks the environment key precedence for OpenAI |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the environment key precedence for OpenAI |
 
 ---
 

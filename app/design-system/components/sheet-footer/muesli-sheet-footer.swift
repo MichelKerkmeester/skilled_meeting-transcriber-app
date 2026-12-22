@@ -1,1 +1,0 @@
-../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-sheet-footer.swift

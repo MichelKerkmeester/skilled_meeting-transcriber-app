@@ -1,6 +1,6 @@
 ---
 title: "App audio attribution"
-description: "muesli asks CoreAudio which processes are running audio input and maps each one to an app."
+description: "Skilled Transcriber asks CoreAudio which processes are running audio input and maps each one to an app."
 trigger_phrases:
   - "app audio attribution"
   - "which app is playing audio"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-muesli asks CoreAudio which processes are running audio input and maps each one to an app.
+Skilled Transcriber asks CoreAudio which processes are running audio input and maps each one to an app.
 
 A person whose call runs inside a desktop app meets it as the app name on the detected meeting.
 
@@ -35,15 +35,15 @@ A missing bundle ID is taken from `NSRunningApplication(processIdentifier:)`. A 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/audio-process-attribution-collector.swift` | Shared | line 40: AudioProcessAttributionCollector maps audio input processes to apps |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 372: AudioAttributionService runs the collection off the detector actor |
-| `muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver names apps the collector cannot resolve |
+| `native/sources/native-app/audio-process-attribution-collector.swift` | Shared | line 40: AudioProcessAttributionCollector maps audio input processes to apps |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 372: AudioAttributionService runs the collection off the detector actor |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver names apps the collector cannot resolve |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-candidate-resolver-tests.swift` | Automated test | Builds audio process activities and resolves candidates from them |
+| `native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift` | Automated test | Builds audio process activities and resolves candidates from them |
 
 ---
 

@@ -21,7 +21,7 @@ Design review note: the floating surface scenario checks the approved copy and s
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
 - In **Appearance**, the **Recording indicator** style is **Classic**.
@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the **Notch** card takes the filled circle and the note **Shows during recording and processing. Click the logo or status to open muesli. On external displays, it appears at the top center.** replaces **Keep visible when idle**, **Position** and **Show keyboard shortcut on hover**.
+- Step 2: the **Notch** card takes the filled circle and the note **Shows during recording and processing. Click the logo or status to open Skilled Transcriber. On external displays, it appears at the top center.** replaces **Keep visible when idle**, **Position** and **Show keyboard shortcut on hover**.
 - Step 3: at the top of the screen, beside the camera housing, **Listening** shows with a moving waveform.
 - Step 4: **Transcribing** shows, then `lantern` appears in the document and the status closes.
 - Step 6: the status closes and the document gains no text.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Look at the built-in display. A Mac without a camera housing shows the same status at the top center of the screen.
 2. Click **Classic** and dictate once, to check that dictation itself works.
-3. Quit and reopen muesli and read which style card holds the filled circle.
+3. Quit and reopen Skilled Transcriber and read which style card holds the filled circle.
 
 ---
 

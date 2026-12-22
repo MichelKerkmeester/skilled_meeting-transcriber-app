@@ -19,9 +19,9 @@ This scenario checks that every transcript line starts with a time and a speaker
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
-- Microphone access is granted to muesli in System Settings.
+- Microphone access is granted to Skilled Transcriber in System Settings.
 - A fixture audio file of part B exists and plays through the Mac's speakers.
 - **Identify in-room speakers** is off in Settings.
 - No meeting is recording.

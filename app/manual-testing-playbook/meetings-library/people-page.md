@@ -21,7 +21,7 @@ Design wave check: an empty People page shows the shared borderless empty state 
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded, so an import can run.
 - The fixture audio file of the fixture script exists in a folder you choose. One person reads part A and another person reads part B, so the file holds two voices.
 - **Remember voices** and **Name speakers automatically** are on while you import that file. Both switches sit in **Settings** under **Meetings**, in **Transcription**. Note their values first.
@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 1. Check that the `Speaker 1` label in the fixture meeting reads `Captain Teasel`. A stored voice comes only from a named label, so a label that still reads `Speaker 1` leaves the person without a sample.
 2. Check that **Remember voices** is on now and was on during the import, since voice memory off stores no sample. Turn it on in **Settings** under **Meetings**, in **Transcription**.
 3. Check the speech behind `Speaker 1`. A label with a few seconds of speech makes a weak sample, so read part A again at a normal pace, import the file once more and name `Speaker 1` in the new meeting.
-4. If the screen shows **Voices could not be loaded.**, quit and reopen muesli and open **People** again.
+4. If the screen shows **Voices could not be loaded.**, quit and reopen Skilled Transcriber and open **People** again.
 
 ---
 

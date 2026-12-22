@@ -21,7 +21,7 @@ Design review note: the floating surface scenario checks the approved copy and s
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No capture is running, because the cards are disabled while a capture owns the microphone.
 - In **Appearance**, the **Recording indicator** style is **Classic** and the **Position** row reads **Middle Right**.
 
@@ -44,7 +44,7 @@ Preconditions:
 - Step 2: three cards are titled **Classic**, **Minimal** and **Notch**, each with a preview over the words **At rest** and **Recording**. **Position** reads **Middle Right**.
 - Step 3: the filled circle moves to **Minimal** and **Keep visible when idle**, **Position** and **Show keyboard shortcut on hover** stay under the cards.
 - Step 4: the indicator is a small grey grip and it widens into a bar that names your dictation key.
-- Step 5: the note reads **Shows during recording and processing. Click the logo or status to open muesli. On external displays, it appears at the top center.** and the three rows are gone.
+- Step 5: the note reads **Shows during recording and processing. Click the logo or status to open Skilled Transcriber. On external displays, it appears at the top center.** and the three rows are gone.
 - Step 6: the three rows return and **Position** reads **Middle Right**.
 
 ### Evidence
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click each card once more and watch whether the circle moves with the click.
 2. Check that no capture is running, because the cards are disabled while a capture owns the microphone.
-3. Quit and reopen muesli, then read which card holds the filled circle.
+3. Quit and reopen Skilled Transcriber, then read which card holds the filled circle.
 
 ---
 

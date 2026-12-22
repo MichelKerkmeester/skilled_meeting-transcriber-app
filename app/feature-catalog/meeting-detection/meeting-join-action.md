@@ -35,20 +35,20 @@ A person sets it in Settings, on the "Meetings" pane under "Meeting notification
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 147: show arms the primary button and fills the chevron dropdown |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 702: eventPrimary arms the Up next line and an upcoming event with the resolved action |
-| `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Shared | line 206: TodayEventPrimary picks the card's action from the default and the recording state |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2166: meetingJoinDefaultAction stores the chosen action |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `meeting_join_action` menu labelled "Default meeting join action" |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Default action" row in the "Meeting notifications" section |
+| `native/sources/native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 147: show arms the primary button and fills the chevron dropdown |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 702: eventPrimary arms the Up next line and an upcoming event with the resolved action |
+| `native/sources/native-app/meetings-today-overview.swift` | Shared | line 206: TodayEventPrimary picks the card's action from the default and the recording state |
+| `native/sources/native-app/models.swift` | Shared | line 2164: meetingJoinDefaultAction stores the chosen action |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_join_action` menu labelled "Default meeting join action" |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Default action" row in the "Meeting notifications" section |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the resolved action, the dropdown alternatives, the labels and the saved default |
-| `muesli-native/tests/muesli-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks an upcoming card's action and alternatives with and without a recording running |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the resolved action, the dropdown alternatives, the labels and the saved default |
+| `native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks an upcoming card's action and alternatives with and without a recording running |
 
 ---
 

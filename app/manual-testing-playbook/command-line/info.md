@@ -19,9 +19,9 @@ This scenario checks that the command prints the support folder, the database fi
 Needs: none
 
 Preconditions:
-- Muesli is installed and has been opened at least once, so a library exists.
-- `muesli-cli` runs in Terminal.
-- No folder named `muesli-playbook-empty` exists on the Desktop.
+- Skilled Transcriber is installed and has been opened at least once, so a library exists.
+- `transcriber-cli` runs in Terminal.
+- No folder named `transcriber-playbook-empty` exists on the Desktop.
 
 - Feature ID: MUE-170
 - Feature Name: Show resolved paths
@@ -31,16 +31,16 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Terminal.
-2. Run `muesli-cli info`.
-3. Run `muesli-cli info --support-dir ~/Desktop/muesli-playbook-empty`.
+2. Run `transcriber-cli info`.
+3. Run `transcriber-cli info --support-dir ~/Desktop/transcriber-playbook-empty`.
 4. Compare the `supportDirectory` and `databaseExists` values in the two outputs.
 
 ### Expected Signals
 
 - Step 2: exit status 0 and `databaseExists` is `true`.
-- Step 2: `executablePath` ends with `muesli-cli`.
+- Step 2: `executablePath` ends with `transcriber-cli`.
 - Step 3: exit status 0 and `databaseExists` is `false`.
-- Step 3: `supportDirectory` ends with `muesli-playbook-empty`.
+- Step 3: `supportDirectory` ends with `transcriber-playbook-empty`.
 
 ### Evidence
 
@@ -53,9 +53,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Run `muesli-cli info` again and confirm `databasePath` sits inside `supportDirectory`.
-2. Confirm the folder named `muesli-playbook-empty` does not exist on the Desktop.
-3. Run `muesli-cli info --support-dir ~/Desktop/muesli-playbook-empty` again and confirm the same `supportDirectory` value.
+1. Run `transcriber-cli info` again and confirm `databasePath` sits inside `supportDirectory`.
+2. Confirm the folder named `transcriber-playbook-empty` does not exist on the Desktop.
+3. Run `transcriber-cli info --support-dir ~/Desktop/transcriber-playbook-empty` again and confirm the same `supportDirectory` value.
 
 ---
 

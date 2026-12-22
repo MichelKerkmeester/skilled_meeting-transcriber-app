@@ -3,9 +3,9 @@ title: "Permission drag guide"
 description: "A small floating guide sits over System Settings and shows a draggable row the user can drop into the permission list."
 trigger_phrases:
   - "permission drag guide"
-  - "drag muesli into accessibility"
+  - "drag Skilled Transcriber into accessibility"
   - "system settings guide"
-  - "add muesli to the permission list"
+  - "add Skilled Transcriber to the permission list"
 version: 1.0.0.0
 ---
 
@@ -23,7 +23,7 @@ A user meets it after pressing Grant for "Accessibility", "Input Monitoring" or 
 
 The onboarding permission step calls `beginSystemPermissionGuide`. `FeaturePermission.openSettings` asks the guide controller directly. Both reach `AccessibilityPermissionGuideController.showWhenSystemSettingsIsAvailable`. A borderless panel then carries an instruction such as "Drag this row up into this list" and a second panel carries the draggable row with the app icon and name.
 
-`AccessibilityPermissionGuideDropPolicy` treats a drop as an attempt only when the drag ends inside the permission list region of the frontmost System Settings page. The guide then shows the title from `AccessibilityPermissionGuideCopy.attemptedDropTitle` with the detail "If it appears above, turn on its switch". `shouldRestoreDragSource` brings the row back when muesli comes forward. It also brings the row back after `attemptedDropRetryWindow` while the access is still missing.
+`AccessibilityPermissionGuideDropPolicy` treats a drop as an attempt only when the drag ends inside the permission list region of the frontmost System Settings page. The guide then shows the title from `AccessibilityPermissionGuideCopy.attemptedDropTitle` with the detail "If it appears above, turn on its switch". `shouldRestoreDragSource` brings the row back when Skilled Transcriber comes forward. It also brings the row back after `attemptedDropRetryWindow` while the access is still missing.
 
 The controller reads the permission state every `permissionCheckInterval` and dismisses the guide once access exists. The setup window stays mounted behind System Settings. `applySystemSettingsGuidePresentation` hides it while a usable guide is on screen.
 
@@ -35,16 +35,16 @@ The controller reads the permission state every `permissionCheckInterval` and di
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/accessibility-permission-guide-controller.swift` | Handler | line 120: AccessibilityPermissionGuideCopy holds the title and the detail shown after an attempted drop |
-| `muesli-native/sources/muesli-native-app/interaction-permission-monitor.swift` | Shared | `FeaturePermission` maps a permission to its guide and starts the guide before System Settings opens |
-| `muesli-native/sources/muesli-native-app/onboarding-window-controller.swift` | Handler | `applySystemSettingsGuidePresentation` hides, restores or activates the setup window around the guide |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `beginSystemPermissionGuide` and `dismissSystemPermissionGuide` forward the request to the guide controller |
+| `native/sources/native-app/accessibility-permission-guide-controller.swift` | Handler | line 120: AccessibilityPermissionGuideCopy holds the title and the detail shown after an attempted drop |
+| `native/sources/native-app/interaction-permission-monitor.swift` | Shared | `FeaturePermission` maps a permission to its guide and starts the guide before System Settings opens |
+| `native/sources/native-app/onboarding-window-controller.swift` | Handler | `applySystemSettingsGuidePresentation` hides, restores or activates the setup window around the guide |
+| `native/sources/native-app/controller.swift` | Handler | `beginSystemPermissionGuide` and `dismissSystemPermissionGuide` forward the request to the guide controller |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/accessibility-permission-guide-tests.swift` | Automated test | Checks the panel layout, the drop region test and the text shown after an attempted drop |
+| `native/tests/transcriber-tests/accessibility-permission-guide-tests.swift` | Automated test | Checks the panel layout, the drop region test and the text shown after an attempted drop |
 
 ---
 

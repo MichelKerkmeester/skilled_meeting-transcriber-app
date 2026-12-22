@@ -49,26 +49,26 @@ With voice memory off the sheet shows "Voice memory is off. Turn it on to review
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 1078: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 1178: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
-| `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 91: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
-| `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 157: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
-| `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |
-| `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 247: undo drops every row one pass wrote and the rejections named with it |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1425: deleteSpeakerRows removes the prints and the names of one batch |
-| `muesli-native/sources/muesli-core/speaker-backfill-alignment.swift` | Shared | line 16: SpeakerBackfillAlignment relates a fresh diarization to the labels a saved transcript shows |
-| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 53: accept keeps the batch of the suggestion, so an undo of the review also removes that name |
+| `native/sources/native-app/people-view.swift` | Handler | line 1078: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
+| `native/sources/native-app/people-view.swift` | Handler | line 1178: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
+| `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 91: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
+| `native/sources/native-app/speaker-backfill-review-view.swift` | Handler | line 157: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
+| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |
+| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 247: undo drops every row one pass wrote and the rejections named with it |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1425: deleteSpeakerRows removes the prints and the names of one batch |
+| `native/sources/transcriber-core/speaker-backfill-alignment.swift` | Shared | line 16: SpeakerBackfillAlignment relates a fresh diarization to the labels a saved transcript shows |
+| `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 53: accept keeps the batch of the suggestion, so an undo of the review also removes that name |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-backfill-service-tests.swift` | Automated test | Names `SpeakerBackfillService` in the candidate list, the prints and suggestions of a run, the undo of a whole batch, a missing recording, a cancel, a store failure and a run with voice memory off |
-| `muesli-native/tests/muesli-tests/speaker-backfill-alignment-tests.swift` | Automated test | Names `SpeakerBackfillAlignment` in the clear majority, the even split, the minimum share, the minimum duration and the one label to one speaker checks |
-| `muesli-native/tests/muesli-tests/speaker-backfill-review-busy-tests.swift` | Automated test | Checks that "Cancel" keeps the review busy and "Start review" off until the undo of its run ends |
-| `muesli-native/tests/muesli-tests/speaker-backfill-review-start-tests.swift` | Automated test | Checks that "Start review" stays off after "Cancel", returns after a failed undo and stays off in a reopened review |
-| `muesli-native/tests/muesli-tests/speaker-backfill-write-tests.swift` | Automated test | Checks the transcript lines of a run, a failed write that leaves no prints, the removal of the review rejections and the running state the model takes the moment a review starts |
-| `muesli-native/tests/muesli-tests/speaker-backfill-last-review-tests.swift` | Automated test | Checks that a finished pass files its report, that closing the sheet keeps the entry, that the page reads the same registry, that "Undo" removes the rows of the review and its rejections, that a refused undo keeps the row askable, that a newer pass replaces the older one and that two databases never share an entry |
+| `native/tests/transcriber-tests/speaker-backfill-service-tests.swift` | Automated test | Names `SpeakerBackfillService` in the candidate list, the prints and suggestions of a run, the undo of a whole batch, a missing recording, a cancel, a store failure and a run with voice memory off |
+| `native/tests/transcriber-tests/speaker-backfill-alignment-tests.swift` | Automated test | Names `SpeakerBackfillAlignment` in the clear majority, the even split, the minimum share, the minimum duration and the one label to one speaker checks |
+| `native/tests/transcriber-tests/speaker-backfill-review-busy-tests.swift` | Automated test | Checks that "Cancel" keeps the review busy and "Start review" off until the undo of its run ends |
+| `native/tests/transcriber-tests/speaker-backfill-review-start-tests.swift` | Automated test | Checks that "Start review" stays off after "Cancel", returns after a failed undo and stays off in a reopened review |
+| `native/tests/transcriber-tests/speaker-backfill-write-tests.swift` | Automated test | Checks the transcript lines of a run, a failed write that leaves no prints, the removal of the review rejections and the running state the model takes the moment a review starts |
+| `native/tests/transcriber-tests/speaker-backfill-last-review-tests.swift` | Automated test | Checks that a finished pass files its report, that closing the sheet keeps the entry, that the page reads the same registry, that "Undo" removes the rows of the review and its rejections, that a refused undo keeps the row askable, that a newer pass replaces the older one and that two databases never share an entry |
 
 ---
 

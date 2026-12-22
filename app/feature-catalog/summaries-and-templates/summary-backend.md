@@ -21,11 +21,11 @@ The row sits in the "Meeting summaries" section of Settings. The menu bar offers
 
 ## 2. HOW IT WORKS
 
-The "Summary backend" row uses the `summary_source` control. Its menu comes from `selectable`, which leaves out Claude Code when muesli cannot find the executable and Claude Code is not the selected backend.
+The "Summary backend" row uses the `summary_source` control. Its menu comes from `selectable`, which leaves out Claude Code when Skilled Transcriber cannot find the executable and Claude Code is not the selected backend.
 
 The choice is stored in `meetingSummaryBackend`. The backend lookup in `MeetingSummaryBackendOption` returns ChatGPT when the value is empty or unknown. `summaryConfiguration` copies the config with another backend and model for one request without changing the saved default.
 
-When muesli writes notes, `summarizeOnce` sends the request to the function for the chosen service. `MeetingTextGenerationClient` reads the same setting for meeting chat. Its `makeRequest` builds the URL and model for the HTTP services and applies the credential. `generate` routes the request through ChatGPT, Claude Code or an HTTP call.
+When Skilled Transcriber writes notes, `summarizeOnce` sends the request to the function for the chosen service. `MeetingTextGenerationClient` reads the same setting for meeting chat. Its `makeRequest` builds the URL and model for the HTTP services and applies the credential. `generate` routes the request through ChatGPT, Claude Code or an HTTP call.
 
 ---
 
@@ -35,17 +35,17 @@ When muesli writes notes, `summarizeOnce` sends the request to the function for 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift` | Shared | line 72: MeetingTextGenerationClient builds and sends text requests for the selected backend |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Declares `MeetingSummaryBackendOption` and `meetingSummaryBackend` |
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Routes note generation to a function for each service |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Summary backend" row in the "Meeting summaries" section |
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | Shows the "Meetings Backend" submenu |
+| `native/sources/native-app/meeting-text-generation-client.swift` | Shared | line 72: MeetingTextGenerationClient builds and sends text requests for the selected backend |
+| `native/sources/native-app/models.swift` | Shared | Declares `MeetingSummaryBackendOption` and `meetingSummaryBackend` |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Routes note generation to a function for each service |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Summary backend" row in the "Meeting summaries" section |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | Shows the "Meetings Backend" submenu |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-chat-context-budget-tests.swift` | Automated test | Checks that `makeRequest` applies the output budget for the selected backend |
+| `native/tests/transcriber-tests/meeting-chat-context-budget-tests.swift` | Automated test | Checks that `makeRequest` applies the output budget for the selected backend |
 
 ---
 

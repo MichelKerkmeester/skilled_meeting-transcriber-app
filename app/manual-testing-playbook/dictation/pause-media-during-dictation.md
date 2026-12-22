@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the pause media during dictation switch. Muesli pauses playback that is already running so the speaker does not play into the microphone, then resumes it after the dictation. The switch only acts on media that is playing and only on a speaker output, so a silent Mac or a headphone session is not a failure of the switch.
+This scenario checks the pause media during dictation switch. Skilled Transcriber pauses playback that is already running so the speaker does not play into the microphone, then resumes it after the dictation. The switch only acts on media that is playing and only on a speaker output, so a silent Mac or a headphone session is not a failure of the switch.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks the pause media during dictation switch. Muesli pauses play
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
 - A track or a video with sound is ready to play on the Mac's own speakers.
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Repeat with a track that plays in Music, so the app that owns the Now Playing panel is the one you hear.
 2. Check that no headphones are connected, because the switch skips a headphone output.
-3. Start the dictation while the track is paused. Nothing should start, because muesli pauses only playback it confirmed.
+3. Start the dictation while the track is paused. Nothing should start, because Skilled Transcriber pauses only playback it confirmed.
 
 ---
 

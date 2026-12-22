@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The feature tour dims the dashboard, points a callout at one control per step and walks the user through the steps of the latest tour.
 
-A user meets it as an invitation after an app launch, or starts it again from the menu bar item "What's New in muesli". Each step moves the dashboard to the screen that holds the described control.
+A user meets it as an invitation after an app launch, or starts it again from the menu bar item "What's New in Skilled Transcriber". Each step moves the dashboard to the screen that holds the described control.
 
 ---
 
@@ -32,7 +32,7 @@ At launch the controller asks `FeatureTourStore.automaticTour` for a tour. The s
 
 ### Moving through the tour
 
-The callout shows the step position, a "Skip" button, a "Back" button from the second step onward and a "Next" button that becomes "Done" on the last step. "Back" and "Next" run `showPreviousFeatureTourStep` and `showNextFeatureTourStep`. "Done" runs `completeFeatureTour`, which returns the user to Meetings, and the close button, whose help text reads "End walkthrough", runs `dismissFeatureTour`. The menu bar item "What's New in muesli" calls `showWhatsNew`, starts the same tour and marks it as offered with `markOffered`. The overlay leaves the highlighted control clickable, so native popup menus inside the spotlight still open.
+The callout shows the step position, a "Skip" button, a "Back" button from the second step onward and a "Next" button that becomes "Done" on the last step. "Back" and "Next" run `showPreviousFeatureTourStep` and `showNextFeatureTourStep`. "Done" runs `completeFeatureTour`, which returns the user to Meetings, and the close button, whose help text reads "End walkthrough", runs `dismissFeatureTour`. The menu bar item "What's New in Skilled Transcriber" calls `showWhatsNew`, starts the same tour and marks it as offered with `markOffered`. The overlay leaves the highlighted control clickable, so native popup menus inside the spotlight still open.
 
 ---
 
@@ -42,18 +42,18 @@ The callout shows the step position, a "Skip" button, a "Back" button from the s
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/feature-tour-view.swift` | Handler | line 204: FeatureTourOverlay dims the page and places the step callout |
-| `muesli-native/sources/muesli-native-app/feature-tour.swift` | Shared | Declares `FeatureTour`, `FeatureTourStep`, `FeatureTourTarget`, the catalog and the presentation policy |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Hosts the invitation and the overlay above the dashboard content |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Offers, starts, advances and ends the tour |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Declares the tour state on `AppState` |
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | Adds the menu bar item that replays the tour |
+| `native/sources/native-app/feature-tour-view.swift` | Handler | line 204: FeatureTourOverlay dims the page and places the step callout |
+| `native/sources/native-app/feature-tour.swift` | Shared | Declares `FeatureTour`, `FeatureTourStep`, `FeatureTourTarget`, the catalog and the presentation policy |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Hosts the invitation and the overlay above the dashboard content |
+| `native/sources/native-app/controller.swift` | Handler | Offers, starts, advances and ends the tour |
+| `native/sources/native-app/app-state.swift` | Shared | Declares the tour state on `AppState` |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | Adds the menu bar item that replays the tour |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/feature-tour-tests.swift` | Automated test | Exercises `FeatureTourCatalog`, `FeatureTourCalloutLayout`, `FeatureTourHitRegions` and `FeatureTourPresentationPolicy` |
+| `native/tests/transcriber-tests/feature-tour-tests.swift` | Automated test | Exercises `FeatureTourCatalog`, `FeatureTourCalloutLayout`, `FeatureTourHitRegions` and `FeatureTourPresentationPolicy` |
 
 ---
 

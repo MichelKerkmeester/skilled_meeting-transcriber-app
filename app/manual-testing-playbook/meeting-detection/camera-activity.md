@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the camera is one signal among several. A calendar event that starts in a few minutes is not a meeting on its own. Once the camera also runs, muesli reports a detected meeting, so a quiet camera keeps the card away while a running camera brings it back.
+This scenario checks that the camera is one signal among several. A calendar event that starts in a few minutes is not a meeting on its own. Once the camera also runs, Skilled Transcriber reports a detected meeting, so a quiet camera keeps the card away while a running camera brings it back.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that the camera is one signal among several. A calendar eve
 Needs: calendar-event, permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
 - In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Calendars**.
 - The fixture calendar event `Lantern Orchard check-in` exists, starts four minutes from now, lasts 15 minutes and has no invitees.
@@ -30,11 +30,11 @@ Preconditions:
 - Feature ID: MUE-060
 - Feature Name: Camera activity detection
 - Scenario Objective: A running camera plus a near calendar event is reported as a detected meeting, while the same calendar event without the camera is not.
-- Exact Prompt: `I want muesli to notice a video call from my camera and a near calendar event.`
+- Exact Prompt: `I want Skilled Transcriber to notice a video call from my camera and a near calendar event.`
 
 ### Exact Command Sequence
 
-1. Click the muesli icon in the menu bar and choose the item that opens the main window.
+1. Click the Skilled Transcriber icon in the menu bar and choose the item that opens the main window.
 2. Click **Meetings** in the sidebar.
 3. Watch the top right corner of the screen for 30 seconds.
 4. Open Photo Booth and keep its window in front, so the camera turns on.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that the **Up next** line still names the fixture event and that its start is less than five minutes away.
 2. Check that Photo Booth holds the camera with a live preview and that the microphone stays idle.
-3. Quit FaceTime, Zoom, Teams and other meeting apps, then quit and reopen muesli and repeat steps 2 to 5.
+3. Quit FaceTime, Zoom, Teams and other meeting apps, then quit and reopen Skilled Transcriber and repeat steps 2 to 5.
 
 ---
 

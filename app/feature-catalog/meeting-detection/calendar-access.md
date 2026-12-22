@@ -23,7 +23,7 @@ A person meets it in the "Calendar access" row of Settings, where the status and
 
 `CalendarAccessControl` reads `CalendarPermissionState`. When `granted` is true it shows "Calendar access allowed". Otherwise it shows "Allow Calendar Access" when `canRequest` is true or "Open Calendar Privacy Settings…" when it is false. While a request runs, the button reads "Requesting access…" and stays disabled.
 
-Pressing the button calls `requestAccess`, which calls `requestFullAccessToEvents`. A grant runs the `onGranted` closure. Onboarding passes `calendarAccessDidChange` on the controller, which syncs the monitor and refreshes the calendar list and upcoming events. An error appears below the button. When the app cannot request access, the control shows "Allow muesli full Calendar access in Privacy & Security to show your meetings."
+Pressing the button calls `requestAccess`, which calls `requestFullAccessToEvents`. A grant runs the `onGranted` closure. Onboarding passes `calendarAccessDidChange` on the controller, which syncs the monitor and refreshes the calendar list and upcoming events. An error appears below the button. When the app cannot request access, the control shows "Allow Skilled Transcriber full Calendar access in Privacy & Security to show your meetings."
 
 The control refreshes its status when it appears and when the app becomes active. The Settings row keeps its own `CalendarPermissionState`, shows "Granted" when access is allowed and offers "Grant" or "Open Settings" otherwise. The status read never prompts.
 
@@ -35,15 +35,15 @@ The control refreshes its status when it appears and when the app becomes active
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/calendar-integration-views.swift` | Handler | line 107: CalendarAccessControl displays the access state and starts the request |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Calendar access" row with "Grant" or "Open Settings" |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `calendarAccessDidChange` reconciles the monitors and calendar data after a grant |
+| `native/sources/native-app/calendar-integration-views.swift` | Handler | line 107: CalendarAccessControl displays the access state and starts the request |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Calendar access" row with "Grant" or "Open Settings" |
+| `native/sources/native-app/controller.swift` | Handler | `calendarAccessDidChange` reconciles the monitors and calendar data after a grant |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/calendar-permission-state-tests.swift` | Automated test | Covers permission reads, explicit requests, denied states and refresh tracking |
+| `native/tests/transcriber-tests/calendar-permission-state-tests.swift` | Automated test | Covers permission reads, explicit requests, denied states and refresh tracking |
 
 ---
 

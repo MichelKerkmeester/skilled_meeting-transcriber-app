@@ -19,7 +19,7 @@ This scenario checks the microphone signal on its own and then with a second sig
 Needs: calendar-event, permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
 - In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Calendars**.
 - The fixture calendar event `Lantern Orchard check-in` exists, starts six minutes from now and lasts 15 minutes.
@@ -31,7 +31,7 @@ Preconditions:
 - Feature ID: MUE-061
 - Feature Name: Microphone activity detection
 - Scenario Objective: A microphone that runs alone stays quiet and the same microphone activity with a calendar event about to start produces the detected meeting card.
-- Exact Prompt: `I talk in another app and I want muesli to tell me when that talk is a meeting.`
+- Exact Prompt: `I talk in another app and I want Skilled Transcriber to tell me when that talk is a meeting.`
 
 ### Exact Command Sequence
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check on the **Meetings** page that the **Up next** line still names the fixture event and that its start has come within five minutes.
 2. Check that Voice Memos still records with a moving level meter, so the microphone is really in use.
-3. Quit and reopen muesli, then repeat steps 4 to 6 while the Voice Memos recording keeps running.
+3. Quit and reopen Skilled Transcriber, then repeat steps 4 to 6 while the Voice Memos recording keeps running.
 
 ---
 

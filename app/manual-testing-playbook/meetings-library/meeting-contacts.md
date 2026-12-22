@@ -19,9 +19,9 @@ This scenario checks the **Create New Contact** sheet of a meeting. The sheet wr
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture recording of the fixture script exists in **Meetings**, it is completed and it lists no people yet. Record the fixture script through the app first if the library has none.
-- Contacts access for muesli is granted in System Settings.
+- Contacts access for Skilled Transcriber is granted in System Settings.
 - No contact named `Captain Teasel` exists in Apple Contacts.
 
 - Feature ID: MUE-086
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Open Contacts and search for `Captain Teasel` to see whether the person was written.
-2. Open System Settings, Privacy and Security, Contacts and check that muesli is allowed.
+2. Open System Settings, Privacy and Security, Contacts and check that Skilled Transcriber is allowed.
 3. Open the meeting again and check the **People** popover for the person.
 
 ---
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Contacts access for muesli is refused.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Contacts access for Skilled Transcriber is refused.
 - Undo: remove `Captain Teasel` from the meeting with the remove button in its **People** row, then delete the `Captain Teasel` contact in Contacts. If you recorded a new fixture recording for this run, delete it with **Delete meeting…** in the Command-K panel.
 
 ---

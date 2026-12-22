@@ -35,16 +35,16 @@ On a completed meeting, the Command-K panel lists "Start a follow-up" under "Res
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-follow-up-policy.swift` | Shared | line 25: canStartFollowUp allows a follow-up only from a completed meeting |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | startFollowUpMeeting creates the linked meeting and carries the notes |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | The "Start a follow-up" menu item starts the new meeting |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | createLiveMeeting stores follow_up_to_id and the predecessor record name |
+| `native/sources/native-app/meeting-follow-up-policy.swift` | Shared | line 25: canStartFollowUp allows a follow-up only from a completed meeting |
+| `native/sources/native-app/controller.swift` | Handler | startFollowUpMeeting creates the linked meeting and carries the notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | The "Start a follow-up" menu item starts the new meeting |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | createLiveMeeting stores follow_up_to_id and the predecessor record name |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-follow-up-tests.swift` | Automated test | Checks the completed-only gate, the title prefix and the carried notes |
+| `native/tests/transcriber-tests/meeting-follow-up-tests.swift` | Automated test | Checks the completed-only gate, the title prefix and the carried notes |
 
 ---
 

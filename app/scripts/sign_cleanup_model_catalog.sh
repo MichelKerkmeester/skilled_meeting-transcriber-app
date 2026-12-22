@@ -8,34 +8,37 @@
 # The app ignores the catalog unless cleanup-models.json.sig verifies.
 #
 # Usage: scripts/sign_cleanup_model_catalog.sh
-#   MUESLI_SPARKLE_SIGN_UPDATE  path to Sparkle's sign_update (auto-detected from SwiftPM artifacts)
-#   MUESLI_SPARKLE_EDKEY        public key to verify against (defaults to the production key)
+#   TRANSCRIBER_SPARKLE_SIGN_UPDATE  path to Sparkle's sign_update (auto-detected from SwiftPM artifacts)
+#   TRANSCRIBER_SPARKLE_KEY_FILE     private key file, when the key is not in the login keychain
+#   TRANSCRIBER_SPARKLE_EDKEY        public key to verify against (defaults to the production key)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CATALOG="$ROOT/docs/models/cleanup-models.json"
 SIGNATURE="$CATALOG.sig"
-PUBLIC_KEY="${MUESLI_SPARKLE_EDKEY:-ok9CQBJ3f0MJ2GXuGBubc6VyeWyb5exmqP2b9DceqH4=}"
+PUBLIC_KEY="${TRANSCRIBER_SPARKLE_EDKEY:-qzeP+ieopcASU1dNM8MRqMFtv0YHRJ6Hg3bTj7qa/cw=}"
 
 python3 -I "$ROOT/scripts/cleanup_model_catalog.py" check
 
-SIGN_UPDATE="${MUESLI_SPARKLE_SIGN_UPDATE:-}"
+SIGN_UPDATE="${TRANSCRIBER_SPARKLE_SIGN_UPDATE:-}"
 if [[ -z "$SIGN_UPDATE" ]]; then
   for candidate in \
-    "$ROOT/muesli-native/.build/artifacts/sparkle/Sparkle/bin/sign_update" \
-    /Volumes/MuesliBuildCache/muesli-spm/*/artifacts/sparkle/Sparkle/bin/sign_update \
-    "$HOME"/Library/Caches/muesli-spm/*/artifacts/sparkle/Sparkle/bin/sign_update \
-    "$HOME"/Library/Caches/muesli-spm/worktrees/*/*/artifacts/sparkle/Sparkle/bin/sign_update; do
+    "$ROOT/native/.build/artifacts/sparkle/Sparkle/bin/sign_update" \
+    /Volumes/TranscriberBuildCache/transcriber-spm/*/artifacts/sparkle/Sparkle/bin/sign_update \
+    "$HOME"/Library/Caches/transcriber-spm/*/artifacts/sparkle/Sparkle/bin/sign_update \
+    "$HOME"/Library/Caches/transcriber-spm/worktrees/*/*/artifacts/sparkle/Sparkle/bin/sign_update; do
     if [[ -x "$candidate" ]]; then SIGN_UPDATE="$candidate"; break; fi
   done
 fi
 if [[ -z "$SIGN_UPDATE" || ! -x "$SIGN_UPDATE" ]]; then
-  echo "ERROR: Sparkle sign_update not found. Build the app once or set MUESLI_SPARKLE_SIGN_UPDATE." >&2
+  echo "ERROR: Sparkle sign_update not found. Build the app once or set TRANSCRIBER_SPARKLE_SIGN_UPDATE." >&2
   exit 1
 fi
 
 # -p prints only the base64 Ed25519 signature of the file's exact bytes.
-"$SIGN_UPDATE" -p --disable-signing-warning "$CATALOG" | tr -d '[:space:]' > "$SIGNATURE"
+KEY_ARGUMENTS=()
+[[ -z "${TRANSCRIBER_SPARKLE_KEY_FILE:-}" ]] || KEY_ARGUMENTS=(--ed-key-file "$TRANSCRIBER_SPARKLE_KEY_FILE")
+"$SIGN_UPDATE" -p --disable-signing-warning ${KEY_ARGUMENTS[@]+"${KEY_ARGUMENTS[@]}"} "$CATALOG" | tr -d '[:space:]' > "$SIGNATURE"
 printf '\n' >> "$SIGNATURE"
 
 VERIFY_DIR="$(mktemp -d)"
@@ -55,4 +58,4 @@ guard key.isValidSignature(signature, for: data) else {
 print("Signature verifies against \(args[3])")
 SWIFT
 xcrun swift "$VERIFY_DIR/verify.swift" "$CATALOG" "$SIGNATURE" "$PUBLIC_KEY"
-echo "Signed ${CATALOG#$ROOT/}. Commit both files; GitHub Pages publishes them on merge to main."
+echo "Signed ${CATALOG#$ROOT/}. Upload both files to the mirror release. Its asset names carry each file position in the catalog."

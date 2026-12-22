@@ -19,8 +19,8 @@ The Computer Use settings choose the planner, its backend and model, the thinkin
 Needs: network-backend, permission
 
 Preconditions:
-- muesli is installed and open.
-- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to muesli.
+- Skilled Transcriber is installed and open.
+- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
 - On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
 - The **Computer Use** section shows **Signed in** on its **Account** row.

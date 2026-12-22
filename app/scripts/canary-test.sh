@@ -5,10 +5,10 @@
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
-# Builds and launches an isolated "MuesliCanary" app for Canary CoreML testing.
+# Builds and launches an isolated "TranscriberCanary" app for Canary CoreML testing.
 #
-# - Separate bundle ID (com.muesli.canary)
-# - Separate support directory (~/Library/Application Support/MuesliCanary/)
+# - Separate bundle ID (com.skilled.transcriber.canary)
+# - Separate support directory (~/Library/Application Support/TranscriberCanary/)
 # - Optional onboarding reset / clean wipe
 # - Optional local model seeding from the sibling stt-quantize-coreml repo
 #
@@ -19,12 +19,12 @@ set -euo pipefail
 #   ./scripts/canary-test.sh --no-seed
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CANARY_SUPPORT_DIR="${MUESLI_CANARY_SUPPORT_DIR:-$HOME/Library/Application Support/MuesliCanary}"
-CANARY_APP="${MUESLI_CANARY_APP_PATH:-/Applications/MuesliCanary.app}"
-CANARY_MODEL_CACHE="${MUESLI_CANARY_CACHE_DIR:-$HOME/.cache/muesli/models/canary-qwen-2.5b-coreml-int8}"
+CANARY_SUPPORT_DIR="${TRANSCRIBER_CANARY_SUPPORT_DIR:-$HOME/Library/Application Support/TranscriberCanary}"
+CANARY_APP="${TRANSCRIBER_CANARY_APP_PATH:-/Applications/TranscriberCanary.app}"
+CANARY_MODEL_CACHE="${TRANSCRIBER_CANARY_CACHE_DIR:-$HOME/.cache/transcriber/models/canary-qwen-2.5b-coreml-int8}"
 STT_ROOT_DEFAULT="$(cd "$ROOT/.." && pwd)/stt-quantize-coreml"
-STT_ROOT="${MUESLI_CANARY_STT_ROOT:-$STT_ROOT_DEFAULT}"
-POSTPROC_ROOT="${MUESLI_CANARY_POSTPROC_ROOT:-}"
+STT_ROOT="${TRANSCRIBER_CANARY_STT_ROOT:-$STT_ROOT_DEFAULT}"
+POSTPROC_ROOT="${TRANSCRIBER_CANARY_POSTPROC_ROOT:-}"
 
 CLEAN=0
 RESET=0
@@ -32,7 +32,7 @@ SEED=1
 
 usage() {
   cat <<'EOF'
-Build and launch an isolated MuesliCanary app.
+Build and launch an isolated TranscriberCanary app.
 
 Options:
   --clean     Wipe Canary support data before launch.
@@ -109,9 +109,9 @@ seed_local_models() {
 configure_postproc_override() {
   local resolved="$POSTPROC_ROOT"
   if [[ -z "$resolved" ]]; then
-    launchctl unsetenv MUESLI_QWEN3_POSTPROC_GGUF 2>/dev/null || true
-    launchctl unsetenv MUESLI_QWEN3_POSTPROC_DIR 2>/dev/null || true
-    log "Skipping Qwen3 GGUF post-processor override; set MUESLI_CANARY_POSTPROC_ROOT to a local .gguf file or directory"
+    launchctl unsetenv TRANSCRIBER_QWEN3_POSTPROC_GGUF 2>/dev/null || true
+    launchctl unsetenv TRANSCRIBER_QWEN3_POSTPROC_DIR 2>/dev/null || true
+    log "Skipping Qwen3 GGUF post-processor override; set TRANSCRIBER_CANARY_POSTPROC_ROOT to a local .gguf file or directory"
     return
   fi
 
@@ -124,17 +124,17 @@ configure_postproc_override() {
   fi
 
   if [[ -f "$resolved" && "$resolved" == *.gguf ]]; then
-    launchctl setenv MUESLI_QWEN3_POSTPROC_GGUF "$resolved"
-    launchctl unsetenv MUESLI_QWEN3_POSTPROC_DIR 2>/dev/null || true
+    launchctl setenv TRANSCRIBER_QWEN3_POSTPROC_GGUF "$resolved"
+    launchctl unsetenv TRANSCRIBER_QWEN3_POSTPROC_DIR 2>/dev/null || true
     log "Set Qwen3 GGUF post-processor override: $resolved"
   else
-    launchctl unsetenv MUESLI_QWEN3_POSTPROC_GGUF 2>/dev/null || true
-    launchctl unsetenv MUESLI_QWEN3_POSTPROC_DIR 2>/dev/null || true
+    launchctl unsetenv TRANSCRIBER_QWEN3_POSTPROC_GGUF 2>/dev/null || true
+    launchctl unsetenv TRANSCRIBER_QWEN3_POSTPROC_DIR 2>/dev/null || true
     log "Qwen3 GGUF post-processor asset not found at: $resolved"
   fi
 }
 
-pkill -f "MuesliCanary.app" 2>/dev/null || true
+pkill -f "TranscriberCanary.app" 2>/dev/null || true
 sleep 0.5
 
 if [[ "$CLEAN" -eq 1 ]]; then
@@ -160,16 +160,17 @@ fi
 
 configure_postproc_override
 
-log "Building MuesliCanary (debug, signed)..."
-MUESLI_APP_NAME=MuesliCanary \
-MUESLI_BUNDLE_ID=com.muesli.canary \
-MUESLI_SUPPORT_DIR_NAME=MuesliCanary \
-MUESLI_DISPLAY_NAME="MuesliCanary" \
-MUESLI_SPARKLE_FEED_URL="" \
+log "Building TranscriberCanary (debug, signed)..."
+TRANSCRIBER_APP_NAME=TranscriberCanary \
+TRANSCRIBER_BUNDLE_ID=com.skilled.transcriber.canary \
+TRANSCRIBER_EXECUTABLE_NAME=TranscriberCanary \
+TRANSCRIBER_SUPPORT_DIR_NAME=TranscriberCanary \
+TRANSCRIBER_DISPLAY_NAME="transcriberCanary" \
+TRANSCRIBER_SPARKLE_FEED_URL="" \
 "$ROOT/scripts/build_native_app.sh" debug
 
 log ""
-log "Launching MuesliCanary..."
+log "Launching TranscriberCanary..."
 open "$CANARY_APP"
 
 log ""

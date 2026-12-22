@@ -13,10 +13,10 @@ A small gray section heading for a keyboard list, with an optional count and fol
 **Usage.**
 
 - Use it for day groups, People sections, folder groups and settings sections in a list.
-- Use `MuesliPaneHeader` for a detail pane and `SettingsSectionHeading` inside Settings cards.
+- Use `TranscriberPaneHeader` for a detail pane and `SettingsSectionHeading` inside Settings cards.
 - Do not add a fourth header style for one screen.
 
-Swift: `MuesliListSectionHeader(title:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/muesli-section-header.swift`.
+Swift: `TranscriberListSectionHeader(title:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliListSectionHeader(title:count:countLabel:isCollapsed:onToggle:)` i
 
 ## Source
 
-- [`muesli-section-header.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-section-header.swift)
+- [`section-header.swift`](../../../native/sources/native-app/design-system/molecules/section-header.swift)

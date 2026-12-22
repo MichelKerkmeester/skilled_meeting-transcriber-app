@@ -19,7 +19,7 @@ This scenario checks that a chat with no meeting attached can still search saved
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting AI provider answers: open **Settings**, choose **Meetings** and check that **Summary backend** names a provider that is signed in or keyed.
 - The fixture recording of the fixture script is in the library.
 

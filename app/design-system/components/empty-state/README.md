@@ -13,12 +13,12 @@ The one empty state of the main window: an optional glyph, a title, a secondary 
 **Usage.**
 
 - Use it for an empty list, an empty search result, a dictionary with no words and a failed model load.
-- Pair its action slot with `MuesliCreationActions` when the empty Meetings library or empty People page offers New meeting with Command-N and Import audio.
+- Pair its action slot with `TranscriberCreationActions` when the empty Meetings library or empty People page offers New meeting with Command-N and Import audio.
 - Put an inline gesture row, such as a prompt key cap between Hold and speak, in the action slot when the empty state teaches a shortcut.
-- Use `MuesliNotice` for a failure notice above content that still exists.
+- Use `TranscriberNotice` for a failure notice above content that still exists.
 - Never draw a one-off empty view or `ContentUnavailableView`.
 
-Swift: `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)` and `MuesliEmptyState(symbol:title:detail:showsGlyph:)` in `design-system/molecules/muesli-empty-state.swift`.
+Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `TranscriberEmptyState(symbol:title:detail:showsGlyph:)` in `design-system/molecules/empty-state.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)` and `MuesliEmp
 
 ## Source
 
-- [`muesli-empty-state.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-empty-state.swift)
+- [`empty-state.swift`](../../../native/sources/native-app/design-system/molecules/empty-state.swift)

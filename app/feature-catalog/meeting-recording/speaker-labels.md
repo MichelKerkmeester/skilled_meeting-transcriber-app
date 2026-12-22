@@ -37,20 +37,20 @@ The "You" fallback is what made microphone bleed read as the local user. `Transc
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/speaker-attribution.swift` | Shared | line 11: SpeakerAttribution matches a recognized segment to a diarized speaker and decides when the microphone channel holds several voices |
-| `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter turns diarizer IDs into the labels written on each transcript line |
-| `muesli-native/sources/muesli-native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps microphone turns apart when the local speaker changes |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2925: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
-| `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` shows the name assigned to a label and opens the person picker |
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | Passes the conservative attribution mode when it builds the transcript of an imported file |
+| `native/sources/native-app/speaker-attribution.swift` | Shared | line 11: SpeakerAttribution matches a recognized segment to a diarized speaker and decides when the microphone channel holds several voices |
+| `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter turns diarizer IDs into the labels written on each transcript line |
+| `native/sources/native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps microphone turns apart when the local speaker changes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2924: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` shows the name assigned to a label and opens the person picker |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | Passes the conservative attribution mode when it builds the transcript of an imported file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-attribution-tests.swift` | Automated test | Names `SpeakerAttribution` in overlap, tie, nearest speaker and significant speaker checks |
-| `muesli-native/tests/muesli-tests/transcript-formatter-tests.swift` | Automated test | Names `TranscriptFormatter` and checks the "Speaker 1", "You" and "Others" labels |
-| `muesli-native/tests/muesli-tests/transcript-reconciler-tests.swift` | Automated test | Names `TranscriptReconciler` and checks that local speaker turns keep separate labels |
+| `native/tests/transcriber-tests/speaker-attribution-tests.swift` | Automated test | Names `SpeakerAttribution` in overlap, tie, nearest speaker and significant speaker checks |
+| `native/tests/transcriber-tests/transcript-formatter-tests.swift` | Automated test | Names `TranscriptFormatter` and checks the "Speaker 1", "You" and "Others" labels |
+| `native/tests/transcriber-tests/transcript-reconciler-tests.swift` | Automated test | Names `TranscriptReconciler` and checks that local speaker turns keep separate labels |
 
 ---
 

@@ -21,7 +21,7 @@
 
 Skilled Transcriber is a native macOS app that records your meetings, transcribes them on your Mac and turns them into notes. It also turns speech into text in any text field, so dictation works beside your meetings. Speech recognition runs on your Mac by default.
 
-The repository holds two halves of one workflow. The app keeps a local library of meetings, notes, transcripts, recordings and dictations. An agent skill in the same folder reads that library through the bundled `muesli-cli`, writes recaps and open action items, files new meetings by your rules and edits notes with a rollback.
+The repository holds two halves of one workflow. The app keeps a local library of meetings, notes, transcripts, recordings and dictations. An agent skill in `sk-cli--skilled-transcriber/` reads that library through the bundled `transcriber-cli`, writes recaps and open action items, files new meetings by your rules and edits notes with a rollback.
 
 Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`.
 
@@ -137,7 +137,7 @@ Skilled Transcriber is local-first. On-device speech recognition is the default,
 
 Hosted providers are optional. If you choose a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Anthropic, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch and its note under the Meetings figures line describe what is stored.
 
-iCloud sync carries text and sync metadata only, never audio, and stays off unless you turn it on. The app sends no network analytics. The local word counts in Insights come from the database on this Mac.
+Nothing syncs to a cloud account. The app sends no network analytics. The local word counts in Insights come from the database on this Mac.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/14c-meetings-privacy-on.png" alt="Meetings with the Privacy switch on and its privacy note under the figures line" width="900" />
@@ -147,22 +147,22 @@ iCloud sync carries text and sync metadata only, never audio, and stays off unle
 
 ## 4. AGENT SKILL AND CLI
 
-The skill sits at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
+The skill sits in `sk-cli--skilled-transcriber/` at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
 
 - **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
 - **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
 - **Filing rules** - your ordered folder rules, applied in order, with a question when a meeting sits on the edge of a rule.
 - **Guarded folder moves** - the move the CLI does not expose, done with the app closed, after a backup, with a read-back per meeting.
-- **Safe notes edits** - one summary line changed through `muesli-cli meetings update-notes`, while your written notes stay untouched.
+- **Safe notes edits** - one summary line changed through `transcriber-cli meetings update-notes`, while your written notes stay untouched.
 - **Improvement workflows** - reading copies, speaker names only where the transcript proves them, model comparisons and batch re-summarization.
 
-The CLI binary is `muesli-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations and the dictionary as JSON, and it transcribes audio files with any installed model. Read the [Skill](SKILL.md), the [User Guide](references/user-guide.md), the [CLI capabilities](references/cli-capabilities.md) and the [system map](references/system-map.md) for the full contract.
+The CLI binary is `transcriber-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations and the dictionary as JSON, and it transcribes audio files with any installed model. Read the [Skill](sk-cli--skilled-transcriber/SKILL.md), the [User Guide](sk-cli--skilled-transcriber/references/user-guide.md), the [CLI capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) and the [system map](sk-cli--skilled-transcriber/references/system-map.md) for the full contract.
 
 ```bash
 export PATH="/Applications/Skilled Transcriber.app/Contents/MacOS:$PATH"
-muesli-cli info
-muesli-cli meetings list --limit 10
-muesli-cli meetings get 42
+transcriber-cli info
+transcriber-cli meetings list --limit 10
+transcriber-cli meetings get 42
 ```
 
 &nbsp;
@@ -182,27 +182,27 @@ muesli-cli meetings get 42
 
 Download the latest build from the [releases page](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases), move Skilled Transcriber to Applications and open it once so onboarding can walk through permissions and model downloads. The app is signed and notarized for direct download.
 
-To build from source, clone this repository and run the fork build from its root:
+To build from source, clone this repository and run the build from its root:
 
 ```bash
 git clone https://github.com/MichelKerkmeester/meeting-transcription-agent-cli-skill.git
 cd meeting-transcription-agent-cli-skill
-bash scripts/fork.sh build
-bash scripts/fork.sh install
+bash scripts/app.sh build
+bash scripts/app.sh install
 ```
 
-`fork.sh build` builds the app from `app/`, signs it to the staging folder and prints an `ok` line with the signature, bundle ID, LocalVQE runtime, fork settings, fork markers and Shortcuts metadata. `fork.sh install` replaces `/Applications/Skilled Transcriber.app` after dated backups. Quit the app before installing.
+`app.sh build` builds the app from `app/`, signs it to the staging folder and prints an `ok` line with the signature, bundle ID, LocalVQE runtime, maintenance settings, maintenance markers and Shortcuts metadata. `app.sh install` replaces `/Applications/Skilled Transcriber.app` after dated backups. Quit the app before installing.
 
 ### Verify the install
 
-From the repository root, check the fork status and then the live library:
+From the repository root, check the app status and then the live library:
 
 ```bash
-bash scripts/fork.sh status
-bash scripts/status.sh
+bash scripts/app.sh status
+bash sk-cli--skilled-transcriber/scripts/status.sh
 ```
 
-`fork.sh status` prints the fork tree, the installed version and any staged build. `scripts/status.sh` prints one `ok` line per area and exits 0 when the library, recordings, folders, templates, hook and privacy settings look as expected. A `FAIL` line names the area that needs attention.
+`app.sh status` prints the app tree, the installed version and any staged build. `sk-cli--skilled-transcriber/scripts/status.sh` prints one `ok` line per area and exits 0 when the library, recordings, folders, templates, hook and privacy settings look as expected. A `FAIL` line names the area that needs attention.
 
 ### First task
 
@@ -215,8 +215,8 @@ Open the repository folder in your agent CLI and ask for `daily recap`. The skil
 Three building blocks sit in one folder:
 
 1. **Record and transcribe on the Mac.** The app captures your microphone and system audio, transcribes speech on-device by default and writes recordings, transcripts, notes and dictations to the library on disk.
-2. **Keep the library on disk.** Meetings, folders, people, notes, transcripts and audio live in `~/Library/Application\ Support/Muesli/`. The SQLite database and the recordings folder are the single source of truth.
-3. **Let the skill read and file.** The skill calls the bundled `muesli-cli` and a few Python helpers. Reads go through the CLI. Writes that the CLI does not support happen with the app closed, after a dated backup, and are read back before the agent reports them.
+2. **Keep the library on disk.** Meetings, folders, people, notes, transcripts and audio live in `~/Library/Application\ Support/Skilled\ Transcriber/`. The SQLite database and the recordings folder are the single source of truth.
+3. **Let the skill read and file.** The skill calls the bundled `transcriber-cli` and a few Python helpers. Reads go through the CLI. Writes that the CLI does not support happen with the app closed, after a dated backup, and are read back before the agent reports them.
 
 ```text
  microphone and system audio
@@ -231,7 +231,7 @@ Three building blocks sit in one folder:
              ▼
  ┌─────────────────────────────┐        ┌─────────────────────────────┐
  │ Library on this Mac         │◀──────▶│ Agent skill in your CLI     │
- │ muesli.db and recordings    │  reads │ recaps, actions, filing     │
+ │ library database, recordings│  reads │ recaps, actions, filing     │
  └─────────────────────────────┘  writes│ guarded moves, notes edits  │
                                          └─────────────────────────────┘
 ```
@@ -242,7 +242,7 @@ The app is two Swift packages with a one-way dependency direction. `app/ARCHITEC
 
 ## 7. SHORTCUTS
 
-The app is built for the keyboard. Every list shares search, selection, Return for the main action and Command K for every other action. The full table lives in [Shortcuts in the user guide](references/user-guide.md).
+The app is built for the keyboard. Every list shares search, selection, Return for the main action and Command K for every other action. The full table lives in [Shortcuts in the user guide](sk-cli--skilled-transcriber/references/user-guide.md).
 
 | Keys | Action |
 | --- | --- |
@@ -271,7 +271,7 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 
 ### Is my meeting content sent anywhere?
 
-No, not by default. Transcription and speech recognition run on your Mac, and the library stays in `~/Library/Application\ Support/Muesli/`. If you choose a hosted provider for dictation, cleanup, Quill or summaries, the content needed for that task is sent to the provider you selected.
+No, not by default. Transcription and speech recognition run on your Mac, and the library stays in `~/Library/Application\ Support/Skilled\ Transcriber/`. If you choose a hosted provider for dictation, cleanup, Quill or summaries, the content needed for that task is sent to the provider you selected.
 
 ### Does it join calls with a bot?
 
@@ -283,7 +283,7 @@ No API key is needed for on-device dictation, local meeting transcription, dicti
 
 ### What Mac does it need?
 
-Skilled Transcriber runs on Apple Silicon with macOS 14.2 or later. Some models need macOS 15, and Apple Speech needs macOS 26. Detailed model requirements appear on the Models page and in the [user guide](references/user-guide.md).
+Skilled Transcriber runs on Apple Silicon with macOS 14.2 or later. Some models need macOS 15, and Apple Speech needs macOS 26. Detailed model requirements appear on the Models page and in the [user guide](sk-cli--skilled-transcriber/references/user-guide.md).
 
 ### Can I use the skill without the app?
 
@@ -291,25 +291,25 @@ The skill reads and files the library that Skilled Transcriber keeps on disk and
 
 ### How do the README screenshots stay current?
 
-Every picture comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a re-render updates the page without a copy step. `app/fork/conversion/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
+Every picture comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a re-render updates the page without a copy step. `scripts/checks/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
 
 ### Where do my settings and backups live?
 
-The app, its CLI and the skill share one folder at `~/Library/Application\ Support/Muesli/`. Changes the skill makes take a dated backup first, and `scripts/status.sh` reports whether the library, templates, hook and privacy settings look healthy.
+The app, its CLI and the skill share one folder at `~/Library/Application\ Support/Skilled\ Transcriber/`. Changes the skill makes take a dated backup first, and `sk-cli--skilled-transcriber/scripts/status.sh` reports whether the library, templates, hook and privacy settings look healthy.
 
 &nbsp;
 
 ## 9. ROADMAP
 
-Skilled Transcriber is in pre-release. The short public roadmap is in [ROADMAP.md](ROADMAP.md), with what is landing next and what stays out of scope. Release notes for the skill live in the [skill changelog](changelog/), and the app's notes live in the [app changelog](app/changelog/).
+Skilled Transcriber is in pre-release. The short public roadmap is in [ROADMAP.md](ROADMAP.md), with what is landing next and what stays out of scope. Release notes for the skill live in the [skill changelog](sk-cli--skilled-transcriber/changelog/), and the app's notes live in the [app changelog](app/changelog/).
 
 &nbsp;
 
 ## 10. CREDITS
 
-Based on Muesli by Pranav Hari, MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+Based on work by Pranav Hari, MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
 
-Skilled Transcriber is a fork of the open-source Muesli project by Pranav Hari, used under its MIT license. The app bundles and credits these third-party projects:
+Skilled Transcriber is a fork of an open-source project by Pranav Hari, used under its MIT license. The app bundles and credits these third-party projects:
 
 - [FluidAudio](https://github.com/FluidInference/FluidAudio) by FluidInference: CoreML speech models and the vendored Qwen3 ASR code under Apache-2.0.
 - [AI Elements Swift](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app): an independent SwiftUI adaptation of Vercel AI Elements concepts under Apache-2.0, with Phosphor icons under the MIT license.
@@ -327,7 +327,7 @@ Notices and full license texts live in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES
 
 ## 11. LICENSE
 
-Our own code and documentation are licensed under the [Apache License 2.0](LICENSE), Copyright (c) 2026 Michel Kerkmeester. Upstream Muesli code stays under its MIT notice, reproduced in [NOTICE](NOTICE) and kept in [app/LICENSE](app/LICENSE). The vendored Apache-2.0 components stay under Apache-2.0 with their notices intact in [app/NOTICE](app/NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES). Downloaded models and model weights follow their own terms, and the app shows those terms on the Models page.
+Our own code and documentation are licensed under the [Apache License 2.0](LICENSE), Copyright (c) 2026 Michel Kerkmeester. Upstream code stays under its MIT notice, reproduced in [NOTICE](NOTICE) and kept in [app/LICENSE](app/LICENSE). The vendored Apache-2.0 components stay under Apache-2.0 with their notices intact in [app/NOTICE](app/NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES). Downloaded models and model weights follow their own terms, and the app shows those terms on the Models page.
 
 &nbsp;
 
@@ -335,11 +335,11 @@ Our own code and documentation are licensed under the [Apache License 2.0](LICEN
 
 **Start here**
 
-- [User Guide](references/user-guide.md) - your own steps in Skilled Transcriber.
-- [Skill](SKILL.md) - workflow, rules and references for the agent skill.
+- [User Guide](sk-cli--skilled-transcriber/references/user-guide.md) - your own steps in Skilled Transcriber.
+- [Skill](sk-cli--skilled-transcriber/SKILL.md) - workflow, rules and references for the agent skill.
 - [Agent Bootstrap](AGENTS.md) - identity, boundaries and the change protocol.
-- [Router](ROUTER.md) - intents, resources and loading rules.
-- [System Map](references/system-map.md) - where the app keeps its data and how each part changes.
+- [Router](sk-cli--skilled-transcriber/ROUTER.md) - intents, resources and loading rules.
+- [System Map](sk-cli--skilled-transcriber/references/system-map.md) - where the app keeps its data and how each part changes.
 
 **App**
 
@@ -349,7 +349,7 @@ Our own code and documentation are licensed under the [Apache License 2.0](LICEN
 - [Feature Catalog](app/feature-catalog/feature-catalog.md) - what the app does, with source anchors and tests.
 - [Manual Testing Playbook](app/manual-testing-playbook/manual-testing-playbook.md) - how each feature is checked by hand.
 - [Database Schema](app/database-schema.md) - tables, triggers and sync fields.
-- [Fork Guide](app/fork/README.md) - fork features, markers and build commands.
+- [Maintenance Records](app/maintenance/README.md) - feature records, markers and build commands.
 
 **Contributing and security**
 
@@ -360,28 +360,28 @@ Our own code and documentation are licensed under the [Apache License 2.0](LICEN
 **Releases**
 
 - [Roadmap](ROADMAP.md) - what is planned next.
-- [Skill Changelog](changelog/) - release notes for the skill.
+- [Skill Changelog](sk-cli--skilled-transcriber/changelog/) - release notes for the skill.
 - [App Changelog](app/changelog/) - release notes for the app.
 
 **Legal**
 
 - [License](LICENSE) - Apache 2.0 for our code and documentation.
-- [Notice](NOTICE) - the copyright notice and the upstream Muesli MIT notice.
+- [Notice](NOTICE) - the copyright notice and the upstream MIT notice.
 - [Upstream License](app/LICENSE) - the MIT notice of the upstream project.
 - [Third-Party Notices](THIRD-PARTY-NOTICES) - third-party components, licenses and notices.
 - [App Notice](app/NOTICE) - vendored and bundled notices.
 
 **References**
 
-- [Filing](references/filing.md) - folder rules, guarded moves and the post-meeting hook.
-- [Recaps and Actions](references/recaps-and-actions.md) - daily and weekly recaps and open action items.
-- [Templates and Vocabulary](references/templates-and-vocabulary.md) - templates, custom words and the vocabulary review.
-- [Improving Meetings](references/improving-meetings.md) - reading copies, speaker names, model comparison and summary review.
-- [Batch Resummarize](references/batch-resummarize.md) - regenerate many summaries after template changes.
-- [CLI Capabilities](references/cli-capabilities.md) - every CLI command, model and dictionary format.
-- [Data Model](references/data-model.md) - tables, fields and the write procedure.
-- [History and Open Items](references/history-and-open-items.md) - dated timeline and settled decisions.
+- [Filing](sk-cli--skilled-transcriber/references/filing.md) - folder rules, guarded moves and the post-meeting hook.
+- [Recaps and Actions](sk-cli--skilled-transcriber/references/recaps-and-actions.md) - daily and weekly recaps and open action items.
+- [Templates and Vocabulary](sk-cli--skilled-transcriber/references/templates-and-vocabulary.md) - templates, custom words and the vocabulary review.
+- [Improving Meetings](sk-cli--skilled-transcriber/references/improving-meetings.md) - reading copies, speaker names, model comparison and summary review.
+- [Batch Resummarize](sk-cli--skilled-transcriber/references/batch-resummarize.md) - regenerate many summaries after template changes.
+- [CLI Capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) - every CLI command, model and dictionary format.
+- [Data Model](sk-cli--skilled-transcriber/references/data-model.md) - tables, fields and the write procedure.
+- [History and Open Items](sk-cli--skilled-transcriber/references/history-and-open-items.md) - dated timeline and settled decisions.
 
 **App references**
 
-- [App References](references/app/README.md) - credentials, cleanup model updates, Chat architecture, history skills, meeting screen recording, MedASR, Phonon-2.5 and typography.
+- [App References](sk-cli--skilled-transcriber/references/app/README.md) - credentials, cleanup model updates, Chat architecture, history skills, meeting screen recording, MedASR, Phonon-2.5 and typography.

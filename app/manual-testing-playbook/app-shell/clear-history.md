@@ -19,7 +19,7 @@ This scenario checks that each history button in the General settings pane opens
 Needs: recording
 
 Preconditions:
-- Muesli is installed and its dashboard window is open.
+- Skilled Transcriber is installed and its dashboard window is open.
 - Step 6 deletes every dictation. Run steps 6 and 7 only in a spare macOS account or a new install whose one dictation is the fixture script. In your own library stop after step 5 and judge steps 1 to 5.
 - The library holds a dictation of the fixture script.
 - No dictation, recovery or audio import is running.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **Dictations** in the sidebar and check whether the rows are still listed.
-2. Quit and reopen muesli and open the Dictations page again.
+2. Quit and reopen Skilled Transcriber and open the Dictations page again.
 3. Open Settings and check that no error alert titled **Couldn't Clear Dictation History** appeared.
 
 ---

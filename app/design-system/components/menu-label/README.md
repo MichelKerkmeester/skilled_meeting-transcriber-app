@@ -12,11 +12,11 @@ The shared inline label of a menu trigger, with an optional trailing chevron. Ti
 
 **Usage.**
 
-- Use `.muesliMenuLabel` on every menu trigger label in the main window instead of styling the text and caret per site.
-- Use `MuesliMenuButton` when the label is the fixed text title and `MuesliMenuTrigger` when the label shows a current value.
+- Use `.transcriberMenuLabel` on every menu trigger label in the main window instead of styling the text and caret per site.
+- Use `TranscriberMenuButton` when the label is the fixed text title and `TranscriberMenuTrigger` when the label shows a current value.
 - No native SwiftUI `Menu` is used for a dropdown.
 
-Swift: `MuesliMenuLabel(variant:size:showsChevron:)` and `.muesliMenuLabel(...)` in `design-system/molecules/muesli-menu-label.swift`.
+Swift: `TranscriberMenuLabel(variant:size:showsChevron:)` and `.transcriberMenuLabel(...)` in `design-system/molecules/menu-label.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliMenuLabel(variant:size:showsChevron:)` and `.muesliMenuLabel(...)`
 
 ## Source
 
-- [`muesli-menu-label.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-menu-label.swift)
+- [`menu-label.swift`](../../../native/sources/native-app/design-system/molecules/menu-label.swift)

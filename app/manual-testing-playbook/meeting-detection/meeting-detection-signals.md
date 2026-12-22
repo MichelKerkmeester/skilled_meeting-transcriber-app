@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks what muesli does when the microphone and a meeting page in a browser are active together and the platform is listed for automatic recording. The call must record at once and no **Meeting detected** card may appear, because the card is only the fallback for every other call.
+This scenario checks what Skilled Transcriber does when the microphone and a meeting page in a browser are active together and the platform is listed for automatic recording. The call must record at once and no **Meeting detected** card may appear, because the card is only the fallback for every other call.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks what muesli does when the microphone and a meeting page in 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on.
 - In **Settings** under **Meetings**, the **Transcription** section shows a model in the **Final transcript** row, not **No downloaded models**.
 - In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Microphone** and next to **Accessibility**.
@@ -39,7 +39,7 @@ Preconditions:
 3. Read part A of the fixture script aloud.
 4. In Safari, open `https://meet.google.com/abc-defg-hij`.
 5. Watch the top right corner of the screen for 30 seconds.
-6. Click the muesli icon in the menu bar.
+6. Click the Skilled Transcriber icon in the menu bar.
 
 ### Expected Signals
 
@@ -58,8 +58,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check the **Final transcript** row and the **Microphone** permission, since a missing model or a refused microphone stops the recording before it begins.
-2. Click the muesli icon and look for **Start Meeting Recording**, which means the platform is not listed after all.
-3. Close and reopen muesli and repeat steps 4 to 6, in case the browser page arrived while the app was busy.
+2. Click the Skilled Transcriber icon and look for **Start Meeting Recording**, which means the platform is not listed after all.
+3. Close and reopen Skilled Transcriber and repeat steps 4 to 6, in case the browser page arrived while the app was busy.
 
 ---
 
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Google Meet platform is not listed for automatic recording.
-- Undo: Click the muesli icon, choose **Discard Meeting Recording...** and confirm with **Discard**. Then stop the Voice Memos recording and delete it.
+- Undo: Click the Skilled Transcriber icon, choose **Discard Meeting Recording...** and confirm with **Discard**. Then stop the Voice Memos recording and delete it.
 
 ---
 

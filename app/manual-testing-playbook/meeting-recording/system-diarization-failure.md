@@ -19,9 +19,9 @@ This scenario checks what the transcript shows when speaker labeling of the syst
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
-- Microphone access is granted to muesli in System Settings.
+- Microphone access is granted to Skilled Transcriber in System Settings.
 - A fixture audio file of part B exists and plays through the Mac's speakers.
 - No meeting is recording.
 

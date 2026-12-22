@@ -19,7 +19,7 @@ This scenario checks the two forget controls on the **People** page. It imports 
 Needs: model-download
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - **Remember voices** and **Name speakers automatically** are on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Both start on. A voice is kept and matched only while they are on, so note your values first.
 - A fixture audio file of the fixture script exists in a folder you choose and it plays with speech. Part A and part B are read by two different people and each part holds at least 10 seconds of speech.
 - **Meetings** holds an earlier import of that fixture audio file whose two labels were named with the speaker chip: `Captain Teasel` on the label of part A and `Doctor Bramble` on the label of part B. **People** lists both under **Voices**. Press Command-K and choose **Import audio file…** to import the file, and name its two labels first if the library has no such import. Add both people with Shift-Command-P (**Edit people…**), which opens the popover under the meta line.
@@ -28,7 +28,7 @@ Preconditions:
 - Feature ID: MUE-219
 - Feature Name: Forget stored voices
 - Scenario Objective: Forgetting one fixture person's voice takes that person out of **Voices**, takes the name the app set by voice off its label and leaves the confirmed name in place, while the cancelled **Forget all voices** confirmation changes nothing.
-- Exact Prompt: `I want muesli to forget the voice it keeps for one of the people in my meetings, and I want to read what clearing every voice would remove before I decide.`
+- Exact Prompt: `I want Skilled Transcriber to forget the voice it keeps for one of the people in my meetings, and I want to read what clearing every voice would remove before I decide.`
 
 ### Exact Command Sequence
 

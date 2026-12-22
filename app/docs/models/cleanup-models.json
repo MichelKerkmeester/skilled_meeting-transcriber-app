@@ -6,18 +6,13 @@
       "version": "v14",
       "sequence": 14,
       "runtime": "mlx-qwen3.5",
-      "repo": "Muesli-HQ/qwen35-0.8b-muesli-cleanup-v14-mlx-8bit",
+      "repo": "skilled-transcriber/qwen35-0.8b-cleanup-v14-mlx-8bit",
       "revision": "11ad4d97beedb3b25cbbcc357185b7cc07945376",
       "files": [
         {
           "path": "model.safetensors",
           "size": 799973748,
           "sha256": "1ee6bf6cd9bfe657c339bd49fa882309cd89e44ba9f5789a2b5aed8959b808c4"
-        },
-        {
-          "path": "chat_template.jinja",
-          "size": 7755,
-          "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
         },
         {
           "path": "config.json",
@@ -43,6 +38,11 @@
           "path": "tokenizer_config.json",
           "size": 1253,
           "sha256": "62c19988f1acd7a4444246d3efac4092dd5d1f23b492fcefceed74d9d2f5cd27"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 7755,
+          "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
         }
       ],
       "notes": "Formats spoken lists, lead-ins and numbers more consistently."
@@ -52,18 +52,13 @@
       "version": "v14",
       "sequence": 14,
       "runtime": "mlx-qwen3.5",
-      "repo": "Muesli-HQ/qwen35-2b-muesli-cleanup-v14-mlx-8bit",
+      "repo": "skilled-transcriber/qwen35-2b-cleanup-v14-mlx-8bit",
       "revision": "d627bb292c62c89a1e28bb25788e97f094c01064",
       "files": [
         {
           "path": "model.safetensors",
           "size": 2000043057,
           "sha256": "286394c25ce248eed049bc5f55d1bc2aa5f52496a09a1a037c159d78984e3a3f"
-        },
-        {
-          "path": "chat_template.jinja",
-          "size": 7755,
-          "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
         },
         {
           "path": "config.json",
@@ -89,6 +84,11 @@
           "path": "tokenizer_config.json",
           "size": 1253,
           "sha256": "62c19988f1acd7a4444246d3efac4092dd5d1f23b492fcefceed74d9d2f5cd27"
+        },
+        {
+          "path": "chat_template.jinja",
+          "size": 7755,
+          "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
         }
       ],
       "notes": "Better list and number formatting, and more accurate use of screen context."

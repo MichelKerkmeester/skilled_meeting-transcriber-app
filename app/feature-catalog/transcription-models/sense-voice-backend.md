@@ -33,16 +33,16 @@ The "SenseVoice Small" row sits under the "Dictation · Experimental" heading of
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/sense-voice-backend.swift` | Shared | line 10: SenseVoiceTranscriber downloads or loads the model, warms it up and transcribes files |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | Routes dictation to SenseVoice and returns plain text |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Draws the "SenseVoice Small" row and its card in the pane |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Defines `BackendOption.senseVoiceSmall` |
+| `native/sources/native-app/sense-voice-backend.swift` | Shared | line 10: SenseVoiceTranscriber downloads or loads the model, warms it up and transcribes files |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Routes dictation to SenseVoice and returns plain text |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "SenseVoice Small" row and its card in the pane |
+| `native/sources/native-app/models.swift` | Shared | Defines `BackendOption.senseVoiceSmall` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/backend-tests.swift` | Automated test | Checks `SenseVoiceTranscriber` cache paths, download label and experimental catalog placement |
+| `native/tests/transcriber-tests/backend-tests.swift` | Automated test | Checks `SenseVoiceTranscriber` cache paths, download label and experimental catalog placement |
 
 ---
 

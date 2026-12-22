@@ -19,7 +19,7 @@ This scenario checks the people view of the **Meetings** page. It searches for t
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture recording of the fixture script exists in **Meetings** and it is completed. Record the fixture script through the app first if the library has none.
 - The fixture recording lists `Captain Teasel` and `Doctor Bramble` as people. Add both with **Edit people…** (Shift-Command-P) on the meeting page if they are missing.
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Open the fixture recording and check its **People** popover for the two names.
 2. Clear the search field and check that the full list appears again.
-3. Quit and reopen muesli, then open **People** again.
+3. Quit and reopen Skilled Transcriber, then open **People** again.
 
 ---
 

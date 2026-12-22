@@ -19,11 +19,11 @@ This scenario checks a newer search command that reads stored meetings and never
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
-- The Muesli sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
-- `muesli-cli` runs in Terminal.
-- A fixture recording is in the library. Make one by reading the fixture script through Muesli, or use an earlier fixture recording.
+- `transcriber-cli` runs in Terminal.
+- A fixture recording is in the library. Make one by reading the fixture script through Skilled Transcriber, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
 - Feature ID: MUE-175
@@ -33,12 +33,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Meetings**. Note the title of the newest row, the fixture recording.
+1. Open Skilled Transcriber and click **Meetings**. Note the title of the newest row, the fixture recording.
 2. Click **Search** in the sidebar and type `budget`.
 3. Wait until the results show a meeting with the title noted in step 1.
-4. Open Terminal and run `muesli-cli meetings search budget`.
-5. Run `muesli-cli meetings search "budget south path"`.
-6. Run `muesli-cli meetings search budget --limit 0`.
+4. Open Terminal and run `transcriber-cli meetings search budget`.
+5. Run `transcriber-cli meetings search "budget south path"`.
+6. Run `transcriber-cli meetings search budget --limit 0`.
 
 ### Expected Signals
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Type `budget` in the app search again and confirm the fixture meeting still appears there.
 2. Confirm the fixture recording finished transcribing, because the search reads the stored transcript.
-3. Run `muesli-cli meetings search budget --limit 1` and confirm the returned row is the fixture meeting.
+3. Run `transcriber-cli meetings search budget --limit 1` and confirm the returned row is the fixture meeting.
 
 ---
 

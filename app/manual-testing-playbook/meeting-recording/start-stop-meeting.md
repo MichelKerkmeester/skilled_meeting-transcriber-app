@@ -19,9 +19,9 @@ This scenario checks that a meeting recording starts from the menu bar, keeps ru
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open, and onboarding is complete.
+- Skilled Transcriber is installed and open, and onboarding is complete.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - The fixture script is open and ready to read aloud.
 
 - Feature ID: MUE-036
@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open the menu bar icon and choose **Start Meeting Recording**.
-2. Wait for the muesli window to open on the new meeting.
+2. Wait for the Skilled Transcriber window to open on the new meeting.
 3. Read the fixture script aloud at a normal pace.
 4. Click **Stop** in the meeting header.
 5. Click **Meetings** in the sidebar and find the new row at the top of the list.
@@ -40,7 +40,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the muesli window opens on the new meeting and the header shows a coral dot with a running timer and **Stop**.
+- Step 2: the Skilled Transcriber window opens on the new meeting and the header shows a coral dot with a running timer and **Stop**.
 - Step 4: the header shows an amber **Processing** tag in place of the coral dot, the timer and **Stop** once capture stops.
 - Step 5: the row at the top of the list shows the time it started and a duration, and its **Processing** badge goes away within a few seconds.
 - Step 6: the transcript lists the words you read.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that a meeting transcription model is selected, because a meeting does not start without one.
 2. Check that no other meeting records, because a second start is ignored.
-3. Check that Microphone access is granted, then restart muesli after granting it.
+3. Check that Microphone access is granted, then restart Skilled Transcriber after granting it.
 
 ---
 

@@ -25,6 +25,10 @@ The user meets it in Settings, in the "Advanced" section, where "Enable post-mee
 
 `executeIfConfigured` needs `meetingHookEnabled` and an absolute `meetingHookPath` that names an existing runnable file. It starts the file directly, writes the JSON payload to standard input, discards standard output and keeps up to `maxLoggedStandardErrorBytes` of standard error. It closes standard input after the write. An empty path, a relative path, a missing file or a file that is not runnable each end the run with a log line.
 
+A hook that is on and cannot run is not only a log line. The Meetings page shows the notice "Your post-meeting script needs attention" with the reason and **Open settings**. The notice goes when the script can run or the hook is off.
+
+`MovedSkillPaths` follows one known move. The filing script `scripts/file_new_meeting.py` of the Skilled Transcriber skill went into the folder `sk-cli--skilled-transcriber/` of the same repository. When the stored path is empty and the script is at the new place, the app runs it there and stores the new path. No other path is changed. When the repository still holds the earlier script, the app passes `--db` with its own library, so the meeting is filed in the library that holds it.
+
 The runner waits up to `meetingHookTimeoutSeconds`, never less than 1. On timeout it sends `SIGTERM` to the process group the hook leads or to the hook alone when it does not lead a group. It waits up to one second and then sends `SIGKILL`, to a group in every case and to a lone hook only when it still runs. The log names each step. A successful run writes "started" and then "completed" with `exit=0`. A failed run writes "failed" with the exit status or the signal. A timeout writes "timed out". A failed or timed out run adds a bounded `stderr=` excerpt. Past `maxLogBytes` the log moves to `meeting-hook.log.1`.
 
 ---
@@ -35,17 +39,19 @@ The runner waits up to `meetingHookTimeoutSeconds`, never less than 1. On timeou
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-hook-runner.swift` | Shared | line 64: MeetingHookRunner builds the payload, runs the executable and writes the log |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10779: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3756: meetingHookPathPicker chooses and clears the hook executable |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `meeting_hook` switch |
+| `native/sources/native-app/meeting-hook-runner.swift` | Shared | line 64: MeetingHookRunner builds the payload, runs the executable and writes the log |
+| `native/sources/native-app/controller.swift` | Handler | line 10810: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3756: meetingHookPathPicker chooses and clears the hook executable |
+| `native/sources/native-app/moved-skill-paths.swift` | Shared | MovedSkillPaths follows the one known move of the filing script |
+| `native/sources/native-app/meetings-view.swift` | Handler | Shows the notice when the hook cannot run |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_hook` switch |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift` | Automated test | Covers the payload, the timeout kill and the log rotation, and checks the recorded exit status and signal |
-| `muesli-native/tests/muesli-tests/meeting-hook-integration-tests.swift` | Automated test | Checks that one hook event follows a stored meeting and carries its id and end time |
+| `native/tests/transcriber-tests/meeting-hook-runner-tests.swift` | Automated test | Covers the payload, the timeout kill and the log rotation, and checks the recorded exit status and signal. Also covers the moved filing script, the library argument and the reason a hook cannot run |
+| `native/tests/transcriber-tests/meeting-hook-integration-tests.swift` | Automated test | Checks that one hook event follows a stored meeting and carries its id and end time, and that the new path of a moved script is stored |
 
 ---
 

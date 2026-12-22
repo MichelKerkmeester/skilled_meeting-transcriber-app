@@ -19,8 +19,8 @@ The planner picks one action per step from a catalog of reads, clicks, typing, k
 Needs: network-backend, permission
 
 Preconditions:
-- muesli is installed and open.
-- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to muesli.
+- Skilled Transcriber is installed and open.
+- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
 - On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
 - On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-153
 - Feature Name: Computer use actions
 - Scenario Objective: A typed word and a Return reach the document while a Command Q request stops on Confirm without quitting TextEdit.
-- Exact Prompt: `I want muesli to type a word and start a new line in my document, with a quit request that asks me before it acts.`
+- Exact Prompt: `I want Skilled Transcriber to type a word and start a new line in my document, with a quit request that asks me before it acts.`
 
 ### Exact Command Sequence
 
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. If the run ends on **Failed** with a reason, click in the document body again and repeat the command.
 2. If the run ends on **Failed** instead of **Confirm**, repeat the second command and say hold down Command and press Q.
-3. If nothing types, check that Accessibility is granted to muesli and that the **Account** row shows **Signed in**.
+3. If nothing types, check that Accessibility is granted to Skilled Transcriber and that the **Account** row shows **Signed in**.
 
 ---
 

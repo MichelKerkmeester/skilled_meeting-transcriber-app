@@ -21,7 +21,7 @@ Design wave check: a pristine Meetings library shows one merged pane beside the 
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in`. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 
 - Feature ID: MUE-078
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click the search field first, since the arrow keys move the highlight only while no other text field holds the keyboard.
-2. Quit and reopen Muesli, then open the row again, since a fresh window rebuilds the list.
+2. Quit and reopen Skilled Transcriber, then open the row again, since a fresh window rebuilds the list.
 3. Check the sidebar shows **Meetings** highlighted, since another page can hold a stale meeting page.
 4. Widen the window past about 820 points when the pane and its copy button are missing, since a narrower window hides the pane; Shift-Command-C still copies there.
 

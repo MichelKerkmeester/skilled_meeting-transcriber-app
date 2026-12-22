@@ -35,16 +35,16 @@ The panel uses a 360 by 320 point frame from `panelSize`. `FirstMouseHostingView
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 143: FloatingMeetingTranscriptPanelController hosts the panel and routes its clicks |
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | line 312: meetingTranscriptPanel shows the panel beside the floating indicator |
-| `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | line 232: meetingTranscript hosts the notch variant of the panel |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the `meeting_hover_transcript` toggle |
+| `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 143: FloatingMeetingTranscriptPanelController hosts the panel and routes its clicks |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 312: meetingTranscriptPanel shows the panel beside the floating indicator |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 232: meetingTranscript hosts the notch variant of the panel |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `meeting_hover_transcript` toggle |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/qol-tests.swift` | Automated test | Checks header click routing, placement and copy text for the floating panel |
+| `native/tests/transcriber-tests/qol-tests.swift` | Automated test | Checks header click routing, placement and copy text for the floating panel |
 
 ---
 

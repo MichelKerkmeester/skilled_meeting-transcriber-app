@@ -19,7 +19,7 @@ This scenario checks the chips that offer a name for a meeting speaker. A first 
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
 - A fixture audio file of the fixture script exists in a folder you choose and it plays with speech. Its part A is read by one person and its part B is read by another.
 - `Captain Teasel` and `Doctor Bramble` are in **People**. Add both with **Edit people…** (Shift-Command-P) on the meeting page if they are missing.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-213
 - Feature Name: Speaker name suggestions
 - Scenario Objective: A second import of the same two voices shows one waiting name per voice, the accepted name replaces that label in the transcript and the rejected name leaves its label generic.
-- Exact Prompt: `I want muesli to offer a name for a speaker it thinks it knows instead of naming them without asking.`
+- Exact Prompt: `I want Skilled Transcriber to offer a name for a speaker it thinks it knows instead of naming them without asking.`
 
 ### Exact Command Sequence
 

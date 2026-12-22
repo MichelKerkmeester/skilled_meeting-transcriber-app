@@ -13,10 +13,10 @@ A button that opens the Menu panel List variant below itself on click, Return or
 **Usage.**
 
 - Use it for a pull-down with a fixed text title such as Start from a starter.
-- Use `MuesliMenuTrigger` for a label that shows a current value and `MuesliPopUpButton` for a settings value picker.
+- Use `TranscriberMenuTrigger` for a label that shows a current value and `TranscriberPopUpButton` for a settings value picker.
 - Never use a native SwiftUI `Menu`.
 
-Swift: `MuesliMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` in `muesli-item-context-menu.swift`.
+Swift: `TranscriberMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` in `mu
 
 ## Source
 
-- [`muesli-item-context-menu.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

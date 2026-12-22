@@ -35,17 +35,17 @@ The import copies the converted audio into `meeting-recordings` so the meeting c
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | line 15: AudioFileImportController runs the convert, transcribe, diarize, title and persist steps |
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | line 297: captureSpeakerIdentity stores the import's voice prints and the names it matched |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9019: importAudioFile opens the file panel and guards the app state before an import |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 865: screenActions holds "Import audio file…" in the action panel |
-| `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter builds the labeled transcript of an imported file |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 15: AudioFileImportController runs the convert, transcribe, diarize, title and persist steps |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 297: captureSpeakerIdentity stores the import's voice prints and the names it matched |
+| `native/sources/native-app/controller.swift` | Handler | line 9031: importAudioFile opens the file panel and guards the app state before an import |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 865: screenActions holds "Import audio file…" in the action panel |
+| `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter builds the labeled transcript of an imported file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/audio-file-import-controller-tests.swift` | Automated test | Names `AudioFileImportController` and checks `convertToWAV` and `floatingProgressLabel` |
+| `native/tests/transcriber-tests/audio-file-import-controller-tests.swift` | Automated test | Names `AudioFileImportController` and checks `convertToWAV` and `floatingProgressLabel` |
 
 ---
 

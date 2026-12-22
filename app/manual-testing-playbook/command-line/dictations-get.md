@@ -19,10 +19,10 @@ This scenario checks that the get command returns one dictation with its stored 
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Microphone access is granted to Muesli and a dictation model is ready, so a short dictation transcribes.
+- Skilled Transcriber is installed and open.
+- Microphone access is granted to Skilled Transcriber and a dictation model is ready, so a short dictation transcribes.
 - A dictation shortcut is set in the **Dictation** section of **Shortcuts** and a short sentence transcribes when you speak into it.
-- The muesli-cli tool you run comes from the same install as the app you are testing.
+- The transcriber-cli tool you run comes from the same install as the app you are testing.
 
 - Feature ID: MUE-178
 - Feature Name: Get a dictation
@@ -33,10 +33,10 @@ Preconditions:
 
 1. Open TextEdit and click in a new document so it is the frontmost app.
 2. Press your dictation shortcut and say `The Velmoor lanterns use Kestrelite frames.` then stop the dictation.
-3. Open Muesli, click **Dictations** in the sidebar and find the new row under **Today**.
-4. Run `muesli-cli dictations list --limit 1` and note the `id` of the only row.
-5. Run `muesli-cli dictations get <id>` with the `id` from step 4.
-6. Run `muesli-cli dictations get 0`.
+3. Open Skilled Transcriber, click **Dictations** in the sidebar and find the new row under **Today**.
+4. Run `transcriber-cli dictations list --limit 1` and note the `id` of the only row.
+5. Run `transcriber-cli dictations get <id>` with the `id` from step 4.
+6. Run `transcriber-cli dictations get 0`.
 
 ### Expected Signals
 
@@ -56,8 +56,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the `id` from step 4 belongs to the row at the top of the **Dictations** page.
-2. Run `muesli-cli dictations list --limit 3` and compare the top `id` with the one you used.
-3. Run `muesli-cli info` and check that the support directory belongs to the app you are testing.
+2. Run `transcriber-cli dictations list --limit 3` and compare the top `id` with the one you used.
+3. Run `transcriber-cli info` and check that the support directory belongs to the app you are testing.
 
 ---
 

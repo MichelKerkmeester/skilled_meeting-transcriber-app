@@ -19,10 +19,10 @@ This scenario checks that a meeting that already records the microphone can also
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
-- The Screen Recording permission is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
+- The Screen Recording permission is granted for Skilled Transcriber in System Settings.
 - At least `2 GB` of free disk space.
 - Another app window is open on the display you will record.
 

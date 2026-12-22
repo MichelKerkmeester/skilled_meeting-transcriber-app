@@ -35,18 +35,18 @@ The choice is stored in `gemmaChatModel`. The `gemmaMLX` backend reads it as its
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 1313: gemmaChatModel stores the selected on-device Gemma model |
-| `muesli-native/sources/muesli-native-app/gemma4-litert-backend.swift` | Shared | Defines `Gemma4LiteRTModel` and the general-purpose model list |
-| `muesli-native/sources/muesli-native-app/gemma-meeting-chat.swift` | Shared | Defines `nativeChatModelID` and `GemmaChatCapabilities` |
-| `muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift` | Shared | Routes the local backend to the native Gemma chat runtime |
-| `muesli-native/sources/muesli-native-app/gemma-native-audio-transcriber.swift` | Shared | Runs the prompt with `generateChat` on the local model |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Model" row and its description in "Meeting summaries" |
+| `native/sources/native-app/models.swift` | Shared | line 1311: gemmaChatModel stores the selected on-device Gemma model |
+| `native/sources/native-app/gemma4-litert-backend.swift` | Shared | Defines `Gemma4LiteRTModel` and the general-purpose model list |
+| `native/sources/native-app/gemma-meeting-chat.swift` | Shared | Defines `nativeChatModelID` and `GemmaChatCapabilities` |
+| `native/sources/native-app/meeting-text-generation-client.swift` | Shared | Routes the local backend to the native Gemma chat runtime |
+| `native/sources/native-app/gemma-native-audio-transcriber.swift` | Shared | Runs the prompt with `generateChat` on the local model |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Model" row and its description in "Meeting summaries" |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/gemma-meeting-chat-tests.swift` | Automated test | Checks the selected model binding, capability detection and model round trip |
+| `native/tests/transcriber-tests/gemma-meeting-chat-tests.swift` | Automated test | Checks the selected model binding, capability detection and model round trip |
 
 ---
 

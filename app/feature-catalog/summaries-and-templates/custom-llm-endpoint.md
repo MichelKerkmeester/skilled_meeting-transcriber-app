@@ -35,15 +35,15 @@ A user meets it in the "Meeting summaries" section after choosing Custom LLM as 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1807: customLLMSettingsRows adds the endpoint rows to the "Meeting summaries" section |
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Resolves the endpoint URL and sends notes through it |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Declares `customLLMURL`, `customLLMModel` and `CustomLLMFormat` |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1807: customLLMSettingsRows adds the endpoint rows to the "Meeting summaries" section |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the endpoint URL and sends notes through it |
+| `native/sources/native-app/models.swift` | Shared | Declares `customLLMURL`, `customLLMModel` and `CustomLLMFormat` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks how base URLs gain a chat completions or messages path |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks how base URLs gain a chat completions or messages path |
 
 ---
 

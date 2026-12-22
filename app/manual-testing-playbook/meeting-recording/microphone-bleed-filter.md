@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a stored transcript with repeated far-side speech under You can be repaired through `muesli-cli meetings repair-transcript` after a dry run and a backup, without changing the summary or the recording.
+This scenario checks that a stored transcript with repeated far-side speech under You can be repaired through `transcriber-cli meetings repair-transcript` after a dry run and a backup, without changing the summary or the recording.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that a stored transcript with repeated far-side speech unde
 Needs: none
 
 Preconditions:
-- Muesli is installed and its database is readable.
+- Skilled Transcriber is installed and its database is readable.
 - A fixture meeting holds an invented transcript with one repeated You line over a matching Speaker line.
 - No meeting is recording.
 
@@ -30,12 +30,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli meetings repair-transcript <id> --dry-run`.
+1. Run `transcriber-cli meetings repair-transcript <id> --dry-run`.
 2. Read the counts and confirm nothing was written.
-3. Run `muesli-cli meetings repair-transcript <id> --apply --mode filter`.
+3. Run `transcriber-cli meetings repair-transcript <id> --apply --mode filter`.
 4. Read the backup path and undo line from the JSON.
 5. Run the same apply command a second time.
-6. Read the meeting back with `muesli-cli meetings get <id>`.
+6. Read the meeting back with `transcriber-cli meetings get <id>`.
 
 ### Expected Signals
 

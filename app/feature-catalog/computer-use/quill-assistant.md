@@ -28,7 +28,7 @@ The answer panel draws through the shared `QuillAssistantView` in `design-system
 
 `completeQuillAssistant` adds the turn to `QuillAssistantConversation`, writes the history entry and calls `showQuillAnswer` with the response and the question. The notch opens a panel titled "Quill" with the detail "Response" and hosts `QuillAssistantView` beneath the notch.
 
-`QuillAssistantView` scrolls `QuillAssistantContent`. That content shows the question as a caption when it is not empty and renders the answer through `AIResponse` with text selection enabled. `QuillAssistantLayout` measures the content in a hosting view. `height` keeps the panel between a minimum height and the maximum that the notch passes in.
+`QuillAssistantView` scrolls `QuillAssistantContent`. That content shows the question as a caption when it is not empty and renders the answer through `TranscriberMarkdownResponse` with text selection enabled. `QuillAssistantLayout` measures the content in a hosting view. `height` keeps the panel between a minimum height and the maximum that the notch passes in.
 
 ### Actions
 
@@ -44,18 +44,18 @@ When a paste does not finish, `finishQuilTask` puts the message above the genera
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 14: QuillAssistantView draws the answer, the question and the footer buttons |
-| `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | `showQuillAnswer` opens the panel and hosts the view beneath the notch |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `completeQuillAssistant` supplies the answer, the question and the dismiss action |
-| `muesli-native/sources/muesli-native-app/quill-assistant.swift` | Shared | Holds the conversation turns and the reply action |
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | `FloatingIndicatorController` forwards the answer to the notch panel |
+| `native/sources/native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 13: QuillAssistantView draws the answer, the question and the footer buttons |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | `showQuillAnswer` opens the panel and hosts the view beneath the notch |
+| `native/sources/native-app/controller.swift` | Handler | `completeQuillAssistant` supplies the answer, the question and the dismiss action |
+| `native/sources/native-app/quill-assistant.swift` | Shared | Holds the conversation turns and the reply action |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | `FloatingIndicatorController` forwards the answer to the notch panel |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/notch-indicator-tests.swift` | Automated test | Builds `QuillAssistantView` and checks the heights from `QuillAssistantLayout` |
-| `muesli-native/tests/muesli-tests/quill-assistant-tests.swift` | Automated test | Checks `QuillAssistantConversation` and the Quill request and client |
+| `native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Builds `QuillAssistantView` and checks the heights from `QuillAssistantLayout` |
+| `native/tests/transcriber-tests/quill-assistant-tests.swift` | Automated test | Checks `QuillAssistantConversation` and the Quill request and client |
 
 ---
 

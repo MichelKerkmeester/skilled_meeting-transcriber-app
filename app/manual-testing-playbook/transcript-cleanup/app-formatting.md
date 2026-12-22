@@ -19,8 +19,8 @@ This scenario uses a TextEdit rule that follows **Lowercase chat** and dictates 
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli has Microphone and Accessibility access.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber has Microphone and Accessibility access.
 - No formatting rule exists for TextEdit. Add one for this scenario with **Add App…** and the **Template** menu, choosing **Lowercase chat**.
 - No formatting rule exists for Notes.
 - **AI transcript cleanup** is off, so the recognizer, the filler filter, the custom words and the app rule shape the text.

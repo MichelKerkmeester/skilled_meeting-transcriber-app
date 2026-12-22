@@ -35,16 +35,16 @@ Hands-free dictation also records a voice note when the onboarding use case incl
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictations-view.swift` | Handler | line 387: voiceNoteButton switches between "Record Voice Note" and "Stop Voice Note" |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `toggleVoiceNoteRecording` starts or stops the note and `finishStandardDictationBookkeeping` saves the text |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | `isVoiceNoteRecording` drives the button label and state |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | `includesVoiceNotes` and `resolvedOnboardingUseCase` decide when the button and the empty prompt appear |
+| `native/sources/native-app/dictations-view.swift` | Handler | line 387: voiceNoteButton switches between "Record Voice Note" and "Stop Voice Note" |
+| `native/sources/native-app/controller.swift` | Handler | `toggleVoiceNoteRecording` starts or stops the note and `finishStandardDictationBookkeeping` saves the text |
+| `native/sources/native-app/app-state.swift` | Shared | `isVoiceNoteRecording` drives the button label and state |
+| `native/sources/native-app/models.swift` | Shared | `includesVoiceNotes` and `resolvedOnboardingUseCase` decide when the button and the empty prompt appear |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictation-app-formatting-tests.swift` | Automated test | Checks that a streaming voice note saves to history or shows a temporary preview in Privacy mode without pasting |
+| `native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Checks that a streaming voice note saves to history or shows a temporary preview in Privacy mode without pasting |
 
 ---
 

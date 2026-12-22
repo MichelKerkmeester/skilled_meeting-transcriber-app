@@ -19,8 +19,8 @@ This scenario checks the two match lists that the search results view joins: a d
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- **Microphone** access is granted to Muesli in the macOS privacy settings.
+- Skilled Transcriber is installed and open.
+- **Microphone** access is granted to Skilled Transcriber in the macOS privacy settings.
 - A dictation exists that holds the word `Kestrelite`: record the fixture words by voice through the app.
 - The fixture recording exists in the library and its meeting shows **Completed**.
 
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Search** in the sidebar.
+1. Open Skilled Transcriber and click **Search** in the sidebar.
 2. Type `Kestrelite` into the field whose placeholder reads **Search all history…**.
 3. Choose **Dictations** in the scope menu right of the field and read the first row, then double-click it.
 4. Click **Copy text** in the preview and paste into TextEdit.

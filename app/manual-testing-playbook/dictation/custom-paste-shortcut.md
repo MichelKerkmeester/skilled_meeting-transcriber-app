@@ -1,6 +1,6 @@
 ---
 title: "MUE-008 -- Custom paste shortcut"
-description: "This scenario checks Custom paste shortcut for MUE-008: a recorded chord is saved as the paste shortcut and muesli pastes dictated text with it."
+description: "This scenario checks Custom paste shortcut for MUE-008: a recorded chord is saved as the paste shortcut and Skilled Transcriber pastes dictated text with it."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the paste shortcut control records a chord and keeps it as the saved paste shortcut. The saved chord is what muesli sends to the frontmost app when it pastes dictated text. A dictation at the end shows that the saved chord still pastes.
+This scenario checks that the paste shortcut control records a chord and keeps it as the saved paste shortcut. The saved chord is what Skilled Transcriber sends to the frontmost app when it pastes dictated text. A dictation at the end shows that the saved chord still pastes.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that the paste shortcut control records a chord and keeps i
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
 - The **Paste shortcut** row reads **Automatic (⌘V)**.
@@ -27,7 +27,7 @@ Preconditions:
 - Feature ID: MUE-008
 - Feature Name: Custom paste shortcut
 - Scenario Objective: A recorded Command and V chord replaces the automatic paste shortcut and a dictated word still lands in the document.
-- Exact Prompt: `I want muesli to paste with a shortcut I record myself.`
+- Exact Prompt: `I want Skilled Transcriber to paste with a shortcut I record myself.`
 
 ### Exact Command Sequence
 
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Record the chord once more and check that the caption reaches **Release the keys to save.** before you let go of the keys.
-2. Quit and reopen muesli, then read the **Paste shortcut** row again.
+2. Quit and reopen Skilled Transcriber, then read the **Paste shortcut** row again.
 3. Choose **Automatic (⌘V)** and dictate once, to see whether the app you dictate into pastes at all.
 
 ---

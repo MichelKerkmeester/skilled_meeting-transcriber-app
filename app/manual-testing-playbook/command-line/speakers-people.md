@@ -19,9 +19,9 @@ This scenario checks that the people command lists the fixture people with their
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
-- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
-- `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
+- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
+- `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - In the lane, **Remember voices** is on in **Settings** under **Meetings**, and it was on when the fixture meeting was imported.
 - In the lane, the library holds one completed meeting imported from the fixture audio file: press Command-K and choose **Import audio file…**. Part A and part B of that file are read by two different people, so its transcript shows **Speaker 1** and **Speaker 2**.
 - `Captain Teasel` and `Doctor Bramble` are people of that meeting, added in the lane with the people popover of the meeting page: **Edit people…** (Shift-Command-P), then **Add person**, then **Enter a name…**.
@@ -34,14 +34,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$D" --support-dir "$S"`.
-2. Run `muesli-cli speakers people --db-path "$D" --support-dir "$S"`.
-3. Run `muesli-cli speakers people --query Capt --db-path "$D" --support-dir "$S"`.
-4. Run `muesli-cli speakers people --limit 0 --db-path "$D" --support-dir "$S"`.
+1. Run `transcriber-cli info --db-path "$D" --support-dir "$S"`.
+2. Run `transcriber-cli speakers people --db-path "$D" --support-dir "$S"`.
+3. Run `transcriber-cli speakers people --query Capt --db-path "$D" --support-dir "$S"`.
+4. Run `transcriber-cli speakers people --limit 0 --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0 and `data` holds a row for `Captain Teasel` and one for `Doctor Bramble`, each with `personID`, `displayName`, `identifierOnly` set to `false` and `voiceSamples`.
 - Step 3: exit status 0 and `data` holds the `Captain Teasel` row alone.
 - Step 4: exit status 4, `ok` is `false`, `error.code` is `invalid_input` and `error.message` reads `--limit must be between 1 and 100.`
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Run step 1 again. If `supportDirectory` does not end with the lane name, `S` and `D` point at the wrong folder: set them again before any other step.
 2. Open the fixture meeting in the lane and check that both names are people of that meeting. The command lists only the people of a meeting that is not deleted.
-3. Run `muesli-cli speakers --help`. When it does not list the speaker commands, the installed tool predates them.
+3. Run `transcriber-cli speakers --help`. When it does not list the speaker commands, the installed tool predates them.
 
 ---
 

@@ -19,9 +19,9 @@ This scenario checks the notes editor inside a live meeting: the formatting comm
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - A meeting transcription model is already downloaded, so a meeting can start.
-- Muesli holds the macOS Microphone permission.
+- Skilled Transcriber holds the macOS Microphone permission.
 - The fixture script is at hand, so the meeting you start in step 2 is a fixture recording.
 - No meeting is recording.
 

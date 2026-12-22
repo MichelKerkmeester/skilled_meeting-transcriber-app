@@ -36,15 +36,15 @@ The View menu lists the sidebar rows in sidebar order with Command-1 to Command-
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 293: standardMenus declares the menu tree with its titles and key equivalents |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs what the menu commands ask for: opens Settings, the dashboard tabs and the search field, starts the latest feature tour, checks for updates and stops or discards a meeting |
+| `native/sources/native-app/app-delegate.swift` | Handler | line 293: standardMenus declares the menu tree with its titles and key equivalents |
+| `native/sources/native-app/controller.swift` | Handler | Runs what the menu commands ask for: opens Settings, the dashboard tabs and the search field, starts the latest feature tour, checks for updates and stops or discards a meeting |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/standard-menu-shortcut-tests.swift` | Automated test | Checks the View, Window and Meeting items with their key equivalents. Checks that meeting commands stay disabled behind a sheet |
-| `muesli-native/tests/muesli-tests/sidebar-layout-tests.swift` | Automated test | Checks that Command-1 to Command-9 each name one destination and that the View menu binds every one |
+| `native/tests/transcriber-tests/standard-menu-shortcut-tests.swift` | Automated test | Checks the View, Window and Meeting items with their key equivalents. Checks that meeting commands stay disabled behind a sheet |
+| `native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Checks that Command-1 to Command-9 each name one destination and that the View menu binds every one |
 
 ---
 

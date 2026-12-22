@@ -22,7 +22,7 @@ A user opens the picker from the model chip on the second line of the chat heade
 
 ## 2. HOW IT WORKS
 
-The chip shows the provider glyph, the model's display name from `ChatModelCatalog.displayName` and the thinking level after a middle dot. "sonnet" reads "Claude Sonnet". The chip is a `MuesliMenuTrigger` that opens the app's Menu panel with a search field, built by `ChatModelPickerSections.make`. Search matches the provider, display name and model ID. Each connected provider is a group, and each model row carries up to two neutral badges: Default, Thinking, Tools, Vision, On this Mac or the context window. The row for this chat's model carries a check.
+The chip shows the provider glyph, the model's display name from `ChatModelCatalog.displayName` and the thinking level after a middle dot. "sonnet" reads "Claude Sonnet". The chip is a `TranscriberMenuTrigger` that opens the app's Menu panel with a search field, built by `ChatModelPickerSections.make`. Search matches the provider, display name and model ID. Each connected provider is a group, and each model row carries up to two neutral badges: Default, Thinking, Tools, Vision, On this Mac or the context window. The row for this chat's model carries a check.
 
 Return chooses the highlighted model for this chat. Command-Return makes it the default for new chats. With the search field empty, Right opens the model's settings page with its thinking levels, its creativity steps or the reason creativity is off, and "Use for new chats". Left or Escape restores the previous highlight. Choosing creativity also selects that model in the same update. The footer line names those keys. "Chat settings…" opens the panel and "Connect a provider…" opens the Meetings pane of Settings.
 
@@ -40,18 +40,18 @@ Creativity sets the request temperature only where `ChatCreativityPolicy` allows
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | Shared | line 81: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
-| `muesli-native/sources/muesli-native-app/chat-model-picker.swift` | Handler | line 39: ChatModelPickerSections builds the picker rows, keys and the model settings page |
-| `muesli-native/sources/muesli-native-app/chat-settings-inspector.swift` | Handler | line 17: ChatSettingsInspector holds the chat settings panel |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | Stores a chat's settings, and a new chat's on its first send |
-| `muesli-native/sources/muesli-core/meeting-chat-models.swift` | Shared | `MeetingChatSettings` holds one chat's settings |
+| `native/sources/native-app/chat-model-catalog.swift` | Shared | line 113: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
+| `native/sources/native-app/chat-model-picker.swift` | Handler | line 39: ChatModelPickerSections builds the picker rows, keys and the model settings page |
+| `native/sources/native-app/chat-settings-inspector.swift` | Handler | line 17: ChatSettingsInspector holds the chat settings panel |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | Stores a chat's settings, and a new chat's on its first send |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatSettings` holds one chat's settings |
 
 ### Validation And Tests
 
 | File | Role |
 |---|---|
-| `muesli-native/tests/muesli-tests/chat-settings-and-model-selector-tests.swift` | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
+| `native/tests/transcriber-tests/chat-settings-and-model-selector-tests.swift` | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
 
 ---
 

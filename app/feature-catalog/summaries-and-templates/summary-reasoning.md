@@ -35,19 +35,19 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2232: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Declares the `summary_thinking` setting and writes the chosen level |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |
-| `muesli-native/sources/muesli-native-app/chatgpt-responses-client.swift` | Shared | Puts the resolved effort into the ChatGPT request body |
-| `muesli-native/sources/muesli-native-app/chat-model-picker.swift` | Handler | Offers the thinking levels again on a chat model's settings page, for that chat only |
+| `native/sources/native-app/models.swift` | Shared | line 2230: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `summary_thinking` setting and writes the chosen level |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |
+| `native/sources/native-app/chatgpt-responses-client.swift` | Shared | Puts the resolved effort into the ChatGPT request body |
+| `native/sources/native-app/chat-model-picker.swift` | Handler | Offers the thinking levels again on a chat model's settings page, for that chat only |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the effort each model reports and the fallback to the model default |
-| `muesli-native/tests/muesli-tests/meeting-chat-client-tests.swift` | Automated test | Checks that a chat request and its retry keep the selected effort |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the effort each model reports and the fallback to the model default |
+| `native/tests/transcriber-tests/meeting-chat-client-tests.swift` | Automated test | Checks that a chat request and its retry keep the selected effort |
 
 ---
 

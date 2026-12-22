@@ -2,7 +2,7 @@
 
 The one list of every feature sharing a downloaded model file: one row per use with its glyph, its name and its state in words. Tier 1, a single component over a pure use list. Follows the Models inspector's shared download card, where a file that serves several tasks names all of them before anyone switches or removes it.
 
-**Anatomy.** Rows of three slots in drawing order: the `feature glyph` in `textSecondary` at `glyphSmall`, the `feature name` in `body` `textPrimary`, and the `use state` trailing. An active use takes the success `MuesliBadge`, a downloaded use reads `Downloaded` in `caption` `textSecondary`, and an absent use reads `Not downloaded` in `caption` `textTertiary`. Hairline rules in `listHairline` separate the rows.
+**Anatomy.** Rows of three slots in drawing order: the `feature glyph` in `textSecondary` at `glyphSmall`, the `feature name` in `body` `textPrimary`, and the `use state` trailing. An active use takes the success `TranscriberBadge`, a downloaded use reads `Downloaded` in `caption` `textSecondary`, and an absent use reads `Not downloaded` in `caption` `textTertiary`. Hairline rules in `listHairline` separate the rows.
 
 **Variants and sizes.** One axis, `use state`, with `active`, `downloaded` and `notDownloaded`. The list takes the inspector's width and draws one row per use in feature order. It has no size variant.
 
@@ -12,11 +12,11 @@ The one list of every feature sharing a downloaded model file: one row per use w
 
 **Usage.**
 
-- Use `MuesliModelUseList` in the Models inspector's shared download card for every feature that reads the selected file.
-- Use `MuesliBadge` for the active state and quiet text for the downloaded and absent states.
+- Use `TranscriberModelUseList` in the Models inspector's shared download card for every feature that reads the selected file.
+- Use `TranscriberBadge` for the active state and quiet text for the downloaded and absent states.
 - Never copy a feature-use row into a screen-private list.
 
-Swift: `MuesliModelUseList` in `design-system/molecules/muesli-model-use-list.swift`.
+Swift: `TranscriberModelUseList` in `design-system/molecules/model-use-list.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliModelUseList` in `design-system/molecules/muesli-model-use-list.sw
 
 ## Source
 
-- [`muesli-model-use-list.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-model-use-list.swift)
+- [`model-use-list.swift`](../../../native/sources/native-app/design-system/molecules/model-use-list.swift)

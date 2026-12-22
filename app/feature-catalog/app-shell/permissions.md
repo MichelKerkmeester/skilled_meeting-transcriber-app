@@ -25,7 +25,7 @@ The section shows a row for "Microphone", "Accessibility", "Input Monitoring", "
 
 The rows read their state from `interactionPermissionSnapshot`, except "Calendars" and "System Audio", which keep their own state. The screen starts `InteractionPermissionMonitor` while it is open. The monitor reports a new snapshot when a permission changes. `SettingsPermissionRefreshReason` names the moments that reload the section: `.initialDisplay`, `.permissionRequested`, `.settingsSelected` and `.appActivated`. Only `.appActivated` also refreshes the launch at login state. Every reason except `.permissionRequested` rechecks system audio while the Core Audio tap is on.
 
-The last row states "Already enabled access in System Settings? Restart muesli to apply permission changes." and offers "Restart muesli…", which calls `confirmPermissionRestart`.
+The last row states "Already enabled access in System Settings? Restart Skilled Transcriber to apply permission changes." and offers "Restart Skilled Transcriber…", which calls `confirmPermissionRestart`.
 
 ---
 
@@ -35,16 +35,16 @@ The last row states "Already enabled access in System Settings? Restart muesli t
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 18: SettingsPermissionRefreshReason names why the section reloads and which reads each reason performs |
-| `muesli-native/sources/muesli-native-app/interaction-permission-monitor.swift` | Shared | `FeaturePermission` holds the request and the privacy pane of each permission. `InteractionPermissionMonitor` polls the grant state |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `showPermissionsSettings` opens the section and `confirmPermissionRestart` runs the restart alert |
+| `native/sources/native-app/settings-view.swift` | Handler | line 18: SettingsPermissionRefreshReason names why the section reloads and which reads each reason performs |
+| `native/sources/native-app/interaction-permission-monitor.swift` | Shared | `FeaturePermission` holds the request and the privacy pane of each permission. `InteractionPermissionMonitor` polls the grant state |
+| `native/sources/native-app/controller.swift` | Handler | `showPermissionsSettings` opens the section and `confirmPermissionRestart` runs the restart alert |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/settings-permission-refresh-reason-tests.swift` | Automated test | Checks which reasons refresh system audio and the launch at login state |
-| `muesli-native/tests/muesli-tests/interaction-permission-monitor-tests.swift` | Automated test | Checks that the monitor captures off the main actor, delivers changes there and drops an older capture |
+| `native/tests/transcriber-tests/settings-permission-refresh-reason-tests.swift` | Automated test | Checks which reasons refresh system audio and the launch at login state |
+| `native/tests/transcriber-tests/interaction-permission-monitor-tests.swift` | Automated test | Checks that the monitor captures off the main actor, delivers changes there and drops an older capture |
 
 ---
 

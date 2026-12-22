@@ -19,11 +19,11 @@ This scenario checks the buffered live preview. It turns the switch on in **Dict
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli was set up so that dictation goes to the frontmost app and not to a voice note.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber was set up so that dictation goes to the frontmost app and not to a voice note.
 - The fixture script from the root playbook is at hand to read aloud.
 - In **Dictations**, **Provider** is **Local** and **Dictation model** is **Parakeet Unified**, which is downloaded from **Models**.
-- Microphone, Accessibility and Input Monitoring are granted to muesli.
+- Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 - The switch in the **Dictation** section of **Shortcuts** is on, the switch in the **Hands-Free Mode** section is on and the shortcut badge shows `Right ⌥`.
 - The switch for **Watch text appear during hands-free mode** is off.
 

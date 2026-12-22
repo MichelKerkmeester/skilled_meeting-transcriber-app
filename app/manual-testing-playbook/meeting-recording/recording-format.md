@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Recording format** setting decides the file type of the audio muesli saves, which matters because a WAV keeps full quality and both sides on separate channels while an M4A takes less space. The **Recording format** row appears only when **Save meeting recording** is not set to `Never`. A fresh setting saves **WAV (lossless)**.
+This scenario checks that the **Recording format** setting decides the file type of the audio Skilled Transcriber saves, which matters because a WAV keeps full quality and both sides on separate channels while an M4A takes less space. The **Recording format** row appears only when **Save meeting recording** is not set to `Never`. A fresh setting saves **WAV (lossless)**.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that the **Recording format** setting decides the file type
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording.

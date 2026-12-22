@@ -19,15 +19,15 @@ This scenario checks the **Account** row of **Meeting summaries** when ChatGPT i
 Needs: network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The Mac is online and the default browser can open the ChatGPT sign-in page.
-- muesli holds no ChatGPT sign-in, so the **Account** row shows **Sign in with ChatGPT** once ChatGPT is the backend.
+- Skilled Transcriber holds no ChatGPT sign-in, so the **Account** row shows **Sign in with ChatGPT** once ChatGPT is the backend.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 
 - Feature ID: MUE-095
 - Feature Name: Sign in with ChatGPT
 - Scenario Objective: A successful browser sign-in turns the **Account** row into **Signed in** with a **Sign Out** button and leaves **ChatGPT** as the summary backend.
-- Exact Prompt: `I want to sign in to my ChatGPT account so muesli can write meeting notes with it.`
+- Exact Prompt: `I want to sign in to my ChatGPT account so Skilled Transcriber can write meeting notes with it.`
 
 ### Exact Command Sequence
 
@@ -36,15 +36,15 @@ Preconditions:
 3. Click the **Summary backend** pop-up and choose **ChatGPT**.
 4. Click **Sign in with ChatGPT** in the **Account** row.
 5. Sign in on the browser page and approve the request.
-6. Read the browser page and return to muesli.
+6. Read the browser page and return to Skilled Transcriber.
 7. Read the **Account** row.
-8. Click the muesli icon in the menu bar and open **Meetings Backend**.
+8. Click the Skilled Transcriber icon in the menu bar and open **Meetings Backend**.
 
 ### Expected Signals
 
 - Step 3: the **Account** row appears with **Sign in with ChatGPT** and a **Model** row appears below it.
 - Step 4: the row shows **Signing in...** and the browser opens.
-- Step 6: the browser page reads **Signed in to muesli** and **You can close this window.**
+- Step 6: the browser page reads **Signed in to Skilled Transcriber** and **You can close this window.**
 - Step 7: the row shows **Signed in** with a **Sign Out** button.
 - Step 8: **ChatGPT** carries a check mark.
 
@@ -54,7 +54,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the browser reaches the **Signed in to muesli** page and the **Account** row then shows **Signed in** with **Sign Out**, while **Meetings Backend** marks **ChatGPT**
+- PASS when the browser reaches the **Signed in to Skilled Transcriber** page and the **Account** row then shows **Signed in** with **Sign Out**, while **Meetings Backend** marks **ChatGPT**
 - FAIL when the **Account** row still offers **Sign in with ChatGPT** after the browser page or an error note appears under the row
 
 ### Failure Triage

@@ -19,9 +19,9 @@ This scenario checks the **Identify in-room speakers** option: with it on, a mee
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
-- Microphone access is granted to muesli in System Settings.
+- Microphone access is granted to Skilled Transcriber in System Settings.
 - A second person is in the room and can read part B aloud into the same microphone.
 - **Identify in-room speakers** is off in Settings.
 - No meeting is recording.

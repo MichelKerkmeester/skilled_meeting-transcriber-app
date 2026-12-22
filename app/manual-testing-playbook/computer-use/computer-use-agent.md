@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-A spoken command makes muesli act in another app, one tool action at a time, while the floating indicator shows the words you said and a control that stops the run. This scenario checks that the loop runs, that the words and the stop control stay visible and that the end of the run is reported. It uses TextEdit and the fixture words only.
+A spoken command makes Skilled Transcriber act in another app, one tool action at a time, while the floating indicator shows the words you said and a control that stops the run. This scenario checks that the loop runs, that the words and the stop control stay visible and that the end of the run is reported. It uses TextEdit and the fixture words only.
 
 ---
 
@@ -19,8 +19,8 @@ A spoken command makes muesli act in another app, one tool action at a time, whi
 Needs: network-backend, permission
 
 Preconditions:
-- muesli is installed and open.
-- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to muesli.
+- Skilled Transcriber is installed and open.
+- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
 - On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
 - On **Settings**, then **Experimental**, the **Computer Use** section shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-152
 - Feature Name: Computer use agent
 - Scenario Objective: A spoken two-line typing command reaches TextEdit and ends on Done while a second run ends as soon as the stop control is clicked.
-- Exact Prompt: `I want to tell muesli to type two words into a new document, watch each action and stop the next command part way.`
+- Exact Prompt: `I want to tell Skilled Transcriber to type two words into a new document, watch each action and stop the next command part way.`
 
 ### Exact Command Sequence
 
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. If the run ends on **Failed**, check that the **Account** row in **Computer Use** shows **Signed in**, then repeat the command.
-2. If the words never appear, click in the document body again, grant Accessibility to muesli in System Settings and repeat.
+2. If the words never appear, click in the document body again, grant Accessibility to Skilled Transcriber in System Settings and repeat.
 3. If holding the key does nothing, check that the **Computer Use Command** switch is on and that its key differs from your dictation key.
 
 ---

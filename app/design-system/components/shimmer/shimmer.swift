@@ -1,0 +1,1 @@
+../../../native/sources/native-app/design-system/atoms/shimmer.swift

@@ -1,6 +1,6 @@
 ---
 title: "Floating recording indicator"
-description: "A small floating panel shows the dictation state and offers stop and cancel controls while muesli records."
+description: "A small floating panel shows the dictation state and offers stop and cancel controls while Skilled Transcriber records."
 trigger_phrases:
   - "floating recording indicator"
   - "floating indicator"
@@ -13,9 +13,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-A small floating panel shows the dictation state and offers stop and cancel controls while muesli records.
+A small floating panel shows the dictation state and offers stop and cancel controls while Skilled Transcriber records.
 
-The user meets it as a panel of its own, so a dictation can be stopped or cancelled without returning to the muesli window.
+The user meets it as a panel of its own, so a dictation can be stopped or cancelled without returning to the Skilled Transcriber window.
 
 ---
 
@@ -35,15 +35,15 @@ Three settings shape the panel. "Always show floating indicator" (the "Keep visi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | line 83: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
-| `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | `NotchIndicatorController` holds the notch surface that the floating panel falls back from |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `show_floating_indicator` and `indicator_position` definitions write the config and refresh visibility, and `show_hotkey_hover` writes the config |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 83: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | `NotchIndicatorController` holds the notch surface that the floating panel falls back from |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `show_floating_indicator` and `indicator_position` definitions write the config and refresh visibility, and `show_hotkey_hover` writes the config |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/notch-indicator-tests.swift` | Automated test | Builds a `FloatingIndicatorController` and checks meeting feedback dismissal and dictation overlap routing |
+| `native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Builds a `FloatingIndicatorController` and checks meeting feedback dismissal and dictation overlap routing |
 
 ---
 

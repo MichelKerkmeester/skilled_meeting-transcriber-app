@@ -19,7 +19,7 @@ This scenario checks that the scope picker narrows a conversation to specific me
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording is in the library and its transcript is ready.
 
 - Feature ID: MUE-111

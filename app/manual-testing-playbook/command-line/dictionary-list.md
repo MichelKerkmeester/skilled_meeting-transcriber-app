@@ -19,43 +19,43 @@ This scenario checks that list returns the words of a lane dictionary with the D
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Muesli. Use a lane such as `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli, and its own dictionary.
-- In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `muesli-cli` step carries `--support-dir "$S"`, and no step runs without it.
-- `muesli-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
+- In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
+- `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Zentrabox` and `Quillmere`, and no word carries the tag `lantern` or `orchard`.
 
 - Feature ID: MUE-234
 - Feature Name: List dictionary words
 - Scenario Objective: The three invented words come back with the tag filter in the screen's order and count label, each other filter and sort gives the screen's rows, an unknown tag is dropped with a warning, a tag typed with other case and spaces still names its tag, and the bad limit, the missing folder, the blank tag and the unknown flag are refused with their own exit status.
-- Exact Prompt: `I want to see the words in my muesli dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
+- Exact Prompt: `I want to see the words in my Skilled Transcriber dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --support-dir "$S"`.
-2. Run `muesli-cli dictionary list --support-dir "$S"` and note `total`. This is your start total.
-3. Run `muesli-cli dictionary add Caivex Plinthwick --threshold 90 --tag lantern --dry-run --support-dir "$S"`.
-4. Run `muesli-cli dictionary add Caivex Plinthwick --threshold 90 --tag lantern --support-dir "$S"`.
-5. Run `muesli-cli dictionary add Zentrabox --replacement Zentrabox --threshold 75 --tag lantern --dry-run --support-dir "$S"`.
-6. Run `muesli-cli dictionary add Zentrabox --replacement Zentrabox --threshold 75 --tag lantern --support-dir "$S"`.
-7. Run `muesli-cli dictionary list --tag lantern --sort az --support-dir "$S"`.
-8. Run `muesli-cli dictionary list --tag lantern --replacement with --support-dir "$S"`.
-9. Run `muesli-cli dictionary list --tag lantern --threshold strict --support-dir "$S"`.
-10. Run `muesli-cli dictionary list --query PLINTH --support-dir "$S"`.
-11. Run `muesli-cli dictionary list --tag lantern --limit 1 --support-dir "$S"`.
-12. Run `muesli-cli dictionary list --tag orchard --support-dir "$S"`.
-13. Run `muesli-cli dictionary list --limit 0 --support-dir "$S"`.
-14. Run `muesli-cli dictionary list --support-dir "$S/missing"`.
-15. Run `muesli-cli dictionary list --tag "  LANTERN " --sort az --support-dir "$S"`.
-16. Run `muesli-cli dictionary list --tag "   " --support-dir "$S"`.
-17. Run `muesli-cli dictionary list --newest --support-dir "$S"`.
-18. Run `muesli-cli dictionary remove Caivex Plinthwick Zentrabox --dry-run --support-dir "$S"`.
-19. Run `muesli-cli dictionary remove Caivex Plinthwick Zentrabox --support-dir "$S"`.
+1. Run `transcriber-cli info --support-dir "$S"`.
+2. Run `transcriber-cli dictionary list --support-dir "$S"` and note `total`. This is your start total.
+3. Run `transcriber-cli dictionary add Caivex Plinthwick --threshold 90 --tag lantern --dry-run --support-dir "$S"`.
+4. Run `transcriber-cli dictionary add Caivex Plinthwick --threshold 90 --tag lantern --support-dir "$S"`.
+5. Run `transcriber-cli dictionary add Zentrabox --replacement Zentrabox --threshold 75 --tag lantern --dry-run --support-dir "$S"`.
+6. Run `transcriber-cli dictionary add Zentrabox --replacement Zentrabox --threshold 75 --tag lantern --support-dir "$S"`.
+7. Run `transcriber-cli dictionary list --tag lantern --sort az --support-dir "$S"`.
+8. Run `transcriber-cli dictionary list --tag lantern --replacement with --support-dir "$S"`.
+9. Run `transcriber-cli dictionary list --tag lantern --threshold strict --support-dir "$S"`.
+10. Run `transcriber-cli dictionary list --query PLINTH --support-dir "$S"`.
+11. Run `transcriber-cli dictionary list --tag lantern --limit 1 --support-dir "$S"`.
+12. Run `transcriber-cli dictionary list --tag orchard --support-dir "$S"`.
+13. Run `transcriber-cli dictionary list --limit 0 --support-dir "$S"`.
+14. Run `transcriber-cli dictionary list --support-dir "$S/missing"`.
+15. Run `transcriber-cli dictionary list --tag "  LANTERN " --sort az --support-dir "$S"`.
+16. Run `transcriber-cli dictionary list --tag "   " --support-dir "$S"`.
+17. Run `transcriber-cli dictionary list --newest --support-dir "$S"`.
+18. Run `transcriber-cli dictionary remove Caivex Plinthwick Zentrabox --dry-run --support-dir "$S"`.
+19. Run `transcriber-cli dictionary remove Caivex Plinthwick Zentrabox --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
-- Step 2: exit status 0 and `countLabel` reads your start total. `dictionaryState` is `stored`, or, when the lane never stored a word, `absentKey` with `usesBuiltInDefault` set to `true`, the one word `muesli` and a line in `meta.warnings` that these are Muesli's built-in default words.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
+- Step 2: exit status 0 and `countLabel` reads your start total. `dictionaryState` is `stored`, or, when the lane never stored a word, `absentKey` with `usesBuiltInDefault` set to `true`, the one word `Skilled Transcriber` and a line in `meta.warnings` that these are Skilled Transcriber's built-in default words.
 - Step 3: exit status 0, `dryRun` is `true`, `changed` is `true`, `written` is `false` and there is no `backupPath`. `added` lists `Caivex` and `Plinthwick`, each with `thresholdPercent` 90 and `tags` holding `lantern`.
 - Step 4: exit status 0, `written` is `true`, `verified` is `true` and `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file in the lane folder.
 - Step 5: exit status 0, `dryRun` is `true` and `added` lists `Zentrabox` with `replacement` `Zentrabox` and `thresholdPercent` 75.
@@ -70,7 +70,7 @@ Preconditions:
 - Step 14: exit status 3, `error.code` is `not_found` and the message names the missing settings file.
 - Step 15: exit status 0 and the same `words`, `shown` and `countLabel` as step 7, and `meta.warnings` says nothing about a dropped tag filter, because the tag is trimmed and matched with case ignored.
 - Step 16: exit status 4, `error.code` is `invalid_input` and the message says a tag cannot be blank. No list comes back.
-- Step 17: exit status 4, not 64, `error.code` is `invalid_input` and `error.fix` says to run `muesli-cli spec` for valid usage.
+- Step 17: exit status 4, not 64, `error.code` is `invalid_input` and `error.fix` says to run `transcriber-cli spec` for valid usage.
 - Step 18: exit status 0, `dryRun` is `true` and `removed` lists the three words.
 - Step 19: exit status 0, `written` is `true` and `verified` is `true`. The lane's **Dictionary** page lists none of the three words.
 
@@ -96,7 +96,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the lane is not installed or the installed tool lacks the dictionary commands.
-- Undo: Remove each of `Caivex`, `Plinthwick` and `Zentrabox` that the lane still lists with `muesli-cli dictionary remove <word> --support-dir "$S"` after its dry run. The dated backups the writes made in the lane folder belong to the lane.
+- Undo: Remove each of `Caivex`, `Plinthwick` and `Zentrabox` that the lane still lists with `transcriber-cli dictionary remove <word> --support-dir "$S"` after its dry run. The dated backups the writes made in the lane folder belong to the lane.
 
 ---
 

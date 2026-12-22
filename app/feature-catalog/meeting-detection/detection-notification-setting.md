@@ -35,16 +35,16 @@ The control in that row is `settingsControl("meeting_detection")`. The definitio
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2171: showMeetingDetectionNotification holds the saved value |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 35: toggle declares the setting id and its label |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3395: settingsCompactRow draws the row and hosts the control |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4566: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
+| `native/sources/native-app/models.swift` | Shared | line 2169: showMeetingDetectionNotification holds the saved value |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 35: toggle declares the setting id and its label |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3395: settingsCompactRow draws the row and hosts the control |
+| `native/sources/native-app/controller.swift` | Handler | line 4575: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the default value and the saved value of the switch |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default value and the saved value of the switch |
 
 ---
 

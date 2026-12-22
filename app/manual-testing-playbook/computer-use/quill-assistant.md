@@ -21,11 +21,11 @@ Design review note: the floating surface scenario checks the approved copy and s
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A Gemma 4 model is downloaded on the **Models** page and a dictation model is downloaded and selected.
 - **Rewrite selected text** is on in the **Quill** section of **Settings** under **Experimental**.
-- **Microphone** and **Accessibility** are granted for Muesli in System Settings.
-- Muesli is not recording a meeting or a dictation.
+- **Microphone** and **Accessibility** are granted for Skilled Transcriber in System Settings.
+- Skilled Transcriber is not recording a meeting or a dictation.
 
 - Feature ID: MUE-159
 - Feature Name: Quill assistant window

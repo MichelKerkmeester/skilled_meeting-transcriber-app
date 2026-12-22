@@ -19,7 +19,7 @@ This scenario checks that the app opens its own Menu panel for every menu, picke
 Needs: none
 
 Preconditions:
-- Muesli is built from this branch and open on the Meetings page.
+- Skilled Transcriber is built from this branch and open on the Meetings page.
 - The library has at least one meeting and one folder.
 - Nothing is recording.
 

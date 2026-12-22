@@ -30,7 +30,7 @@ The header holds the two tabs "Dictations" and "Meetings" with a count badge on 
 
 ### Rows
 
-A dictation row shows the start time and up to three lines of the raw text with the query highlighted through the shared `MuesliSearchHighlightLogic`. Hovering reveals copy buttons, and a click copies the raw text. A dictation with a computer use trace also offers a trace copy button.
+A dictation row shows the start time and up to three lines of the raw text with the query highlighted through the shared `TranscriberSearchHighlightLogic`. Hovering reveals copy buttons, and a click copies the raw text. A dictation with a computer use trace also offers a trace copy button.
 
 A meeting row shows the title with the shared query highlight, the start time and the duration, plus a two-line snippet from the formatted notes or the raw transcript with the same shared highlight when one of them holds the query. A click calls `showMeetingDocument`.
 
@@ -42,17 +42,17 @@ A meeting row shows the title with the shared query highlight, the start time an
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/search-results-view.swift` | Handler | line 13: SearchResultsView declares the two-tab results view and its rows |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `performSearch` fills the result arrays and `clearSearch` empties them |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | `searchDictations` and `searchMeetings` read the matching records |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Holds `searchQuery`, `searchResultDictations` and `searchResultMeetings` |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Shows the view while a search is active |
+| `native/sources/native-app/search-results-view.swift` | Handler | line 13: SearchResultsView declares the two-tab results view and its rows |
+| `native/sources/native-app/controller.swift` | Handler | `performSearch` fills the result arrays and `clearSearch` empties them |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `searchDictations` and `searchMeetings` read the matching records |
+| `native/sources/native-app/app-state.swift` | Shared | Holds `searchQuery`, `searchResultDictations` and `searchResultMeetings` |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the view while a search is active |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Checks that `searchDictations` returns matches from text and computer use traces |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `searchDictations` returns matches from text and computer use traces |
 
 ---
 

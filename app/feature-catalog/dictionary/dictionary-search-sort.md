@@ -21,7 +21,7 @@ The search field, a filter chip and a sort chip sit in the search bar above the 
 
 ## 2. HOW IT WORKS
 
-The search bar is the shared `MuesliSearchBar` of every list: a bare `MuesliSearchField` whose placeholder counts the stored words, such as "Search 6 words…", and the filter and sort chips on its right. Focus shows only the caret, with no focus ring. While the field holds text a clear button sits at its right end; it empties the field and keeps the caret there. Search folds case and diacritics and matches the word or the replacement text. Each row tints the searched text in its Heard as and Write as cells with the `searchMatch` fill, from `highlightTerms`, which hands the row the same trimmed text the filter looked for. A blank search matches every word. Escape clears the search.
+The search bar is the shared `TranscriberSearchBar` of every list: a bare `TranscriberSearchField` whose placeholder counts the stored words, such as "Search 6 words…", and the filter and sort chips on its right. Focus shows only the caret, with no focus ring. While the field holds text a clear button sits at its right end; it empties the field and keeps the caret there. Search folds case and diacritics and matches the word or the replacement text. Each row tints the searched text in its Heard as and Write as cells with the `searchMatch` fill, from `highlightTerms`, which hands the row the same trimmed text the filter looked for. A blank search matches every word. Escape clears the search.
 
 The filter chip opens the anchored action panel. On narrow pages it shows a filter symbol and keeps the full accessible label. "Show" offers "All words", "With replacement" and "Plain words". "Threshold" offers "Any threshold", "Strict, above 85%", "Default, 85%" and "Loose, below 85%" and compares each entry with `defaultThresholdPercent`. "Tag" offers "All tags", "Untagged" and each tag with its count. The chip reads "All words" while no filter is on, the filter's own name while one is, and the number of filters while more are. While any filter is on, the menu and the action panel offer "Clear filters". The action bar shows a word count from `countLabel`.
 
@@ -35,24 +35,24 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text, sort and filters |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 47: DictionarySort holds the sorted column and its direction and reverses on a second header click |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 272: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 297: sortChip draws the sort chip, compact on a narrow page |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | Shared | line 202: MuesliTableSortChip names the sort and offers every column and direction |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 189: scopeLabel names the active filters on the chip |
-| `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 21: DictionaryBrowserState keeps the query in shared state |
-| `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 191: DictionaryFilterEmptyState shows "No words match" |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 110: listState applies the query to the word list |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text, sort and filters |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 47: DictionarySort holds the sorted column and its direction and reverses on a second header click |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 272: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 297: sortChip draws the sort chip, compact on a narrow page |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 202: TranscriberTableSortChip names the sort and offers every column and direction |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 189: scopeLabel names the active filters on the chip |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 21: DictionaryBrowserState keeps the query in shared state |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 191: DictionaryFilterEmptyState shows "No words match" |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 110: listState applies the query to the word list |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictionary-browser-tests.swift` | Automated test | Checks search, sort order, each filter, combined filters and clearing |
-| `muesli-native/tests/muesli-tests/dictionary-list-layout-tests.swift` | Automated test | Checks that the search tint covers the same text in a word and its replacement that the filter matched |
-| `muesli-native/tests/muesli-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column with missing values last and the header click direction |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks search, sort order, each filter, combined filters and clearing |
+| `native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks that the search tint covers the same text in a word and its replacement that the filter matched |
+| `native/tests/transcriber-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column with missing values last and the header click direction |
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "MUE-076 -- Google Calendar account"
-description: "This scenario checks Google Calendar account for MUE-076: muesli lists the calendars macOS provides and sends a person to Internet Accounts, with no Google sign-in of its own."
+description: "This scenario checks Google Calendar account for MUE-076: Skilled Transcriber lists the calendars macOS provides and sends a person to Internet Accounts, with no Google sign-in of its own."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks how muesli gets a Google calendar. The sign-in layer behind it has no control on any screen, so a person adds the account in macOS Internet Accounts and muesli reads the calendars macOS then provides. This scenario checks that visible path and records the missing sign-in as its blocker.
+This scenario checks how Skilled Transcriber gets a Google calendar. The sign-in layer behind it has no control on any screen, so a person adds the account in macOS Internet Accounts and Skilled Transcriber reads the calendars macOS then provides. This scenario checks that visible path and records the missing sign-in as its blocker.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks how muesli gets a Google calendar. The sign-in layer behind
 Needs: calendar-event, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Calendar access is granted and at least one calendar exists in Calendar on this Mac.
 - The fixture calendar event exists with a start five minutes from now and the link in its location field.
 - **Only show events with a meeting link** is on.
@@ -27,11 +27,11 @@ Preconditions:
 - Feature ID: MUE-076
 - Feature Name: Google Calendar account
 - Scenario Objective: The **Calendars** section lists the calendars of this Mac by account with two links into macOS, and no Google sign-in control exists anywhere in the app.
-- Exact Prompt: `I want to see my Google calendar meetings in muesli and I am looking for where to connect that account.`
+- Exact Prompt: `I want to see my Google calendar meetings in Skilled Transcriber and I am looking for where to connect that account.`
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings page's section navigation.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
 2. Scroll to **Calendars** and read the **Calendar access** row.
 3. Read the account groups below it and the line **Choose calendars to show meetings from.**
 4. Click **Manage accounts…**.
@@ -53,22 +53,22 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the calendars of this Mac are listed by account, both links open their macOS app and no Google sign-in control appears anywhere in muesli.
+- PASS when the calendars of this Mac are listed by account, both links open their macOS app and no Google sign-in control appears anywhere in Skilled Transcriber.
 - FAIL when the **Calendars** section lists no calendar while Calendar shows one or a link opens nothing, or a Google sign-in control appears and connects nothing.
 
 ### Failure Triage
 
 1. Check that **Calendar access** reads **Granted**. Without it the row shows an action button in place of the calendar list.
-2. Check that the calendars are enabled in Calendar itself. A disabled calendar never reaches muesli.
-3. Quit and reopen muesli, then open **Calendars** again. The list is read each time the pane appears, so one slow read can leave **Loading calendars…** behind.
+2. Check that the calendars are enabled in Calendar itself. A disabled calendar never reaches Skilled Transcriber.
+3. Quit and reopen Skilled Transcriber, then open **Calendars** again. The list is read each time the pane appears, so one slow read can leave **Loading calendars…** behind.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example muesli has no Calendar access.
-- Undo: nothing in muesli changed. Delete the fixture calendar event and close System Settings and Calendar if you left them open.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Skilled Transcriber has no Calendar access.
+- Undo: nothing in Skilled Transcriber changed. Delete the fixture calendar event and close System Settings and Calendar if you left them open.
 
 ---
 

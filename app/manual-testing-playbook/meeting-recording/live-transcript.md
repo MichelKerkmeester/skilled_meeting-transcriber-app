@@ -19,9 +19,9 @@ This scenario checks that the **Live** tab fills with captions while a meeting r
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - The dictionary holds an entry that matches `vel more` and replaces it with `Velmoor`. Add it with Command-N in **Dictionary** before step 1 when it is missing.
 - The fixture script is open and ready to read aloud.
 

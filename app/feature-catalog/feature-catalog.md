@@ -1,18 +1,20 @@
 ---
-title: "Muesli app: Feature Catalog"
-description: "The feature inventory of the forked Muesli app, one entry per feature, each anchored to a file and line of the source tree."
+title: "Skilled Transcriber app: Feature Catalog"
+description: "The feature inventory of the forked Skilled Transcriber app, one entry per feature, each anchored to a file and line of the source tree."
 trigger_phrases:
-  - "muesli app feature catalog"
-  - "muesli app features"
-  - "fork features of the muesli app"
+  - "Skilled Transcriber app feature catalog"
+  - "Skilled Transcriber app features"
+  - "fork features of the Skilled Transcriber app"
   - "feature catalog"
 last_updated: "2026-12-19"
 version: 1.0.0.0
 ---
 
-# Muesli app: Feature Catalog
+# Skilled Transcriber app: Feature Catalog
 
-This document lists what the forked Muesli app does today. It groups the features by area, gives each one a short description and links to the entry file that names the source files, the tests and the origin of the feature.
+This catalog covers the native app. See the [agent skill catalog](../../sk-cli--skilled-transcriber/feature-catalog/feature-catalog.md).
+
+This document lists what the forked Skilled Transcriber app does today. It groups the features by area, gives each one a short description and links to the entry file that names the source files, the tests and the origin of the feature.
 
 ---
 
@@ -20,11 +22,11 @@ This document lists what the forked Muesli app does today. It groups the feature
 
 Use this catalog to find a feature and the code where it starts. Each H3 below is one feature and links to one entry file in the folder of its section. An entry describes the behavior the code shows, lists its source files and names at least one line and symbol as an anchor.
 
-Each entry carries an origin line. `upstream` marks a feature the fork did not touch. `fork-added` marks a feature that exists through a fork feature, and `fork-changed` marks an upstream feature whose behavior a fork feature changed. The fork feature names are the ones in [`../fork/features.tsv`](../fork/features.tsv). The last section links every entry of the fork.
+Each entry carries an origin line. `upstream` marks a feature the fork did not touch. `fork-added` marks a feature that exists through a fork feature, and `fork-changed` marks an upstream feature whose behavior a fork feature changed. The fork feature names are the ones in [`../maintenance/features.tsv`](../maintenance/features.tsv). The last section links every entry of the fork.
 
 The catalog describes the app, not one installation. A feature stays listed when a setup keeps it switched off.
 
-The anchors are checked by `fork/conversion/check_catalog_anchors.py`. Run it after any change to the source tree, because a changed file moves lines.
+The anchors are checked by `scripts/checks/check_catalog_anchors.py`. Run it after any change to the source tree, because a changed file moves lines.
 
 ---
 
@@ -146,7 +148,7 @@ See [`dictation/dictation-paste.md`](dictation/dictation-paste.md) for full impl
 
 #### Description
 
-The paste shortcut control records the keyboard chord that muesli sends to paste text and saves it as the paste shortcut.
+The paste shortcut control records the keyboard chord that Skilled Transcriber sends to paste text and saves it as the paste shortcut.
 
 #### Current Reality
 
@@ -162,7 +164,7 @@ See [`dictation/custom-paste-shortcut.md`](dictation/custom-paste-shortcut.md) f
 
 #### Description
 
-A small floating panel shows the dictation state and offers stop and cancel controls while muesli records.
+A small floating panel shows the dictation state and offers stop and cancel controls while Skilled Transcriber records.
 
 #### Current Reality
 
@@ -198,7 +200,7 @@ The recording indicator style chooses between the classic floating pill, the min
 
 #### Current Reality
 
-Upstream feature. It starts at `RecordingIndicatorStyle` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
+Upstream feature. It starts at `RecordingIndicatorStyle` in `design-system/organisms/recording-indicator-picker.swift`.
 
 #### Source Files
 
@@ -628,7 +630,7 @@ See [`transcription-models/bodhan-language.md`](transcription-models/bodhan-lang
 
 #### Description
 
-muesli records a meeting from the microphone and the system audio and stops capture when the recording ends.
+Skilled Transcriber records a meeting from the microphone and the system audio and stops capture when the recording ends.
 
 #### Current Reality
 
@@ -644,7 +646,7 @@ See [`meeting-recording/start-stop-meeting.md`](meeting-recording/start-stop-mee
 
 #### Description
 
-muesli records the meeting microphone on its own capture graph and follows the input route while the meeting runs.
+Skilled Transcriber records the meeting microphone on its own capture graph and follows the input route while the meeting runs.
 
 #### Current Reality
 
@@ -660,7 +662,7 @@ See [`meeting-recording/meeting-microphone.md`](meeting-recording/meeting-microp
 
 #### Description
 
-muesli captures the audio that other apps play and adds it to the meeting as the system audio track.
+Skilled Transcriber captures the audio that other apps play and adds it to the meeting as the system audio track.
 
 #### Current Reality
 
@@ -744,7 +746,7 @@ Each meeting records as a Live meeting, the call audio plus your mic with the sp
 
 #### Current Reality
 
-Fork feature. It starts at `MeetingCaptureModeSwitch` in `design-system/molecules/muesli-capture-mode-switch.swift`.
+Fork feature. It starts at `MeetingCaptureModeSwitch` in `design-system/molecules/capture-mode-switch.swift`.
 
 #### Source Files
 
@@ -756,7 +758,7 @@ See [`meeting-recording/capture-mode.md`](meeting-recording/capture-mode.md) for
 
 #### Description
 
-muesli records the meeting screen into a video file and writes the meeting audio into the same file.
+Skilled Transcriber records the meeting screen into a video file and writes the meeting audio into the same file.
 
 #### Current Reality
 
@@ -920,7 +922,7 @@ New meeting, Command-N on the Meetings list, starts a meeting recording at once,
 
 #### Current Reality
 
-Upstream feature. It starts at `startQuickNoteMeeting` in `muesli-controller.swift`.
+Upstream feature. It starts at `startQuickNoteMeeting` in `controller.swift`.
 
 #### Source Files
 
@@ -968,7 +970,7 @@ Stop and discard ends a live meeting recording and processes nothing, and a meet
 
 #### Current Reality
 
-Upstream feature that the fork feature `stop-and-discard` changed. It starts at `discardMeetingWithConfirmation` and `discardProcessingMeetingWithConfirmation` in `muesli-controller.swift`. One sheet asks with Cancel on Return and the destructive button last, and the row leads the Delete group on every surface, apart from Stop.
+Upstream feature that the fork feature `stop-and-discard` changed. It starts at `discardMeetingWithConfirmation` and `discardProcessingMeetingWithConfirmation` in `controller.swift`. One sheet asks with Cancel on Return and the destructive button last, and the row leads the Delete group on every surface, apart from Stop.
 
 #### Source Files
 
@@ -980,7 +982,7 @@ See [`meeting-recording/discard-recording.md`](meeting-recording/discard-recordi
 
 #### Description
 
-The Recording format setting chooses the file type of the meeting recording that muesli saves to disk, and the default WAV keeps the microphone and the system audio on separate channels.
+The Recording format setting chooses the file type of the meeting recording that Skilled Transcriber saves to disk, and the default WAV keeps the microphone and the system audio on separate channels.
 
 #### Current Reality
 
@@ -996,7 +998,7 @@ See [`meeting-recording/recording-format.md`](meeting-recording/recording-format
 
 #### Description
 
-When the microphone track stops delivering samples during a meeting, muesli opens a recovery episode and asks the microphone recorder for a new capture attempt.
+When the microphone track stops delivering samples during a meeting, Skilled Transcriber opens a recovery episode and asks the microphone recorder for a new capture attempt.
 
 #### Current Reality
 
@@ -1062,7 +1064,7 @@ See [`meeting-recording/live-speaker-names.md`](meeting-recording/live-speaker-n
 
 #### Description
 
-muesli combines microphone, camera, app, browser and audio signals to decide that a meeting is taking place.
+Skilled Transcriber combines microphone, camera, app, browser and audio signals to decide that a meeting is taking place.
 
 #### Current Reality
 
@@ -1078,7 +1080,7 @@ See [`meeting-detection/meeting-detection-signals.md`](meeting-detection/meeting
 
 #### Description
 
-muesli reads the page URL of a browser window or tab and reports a call that runs there.
+Skilled Transcriber reads the page URL of a browser window or tab and reports a call that runs there.
 
 #### Current Reality
 
@@ -1094,7 +1096,7 @@ See [`meeting-detection/browser-meeting-activity.md`](meeting-detection/browser-
 
 #### Description
 
-muesli listens to the system camera devices and reports when any of them is running.
+Skilled Transcriber listens to the system camera devices and reports when any of them is running.
 
 #### Current Reality
 
@@ -1110,7 +1112,7 @@ See [`meeting-detection/camera-activity.md`](meeting-detection/camera-activity.m
 
 #### Description
 
-muesli watches the default input device and reports when the microphone is running.
+Skilled Transcriber watches the default input device and reports when the microphone is running.
 
 #### Current Reality
 
@@ -1126,7 +1128,7 @@ See [`meeting-detection/microphone-activity.md`](meeting-detection/microphone-ac
 
 #### Description
 
-muesli asks CoreAudio which processes are running audio input and maps each one to an app.
+Skilled Transcriber asks CoreAudio which processes are running audio input and maps each one to an app.
 
 #### Current Reality
 
@@ -1194,7 +1196,7 @@ A detected meeting starts recording at once when its platform is listed in the a
 
 #### Current Reality
 
-Added by the fork feature `auto-record-detected-meetings`. It starts at `autoRecordDetectedMeetingIfEnabled` in `muesli-controller.swift`.
+Added by the fork feature `auto-record-detected-meetings`. It starts at `autoRecordDetectedMeetingIfEnabled` in `controller.swift`.
 
 #### Source Files
 
@@ -1386,7 +1388,7 @@ The meeting link filter hides calendar events that have no join link from the ca
 
 #### Current Reality
 
-Upstream feature. It starts at `updateCalendarMeetingLinkFilter` in `muesli-controller.swift`.
+Upstream feature. It starts at `updateCalendarMeetingLinkFilter` in `controller.swift`.
 
 #### Source Files
 
@@ -1452,7 +1454,7 @@ The Meetings list is driven from the keyboard: the arrow keys move a selection, 
 
 #### Current Reality
 
-Fork feature `raycast-layout-pilot`. It starts at `MuesliKeyRouting` in `muesli-list-keyboard.swift`.
+Fork feature `raycast-layout-pilot`. It starts at `TranscriberKeyRouting` in `list-keyboard.swift`.
 
 #### Source Files
 
@@ -1500,7 +1502,7 @@ The Meetings page is one Finder-style browser: column 1 lists All meetings, Unfi
 
 #### Current Reality
 
-Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `MuesliPathBar` and `MuesliBrowserColumns` in `meetings-folder-browser.swift`, and its people parts start at `MuesliPersonTrigger` in `muesli-person-card.swift`.
+Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `TranscriberPathBar` and `TranscriberBrowserColumns` in `meetings-folder-browser.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`.
 
 #### Source Files
 
@@ -1676,7 +1678,7 @@ One stored long recording splits into separate meetings at clock cuts or long si
 
 #### Current Reality
 
-Added by the fork feature `call-end-detection`. It starts at `MeetingSplitService` in `meeting-split-service.swift` and is exposed as the Split recording action and `muesli-cli meetings split`.
+Added by the fork feature `call-end-detection`. It starts at `MeetingSplitService` in `meeting-split-service.swift` and is exposed as the Split recording action and `transcriber-cli meetings split`.
 
 #### Source Files
 
@@ -1992,7 +1994,7 @@ See [`summaries-and-templates/summary-reasoning.md`](summaries-and-templates/sum
 
 #### Description
 
-The summary retries setting decides how often muesli runs a failed meeting summary again before it reports the error.
+The summary retries setting decides how often Skilled Transcriber runs a failed meeting summary again before it reports the error.
 
 #### Current Reality
 
@@ -2092,7 +2094,7 @@ Re-summarize sends a saved meeting through the summary backend again and replace
 
 #### Current Reality
 
-Upstream feature that the fork feature `template-transfer-and-snapshot-fallback` changed. It starts at `resummarize` in `muesli-controller.swift`.
+Upstream feature that the fork feature `template-transfer-and-snapshot-fallback` changed. It starts at `resummarize` in `controller.swift`.
 
 #### Source Files
 
@@ -2348,7 +2350,7 @@ See [`meeting-chat/chat-skills.md`](meeting-chat/chat-skills.md) for full implem
 
 #### Description
 
-Muesli applies the personal dictionary to meeting transcripts, imported recordings and live captions.
+Skilled Transcriber applies the personal dictionary to meeting transcripts, imported recordings and live captions.
 
 #### Current Reality
 
@@ -2870,7 +2872,7 @@ See [`computer-use/computer-use-agent.md`](computer-use/computer-use-agent.md) f
 
 #### Description
 
-The computer use actions are the screen reads, clicks, typing, key presses, scrolling, dragging and browser calls that muesli can run on the Mac.
+The computer use actions are the screen reads, clicks, typing, key presses, scrolling, dragging and browser calls that Skilled Transcriber can run on the Mac.
 
 #### Current Reality
 
@@ -3084,7 +3086,7 @@ iCloud sync keeps dictations and meetings in the user's private iCloud database 
 
 #### Current Reality
 
-Upstream feature that the fork feature `local-build-settings` changed. It starts at `MuesliICloudSyncEngine` in `muesli-icloud-sync-engine.swift`.
+Upstream feature that the fork feature `local-build-settings` changed. It starts at `TranscriberICloudSyncEngine` in `icloud-sync-engine.swift`.
 
 #### Source Files
 
@@ -3130,11 +3132,11 @@ See [`export-and-hooks/sync-origin.md`](export-and-hooks/sync-origin.md) for ful
 
 #### Description
 
-The spec command prints every muesli-cli command with its usage line, summary and examples as JSON.
+The spec command prints every transcriber-cli command with its usage line, summary and examples as JSON.
 
 #### Current Reality
 
-Upstream feature that the fork feature `global-search-terms-and-cli-search` changed. It starts at `SpecCommand` in `muesli-cli.swift`.
+Upstream feature that the fork feature `global-search-terms-and-cli-search` changed. It starts at `SpecCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3146,11 +3148,11 @@ See [`command-line/spec.md`](command-line/spec.md) for full implementation and t
 
 #### Description
 
-The info command reports the support folder and the database file that muesli-cli resolved, with the bundle and executable paths it found.
+The info command reports the support folder and the database file that transcriber-cli resolved, with the bundle and executable paths it found.
 
 #### Current Reality
 
-Upstream feature. It starts at `InfoCommand` in `muesli-cli.swift`.
+Upstream feature. It starts at `InfoCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3198,7 +3200,7 @@ The meetings list command prints recent meetings with the id, title, start time,
 
 #### Current Reality
 
-Upstream feature. It starts at `MeetingsListCommand` in `muesli-cli.swift`.
+Upstream feature. It starts at `MeetingsListCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3214,7 +3216,7 @@ The meetings get command returns one stored meeting as JSON, with the raw transc
 
 #### Current Reality
 
-Upstream feature that the fork feature `speaker-identification` changed. It starts at `MeetingsGetCommand` in `muesli-cli.swift`.
+Upstream feature that the fork feature `speaker-identification` changed. It starts at `MeetingsGetCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3230,7 +3232,7 @@ The meetings search command finds stored meetings that hold every word of a quer
 
 #### Current Reality
 
-Added by the fork feature `global-search-terms-and-cli-search`. It starts at `MeetingsSearchCommand` in `muesli-cli.swift`.
+Added by the fork feature `global-search-terms-and-cli-search`. It starts at `MeetingsSearchCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3246,7 +3248,7 @@ The meetings update-notes command replaces the stored notes of one meeting with 
 
 #### Current Reality
 
-Upstream feature that the fork feature `speaker-identification` changed. It starts at `MeetingsUpdateNotesCommand` in `muesli-cli.swift`.
+Upstream feature that the fork feature `speaker-identification` changed. It starts at `MeetingsUpdateNotesCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3482,7 +3484,7 @@ See [`command-line/speakers-review-undo.md`](command-line/speakers-review-undo.m
 
 #### Description
 
-The dictionary list command lists the words of the Muesli dictionary with the Dictionary screen's search, filters and sort, the shown and total counts and the tag counts.
+The dictionary list command lists the words of the Skilled Transcriber dictionary with the Dictionary screen's search, filters and sort, the shown and total counts and the tag counts.
 
 #### Current Reality
 
@@ -3498,7 +3500,7 @@ See [`command-line/dictionary-list.md`](command-line/dictionary-list.md) for ful
 
 #### Description
 
-The dictionary show command prints one word of the Muesli dictionary, found by its id or by its text.
+The dictionary show command prints one word of the Skilled Transcriber dictionary, found by its id or by its text.
 
 #### Current Reality
 
@@ -3514,7 +3516,7 @@ See [`command-line/dictionary-show.md`](command-line/dictionary-show.md) for ful
 
 #### Description
 
-The dictionary add command adds one or more words to the dictionary in config.json, safe while Muesli runs, with a dated backup and a check that the words stayed.
+The dictionary add command adds one or more words to the dictionary in config.json, safe while Skilled Transcriber runs, with a dated backup and a check that the words stayed.
 
 #### Current Reality
 
@@ -3562,7 +3564,7 @@ See [`command-line/dictionary-remove.md`](command-line/dictionary-remove.md) for
 
 #### Description
 
-The dictionary import command merges a portable dictionary file or a Muesli config.json into the dictionary in config.json, as the Dictionary screen's import does, and counts what it added, updated, skipped and adjusted.
+The dictionary import command merges a portable dictionary file or a Skilled Transcriber config.json into the dictionary in config.json, as the Dictionary screen's import does, and counts what it added, updated, skipped and adjusted.
 
 #### Current Reality
 
@@ -3614,7 +3616,7 @@ The dictations list command returns recent dictations as JSON rows with their ID
 
 #### Current Reality
 
-Upstream feature. It starts at `DictationsListCommand` in `muesli-cli.swift`.
+Upstream feature. It starts at `DictationsListCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3630,7 +3632,7 @@ The dictations get command returns one dictation record, including its raw text,
 
 #### Current Reality
 
-Upstream feature. It starts at `DictationsGetCommand` in `muesli-cli.swift`.
+Upstream feature. It starts at `DictationsGetCommand` in `cli.swift`.
 
 #### Source Files
 
@@ -3706,7 +3708,7 @@ See [`command-line/skills-get.md`](command-line/skills-get.md) for full implemen
 
 #### Description
 
-The ui commands have the running Muesli draw its own window into a PNG, print its accessibility tree and focus, press keys, click and open a sidebar destination, for an agent that checks the real app. Off unless UI inspection is on.
+The ui commands have the running Skilled Transcriber draw its own window into a PNG, print its accessibility tree and focus, press keys, click and open a sidebar destination, for an agent that checks the real app. Off unless UI inspection is on.
 
 #### Current Reality
 
@@ -3756,7 +3758,7 @@ See [`app-shell/menu-bar-icon.md`](app-shell/menu-bar-icon.md) for full implemen
 
 #### Description
 
-The dashboard window holds every muesli screen in one resizable window and brings the app forward when it opens.
+The dashboard window holds every Skilled Transcriber screen in one resizable window and brings the app forward when it opens.
 
 #### Current Reality
 
@@ -3856,7 +3858,7 @@ The approved first-run onboarding window at 800 by 560: seven steps in six views
 
 #### Current Reality
 
-Fork change in this design wave: the window opens at 800 by 560 with `MuesliSetupSteps`, `OnboardingFlow` orders the seven steps in six views, `OnboardingSetupState` holds the pure view state, and `OnboardingProgress` stores schema five progress. It starts at `OnboardingView` in `onboarding-view.swift`.
+Fork change in this design wave: the window opens at 800 by 560 with `TranscriberSetupSteps`, `OnboardingFlow` orders the seven steps in six views, `OnboardingSetupState` holds the pure view state, and `OnboardingProgress` stores schema five progress. It starts at `OnboardingView` in `onboarding-view.swift`.
 
 #### Source Files
 
@@ -3932,11 +3934,11 @@ See [`app-shell/shortcuts-screen.md`](app-shell/shortcuts-screen.md) for full im
 
 #### Description
 
-MuesliTheme holds the colors, fonts and spacing the screens draw from: one achromatic Dark palette, a neutral Mist accent and Inter, all taken from the Raycast Style Reference.
+TranscriberTheme holds the colors, fonts and spacing the screens draw from: one achromatic Dark palette, a neutral Mist accent and Inter, all taken from the Raycast Style Reference.
 
 #### Current Reality
 
-Upstream feature that the fork feature `mode-style-references` changed. It starts at `MuesliTheme` in `design-system/tokens/muesli-theme.swift`.
+Upstream feature that the fork feature `mode-style-references` changed. It starts at `TranscriberTheme` in `design-system/tokens/theme.swift`.
 
 #### Source Files
 
@@ -3984,7 +3986,7 @@ The What's New in Skilled Transcriber menu item opens the feature tour from the 
 
 #### Current Reality
 
-Upstream feature. It starts at `showWhatsNew` in `muesli-controller.swift`.
+Upstream feature. It starts at `showWhatsNew` in `controller.swift`.
 
 #### Source Files
 
@@ -4096,7 +4098,7 @@ The app intents give the Shortcuts app and Siri actions that start and stop dict
 
 #### Current Reality
 
-Upstream feature. It starts at `MuesliAppShortcuts` in `muesli-app-shortcuts.swift`.
+Upstream feature. It starts at `TranscriberAppShortcuts` in `app-shortcuts.swift`.
 
 #### Source Files
 
@@ -4160,7 +4162,7 @@ Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shar
 
 #### Current Reality
 
-Added by the fork feature `item-context-menu`. It starts at `MuesliContextMenuLayout` in `muesli-item-context-menu.swift`.
+Added by the fork feature `item-context-menu`. It starts at `TranscriberContextMenuLayout` in `item-context-menu.swift`.
 
 #### Source Files
 
@@ -4176,7 +4178,7 @@ Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold f
 
 #### Current Reality
 
-Added by the fork feature `phosphor-icons`. It starts at `MuesliIcon` in `muesli-icon.swift`, `AIIcon` in `ai-icon.swift` and `MuesliGlyphTranslation` in `muesli-glyph-translation.swift`.
+Added by the fork feature `phosphor-icons`. It starts at `TranscriberIcon` in `icon.swift`, `TranscriberPhosphorIcon` in `phosphor-icon.swift` and `TranscriberGlyphTranslation` in `glyph-translation.swift`.
 
 #### Source Files
 
@@ -4192,7 +4194,7 @@ Every dropdown, context menu, picker list, pop-up button, pull-down, scope chip,
 
 #### Current Reality
 
-Added by the fork feature `custom-menu-panel`. It starts at `MuesliActionPanel` in `muesli-list-components.swift`, `MuesliMenuPanelHost` and `MuesliPopUpButton` in `muesli-menu-panel.swift` and `MuesliDateField` in `muesli-date-field.swift`.
+Added by the fork feature `custom-menu-panel`. It starts at `TranscriberActionPanel` in `list-components.swift`, `TranscriberMenuPanelHost` and `TranscriberPopUpButton` in `menu-panel.swift` and `TranscriberDateField` in `date-field.swift`.
 
 #### Source Files
 
@@ -4208,7 +4210,7 @@ Below the compact breakpoint the dashboard sidebar starts as the icon rail, open
 
 #### Current Reality
 
-Added by the fork feature `responsive-sidebar-overlay`. It starts at `DashboardSidebarPresentation` in `dashboard-sidebar-presentation.swift`, `DashboardSidebarOverlay` in `dashboard-sidebar-overlay.swift`, `MuesliOverlayDismissLayer` in `muesli-overlay-dismiss-layer.swift` and `DashboardContentLayout` in `dashboard-root-view.swift`.
+Added by the fork feature `responsive-sidebar-overlay`. It starts at `DashboardSidebarPresentation` in `dashboard-sidebar-presentation.swift`, `DashboardSidebarOverlay` in `dashboard-sidebar-overlay.swift`, `TranscriberOverlayDismissLayer` in `overlay-dismiss-layer.swift` and `DashboardContentLayout` in `dashboard-root-view.swift`.
 
 #### Source Files
 

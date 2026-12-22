@@ -14,11 +14,11 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-Each app release gets one file named after its version, such as `v0.1.0.0.md`. The file lists the app changes that landed on `main` since the last entry. The skill in the folder root keeps its own notes in [`../../changelog/`](../../changelog/).
+Each app release gets one file named after its version, such as `v0.1.0.0.md`. The file lists the app changes that landed on `main` since the last entry. The skill in `sk-cli--skilled-transcriber/` keeps its own notes in [`../../sk-cli--skilled-transcriber/changelog/`](../../sk-cli--skilled-transcriber/changelog/).
 
 The files follow the format of `sk-create-changelog` in the Skilled repository. A small release uses the compact shape: a short summary, `What's New at a Glance` and `Upgrade`. A large one uses the expanded shape, with topical sections, `How It Was Checked` and `Upgrade Notes`.
 
-The upstream Muesli project keeps its own release history on its [releases page](https://github.com/Muesli-HQ/muesli/releases). These files cover only what the app changes.
+The upstream project keeps its own release history. These files cover only what the app changes.
 
 ---
 
@@ -28,7 +28,7 @@ Skilled Transcriber has its own pre-release version line, starting at `v0.1.0.0`
 
 Each release raises the third segment and resets the fourth: `v0.1.0.0`, `v0.1.1.0`, `v0.1.2.0` and so on. The fourth segment is a build step for a hotfix.
 
-The app builds on upstream Muesli `v0.8.6` as its historical base, noted here once. Upstream Muesli is an ideas reference only and is never merged into the app source.
+The app builds on upstream `v0.8.6` as its historical base, noted here once. The upstream project is an ideas reference only and is never merged into the app source.
 
 ---
 
@@ -39,7 +39,7 @@ The app builds on upstream Muesli `v0.8.6` as its historical base, noted here on
 | [`v0.1.0.0.md`](./v0.1.0.0.md) | Skilled Transcriber v0.1.0.0, the Raycast redesign: Dark only, keyboard-first lists, an action panel on every screen and a new sidebar |
 | [`v0.1.1.0.md`](./v0.1.1.0.md) | Skilled Transcriber v0.1.1.0, public README and docs marketing, microphone bleed filtering and transcript repair, Models row fields, the Meeting now overlay, Today card action buttons, one merged meetings browser with people on every row, the chat in a compact separate window and call-end detection, split recording, item context menus, finished meetings folded in the Today band and a structured templates page: the root front page, screenshot library wiring, the stale-image check, rebranded docs, and the status column and Language and Precision chips on each Models row, and the full-window meeting prompt, plus the design system foundation: the shared search highlight, chart roles and warning tokens, `DESIGN.md`, one component folder per component and the extended catalog tests, and the Insights redesign with the bklit chart components and motion tokens, and the approved onboarding redesign: seven steps in six views at 800 by 560 with the Setup rail, model compare cards and download progress, shortcut keyboard preview, shared Permissions and Meetings view, live practice and Finish quick reference, and the sheets and global search wave: Granola export steps, All history and Search filters in global search, Meeting templates empty state, speaker cues, older meeting review identity and the cleanup, contact and pairing polish, and the meetings area design review: role-aware browser columns, title-first rows, the shared search highlight adoption, recording ownership, the shared Stats line and Privacy explanation, the empty library and the global search route, and the chat window redesign: fresh draft identity, docked and overlay settings, ranked slash search, Manage skills, the Terminal faces and the shared search highlight in chat |
 
-Changes from before the Raycast redesign are not listed here. They live in the history table of [`../fork/README.md`](../fork/README.md) and in the git log.
+Changes from before the Raycast redesign are not listed here. They live in the history table of [`../maintenance/README.md`](../maintenance/README.md) and in the git log.
 
 ---
 
@@ -60,6 +60,6 @@ Expected output: one `PASS` line per file and `fail=0` in the summary.
 | Resource | What it is |
 | --- | --- |
 | [`../README.md`](../README.md) | The app's front page |
-| [`../fork/README.md`](../fork/README.md) | The fork layer: the app features, markers and `fork.sh` |
-| [`../../changelog/README.md`](../../changelog/README.md) | The skill's own release notes |
+| [`../maintenance/README.md`](../maintenance/README.md) | The maintenance records: the app features, markers and `app.sh` |
+| [`../../sk-cli--skilled-transcriber/changelog/README.md`](../../sk-cli--skilled-transcriber/changelog/README.md) | The skill's own release notes |
 | [Skilled](https://github.com/MichelKerkmeester/skilled-agent-harness_spec-driven-loops) | The framework whose changelog standard these files follow |

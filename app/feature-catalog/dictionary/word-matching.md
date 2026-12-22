@@ -35,16 +35,16 @@ A multi-word entry only matches a window with the same number of words. Every wo
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 8: CustomWordMatcher scores word windows and writes the replacement text |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | `finalizeDictationTranscript` and `applyCustomWords` run the matcher on a dictation |
-| `muesli-native/sources/muesli-native-app/meeting-vocabulary.swift` | Shared | `MeetingVocabulary` runs the matcher on each meeting line |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 8: CustomWordMatcher scores word windows and writes the replacement text |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | `finalizeDictationTranscript` and `applyCustomWords` run the matcher on a dictation |
+| `native/sources/native-app/meeting-vocabulary.swift` | Shared | `MeetingVocabulary` runs the matcher on each meeting line |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/custom-word-matcher-tests.swift` | Automated test | Checks exact matches, fuzzy matches, phrase windows, punctuation and threshold cutoffs |
-| `muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift` | Automated test | Checks that a phrase spread over two merged segments matches on one line |
+| `native/tests/transcriber-tests/custom-word-matcher-tests.swift` | Automated test | Checks exact matches, fuzzy matches, phrase windows, punctuation and threshold cutoffs |
+| `native/tests/transcriber-tests/meeting-vocabulary-tests.swift` | Automated test | Checks that a phrase spread over two merged segments matches on one line |
 
 ---
 

@@ -23,7 +23,7 @@ The meeting view shows the notes under its "Notes" segment. The "Meeting summari
 
 When a recording stops, `MeetingSession` gathers the transcript, the participant names, the written notes and the captured screen context. It calls `summarize` with the selected note template. The transcript it passes is the one `SpeakerStopNaming` builds, so an applied name replaces a numbered label while a suggestion leaves the label generic. The saved transcript keeps its generic labels. `summaryInstructions` appends the template text to the instructions. `transcriptCap` shortens a long transcript when `meetingSummaryMaxTranscriptCharacters` holds a limit.
 
-The model returns markdown. `notesByRetainingManualNotes` adds a written note that the model left out under a "### Written notes" heading. When the transcript was shortened, muesli adds a final line that begins "> Summary made from a capped transcript:" and gives the number of characters that were not sent.
+The model returns markdown. `notesByRetainingManualNotes` adds a written note that the model left out under a "### Written notes" heading. When the transcript was shortened, Skilled Transcriber adds a final line that begins "> Summary made from a capped transcript:" and gives the number of characters that were not sent.
 
 A failed call saves notes that begin with "## Summary failed" and include the error text. The same notes hold the raw transcript under "## Raw Transcript" and, when the user typed any, the written notes under "### Written notes". The controller stores the result as the meeting's notes.
 
@@ -35,18 +35,18 @@ A failed call saves notes that begin with "## Summary failed" and include the er
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 201: MeetingSummaryClient builds the prompt and calls the chosen backend |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | Calls the summary client when a recording finishes |
-| `muesli-native/sources/muesli-native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName of `SpeakerStopNaming` builds the transcript the summary reads with the meeting's speaker names applied |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Saves the generated notes on the meeting record |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Shows the notes under the "Notes" segment of a meeting |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Holds the "Meeting summaries" section that chooses the backend and model |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 201: MeetingSummaryClient builds the prompt and calls the chosen backend |
+| `native/sources/native-app/meeting-session.swift` | Shared | Calls the summary client when a recording finishes |
+| `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName of `SpeakerStopNaming` builds the transcript the summary reads with the meeting's speaker names applied |
+| `native/sources/native-app/controller.swift` | Handler | Saves the generated notes on the meeting record |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Shows the notes under the "Notes" segment of a meeting |
+| `native/sources/native-app/settings-view.swift` | Handler | Holds the "Meeting summaries" section that chooses the backend and model |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks prompt building, retries, failure notes and manual note retention |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks prompt building, retries, failure notes and manual note retention |
 
 ---
 

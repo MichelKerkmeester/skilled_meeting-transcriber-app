@@ -35,20 +35,20 @@ The card's "Language" menu lists a system language entry and the locales that th
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/apple-speech-analyzer-backend.swift` | Shared | line 280: AppleSpeechAnalyzerTranscriber prepares locales, runs the system analyzer and accumulates results |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Draws the "Apple Speech" card and its "Language" menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows "Set in Models → Apple Speech" for the final transcript language |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Defines `BackendOption.appleSpeechAnalyzer` and `MeetingLiveCaptionBackend` |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `selectAppleSpeechLanguage` saves the chosen locale identifier |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the `apple_speech_language` setting |
-| `muesli-native/sources/muesli-native-app/meeting-streaming-partial-session.swift` | Shared | Builds the Apple Speech meeting engines with retained locale leases |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | Prepares and transcribes with Apple Speech and manages use leases |
+| `native/sources/native-app/apple-speech-analyzer-backend.swift` | Shared | line 280: AppleSpeechAnalyzerTranscriber prepares locales, runs the system analyzer and accumulates results |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "Apple Speech" card and its "Language" menu |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows "Set in Models → Apple Speech" for the final transcript language |
+| `native/sources/native-app/models.swift` | Shared | Defines `BackendOption.appleSpeechAnalyzer` and `MeetingLiveCaptionBackend` |
+| `native/sources/native-app/controller.swift` | Handler | `selectAppleSpeechLanguage` saves the chosen locale identifier |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `apple_speech_language` setting |
+| `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | Builds the Apple Speech meeting engines with retained locale leases |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Prepares and transcribes with Apple Speech and manages use leases |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/apple-speech-analyzer-backend-tests.swift` | Automated test | Checks `AppleSpeechTranscriptAccumulator` result handling, `AppleSpeechLanguageOption` locale rules and `AppleSpeechInitialReservationPolicy` |
+| `native/tests/transcriber-tests/apple-speech-analyzer-backend-tests.swift` | Automated test | Checks `AppleSpeechTranscriptAccumulator` result handling, `AppleSpeechLanguageOption` locale rules and `AppleSpeechInitialReservationPolicy` |
 
 ---
 

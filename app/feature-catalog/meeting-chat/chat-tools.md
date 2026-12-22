@@ -39,17 +39,17 @@ Attached files use a separate tool set. `read_document` returns metadata when pa
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chat-library-tools.swift` | Shared | line 147: ChatLibraryTools executes history search, read and SQL calls for one turn |
-| `muesli-native/sources/muesli-native-app/chat-history-sql.swift` | Handler | line 245: nameMeetingSpeakers writes the meeting's applied speaker names into the rows model SQL reads |
-| `muesli-native/sources/muesli-native-app/chat-document-tools.swift` | Shared | line 83: ChatDocumentTools reads and searches the documents attached to the turn |
-| `muesli-native/sources/muesli-native-app/meeting-chat-native-harness.swift` | Shared | Registers the document tools and adds the library guidance to the prompt |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | Creates the library and document tools when a request starts |
+| `native/sources/native-app/chat-library-tools.swift` | Shared | line 147: ChatLibraryTools executes history search, read and SQL calls for one turn |
+| `native/sources/native-app/chat-history-sql.swift` | Handler | line 245: nameMeetingSpeakers writes the meeting's applied speaker names into the rows model SQL reads |
+| `native/sources/native-app/chat-document-tools.swift` | Shared | line 83: ChatDocumentTools reads and searches the documents attached to the turn |
+| `native/sources/native-app/meeting-chat-native-harness.swift` | Shared | Registers the document tools and adds the library guidance to the prompt |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | Creates the library and document tools when a request starts |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/muesli-task-runner-tests.swift` | Automated test | Checks that ChatLibraryTools reads history classes and keeps issued handles bound to the session |
+| `native/tests/transcriber-tests/task-runner-tests.swift` | Automated test | Checks that ChatLibraryTools reads history classes and keeps issued handles bound to the session |
 
 ---
 

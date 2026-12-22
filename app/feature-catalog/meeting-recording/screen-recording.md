@@ -1,6 +1,6 @@
 ---
 title: "Screen recording of a meeting"
-description: "muesli records the meeting screen into a video file and writes the meeting audio into the same file."
+description: "Skilled Transcriber records the meeting screen into a video file and writes the meeting audio into the same file."
 trigger_phrases:
   - "screen recording of a meeting"
   - "record screen"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-muesli records the meeting screen into a video file and writes the meeting audio into the same file.
+Skilled Transcriber records the meeting screen into a video file and writes the meeting audio into the same file.
 
 A user chooses "Record Screen…" in the meeting view or the status bar menu and confirms a source. The clip is stored with the meeting.
 
@@ -35,18 +35,18 @@ A user chooses "Record Screen…" in the meeting view or the status bar menu and
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/screen-video-recorder.swift` | Shared | line 15: ScreenVideoRecorder writes the screen video and the meeting audio |
-| `muesli-native/sources/muesli-native-app/meeting-screen-recording-controller.swift` | Handler | line 152: requestRecording runs the permission check and the source picker |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8505: startMeetingScreenRecording connects the meeting audio sink |
-| `muesli-native/sources/muesli-native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the clips and the "Record Screen…" control |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 282: setScreenAudioSink forwards meeting samples to the video recorder |
-| `muesli-native/sources/muesli-core/meeting-video-audio.swift` | Shared | line 27: MeetingVideoAudioBuffer mixes microphone and system samples |
+| `native/sources/native-app/screen-video-recorder.swift` | Shared | line 15: ScreenVideoRecorder writes the screen video and the meeting audio |
+| `native/sources/native-app/meeting-screen-recording-controller.swift` | Handler | line 152: requestRecording runs the permission check and the source picker |
+| `native/sources/native-app/controller.swift` | Handler | line 8535: startMeetingScreenRecording connects the meeting audio sink |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the clips and the "Record Screen…" control |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 282: setScreenAudioSink forwards meeting samples to the video recorder |
+| `native/sources/transcriber-core/meeting-video-audio.swift` | Shared | line 27: MeetingVideoAudioBuffer mixes microphone and system samples |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-video-audio-tests.swift` | Automated test | Checks the timestamped mix in `MeetingVideoAudioBuffer` |
+| `native/tests/transcriber-tests/meeting-video-audio-tests.swift` | Automated test | Checks the timestamped mix in `MeetingVideoAudioBuffer` |
 
 ---
 

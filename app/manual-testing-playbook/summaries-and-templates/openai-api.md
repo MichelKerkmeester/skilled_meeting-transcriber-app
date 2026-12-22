@@ -19,8 +19,8 @@ This scenario selects OpenAI as the summary backend, saves an API key and regene
 Needs: recording, network-backend, api-key
 
 Preconditions:
-- Muesli is installed and open.
-- No OpenAI API key is stored in Muesli, so the **API Key** row reads **No API key configured** when **OpenAI** is selected.
+- Skilled Transcriber is installed and open.
+- No OpenAI API key is stored in Skilled Transcriber, so the **API Key** row reads **No API key configured** when **OpenAI** is selected.
 - An OpenAI API key is at hand.
 - This Mac has a working network connection.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.

@@ -3,13 +3,13 @@ title: "Update meeting notes"
 description: "The meetings update-notes command replaces the stored notes of one meeting with text supplied on standard input or in a file."
 trigger_phrases:
   - "update meeting notes"
-  - "muesli-cli meetings update-notes"
+  - "transcriber-cli meetings update-notes"
   - "replace meeting notes"
   - "meeting notes from a file"
 version: 1.0.0.0
 ---
 
-# Update meeting notes (muesli-cli meetings update-notes)
+# Update meeting notes (transcriber-cli meetings update-notes)
 
 ## 1. OVERVIEW
 
@@ -37,15 +37,15 @@ The command reads the meeting's applied speaker names and the fresh payload reso
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 567: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options and emits a fresh payload with the meeting's applied speaker names |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4366: updateMeetingNotes writes `formatted_notes` for the meeting row |
-| `muesli-native/sources/muesli-core/muesli-paths.swift` | Shared | line 22: postDataDidChange posts the local data-change notification after the write |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 583: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options and emits a fresh payload with the meeting's applied speaker names |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4366: updateMeetingNotes writes `formatted_notes` for the meeting row |
+| `native/sources/transcriber-core/paths.swift` | Shared | line 46: postDataDidChange posts the local data-change notification after the write |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Checks that `updateMeetingNotes` changes `formattedNotes` and keeps the meeting title |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `updateMeetingNotes` changes `formattedNotes` and keeps the meeting title |
 
 ---
 

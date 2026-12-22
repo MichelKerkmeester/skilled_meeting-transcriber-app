@@ -35,15 +35,15 @@ The diagnostics bundle is written only when its flag file exists, so this log fi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/system-diarization-failure-log.swift` | Shared | line 15: recordSystemDiarizationFailure writes one timestamped line for a failed system speaker labeling run |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | Reports the system speaker labeling failure and passes it to the recorder |
-| `muesli-native/sources/muesli-native-app/meeting-session-diagnostics.swift` | Shared | line 173: MeetingSessionDiagnostics carries the failure log helper as an extension |
+| `native/sources/native-app/system-diarization-failure-log.swift` | Shared | line 15: recordSystemDiarizationFailure writes one timestamped line for a failed system speaker labeling run |
+| `native/sources/native-app/meeting-session.swift` | Handler | Reports the system speaker labeling failure and passes it to the recorder |
+| `native/sources/native-app/meeting-session-diagnostics.swift` | Shared | line 173: MeetingSessionDiagnostics carries the failure log helper as an extension |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-session-diagnostics-tests.swift` | Automated test | Calls `recordSystemDiarizationFailure` with a temporary folder and checks the written line and its order |
+| `native/tests/transcriber-tests/meeting-session-diagnostics-tests.swift` | Automated test | Calls `recordSystemDiarizationFailure` with a temporary folder and checks the written line and its order |
 
 ---
 

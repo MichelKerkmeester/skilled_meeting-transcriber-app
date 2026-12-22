@@ -9,7 +9,7 @@
 // not physical microphone, model inference, networking or an external editor.
 import Foundation
 
-enum MuesliTelemetry {
+enum TranscriberTelemetry {
     struct Gate { var consentToken: String? { nil } }
     static let privacy = Gate()
     static func sendProductEvent(_ event: ProductAnalyticsEvent, token: String) { fatalError("Use injected sink") }

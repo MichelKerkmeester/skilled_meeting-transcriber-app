@@ -19,8 +19,8 @@ This scenario checks the browser-style zoom of the main window on a real Mac: a 
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open, and setup is finished, so the dashboard opens in place of the setup window.
-- Microphone and System Audio access are granted for muesli, shown under **Settings**, **General**, **Permissions**.
+- Skilled Transcriber is installed and open, and setup is finished, so the dashboard opens in place of the setup window.
+- Microphone and System Audio access are granted for Skilled Transcriber, shown under **Settings**, **General**, **Permissions**.
 - A meeting transcription model is ready under **Models**.
 - Open the **View** menu and note the **Zoom Level** line, so that Undo can return to it.
 - Under **System Settings**, **Keyboard**, **Text Input**, the input sources hold the US layout, one non-US layout such as German, and Japanese Romaji. Note which of them you added for this run.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-242
 - Feature Name: Main window zoom
 - Scenario Objective: A zoom scales the main window and nothing else, keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
-- Exact Prompt: `I want to make the muesli window larger and smaller like a web page, also while a meeting records.`
+- Exact Prompt: `I want to make the Skilled Transcriber window larger and smaller like a web page, also while a meeting records.`
 
 ### Exact Command Sequence
 
@@ -44,7 +44,7 @@ Preconditions:
 9. Switch to the US layout. Press Command-0, Command-=, Command-Shift-= and Command-minus, and read **View**, **Zoom Level** after each.
 10. Switch to the non-US layout. Press Command-0, then Command with the key that types `+`, then Command with the key that types `-`, and read **View**, **Zoom Level** after each.
 11. Press Command-= until **Zoom In** is greyed in the **View** menu. Then drag the window's corner to make it as small as it goes.
-12. Quit muesli from the menu bar menu, open it again and open the **View** menu.
+12. Quit Skilled Transcriber from the menu bar menu, open it again and open the **View** menu.
 
 ### Expected Signals
 
@@ -70,7 +70,7 @@ The verdict, one line of reason and which non-US layout was used. Copy no transc
 
 ### Failure Triage
 
-1. Click the muesli window once so it is frontmost, because the zoom shortcuts act through the menu of the frontmost app.
+1. Click the Skilled Transcriber window once so it is frontmost, because the zoom shortcuts act through the menu of the frontmost app.
 2. Read **View**, **Zoom Level**, because a shortcut at an end of the ladder does nothing on purpose.
 3. On the non-US layout, open the **View** menu and read the shortcut it shows, because macOS may map Command-+ to another key there.
 

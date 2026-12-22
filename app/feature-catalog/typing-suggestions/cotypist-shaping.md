@@ -41,19 +41,19 @@ The helper asks in two stages: the first word alone with `maxTokens` 4, then the
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/cotypist-shaper.swift` | Shared | line 15: CotypistShaper applies the first-word gate, the word limit and the trim rule |
-| `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Handler | Builds the thresholds per request and sets the token budget |
-| `muesli-native/sources/muesli-native-app/cotypist-engine.swift` | Shared | line 131: firstWordGate maps the frequency setting to a minimum first-word log-probability |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2062: CotypistSuggestionLength sets `maxWords` for each choice |
-| `cotypist-input-method/CotypistController.m` | Handler | Sends the first-word request and then the full one |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Draws the "Suggestion length" and "How often to suggest" rows |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares `cotypist_length` and `cotypist_frequency` in the shared catalog |
+| `native/sources/native-app/cotypist-shaper.swift` | Shared | line 15: CotypistShaper applies the first-word gate, the word limit and the trim rule |
+| `native/sources/native-app/cotypist-service.swift` | Handler | Builds the thresholds per request and sets the token budget |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | line 132: firstWordGate maps the frequency setting to a minimum first-word log-probability |
+| `native/sources/native-app/models.swift` | Shared | line 2060: CotypistSuggestionLength sets `maxWords` for each choice |
+| `native/sources/cotypist-input-method/CotypistController.m` | Handler | Sends the first-word request and then the full one |
+| `native/sources/native-app/settings-view.swift` | Handler | Draws the "Suggestion length" and "How often to suggest" rows |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares `cotypist_length` and `cotypist_frequency` in the shared catalog |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/cotypist-shaper-tests.swift` | Automated test | Covers the word limit and the gate from the two settings, the space rule and the complete-word rule |
+| `native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Covers the word limit and the gate from the two settings, the space rule and the complete-word rule |
 
 ---
 

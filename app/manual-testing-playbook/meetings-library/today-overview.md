@@ -19,7 +19,7 @@ This scenario checks the day overview as the merged meetings browser shows it. A
 Needs: recording, calendar-event
 
 Preconditions:
-- Muesli is open and reads the calendar that holds the fixture calendar event.
+- Skilled Transcriber is open and reads the calendar that holds the fixture calendar event.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and was made today.
 - The fixture calendar event starts 30 minutes from now. Create it if it is not there yet, with a disposable test URL that opens nothing real.
 - No meeting is recording.
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that the calendar holding the event is turned on under **Settings** > **Meetings**, since the line reads only the calendars muesli follows.
+1. Check that the calendar holding the event is turned on under **Settings** > **Meetings**, since the line reads only the calendars Skilled Transcriber follows.
 2. Check whether **Only show events with a meeting link** is on and the event has its video call link, since that switch hides events without one.
 3. Check whether a person filter chip sits beside the search field, since a person filter hides the line.
 4. Check the time zone of the Mac, since the line reads the local day.

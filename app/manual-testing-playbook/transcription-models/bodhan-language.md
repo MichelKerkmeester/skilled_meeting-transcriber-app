@@ -19,7 +19,7 @@ This scenario checks that the Bodhan language control follows the selected Bodha
 Needs: model-download
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
 - The variant shown in the **Bodhan Core** card and the variant shown in the **Bodhan Flex** card are downloaded and no download is running.
 - The dictation model is not a Bodhan model, so the **Bodhan Core** card offers **Set Active**.
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Read the **Dictation model** row. The **Bodhan language** row follows the model named there, not the card last clicked.
 2. Open the **Bodhan Core** card and read the **Precision** picker. Both entries are core models, so neither offers **Chhattisgarhi**.
-3. Quit and reopen Muesli and check whether the flex model still offers **Chhattisgarhi**.
+3. Quit and reopen Skilled Transcriber and check whether the flex model still offers **Chhattisgarhi**.
 
 ---
 

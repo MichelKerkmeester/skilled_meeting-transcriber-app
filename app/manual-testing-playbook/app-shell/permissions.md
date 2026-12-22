@@ -19,14 +19,14 @@ This scenario checks the permission rows in **General**: one row per system perm
 Needs: permission
 
 Preconditions:
-- Muesli is installed and open, and setup is finished.
-- At least one listed permission is still missing for muesli, so that one row shows a **Grant** button. **Screen Recording** is a usual one.
+- Skilled Transcriber is installed and open, and setup is finished.
+- At least one listed permission is still missing for Skilled Transcriber, so that one row shows a **Grant** button. **Screen Recording** is a usual one.
 - Note the state of each row before step 4, so that the run changes nothing.
 
 - Feature ID: MUE-193
 - Feature Name: Permissions settings
 - Scenario Objective: Each permission row reports its state, the arrow beside a row opens that permission pane in System Settings and the restart row offers a choice.
-- Exact Prompt: `I want to check which permissions muesli has and open the right System Settings pane for one that is missing.`
+- Exact Prompt: `I want to check which permissions Skilled Transcriber has and open the right System Settings pane for one that is missing.`
 
 ### Exact Command Sequence
 
@@ -36,8 +36,8 @@ Preconditions:
 4. Read the rows for **Microphone**, **Accessibility**, **Input Monitoring**, **Screen Recording** and **Calendars**.
 5. Move the pointer over the small arrow button at the end of one of those rows and read its tooltip.
 6. Click that arrow button.
-7. Quit System Settings, return to muesli and scroll to the last row of the section.
-8. Click **Restart muesli…** and then click **Later** in the alert that appears.
+7. Quit System Settings, return to Skilled Transcriber and scroll to the last row of the section.
+8. Click **Restart Skilled Transcriber…** and then click **Later** in the alert that appears.
 
 ### Expected Signals
 
@@ -45,8 +45,8 @@ Preconditions:
 - Step 4: each row shows either **Granted** with a small green dot or a **Grant** button, and the **Calendars** row shows **Grant** or **Open Settings**.
 - Step 5: the tooltip reads **Open in System Settings**.
 - Step 6: System Settings opens in front on the pane for that permission.
-- Step 7: the last row says **Already enabled access in System Settings? Restart muesli to apply permission changes.** and shows **Restart muesli…**.
-- Step 8: an alert titled **Restart muesli to apply permissions?** appears with the buttons **Restart muesli** and **Later**, and **Later** closes it without a restart.
+- Step 7: the last row says **Already enabled access in System Settings? Restart Skilled Transcriber to apply permission changes.** and shows **Restart Skilled Transcriber…**.
+- Step 8: an alert titled **Restart Skilled Transcriber to apply permissions?** appears with the buttons **Restart Skilled Transcriber** and **Later**, and **Later** closes it without a restart.
 
 ### Evidence
 
@@ -55,13 +55,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when every listed permission shows **Granted** or a **Grant** button, the arrow opens the pane for its own permission, and the last row offers a restart that **Later** can cancel.
-- FAIL when a row shows **Granted** while System Settings lists muesli as off, an arrow opens a different pane, or the restart row is missing.
+- FAIL when a row shows **Granted** while System Settings lists Skilled Transcriber as off, an arrow opens a different pane, or the restart row is missing.
 
 ### Failure Triage
 
 1. Compare one row against System Settings after step 6, because the rows read the system state rather than a stored copy.
-2. Come back to the **Permissions** section after System Settings and look again, because the section rereads the state when muesli becomes active.
-3. Quit and reopen muesli and look again, because macOS can keep reporting an old grant until the app restarts.
+2. Come back to the **Permissions** section after System Settings and look again, because the section rereads the state when Skilled Transcriber becomes active.
+3. Quit and reopen Skilled Transcriber and look again, because macOS can keep reporting an old grant until the app restarts.
 
 ---
 

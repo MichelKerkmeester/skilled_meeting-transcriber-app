@@ -2,7 +2,7 @@
 
 The one switch style of the app. Tier 1, a single component. Follows the platform switch contract through SwiftUI's `ToggleStyle` and Raycast's switch treatment.
 
-**Anatomy.** One slot, the toggle label, which stays visually hidden because every switch sits beside its own row label. The track is a capsule and the knob is a circle. The on track uses `MuesliTheme.toggleAccent`, which the theme sets to success green, and the off track uses `listBorder`. The knob is `textPrimary` white for the automatic sizes and `listAsh` for the compact off state.
+**Anatomy.** One slot, the toggle label, which stays visually hidden because every switch sits beside its own row label. The track is a capsule and the knob is a circle. The on track uses `TranscriberTheme.toggleAccent`, which the theme sets to success green, and the off track uses `listBorder`. The knob is `textPrimary` white for the automatic sizes and `listAsh` for the compact off state.
 
 **Variants and sizes.** One axis, `size`, with `automatic` and `compact`. `automatic` follows `controlSize`: mini is 30 by 18, small is 36 by 20 and regular is 44 by 24. `compact` is 26 by 15 for the Meetings stats line.
 
@@ -12,12 +12,12 @@ The one switch style of the app. Tier 1, a single component. Follows the platfor
 
 **Usage.**
 
-- Use `.toggleStyle(.muesliSwitch)` for every switch in the app.
-- Use `.toggleStyle(.muesliCompactSwitch)` for the small stats line switch.
+- Use `.toggleStyle(.transcriberSwitch)` for every switch in the app.
+- Use `.toggleStyle(.transcriberCompactSwitch)` for the small stats line switch.
 - Keep the native `.checkbox` style for a checkbox.
 - Never give a plain switch a hue other than the shared toggle accent.
 
-Swift: `MuesliSwitchStyle(size:)` and the `.muesliSwitch` and `.muesliCompactSwitch` shorthands in `design-system/atoms/muesli-switch-style.swift`.
+Swift: `TranscriberSwitchStyle(size:)` and the `.transcriberSwitch` and `.transcriberCompactSwitch` shorthands in `design-system/atoms/switch-style.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `MuesliSwitchStyle(size:)` and the `.muesliSwitch` and `.muesliCompactSwi
 
 ## Source
 
-- [`muesli-switch-style.swift`](../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-switch-style.swift)
+- [`switch-style.swift`](../../../native/sources/native-app/design-system/atoms/switch-style.swift)

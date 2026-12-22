@@ -2,7 +2,7 @@
 
 The reading-type sample notes card of the Templates Preview: a raised card that names an invented sample meeting, its date, attendee avatars and names, then Summary, numbered Decisions and checkbox Action items with owners and dates. Tier 1, a single component. Follows the Untitled UI card and list patterns on the app's own tokens.
 
-**Anatomy.** Slots in drawing order: the `title` in `title2`, the optional `date` with its calendar glyph, the `attendees` avatar stack drawn by the shared `MuesliDecorativeAvatarStack` reading part with the attendee names line, a hairline rule, the `summary` paragraph, the numbered `decisions`, and the `action items` rows with a check box, title, owner and due date. It sits on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
+**Anatomy.** Slots in drawing order: the `title` in `title2`, the optional `date` with its calendar glyph, the `attendees` avatar stack drawn by the shared `TranscriberDecorativeAvatarStack` reading part with the attendee names line, a hairline rule, the `summary` paragraph, the numbered `decisions`, and the `action items` rows with a check box, title, owner and due date. It sits on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
 
 **Variants and sizes.** No variant axis. Content comes from `SampleNotesContent`: the title, optional date, attendee list, summary, decision list and action items with optional owner and due date and a checked flag. One card width fills its column; type follows the app reading scale.
 
@@ -12,11 +12,11 @@ The reading-type sample notes card of the Templates Preview: a raised card that 
 
 **Usage.**
 
-- Use `MuesliSampleNotesPreview` in the Templates Preview mode to show sample notes in reading type.
-- Use `MuesliCard` for plain card chrome and `MuesliListRow` for one-line lists.
+- Use `TranscriberSampleNotesPreview` in the Templates Preview mode to show sample notes in reading type.
+- Use `TranscriberCard` for plain card chrome and `TranscriberListRow` for one-line lists.
 - Never show real meeting content in a sample card.
 
-Swift: `MuesliSampleNotesPreview(content:)` and `SampleNotesContent` in `design-system/molecules/muesli-sample-notes-preview.swift`.
+Swift: `TranscriberSampleNotesPreview(content:)` and `SampleNotesContent` in `design-system/molecules/sample-notes-preview.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliSampleNotesPreview(content:)` and `SampleNotesContent` in `design-
 
 ## Source
 
-- [`muesli-sample-notes-preview.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-sample-notes-preview.swift)
+- [`sample-notes-preview.swift`](../../../native/sources/native-app/design-system/molecules/sample-notes-preview.swift)

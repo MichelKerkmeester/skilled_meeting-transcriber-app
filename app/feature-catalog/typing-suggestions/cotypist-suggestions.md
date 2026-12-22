@@ -22,7 +22,7 @@ The user turns it on in the "Cotypist" section of Settings and meets the ghost t
 
 ## 2. HOW IT WORKS
 
-The input method sees each key first. After a space or one of the marks `.,;:!?)` it waits `kBoundaryDelay` and asks Muesli for a suggestion over a Unix socket named `cotypist.sock` in the app's support directory. Inside a word it waits for the pause set under "Pause before completing" instead. The reply appears as marked text after the caret. A plain Tab inserts all of it. Option-Right inserts its next word. Any other key clears the ghost and lets the key through.
+The input method sees each key first. After a space or one of the marks `.,;:!?)` it waits `kBoundaryDelay` and asks Skilled Transcriber for a suggestion over a Unix socket named `cotypist.sock` in the app's support directory. Inside a word it waits for the pause set under "Pause before completing" instead. The reply appears as marked text after the caret. A plain Tab inserts all of it. Option-Right inserts its next word. Any other key clears the ghost and lets the key through.
 
 `CotypistService` reads the text before the caret from the field itself when the app hands it over. When the app hands over nothing it uses the accessibility capture. When that capture holds an agent prompt box, a line that starts with `❯` and a space between two rule lines of at least ten box drawing characters, it uses the text of the box and up to 40 lines above it. It refuses before any model work when the app is on the quiet list. The same happens when the caret sits at the start of the field or when the selected model is not downloaded. While "Privacy mode" is on it answers nothing.
 
@@ -36,22 +36,22 @@ The input method sees each key first. After a space or one of the marks `.,;:!?)
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Handler | line 21: CotypistService answers each request, gates it and records the outcome |
-| `cotypist-input-method/CotypistController.m` | Handler | line 184: handleEvent waits for the boundary, draws the ghost and applies the accept keys |
-| `muesli-native/sources/muesli-native-app/cotypist-socket-server.swift` | Shared | line 14: CotypistSocketServer serves one JSON request per connection and checks the peer's signature |
-| `muesli-native/sources/muesli-native-app/cotypist-engine.swift` | Shared | Loads the model and returns the continuation with per-token log-probabilities |
-| `muesli-native/sources/muesli-native-app/cotypist-shaper.swift` | Shared | Turns a raw continuation into the text to show or a rejection |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1992: cotypistSettingsSection draws the switch, the key hints and the options |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Wires the config, the store and the screen capture gate into the service at launch |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | Stores suggestion outcomes and their timeline sessions |
-| `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 215: CotypistSuggestionEvent declares the recorded fields and the outcomes |
+| `native/sources/native-app/cotypist-service.swift` | Handler | line 21: CotypistService answers each request, gates it and records the outcome |
+| `native/sources/cotypist-input-method/CotypistController.m` | Handler | line 184: handleEvent waits for the boundary, draws the ghost and applies the accept keys |
+| `native/sources/native-app/cotypist-socket-server.swift` | Shared | line 14: CotypistSocketServer serves one JSON request per connection and checks the peer's signature |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | Loads the model and returns the continuation with per-token log-probabilities |
+| `native/sources/native-app/cotypist-shaper.swift` | Shared | Turns a raw continuation into the text to show or a rejection |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1992: cotypistSettingsSection draws the switch, the key hints and the options |
+| `native/sources/native-app/controller.swift` | Handler | Wires the config, the store and the screen capture gate into the service at launch |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | Stores suggestion outcomes and their timeline sessions |
+| `native/sources/transcriber-core/storage-models.swift` | Shared | line 215: CotypistSuggestionEvent declares the recorded fields and the outcomes |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/cotypist-history-tests.swift` | Automated test | Covers the outcome message, the sentence kept with an accepted suggestion and the settings refusal in a build without the helper |
-| `muesli-native/tests/muesli-tests/cotypist-shaper-tests.swift` | Automated test | Covers the half-typed word split and the screen text that reaches the model |
+| `native/tests/transcriber-tests/cotypist-history-tests.swift` | Automated test | Covers the outcome message, the sentence kept with an accepted suggestion and the settings refusal in a build without the helper |
+| `native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Covers the half-typed word split and the screen text that reaches the model |
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks the **Dictionary** table: the new word row, a saved word's 
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No word in the dictionary is spelled `vel more` and no word is spelled `Kestrelite`.
 - The **Dictionary suggestions** switch on the **Dictionary** page is off.
 
@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: a row for `Kestrelite` appears under the new word row, the new word row is empty again with the caret in **New word**, and the count label in the action bar counts the words. Note that count. A new install already lists the word `muesli`.
+- Step 2: a row for `Kestrelite` appears under the new word row, the new word row is empty again with the caret in **New word**, and the count label in the action bar counts the words. Note that count. A new install already lists the word `Skilled Transcriber`.
 - Step 3: a second row for `vel more` appears with `Velmoor` in its **Write as** cell and the count label is one higher than after step 2. This is your total. Every row shows its **Match** percent and band and its **Added** date without a click.
 - Step 4: the cell shows a field well while you type, Tab saves it with the toast `Saved Kestrelite` and the row then reads `Kestrel` in **Write as**. A `lantern` chip shows in the **Tags** cell of the `vel more` row and the filter chip menu lists `lantern (1)` under **Tag**.
 - Step 5: the `Kestrelite` row moves above the `vel more` row, **Added** shows an up arrow and the sort chip reads `Sort: Added, Oldest first`.
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click the clear button beside the filter chip, or choose **Clear filters** in its menu, and check that both rows are listed again.
-2. Quit and reopen Muesli, open **Dictionary** and check that both rows and the `lantern` chip are still there.
+2. Quit and reopen Skilled Transcriber, open **Dictionary** and check that both rows and the `lantern` chip are still there.
 3. Check that no other word in the dictionary carries the `lantern` tag, which would make the tag filter list more than one row.
 
 ---

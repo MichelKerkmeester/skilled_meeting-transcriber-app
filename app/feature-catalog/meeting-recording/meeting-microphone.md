@@ -1,6 +1,6 @@
 ---
 title: "Meeting microphone capture"
-description: "muesli records the meeting microphone on its own capture graph and follows the input route while the meeting runs."
+description: "Skilled Transcriber records the meeting microphone on its own capture graph and follows the input route while the meeting runs."
 trigger_phrases:
   - "meeting microphone capture"
   - "meeting microphone"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-muesli records the meeting microphone on its own capture graph and follows the input route while the meeting runs.
+Skilled Transcriber records the meeting microphone on its own capture graph and follows the input route while the meeting runs.
 
 The "Microphone" row in the Meetings settings pane chooses the input. "Automatic" follows the system default input.
 
@@ -35,17 +35,17 @@ When the system default input moves during a live recording, the recorder prepar
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
-| `muesli-native/sources/muesli-native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9191: installMeetingCapture creates the recorder and assigns the meeting input route |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the Meetings settings pane with its "Automatic" choice |
+| `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
+| `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
+| `native/sources/native-app/controller.swift` | Handler | line 9222: installMeetingCapture creates the recorder and assigns the meeting input route |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the Meetings settings pane with its "Automatic" choice |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/route-aware-meeting-mic-recorder-tests.swift` | Automated test | Exercises route handoffs and promotion on `RouteAwareMeetingMicRecorder` |
-| `muesli-native/tests/muesli-tests/meeting-capture-lifecycle-tests.swift` | Automated test | Runs a `RouteAwareMeetingMicRecorder` through pause and stop under the lifecycle |
+| `native/tests/transcriber-tests/route-aware-meeting-mic-recorder-tests.swift` | Automated test | Exercises route handoffs and promotion on `RouteAwareMeetingMicRecorder` |
+| `native/tests/transcriber-tests/meeting-capture-lifecycle-tests.swift` | Automated test | Runs a `RouteAwareMeetingMicRecorder` through pause and stop under the lifecycle |
 
 ---
 

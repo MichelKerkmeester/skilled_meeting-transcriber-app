@@ -35,19 +35,19 @@ An import counts entries whose `matching_threshold` sits outside the range in `a
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 67: thresholdRange holds the single range that CustomWord clamps to |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | `DictionaryMatchCell`, `DictionaryThresholdPopover` and `ThresholdSlider` read the range and round the percentage |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.stepped` moves a threshold by whole points inside the range |
-| `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | `decodeReportingAdjustments` counts the entries that sit outside the range |
-| `muesli-native/sources/muesli-native-app/dictionary-file-operations.swift` | Handler | `importDictionary` reports the adjusted count to the view |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 67: thresholdRange holds the single range that CustomWord clamps to |
+| `native/sources/native-app/dictionary-view.swift` | Handler | `DictionaryMatchCell`, `DictionaryThresholdPopover` and `ThresholdSlider` read the range and round the percentage |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.stepped` moves a threshold by whole points inside the range |
+| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | `decodeReportingAdjustments` counts the entries that sit outside the range |
+| `native/sources/native-app/dictionary-file-operations.swift` | Handler | `importDictionary` reports the adjusted count to the view |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/custom-word-matcher-tests.swift` | Automated test | Checks the bounds and that the constructor clamps a value |
-| `muesli-native/tests/muesli-tests/custom-word-dictionary-tests.swift` | Automated test | Checks that only values outside the range are counted |
-| `muesli-native/tests/muesli-tests/dictionary-file-operations-tests.swift` | Automated test | Checks the adjusted message in singular and plural |
+| `native/tests/transcriber-tests/custom-word-matcher-tests.swift` | Automated test | Checks the bounds and that the constructor clamps a value |
+| `native/tests/transcriber-tests/custom-word-dictionary-tests.swift` | Automated test | Checks that only values outside the range are counted |
+| `native/tests/transcriber-tests/dictionary-file-operations-tests.swift` | Automated test | Checks the adjusted message in singular and plural |
 
 ---
 

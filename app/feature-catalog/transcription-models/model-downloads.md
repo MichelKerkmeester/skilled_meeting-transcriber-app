@@ -36,16 +36,16 @@ Progress arrives as `ModelDownloadProgress` snapshots. `ModelDownloadPhase` runs
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/model-download-coordinator.swift` | Shared | line 273: ModelDownloadCoordinator runs one shared job per model and destination, resumes partial files and reports progress |
-| `muesli-native/sources/muesli-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelDownloader resolves the manifest and passes the destination and the progress handlers to the coordinator |
-| `muesli-native/sources/muesli-core/hugging-face-model-manifest-resolver.swift` | Shared | HuggingFaceModelManifestResolver turns a repository tree into a size-aware manifest |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | The model card shows the progress bar, the phase label and the "Pause" button |
+| `native/sources/transcriber-core/model-download-coordinator.swift` | Shared | line 273: ModelDownloadCoordinator runs one shared job per model and destination, resumes partial files and reports progress |
+| `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelDownloader resolves the manifest and passes the destination and the progress handlers to the coordinator |
+| `native/sources/transcriber-core/hugging-face-model-manifest-resolver.swift` | Shared | HuggingFaceModelManifestResolver turns a repository tree into a size-aware manifest |
+| `native/sources/native-app/models-view.swift` | Handler | The model card shows the progress bar, the phase label and the "Pause" button |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/model-download-coordinator-tests.swift` | Automated test | Suite "ModelDownloadCoordinator" checks manifest totals, path confinement, readable errors, resume and cancel behavior |
+| `native/tests/transcriber-tests/model-download-coordinator-tests.swift` | Automated test | Suite "ModelDownloadCoordinator" checks manifest totals, path confinement, readable errors, resume and cancel behavior |
 
 ---
 

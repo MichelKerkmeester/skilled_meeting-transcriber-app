@@ -4,7 +4,7 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 
 **Anatomy.** One slot, the `label`. The label keeps its own look, such as a scope chip, a sort chip or a quiet bar action, and the button adds the hit region, the accessibility label and the Opens a menu hint. The panel opens anchored below the button with the shared Menu panel presentation.
 
-**Variants and sizes.** One axis, `kind`, with the eight `MuesliButtonStyle.Kind` values. Nil keeps the label's own chrome, such as a chip, and a bar action passes `.quiet` so it hovers and presses like the plain buttons beside it. The size follows the label and the shared control height.
+**Variants and sizes.** One axis, `kind`, with the eight `TranscriberButtonStyle.Kind` values. Nil keeps the label's own chrome, such as a chip, and a bar action passes `.quiet` so it hovers and presses like the plain buttons beside it. The size follows the label and the shared control height.
 
 **States.** Rest, hover, pressed, focused, open and disabled come from the wrapped label and button style. While the panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
 
@@ -13,10 +13,10 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 **Usage.**
 
 - Use it for a filter chip, sort chip or bar action that opens the Menu panel.
-- Use `MuesliMenuButton` for a plain text pull-down with a chevron and `MuesliPopUpButton` for a closed choice control.
+- Use `TranscriberMenuButton` for a plain text pull-down with a chevron and `TranscriberPopUpButton` for a closed choice control.
 - Render a scope chip inside it rather than using a bare chip label as a click target.
 
-Swift: `MuesliPanelButton(title:sections:kind:label:)` in `muesli-item-context-menu.swift`.
+Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliPanelButton(title:sections:kind:label:)` in `muesli-item-context-m
 
 ## Source
 
-- [`muesli-item-context-menu.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

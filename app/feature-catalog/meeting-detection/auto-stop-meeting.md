@@ -51,24 +51,24 @@ The silence safety net needs both streams quiet past `call_end_silence_threshold
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-auto-stop-policy.swift` | Shared | line 176: MeetingAutoStopPolicy matches a candidate to the recorded source |
-| `muesli-native/sources/muesli-native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` builds the assertion target and the native source identity |
-| `muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift` | Shared | `MeetingCallEndPolicy` classifies the source and decides the end action |
-| `muesli-native/sources/muesli-native-app/meeting-end-signals.swift` | Shared | `MeetingEndSignalReader` reads the armed source signals only |
-| `muesli-native/sources/muesli-native-app/meeting-assertion-auto-stop.swift` | Shared | `MeetingAutoStopObserver` polls the call assertion and `MeetingAutoStopFacts` applies the grace periods |
-| `muesli-native/sources/muesli-native-app/meeting-silence-scanner.swift` | Shared | `MeetingSilenceAutoStopTracker` is the silence safety net for unreliable sources |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `handleCallEndDecision` and `syncMeetingAssertionAutoStop` wire the end paths to the recording |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the `meeting_auto_stop` toggle and the call-end settings rows |
-| `muesli-native/sources/muesli-native-app/settings-section-list.swift` | Handler | Shows the rows in the "Recording" section |
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | Draws the countdown, Keep recording, Stop now and the post-stop Undo notice |
+| `native/sources/native-app/meeting-auto-stop-policy.swift` | Shared | line 176: MeetingAutoStopPolicy matches a candidate to the recorded source |
+| `native/sources/native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` builds the assertion target and the native source identity |
+| `native/sources/native-app/meeting-call-end-policy.swift` | Shared | `MeetingCallEndPolicy` classifies the source and decides the end action |
+| `native/sources/native-app/meeting-end-signals.swift` | Shared | `MeetingEndSignalReader` reads the armed source signals only |
+| `native/sources/native-app/meeting-assertion-auto-stop.swift` | Shared | `MeetingAutoStopObserver` polls the call assertion and `MeetingAutoStopFacts` applies the grace periods |
+| `native/sources/native-app/meeting-silence-scanner.swift` | Shared | `MeetingSilenceAutoStopTracker` is the silence safety net for unreliable sources |
+| `native/sources/native-app/controller.swift` | Handler | `handleCallEndDecision` and `syncMeetingAssertionAutoStop` wire the end paths to the recording |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `meeting_auto_stop` toggle and the call-end settings rows |
+| `native/sources/native-app/settings-section-list.swift` | Handler | Shows the rows in the "Recording" section |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | Draws the countdown, Keep recording, Stop now and the post-stop Undo notice |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-auto-stop-policy-tests.swift` | Automated test | Exercises the observer, assertion patterns, room matching, policy decisions and the Slack huddle boundary |
-| `muesli-native/tests/muesli-tests/meeting-call-end-policy-tests.swift` | Automated test | Covers all eleven sources, the reliable and countdown paths, stale positives and tracked rechecks |
-| `muesli-native/tests/muesli-tests/meeting-silence-auto-stop-tests.swift` | Automated test | Covers the silence net threshold, pause, resume and Keep recording |
+| `native/tests/transcriber-tests/meeting-auto-stop-policy-tests.swift` | Automated test | Exercises the observer, assertion patterns, room matching, policy decisions and the Slack huddle boundary |
+| `native/tests/transcriber-tests/meeting-call-end-policy-tests.swift` | Automated test | Covers all eleven sources, the reliable and countdown paths, stale positives and tracked rechecks |
+| `native/tests/transcriber-tests/meeting-silence-auto-stop-tests.swift` | Automated test | Covers the silence net threshold, pause, resume and Keep recording |
 
 ---
 

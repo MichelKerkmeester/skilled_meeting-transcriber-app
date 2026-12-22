@@ -2,7 +2,7 @@
 
 A continuous slider with a track, fill, marks and thumb. Tier 1, a single component. Follows React Aria's Slider and Untitled UI's Slider.
 
-**Anatomy.** Slots: track, fill, marks and thumb. `MuesliSliderTrack` draws the rail and fill, the thumb sits at the current value and optional named marks sit at their values.
+**Anatomy.** Slots: track, fill, marks and thumb. `TranscriberSliderTrack` draws the rail and fill, the thumb sits at the current value and optional named marks sit at their values.
 
 **Variants and sizes.** No variant axis. Values set the range and step, marks name optional presets, and the selection binding holds the current value. One thickness and thumb size from the slider tokens.
 
@@ -13,9 +13,9 @@ A continuous slider with a track, fill, marks and thumb. Tier 1, a single compon
 **Usage.**
 
 - Use it for the folder browser icon size slider and the Dictionary threshold slider.
-- Use `MuesliSteppedSlider` for a small set of named steps.
+- Use `TranscriberSteppedSlider` for a small set of named steps.
 
-Swift: `MuesliSlider(...)` and `MuesliSliderTrack` in `muesli-slider.swift`.
+Swift: `TranscriberSlider(...)` and `TranscriberSliderTrack` in `slider.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliSlider(...)` and `MuesliSliderTrack` in `muesli-slider.swift`.
 
 ## Source
 
-- [`muesli-slider.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-slider.swift)
+- [`slider.swift`](../../../native/sources/native-app/design-system/molecules/slider.swift)

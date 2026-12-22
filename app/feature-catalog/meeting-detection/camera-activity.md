@@ -1,6 +1,6 @@
 ---
 title: "Camera activity detection"
-description: "muesli listens to the system camera devices and reports when any of them is running."
+description: "Skilled Transcriber listens to the system camera devices and reports when any of them is running."
 trigger_phrases:
   - "camera activity detection"
   - "camera in use"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-muesli listens to the system camera devices and reports when any of them is running.
+Skilled Transcriber listens to the system camera devices and reports when any of them is running.
 
 A person in a video call meets it as one of the signals that leads to a detected meeting.
 
@@ -25,7 +25,7 @@ A person in a video call meets it as one of the signals that leads to a detected
 
 The observer enumerates camera input streams through `kCMIOHardwarePropertyDevices` and adds a listener for `kCMIODevicePropertyDeviceIsRunningSomewhere` on every device. A second listener on the system object picks up cameras that are plugged in or removed. `isCameraActive` is true when any monitored device reports that it is running.
 
-The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` drops the camera while muesli is the app that owns it. `bestForegroundCameraApp` in the resolver returns nil unless the microphone is running too. `currentDetection` in `MeetingDetector` follows the same rule.
+The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` drops the camera while Skilled Transcriber is the app that owns it. `bestForegroundCameraApp` in the resolver returns nil unless the microphone is running too. `currentDetection` in `MeetingDetector` follows the same rule.
 
 ---
 
@@ -35,16 +35,16 @@ The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` dr
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/camera-activity-monitor.swift` | Shared | line 14: CameraActivityMonitor runs its observer on a serial queue and publishes the camera state on the main actor |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the camera signal that muesli owns |
-| `muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver needs the microphone for a camera app |
-| `muesli-native/sources/muesli-native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector ranks camera with microphone first |
+| `native/sources/native-app/camera-activity-monitor.swift` | Shared | line 14: CameraActivityMonitor runs its observer on a serial queue and publishes the camera state on the main actor |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the camera signal that Skilled Transcriber owns |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver needs the microphone for a camera app |
+| `native/sources/native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector ranks camera with microphone first |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/camera-activity-monitor-tests.swift` | Automated test | Checks that camera work stays off the main actor and stops cleanly |
+| `native/tests/transcriber-tests/camera-activity-monitor-tests.swift` | Automated test | Checks that camera work stays off the main actor and stops cleanly |
 
 ---
 

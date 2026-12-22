@@ -19,7 +19,7 @@ This scenario checks re-transcription of a completed meeting. It runs the saved 
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**. The default is **Never**, and a new transcription needs the saved audio. Note your value first.
 - A fixture recording of the fixture script exists in **Meetings**, it is completed and it kept its audio. Record the fixture script through the app after the setting above if the library has none.
 - A meeting transcription model is downloaded in **Models**.

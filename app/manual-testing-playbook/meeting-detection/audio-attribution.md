@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that muesli names the app whose process holds the microphone instead of naming a web page. It needs a desktop meeting app that can hold the microphone on its own, because a browser call is named from its address instead. A Mac without such an app cannot show this behavior by hand.
+This scenario checks that Skilled Transcriber names the app whose process holds the microphone instead of naming a web page. It needs a desktop meeting app that can hold the microphone on its own, because a browser call is named from its address instead. A Mac without such an app cannot show this behavior by hand.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that muesli names the app whose process holds the microphon
 Needs: permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
 - Zoom is installed and the macOS microphone request from Zoom is already answered, so Zoom can use the microphone.
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when Zoom is listed.
@@ -30,7 +30,7 @@ Preconditions:
 - Feature ID: MUE-062
 - Feature Name: App audio attribution
 - Scenario Objective: The detected meeting card carries the name of the desktop app that holds the microphone.
-- Exact Prompt: `I want muesli to name the app I am calling from, not just say that a call is going on.`
+- Exact Prompt: `I want Skilled Transcriber to name the app I am calling from, not just say that a call is going on.`
 
 ### Exact Command Sequence
 

@@ -1,6 +1,6 @@
 ---
 title: "Recording file format"
-description: "The Recording format setting chooses the file type of the meeting recording that muesli saves to disk, and the default WAV keeps the microphone and the system audio on separate channels."
+description: "The Recording format setting chooses the file type of the meeting recording that Skilled Transcriber saves to disk, and the default WAV keeps the microphone and the system audio on separate channels."
 trigger_phrases:
   - "recording file format"
   - "meeting recording format"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Recording format setting chooses the file type of the meeting recording that muesli saves to disk. In this fork the default is WAV (lossless), and a saved recording keeps the microphone and the system audio on separate channels. M4A still takes less space.
+The Recording format setting chooses the file type of the meeting recording that Skilled Transcriber saves to disk. In this fork the default is WAV (lossless), and a saved recording keeps the microphone and the system audio on separate channels. M4A still takes less space.
 
 The person sets it in the "Meetings" pane of Settings, under the "Recording" group. The row appears only when "Save meeting recording" is not "Never".
 
@@ -41,34 +41,34 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 56: MeetingRecordingFileFormat declares the saved audio formats |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 78: resolved falls back to WAV for an unknown value |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 259: writeMixedSamples interleaves the microphone and the system side for two channels |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 333: targetAACBitRatePerChannel asks for 64 kbps per channel |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 406: transcodeWAVToM4AAsync falls back to the preset export |
-| `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
-| `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 286: MeetingRecordingWriter opens the retained writer with two channels |
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 133: DiarizationPCMWindowReader averages or picks a channel before resampling |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2179: meetingRecordingFileFormat stores the choice and defaults to wav |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2943: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 654: recording_format exposes the format menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3383: settingsRow renders the "Recording format" menu |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10969: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 56: MeetingRecordingFileFormat declares the saved audio formats |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 78: resolved falls back to WAV for an unknown value |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 259: writeMixedSamples interleaves the microphone and the system side for two channels |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 333: targetAACBitRatePerChannel asks for 64 kbps per channel |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 406: transcodeWAVToM4AAsync falls back to the preset export |
+| `native/sources/native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
+| `native/sources/native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 286: MeetingRecordingWriter opens the retained writer with two channels |
+| `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
+| `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 133: DiarizationPCMWindowReader averages or picks a channel before resampling |
+| `native/sources/native-app/models.swift` | Shared | line 2177: meetingRecordingFileFormat stores the choice and defaults to wav |
+| `native/sources/native-app/models.swift` | Shared | line 2939: resolvedMeetingRecordingFileFormat resolves the stored value |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 654: recording_format exposes the format menu |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3383: settingsRow renders the "Recording format" menu |
+| `native/sources/native-app/controller.swift` | Handler | line 11001: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/wav-writer-channel-tests.swift` | Automated test | Checks the stereo header and that repair keeps only whole stereo frames |
-| `muesli-native/tests/muesli-tests/meeting-recording-stereo-writer-tests.swift` | Automated test | Checks the interleave, the pause padding, the mono average and the stereo file |
-| `muesli-native/tests/muesli-tests/meeting-recording-aac-bitrate-tests.swift` | Automated test | Checks the chosen AAC rates and the two-channel M4A |
-| `muesli-native/tests/muesli-tests/meeting-recording-format-default-tests.swift` | Automated test | Checks the WAV default, a stored M4A choice and the round trip |
-| `muesli-native/tests/muesli-tests/meeting-recording-channel-tests.swift` | Automated test | Checks the mono chunk reader and the diarization reader for a chosen channel |
-| `muesli-native/tests/muesli-tests/meeting-recording-writer-tests.swift` | Automated test | Checks that a WAV publication repairs the header and keeps invalid sources |
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the stored format and the resolved fallback |
+| `native/tests/transcriber-tests/wav-writer-channel-tests.swift` | Automated test | Checks the stereo header and that repair keeps only whole stereo frames |
+| `native/tests/transcriber-tests/meeting-recording-stereo-writer-tests.swift` | Automated test | Checks the interleave, the pause padding, the mono average and the stereo file |
+| `native/tests/transcriber-tests/meeting-recording-aac-bitrate-tests.swift` | Automated test | Checks the chosen AAC rates and the two-channel M4A |
+| `native/tests/transcriber-tests/meeting-recording-format-default-tests.swift` | Automated test | Checks the WAV default, a stored M4A choice and the round trip |
+| `native/tests/transcriber-tests/meeting-recording-channel-tests.swift` | Automated test | Checks the mono chunk reader and the diarization reader for a chosen channel |
+| `native/tests/transcriber-tests/meeting-recording-writer-tests.swift` | Automated test | Checks that a WAV publication repairs the header and keeps invalid sources |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the stored format and the resolved fallback |
 
 ---
 

@@ -21,9 +21,9 @@ Design wave check: with no dictation yet, the page hides counts, filters and for
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A local dictation model is downloaded from **Models**.
-- Microphone and Accessibility are granted to muesli in System Settings.
+- Microphone and Accessibility are granted to Skilled Transcriber in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
 - TextEdit is open with an empty document.
 

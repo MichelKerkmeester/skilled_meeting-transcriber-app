@@ -32,4 +32,4 @@ Skilled Transcriber is a native macOS app for private meeting transcription and 
 
 ## Release notes
 
-The skill changes are listed in the [skill changelog](changelog/README.md). The app changes are listed in the [app changelog](app/changelog/README.md). The feature catalog in [app/feature-catalog/feature-catalog.md](app/feature-catalog/feature-catalog.md) describes what the app does today.
+The skill changes are listed in the [skill changelog](sk-cli--skilled-transcriber/changelog/README.md). The app changes are listed in the [app changelog](app/changelog/README.md). The feature catalog in [app/feature-catalog/feature-catalog.md](app/feature-catalog/feature-catalog.md) describes what the app does today.

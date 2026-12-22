@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Pause media during dictation pauses media that is already playing on the speakers when a dictation starts and resumes it when the dictation ends.
 
-The user meets it in Settings, and it acts when music or a video plays while muesli records a dictation.
+The user meets it in Settings, and it acts when music or a video plays while Skilled Transcriber records a dictation.
 
 ---
 
@@ -35,14 +35,14 @@ The controller asks `nowPlayingPlaybackState` on `MediaPlaybackClient` before it
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/media-playback-controller.swift` | Shared | line 46: MediaPlaybackController decides when to toggle playback and how to restore it |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `pause_media` toggle writes `pauseMediaDuringDictation` |
+| `native/sources/native-app/media-playback-controller.swift` | Shared | line 46: MediaPlaybackController decides when to toggle playback and how to restore it |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `pause_media` toggle writes `pauseMediaDuringDictation` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/media-playback-controller-tests.swift` | Automated test | Drives `beginDictationMediaPause` and `restoreDictationMediaPause` with a fake client for the playing, paused, unknown and headphone cases |
+| `native/tests/transcriber-tests/media-playback-controller-tests.swift` | Automated test | Drives `beginDictationMediaPause` and `restoreDictationMediaPause` with a fake client for the playing, paused, unknown and headphone cases |
 
 ---
 

@@ -19,10 +19,10 @@ This scenario checks the "Granite Speech 4.1" model listed under the **Dictation
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open on macOS 15 or later.
+- Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - The **Granite Speech 4.1** row under **Dictation · Experimental** offers **Download** in its pane.
-- The MLX shader library is present: `mlx.metallib` sits in `~/.cache/muesli/models/mlx-speech/`.
+- The MLX shader library is present: `mlx.metallib` sits in `~/.cache/transcriber/models/mlx-speech/`.
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**, and the fixture recording kept its audio.
 - The fixture recording of the fixture script is completed in **Meetings**.
 - The Mac has a working internet connection and about 4.6 GB of free disk space.
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that `mlx.metallib` sits in `~/.cache/muesli/models/mlx-speech/` or that `MUESLI_MLX_METALLIB` names a file. Its absence is a skip, not a failure.
+1. Check that `mlx.metallib` sits in `~/.cache/transcriber/models/mlx-speech/` or that `TRANSCRIBER_MLX_METALLIB` names a file. Its absence is a skip, not a failure.
 2. Check **Models** for the **Granite Speech 4.1** card and its **Downloaded** badge.
 3. Check the strip message. A shader message with the library present points to a library that does not match MLX 0.32.
 4. Check that the fixture recording kept its audio and play it to hear speech.
@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example `mlx.metallib` does not sit in `~/.cache/muesli/models/mlx-speech/` and `MUESLI_MLX_METALLIB` names no file, so both MLX models refuse with the shader message.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example `mlx.metallib` does not sit in `~/.cache/transcriber/models/mlx-speech/` and `TRANSCRIBER_MLX_METALLIB` names no file, so both MLX models refuse with the shader message.
 - Undo: choose **Parakeet Unified** in the **Final transcript** menu, then click the **Granite Speech 4.1** row under **Dictation · Experimental**, click **Delete** in the pane and confirm **Delete**.
 
 ---

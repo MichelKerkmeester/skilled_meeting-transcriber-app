@@ -19,7 +19,7 @@ This scenario checks where a live transcript line ends when a person speaks for 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - The fixture script is in front of you, so you can read without a pause.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Meetings** in the sidebar.
+1. Open Skilled Transcriber and click **Meetings** in the sidebar.
 2. Press Command-N on the **Meetings** list and wait until the header shows a running timer.
 3. Click **Live**.
 4. Read `Then we keep the Kestrelite frames and drop the painted glass` aloud slowly, so the reading lasts about seven seconds.

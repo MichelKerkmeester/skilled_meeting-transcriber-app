@@ -494,16 +494,16 @@ Example Component Prompts:
 }
 ```
 
-## Muesli extension
+## Skilled Transcriber extension
 
-> This section is not part of the measured Raycast Style Reference. muesli added it on 2026-12-11, with the operator's permission to extend the palette "if it fits raycast". Everything above this heading is the reference as captured.
+> This section is not part of the measured Raycast Style Reference. Skilled Transcriber added it on 2026-12-11, with the operator's permission to extend the palette "if it fits raycast". Everything above this heading is the reference as captured.
 
-muesli is a desktop app with live, status and destructive states that a marketing page does not have. Raycast's own macOS app marks those with a small rationed set of colors on an otherwise achromatic interface, and muesli does the same. The interface stays overwhelmingly gray: a color marks meaning, never a plain control. `design-system/styles/mapping.md` section 4 is the ledger of every color the app draws and its role.
+Skilled Transcriber is a desktop app with live, status and destructive states that a marketing page does not have. Raycast's own macOS app marks those with a small rationed set of colors on an otherwise achromatic interface, and Skilled Transcriber does the same. The interface stays overwhelmingly gray: a color marks meaning, never a plain control. `design-system/styles/mapping.md` section 4 is the ledger of every color the app draws and its role.
 
-| Name | Value | Token | Origin | Role in muesli |
+| Name | Value | Token | Origin | Role in Skilled Transcriber |
 |------|-------|-------|--------|----------------|
 | Coral Pulse | `#ff6363` | `--color-coral-pulse` | Raycast | Recording and live state, the one key highlight, destructive actions; dark ink labels on a coral fill |
-| Signal Amber | `#ffc531` | `--color-signal-amber` | Muesli extension | Transcribing, processing, warnings and notices that need input |
+| Signal Amber | `#ffc531` | `--color-signal-amber` | Skilled Transcriber extension | Transcribing, processing, warnings and notices that need input |
 | Success Green | `#59d499` | `--color-success-green` | Raycast wash, status role added | Done, connected, installed and granted states, and the track of a switch that is on |
 | Info Blue | `#56c2ff` | `--color-info-blue` | Raycast wash, status role added | Agent activity on screen: the computer-use cursor and its pill edge. An available update: the "Update" chip and update notice of the Models page |
 
@@ -516,9 +516,9 @@ Rules for the extension:
 
 ### Warm surface ladder
 
-Raycast's Void Black read as too deep and hard to read in the app, so muesli tints the whole surface ladder warm, a little darker than `#141110`, and on the operator's later ask every step moved down two more levels per channel. Each surface keeps its step in Raycast's ladder. The sidebar sits on the page step, separated from the page only by the list hairline, because on the deepest step its warmth could not be seen. Text, Mist, Iron, Ash, Slate, coral and the status colors do not change.
+Raycast's Void Black read as too deep and hard to read in the app, so Skilled Transcriber tints the whole surface ladder warm, a little darker than `#141110`, and on the operator's later ask every step moved down two more levels per channel. Each surface keeps its step in Raycast's ladder. The sidebar sits on the page step, separated from the page only by the list hairline, because on the deepest step its warmth could not be seen. Text, Mist, Iron, Ash, Slate, coral and the status colors do not change.
 
-| Surface | Raycast | muesli | Role in muesli |
+| Surface | Raycast | Skilled Transcriber | Role in Skilled Transcriber |
 |---------|---------|--------|----------------|
 | Window | Void Black `#040506` | `#0b0908` | The window behind the columns and the recessed wells set into a page (`backgroundDeep`) |
 | Page and sidebar | Ink `#07080a` | `#0f0d0b` | The page, and the sidebar column beside it behind the list hairline (`backgroundBase`). The sidebar's hover and selected pills keep the hover and selected steps |

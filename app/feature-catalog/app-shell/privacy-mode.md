@@ -21,7 +21,7 @@ The user meets the control in the gray line under the Meetings search field, on 
 
 ## 2. HOW IT WORKS
 
-Turning the control on calls `setPrivateMode`. That updates `ContentPrivacy`, stores `muesli.privateMode` in UserDefaults, clears temporary chat state and tells the Cotypist service that the privacy state changed.
+Turning the control on calls `setPrivateMode`. That updates `ContentPrivacy`, stores `transcriber.privateMode` in UserDefaults, clears temporary chat state and tells the Cotypist service that the privacy state changed.
 
 While `ContentPrivacy` is enabled, `beginWrite` rejects new writes from captured sessions with `Failure.ephemeralContent`. `mayLogContent` turns false, so log descriptions drop content. The notice under that line says only meetings and their recordings are saved. It adds that Cotypist is paused.
 
@@ -35,17 +35,17 @@ The control's help text notes that switching clears temporary chats. It also say
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/content-privacy.swift` | Shared | line 8: ContentPrivacy enforces local content retention |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 23: privateModeDefinition defines the Privacy mode control |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Handler | line 76: MuesliPrivacyControl renders the Privacy control in the Meetings gray line |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Handler | line 123: MuesliPrivacyNote renders the notice under the line |
-| `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Shared | line 48: privacyChanged clears captured text and cancels suggestion work |
+| `native/sources/transcriber-core/content-privacy.swift` | Shared | line 8: ContentPrivacy enforces local content retention |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 23: privateModeDefinition defines the Privacy mode control |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | line 76: TranscriberPrivacyControl renders the Privacy control in the Meetings gray line |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | line 123: TranscriberPrivacyNote renders the notice under the line |
+| `native/sources/native-app/cotypist-service.swift` | Shared | line 48: privacyChanged clears captured text and cancels suggestion work |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/content-privacy-tests.swift` | Automated test | Covers session revocation, refused writes, private chat storage and the privacy mode retention rules |
+| `native/tests/transcriber-tests/content-privacy-tests.swift` | Automated test | Covers session revocation, refused writes, private chat storage and the privacy mode retention rules |
 
 ---
 

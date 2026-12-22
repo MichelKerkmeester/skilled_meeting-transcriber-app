@@ -19,7 +19,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Open `muesli-design-system.html` in a browser. It is a visual reference of the one Dark appearance. It loads the repository’s bundled Inter fonts locally; no remote font service is used. The **Dashboard & Notch Patterns** section records the UI work in PR #584, updated October 8, 2026.
+Open `design-system.html` in a browser. It is a visual reference of the one Dark appearance. It loads the repository’s bundled Inter fonts locally; no remote font service is used. The **Dashboard & Notch Patterns** section records the UI work in PR #584, updated October 8, 2026.
 
 For a local preview:
 
@@ -27,19 +27,19 @@ For a local preview:
 python3 -m http.server 8767 --bind 127.0.0.1
 ```
 
-Then open [the local preview](http://127.0.0.1:8767/design-system/muesli-design-system.html#typography).
+Then open [the local preview](http://127.0.0.1:8767/design-system/design-system.html#typography).
 
 ---
 
 ## 2. STYLE REFERENCE
 
-Skilled Transcriber is Dark only, and Dark follows one measured Style Reference, Raycast. The reference, with its source page, sits in [`styles/raycast/`](./styles/raycast/), and [`styles/mapping.md`](./styles/mapping.md) maps every token to its `MuesliTheme` role, with the text hierarchy, the accent decision, the contrast table and a ledger of every Raycast rule as applied, adapted or not applied. Read the mapping before choosing a color, radius or depth. `MuesliModeStyleTests` reads its role map and fails when a theme value drifts from it, so a changed value changes the map in the same commit. The Light, Follow System and Ultra Dark modes and their Granola and Warp references were removed.
+Skilled Transcriber is Dark only, and Dark follows one measured Style Reference, Raycast. The reference, with its source page, sits in [`styles/raycast/`](./styles/raycast/), and [`styles/mapping.md`](./styles/mapping.md) maps every token to its `TranscriberTheme` role, with the text hierarchy, the accent decision, the contrast table and a ledger of every Raycast rule as applied, adapted or not applied. Read the mapping before choosing a color, radius or depth. `TranscriberModeStyleTests` reads its role map and fails when a theme value drifts from it, so a changed value changes the map in the same commit. The Light, Follow System and Ultra Dark modes and their Granola and Warp references were removed.
 
 ---
 
 ## 3. TOKEN TIERS
 
-The theme has three tiers. `MuesliPalette` holds the raw values, `MuesliTheme` names what each one means, and a component's own `Tokens` or `Metrics` enum holds its local sizes. A screen reads the semantic roles only. A raw hex value lives once, in the palette, and [`styles/mapping.md`](./styles/mapping.md) section 8 records the arrangement, the two rules that keep the tiers apart, and the pane-title, control-height, hairline and icon roles the audit found missing.
+The theme has three tiers. `TranscriberPalette` holds the raw values, `TranscriberTheme` names what each one means, and a component's own `Tokens` or `Metrics` enum holds its local sizes. A screen reads the semantic roles only. A raw hex value lives once, in the palette, and [`styles/mapping.md`](./styles/mapping.md) section 8 records the arrangement, the two rules that keep the tiers apart, and the pane-title, control-height, hairline and icon roles the audit found missing.
 
 [`tokens/tokens.json`](./tokens/tokens.json) publishes the same tokens in the W3C design tokens format, laid out as three Figma variable collections: Primitives, Roles and Metrics. Roles alias their primitive, and a translucent or derived role carries its resolved value. Lengths are at actual size, because Figma has no zoom. Swift stays the source: `DesignTokenExportTests` builds the file from the theme the app resolves and fails when the committed file differs, printing the command that regenerates it. So a theme change and its token change land in one commit, as the role map does. No Figma file exists yet, so nothing imports it today.
 
@@ -48,10 +48,10 @@ The theme has three tiers. `MuesliPalette` holds the raw values, `MuesliTheme` n
 ## 4. CURRENT VISUAL LANGUAGE
 
 Inter is the app-wide text family, as the Raycast Style Reference sets it.
-Use `MuesliTheme.font` and semantic typography helpers in SwiftUI; use
+Use `TranscriberTheme.font` and semantic typography helpers in SwiftUI; use
 `AppFonts` in AppKit. This includes onboarding, chat, settings and auxiliary
-surfaces. Phosphor icons draw as SwiftUI vectors through `MuesliIcon` and its stored-name
-wrapper `MuesliStoredIcon`. Code retains a system monospaced font, and rendered answers draw
+surfaces. Phosphor icons draw as SwiftUI vectors through `TranscriberIcon` and its stored-name
+wrapper `TranscriberStoredIcon`. Code retains a system monospaced font, and rendered answers draw
 inline code through the 14 point monospaced `inlineCode` role. The bundled regular,
 medium, semibold, bold, italic and bold italic faces use shared registration and caching,
 never per-render I/O.
@@ -83,26 +83,26 @@ in the steps 67, 75, 80, 90, 100, 110, 125, 150, 175 and 200 percent. The
 level is local presentation, kept in UserDefaults under `dashboard.zoom.v1`.
 
 Every size in the tables above is a rem token: a base value in points at 100
-percent, multiplied by the zoom factor. `MuesliMetrics` holds the type,
-spacing, corner and reading-width tokens once, and `MuesliTheme` reads them
-through `MuesliMetrics.live`. At 100 percent the factor is exactly 1, so every
+percent, multiplied by the zoom factor. `TranscriberMetrics` holds the type,
+spacing, corner and reading-width tokens once, and `TranscriberTheme` reads them
+through `TranscriberMetrics.live`. At 100 percent the factor is exactly 1, so every
 token keeps its listed value bit for bit.
 
-- Use the theme tokens and `MuesliTheme.font(size:)`; they already scale.
+- Use the theme tokens and `TranscriberTheme.font(size:)`; they already scale.
   Wrap any other point literal of a main window view in `rem(_:)`, and never
   wrap a token or a theme font size a second time.
 - Do not scale hairlines (0.5 and 1 point), opacities, durations, counts or
   weights. `rem` is for lengths only.
-- Use `MuesliTheme.textStyle(_:)` for a system text style and
-  `MuesliTheme.controlSize(_:)` for a native control, which steps through the
+- Use `TranscriberTheme.textStyle(_:)` for a system text style and
+  `TranscriberTheme.controlSize(_:)` for a native control, which steps through the
   control sizes instead of scaling.
 - Compare a layout breakpoint in unzoomed points: scale the threshold with
   `rem`, as a CSS media query in rem would.
 - The menu bar menu, the notch, the floating indicators, the floating
   transcript panel and the permission guides stay at 100 percent. Their hosts
-  set `muesliZoomExempt`, and shared controls inside them read
-  `MuesliMetrics.fixed`. The Insights share card always renders with
-  `MuesliTheme.fixed`, so its exported image does not change with the zoom.
+  set `transcriberZoomExempt`, and shared controls inside them read
+  `TranscriberMetrics.fixed`. The Insights share card always renders with
+  `TranscriberTheme.fixed`, so its exported image does not change with the zoom.
 - A zoom change must not rebuild a view: drafts, scroll offsets, open sheets,
   focus, IME composition and undo survive it.
 - The main window minimum is 520 by 600 points at 100 percent and grows with
@@ -112,7 +112,7 @@ token keeps its listed value bit for bit.
 ### Icons
 
 The app draws its glyphs as **Phosphor** artwork (Phosphor Icons 2.1.1, `@phosphor-icons/core`
-subset) in the SwiftUI vector form generated in `ai-elements-swift`. A Phosphor frame is
+subset) in the SwiftUI vector form generated in the design system atom `phosphor-icon.swift`. A Phosphor frame is
 **1.2 times** the SF point size it replaces, so the four semantic roles carry the optical
 size directly: `glyphSmall` 14 (menus, actions panel, list rows, badges), `glyphMedium` 16
 (sidebar, toolbar buttons, fields), `glyphLarge` 20 (headers, chat header, sheet titles)
@@ -127,7 +127,7 @@ is decorative by default and an icon-only control carries its own accessibility 
 glyph that carries meaning on its own, such as a warning mark beside a title, passes its
 `label` to the icon, as Radix's Accessible Icon does, because a label chained after a hidden
 glyph is never read. A glyph in the label of an AppKit-drawn menu goes through
-`MuesliTheme.menuLabelSymbol(_:ink:)`, which inks it in the label's colour role, because the
+`TranscriberTheme.menuLabelSymbol(_:ink:)`, which inks it in the label's colour role, because the
 menu button ignores the label's foreground style: `onAccent` on an accent split button,
 `accentText` beside accent text and secondary text otherwise.
 
@@ -150,7 +150,7 @@ Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native contr
 Reference: Phosphor Icons 2.1.1 for the artwork and its Bold, Fill and Regular weight
 system, with Untitled UI's Button and Badge leading-icon slots for how a glyph composes
 inside a control. The generator, the pinned subset manifest and the translation table are
-described in `ai-elements-swift/scripts/README.md` and the icon mapping.
+described in `scripts/generate_icons.py` and the icon mapping.
 
 ### Settings and copy
 
@@ -177,9 +177,9 @@ other page. The page draws its own section navigation row and a search over ever
 setting and shortcut, and it keeps section back and forward history through
 `SettingsSectionHistory`. The parts live in `settings-page.swift` (`SettingsPageView`,
 `SettingsTab`, `SettingsSectionHistory`, `SettingsWindowSearch`) and
-`muesli-toolbar-tabs.swift` (`MuesliToolbarTabs`, `MuesliToolbarTabButton`,
-`MuesliToolbarTab`), and the visual reference is the **Settings Page and Section
-Navigation** entry in `muesli-design-system.html`. The tab list follows Untitled
+`toolbar-tabs.swift` (`TranscriberToolbarTabs`, `TranscriberToolbarTabButton`,
+`TranscriberToolbarTab`), and the visual reference is the **Settings Page and Section
+Navigation** entry in `design-system.html`. The tab list follows Untitled
 UI's Tabs in its `button-gray` type, with React Aria's keys and Radix's part
 split. Nothing from the references' CSS crosses over: every value is a theme role
 or a `rem` step.
@@ -201,7 +201,7 @@ or a `rem` step.
   - [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs)
     gives the part split and Home and End, which move to the first or last tab and
     open it. Its Root, List, Trigger and Content map to `SettingsWindowContent`,
-    `MuesliToolbarTabs`, `MuesliToolbarTabButton` and the open page.
+    `TranscriberToolbarTabs`, `TranscriberToolbarTabButton` and the open page.
 
 - **Window.** 940 by 640 points at 100 percent on `backgroundBase`, the toolbar
   on `backgroundDeep` behind a `listHairline`. It follows the main window's zoom,
@@ -209,11 +209,11 @@ or a `rem` step.
   Minimize and zoom are dimmed, and it centres on the screen of the window in front.
 - **Open and close.** Command-comma, the app menu, the menu bar menu, the
   sidebar's Settings row and every deep link open it through one route,
-  `MuesliController.openSettings(_:anchor:source:)`. It reopens on the last tab,
+  `TranscriberController.openSettings(_:anchor:source:)`. It reopens on the last tab,
   kept under `settings.window.tab.v1`. Escape or Command-W closes it, through the
   responder chain, so a page that takes Escape first keeps it: the shortcut
   recorder cancels a recording and a list clears its own search.
-- **Tab list.** `MuesliToolbarTabs`: an icon over an 11 point label per tab, at
+- **Tab list.** `TranscriberToolbarTabs`: an icon over an 11 point label per tab, at
   least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and
   `backgroundHover` under the pointer at `cornerMedium`. Every label is medium,
   so selection never shifts the width. The open tab reads `textPrimary` and the
@@ -222,7 +222,7 @@ or a `rem` step.
   list wraps at its ends. While the list holds the keyboard focus, the open tab
   draws a 2 point `accent` ring. VoiceOver reads the name, "Tab 3 of 8" and any
   badge, with the selected trait on the open tab.
-- **Badges.** `MuesliToolbarTab.Badge`: `.count` is an 11 point semibold number on a
+- **Badges.** `TranscriberToolbarTab.Badge`: `.count` is an 11 point semibold number on a
   `surfacePrimary` capsule with the tag chip's `listBorder` edge, at least as wide
   as it is tall, just past the glyph's top corner, the hits a search found on that
   tab. The edge keeps the capsule readable on the toolbar and on the open tab's
@@ -232,7 +232,7 @@ or a `rem` step.
 - **Search.** The field at the section navigation's trailing edge, 190 points on
   `surfacePrimary` at `cornerMedium`, searches the settings index and the
   Shortcuts table at once. The results list matching settings with their live
-  controls, then matching shortcuts with the same `MuesliKeyCap` the Shortcuts
+  controls, then matching shortcuts with the same `TranscriberKeyCap` the Shortcuts
   table draws. A found row's text lines up with the form's 22 point inset. With
   no hit the list reads "No matching settings or shortcuts". Command-F focuses
   this field while the Settings page is open in the main window. Return opens the
@@ -299,7 +299,7 @@ title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
 through the Phosphor Icon like everywhere else. Do not use the platform's default empty-state
 text styling, which differs from the dashboard typography.
 
-Main window empty states use `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)`: an
+Main window empty states use `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)`: an
 optional 32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
 `callout` line in `textSecondary` at most 320pt wide, and an optional action slot.
 `ContentUnavailableView` is not used in the main window.
@@ -344,7 +344,7 @@ and discard…" in the app's panels and "Stop and Discard Recording…" in the
 native menus, with Option-Command-period, the Stop key with Option. The names
 live in `MeetingDiscardCopy`, the sheet in `MeetingDiscardSheet` and the panel
 order in `MeetingsMeetingActionLayout` (`meeting-discard.swift`), and the visual
-references are the **Stop and Discard** entry in `muesli-design-system.html` and
+references are the **Stop and Discard** entry in `design-system.html` and
 the `meeting-discard-sheet` component render. Both warnings use the same component.
 
 #### Anatomy
@@ -377,10 +377,10 @@ shortcuts. The destructive key is the Mac convention described below.
 
 #### Part API
 
-`MuesliRecordingConfirmation` assembles a `Header`, optional notes accessory
+`TranscriberRecordingConfirmation` assembles a `Header`, optional notes accessory
 and `Actions` footer on one `NSAlert`. Use `.stop` for the Stop warning or
-`.discard(sheet)` for either discard state. The existing `MuesliActionPanel`
-renders the Delete group through `MuesliActionSection` and `MuesliActionRow`.
+`.discard(sheet)` for either discard state. The existing `TranscriberActionPanel`
+renders the Delete group through `TranscriberActionSection` and `TranscriberActionRow`.
 
 #### Usage rules
 
@@ -420,11 +420,11 @@ row `#26221F` and list hairline `#24201E`. Sheets and the floating
 composer's body paint the page step; popovers keep the system popover material.
 Text is white, `#B4B4B5` and `#8C8D8D`, each at 4.5:1 or more on every surface.
 The accent is the neutral Mist `#E6E6E6` with Iron `#454647` labels. Every
-switch draws through `MuesliSwitchStyle` (`.toggleStyle(.muesliSwitch)`): on, its
+switch draws through `TranscriberSwitchStyle` (`.toggleStyle(.transcriberSwitch)`): on, its
 track is Success Green `#59D499`, and off, it stays gray. Coral `#FF6363` marks live state and
 destructive actions; amber, green and blue mark status only.
 [`styles/mapping.md`](./styles/mapping.md) holds every value and its contrast,
-and `MuesliModeStyleTests` and `MuesliColorRolesTests` check them.
+and `TranscriberModeStyleTests` and `TranscriberColorRolesTests` check them.
 
 Fills keep the semantic hues; foregrounds use a role matched to the surface
 beneath them:
@@ -441,12 +441,12 @@ beneath them:
 | `joinAction` | Join split buttons (dashboard and notification): a Mist face with Iron labels, like every primary action. |
 
 Views never parse hex or compute contrast while rendering:
-`MuesliAccentPalette` derives the accent roles once.
+`TranscriberAccentPalette` derives the accent roles once.
 
 ### Control feedback
 
-Custom buttons use `MuesliButtonStyle` (`.muesli(.primary | .secondary |
-.raised | .tinted | .destructive | .destructiveTinted | .success | .recording |
+Custom buttons use `TranscriberButtonStyle` (`.transcriber(.primary | .secondary |
+.raised | .tinted | .destructive | .destructiveTinted | .recording |
 .quiet)`). The label keeps its existing padding, height, width and typography;
 the style owns fill, border, foreground and a full-shape hit area, so visible
 padding is clickable. Hover and keyboard focus raise one flat color step and
@@ -458,8 +458,8 @@ fallback for glass controls. Disabled controls render once, flat, as `surfacePri
 
 No main window button uses a system style (`.borderedProminent`, `.bordered`):
 AppKit draws a white label on the accent whatever its lightness, which fails
-contrast on most accent choices. Sheets and dialogs take `.muesli(.primary)` for
-their one main action and `.muesli(.secondary)` for the others. Selection never
+contrast on most accent choices. Sheets and dialogs take `.transcriber(.primary)` for
+their one main action and `.transcriber(.secondary)` for the others. Selection never
 changes a label's font weight; it changes color or fill, and a selected row or
 chip adds an outline to its tint. Raw `accent` is a fill only: accent-hued glyphs
 use `accentText`, and state text uses `successText`, `warningText` or
@@ -470,7 +470,7 @@ Main window text is 11pt or larger, and it takes its tone from the theme ramp
 (`textPrimary`, `textSecondary`, `textTertiary`), never the system `.secondary`.
 Glyphs may be smaller than 11pt. `UIPolishConventionTests` checks both rules.
 
-Pages sit in one column through `muesliPage(wide:)`: the page inset, the page top
+Pages sit in one column through `transcriberPage(wide:)`: the page inset, the page top
 and a cap of `pageMaxWidth` (960pt), or `pageWideMaxWidth` (1240pt) for Insights,
 centered in the window. Settings, Timeline, Dictations and the People table keep
 the full width, and Chat keeps its 752pt column. A meeting's
@@ -479,7 +479,7 @@ line up. The notes and the transcript keep the 720pt reading measure from that
 left edge rather than centering in the column. Day labels in a list are leading,
 like the Timeline's.
 
-Text fields use `muesliField(_:value:isFocused:...)` over an untitled plain native
+Text fields use `transcriberField(_:value:isFocused:...)` over an untitled plain native
 field: a `backgroundRaised` fill, the small radius, a 28pt height, a `borderStrong`
 edge, a 2pt `accentText` ring while focused and a `destructiveText` edge when the
 field is invalid. The style draws the placeholder in `textPlaceholder` and the
@@ -497,10 +497,10 @@ Text and meaningful glyphs never take a raw state hue or the raw accent, even in
 one branch of a condition: they use `successText`, `warningText`,
 `destructiveText` or `accentText`. The raw hues stay for fills, dots and waveforms.
 
-Status and source labels use `MuesliBadge(text:tone:)`: 11pt medium text in the
+Status and source labels use `TranscriberBadge(text:tone:)`: 11pt medium text in the
 tone's text role on a 12 percent tint of the same hue, in a capsule. A filter chip
-is a `.muesli(.tinted, shape: .capsule)` button when on and `.quiet` when off. A
-card takes `muesliCard(inset:)`: a `backgroundRaised` fill, `cornerMedium` and a
+is a `.transcriber(.tinted, shape: .capsule)` button when on and `.quiet` when off. A
+card takes `transcriberCard(inset:)`: a `backgroundRaised` fill, `cornerMedium` and a
 `surfaceBorder` hairline.
 
 Spacing sits on the scale 2, 4, 6, 8, 12, 16, 20, 24 and 32pt (`spacing4` to
@@ -510,7 +510,7 @@ Spacing sits on the scale 2, 4, 6, 8, 12, 16, 20, 24 and 32pt (`spacing4` to
 roles, and a data scale such as the Insights heatmap keeps its own ramp.
 
 Resting depth is restrained and physical, built from solid 1pt shape edges
-(`MuesliControlDepth`), never gradients, blur, shadow filters or offscreen
+(`TranscriberControlDepth`), never gradients, blur, shadow filters or offscreen
 compositing:
 
 | Depth | Kinds | Treatment |
@@ -530,15 +530,15 @@ scheme and Increase Contrast, with no per-render contrast math.
 Press feedback is tactile but small. Mouse-down removes the lip and rim and
 shows the pressed color on the same frame; release restores them with the
 same 0.12s color fade. The drawn control
-compresses to `MuesliMotion.pressedScale` (0.98) in 0.06s and releases in
-0.14s, via `MuesliPressCompression`. The scale is visual only: it is applied
+compresses to `TranscriberMotion.pressedScale` (0.98) in 0.06s and releases in
+0.14s, via `TranscriberPressCompression`. The scale is visual only: it is applied
 before `contentShape`, so layout and the full unscaled hit region do not move,
 and the action never waits for the animation. Reduce Motion removes the scale
 and the fades but keeps the instant color and depth change. No blur shadows,
 springs or offsets.
 Full-width list rows (`compresses: false`) and sidebar navigation stay flat and
 acknowledge a press with an immediate fill. The 0.12s color fade, navigation
-and row-hover animations go through `MuesliMotion`; repeating motion (sync
+and row-hover animations go through `TranscriberMotion`; repeating motion (sync
 spinner, onboarding preparation bar, title marquee) becomes static under
 Reduce Motion. Native focus rings, keyboard shortcuts and button semantics are
 unchanged.
@@ -549,15 +549,15 @@ the padding inside the Button label, so the label's actual bounds are the
 drawn control and its hit region. Align a padded text action by those actual
 bounds, adjusting the column's spacing or alignment; do not pull it outward
 with negative outer padding, which makes targets overlap their neighbors.
-`MuesliTextButton` is the shared text-only action. Adjacent targets' actual
+`TranscriberTextButton` is the shared text-only action. Adjacent targets' actual
 bounds must not overlap: a row's primary target and its trailing actions are separate
 buttons, and margins inside a row belong to one of them rather than being dead.
 Native switches keep system rendering. Every menu, pop-up button, pull-down,
 chip, context menu, picker list, status panel and date field is a custom design
-system component: the Menu panel family (`MuesliActionPanel`, its floating host
-`MuesliMenuPanelHost`, `MuesliMenuPanelWindow` and the custom panel surface),
-`MuesliPopUpButton`, `MuesliMenuButton`, `MuesliMenuTrigger` and
-`MuesliDateField`. The only native dropdowns left are the macOS menu bar menus,
+system component: the Menu panel family (`TranscriberActionPanel`, its floating host
+`TranscriberMenuPanelHost`, `TranscriberMenuPanelWindow` and the custom panel surface),
+`TranscriberPopUpButton`, `TranscriberMenuButton`, `TranscriberMenuTrigger` and
+`TranscriberDateField`. The only native dropdowns left are the macOS menu bar menus,
 the system text editing menu, the save and open panels, `NSAlert`, and the share
 and contact pickers. `NativeDropdownGuardTests` scans the app target and fails a
 new native dropdown outside that allowlist.
@@ -576,7 +576,7 @@ visible. Failures stay next to the control that caused them.
 
 Hover-revealed row actions also appear while one of them has keyboard focus,
 and carry labels. Rows that host drag and drop, context menus or nested buttons
-stay gestures and use `muesliRowActivation` for button/selected traits and
+stay gestures and use `transcriberRowActivation` for button/selected traits and
 Space/Return activation under full keyboard navigation. Send and Stop share
 one 32pt slot in the chat composer; sign-in progress occupies the button's frame.
 
@@ -595,7 +595,7 @@ vocabulary, translated to SwiftUI with the app's tokens. Four variants share one
 row model: `commandK` (in its window with a filter), `context` (the field opens
 on the first typed character), `list` (fits content, 220 to 330 points) and
 `listWithField` (260 points, the field also creates). A List or Context panel
-draws in `MuesliMenuPanelWindow`, a borderless non-activating panel at the
+draws in `TranscriberMenuPanelWindow`, a borderless non-activating panel at the
 pop-up menu level, so it crosses window edges as a native menu does. Command-K
 stays in its window. Every dropdown, picker, chip, pop-up button, pull-down,
 context menu and the status item menu open one of these variants. Only the
@@ -608,39 +608,39 @@ holds that boundary and shrinks its allowlist as each conversion lands. See
 
 ### Editable tables
 
-When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `design-system/organisms/muesli-editable-table.swift` and their rules in `muesli-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `muesli-design-system.html`.
+When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `design-system/organisms/editable-table.swift` and their rules in `inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `design-system.html`.
 
 - **Header.** 28pt on `backgroundBase` with the `listHairline` rule under it. Labels are 11 medium `textTertiary`, and the sorted column reads `textSecondary` with a small arrow. A click sorts, a second click reverses. Text columns start A to Z, numbers and dates start from the top.
-- **Rows.** 36pt, an 8pt inset and 8pt gaps, on `MuesliSelectionPlate` at a 7pt radius.
+- **Rows.** 36pt, an 8pt inset and 8pt gaps, on `TranscriberSelectionPlate` at a 7pt radius.
 - **Cells.** Plain text at rest. On a hovered row each editable cell draws a 1pt `listBorder` hairline, and the cell holding the keyboard draws the field well: `backgroundRaised` with a 1pt `borderStrong` edge at `cornerMedium`. The 8pt inner inset is the same in all three states, so text never moves. Every cell is a native field, so dictation, paste, input methods and undo work in it.
 - **Sort chip.** The search bar's scope chip look, reading "Sort: Heard as, A to Z", with the sortable columns and the two directions, for the keyboard and for anyone who does not see the arrow.
 - **Meter.** A 36 by 4pt capsule, a `surfacePrimary` track and a `textSecondary` fill. It carries no hue.
 - **Widths.** Columns are content-aware, as CSS automatic table layout and NSTableView content-fit sizing are: each column is measured from its header label and the widest visible cell at the current zoom, number and date columns keep their measured width, and the remaining room is shared among the text columns in proportion to their measured need. Truncation happens only when the total need exceeds the room, and then width is taken first from the column with the most excess over its fair share. A column keeps `minWidth` as a floor for readability, and a column with a `dropOrder` gives way first in a narrow window at the same unzoomed width at every zoom, so the editable cells always show. Reference: [MDN's CSS table layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_table/Table_layout) and Apple's [NSTableView](https://developer.apple.com/documentation/appkit/nstableview).
-- **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. A table may also take Space and the side arrows while its search is empty, as People does to play a voice and to fold a row: `muesliKeyMonitor(fieldTakesSpace:takesSideArrows:)` hands them over only then, so a query keeps its caret keys.
-- **Pinned group.** `MuesliTableGroupHeader`: a 28pt line with the title in 11 semibold capitals, the count and an optional note, on the `listHairline` rule. A group that waits on the reader stays above the sort and takes `warningText` with a 6pt dot, so the state never rests on the hue alone (People: "Needs a name"). Any other group reads `textTertiary`. Reference: React Aria `TreeSection` and `TreeHeader` (`react-aria-components/src/Tree.tsx`) and `ListBoxSection` (`ListBox.tsx`), a titled section inside one collection that keyboard and VoiceOver walk as a header.
-- **Disclosure and child rows.** `MuesliTableDisclosure`: a 9pt bold chevron in `textTertiary` in a 16pt slot, turned down while open. `MuesliTableChildRow`: a 36pt row indented past the parent's triangle and leading mark, its title in `textSecondary`, a trailing value in the metadata ink, and the hover plate. `detailLeading` starts the value at a column's leading edge, and `detailStyle` `value` gives it the column's own value ink, so a folded date reads as part of that column. `guideOffset` draws a 1 point `listBorder` indent guide down the folded group. The `showMore` style turns the row into a visible button: an ember caret and a 13 point medium label in a bordered `surfacePrimary` capsule, with the button trait. People folds a person's meetings out this way, as Finder opens a folder in list view. Reference: React Aria Table's expandable rows (`expandedKeys` in `react-aria-components/src/Table.tsx`) for the parent and child rows, and React Aria `Disclosure` (`Disclosure.tsx`) with Radix `Collapsible` for the trigger's expanded state and label. Untitled UI Table has no nested rows, so its anatomy covers only the row and cell.
-- **Read-only cells.** A value that shows and never edits, such as People's email, stays plain `textSecondary` text with the cell inset and draws no hover hairline. A value another app owns, such as a name from Contacts, adds a 9pt `lock.fill` in `textTertiary` and opens a note on where to change it instead of a field. A source or kind is a neutral `MuesliBadge`.
+- **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. A table may also take Space and the side arrows while its search is empty, as People does to play a voice and to fold a row: `transcriberKeyMonitor(fieldTakesSpace:takesSideArrows:)` hands them over only then, so a query keeps its caret keys.
+- **Pinned group.** `TranscriberTableGroupHeader`: a 28pt line with the title in 11 semibold capitals, the count and an optional note, on the `listHairline` rule. A group that waits on the reader stays above the sort and takes `warningText` with a 6pt dot, so the state never rests on the hue alone (People: "Needs a name"). Any other group reads `textTertiary`. Reference: React Aria `TreeSection` and `TreeHeader` (`react-aria-components/src/Tree.tsx`) and `ListBoxSection` (`ListBox.tsx`), a titled section inside one collection that keyboard and VoiceOver walk as a header.
+- **Disclosure and child rows.** `TranscriberTableDisclosure`: a 9pt bold chevron in `textTertiary` in a 16pt slot, turned down while open. `TranscriberTableChildRow`: a 36pt row indented past the parent's triangle and leading mark, its title in `textSecondary`, a trailing value in the metadata ink, and the hover plate. `detailLeading` starts the value at a column's leading edge, and `detailStyle` `value` gives it the column's own value ink, so a folded date reads as part of that column. `guideOffset` draws a 1 point `listBorder` indent guide down the folded group. The `showMore` style turns the row into a visible button: an ember caret and a 13 point medium label in a bordered `surfacePrimary` capsule, with the button trait. People folds a person's meetings out this way, as Finder opens a folder in list view. Reference: React Aria Table's expandable rows (`expandedKeys` in `react-aria-components/src/Table.tsx`) for the parent and child rows, and React Aria `Disclosure` (`Disclosure.tsx`) with Radix `Collapsible` for the trigger's expanded state and label. Untitled UI Table has no nested rows, so its anatomy covers only the row and cell.
+- **Read-only cells.** A value that shows and never edits, such as People's email, stays plain `textSecondary` text with the cell inset and draws no hover hairline. A value another app owns, such as a name from Contacts, adds a 9pt `lock.fill` in `textTertiary` and opens a note on where to change it instead of a field. A source or kind is a neutral `TranscriberBadge`.
 - **Voice cell.** Keep the play or stop button and the sample count together. Drop the decorative bars first, then use a number with the full spoken count if the words no longer fit. The compact sort chip and the optional compact action bar keep the last column in view. With `allowsCompactActions`, the bar keeps the primary action and Actions when space runs short. Play stays on the row and Ask stays in Actions. Reference for the bar: React Aria `Toolbar` (`react-aria-components/src/Toolbar.tsx`), one labelled group of actions, here with lower-priority actions that give way before the primary one.
 - **Table accessibility.** Following [Untitled UI Table](https://github.com/untitleduico/react/tree/main/components/application/table) and [React Aria Table](https://react-aria.adobe.com/Table), keep column context on individual values and announce the active column and order after a sort. While a field has marked text, the input method handles candidate keys before the list.
-- **Sort memory.** `MuesliTableSortMemory(page:)` keeps a page's column and direction in the user defaults, as the zoom level is kept, and falls back when a stored column is gone. Reference: the controlled `sortDescriptor` of React Aria Table and the `sortDirection` state Untitled UI's `Table.Head` reads (`components/application/table/table.tsx`). Storing it per page is the app's own addition.
+- **Sort memory.** `TranscriberTableSortMemory(page:)` keeps a page's column and direction in the user defaults, as the zoom level is kept, and falls back when a stored column is gone. Reference: the controlled `sortDescriptor` of React Aria Table and the `sortDirection` state Untitled UI's `Table.Head` reads (`components/application/table/table.tsx`). Storing it per page is the app's own addition.
 
 Use the [Untitled UI Table](https://github.com/untitleduico/react/blob/main/components/application/table/table.tsx) header and cell structure with the [React Aria Table](https://react-aria.adobe.com/Table) sort model. The entire header cell is the sort target. Announce the resulting column and direction. Keep the header and entry row pinned above scrolling results. While an input method has marked text, leave its keys with the editor.
 
-Use `MuesliPanelButton` for the sort and filter chips. It is the Menu panel's trigger part, after the [Untitled UI Dropdown](https://github.com/untitleduico/react/blob/main/components/base/dropdown/dropdown.tsx) trigger and the [React Aria MenuTrigger](https://react-aria.adobe.com/Menu), and opens the anchored `MuesliActionPanel` by click or keyboard. VoiceOver hears that it opens a menu. A chip label takes `muesliPanelChip()`, which matches the inset of the borderless Menu chips beside it. A bar action passes `kind: .quiet` and its plain bar label, so it reads and hovers like its neighbours. Share the sort chip's `sections` with Command-K and expose the current choices through `isChosen`. On narrow pages the filter can use its symbol and the sort chip keeps its column and arrow. Below the Match column minimum, omit the meter to protect the exact percent and band.
+Use `TranscriberPanelButton` for the sort and filter chips. It is the Menu panel's trigger part, after the [Untitled UI Dropdown](https://github.com/untitleduico/react/blob/main/components/base/dropdown/dropdown.tsx) trigger and the [React Aria MenuTrigger](https://react-aria.adobe.com/Menu), and opens the anchored `TranscriberActionPanel` by click or keyboard. VoiceOver hears that it opens a menu. A chip label takes `transcriberPanelChip()`, which matches the inset of the borderless Menu chips beside it. A bar action passes `kind: .quiet` and its plain bar label, so it reads and hovers like its neighbours. Share the sort chip's `sections` with Command-K and expose the current choices through `isChosen`. On narrow pages the filter can use its symbol and the sort chip keeps its column and arrow. Below the Match column minimum, omit the meter to protect the exact percent and band.
 
-A new table builds on `MuesliTableColumn`, `MuesliInlineTableLayout.layout(_:tableWidth:scale:)`, `MuesliTableHeader`, `MuesliInlineTextCell`, `muesliInlineCell(_:)`, `MuesliTableGroupHeader`, `MuesliTableDisclosure`, `MuesliTableChildRow` and `MuesliTableSortMemory`, and keeps each page's own save rules in its view.
+A new table builds on `TranscriberTableColumn`, `TranscriberInlineTableLayout.layout(_:tableWidth:scale:)`, `TranscriberTableHeader`, `TranscriberInlineTextCell`, `transcriberInlineCell(_:)`, `TranscriberTableGroupHeader`, `TranscriberTableDisclosure`, `TranscriberTableChildRow` and `TranscriberTableSortMemory`, and keeps each page's own save rules in its view.
 
 ### Guided forms
 
-When a page edits one item through several blocks of text, such as a meeting template's instructions and output layout, it reads as a guided stack: one column, each block named for what it does, with one line of help, and the rules stated once where they apply. The Templates page was the first. The shared parts live in `muesli-form-parts.swift`, the menu trigger in `muesli-item-context-menu.swift`, and the visual reference is the **Guided Form** entry in `muesli-design-system.html`. Each part names the open-source component it follows under **References** below. Untitled UI comes first, and React Aria fills in where Untitled UI has no counterpart or leaves the keys to it. Anatomy, states and keys are translated into theme roles and `rem` steps, never copied web styling.
+When a page edits one item through several blocks of text, such as a meeting template's instructions and output layout, it reads as a guided stack: one column, each block named for what it does, with one line of help, and the rules stated once where they apply. The Templates page was the first. The shared parts live in `form-parts.swift`, the menu trigger in `item-context-menu.swift`, and the visual reference is the **Guided Form** entry in `design-system.html`. Each part names the open-source component it follows under **References** below. Untitled UI comes first, and React Aria fills in where Untitled UI has no counterpart or leaves the keys to it. Anatomy, states and keys are translated into theme roles and `rem` steps, never copied web styling.
 
-- **Section header.** `MuesliFormSectionHeader`: the title in `headline` `textPrimary` and a VoiceOver heading, an optional neutral tag such as "Optional", a short caption in the metadata size and `textTertiary`, one help line in `caption` `textSecondary` under it and an optional trailing control. The help line may change with the state it explains, as the layout help does once a layout is set.
-- **Callout.** `MuesliCallout`: a 12pt glyph, a message in `caption` `textSecondary` whose lead words may be semibold `textPrimary` (`MuesliCallout.lead`), and up to two actions under it, on `backgroundRaised` with a 1pt `surfaceBorder` edge at `cornerMedium`. Two tones, `info` and `suggestion`, change only the glyph: a callout explains or offers and never carries a state hue, as a card does not.
-- **Insert tag group.** `MuesliTagGroup` with `MuesliInsertTag`: a group title in the metadata ink, then tags that put a token at the caret. A tag is the neutral badge's weight in fixed pitch on `surfacePrimary` with a 1pt `surfaceBorder` edge at `cornerSmall`, 22pt high, `backgroundHover` under the pointer, and an optional 9pt leading glyph that says who fills it. Tags are not removable or selectable. Each one is a button, so Tab reaches it, Space runs it and VoiceOver reads "Insert {{date}}". When the editor does not hold the caret the token goes on its own line at the end.
-- **Popover title.** `MuesliPopoverTitle`: the heading of a popover that holds a picker, in `captionMedium` with an optional detail, so VoiceOver says what opened. The Templates icon button opens the icon grid this way.
-- **Menu button.** `MuesliMenuButton`: a quiet button with a 9pt `chevron.down` that opens the Menu panel anchored under itself on a click, Return or Space. It is the app's own dropdown where a SwiftUI `Menu` would draw a native pop-up, and it shares the anchored presenter, filter, keys and VoiceOver of the item context menu.
-- **Column.** A guided stack sits against the sidebar like the other library lists and caps its editing column at `editorColumnMaxWidth`, 760pt, rather than centring the page in the wide cap. Beside a list, the detail starts on the line of the list's first section heading (`MuesliListSectionHeader.topInset` plus the list's own inset), so the two columns share a top edge.
-- **Text area.** `MuesliTextAreaChrome`, applied with `muesliTextArea(isFocused:isInvalid:)`: the well of a multi-line editor, its preview and any read-only copy shown in its place, on `backgroundBase` at `cornerMedium` with the `MuesliFieldStyle` edge, so it reads as the same kind of box as a one-line field. At rest it draws the resting edge, focused the focus ring, invalid the `destructiveText` edge. A read-only text keeps the editor's type and well, as a Templates starter does, so it reads as the template a duplicate opens.
+- **Section header.** `TranscriberFormSectionHeader`: the title in `headline` `textPrimary` and a VoiceOver heading, an optional neutral tag such as "Optional", a short caption in the metadata size and `textTertiary`, one help line in `caption` `textSecondary` under it and an optional trailing control. The help line may change with the state it explains, as the layout help does once a layout is set.
+- **Callout.** `TranscriberCallout`: a 12pt glyph, a message in `caption` `textSecondary` whose lead words may be semibold `textPrimary` (`TranscriberCallout.lead`), and up to two actions under it, on `backgroundRaised` with a 1pt `surfaceBorder` edge at `cornerMedium`. Two tones, `info` and `suggestion`, change only the glyph: a callout explains or offers and never carries a state hue, as a card does not.
+- **Insert tag group.** `TranscriberTagGroup` with `TranscriberInsertTag`: a group title in the metadata ink, then tags that put a token at the caret. A tag is the neutral badge's weight in fixed pitch on `surfacePrimary` with a 1pt `surfaceBorder` edge at `cornerSmall`, 22pt high, `backgroundHover` under the pointer, and an optional 9pt leading glyph that says who fills it. Tags are not removable or selectable. Each one is a button, so Tab reaches it, Space runs it and VoiceOver reads "Insert {{date}}". When the editor does not hold the caret the token goes on its own line at the end.
+- **Popover title.** `TranscriberPopoverTitle`: the heading of a popover that holds a picker, in `captionMedium` with an optional detail, so VoiceOver says what opened. The Templates icon button opens the icon grid this way.
+- **Menu button.** `TranscriberMenuButton`: a quiet button with a 9pt `chevron.down` that opens the Menu panel anchored under itself on a click, Return or Space. It is the app's own dropdown where a SwiftUI `Menu` would draw a native pop-up, and it shares the anchored presenter, filter, keys and VoiceOver of the item context menu.
+- **Column.** A guided stack sits against the sidebar like the other library lists and caps its editing column at `editorColumnMaxWidth`, 760pt, rather than centring the page in the wide cap. Beside a list, the detail starts on the line of the list's first section heading (`TranscriberListSectionHeader.topInset` plus the list's own inset), so the two columns share a top edge.
+- **Text area.** `TranscriberTextAreaChrome`, applied with `transcriberTextArea(isFocused:isInvalid:)`: the well of a multi-line editor, its preview and any read-only copy shown in its place, on `backgroundBase` at `cornerMedium` with the `TranscriberFieldStyle` edge, so it reads as the same kind of box as a one-line field. At rest it draws the resting edge, focused the focus ring, invalid the `destructiveText` edge. A read-only text keeps the editor's type and well, as a Templates starter does, so it reads as the template a duplicate opens.
 
 #### References
 
@@ -653,13 +653,13 @@ When a page edits one item through several blocks of text, such as a meeting tem
 
 ### Folder browser
 
-The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree, and the place chosen there opens as the next column: All meetings and Unfiled as day-grouped meeting rows, a folder as its subfolders followed by its own meetings in week and month groups. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `muesli-design-system.html`, and the approved artboards are in the merged meetings browser packet's `mockups/`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `MuesliPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `MuesliBrowserColumns` in `meetings-folder-browser.swift`, with the people parts in `muesli-person-card.swift`, over the shared `MuesliTileGrid`, `MuesliSlider` and `MuesliSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
+The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree, and the place chosen there opens as the next column: All meetings and Unfiled as day-grouped meeting rows, a folder as its subfolders followed by its own meetings in week and month groups. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `design-system.html`, and the approved artboards are in the merged meetings browser packet's `mockups/`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `TranscriberPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `TranscriberBrowserColumns` in `meetings-folder-browser.swift`, with the people parts in `person-card.swift`, over the shared `TranscriberTileGrid`, `TranscriberSlider` and `TranscriberSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
 
 - **Three views and the default.** Icons, List and Columns, switched from the header's segmented control or with Control-Command-1, 2 and 3 (Command-1, 2 and 3 already jump to sidebar rows). A place with no picked view follows the width: Columns when the width holds the 268 point places column and a 220 point ancestor column at the current zoom, List when it cannot, from `FolderBrowserLogic.defaultView(width:zoom:)`, and it is worked out again on every resize and zoom. A view the person picks for a place, and "Use as defaults" in the action panel, still win. The sort and the icon size are remembered per place as before. A one-time migration of `meetings.folderBrowser.v1` dropped the stored view choices and kept the sorts and icon sizes, and the old grouping preference is removed.
 - **Icon view.** Folders are the timeline tile, `FolderTile(summary:width:state:)`, in three tiers chosen from the unzoomed width: small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144. The tier fixes the corner radius (`cornerSmall`, `cornerMedium`, `cornerLarge`). The plate is `backgroundRaised` with a white hairline at `opacitySubtle`. Hover lifts it to `backgroundHover` with the `surfaceBorder` edge, and selection to `surfaceSelected` with the `borderStrong` edge and a `listIron` name pill. A `Canvas` draws the lower half as a faint eight-week axis (white at `opacitySubtle`) with one bar per meeting in the window (white at `opacityMedium`, height the meeting's length capped at an hour), the newest bar in `accent`. Medium adds the newest date top left, large adds its length top right and two month marks under the axis. Empty is an unfilled plate with a dashed edge and no text on the tile, and its info line reads "0 meetings" through `FolderBrowserLogic.tileInfoLabel(_:)`. There are no tag colours. All meetings and Unfiled sit above the Folders section as 36 point place rows. Meetings never draw as tiles: inside a folder they follow the tiles as meeting rows in week groups. The icon-size slider sits in the header in icon view and has no key. Command-Plus and Command-Minus zoom the window.
-- **List view.** The shared sortable header, `MuesliTableHeader`, over the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting by title and date and does not sort. The other five share the sort with the sort chip. All meetings and Unfiled lead, then the folders. A folder that holds subfolders has a `MuesliTableDisclosure` triangle that folds its subfolders out below it. Rows keep the plain folder glyph. A place's meetings follow as meeting rows in date groups. List shows one level at a time.
+- **List view.** The shared sortable header, `TranscriberTableHeader`, over the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting by title and date and does not sort. The other five share the sort with the sort chip. All meetings and Unfiled lead, then the folders. A folder that holds subfolders has a `TranscriberTableDisclosure` triangle that folds its subfolders out below it. Rows keep the plain folder glyph. A place's meetings follow as meeting rows in date groups. List shows one level at a time.
 - **Column view.** See [Columns browser](#columns-browser).
-- **Meeting rows.** Every meeting in every view is the 44 point `MuesliListRow` with the meeting glyph, the title on the first line, the folder and match count on the `subtitleLine` in metadata below it, the [Avatar stack](#avatar-stack), the time (or weekday and day inside a folder) and the length. A row in a column that is not the last is the compact row with the title and the date only, since 220 points cannot also hold faces.
+- **Meeting rows.** Every meeting in every view is the 44 point `TranscriberListRow` with the meeting glyph, the title on the first line, the folder and match count on the `subtitleLine` in metadata below it, the [Avatar stack](#avatar-stack), the time (or weekday and day inside a folder) and the length. A row in a column that is not the last is the compact row with the title and the date only, since 220 points cannot also hold faces.
 - **Preview pane.** 344 points on a wide page and 284 on a compact page that still fits it, hidden below that. A selected meeting shows its notes with its people as [Person card](#person-card) chips, two to a line when both whole names fit and one to a line otherwise. A selected folder shows `FolderSummaryDetail`: the large tile above the folder name, Last meeting, Recorded and People facts, and its newest three meetings. All meetings shows the same summary over the whole library, named Library.
 - **Header.** One 40 point row, the [Path bar](#path-bar): back, forward, the full path, the count and recorded time, the icon-size slider in icon view and the view switch. Nothing is drawn at the foot of the browser except the action hint bar. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing place, Command-[ and Command-] for back and forward.
 - **Up next line.** At All meetings with no search and no person filter, the Today band folds to one Up next card above the day groups: the next event's full time range above its title, how many more are on today, the labeled Capture mode trigger with radio choices checked on the current mode, and its Join or Add to meetings action with Command-T. When another meeting is recording, a sentence under the action names it and explains that joining opens the call without transcription. Its context menu holds the event actions.
@@ -668,7 +668,7 @@ The Meetings page is one Finder-style browser that merges the old Date and Folde
 
 ### Limited Liquid Glass prototype
 
-On macOS 26+, `MuesliFloatingGlassButtonStyle` applies native regular glass to
+On macOS 26+, `TranscriberFloatingGlassButtonStyle` applies native regular glass to
 the sidebar collapse/expand button. The meeting chat composer opens with Command-J as a
 raised floating panel over the action bar, with a solid input surface.
 These isolated navigation affordances keep their existing dimensions, label
@@ -693,7 +693,7 @@ identity. Older configurations continue to use their existing local data.
 
 [`components.json`](./components.json) is the one list of shared components. Each entry names the component as a designer would, its tier, its Swift type and file, its variant axes, its slots and parts, its behaviour model and its README and HTML entries. A component is one of two tiers. Tier 1 is a single configurable component whose enums are its variants, such as Button and Badge. Tier 2 is a collection or an overlay: a tested behaviour model plus a data-driven Root with named slots, such as the Menu panel and the editable table. An axis's values are the Figma variant property values, its property name is the Swift parameter name, and a slot name is the Figma layer name. Read the manifest before building a view: reuse a listed component, and add a new shared one to the manifest with its entry.
 
-`DesignSystemManifestTests` checks the manifest against the code and these docs. Parity checks that each Swift type, part and model exists, that each axis lists exactly its enum's cases, and that each README and HTML anchor resolves. The unlisted check finds a shared `Muesli` view that the manifest does not name. Both are enforced: any finding fails the gate, so a new shared view, a missing entry or a drifted axis cannot ship unnoticed.
+`DesignSystemManifestTests` checks the manifest against the code and these docs. Parity checks that each Swift type, part and model exists, that each axis lists exactly its enum's cases, and that each README and HTML anchor resolves. The unlisted check finds a shared `Transcriber` view that the manifest does not name. Both are enforced: any finding fails the gate, so a new shared view, a missing entry or a drifted axis cannot ship unnoticed.
 
 Each entry follows [`component-entry-template.md`](./component-entry-template.md): Anatomy, Variants and sizes, States, Keyboard and accessibility, and Usage. The designer owns the first four. Badge below is the worked example.
 
@@ -701,7 +701,7 @@ Each entry follows [`component-entry-template.md`](./component-entry-template.md
 
 A small label that names a status, a source or a tag beside the content it describes. Tier 1, a single component. Follows Untitled UI's Badge (`base/badges`) for its anatomy and its rule that status reads in words, and keeps the app's one size and rationed hues rather than Untitled UI's sizes and twelve colours.
 
-**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The leading icon is optional: a Phosphor glyph at `glyphSmall` (14 points) in the label's ink through `MuesliStoredIcon`. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A long label truncates at its tail once its column runs out, and the badge never grows past the column.
+**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The leading icon is optional: a Phosphor glyph at `glyphSmall` (14 points) in the label's ink through `TranscriberStoredIcon`. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A long label truncates at its tail once its column runs out, and the badge never grows past the column.
 
 **Variants and sizes.** One axis, `tone`, with five values. Each tone draws its text role on a 12 percent tint of the same hue, so a badge keeps its contrast on its own fill:
 
@@ -720,11 +720,11 @@ There is one size on purpose, so two badges side by side always weigh the same, 
 **Usage.**
 
 - Use it for a status (take the state's tone), a source or a tag (take `neutral`, because a hue there would read as a state).
-- Use a filter chip, `.muesli(.tinted, shape: .capsule)` when on and `.quiet` when off, for anything the reader clicks.
+- Use a filter chip, `.transcriber(.tinted, shape: .capsule)` when on and `.quiet` when off, for anything the reader clicks.
 - Use the list row's dot accessory where a row has no room for a word, with its label for VoiceOver.
 - Use the toolbar tab's badge for a count on a tab.
 
-Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control-styles.swift`.
+Swift: `TranscriberBadge(text:tone:monospaced:symbol:neutralInk:)` in `control-styles.swift`.
 
 Component page: [Badge](./components/badge/README.md)
 
@@ -742,11 +742,11 @@ One notice model for the in-window notices and the action-bar toast, now includi
 
 **Usage.**
 
-- Use `MuesliNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation and for a blocker card that names why a page cannot act and the one remedy.
-- Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
+- Use `TranscriberNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation and for a blocker card that names why a page cannot act and the one remedy.
+- Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 
-Swift: `MuesliNotice(style:presentation:title:message:...)` in `design-system/molecules/muesli-notice.swift`.
+Swift: `TranscriberNotice(style:presentation:title:message:...)` in `design-system/molecules/notice.swift`.
 
 Component page: [Notice](./components/notice/README.md)
 
@@ -756,7 +756,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 
 **Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square frame, and the optional `badge`, a small second Phosphor glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge takes 54 percent at the bottom trailing corner, so the pair stays inside the square. A gap of 8 percent of the frame, close to one Bold stroke, is cut out of the main glyph around the badge's convex outline, so a badge with a hole, such as the gear, never shows the main glyph through its middle. The frame is the size token the caller passes.
 
-**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default for every UI glyph), `state` (Fill, for play, pause, stop, record, check and other state glyphs) and `display` (Regular, for 24 points and up). `badge` has `none` plus the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Four sizes: `glyphSmall` 14, `glyphMedium` 16 (the default), `glyphLarge` 20 and `glyphDisplay` 32, all `rem` tokens on `MuesliTheme`.
+**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default for every UI glyph), `state` (Fill, for play, pause, stop, record, check and other state glyphs) and `display` (Regular, for 24 points and up). `badge` has `none` plus the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Four sizes: `glyphSmall` 14, `glyphMedium` 16 (the default), `glyphLarge` 20 and `glyphDisplay` 32, all `rem` tokens on `TranscriberTheme`.
 
 **States.** No interaction states. The glyph takes the surrounding element's foreground role. A state glyph takes the `state` weight and a display glyph the `display` weight. The app never draws hover, pressed, focused or disabled variants of a glyph: the enclosing control or row supplies that change of ink.
 
@@ -766,11 +766,11 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 
 - Use it for every new glyph in the app.
 - Pass `label` only when the glyph is the only carrier of its meaning. Inside a labelled button or a row with text, leave it unset.
-- Use `MuesliStoredIcon` for a symbol name that comes from stored data or a shared string table.
+- Use `TranscriberStoredIcon` for a symbol name that comes from stored data or a shared string table.
 - Use a custom mark (`QuillIcon`) for the brand shapes that stay custom.
 - Never add `Image(systemName:)` or a native symbol image outside the allowlist: App Shortcuts, `apple.logo` and the translator fallback.
 
-Swift: `MuesliIcon(_:size:weight:badge:label:)` in `muesli-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)`, `AIIconShape`, `AIIconBadgedShape` and `AIIconBadgeLayout` in `ai-icon.swift`.
+Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `icon.swift`, backed by `TranscriberPhosphorIcon(_:size:weight:badge:isDecorative:)`, `TranscriberPhosphorShape`, `TranscriberPhosphorBadgedShape` and `TranscriberPhosphorBadgeLayout` in `phosphor-icon.swift`.
 
 Component page: [Icon](./components/icon/README.md)
 
@@ -778,7 +778,7 @@ Component page: [Icon](./components/icon/README.md)
 
 A Phosphor glyph for an SF Symbol name that comes from stored data, an imported template, a chat skill or a shared string table. Tier 1, a single component. Follows the same references as Icon: Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) leading-icon slot and Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon) for the optional `label`.
 
-**Anatomy.** One slot: the `glyph`, drawn by `AIIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
+**Anatomy.** One slot: the `glyph`, drawn by `TranscriberPhosphorIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
 
 **Variants and sizes.** One axis-less component in the four sizes of Icon: `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 17 weak matches.
 
@@ -788,11 +788,11 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 **Usage.**
 
-- Use it for meeting template icons, chat skill icons, the `menu_bar_icon` choice, menu-label symbols and `MuesliAction.symbol` values.
-- Use `MuesliIcon` for a literal glyph name so the compiler checks the case.
-- Use `MuesliGlyphImage` on AppKit surfaces. Pass `accessibilityDescription` when the image is the only thing that names its button or view, and never change a returned image in place: it is the shared cached copy.
+- Use it for meeting template icons, chat skill icons, the `menu_bar_icon` choice, menu-label symbols and `TranscriberAction.symbol` values.
+- Use `TranscriberIcon` for a literal glyph name so the compiler checks the case.
+- Use `TranscriberGlyphImage` on AppKit surfaces. Pass `accessibilityDescription` when the image is the only thing that names its button or view, and never change a returned image in place: it is the shared cached copy.
 
-Swift: `MuesliStoredIcon(symbol:size:weight:label:)` in `muesli-icon.swift`, with `MuesliGlyphTranslation.descriptor(for:)` in `muesli-glyph-translation.swift` and `MuesliGlyphImage` for AppKit.
+Swift: `TranscriberStoredIcon(symbol:size:weight:label:)` in `icon.swift`, with `TranscriberGlyphTranslation.descriptor(for:)` in `glyph-translation.swift` and `TranscriberGlyphImage` for AppKit.
 
 Component page: [Stored icon](./components/stored-icon/README.md)
 
@@ -813,15 +813,15 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 - Use it for two or three views or modes that switch in place.
 - Use the `setup` size for the onboarding Ask me and Manual meeting start choice.
 - Use the `keyed` style where each segment shows its own key cap on a page header.
-- Use the Menu panel through `MuesliMenuButton` for four or more choices.
+- Use the Menu panel through `TranscriberMenuButton` for four or more choices.
 
-Swift: `MuesliSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `muesli-segmented-control.swift`, with the radio group model `MuesliSegmentedControlLogic`.
+Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
 
 Component page: [Segmented control](./components/segmented-control/README.md)
 
 #### Tile grid
 
-The icon view's grid of selectable tiles, as Finder's icon view draws one: a media picture over a name and one line of metadata, with hover and selected states. Tier 2, a behaviour model and a Root with named slots. Untitled UI has no grid list, so it follows [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) with `layout="grid"`. From it come the split into a Root and an item part (`GridList` and `GridListItem` here are `MuesliTileGrid` and `MuesliTileGridCell`), single selection held in one place (`selectedKeys` with `onSelectionChange`, here the `selection` binding that a click and the page's arrows both write), arrow keys in two dimensions, type-to-select, a default action on double click or Return (`onAction`, here `onOpen`) and one spoken text per item. Translated into theme roles and `rem` steps.
+The icon view's grid of selectable tiles, as Finder's icon view draws one: a media picture over a name and one line of metadata, with hover and selected states. Tier 2, a behaviour model and a Root with named slots. Untitled UI has no grid list, so it follows [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) with `layout="grid"`. From it come the split into a Root and an item part (`GridList` and `GridListItem` here are `TranscriberTileGrid` and `TranscriberTileGridCell`), single selection held in one place (`selectedKeys` with `onSelectionChange`, here the `selection` binding that a click and the page's arrows both write), arrow keys in two dimensions, type-to-select, a default action on double click or Return (`onAction`, here `onOpen`) and one spoken text per item. Translated into theme roles and `rem` steps.
 
 **Anatomy.** Three slots in drawing order, the same names as the `slots` list: `media` is the item's picture (a Folder tile), `label` is the name under it and draws the selected pill, and `meta` is one quiet line in `textTertiary`. The Root lays the cells out in a fixed column count of `itemWidth`-wide cells with `spacing` between columns and `rowSpacing` between rows.
 
@@ -829,27 +829,27 @@ The icon view's grid of selectable tiles, as Finder's icon view draws one: a med
 
 **States.** `rest` shows the media plate at rest. `hover` lifts the plate and the label's hover treatment. `selected` puts the item on the selected plate and the name on its pill, and the cell carries the selected trait to VoiceOver. A grid never takes a pressed or disabled state in this use.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA grid pattern: Left and Right step one tile inside the row, Up and Down keep the column and clamp at the first and last row. A page that shows two sections, such as folders over meetings, starts the second on a new row: Up and Down cross between them and land on the nearest tile when the row on the other side is shorter (`MuesliTileGridLayout.moved(_:count:columns:sectionStart:direction:)`). Typing letters selects the next title that starts with the typed prefix, wrapping round. The page routes the keys and opens the selected item on Return or Command-Down. Each cell is one button element whose spoken summary comes from the page's `accessibilityLabel`, such as "Dailies folder, 98 meetings, last meeting Today", with the selected trait on the chosen tile and the default action opening it. The media and pills are hidden from VoiceOver, so a spoken summary never reads a glyph or a bar.
+**Keyboard and accessibility.** Maps to the WAI-ARIA grid pattern: Left and Right step one tile inside the row, Up and Down keep the column and clamp at the first and last row. A page that shows two sections, such as folders over meetings, starts the second on a new row: Up and Down cross between them and land on the nearest tile when the row on the other side is shorter (`TranscriberTileGridLayout.moved(_:count:columns:sectionStart:direction:)`). Typing letters selects the next title that starts with the typed prefix, wrapping round. The page routes the keys and opens the selected item on Return or Command-Down. Each cell is one button element whose spoken summary comes from the page's `accessibilityLabel`, such as "Dailies folder, 98 meetings, last meeting Today", with the selected trait on the chosen tile and the default action opening it. The media and pills are hidden from VoiceOver, so a spoken summary never reads a glyph or a bar.
 
 **Usage.**
 
 - Use it for a grid of folders in the folder browser's icon view.
-- Use `MuesliListRow` for a one-dimensional list of meetings or people.
-- Use `MuesliTableHeader` and a table layout for sortable columns.
-- A new tile type plugs into the `media`, `label` and `meta` slots instead of drawing its own grid, and draws its media on `MuesliTileState.plateFill` and `plateEdge`, so every tile lifts and selects the same way.
+- Use `TranscriberListRow` for a one-dimensional list of meetings or people.
+- Use `TranscriberTableHeader` and a table layout for sortable columns.
+- A new tile type plugs into the `media`, `label` and `meta` slots instead of drawing its own grid, and draws its media on `TranscriberTileState.plateFill` and `plateEdge`, so every tile lifts and selects the same way.
 - Each cell carries its item's id, so a page scrolls the chosen tile into view with a `ScrollViewReader`.
 
-Swift: `MuesliTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onOpen:)` in `muesli-tile-grid.swift`. The behaviour model is `MuesliTileGridLayout`.
+Swift: `TranscriberTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onOpen:)` in `tile-grid.swift`. The behaviour model is `TranscriberTileGridLayout`.
 
 Component page: [Tile grid](./components/tile-grid/README.md)
 
 #### Slider
 
-The shared slider, in a step form and a range form. The step form is the folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. The range form is the Dictionary's matching threshold: a continuous value between bounds, with optional named marks at the presets. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `MuesliSliderTrack`), the arrow keys with Home and End, and a value read in words, and [Mantine's Slider](https://mantine.dev/core/slider/) for marks at the preset points, in the app's own tokens.
+The shared slider, in a step form and a range form. The step form is the folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. The range form is the Dictionary's matching threshold: a continuous value between bounds, with optional named marks at the presets. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `TranscriberSliderTrack`), the arrow keys with Home and End, and a value read in words, and [Mantine's Slider](https://mantine.dev/core/slider/) for marks at the preset points, in the app's own tokens.
 
-**Anatomy.** The track part, `MuesliSliderTrack` in the step form and the continuous track in the range form, is a 4 point `surfacePrimary` capsule, a `textSecondary` fill from the start to the thumb, a 4 point mark at each step or named preset in `textSecondary` once passed and `borderStrong` beyond it, and a 14 point thumb with a `borderStrong` hairline that turns into a 2 point `accentText` ring while the slider holds the keyboard. Small 4 and 8 point `textTertiary` dots at the ends show the range.
+**Anatomy.** The track part, `TranscriberSliderTrack` in the step form and the continuous track in the range form, is a 4 point `surfacePrimary` capsule, a `textSecondary` fill from the start to the thumb, a 4 point mark at each step or named preset in `textSecondary` once passed and `borderStrong` beyond it, and a 14 point thumb with a `borderStrong` hairline that turns into a 2 point `accentText` ring while the slider holds the keyboard. Small 4 and 8 point `textTertiary` dots at the ends show the range.
 
-**Variants and sizes.** One axis-less control in one size, with the track 96 points wide in the step form and the caller's width in the range form, 228 points by default. The steps come from the page's value list, such as the three `FolderIconSize` cases. The range form takes bounds, a step of 0.01 by default, and optional `MuesliSliderMark` values such as the Loose, Default and Strict threshold presets.
+**Variants and sizes.** One axis-less control in one size, with the track 96 points wide in the step form and the caller's width in the range form, 228 points by default. The steps come from the page's value list, such as the three `FolderIconSize` cases. The range form takes bounds, a step of 0.01 by default, and optional `TranscriberSliderMark` values such as the Loose, Default and Strict threshold presets.
 
 **States.** Rest, dragging, where the thumb follows the pointer to the nearest step or value, and keyboard focus, which draws the ring. It never takes a selected, disabled or invalid state.
 
@@ -859,21 +859,21 @@ The shared slider, in a step form and a range form. The step form is the folder 
 
 - Use the step form for a small ordered choice beside a toolbar or status bar, such as the icon size.
 - Use the range form with marks for a bounded value with presets, such as the Dictionary matching threshold.
-- Use `MuesliSteppedSlider` in a settings form where a label and a named value sit beside the track. It draws the same `MuesliSliderTrack`, so a change to the track reaches every slider.
+- Use `TranscriberSteppedSlider` in a settings form where a label and a named value sit beside the track. It draws the same `TranscriberSliderTrack`, so a change to the track reaches every slider.
 - A page that also routes arrows, such as the folder browser, gives them to the slider while `onFocusChange` reports it holds the keyboard. A slider that leaves the screen reports losing it.
 - Use a filter chip for an on-or-off choice.
 
-Swift: `MuesliSlider(values:selection:label:valueLabel:trackWidth:)` and `MuesliSlider(value:in:marks:label:valueLabel:step:trackWidth:)` in `muesli-slider.swift`.
+Swift: `TranscriberSlider(values:selection:label:valueLabel:trackWidth:)` and `TranscriberSlider(value:in:marks:label:valueLabel:step:trackWidth:)` in `slider.swift`.
 
 Component page: [Slider](./components/slider/README.md)
 
 #### Sort chip
 
-The toolbar chip that names the current sort key and its direction and opens the Menu panel anchored under itself. Tier 1, a single component. Follows [Untitled UI's Dropdown](https://www.untitledui.com/react/components/dropdowns) for the trigger anatomy (a leading icon, the label and a trailing chevron on a bordered surface) and the grouped menu with section headers and a checked current item, and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) (`MenuTrigger` with `Menu`) for opening on a click, Return or Space, arrow navigation, Escape closing back to the trigger and a single chosen item. The menu itself is the shared Menu panel through `MuesliMenuTrigger`.
+The toolbar chip that names the current sort key and its direction and opens the Menu panel anchored under itself. Tier 1, a single component. Follows [Untitled UI's Dropdown](https://www.untitledui.com/react/components/dropdowns) for the trigger anatomy (a leading icon, the label and a trailing chevron on a bordered surface) and the grouped menu with section headers and a checked current item, and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) (`MenuTrigger` with `Menu`) for opening on a click, Return or Space, arrow navigation, Escape closing back to the trigger and a single chosen item. The menu itself is the shared Menu panel through `TranscriberMenuTrigger`.
 
 **Anatomy.** Four slots in drawing order: an `arrowsDownUp` Phosphor glyph at `glyphSmall` in `textSecondary`, the key label in 12 point medium `textPrimary`, a small direction arrow (`caretUp` or `caretDown`) at `glyphSmall` in `textTertiary` (up for ascending, down for descending), and a `caretDown` in `textTertiary`. The surface is `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, 24 points high.
 
-**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while `MuesliSortChip.announcement(title:ascending:)` composes the label as `Sort: <field>, ascending` or `Sort: <field>, descending` and `MuesliSortChip.help(title:ascending:)` composes the tooltip as `Sort by <field>, ascending` or `Sort by <field>, descending` from the same field and order parts, so the field and order announce together on focus and hover.
+**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while `TranscriberSortChip.announcement(title:ascending:)` composes the label as `Sort: <field>, ascending` or `Sort: <field>, descending` and `TranscriberSortChip.help(title:ascending:)` composes the tooltip as `Sort by <field>, ascending` or `Sort by <field>, descending` from the same field and order parts, so the field and order announce together on focus and hover.
 
 **States.** Rest and open. While the Menu panel is open the panel draws over its anchor and the chip takes no separate fill. It never takes a disabled, selected or invalid state.
 
@@ -882,16 +882,16 @@ The toolbar chip that names the current sort key and its direction and opens the
 **Usage.**
 
 - Use it in a toolbar beside a view switch to name and change a page's sort.
-- Use `MuesliTableSortChip` inside an editable table beside its search field.
-- Use `MuesliMenuButton` for a plain text menu button without a sort.
+- Use `TranscriberTableSortChip` inside an editable table beside its search field.
+- Use `TranscriberMenuButton` for a plain text menu button without a sort.
 
-Swift: `MuesliSortChip(itemID:title:ascending:sections:width:compact:)` with `MuesliSortChip.announcement(title:ascending:)` and `MuesliSortChip.help(title:ascending:)` in `muesli-sort-chip.swift`.
+Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` and `TranscriberSortChip.help(title:ascending:)` in `sort-chip.swift`.
 
 Component page: [Sort chip](./components/sort-chip/README.md)
 
 #### Folder tile
 
-The timeline folder tile of the meetings browser: a flat dark plate whose lower half previews the folder's last eight weeks as thin bars. Tier 1, a single component. Untitled UI, shadcn/ui, Radix, React Aria and Base UI have no timeline tile, so the drawing is the app's own round-four design. Its behaviour is the item of [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html): the tile is the item's decorative media, and the grid cell owns hover, selection, the keys, the default action and the one spoken summary. Its plate is the shared tile plate, `MuesliTileState.plateFill` and `plateEdge`.
+The timeline folder tile of the meetings browser: a flat dark plate whose lower half previews the folder's last eight weeks as thin bars. Tier 1, a single component. Untitled UI, shadcn/ui, Radix, React Aria and Base UI have no timeline tile, so the drawing is the app's own round-four design. Its behaviour is the item of [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html): the tile is the item's decorative media, and the grid cell owns hover, selection, the keys, the default action and the one spoken summary. Its plate is the shared tile plate, `TranscriberTileState.plateFill` and `plateEdge`.
 
 **Anatomy.** Five parts in drawing order: the `plate` (`RoundedRectangle` at the tier's radius), the `timeline` canvas, the newest `date` top left, the newest `length` top right at the large tier, and two `month marks` under the axis at the large tier, each centred under the part of its month the window shows and held inside the padding. The canvas draws a white axis at `opacitySubtle` across the lower half and one rounded bar per meeting in the eight-week window at its date, its height the meeting's length capped at one hour, white at `opacityMedium`, the newest bar by date in `accent`. The tile is 1 to 0.78 wide to high, and the label and info line under it are the page's `label` and `meta` slots.
 
@@ -918,9 +918,9 @@ The meetings browser's column view: one level per column, from the fixed first c
 
 **Anatomy.** Slots in drawing order. The `place column` is always first and holds two `place row`s, All meetings and Unfiled, a hairline, then the `folders header` (Folders in 11 point `textTertiary` with a plus button that makes a folder) and the top-level folders as place rows. A place row is 36 points high: a 14 point stored icon in `textTertiary`, the name in 13 point `textPrimary`, the count in 12 point medium monospaced `textTertiary` and a `caretRight` chevron. Each later column is a `level column`: a folder's header with its own plus button, its subfolders as place rows, then its meetings as `meeting row`s under `section header`s. All meetings opens the `next event` card above its day groups: the full time range above the title, the labeled Capture mode trigger, the Join action and the explanation when joining will not transcribe. A 1 point `listHairline` separates the columns.
 
-**Variants and sizes.** One axis, `view`, from `FolderBrowserViewMode`: `icons`, `list` and `columns`, of which this component draws `columns`. Column widths are role-aware through `FolderBrowserLogic.columnWidths(available:count:places:ancestor:)`: a sole places column takes `MuesliBrowserMetrics.places` at 268 points, every ancestor column caps at `MuesliBrowserMetrics.ancestor` at 220 points and the active level takes the remainder beside the 344 point preview or the 284 point compact preview. At 900 points the root is `[268, 632]` and two ancestors give `[220, 220, 460]`, so the active level fills the page and a short path does not stretch a column past the pane beside it. A folder row is 38 points with its name over the Latest line, the newest meeting and its date. A meeting row in the last column is 44 points with its folder and match count on the secondary line, faces, time and length. In an earlier column it is the compact row with the title and the date only. The browser opens on this view while the width holds the places column and an ancestor column at the current zoom, and on List below that.
+**Variants and sizes.** One axis, `view`, from `FolderBrowserViewMode`: `icons`, `list` and `columns`, of which this component draws `columns`. Column widths are role-aware through `FolderBrowserLogic.columnWidths(available:count:places:ancestor:)`: a sole places column takes `TranscriberBrowserMetrics.places` at 268 points, every ancestor column caps at `TranscriberBrowserMetrics.ancestor` at 220 points and the active level takes the remainder beside the 344 point preview or the 284 point compact preview. At 900 points the root is `[268, 632]` and two ancestors give `[220, 220, 460]`, so the active level fills the page and a short path does not stretch a column past the pane beside it. A folder row is 38 points with its name over the Latest line, the newest meeting and its date. A meeting row in the last column is 44 points with its folder and match count on the secondary line, faces, time and length. In an earlier column it is the compact row with the title and the date only. The browser opens on this view while the width holds the places column and an ancestor column at the current zoom, and on List below that.
 
-**States.** A place row takes the selection plate (`surfaceSelected`) when it is the place the next column shows, and `surfaceSelected` under the pointer. A meeting row takes the `MuesliSelectionPlate` when selected and the hover plate under the pointer. A folder being renamed swaps its row for the inline text cell. A folder row that a meeting is dragged over accepts the drop. Columns never take a disabled state.
+**States.** A place row takes the selection plate (`surfaceSelected`) when it is the place the next column shows, and `surfaceSelected` under the pointer. A meeting row takes the `TranscriberSelectionPlate` when selected and the hover plate under the pointer. A folder being renamed swaps its row for the inline text cell. A folder row that a meeting is dragged over accepts the drop. Columns never take a disabled state.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA grid list. Up and Down walk the last column's order, Return or Command-Down opens a folder or a meeting, Command-Up goes to the enclosing place, typing selects by title, and Command-[ and Command-] step back and forward. Return commits an inline folder name and Escape reverts it. VoiceOver reads a folder row's spoken summary ("Workshops folder, 10 meetings, last meeting Today"), a place row's name and count, and a meeting row's title, folder, people, time and length, with the selected trait on the chosen row.
 
@@ -928,10 +928,10 @@ The meetings browser's column view: one level per column, from the fixed first c
 
 - Use it for the Meetings page's column view.
 - Use the List view's `FolderBrowserListRowView` rows for one level at a time in a narrow window.
-- Use `MuesliTileGrid` with `FolderTile` for folders in icon view.
+- Use `TranscriberTileGrid` with `FolderTile` for folders in icon view.
 - Never put meeting tiles in a column. Meetings are always meeting rows.
 
-Swift: `MuesliBrowserColumns(columns:width:content:)` with `FolderBrowserColumnRow` in `meetings-folder-browser.swift`, over `FolderBrowserLogic.columns(location:folders:summaries:meetings:query:sort:)` and `FolderBrowserLogic.columnWidths(available:count:places:ancestor:)`.
+Swift: `TranscriberBrowserColumns(columns:width:content:)` with `FolderBrowserColumnRow` in `meetings-folder-browser.swift`, over `FolderBrowserLogic.columns(location:folders:summaries:meetings:query:sort:)` and `FolderBrowserLogic.columnWidths(available:count:places:ancestor:)`.
 
 Component page: [Columns browser](./components/columns-browser/README.md)
 
@@ -951,9 +951,9 @@ The browser's one header row: back and forward, the full path from Meetings to t
 
 - Use it as the single header of a browsing page that has a history and a path.
 - Do not add a second path or location row at the foot of the page.
-- Use `MuesliToolbarTabs` for flat sections that have no hierarchy.
+- Use `TranscriberToolbarTabs` for flat sections that have no hierarchy.
 
-Swift: `MuesliPathBar(crumbs:meta:history:onBack:onForward:menuSections:controls:)` in `meetings-folder-browser.swift`, with the crumbs from `FolderBrowserLogic.crumbs(location:selection:folders:summaries:meetings:)`.
+Swift: `TranscriberPathBar(crumbs:meta:history:onBack:onForward:menuSections:controls:)` in `meetings-folder-browser.swift`, with the crumbs from `FolderBrowserLogic.crumbs(location:selection:folders:summaries:meetings:)`.
 
 Component page: [Path bar](./components/path-bar/README.md)
 
@@ -963,9 +963,9 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 
 **Anatomy.** Two slots: up to three `avatar`s, each a [Person card](#person-card) trigger in its `avatar` style (a 24 point `listIron` circle with the initials in 9 point `textPrimary`, ringed by a 1 point `backgroundBase` edge), drawn 4 points over the one before, and the optional `overflow` count, a 24 point `backgroundRaised` circle with "+2" in `metadata` `textSecondary`. The stack sits between a row's folder chip and its time.
 
-**Variants and sizes.** One size, 24 points, through `MuesliBrowserMetrics.avatar`. The limit is three faces (`MuesliBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `MuesliAvatarStack.overflow(_:)`. Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people, so the faces yield before the row title truncates. The decorative reading variant is the shared part `MuesliDecorativeAvatarStack` in `muesli-avatar-stack-reading.swift`: it takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
+**Variants and sizes.** One size, 24 points, through `TranscriberBrowserMetrics.avatar`. The limit is three faces (`TranscriberBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `TranscriberAvatarStack.overflow(_:)`. Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people, so the faces yield before the row title truncates. The decorative reading variant is the shared part `TranscriberDecorativeAvatarStack` in `avatar-stack-reading.swift`: it takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
 
-**States.** An avatar's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`MuesliTheme.focusRingWidth`) while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
+**States.** An avatar's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`TranscriberTheme.focusRingWidth`) while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
 
 **Keyboard and accessibility.** No widget pattern of its own: each avatar is a button that VoiceOver names "Open Avatar Quinn in People", with a "Show person card" action. The count reads "2 more people" while faces show and the count-only chip reads "3 people", each naming the hidden people in its tooltip. Control-Command-P on a focused row opens the first avatar's card. A person is never told apart by the avatar colour, which is the same neutral for everyone. The decorative reading variant is hidden from VoiceOver because the same line names every attendee.
 
@@ -976,7 +976,7 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 - Use the Person card chip style where the names should read, such as the preview pane.
 - Use the decorative reading variant inside a static card that already names its people, such as the Sample notes preview.
 
-Swift: `MuesliAvatarStack(links:meetingID:)` in `muesli-person-card.swift` and `MuesliDecorativeAvatarStack(names:)` in `muesli-avatar-stack-reading.swift`. Shared metrics live in `muesli-browser-metrics.swift`.
+Swift: `TranscriberAvatarStack(links:meetingID:)` in `person-card.swift` and `TranscriberDecorativeAvatarStack(names:)` in `avatar-stack-reading.swift`. Shared metrics live in `browser-metrics.swift`.
 
 Component page: [Avatar stack](./components/avatar-stack/README.md)
 
@@ -984,11 +984,11 @@ Component page: [Avatar stack](./components/avatar-stack/README.md)
 
 A hover card for one person: who they are, what they share with the library and three ways on. Tier 2, a behaviour model and a Root with named slots. Follows [shadcn/ui HoverCard](https://ui.shadcn.com/docs/components/hover-card) and [Radix Primitives HoverCard](https://www.radix-ui.com/primitives/docs/components/hover-card) for the trigger and content split, the open delay and the rule that a click on the trigger still follows its link, [Untitled UI avatars](https://www.untitledui.com/react/components/avatars) for the avatar with a name and a supporting line, and React Aria's [Popover](https://react-spectrum.adobe.com/react-aria/Popover.html) for dismissal and focus. The card itself is the Menu panel with a header, so it anchors, dismisses and walks its actions like every other menu.
 
-**Anatomy.** Slots in drawing order. The `trigger` is the avatar or chip the person hovers. The panel's `header` holds the `avatar` (36 points, initials in 12 point), the `name` in `headline` `textPrimary`, the `meeting count` ("28 meetings together") and `last meeting` lines in `caption` `textSecondary`, and `shared folders` under its label in `metadata` `textTertiary`, up to three folder paths with their counts and a "+2 more" line. A `listHairline` closes the header. The `actions` are three Menu panel rows: Open in People with the Return key cap, Meetings with the person and Rename speaker. The panel is 300 points wide (`MuesliBrowserMetrics.card`), the List variant.
+**Anatomy.** Slots in drawing order. The `trigger` is the avatar or chip the person hovers. The panel's `header` holds the `avatar` (36 points, initials in 12 point), the `name` in `headline` `textPrimary`, the `meeting count` ("28 meetings together") and `last meeting` lines in `caption` `textSecondary`, and `shared folders` under its label in `metadata` `textTertiary`, up to three folder paths with their counts and a "+2 more" line. A `listHairline` closes the header. The `actions` are three Menu panel rows: Open in People with the Return key cap, Meetings with the person and Rename speaker. The panel is 300 points wide (`TranscriberBrowserMetrics.card`), the List variant.
 
-**Variants and sizes.** One axis, `trigger`, from `MuesliPersonTriggerStyle`: `avatar` is the bare 24 point face in a row's stack, `chip` is a 20 point face with the name in a `backgroundRaised` capsule, two to a line in the preview pane when both whole names fit and one to a line when they do not. The card has one size.
+**Variants and sizes.** One axis, `trigger`, from `TranscriberPersonTriggerStyle`: `avatar` is the bare 24 point face in a row's stack, `chip` is a 20 point face with the name in a `backgroundRaised` capsule, two to a line in the preview pane when both whole names fit and one to a line when they do not. The card has one size.
 
-**States.** Closed and open. A hover that rests on a trigger for 500 ms (`MuesliBrowserMetrics.hoverDelay`) opens the card, unless another panel is already open. The trigger's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`MuesliTheme.focusRingWidth`) while its card is open. The action rows take the Menu panel's highlighted state. The card never takes a disabled state.
+**States.** Closed and open. A hover that rests on a trigger for 500 ms (`TranscriberBrowserMetrics.hoverDelay`) opens the card, unless another panel is already open. The trigger's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`TranscriberTheme.focusRingWidth`) while its card is open. The action rows take the Menu panel's highlighted state. The card never takes a disabled state.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA menu button with a menu, since every action is a menu row. Control-Command-P opens the card for the selected row's first person, the arrows move between the actions, Return runs one and Escape or a click outside closes the card and returns focus to the source face. VoiceOver reaches the card through the trigger's "Show person card" action, reads the header as one element and then the actions. A plain click on a trigger opens the person on the People page without the card.
 
@@ -997,9 +997,9 @@ A hover card for one person: who they are, what they share with the library and 
 - Use it wherever a meeting's people show: row avatars and preview chips.
 - Meetings with the person filters the browser in place and shows a removable chip beside the search field.
 - Rename speaker opens the People page's inline rename for that person, the same speaker rename path. Never fork a second rename.
-- Use `MuesliMenuButton` for a menu that does not describe a person.
+- Use `TranscriberMenuButton` for a menu that does not describe a person.
 
-Swift: `MuesliPersonTrigger(link:triggerID:style:)` presents `MuesliPersonCard(name:count:last:folders:)` in `muesli-person-card.swift`, from a `MuesliPersonLink` built over the shared people model.
+Swift: `TranscriberPersonTrigger(link:triggerID:style:)` presents `TranscriberPersonCard(name:count:last:folders:)` in `person-card.swift`, from a `TranscriberPersonLink` built over the shared people model.
 
 ---
 
@@ -1009,9 +1009,9 @@ Component page: [Person card](./components/person-card/README.md)
 
 The searchable command list a screen opens from its action bar or Command-K: grouped actions, a filter field, optional child pages, a notice, a preview and a key footer over the shared Menu panel surface. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Raycast's ActionPanel and React Aria's Menu collection model.
 
-**Anatomy.** Slots in drawing order: the optional `page title` back row, the optional `filter` field, the optional `notice`, the scrolling `section` list, the optional `preview` and the optional `footer`. Each section holds an optional `label` and rows carrying a mark, icon, title, badges, subtitle, value and trailing key cap or chevron. `MuesliActionPanelOverlay` places the panel over the bottom trailing corner with a click-away layer.
+**Anatomy.** Slots in drawing order: the optional `page title` back row, the optional `filter` field, the optional `notice`, the scrolling `section` list, the optional `preview` and the optional `footer`. Each section holds an optional `label` and rows carrying a mark, icon, title, badges, subtitle, value and trailing key cap or chevron. `TranscriberActionPanelOverlay` places the panel over the bottom trailing corner with a click-away layer.
 
-**Variants and sizes.** The state model `MuesliActionPanelState` holds the page stack, filter text and selection. The default list viewport keeps the shared 340 point scroll cap. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `MuesliActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `MuesliListMetrics.minimumActionPanelListHeight`.
+**Variants and sizes.** The state model `TranscriberActionPanelState` holds the page stack, filter text and selection. The default list viewport keeps the shared 340 point scroll cap. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `TranscriberActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `TranscriberListMetrics.minimumActionPanelListHeight`.
 
 **States.** Rest, hover, selected, pressed, focused, disabled and child page. The highlighted row takes the selection plate, hover fills the row, disabled rows use tertiary ink once and destructive rows use coral. A bounded list scrolls the highlighted action into view as the arrows move.
 
@@ -1021,11 +1021,11 @@ The searchable command list a screen opens from its action bar or Command-K: gro
 
 - Use it for every menu, pop-up list, context menu and Command-K command list.
 - Use `maximumHeight` when the panel floats inside a short surface, so its lower edge and footer stay visible.
-- Use `MuesliActionPanelOverlay` for the floating placement over a screen.
+- Use `TranscriberActionPanelOverlay` for the floating placement over a screen.
 
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the parts and states, [Base UI Menu](https://base-ui.com/react/components/menu) for the anatomy, [React Aria Menu](https://react-aria.adobe.com/Menu) for the keyboard model and [Radix Primitives Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu) for the part names.
 
-Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `MuesliActionPanelOverlay(...)`, `MuesliActionPanelState` and `MuesliActionPanelLogic` in `design-system/organisms/muesli-action-panel.swift`.
+Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState` and `TranscriberActionPanelLogic` in `design-system/organisms/action-panel.swift`.
 
 Component page: [Action panel](./components/action-panel/README.md)
 
@@ -1033,25 +1033,25 @@ Component page: [Action panel](./components/action-panel/README.md)
 
 The app's custom menu list for every dropdown, context menu, pop-up button list, picker list and the status panel. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Untitled UI's Dropdown and Select compound parts, Base UI's Menu anatomy, React Aria's Menu keyboard and typeahead model and Radix Primitive's part names, rendered in the app's own tokens.
 
-**Anatomy.** Slots in drawing order: the optional `back row` (28 points high, a `caretLeft` at 10 points in `textTertiary` and the page title in `metadata` `textSecondary`), the optional `filter` field (34 points high, Inter 13, hairline below), the optional `notice`, the scrolling `section` list capped at 340 points, then the optional `preview` and `footer`. A section holds an optional section `label` (11 point medium `metadata` in `textTertiary`) and its rows. A `row` is 32 points high (46 when it has a subtitle) with horizontal padding 10 and a 6 point panel padding, and draws in order: the `mark column` (14 wide, 6 gap), the `icon` slot (15 wide, Phosphor `glyphSmall`, left out when the row has no symbol, as a pop-up list of plain values does), the `title` in Inter 13 medium, optional `badges`, the optional `subtitle`, a spacer, the optional `value` in 13 regular `textTertiary`, the `key cap`, and the `chevron` (`caretRight` at 10 points in `textTertiary`). The surface is `backgroundRaised` `#181513` at corner 12 with a 1 point `listBorder` edge, a 1 point white 7 percent top highlight, the floating shadow and a corner inset. Widths: 330 for Command-K and Context, 220 to 330 fitted for List (never narrower than its trigger), 260 for List with field. The floating host `MuesliMenuPanelWindow` wraps the panel in a 32 point transparent shadow rim.
+**Anatomy.** Slots in drawing order: the optional `back row` (28 points high, a `caretLeft` at 10 points in `textTertiary` and the page title in `metadata` `textSecondary`), the optional `filter` field (34 points high, Inter 13, hairline below), the optional `notice`, the scrolling `section` list capped at 340 points, then the optional `preview` and `footer`. A section holds an optional section `label` (11 point medium `metadata` in `textTertiary`) and its rows. A `row` is 32 points high (46 when it has a subtitle) with horizontal padding 10 and a 6 point panel padding, and draws in order: the `mark column` (14 wide, 6 gap), the `icon` slot (15 wide, Phosphor `glyphSmall`, left out when the row has no symbol, as a pop-up list of plain values does), the `title` in Inter 13 medium, optional `badges`, the optional `subtitle`, a spacer, the optional `value` in 13 regular `textTertiary`, the `key cap`, and the `chevron` (`caretRight` at 10 points in `textTertiary`). The surface is `backgroundRaised` `#181513` at corner 12 with a 1 point `listBorder` edge, a 1 point white 7 percent top highlight, the floating shadow and a corner inset. Widths: 330 for Command-K and Context, 220 to 330 fitted for List (never narrower than its trigger), 260 for List with field. The floating host `TranscriberMenuPanelWindow` wraps the panel in a 32 point transparent shadow rim.
 
 **Variants and sizes.** Two axes plus group and row kinds. `variant`: `commandK` (in-window, filter field always shown), `context` (no field until the first typed character reveals it with that letter), `list` (no field, type-to-select), `listWithField` (field always shown, filters and can create). `groupKind`: `plain`, `radio` (one row on, closes on choose) and `checkbox` (independent rows, closes on choose unless the section sets `staysOpen` for filters flipped in a run). `role`: `normal` and `destructive` (coral `destructiveText`). `mark`: `none`, `on`, `off`, `mixed` (a dash). One panel size, because density carries the hierarchy. A marked panel shows the mark column on every row so titles stay aligned.
 
-**States.** Rest rows are transparent. The highlighted row takes the `MuesliSelectionPlate` (`surfaceSelected` `#26221F`, corner 7, top highlight), and hover without keyboard focus takes `backgroundHover` `#1C1916`. The pointer and keyboard share one highlight. Disabled rows draw title, icon and key in `textTertiary` with no plate and are not focusable. A row with a page keeps its chevron beside its key cap. The chosen mark is `accentText` Mist. The panel closes on a leaf row, Escape on the root page, a click outside, the parent window moving, resizing or starting a sheet, a space or screen change, and app hide. With Increase Contrast the edge swaps to `borderStrong` and the selection plate stays. Reduce Motion drops the page height animation.
+**States.** Rest rows are transparent. The highlighted row takes the `TranscriberSelectionPlate` (`surfaceSelected` `#26221F`, corner 7, top highlight), and hover without keyboard focus takes `backgroundHover` `#1C1916`. The pointer and keyboard share one highlight. Disabled rows draw title, icon and key in `textTertiary` with no plate and are not focusable. A row with a page keeps its chevron beside its key cap. The chosen mark is `accentText` Mist. The panel closes on a leaf row, Escape on the root page, a click outside, the parent window moving, resizing or starting a sheet, a space or screen change, and app hide. With Increase Contrast the edge swaps to `borderStrong` and the selection plate stays. Reduce Motion drops the page height animation.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA menu and menu button patterns. An anchored choice menu seeds its initial highlight from `MuesliActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row and Return keeps the current choice. Up and Down move the highlight skipping disabled rows, headers and separators and wrap at both ends. Option-Up, Option-Down, Home and End jump to the first or last enabled row. Page Up and Page Down move one visible page. Return, Enter and Space run the row, open its page or flip its checkbox. Right opens the highlighted row's page, Left goes back one page and does nothing on root. Escape and Command-period step back or close. Tab is ignored. A key equivalent shown on a row runs it while open. Typing builds a one second type-to-select prefix that matches visible titles only, case and diacritic insensitive, from the current row and wrapping. The AppKit bridge exposes a real `menu` role with one `menuItem` per row, mark and shortcut values, a submenu child for page rows, `staticText` section headers, `Back to` back rows and menu opened and closed notifications. VoiceOver reads the row title first, then badges, value and mark. Meaning never rests on colour alone: destructive and disabled rows also differ in position and enabled state.
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu and menu button patterns. An anchored choice menu seeds its initial highlight from `TranscriberActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row and Return keeps the current choice. Up and Down move the highlight skipping disabled rows, headers and separators and wrap at both ends. Option-Up, Option-Down, Home and End jump to the first or last enabled row. Page Up and Page Down move one visible page. Return, Enter and Space run the row, open its page or flip its checkbox. Right opens the highlighted row's page, Left goes back one page and does nothing on root. Escape and Command-period step back or close. Tab is ignored. A key equivalent shown on a row runs it while open. Typing builds a one second type-to-select prefix that matches visible titles only, case and diacritic insensitive, from the current row and wrapping. The AppKit bridge exposes a real `menu` role with one `menuItem` per row, mark and shortcut values, a submenu child for page rows, `staticText` section headers, `Back to` back rows and menu opened and closed notifications. VoiceOver reads the row title first, then badges, value and mark. Meaning never rests on colour alone: destructive and disabled rows also differ in position and enabled state.
 
 **Usage.**
 
 - Use it for every menu, pop-up list, pull-down, chip, context menu, picker list and the status item panel.
-- Use `MuesliPopUpButton` for a closed control that shows its current choice and `MuesliMenuButton` or the `muesliMenuButton` modifier for a pull-down with a label.
-- Use `MuesliDateField` and the Calendar for dates. Never use SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu` (outside the menu bar) or `.popover` for a choice list.
+- Use `TranscriberPopUpButton` for a closed control that shows its current choice and `TranscriberMenuButton` or the `transcriberMenuButton` modifier for a pull-down with a label.
+- Use `TranscriberDateField` and the Calendar for dates. Never use SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu` (outside the menu bar) or `.popover` for a choice list.
 - Use a native switch for a boolean toggle and a segmented control for two to five inline choices that are not a menu.
 - Use a sheet or `NSAlert` for a confirmation that needs a full sentence, not a menu row.
 
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the parts and states, [Base UI Menu](https://base-ui.com/react/components/menu) for the anatomy, [React Aria Menu](https://react-aria.adobe.com/Menu) for the keyboard and typeahead model and [Radix Primitives Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu) for the part names.
 
-Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:...)` in `muesli-action-panel.swift`, with the model `MuesliActionPanelState`, `MuesliActionPanelLogic`, `MuesliMenuPanelModel`, `MuesliMenuPanelLayout`, `MuesliTypeToSelect` and the floating host `MuesliMenuPanelHost` plus `MuesliMenuPanelWindow` in `muesli-menu-panel.swift`. `MuesliActionPanelLogic.checkedID(in:)` returns the row marked on, including the chosen flag, so an anchored choice menu seeds focus on the checked row before the first enabled row and Return keeps the current choice.
+Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:...)` in `action-panel.swift`, with the model `TranscriberActionPanelState`, `TranscriberActionPanelLogic`, `TranscriberMenuPanelModel`, `TranscriberMenuPanelLayout`, `TranscriberTypeToSelect` and the floating host `TranscriberMenuPanelHost` plus `TranscriberMenuPanelWindow` in `menu-panel.swift`. `TranscriberActionPanelLogic.checkedID(in:)` returns the row marked on, including the chosen flag, so an anchored choice menu seeds focus on the checked row before the first enabled row and Return keeps the current choice.
 
 #### Pop-up button
 
@@ -1069,12 +1069,12 @@ The closed choice control that shows its current value and opens a radio list wi
 
 - Use it for a setting with a finite list of choices, a filter over one value and any place a native pop-up button used to sit.
 - Use the `.language` contract for a long language list so Settings and Models share the same focus, whole-row and scroll indicator behaviour.
-- Use `MuesliMenuButton` or the `muesliMenuButton` modifier for a pull-down that shows an action rather than a current value.
+- Use `TranscriberMenuButton` or the `transcriberMenuButton` modifier for a pull-down that shows an action rather than a current value.
 - Use a segmented control for two to five inline choices that need no list surface.
 
 References: [Untitled UI Select](https://www.untitledui.com/react/components/select) for the trigger anatomy and states, [React Aria Select](https://react-aria.adobe.com/Select) for the keyboard and accessibility contract and [Base UI Select](https://base-ui.com/react/components/select) for placing the chosen row over the trigger.
 
-Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `muesli-menu-panel.swift`.
+Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `menu-panel.swift`.
 
 Component page: [Pop-up button](./components/pop-up-button/README.md)
 
@@ -1082,23 +1082,23 @@ Component page: [Pop-up button](./components/pop-up-button/README.md)
 
 The trigger that opens a List variant below itself and shows its action or filter. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
 
-**Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `muesliMenuButton` modifier wraps any custom label, `MuesliMenuTrigger` is the generic form and `MuesliMenuButton` is the plain text label in a Muesli button kind.
+**Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `transcriberMenuButton` modifier wraps any custom label, `TranscriberMenuTrigger` is the generic form and `TranscriberMenuButton` is the plain text label in a Skilled Transcriber button kind.
 
-**Variants and sizes.** No variant axis. `MuesliMenuTrigger` picks the List variant when the trigger carries no field and the List with field variant when it carries a placeholder, footer or tip. Labels keep the chip style through `muesliScopeChip()`, or a Muesli button kind through the `kind` parameter.
+**Variants and sizes.** No variant axis. `TranscriberMenuTrigger` picks the List variant when the trigger carries no field and the List with field variant when it carries a placeholder, footer or tip. Labels keep the chip style through `transcriberScopeChip()`, or a Skilled Transcriber button kind through the `kind` parameter.
 
 **States.** The trigger keeps its label's own states. While its panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA menu button: a click, Return, Space or Down opens the List variant below the trigger, at least as wide as the trigger, with left edges aligned and a 4 point gap, flipping above when there is no room, with the panel's arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `MuesliMenuPanelAccessibilityView`.
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button: a click, Return, Space or Down opens the List variant below the trigger, at least as wide as the trigger, with left edges aligned and a 4 point gap, flipping above when there is no room, with the panel's arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
 
 **Usage.**
 
 - Use it for a chip filter, a toolbar menu, a row's action menu or a compact settings menu.
-- Use `MuesliPopUpButton` when the closed control must show the current choice.
-- Use `MuesliMenuTrigger` with `variant: .listWithField` for a long list that needs a filter field.
+- Use `TranscriberPopUpButton` when the closed control must show the current choice.
+- Use `TranscriberMenuTrigger` with `variant: .listWithField` for a long list that needs a filter field.
 
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its parts and [React Aria Menu](https://react-aria.adobe.com/Menu) for the menu button keyboard and accessibility contract.
 
-Swift: `MuesliMenuButton(itemID:title:sections:kind:)`, `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(itemID:title:sections:...)` view modifier in `muesli-item-context-menu.swift`.
+Swift: `TranscriberMenuButton(itemID:title:sections:kind:)`, `TranscriberMenuTrigger(itemID:title:sections:...)` and the `transcriberMenuButton(itemID:title:sections:...)` view modifier in `item-context-menu.swift`.
 
 Component page: [Pull-down button](./components/pull-down-button/README.md)
 
@@ -1122,7 +1122,7 @@ The custom date entry control of the Menu panel family. Tier 2, a behaviour mode
 
 References: [Untitled UI Date pickers](https://www.untitledui.com/react/components/date-pickers) for the field and panel anatomy and [React Aria DatePicker](https://react-aria.adobe.com/DatePicker) for typed entry, keyboard and accessibility.
 
-Swift: `MuesliDateField(itemID:label:selection:range:width:locale:now:)` in `muesli-date-field.swift`, backed by `MuesliDatePickerModel` and `MuesliCalendarLogic`.
+Swift: `TranscriberDateField(itemID:label:selection:range:width:locale:now:)` in `date-field.swift`, backed by `TranscriberDatePickerModel` and `TranscriberCalendarLogic`.
 
 Component page: [Date field](./components/date-field/README.md)
 
@@ -1130,7 +1130,7 @@ Component page: [Date field](./components/date-field/README.md)
 
 The month grid and typed date panel the date field opens, also shown directly for a day picker button. Tier 2, a behaviour model plus a Root with named slots. Follows React Aria's Calendar and CalendarCell anatomy and Untitled UI's Date Picker popover panel, in the Menu panel surface and tokens.
 
-**Anatomy.** Slots in drawing order: the `month header` (previous and next month icon buttons 24 points with `caretLeft` and `caretRight` at 12 points, and the centered `LLLL yyyy` title in 13 semibold `textPrimary`), the `weekday row` (seven short weekday symbols in `metadata` `textTertiary` in the locale's first-weekday order), the `day cell` grid (seven fixed 28 point columns, 2 point gaps, leading blanks up to the first weekday and trailing blanks to whole weeks), the `date entry` field with placeholder `yyyy-MM-dd` and an `error` line when invalid. The panel is 252 points wide, `backgroundRaised` at corner 12 with `listBorder`, the top highlight and the floating shadow, drawn in the floating host `MuesliDatePanelHost`.
+**Anatomy.** Slots in drawing order: the `month header` (previous and next month icon buttons 24 points with `caretLeft` and `caretRight` at 12 points, and the centered `LLLL yyyy` title in 13 semibold `textPrimary`), the `weekday row` (seven short weekday symbols in `metadata` `textTertiary` in the locale's first-weekday order), the `day cell` grid (seven fixed 28 point columns, 2 point gaps, leading blanks up to the first weekday and trailing blanks to whole weeks), the `date entry` field with placeholder `yyyy-MM-dd` and an `error` line when invalid. The panel is 252 points wide, `backgroundRaised` at corner 12 with `listBorder`, the top highlight and the floating shadow, drawn in the floating host `TranscriberDatePanelHost`.
 
 **Variants and sizes.** One size. The person's locale calendar sets the first weekday (Sunday in en_US, Monday in en_GB) and the weekday symbols rotate to match. Day cells show the day number, with the month's leading and trailing blanks held by a clear cell.
 
@@ -1140,13 +1140,13 @@ The month grid and typed date panel the date field opens, also shown directly fo
 
 **Usage.**
 
-- Use it as the panel behind `MuesliDateField`.
+- Use it as the panel behind `TranscriberDateField`.
 - Do not use it for a list of choices or a range longer than one month at a glance.
 - Never use SwiftUI's graphical `DatePicker` or `.popover` for a calendar.
 
 References: [React Aria Calendar](https://react-aria.adobe.com/Calendar) for the grid, cell states and keyboard and [Untitled UI Date pickers](https://www.untitledui.com/react/components/date-pickers) for the panel.
 
-Swift: `MuesliCalendarPanelView(model:)` in `muesli-date-field.swift`, with the model `MuesliDatePickerModel` and the pure rules `MuesliCalendarLogic`.
+Swift: `TranscriberCalendarPanelView(model:)` in `date-field.swift`, with the model `TranscriberDatePickerModel` and the pure rules `TranscriberCalendarLogic`.
 
 Component page: [Calendar](./components/calendar/README.md)
 
@@ -1154,7 +1154,7 @@ Component page: [Calendar](./components/calendar/README.md)
 
 The dashboard navigation sidebar, drawn as the full 196 point column beside the detail in regular mode, as the 68 point icon rail, or as the expanded overlay in compact mode. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/sidebar) for the state split (one `SidebarProvider` model read through `useSidebar`, with separate desktop `open` and mobile `openMobile` states), its `icon` collapsible mode, its one `SIDEBAR_KEYBOARD_SHORTCUT` constant that every trigger routes through `toggleSidebar`, and its trigger named Toggle Sidebar. Follows [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) for the anatomy (logo, search field, a nav list with section subheadings, footer items), the slim 68 point rail (`MAIN_SIDEBAR_WIDTH = 68`), the current row marked as the page (`aria-current`) and the same content rendered in a mobile drawer host. The row density is the app's own Raycast list density.
 
-**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case, Library holds Meetings, Templates, People and Dictionary and Capture holds Dictations and Insights), `row` lines 28 points high one point apart, a nested collapsible `folder row` tree under Meetings with its count and disclosure chevron, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`MuesliUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline, selected while the Settings page is open. A folder click opens the browser through `openFolderBrowser`, folders reorder by drag through `FolderDropDelegate`, and meetings drop on a folder to move there. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `MuesliUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
+**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case, Library holds Meetings, Templates, People and Dictionary and Capture holds Dictations and Insights), `row` lines 28 points high one point apart, a nested collapsible `folder row` tree under Meetings with its count and disclosure chevron, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the compact `update badge` capsule (`TranscriberUpdateBadge`, a text-only capsule with no glyph so the Settings label keeps one line) and the `settings row` at the foot behind a hairline, selected while the Settings page is open. A folder click opens the browser through `openFolderBrowser`, folders reorder by drag through `FolderDropDelegate`, and meetings drop on a folder to move there. The sidebar Settings row stays on one line beside the update badge, and the badge is its own button that opens About for an app update or Models for a cleanup model update through the shared `TranscriberUpdateBadge.Status` rule, with the accessible name `View available update` for an app update. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
 
 **Variants and sizes.** One axis, `presentation`, with three values that come from `DashboardSidebarPresentation.style`. `inline` is the full 196 point column beside the detail in regular mode. `rail` is the 68 point icon rail, used for the regular collapsed choice and for the compact closed state, and keeps the section order with its icons and tooltips. `overlay` is the full 196 point sidebar drawn in `DashboardSidebarOverlay` above the detail in compact mode. Below `DashboardWindowLayout.sidebarOverlayBreakpoint` (760 points at actual size, compared in unzoomed points through `rem(760)`) the sidebar starts as the rail whatever the regular collapse choice is. The regular choice is remembered in `DashboardSidebarPresentation.isWideCollapsed` and restored when the window grows past the breakpoint. There is one size of each presentation.
 
@@ -1166,9 +1166,9 @@ The dashboard navigation sidebar, drawn as the full 196 point column beside the 
 
 - Use it for the one dashboard navigation sidebar in its inline, rail or overlay presentation.
 - Use `DashboardSidebarPresentation` for the compact breakpoint, the regular memory and the overlay state. Never keep a second open or collapse flag in a row or a screen.
-- Use `DashboardSidebarOverlay` for the compact expanded presentation and `MuesliOverlayDismissLayer` for its outside interaction and Escape.
+- Use `DashboardSidebarOverlay` for the compact expanded presentation and `TranscriberOverlayDismissLayer` for its outside interaction and Escape.
 - Use `DashboardSidebarCommand` for every place that shows or runs the sidebar toggle. Never write the key, its glyphs or the Show and Hide words a second time.
-- Use a list row (`MuesliListRow`) or a toolbar tab (`MuesliToolbarTabs`) for content navigation that is not the dashboard sidebar.
+- Use a list row (`TranscriberListRow`) or a toolbar tab (`TranscriberToolbarTabs`) for content navigation that is not the dashboard sidebar.
 
 Swift: `SidebarView(appState:controller:isCollapsed:onToggleCollapsed:onDestinationChosen:surface:toggleFocus:toggleFocusValue:)` in `sidebar-view.swift`, with the model `DashboardSidebarPresentation` and the toggle command `DashboardSidebarCommand` in `dashboard-sidebar-presentation.swift`.
 
@@ -1178,11 +1178,11 @@ Component page: [Sidebar](./components/sidebar/README.md)
 
 The compact-mode overlay that shows the full dashboard sidebar over the detail, on a raised surface with a scrim and the floating shadow. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sheet](https://ui.shadcn.com/docs/components/sheet), the host shadcn's Sidebar uses on narrow screens, for the side panel with an overlay behind it and its screen-reader title Sidebar. Follows the mobile drawer of [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) and [Untitled UI slideout menus](https://www.untitledui.com/react/components/slideout-menus) for the same navigation content in a leading drawer with a dimmed page and enter and exit motion. Follows React Aria [useModalOverlay](https://react-spectrum.adobe.com/react-aria/useModalOverlay.html) for hiding the page behind from assistive technology and blocking its interaction, and [FocusScope](https://react-spectrum.adobe.com/react-aria/FocusScope.html) for moving focus in on open and restoring it on close. Dismissal follows Radix Primitives DismissableLayer, through Overlay dismiss layer.
 
-**Anatomy.** Five slots. The `scrim` covers the window under the panel in black at `MuesliTheme.opacityStrong` (0.60), is hidden from accessibility and does not hit test. The `panel` sits at the leading edge, 196 points wide and the full window height, with the `content` inside it padded below the titlebar. The panel fill is `backgroundRaised`, its trailing `edge` is a 1 point `listBorder` hairline, the list top highlight (white at 7 percent) runs along its top, and the `shadow` is black at `MuesliTheme.opacityHeavy` (0.80), radius 25, y 18 through `rem`. The panel covers the 68 point rail and the first 128 points of the detail. The detail keeps its own width and never reflows.
+**Anatomy.** Five slots. The `scrim` covers the window under the panel in black at `TranscriberTheme.opacityStrong` (0.60), is hidden from accessibility and does not hit test. The `panel` sits at the leading edge, 196 points wide and the full window height, with the `content` inside it padded below the titlebar. The panel fill is `backgroundRaised`, its trailing `edge` is a 1 point `listBorder` hairline, the list top highlight (white at 7 percent) runs along its top, and the `shadow` is black at `TranscriberTheme.opacityHeavy` (0.80), radius 25, y 18 through `rem`. The panel covers the 68 point rail and the first 128 points of the detail. The detail keeps its own width and never reflows.
 
 **Variants and sizes.** One axis, `state`, with `closed` and `open`. Closed draws nothing and leaves its dismiss layer inactive. Open draws the scrim and the panel. One width, the 196 point `DashboardWindowLayout.sidebarWidth`, and the full window height. The shared `DashboardSidebarOverlayMetrics` holds the scrim opacity, shadow and transition, all theme roles, opacity tokens and `rem` steps.
 
-**States.** Closed, open, and the entry and exit motion. The panel slides from the leading edge and fades with `MuesliMotion.navigation` (0.15 s ease-in-out) while the scrim fades only. `MuesliMotion.animation(_:reduceMotion:)` returns nil under Reduce Motion, so the overlay appears and leaves at once. The sidebar rows inside keep their own hover, selected and focus states. The overlay never takes a disabled state.
+**States.** Closed, open, and the entry and exit motion. The panel slides from the leading edge and fades with `TranscriberMotion.navigation` (0.15 s ease-in-out) while the scrim fades only. `TranscriberMotion.animation(_:reduceMotion:)` returns nil under Reduce Motion, so the overlay appears and leaves at once. The sidebar rows inside keep their own hover, selected and focus states. The overlay never takes a disabled state.
 
 **Keyboard and accessibility.** The panel is one accessibility element whose children are contained, labelled Sidebar, with the `isModal` trait and identifier `dashboard.sidebar.overlay`. VoiceOver focus moves to the region when the overlay opens. The scrim is not a VoiceOver stop and the detail is hidden from accessibility and hit testing while the overlay is open. Outside interaction and Escape are handled by Overlay dismiss layer, and focus moves to the collapse button on open and back to the rail toggle on close. Tab walks the sidebar controls inside the region, and Escape closes it. Control-Command-S opens it from the rail and closes it again, and the collapse button's tooltip reads Hide sidebar ⌃⌘S.
 
@@ -1190,7 +1190,7 @@ The compact-mode overlay that shows the full dashboard sidebar over the detail, 
 
 - Use it only as part of `DashboardContentLayout` for the compact sidebar presentation.
 - Use `SidebarView` directly for the inline and rail presentations.
-- Use `MuesliOverlayDismissLayer` beside it for dismissal. Never copy a key monitor or an outside-click gesture into the overlay.
+- Use `TranscriberOverlayDismissLayer` beside it for dismissal. Never copy a key monitor or an outside-click gesture into the overlay.
 - Do not present it as a floating `NSWindow`. It stays in the window's z order above the detail.
 
 Swift: `DashboardSidebarOverlay(isOpen:titlebarHeight:protectedWidth:onDismiss:content:)` in `dashboard-sidebar-overlay.swift`, with the metrics `DashboardSidebarOverlayMetrics` and the model `DashboardSidebarPresentation`.
@@ -1201,7 +1201,7 @@ Component page: [Sidebar overlay](./components/sidebar-overlay/README.md)
 
 The reusable interaction layer that closes an in-window overlay when the person clicks or taps outside its protected content or presses Escape. Tier 1, a single configurable layer. Follows Radix Primitives DismissableLayer ([source](https://github.com/radix-ui/primitives/blob/main/packages/react/dismissable-layer/src/dismissable-layer.tsx)) for the split into a standalone layer with `onPointerDownOutside` and `onEscapeKeyDown`, the branch guard that keeps clicks inside the content, and the rule that only the highest layer answers Escape. Follows React Aria [useInteractOutside](https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/interactions/useInteractOutside.ts) and [useOverlay](https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/overlays/useOverlay.ts) for outside interaction as a shared hook and for keyboard dismissal on the topmost overlay only.
 
-**Anatomy.** No visible slots. One AppKit `NSView` layer the size of the overlay, placed behind its content. It carries an active flag, a trigger set and a protected frame closure over its bounds size. The pure `MuesliOverlayDismissGeometry.isOutside(point:protectedFrame:)` decides whether a point is outside the protected frame. When inactive, hit testing returns nil and no key monitor is installed, so a closed overlay never intercepts input.
+**Anatomy.** No visible slots. One AppKit `NSView` layer the size of the overlay, placed behind its content. It carries an active flag, a trigger set and a protected frame closure over its bounds size. The pure `TranscriberOverlayDismissGeometry.isOutside(point:protectedFrame:)` decides whether a point is outside the protected frame. When inactive, hit testing returns nil and no key monitor is installed, so a closed overlay never intercepts input.
 
 **Variants and sizes.** One axis, `trigger`, with two values. `outsideClick` takes a left, right or other mouse-down outside the protected frame, consumes it and calls the dismiss callback with the trigger. `escape` installs a local key-down monitor for the host window, consumes key code 53 when the window has no attached sheet and calls the dismiss callback with the trigger. Both are on by default. One size, the overlay's bounds.
 
@@ -1212,11 +1212,11 @@ The reusable interaction layer that closes an in-window overlay when the person 
 **Usage.**
 
 - Use it behind any in-window overlay that closes on outside interaction or Escape, with a protected frame that covers its panel.
-- Use `MuesliOverlayDismissLayer` for the compact sidebar overlay and any later overlay inside the dashboard window.
+- Use `TranscriberOverlayDismissLayer` for the compact sidebar overlay and any later overlay inside the dashboard window.
 - Do not use it for a floating Menu panel, which keeps its own host monitors, or for a window or sheet.
 - Do not add a second outside-click gesture on the scrim. The layer owns dismissal.
 
-Swift: `MuesliOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `muesli-overlay-dismiss-layer.swift`, with `MuesliOverlayDismissTrigger` and `MuesliOverlayDismissGeometry`.
+Swift: `TranscriberOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `overlay-dismiss-layer.swift`, with `TranscriberOverlayDismissTrigger` and `TranscriberOverlayDismissGeometry`.
 
 Component page: [Overlay dismiss layer](./components/overlay-dismiss-layer/README.md)
 
@@ -1226,7 +1226,7 @@ The action control every page and sheet uses, from the one main action of a dial
 
 **Anatomy.** Two slots in drawing order: an optional leading icon (a Phosphor glyph at `glyphSmall` inside the label) and the label. The label keeps its own padding and typography, and the style owns the fill, border, foreground and full-shape hit area, so the visible padding is clickable. Every kind draws at the shared control height, 28 points at 100 percent, with at least a 28 point hit region.
 
-**Variants and sizes.** Three axes. `kind` has `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` and `quiet`. `shape` has `rounded`, `capsule` and `circle` through `MuesliControlShape.Form`. `state` has `rest`, `highlighted`, `pressed` and `disabled`. Primary, recording and success are lifted with a lower lip and an inset rim, secondary and raised carry a neutral edge, tinted carries a softer accent rim, and quiet, destructive and destructiveTinted stay flat. There is one size, so two actions beside each other always weigh the same.
+**Variants and sizes.** Three axes. `kind` has `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` and `quiet`. `shape` has `rounded`, `capsule` and `circle` through `TranscriberControlShape.Form`. `state` has `rest`, `highlighted`, `pressed` and `disabled`. Primary, recording and success are lifted with a lower lip and an inset rim, secondary and raised carry a neutral edge, tinted carries a softer accent rim, and quiet, destructive and destructiveTinted stay flat. There is one size, so two actions beside each other always weigh the same.
 
 **States.** Rest, hover, pressed, keyboard focus and disabled are all read from one state record. Hover and keyboard focus raise one flat color step and press a second. Quiet controls show hover and press as neutral fills, never outlines, and only keyboard focus draws a 2 point ring. Disabled controls render once, flat, as `surfacePrimary` with `textTertiary` and no extra opacity. A label's weight never changes with selection.
 
@@ -1234,12 +1234,12 @@ The action control every page and sheet uses, from the one main action of a dial
 
 **Usage.**
 
-- Use `.muesli(.primary)` for the one main action of a surface, and `.secondary` or `.quiet` for the others.
+- Use `.transcriber(.primary)` for the one main action of a surface, and `.secondary` or `.quiet` for the others.
 - Use `.tinted` with `shape: .capsule` for an on filter chip, and `.quiet` when it is off.
-- Use `MuesliTextButton` for a text-only action with no chrome of its own.
-- Use `MuesliMenuButton` or `MuesliPopUpButton` for anything that opens a menu, never a native dropdown.
+- Use `TranscriberTextButton` for a text-only action with no chrome of its own.
+- Use `TranscriberMenuButton` or `TranscriberPopUpButton` for anything that opens a menu, never a native dropdown.
 
-Swift: `MuesliButtonStyle(kind:shape:)` through `.muesli(_:shape:)` in `muesli-control-styles.swift`.
+Swift: `TranscriberButtonStyle(kind:size:shape:bordered:compresses:)` through `.transcriber(_:size:shape:bordered:compresses:)` in `design-system/atoms/button-style.swift`.
 
 Component page: [Button](./components/button/README.md)
 
@@ -1261,7 +1261,7 @@ The sidebar collapse and expand control on macOS 26 and later, the one place the
 - Use `.raised` Button where the glass is unavailable or the surface is not a navigation affordance.
 - Do not place it on reading surfaces, list rows or the chat editor.
 
-Swift: `MuesliFloatingGlassButtonStyle` through `.muesliFloatingGlass()` in `muesli-control-styles.swift`.
+Swift: `TranscriberFloatingGlassButtonStyle()` in `design-system/atoms/floating-glass-button-style.swift`.
 
 Component page: [Floating glass button](./components/floating-glass-button/README.md)
 
@@ -1275,15 +1275,15 @@ The shared text-only action, used where a plain word or phrase is the whole cont
 
 **States.** Rest, hover, pressed, focused and disabled. Hover and press show the shared quiet neutral fill, keyboard focus draws the 2 point ring, and disabled takes `textTertiary`. It never selects.
 
-**Keyboard and accessibility.** The native button role with Space or Return activation. VoiceOver reads the label and button trait, and a shortcut key cap beside it is read as part of the surrounding row rather than inside the label. An icon-only action uses `MuesliTextButton` with its own label or a Button with an accessibility label.
+**Keyboard and accessibility.** The native button role with Space or Return activation. VoiceOver reads the label and button trait, and a shortcut key cap beside it is read as part of the surrounding row rather than inside the label. An icon-only action uses `TranscriberTextButton` with its own label or a Button with an accessibility label.
 
 **Usage.**
 
 - Use it for a quiet inline action in a bar, a sheet footer or a row that needs no chrome.
-- Use `.muesli(.quiet)` Button when the action needs a fixed height, icon or shared pressed compression.
+- Use `.transcriber(.quiet)` Button when the action needs a fixed height, icon or shared pressed compression.
 - Use a filter chip for an on or off state.
 
-Swift: `MuesliTextButton` in `muesli-control-styles.swift`.
+Swift: `TranscriberTextButton` in `control-styles.swift`.
 
 Component page: [Text button](./components/text-button/README.md)
 
@@ -1293,20 +1293,20 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 
 **Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph and an optional preview `width`. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a `listBorder` edge and a 4 point radius. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes a per-key width in unzoomed points that the view scales through `rem` alongside its height.
 
-**Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip and a `cornerSmall` radius that sets a configured binding inside a hold-and-speak sentence, such as the Dictations empty state's Right Option cap. `MuesliShortcutHint` wraps the same cap for a `MuesliShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
+**Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip and a `cornerSmall` radius that sets a configured binding inside a hold-and-speak sentence, such as the Dictations empty state's Right Option cap. `TranscriberShortcutHint` wraps the same cap for a `TranscriberShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
 
 **States.** Rest and pressed for the preview style. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
-**Keyboard and accessibility.** No widget pattern, static content. `MuesliKeyCap` lets its glyph be read as text, while `MuesliShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
+**Keyboard and accessibility.** No widget pattern, static content. `TranscriberKeyCap` lets its glyph be read as text, while `TranscriberShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
 
 **Usage.**
 
-- Use `MuesliShortcutHint` when the shortcut is a `MuesliShortcut`.
-- Use `MuesliKeyCap` with `style: .chip` for a chip cap such as a held dictation shortcut.
-- Use `MuesliKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
+- Use `TranscriberShortcutHint` when the shortcut is a `TranscriberShortcut`.
+- Use `TranscriberKeyCap` with `style: .chip` for a chip cap such as a held dictation shortcut.
+- Use `TranscriberKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
 - Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `MuesliKeyCap(glyph:name:width:style:isPressed:)` and `MuesliShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/muesli-key-cap.swift`.
+Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 Component page: [Key cap](./components/key-cap/README.md)
 
@@ -1314,9 +1314,9 @@ Component page: [Key cap](./components/key-cap/README.md)
 
 A key cap naming one shortcut, used in tooltips, bar hints, menu rows and the onboarding quick reference. Tier 1, a single static component. Follows Untitled UI's Dropdowns for the trailing shortcut addon and React Aria's Menu for reading the shortcut with its action.
 
-**Anatomy.** One slot, the `key caps` surface, a single `MuesliKeyCap` of the chosen style set from a `MuesliShortcut`. The inline style draws the compact Raycast cap, the chip style draws the 6 point radius onboarding chip and the preview style is available where a teaching cap is needed. With `spaced` true the glyphs are separated by a space, as the onboarding quick reference shows `⌘ T`.
+**Anatomy.** One slot, the `key caps` surface, a single `TranscriberKeyCap` of the chosen style set from a `TranscriberShortcut`. The inline style draws the compact Raycast cap, the chip style draws the 6 point radius onboarding chip and the preview style is available where a teaching cap is needed. With `spaced` true the glyphs are separated by a space, as the onboarding quick reference shows `⌘ T`.
 
-**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. One size per style and one tone. The caller passes a `MuesliShortcut` and the hint decides the glyph text from the shortcut model, so the shown key and the handled key stay one value.
+**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. One size per style and one tone. The caller passes a `TranscriberShortcut` and the hint decides the glyph text from the shortcut model, so the shown key and the handled key stay one value.
 
 **States.** Rest only, static decoration. It follows the enabled state of the control or menu item it describes and never takes hover, press or focus.
 
@@ -1325,11 +1325,11 @@ A key cap naming one shortcut, used in tooltips, bar hints, menu rows and the on
 **Usage.**
 
 - Use it inside a button label or a help line when a shortcut is worth showing.
-- Use `MuesliShortcutHint(shortcut:style:spaced:)` for onboarding quick-reference caps.
-- Use a single `MuesliKeyCap` where only a raw key label is shown.
+- Use `TranscriberShortcutHint(shortcut:style:spaced:)` for onboarding quick-reference caps.
+- Use a single `TranscriberKeyCap` where only a raw key label is shown.
 - Never make the caps the only way to discover an action.
 
-Swift: `MuesliShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/muesli-key-cap.swift`.
+Swift: `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 Component page: [Shortcut hint](./components/shortcut-hint/README.md)
 
@@ -1348,10 +1348,10 @@ The rounded fill behind a selected, hovered or highlighted row, menu item or til
 **Usage.**
 
 - Use it behind a row, menu item or sidebar row that has a hover or selected state.
-- Use `MuesliInlineCellState` for an editable table cell's own hover and focus chrome.
-- Do not use it as a board or card fill. A card takes `muesliCard(inset:)`.
+- Use `TranscriberInlineCellState` for an editable table cell's own hover and focus chrome.
+- Do not use it as a board or card fill. A card takes `transcriberCard(inset:)`.
 
-Swift: `MuesliSelectionPlate(isSelected:isHovering:radius:)` in `muesli-list-components.swift`.
+Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `list-components.swift`.
 
 Component page: [Selection plate](./components/selection-plate/README.md)
 
@@ -1370,20 +1370,20 @@ The left Setup rail of the onboarding window: the coral diamond waveform mark an
 **Usage.**
 
 - Use it as the left rail of the onboarding window only.
-- Use `MuesliListRow` for selectable rows inside content cards.
-- Use `MuesliPaneHeader` with the setup style for the heading above the content column.
+- Use `TranscriberListRow` for selectable rows inside content cards.
+- Use `TranscriberPaneHeader` with the setup style for the heading above the content column.
 
-Swift: `MuesliSetupSteps(model:)` with `MuesliSetupStepsModel` and `MuesliSetupStepsLogic` in `design-system/molecules/muesli-setup-steps.swift`.
+Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/setup-steps.swift`.
 
 Component page: [Setup steps](./components/setup-steps/README.md)
 
 #### Field
 
-The native text field chrome: a boxed form field, a bare search or filter field and a boxed search field, plus the matching multiline editor chrome. Tier 1, a single style applied with `.muesliField(...)` or `.muesliEditor(...)`. Follows Untitled UI's Inputs for the label, control and helper rhythm and React Aria's TextField for keeping the native input inside the styled chrome.
+The native text field chrome: a boxed form field, a bare search or filter field and a boxed search field, plus the matching multiline editor chrome. Tier 1, a single style applied with `.transcriberField(...)` or `.transcriberEditor(...)`. Follows Untitled UI's Inputs for the label, control and helper rhythm and React Aria's TextField for keeping the native input inside the styled chrome.
 
-**Anatomy.** Slots are the optional leading symbol, the text surface and the trailing overlay. A boxed field draws a `backgroundRaised` fill at `cornerMedium`, a 1 point `borderStrong` edge at rest and a 2 point `accentText` focus ring while focused. The default field is 28 points high with 8 point horizontal padding and a 4 point symbol gap. `MuesliFieldStyle.SetupMetrics` sizes the 36 point onboarding field with an 18 point leading glyph, 12 point horizontal padding and 8 point content spacing, and the optional parameters pass those values without a page-local copy. The placeholder uses `textPlaceholder`, the value `textPrimary` and a resting attributed value the `restingText` hook for a shared search highlight.
+**Anatomy.** Slots are the optional leading symbol, the text surface and the trailing overlay. A boxed field draws a `backgroundRaised` fill at `cornerMedium`, a 1 point `borderStrong` edge at rest and a 2 point `accentText` focus ring while focused. The default field is 28 points high with 8 point horizontal padding and a 4 point symbol gap. `TranscriberFieldStyle.SetupMetrics` sizes the 36 point onboarding field with an 18 point leading glyph, 12 point horizontal padding and 8 point content spacing, and the optional parameters pass those values without a page-local copy. The placeholder uses `textPlaceholder`, the value `textPrimary` and a resting attributed value the `restingText` hook for a shared search highlight.
 
-**Variants and sizes.** Axis `chrome` has `boxed`, `bare` and `search`. Boxed is the raised form field, bare has no fill or edge and sits in a bar, search is the boxed well with a resting `borderStrong` edge and no focus ring. The editor chrome mirrors the boxed field around a `TextEditor`. `MuesliFieldStyle.SetupMetrics` stores the 36 point field height, 18 point leading symbol, 12 point side padding and 8 point spacing so one shared style draws both the compact 28 point field and the 36 point onboarding field without a page-local copy.
+**Variants and sizes.** Axis `chrome` has `boxed`, `bare` and `search`. Boxed is the raised form field, bare has no fill or edge and sits in a bar, search is the boxed well with a resting `borderStrong` edge and no focus ring. The editor chrome mirrors the boxed field around a `TextEditor`. `TranscriberFieldStyle.SetupMetrics` stores the 36 point field height, 18 point leading symbol, 12 point side padding and 8 point spacing so one shared style draws both the compact 28 point field and the 36 point onboarding field without a page-local copy.
 
 **States.** Rest, focused, focused and invalid, and invalid. A focused boxed field draws its 2 point `accentText` ring, and an invalid field draws a 1 point `destructiveText` edge, both appear together when focus and invalid coincide. The native field stays inside, so input methods, selection, dictation, paste and undo keep working.
 
@@ -1391,12 +1391,12 @@ The native text field chrome: a boxed form field, a bare search or filter field 
 
 **Usage.**
 
-- Use `.muesliField` for every single-line form field and search field.
-- Use `.muesliField` with the `MuesliFieldStyle.SetupMetrics` height, leading symbol size, horizontal padding and content spacing for the onboarding name field, which keeps the boxed focus ring.
-- Use `.muesliEditor` for multiline text areas.
+- Use `.transcriberField` for every single-line form field and search field.
+- Use `.transcriberField` with the `TranscriberFieldStyle.SetupMetrics` height, leading symbol size, horizontal padding and content spacing for the onboarding name field, which keeps the boxed focus ring.
+- Use `.transcriberEditor` for multiline text areas.
 - Never draw a native field with a local background and border recipe.
 
-Swift: `.muesliField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/muesli-field-style.swift`.
+Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/field-style.swift`.
 
 Component page: [Field](./components/field/README.md)
 
@@ -1416,10 +1416,10 @@ The top of a detail pane or onboarding view: an optional leading glyph, the titl
 
 - Use the `pane` style at the top of a detail pane, Models category pane or People detail pane.
 - Use the `setup` style at the top of an onboarding view: 24 over 14 heading with a 32 point gap to the content.
-- Use `MuesliListSectionHeader` inside a list and `PageHeader` at the top of a whole page.
+- Use `TranscriberListSectionHeader` inside a list and `PageHeader` at the top of a whole page.
 - Pass the item's status through `titleInk` instead of a local styled Text.
 
-Swift: `MuesliPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:leading:accessory:)` in `design-system/molecules/muesli-pane-header.swift`.
+Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:leading:accessory:)` in `design-system/molecules/pane-header.swift`.
 
 Component page: [Pane header](./components/pane-header/README.md)
 
@@ -1427,9 +1427,9 @@ Component page: [Pane header](./components/pane-header/README.md)
 
 The one-line keyboard list item, the taller setup row and the display-only row: leading text, icon, title, optional subtitle or title-first secondary line and trailing accessories or a custom trailing slot. Tier 1, a single component with two layouts. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. Chat history rows add a 11 point secondary `metaLine` such as `2 messages · 09:34` with optional `metaLineHighlights`, and `titleWeight` defaults to medium while those rows pass semibold. In the title-first form the `subtitleLine` sits directly under the title in `metadata` `textSecondary` with optional `subtitleLineHighlights` from the shared search highlight, and the title takes higher layout priority than the trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. A `column` accessory draws a metadata value such as a result date in a fixed right-aligned trailing column, `MuesliListMetrics.trailingDateWidth`, so dates line up across rows. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. Chat history rows add a 11 point secondary `metaLine` such as `2 messages · 09:34` with optional `metaLineHighlights`, and `titleWeight` defaults to medium while those rows pass semibold. In the title-first form the `subtitleLine` sits directly under the title in `metadata` `textSecondary` with optional `subtitleLineHighlights` from the shared search highlight, and the title takes higher layout priority than the trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. A `column` accessory draws a metadata value such as a result date in a fixed right-aligned trailing column, `TranscriberListMetrics.trailingDateWidth`, so dates line up across rows. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
 
-**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `column`, `symbol`, `shortcut`, `dot`, `ring`, `meter`, `stat`, `percent`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `subtitleBelowTitle` draws the subtitle on its own line under the title, such as a template's Default for new meetings metadata or Custom layout line, `stacksSubtitle` draws the subtitle on a second line under the title for a 44 point row with a meeting cue, and `subtitleLine` is the title-first secondary line carrying the folder and match count. The row grows to the 44 point `MuesliListMetrics.avatarRowHeight` when it holds avatars or a `subtitleLine`. `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `MuesliListMetrics.rowHeight`, with an optional `rowHeight` override for a taller density such as the 44 point speaker picker row, the setup layout is 64 points high from `MuesliListMetrics.setupRowHeight` and a setup row with an inline control is 68 points high from `MuesliListMetrics.setupControlRowHeight`. A caller may set `isInteractive` to false for a display-only row, which drops click, double-tap, hover and button actions and reads as static text.
+**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `column`, `symbol`, `shortcut`, `dot`, `ring`, `meter`, `stat`, `percent`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `subtitleBelowTitle` draws the subtitle on its own line under the title, such as a template's Default for new meetings metadata or Custom layout line, `stacksSubtitle` draws the subtitle on a second line under the title for a 44 point row with a meeting cue, and `subtitleLine` is the title-first secondary line carrying the folder and match count. The row grows to the 44 point `TranscriberListMetrics.avatarRowHeight` when it holds avatars or a `subtitleLine`. `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `TranscriberListMetrics.rowHeight`, with an optional `rowHeight` override for a taller density such as the 44 point speaker picker row, the setup layout is 64 points high from `TranscriberListMetrics.setupRowHeight` and a setup row with an inline control is 68 points high from `TranscriberListMetrics.setupControlRowHeight`. A caller may set `isInteractive` to false for a display-only row, which drops click, double-tap, hover and button actions and reads as static text.
 
 **States.** The list layout has rest, hover, selected and focused states: hover fills the plate with `backgroundHover` and selected fills it with `surfaceSelected` plus the inset white top highlight. Focus is owned by the enclosing keyboard list. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
 
@@ -1437,11 +1437,11 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 
 **Custom rows.** The rows the audit named stay custom or are superseded, and the reason is recorded here so a look-alike is not added by accident:
 
-- `ActivityRowView` (`activity-list-components.swift`) wraps `MuesliListRow` with the context menu and the expandable details block. It is a composite of the shared row, not a second row recipe.
+- `ActivityRowView` (`activity-list-components.swift`) wraps `TranscriberListRow` with the context menu and the expandable details block. It is a composite of the shared row, not a second row recipe.
 - `ModelsListRow` (`models-list-layout.swift`) keeps a fixed status column, a model glyph and adaptive chips that step down under `ViewThatFits`, which the accessory enum does not express.
-- Onboarding permission rows and quick-reference rows use `MuesliListRow` with `layout: .setup`, the status and action accessories and the `trailing` slot instead of a local row recipe.
+- Onboarding permission rows and quick-reference rows use `TranscriberListRow` with `layout: .setup`, the status and action accessories and the `trailing` slot instead of a local row recipe.
 - `SettingsSectionRow` and `DictionaryWordRow` and `DictionaryEditRow` are superseded by the inline table and settings rows at this head.
-- `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions through the shared `MuesliSearchHighlightLogic`, so they keep their search-specific layout without a private tint helper.
+- `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions through the shared `TranscriberSearchHighlightLogic`, so they keep their search-specific layout without a private tint helper.
 - `DictionarySuggestionRow` (`dictionary-view.swift`) pairs observed and replacement words with Add and Dismiss inline actions.
 - `ICloudLinkedDeviceRow` (`settings-view.swift`) is a status chip with a glyph, two text lines and a check mark.
 - `PermissionGuideAppRow` and `AccessibilityPermissionDragRowView` (`accessibility-permission-guide-controller.swift`) belong to the exempt permission-guide surface at fixed metrics.
@@ -1452,10 +1452,10 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 
 - Use the list layout for a keyboard or mouse list of meetings, dictations, people, folders and searchable items.
 - Use the setup layout for onboarding permission rows, quick-reference rows and other 64 point cards with a trailing status or action.
-- Use `MuesliActionRow` inside a Menu panel and `MuesliSettingRow` inside Settings.
+- Use `TranscriberActionRow` inside a Menu panel and `TranscriberSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `MuesliListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
+Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1474,10 +1474,10 @@ A person's initials in a neutral circle, used in list rows and meeting rows wher
 **Usage.**
 
 - Use it in the Name column of the People table and beside a person's name in a row or card.
-- Use `MuesliAvatarStack` when several meeting participants need faces in one row.
+- Use `TranscriberAvatarStack` when several meeting participants need faces in one row.
 - Use a Person card chip when the person is named and clickable in reading text.
 
-Swift: `MuesliListAvatar(name:size:)` in `muesli-list-components.swift`.
+Swift: `TranscriberListAvatar(name:size:)` in `list-components.swift`.
 
 Component page: [Avatar](./components/avatar/README.md)
 
@@ -1496,10 +1496,10 @@ The quiet label over a group of list rows, with an optional count and fold contr
 **Usage.**
 
 - Use it above a group of list rows, such as Starters and Custom on the Templates page.
-- Use `MuesliFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
-- Use `MuesliTableGroupHeader` inside an editable table.
+- Use `TranscriberFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
+- Use `TranscriberTableGroupHeader` inside an editable table.
 
-Swift: `MuesliListSectionHeader(title:count:disclosure:)` in `muesli-list-components.swift`.
+Swift: `TranscriberListSectionHeader(title:count:disclosure:)` in `list-components.swift`.
 
 Component page: [List section header](./components/section-header/README.md)
 
@@ -1507,7 +1507,7 @@ Component page: [List section header](./components/section-header/README.md)
 
 The compact chip that names a filter scope or opens a small choice list from a toolbar or search bar. Tier 1, a single label component with a shared modifier. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trailing chevron and the quiet surface and [React Aria's MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button behaviour.
 
-**Anatomy.** Two slots, the `label` in the metadata medium ink and an optional `chevron` at the trailing edge. It draws on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, and `muesliScopeChip()` adds the chip inset that lines its text up with a Menu panel chip. The parent button or `MuesliPanelButton` provides the hit region.
+**Anatomy.** Two slots, the `label` in the metadata medium ink and an optional `chevron` at the trailing edge. It draws on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, and `transcriberScopeChip()` adds the chip inset that lines its text up with a Menu panel chip. The parent button or `TranscriberPanelButton` provides the hit region.
 
 **Variants and sizes.** One size. The same chip serves the search bar's filter scope, the sort trigger and the path bar's place controls. A compact form may drop the words for an icon while keeping the accessibility label.
 
@@ -1518,10 +1518,10 @@ The compact chip that names a filter scope or opens a small choice list from a t
 **Usage.**
 
 - Use it for the filter scope, the sort trigger and a bar action that opens a menu.
-- Use `MuesliPanelButton` to wrap it so the panel opens anchored beneath it.
+- Use `TranscriberPanelButton` to wrap it so the panel opens anchored beneath it.
 - Use a plain Button for an action that runs at once, with no list.
 
-Swift: `MuesliScopeChipLabel` with `.muesliScopeChip()` in `muesli-list-components.swift`.
+Swift: `TranscriberScopeChipLabel` with `.transcriberScopeChip()` in `list-components.swift`.
 
 Component page: [Scope chip](./components/scope-chip/README.md)
 
@@ -1531,7 +1531,7 @@ The header row of a list page, joined to the page header under it, the foot of a
 
 **Anatomy.** The `list` style is a 38 point bar whose `placement` sets its surface. As a page header (`header`, the default) it fills `backgroundBase` and draws no rule, so it and the page's search row or pane header beneath read as one header block, never two stacked bars. `headerWithRule` adds a bottom `listHairline` on a page with no header row of its own, such as Templates and Models. `footer` keeps the raised `backgroundRaised` fill with the hairline along the top for global search, the meeting page and the chat history column. The label uses `calloutSemibold`, 13 semibold, the secondary heading role, and scales once with the window zoom. Its left slot shows a count label, toast, standing notice or invitation, the right side holds hint, secondary, primary with Return, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. The `setup` style is a 71 point bar with `backgroundRaised` fill, a 1 point `listHairline` top edge, 32 point horizontal padding and 12 point gaps. Its slots are `setup leading` (a 32 point secondary Back button with a 15 point arrow), `setup quiet` (a 13 point medium `textSecondary` skip link 8 points before the primary) and `setup primary` (a 32 point primary button with a 13 point semibold label and an optional 16 point arrow).
 
-**Variants and sizes.** Axes `style` has `list` and `setup`, `placement` has `header`, `headerWithRule` and `footer`, and `barHeight` is in unzoomed points, 38 by default from `MuesliActionBar.height` and 36 for the chat history footer. In the list style `detailSymbol` adds a leading glyph beside the detail line, `toast` and `toastActionLabel` feed the toast through `MuesliNotice`, `notice` takes a standing view such as the formatting invitation, `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action, `dropsSecondaryWhenTight` drops the secondary action first while keeping the primary action and Actions as the Dictionary bar does with Add word, `primaryEscapeHint` draws an Escape cancel hint beside the primary action and `primaryShortcut` chooses its key cap. In the setup style the height is 71 points from `MuesliActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
+**Variants and sizes.** Axes `style` has `list` and `setup`, `placement` has `header`, `headerWithRule` and `footer`, and `barHeight` is in unzoomed points, 38 by default from `TranscriberActionBar.height` and 36 for the chat history footer. In the list style `detailSymbol` adds a leading glyph beside the detail line, `toast` and `toastActionLabel` feed the toast through `TranscriberNotice`, `notice` takes a standing view such as the formatting invitation, `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action, `dropsSecondaryWhenTight` drops the secondary action first while keeping the primary action and Actions as the Dictionary bar does with Add word, `primaryEscapeHint` draws an Escape cancel hint beside the primary action and `primaryShortcut` chooses its key cap. In the setup style the height is 71 points from `TranscriberActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
 
 **States.** Rest, hover, pressed, focused and disabled through the shared button styles. The toast announces updates frequently. The setup primary and quiet actions take their disabled look from the shared button style. The bar itself has no interaction state.
 
@@ -1541,12 +1541,12 @@ The header row of a list page, joined to the page header under it, the foot of a
 
 - Use the `list` style as the header of every list page: Meetings, Dictations, People, Dictionary, Templates, Models, Shortcuts and Insights. The dashboard draws it once for its list screens, along the top of the detail column.
 - Use `footer` placement where the bar belongs to a floating surface or a document: global search, the meeting page and the chat history column.
-- Pass the bar's placement to `MuesliActionPanelOverlay` so the Command-K panel drops from the header bar's Actions button, or rises over a footer bar.
+- Pass the bar's placement to `TranscriberActionPanelOverlay` so the Command-K panel drops from the header bar's Actions button, or rises over a footer bar.
 - Use the `setup` style for the onboarding footer on every view.
-- Use `MuesliNotice` for a toast or invitation inside the list bar.
-- Use `MuesliActionPanel` for the full Command-K commands.
+- Use `TranscriberNotice` for a toast or invitation inside the list bar.
+- Use `TranscriberActionPanel` for the full Command-K commands.
 
-Swift: `MuesliActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/muesli-action-bar.swift`.
+Swift: `TranscriberActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
 
@@ -1554,21 +1554,21 @@ Component page: [Action bar](./components/action-bar/README.md)
 
 The fixed footer bar at the bottom of a sheet, with leading status or trailing actions on a raised surface. Tier 1, a single component with a content slot. Follows the app's action bar and dialog footer pattern.
 
-**Anatomy.** Slots in drawing order: the `content` row, holding optional leading status text or an icon, a flexible spacer and trailing actions, the `height` in unzoomed points, and the `horizontal inset` in unzoomed points. The bar paints `backgroundRaised` with a one point `MuesliDivider` in the `list` tone along its top edge. Its height and inset scale with the window zoom through `rem`.
+**Anatomy.** Slots in drawing order: the `content` row, holding optional leading status text or an icon, a flexible spacer and trailing actions, the `height` in unzoomed points, and the `horizontal inset` in unzoomed points. The bar paints `backgroundRaised` with a one point `TranscriberDivider` in the `list` tone along its top edge. Its height and inset scale with the window zoom through `rem`.
 
 **Variants and sizes.** No enum axis. Callers choose the height and inset in unzoomed points: 60 points with a 24 point inset for an import sheet with status text, and 50 points with a 16 or 20 point inset for a picker or review sheet. The bar otherwise fills the sheet width.
 
-**States.** Rest only. The bar is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Muesli button states.
+**States.** Rest only. The bar is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Skilled Transcriber button states.
 
 **Keyboard and accessibility.** No widget pattern of its own. The bar is a plain container, and its buttons keep their native button roles, key equivalents and Tab order. VoiceOver reads the leading status as static text and each action by its label.
 
 **Usage.**
 
 - Use it as the fixed bottom bar of a sheet that holds a row of status text or actions.
-- Use `MuesliActionBar` for the top bar of a library page and `MuesliListRow` for a list row inside the sheet body.
+- Use `TranscriberActionBar` for the top bar of a library page and `TranscriberListRow` for a list row inside the sheet body.
 - Pass the height and horizontal inset in unzoomed points so each sheet keeps its density at every zoom.
 
-Swift: `MuesliSheetFooter(height:horizontalPadding:content:)` in `muesli-sheet-footer.swift`.
+Swift: `TranscriberSheetFooter(height:horizontalPadding:content:)` in `sheet-footer.swift`.
 
 Component page: [Sheet footer](./components/sheet-footer/README.md)
 
@@ -1587,10 +1587,10 @@ The heading of one block in a guided editing form, with an optional tag, caption
 **Usage.**
 
 - Use it for each block of a guided form, such as Instructions or Output layout.
-- Use `MuesliListSectionHeader` above a list of rows or cards.
-- Use `MuesliFormSectionHeader` with a trailing value label inside `MuesliSteppedSlider`.
+- Use `TranscriberListSectionHeader` above a list of rows or cards.
+- Use `TranscriberFormSectionHeader` with a trailing value label inside `TranscriberSteppedSlider`.
 
-Swift: `MuesliFormSectionHeader(_:tag:caption:help:trailing:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `form-parts.swift`.
 
 Component page: [Form section header](./components/form-section-header/README.md)
 
@@ -1609,10 +1609,10 @@ An inline note inside a form, detail pane or panel that explains a rule or offer
 **Usage.**
 
 - Use it for a short rule or next step inside a form or panel.
-- Use a `MuesliFormSectionHeader` help line for one sentence tied to a field.
+- Use a `TranscriberFormSectionHeader` help line for one sentence tied to a field.
 - Use `NSAlert` or a sheet for a confirmation that needs an explicit choice.
 
-Swift: `MuesliCallout(_:tone:actions:)` with `MuesliCallout.lead` in `muesli-form-parts.swift`.
+Swift: `TranscriberCallout(_:tone:actions:)` with `TranscriberCallout.lead` in `form-parts.swift`.
 
 Component page: [Callout](./components/callout/README.md)
 
@@ -1620,9 +1620,9 @@ Component page: [Callout](./components/callout/README.md)
 
 A labelled set of tags in one of three styles: insert tags that put a token at the caret, such as the placeholders of an output layout, removable tags that a reader walks with the arrow keys and removes with Delete, such as a word's tags in the Dictionary, and a count trigger that collapses three or more tags into one `3 tags` button that opens the full names in the shared Action panel. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tags](https://www.untitledui.com/react/components/tags), which are React Aria's TagGroup, for the group label, the tag list and tags at the small size, and [React Aria's TagGroup](https://react-spectrum.adobe.com/react-aria/TagGroup.html) for the arrow-key focus walk and Delete to remove.
 
-**Anatomy.** Slots: the optional `title` in the metadata ink, the `tags` in reading order, the optional `overflow` count when more tags exist than the limit, the optional trailing `add` button, or one `count trigger` button labelled `3 tags` with a trailing chevron on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline. A tag is one of two parts: `MuesliInsertTag`, a neutral chip in fixed pitch on `surfacePrimary` with a `surfaceBorder` hairline and an optional leading glyph that says who fills it, or `MuesliRemovableTag`, a neutral chip in the body medium face that takes the accent ring while focused.
+**Anatomy.** Slots: the optional `title` in the metadata ink, the `tags` in reading order, the optional `overflow` count when more tags exist than the limit, the optional trailing `add` button, or one `count trigger` button labelled `3 tags` with a trailing chevron on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline. A tag is one of two parts: `TranscriberInsertTag`, a neutral chip in fixed pitch on `surfacePrimary` with a `surfaceBorder` hairline and an optional leading glyph that says who fills it, or `TranscriberRemovableTag`, a neutral chip in the body medium face that takes the accent ring while focused.
 
-**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style each tag is a button, so Tab reaches it and Space or Return runs the insert. In the removable style each tag is focusable, the arrows move between tags, Delete removes the focused tag, the optional add button opens the tag editor, and a `visibleLimit` collapses the rest into the overflow count. A removable group with three or more tags collapses to one count trigger such as `3 tags` (`MuesliTagGroupLogic.collapsesToCountTrigger` and `countTriggerLabel`) that opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names. Tags are 22 points high at `compactControlHeight`.
+**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style each tag is a button, so Tab reaches it and Space or Return runs the insert. In the removable style each tag is focusable, the arrows move between tags, Delete removes the focused tag, the optional add button opens the tag editor, and a `visibleLimit` collapses the rest into the overflow count. A removable group with three or more tags collapses to one count trigger such as `3 tags` (`TranscriberTagGroupLogic.collapsesToCountTrigger` and `countTriggerLabel`) that opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names. Tags are 22 points high at `compactControlHeight`.
 
 **States.** Rest, hovered, focused and disabled. Insert tags lift to `backgroundHover` under the pointer. Removable tags draw the `accentText` ring on the keyboard focus and their add button fades in on row hover or selection. The count trigger is a quiet button with the shared hover and pressed feedback. A tag never shows a selected state, because it runs an action rather than holding a selection.
 
@@ -1633,10 +1633,10 @@ A labelled set of tags in one of three styles: insert tags that put a token at t
 - Use the insert style for placeholder chips in the Templates layout editor.
 - Use the removable style for the Dictionary tags cell and any later tag set with an add button.
 - Use the count trigger style when three or more tags would clip at a narrow or zoomed width.
-- Use `MuesliBadge` for static status or metadata words, not for interactive tags.
-- Use `MuesliActionPanel` with checkbox groups for a long multi-select list.
+- Use `TranscriberBadge` for static status or metadata words, not for interactive tags.
+- Use `TranscriberActionPanel` with checkbox groups for a long multi-select list.
 
-Swift: `MuesliTagGroup(title:tags:onInsert:)`, `MuesliTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `MuesliTagGroup(tags:onOpen:)` with `MuesliTagGroup.Tag`, `MuesliInsertTag`, `MuesliRemovableTag` and the model `MuesliTagGroupLogic` in `muesli-form-parts.swift`.
+Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` with `TranscriberTagGroup.Tag`, `TranscriberInsertTag`, `TranscriberRemovableTag` and the model `TranscriberTagGroupLogic` in `form-parts.swift`.
 
 Component page: [Tag group](./components/tag-group/README.md)
 
@@ -1655,10 +1655,10 @@ The heading of a popover that holds a picker, such as the icon grid, so VoiceOve
 **Usage.**
 
 - Use it as the first line of a popover that holds a picker grid or list.
-- Use `MuesliMenuTrigger` for a menu panel, whose page title is built into the panel.
-- Do not use it as a page heading. Page titles use `PageTitle` or `MuesliActionBar`.
+- Use `TranscriberMenuTrigger` for a menu panel, whose page title is built into the panel.
+- Do not use it as a page heading. Page titles use `PageTitle` or `TranscriberActionBar`.
 
-Swift: `MuesliPopoverTitle(title:detail:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberPopoverTitle(title:detail:)` in `form-parts.swift`.
 
 Component page: [Popover title](./components/popover-title/README.md)
 
@@ -1668,7 +1668,7 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 
 **Anatomy.** Slots in drawing order: the `tabs` row, each `tab label` in 14 point medium, the optional `key cap` beside it, and the 2 point `indicator` rule under the chosen tab over the row's `listHairline`. The row is 36 points high with a 20 point gap between tabs, and the selected label reads `textPrimary` while the rest read `listAsh`.
 
-**Variants and sizes.** One size, one tone. A tab may carry a key cap, and the chosen tab's cap stays full strength while the others sit at reduced opacity. There is no axis. The Settings page's icon-over-label section navigation is a separate component, `MuesliToolbarTabs`.
+**Variants and sizes.** One size, one tone. A tab may carry a key cap, and the chosen tab's cap stays full strength while the others sit at reduced opacity. There is no axis. The Settings page's icon-over-label section navigation is a separate component, `TranscriberToolbarTabs`.
 
 **States.** Rest, hovered, selected and disabled. Hover lifts the label to `textPrimary`, the chosen tab draws the accent rule, and keyboard focus draws the 2 point accent ring above the rule. Disabled tabs dim and keep their labels. Selection never changes a label's weight.
 
@@ -1677,10 +1677,10 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 **Usage.**
 
 - Use it for two flat panes over one document, such as a meeting's Notes and Transcript.
-- Use `MuesliToolbarTabs` for the Settings page's in-page section navigation.
-- Use `MuesliSegmentedControl` for a mode switch that changes the whole page.
+- Use `TranscriberToolbarTabs` for the Settings page's in-page section navigation.
+- Use `TranscriberSegmentedControl` for a mode switch that changes the whole page.
 
-Swift: `MuesliUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `muesli-underline-tabs.swift`, with the model `MuesliUnderlineTabsLogic`.
+Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `underline-tabs.swift`, with the model `TranscriberUnderlineTabsLogic`.
 
 Component page: [Underline tabs](./components/underline-tabs/README.md)
 
@@ -1688,7 +1688,7 @@ Component page: [Underline tabs](./components/underline-tabs/README.md)
 
 The tab list the Settings page draws as its in-page section navigation: an icon over a short label per tab, the open tab on the selected fill and an optional count or dot badge. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `button-gray` type for the anatomy and states, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the arrow and Home and End keys with wrapping, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
 
-**Anatomy.** Slots in drawing order: the `tabs` row, each `tab icon` at `glyphMedium`, the `tab label` in 11 point medium, and the optional `badge` at the glyph's top trailing corner. Each tab is a `MuesliToolbarTabButton` at least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and `backgroundHover` under the pointer at `cornerMedium`.
+**Anatomy.** Slots in drawing order: the `tabs` row, each `tab icon` at `glyphMedium`, the `tab label` in 11 point medium, and the optional `badge` at the glyph's top trailing corner. Each tab is a `TranscriberToolbarTabButton` at least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and `backgroundHover` under the pointer at `cornerMedium`.
 
 **Variants and sizes.** One axis, `badge`, with `count` and `dot`. `count` is an 11 point semibold number on a `surfacePrimary` capsule with the `listBorder` edge, for search hits on that tab. `dot` is a 6 point `accent` dot for something waiting, read as its label. There is one tab size, with the icon over the label, laid out with 2 points between tabs.
 
@@ -1699,10 +1699,10 @@ The tab list the Settings page draws as its in-page section navigation: an icon 
 **Usage.**
 
 - Use it for the Settings page's section navigation, with its search counts and update dot.
-- Use `MuesliUnderlineTabs` for tabs directly over a document.
-- Use `MuesliSegmentedControl` for an inline mode switch inside a page.
+- Use `TranscriberUnderlineTabs` for tabs directly over a document.
+- Use `TranscriberSegmentedControl` for an inline mode switch inside a page.
 
-Swift: `MuesliToolbarTabs(tabs:selection:accessibilityLabel:)` with `MuesliToolbarTab`, `MuesliToolbarTabButton` and the model `MuesliToolbarTabsKeys` in `muesli-toolbar-tabs.swift`.
+Swift: `TranscriberToolbarTabs(tabs:selection:accessibilityLabel:)` with `TranscriberToolbarTab`, `TranscriberToolbarTabButton` and the model `TranscriberToolbarTabsKeys` in `toolbar-tabs.swift`.
 
 Component page: [Toolbar tabs](./components/toolbar-tabs/README.md)
 
@@ -1710,7 +1710,7 @@ Component page: [Toolbar tabs](./components/toolbar-tabs/README.md)
 
 A slider over a few named steps, such as None, Low, Medium, High and Maximum for a chat's creativity, that may also be unset. Tier 1, a single configurable component with a shared track part. Follows [Untitled UI's Sliders](https://www.untitledui.com/react/components/sliders) for the label, value, track, fill and thumb, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html) for the arrow steps, Home and End, focus and disabled states and a readable adjustable value, and [Base UI's Slider](https://base-ui.com/react/components/slider) for the part names.
 
-**Anatomy.** Slots: the `label` in the form section header with its `value` read on the title line, the `track` part `MuesliSliderTrack` with one Mark per step, and the 14 point `thumb` with the accent focus ring. Endpoint labels sit under the track in the metadata ink, and a disabled slider shows its reason under them. The shared track is a 4 point `surfacePrimary` capsule with a `textSecondary` fill and a thumb that turns hollow when the value is unset.
+**Anatomy.** Slots: the `label` in the form section header with its `value` read on the title line, the `track` part `TranscriberSliderTrack` with one Mark per step, and the 14 point `thumb` with the accent focus ring. Endpoint labels sit under the track in the metadata ink, and a disabled slider shows its reason under them. The shared track is a 4 point `surfacePrimary` capsule with a `textSecondary` fill and a thumb that turns hollow when the value is unset.
 
 **Variants and sizes.** One size. The steps come from the page's value list with a title per step, and the selection is optional so an unset slider reads its unset title, such as "Provider default". An optional disabled reason turns the slider off and explains why.
 
@@ -1721,10 +1721,10 @@ A slider over a few named steps, such as None, Low, Medium, High and Maximum for
 **Usage.**
 
 - Use it in a settings form where a label and a named value sit beside the track, such as creativity in the chat settings inspector.
-- Use `MuesliSlider` for a compact step or range control in a toolbar or a popover.
-- Use `MuesliSwitchStyle` for an on or off setting.
+- Use `TranscriberSlider` for a compact step or range control in a toolbar or a popover.
+- Use `TranscriberSwitchStyle` for an on or off setting.
 
-Swift: `MuesliSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `muesli-stepped-slider.swift`, sharing `MuesliSliderTrack` with `MuesliSlider` and the model `MuesliSteppedSliderLogic`.
+Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `stepped-slider.swift`, sharing `TranscriberSliderTrack` with `TranscriberSlider` and the model `TranscriberSteppedSliderLogic`.
 
 Component page: [Stepped slider](./components/stepped-slider/README.md)
 
@@ -1734,7 +1734,7 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 
 **Anatomy.** Slots: the `placeholder` in `textPlaceholder`, the typed `query`, and the clear `clear` button while text is present. The field draws bare at the list's 14 point size behind a `magnifyingglass` glyph with no border of any color, and focus shows only the caret. The clear button is a circled cross at the trailing edge.
 
-**Variants and sizes.** One size at the list's body size, with a `chrome` choice: `bare` for a list bar or floating panel, and `boxed` for a sheet or popover field that draws the raised fill, medium radius and shared 2 point focus ring. The plain field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. The picker field takes only `keys`, so the list answers Up, Down, Return and Escape through the shared AppKit-backed field while an input method keeps composing keys, and the plain callbacks cannot be passed where the picker branch would drop them. It is the field part of `MuesliSearchBar`, and a Menu panel, sheet or picker may use it alone.
+**Variants and sizes.** One size at the list's body size, with a `chrome` choice: `bare` for a list bar or floating panel, and `boxed` for a sheet or popover field that draws the raised fill, medium radius and shared 2 point focus ring. The plain field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. The picker field takes only `keys`, so the list answers Up, Down, Return and Escape through the shared AppKit-backed field while an input method keeps composing keys, and the plain callbacks cannot be passed where the picker branch would drop them. It is the field part of `TranscriberSearchBar`, and a Menu panel, sheet or picker may use it alone.
 
 **States.** Empty, typing, focused with a caret or the boxed focus ring, and filled with the clear button. The clear button brightens under the pointer and never takes focus. There is no disabled or invalid state here, because a search field has no invalid query. A bare field never draws a ring or border in a list.
 
@@ -1743,10 +1743,10 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 **Usage.**
 
 - Use it alone in a header, a sheet or a search results page.
-- Use `MuesliSearchBar` when the count and scope chip sit beside the field.
+- Use `TranscriberSearchBar` when the count and scope chip sit beside the field.
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
-Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, `MuesliSearchFieldLogic` and `MuesliSearchFieldPickerCoordinator` in `muesli-search-bar.swift`.
+Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `search-bar.swift`.
 
 Component page: [Search field](./components/search-field/README.md)
 
@@ -1754,7 +1754,7 @@ Component page: [Search field](./components/search-field/README.md)
 
 The one search bar of every list screen and global search panel: the search field, an optional match count and an optional scope accessory. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for the field and clear action and [React Aria's SearchField](https://react-spectrum.adobe.com/react-aria/SearchField.html) for the searchbox behaviour, in the app's own row layout.
 
-**Anatomy.** Slots in drawing order: the `field` (a `MuesliSearchField`), the optional `count` in the metadata ink, such as "3 matches" or "5 of 18", and the `accessory`, normally a filter scope chip or the sort chip. The bar sits over the list with the list's horizontal inset and wraps its trailing controls at a narrow width.
+**Anatomy.** Slots in drawing order: the `field` (a `TranscriberSearchField`), the optional `count` in the metadata ink, such as "3 matches" or "5 of 18", and the `accessory`, normally a filter scope chip or the sort chip. The bar sits over the list with the list's horizontal inset and wraps its trailing controls at a narrow width.
 
 **Variants and sizes.** One height. The count and accessory are optional, and a page may pass a compact accessory when space runs short. There is no variant axis.
 
@@ -1765,10 +1765,10 @@ The one search bar of every list screen and global search panel: the search fiel
 **Usage.**
 
 - Use it at the top of a filterable list page, with the scope chip as its accessory.
-- Use `MuesliSearchField` alone in a smaller surface.
-- Use `MuesliTableSortChip` beside it for a sortable table's sort.
+- Use `TranscriberSearchField` alone in a smaller surface.
+- Use `TranscriberTableSortChip` beside it for a sortable table's sort.
 
-Swift: `MuesliSearchBar` in `muesli-search-bar.swift`.
+Swift: `TranscriberSearchBar` in `search-bar.swift`.
 
 Component page: [Search bar](./components/search-bar/README.md)
 
@@ -1776,21 +1776,21 @@ Component page: [Search bar](./components/search-bar/README.md)
 
 The one search highlight of the app, with one term extractor, one range merger and one attributed treatment for every search result. Tier 1, a single component. Follows Untitled UI's text highlight treatment and Raycast's search result tint on the app's own neutral palette.
 
-**Anatomy.** One text slot holding plain text or existing attributed content. `MuesliSearchHighlightLogic` extracts terms, merges ranges, builds an attributed string and highlights attributed content. `MuesliSearchHighlight` draws the styled text on the `searchHighlight` background in `textPrimary` at medium weight.
+**Anatomy.** One text slot holding plain text or existing attributed content. `TranscriberSearchHighlightLogic` extracts terms, merges ranges, builds an attributed string and highlights attributed content. `TranscriberSearchHighlight` draws the styled text on the `searchHighlight` background in `textPrimary` at medium weight.
 
 **Variants and sizes.** No variant axis. Inputs are a plain query, terms, explicit match ranges or existing attributed content. The component inherits the caller's text size and role.
 
 **States.** No interactive state. Applied while a query is active and absent when cleared or with no match. Selection, citation and playback tints remain separate states. No motion.
 
-**Keyboard and accessibility.** Static text with no focus stop or key. VoiceOver reads the text plainly and `MuesliMatchCount` announces the settled count separately.
+**Keyboard and accessibility.** Static text with no focus stop or key. VoiceOver reads the text plainly and `TranscriberMatchCount` announces the settled count separately.
 
 **Usage.**
 
-- Use `MuesliSearchHighlight` and `MuesliSearchHighlightLogic` for every search result, find bar, notes search, chat search and activity match.
-- Use `MuesliMatchCount` for `1 match` and `N matches`.
+- Use `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` for every search result, find bar, notes search, chat search and activity match.
+- Use `TranscriberMatchCount` for `1 match` and `N matches`.
 - Never add a private tint helper or a second search background.
 
-Swift: `MuesliSearchHighlight` and `MuesliSearchHighlightLogic` in `design-system/molecules/muesli-search-highlight.swift`.
+Swift: `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` in `design-system/molecules/search-highlight.swift`.
 
 Component page: [Search highlight](./components/search-highlight/README.md)
 
@@ -1804,15 +1804,15 @@ The line-numbered source editor of the Templates Output layout: a gutter of line
 
 **States.** Rest, focused, typing and invalid. Focus shows the shared accent ring outside the well; typing keeps native selection, dictation, undo and input methods; invalid marks the offending line and edge. Disabled is not a state.
 
-**Keyboard and accessibility.** The native text editor keeps the text-area pattern: typing edits, arrows move the caret and Tab moves onward. VoiceOver reads the editor label, its text and the invalid state from the notice that names the line and token. `MuesliLineNumberedEditorLogic` maps offsets to lines.
+**Keyboard and accessibility.** The native text editor keeps the text-area pattern: typing edits, arrows move the caret and Tab moves onward. VoiceOver reads the editor label, its text and the invalid state from the notice that names the line and token. `TranscriberLineNumberedEditorLogic` maps offsets to lines.
 
 **Usage.**
 
 - Use it for the Templates Output layout and any multi-line source that needs line references.
-- Use `MuesliTextAreaChrome` for a plain field without line numbers.
-- Pair it with `MuesliNotice` for the error and its repair action.
+- Use `TranscriberTextAreaChrome` for a plain field without line numbers.
+- Pair it with `TranscriberNotice` for the error and its repair action.
 
-Swift: `MuesliLineNumberedEditor` and `MuesliLineNumberedEditorLogic` in `design-system/molecules/muesli-line-numbered-editor.swift`.
+Swift: `TranscriberLineNumberedEditor` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/line-numbered-editor.swift`.
 
 Component page: [Line-numbered editor](./components/line-numbered-editor/README.md)
 
@@ -1820,7 +1820,7 @@ Component page: [Line-numbered editor](./components/line-numbered-editor/README.
 
 The reading-type sample notes card of Templates Preview. Tier 1, a single component. Follows the Untitled UI card and list patterns on the app's own tokens.
 
-**Anatomy.** Slots: the `title`, optional `date`, `attendees` avatar stack drawn by the shared `MuesliDecorativeAvatarStack` reading part and names line, a hairline rule, the `summary` paragraph, numbered `decisions` and `action items` with check box, title, optional owner and due date. It draws on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
+**Anatomy.** Slots: the `title`, optional `date`, `attendees` avatar stack drawn by the shared `TranscriberDecorativeAvatarStack` reading part and names line, a hairline rule, the `summary` paragraph, numbered `decisions` and `action items` with check box, title, optional owner and due date. It draws on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
 
 **Variants and sizes.** No variant axis. Content is `SampleNotesContent` from an invented fixture. One card fills its column and uses the reading type scale.
 
@@ -1831,18 +1831,18 @@ The reading-type sample notes card of Templates Preview. Tier 1, a single compon
 **Usage.**
 
 - Use it in Templates Preview to show sample notes in reading type.
-- Use `MuesliCard` for plain card chrome and `MuesliListRow` for one-line lists.
+- Use `TranscriberCard` for plain card chrome and `TranscriberListRow` for one-line lists.
 - Never show real meeting content in a sample card.
 
-Swift: `MuesliSampleNotesPreview` and `SampleNotesContent` in `design-system/molecules/muesli-sample-notes-preview.swift`.
+Swift: `TranscriberSampleNotesPreview` and `SampleNotesContent` in `design-system/molecules/sample-notes-preview.swift`.
 
 Component page: [Sample notes preview](./components/sample-notes-preview/README.md)
 
 #### Stats line
 
-The shared figures line of the meetings area, with the quiet Insights links and the Privacy switch, explanation and note. Tier 1, a component family of `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote`. Follows the app's existing Notice and Switch references.
+The shared figures line of the meetings area, with the quiet Insights links and the Privacy switch, explanation and note. Tier 1, a component family of `TranscriberStatsLine`, `TranscriberPrivacyControl` and `TranscriberPrivacyNote`. Follows the app's existing Notice and Switch references.
 
-**Anatomy.** `MuesliStatsLine` draws the value and label pairs as quiet buttons, the value in `textPrimary` at medium weight and the label in `textTertiary`. `MuesliPrivacyControl` holds the `Privacy` label and switch, and `MuesliPrivacyNote` holds the persistent explanation while Privacy is on. `MuesliPrivacyLogic` owns the explanation sentence and the VoiceOver announcement.
+**Anatomy.** `TranscriberStatsLine` draws the value and label pairs as quiet buttons, the value in `textPrimary` at medium weight and the label in `textTertiary`. `TranscriberPrivacyControl` holds the `Privacy` label and switch, and `TranscriberPrivacyNote` holds the persistent explanation while Privacy is on. `TranscriberPrivacyLogic` owns the explanation sentence and the VoiceOver announcement.
 
 **Variants and sizes.** No variant axis. The 12 point caption face with tabular digits and the compact switch size, in one fixed line under the search row.
 
@@ -1852,11 +1852,11 @@ The shared figures line of the meetings area, with the quiet Insights links and 
 
 **Usage.**
 
-- Use `MuesliStatsLine` for the figures line on Meetings and the activity feed.
-- Use `MuesliPrivacyControl` and `MuesliPrivacyNote` together, never a private copy of the switch or the explanation.
+- Use `TranscriberStatsLine` for the figures line on Meetings and the activity feed.
+- Use `TranscriberPrivacyControl` and `TranscriberPrivacyNote` together, never a private copy of the switch or the explanation.
 - Keep the explanation naming Cotypist so the pause is warned before toggling.
 
-Swift: `MuesliStatsLine`, `MuesliPrivacyControl`, `MuesliPrivacyNote` and `MuesliPrivacyLogic` in `design-system/molecules/muesli-stats-line.swift`.
+Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/stats-line.swift`.
 
 Component page: [Stats line](./components/stats-line/README.md)
 
@@ -1867,7 +1867,7 @@ The main window's empty and no-match state, centered in the content area with an
 
 **Anatomy.** Slots in drawing order: the optional `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
 
-**Variants and sizes.** Axis `showsGlyph` has `true` (the default, showing the glyph) and `false` (dropping it, as the chat window does at short heights before shrinking the composer). One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons, such as `MuesliCreationActions` for the New meeting with Command-N and Import audio pair.
+**Variants and sizes.** Axis `showsGlyph` has `true` (the default, showing the glyph) and `false` (dropping it, as the chat window does at short heights before shrinking the composer). One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons, such as `TranscriberCreationActions` for the New meeting with Command-N and Import audio pair.
 
 **States.** Rest only. An empty state is static content beside its actions, so it has no hover, selected or disabled state. The buttons in the action slot keep their own states.
 
@@ -1876,10 +1876,10 @@ The main window's empty and no-match state, centered in the content area with an
 **Usage.**
 
 - Use it in a main window page when a list has no rows or no matching rows.
-- Use `MuesliActionPanelEmpty` inside a menu panel when a filter matches nothing.
+- Use `TranscriberActionPanelEmpty` inside a menu panel when a filter matches nothing.
 - Never use `ContentUnavailableView` in the main window.
 
-Swift: `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)` and `MuesliEmptyState(symbol:title:detail:showsGlyph:)` in `muesli-empty-state.swift`.
+Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `TranscriberEmptyState(symbol:title:detail:showsGlyph:)` in `empty-state.swift`.
 
 Component page: [Empty state](./components/empty-state/README.md)
 
@@ -1887,7 +1887,7 @@ Component page: [Empty state](./components/empty-state/README.md)
 
 The two starting points an empty library offers to produce a transcript: a primary New meeting with its Command-N key cap beside a secondary Import audio. Tier 1, a single component, shared by the pristine Meetings library and the empty People page. Follows Untitled UI's Button leading-icon slot and Badge shortcut convention for a paired creation action in the app's own Inter hierarchy.
 
-**Anatomy.** A primary New meeting button and a secondary Import audio button in one horizontal pair at `spacing8`. New meeting holds a `plus` glyph at `glyphSmall`, the shared title and a `MuesliKeyCap` reading `newMeetingShortcut`. Import audio holds a `trayArrowDown` glyph at `glyphSmall` and its title. Both labels sit in `caption` semibold at the `controlHeight` minimum with `spacing12` horizontal padding. The titles and shortcut are static members of the component, so no page repeats the copy.
+**Anatomy.** A primary New meeting button and a secondary Import audio button in one horizontal pair at `spacing8`. New meeting holds a `plus` glyph at `glyphSmall`, the shared title and a `TranscriberKeyCap` reading `newMeetingShortcut`. Import audio holds a `trayArrowDown` glyph at `glyphSmall` and its title. Both labels sit in `caption` semibold at the `controlHeight` minimum with `spacing12` horizontal padding. The titles and shortcut are static members of the component, so no page repeats the copy.
 
 **Variants and sizes.** No variant axis. One size at the regular control height. The New meeting button can be disabled while a meeting records or starts. Each page passes its action closures and folder scope, and the optional accessibility hints default to the quick note and audio import sentences.
 
@@ -1897,11 +1897,11 @@ The two starting points an empty library offers to produce a transcript: a prima
 
 **Usage.**
 
-- Use `MuesliCreationActions` in the action slot of `MuesliEmptyState` on the pristine Meetings library and the empty People page.
+- Use `TranscriberCreationActions` in the action slot of `TranscriberEmptyState` on the pristine Meetings library and the empty People page.
 - Use it when both the New meeting quick note and the Import audio route are available, never for a single button alone.
 - Never rebuild the pair page-locally or repeat its copy in page logic.
 
-Swift: `MuesliCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `muesli-creation-actions.swift`.
+Swift: `TranscriberCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `creation-actions.swift`.
 
 Component page: [Creation actions](./components/creation-actions/README.md)
 
@@ -1919,11 +1919,11 @@ The one on and off control of the app, a native `Toggle` with the app's track an
 
 **Usage.**
 
-- Use it for every boolean setting, through `.toggleStyle(.muesliSwitch)`.
+- Use it for every boolean setting, through `.toggleStyle(.transcriberSwitch)`.
 - Use a filter chip or a segmented control for a two-way choice that changes a view mode.
 - Use a Menu panel checkbox row for a boolean inside a menu list.
 
-Swift: `MuesliSwitchStyle` through `.toggleStyle(.muesliSwitch)` in `muesli-switch-style.swift`.
+Swift: `TranscriberSwitchStyle` through `.toggleStyle(.transcriberSwitch)` in `switch-style.swift`.
 
 Component page: [Switch](./components/switch/README.md)
 
@@ -1941,12 +1941,12 @@ The one notice model for the four in-window notices and the action-bar toast. Ti
 
 **Usage.**
 
-- Use `MuesliNotice` for an inline update, error, success, warning or progress notice and for an action-bar toast or invitation.
+- Use `TranscriberNotice` for an inline update, error, success, warning or progress notice and for an action-bar toast or invitation.
 - Use the `warning` style for a data destination disclosure, such as the meeting summary provider notice.
-- Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
+- Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 
-Swift: `MuesliNotice(style:title:message:...)` in `design-system/molecules/muesli-notice.swift`.
+Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/notice.swift`.
 
 Component page: [Notice](./components/notice/README.md)
 
@@ -1954,7 +1954,7 @@ Component page: [Notice](./components/notice/README.md)
 
 The one list of every feature sharing a downloaded model file. Tier 1, a single component over a pure use list. Follows the Models inspector's shared download card, where a file that serves several tasks names all of them before anyone switches or removes it.
 
-**Anatomy.** Rows of three slots in drawing order: the `feature glyph` in `textSecondary` at `glyphSmall`, the `feature name` in `body` `textPrimary`, and the `use state` trailing. An active use takes the success `MuesliBadge` reading Active, a downloaded use reads Downloaded in `caption` `textSecondary`, and an absent use reads Not downloaded in `caption` `textTertiary`. Hairline rules in `listHairline` separate the rows.
+**Anatomy.** Rows of three slots in drawing order: the `feature glyph` in `textSecondary` at `glyphSmall`, the `feature name` in `body` `textPrimary`, and the `use state` trailing. An active use takes the success `TranscriberBadge` reading Active, a downloaded use reads Downloaded in `caption` `textSecondary`, and an absent use reads Not downloaded in `caption` `textTertiary`. Hairline rules in `listHairline` separate the rows.
 
 **Variants and sizes.** One axis, `use state`, with `active`, `downloaded` and `notDownloaded`. The list takes the inspector's width and draws one row per use in feature order. It has no size variant.
 
@@ -1964,11 +1964,11 @@ The one list of every feature sharing a downloaded model file. Tier 1, a single 
 
 **Usage.**
 
-- Use `MuesliModelUseList` in the Models inspector's shared download card for every feature that reads the selected file.
-- Use `MuesliBadge` for the active state and quiet text for the downloaded and absent states.
+- Use `TranscriberModelUseList` in the Models inspector's shared download card for every feature that reads the selected file.
+- Use `TranscriberBadge` for the active state and quiet text for the downloaded and absent states.
 - Never copy a feature-use row into a screen-private list.
 
-Swift: `MuesliModelUseList` in `design-system/molecules/muesli-model-use-list.swift`.
+Swift: `TranscriberModelUseList` in `design-system/molecules/model-use-list.swift`.
 
 Component page: [Model uses](./components/model-uses/README.md)
 
@@ -1976,9 +1976,9 @@ Component page: [Model uses](./components/model-uses/README.md)
 
 The one update capsule of the app: a compact text badge that sits beside the sidebar Settings row. Tier 1, a single component. Follows the sidebar footer's proposed badge, which drops the glyph so the Settings label keeps one line and pressing the badge opens the destination its update lives in.
 
-**Anatomy.** One `label` slot, a single word in `MuesliTheme.onAccent` at 11 point bold inside a capsule filled with `MuesliTheme.accent`, padded 8 points horizontally and 4 points vertically. The capsule carries no glyph.
+**Anatomy.** One `label` slot, a single word in `TranscriberTheme.onAccent` at 11 point bold inside a capsule filled with `TranscriberTheme.accent`, padded 8 points horizontally and 4 points vertically. The capsule carries no glyph.
 
-**Variants and sizes.** Two axes: `state` with `available` reading Update and `ready` reading Ready, and `destination` with `about` for an app update and `models` for a cleanup model update. The optional `size` axis has `label` and `indicator`, where the indicator trims the horizontal padding from `spacing8` to `spacing6` so the row can give the badge less room before its label truncates. The badge stays fixed to its content so it never wraps or truncates. `MuesliUpdateBadge.Status` derives the state, destination, copy and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings page share one decision.
+**Variants and sizes.** Two axes: `state` with `available` reading Update and `ready` reading Ready, and `destination` with `about` for an app update and `models` for a cleanup model update. The optional `size` axis has `label` and `indicator`, where the indicator trims the horizontal padding from `spacing8` to `spacing6` so the row can give the badge less room before its label truncates. The badge stays fixed to its content so it never wraps or truncates. `TranscriberUpdateBadge.Status` derives the state, destination, copy and Settings route once from the sparkle update status and the cleanup model update count, so the sidebar badge, its tooltip, the collapsed dot and the Settings page share one decision.
 
 **States.** Rest, hover, pressed and focused through the shared plain button style when an action is set. A badge without an action draws the same capsule as static content. It never shows a disabled state, because an update badge exists only while the update does.
 
@@ -1986,11 +1986,11 @@ The one update capsule of the app: a compact text badge that sits beside the sid
 
 **Usage.**
 
-- Use `MuesliUpdateBadge` beside the sidebar Settings label.
+- Use `TranscriberUpdateBadge` beside the sidebar Settings label.
 - Set `destination` to `about` for an app update and `models` for a cleanup model update, and route its action to the same page.
 - Never add a glyph to the compact badge and never draw a second update capsule in a screen.
 
-Swift: `MuesliUpdateBadge(state:destination:action:)` in `design-system/atoms/muesli-update-badge.swift`.
+Swift: `TranscriberUpdateBadge(state:destination:action:)` in `design-system/atoms/update-badge.swift`.
 
 Component page: [Update badge](./components/update-badge/README.md)
 
@@ -1998,7 +1998,7 @@ Component page: [Update badge](./components/update-badge/README.md)
 
 The one renderer of a settings row's control, driven by the canonical setting definition rather than by a per-screen binding. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a labelled setting control and [Untitled UI's Toggles](https://www.untitledui.com/react/components/toggles) for a switch row that keeps its label and hint, applied to the app's shared settings definitions.
 
-**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a language menu, a text menu, a presets list or an add action chosen from the definition, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, the unavailable reason shown with a blocked switch, and the `error` line shown when a save fails. `SettingsRow` places the label reason and `MuesliSettingAvailability` slots in its label column, and `AvailabilitySlots` and `InlineRecoveryAction` draw the same slots for settings search, shortcut rows and the Models language picker.
+**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a language menu, a text menu, a presets list or an add action chosen from the definition, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, the unavailable reason shown with a blocked switch, and the `error` line shown when a save fails. `SettingsRow` places the label reason and `TranscriberSettingAvailability` slots in its label column, and `AvailabilitySlots` and `InlineRecoveryAction` draw the same slots for settings search, shortcut rows and the Models language picker.
 
 **Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, language menu, text menu, presets or add. A language definition carries `presentation: .languageMenu` and uses the shared pop-up button language contract. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind.
 
@@ -2009,11 +2009,11 @@ The one renderer of a settings row's control, driven by the canonical setting de
 **Usage.**
 
 - Use it for every settings row in the Settings page, a settings search result, a shortcut row and a Models field.
-- Use `SettingsRow` with `MuesliSettingAvailability` when the reason belongs in the label column, and pass `showsUnavailableReason: false` so the slots are never drawn twice.
-- Use `MuesliPopUpButton` directly when a finite choice appears outside Settings.
+- Use `SettingsRow` with `TranscriberSettingAvailability` when the reason belongs in the label column, and pass `showsUnavailableReason: false` so the slots are never drawn twice.
+- Use `TranscriberPopUpButton` directly when a finite choice appears outside Settings.
 - Never build a per-screen switch or menu binding for a setting already in the definitions.
 
-Swift: `MuesliSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `muesli-setting-control.swift`.
+Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `setting-control.swift`.
 
 Component page: [Setting control](./components/setting-control/README.md)
 
@@ -2031,11 +2031,11 @@ The pinned line above the model picker results: the model the surface uses now s
 
 **Usage.**
 
-- Use it in the `header` slot of `MuesliMenuTrigger` for the chat model picker, above the grouped model rows.
-- Use `MuesliActionSection` titles for provider group headings and keep this header for the current model only.
+- Use it in the `header` slot of `TranscriberMenuTrigger` for the chat model picker, above the grouped model rows.
+- Use `TranscriberActionSection` titles for provider group headings and keep this header for the current model only.
 - Do not add a page-local copy of the pinned header, and do not place a menu row in it.
 
-Swift: `MuesliModelPickerHeader(label:name:)` in `design-system/molecules/muesli-model-picker-header.swift`.
+Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/model-picker-header.swift`.
 
 Component page: [Model picker header](./components/model-picker-header/README.md)
 
@@ -2043,22 +2043,22 @@ Component page: [Model picker header](./components/model-picker-header/README.md
 
 The Menu panel's generic pull-down trigger: any label that opens the List or List with field variant below itself, with the current value as its label. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its chevron and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button keyboard and accessibility contract.
 
-**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger passes the same `MuesliActionSection` rows, width, footer, notice, placeholder and empty message to the shared `MuesliMenuPanelHost`.
+**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger passes the same `TranscriberActionSection` rows, width, footer, notice, placeholder and empty message to the shared `TranscriberMenuPanelHost`.
 
-**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Muesli button kind applied through the modifier.
+**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Skilled Transcriber button kind applied through the modifier.
 
 **States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA menu button. A click, Return, Space or Down opens the List variant below the trigger, left edges aligned with a 4 point gap and the trigger width as the floor, flipping above when there is no room. Inside, the panel owns arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `MuesliMenuPanelAccessibilityView`.
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button. A click, Return, Space or Down opens the List variant below the trigger, left edges aligned with a 4 point gap and the trigger width as the floor, flipping above when there is no room. Inside, the panel owns arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
 
 **Usage.**
 
 - Use it for a value chip, an icon dropdown trigger, a settings row field or a skills popover trigger.
-- Use `MuesliMenuButton` for the plain text pull-down label.
-- Use `MuesliPopUpButton` when the closed control must show a current choice and open its list over the trigger.
+- Use `TranscriberMenuButton` for the plain text pull-down label.
+- Use `TranscriberPopUpButton` when the closed control must show a current choice and open its list over the trigger.
 - Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
 
-Swift: `MuesliMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
+Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` and the `transcriberMenuButton(...)` modifier in `item-context-menu.swift`, over the models `TranscriberMenuPanelModel` and `TranscriberMenuPanelLayout`.
 
 Component page: [Menu trigger](./components/menu-trigger/README.md)
 
@@ -2066,21 +2066,21 @@ Component page: [Menu trigger](./components/menu-trigger/README.md)
 
 The right-click menu of a row, region or item, drawn on the Menu panel's Context variant from the shared action rows. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the grouped rows, separators, leading glyph and trailing shortcut, [Base UI's Context Menu](https://base-ui.com/react/components/context-menu) for the menu anatomy anchored at the pointer and [Radix Primitives' Context Menu](https://www.radix-ui.com/primitives/docs/components/context-menu) for the Trigger, Content and Item part names.
 
-**Anatomy.** Slots: the `region` that receives the secondary click (a `MuesliSecondaryClickRegion`) and the `panel` that opens at the pointer, with the `region`, `dismiss` and `window` parts (`MuesliSecondaryClickRegion`, `MuesliContextMenuDismissObserver`, `MuesliHostWindowReader`) around it. The panel renders the shared Menu panel sections and rows, including marks, icons, shortcuts, destructive roles and drill-in pages.
+**Anatomy.** Slots: the `region` that receives the secondary click (a `TranscriberSecondaryClickRegion`) and the `panel` that opens at the pointer, with the `region`, `dismiss` and `window` parts (`TranscriberSecondaryClickRegion`, `TranscriberContextMenuDismissObserver`, `TranscriberHostWindowReader`) around it. The panel renders the shared Menu panel sections and rows, including marks, icons, shortcuts, destructive roles and drill-in pages.
 
 **Variants and sizes.** One context variant, 330 points wide, drawn in the floating Menu panel window so it crosses window edges as a native menu does. Group kinds are plain, radio and checkbox, and a row takes a mark, an icon, a value, a key cap or a chevron. One panel size, because density carries the hierarchy.
 
-**States.** Closed draws nothing. Open shows the panel anchored at the pointer, or at the focused row when opened by keyboard, with the highlighted row on the selection plate and the pointer and keyboard sharing that highlight. An anchored choice menu seeds that highlight from `MuesliActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row. Disabled rows draw in `textTertiary` and are skipped. A leaf row closes the panel, Escape and a click outside close it, and the panel closes when its host window moves, resizes or starts a sheet.
+**States.** Closed draws nothing. Open shows the panel anchored at the pointer, or at the focused row when opened by keyboard, with the highlighted row on the selection plate and the pointer and keyboard sharing that highlight. An anchored choice menu seeds that highlight from `TranscriberActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row. Disabled rows draw in `textTertiary` and are skipped. A leaf row closes the panel, Escape and a click outside close it, and the panel closes when its host window moves, resizes or starts a sheet.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA menu pattern opened by secondary click, Control-click, Shift-F10 or the context-menu key, or by the page's own shortcut. When opened by keyboard it anchors at the focused item and returns focus there on close. VoiceOver sees the same real accessibility menu as the Menu panel, with menu item roles, marks, shortcuts and submenu children. A selectable text area keeps the system text menu on purpose.
 
 **Usage.**
 
 - Use it for a row's right-click actions, such as a dictionary word or a meeting, and for a region's actions.
-- Use `MuesliMenuTrigger` or `MuesliMenuButton` for a visible trigger button.
+- Use `TranscriberMenuTrigger` or `TranscriberMenuButton` for a visible trigger button.
 - Use `NSAlert` or a sheet for a destructive confirmation that needs a full sentence.
 
-Swift: `muesliItemContextMenu(itemID:title:sections:onSelect:onClose:)` in `muesli-item-context-menu.swift`, with the models `MuesliContextMenuCoordinator`, `MuesliContextMenuLayout` and `MuesliMenuPanelModel`.
+Swift: `transcriberItemContextMenu(itemID:title:sections:onSelect:onClose:)` in `item-context-menu.swift`, with the models `TranscriberContextMenuCoordinator`, `TranscriberContextMenuLayout` and `TranscriberMenuPanelModel`.
 
 Component page: [Context menu](./components/context-menu/README.md)
 
@@ -2088,7 +2088,7 @@ Component page: [Context menu](./components/context-menu/README.md)
 
 A Finder-style table whose fields show and change in place, such as the Dictionary and the People directory. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [Untitled UI's Table](https://www.untitledui.com/react/components/tables) for the header, row and cell structure and the sortable head, [React Aria's Table](https://react-spectrum.adobe.com/react-aria/Table.html) for the grid keyboard, sorting and column context, and [Ark UI's Editable](https://ark-ui.com/react/docs/components/editable) for the inline field and its submit and cancel flow.
 
-**Anatomy.** Slots in drawing order: the `header` (a `MuesliTableHeader` of sortable column labels with the direction arrow on the active column), the `sort chip` (`MuesliTableSortChip`) that names the order for the keyboard, the `row`, the `cell` (`MuesliInlineTextCell`), the `meter` (`MuesliInlineMeter`), the `group header` (`MuesliTableGroupHeader`), the `disclosure` (`MuesliTableDisclosure`) and the `child row` (`MuesliTableChildRow`). The Root, `MuesliEditableTable`, lays the shared header over the rows a page supplies. Rows are 36 points with an 8 point inset and 8 point gaps on the selection plate at corner 7.
+**Anatomy.** Slots in drawing order: the `header` (a `TranscriberTableHeader` of sortable column labels with the direction arrow on the active column), the `sort chip` (`TranscriberTableSortChip`) that names the order for the keyboard, the `row`, the `cell` (`TranscriberInlineTextCell`), the `meter` (`TranscriberInlineMeter`), the `group header` (`TranscriberTableGroupHeader`), the `disclosure` (`TranscriberTableDisclosure`) and the `child row` (`TranscriberTableChildRow`). The Root, `TranscriberEditableTable`, lays the shared header over the rows a page supplies. Rows are 36 points with an 8 point inset and 8 point gaps on the selection plate at corner 7.
 
 **Variants and sizes.** One axis, `cellState`, with `rest`, `hover` and `focus`. A cell draws plain text at rest, a 1 point `listBorder` hairline on a hovered row and the raised field well with the `borderStrong` edge and `cornerMedium` while focused, with the same 8 point inner inset in every state. Widths are content-aware: the layout measures each column's header and widest cell at the current zoom, gives number and date columns their measured width, shares the rest among the text columns in proportion to their measured need, truncates only when total need exceeds the room and then takes width from the column furthest over its fair share. A column with `alignsTrailing` right-aligns its header and cells, as a count column does. `minWidth` is a readability floor and `dropOrder` gives way first in a narrow window at the same unzoomed width at every zoom. Reference: [MDN's CSS table layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_table/Table_layout) and Apple's [NSTableView](https://developer.apple.com/documentation/appkit/nstableview).
 
@@ -2099,10 +2099,10 @@ A Finder-style table whose fields show and change in place, such as the Dictiona
 **Usage.**
 
 - Use it when every field of an item should show and change where it sits, as the Dictionary and People do.
-- Use `MuesliListRow` for a read-only list or a navigation list.
+- Use `TranscriberListRow` for a read-only list or a navigation list.
 - Use the shared cell, header, sort chip, meter, group header, disclosure and child row parts rather than drawing page-local copies.
 
-Swift: `MuesliEditableTable(columns:layout:rows:...)` with the parts above in `design-system/organisms/muesli-editable-table.swift`, the behaviour models `MuesliInlineEdit`, `MuesliInlineTableFocus`, `MuesliInlineTableLayout`, `MuesliTableMeasurement` and `MuesliTableSortMemory` in `muesli-inline-table-layout.swift`.
+Swift: `TranscriberEditableTable(columns:layout:rows:...)` with the parts above in `design-system/organisms/editable-table.swift`, the behaviour models `TranscriberInlineEdit`, `TranscriberInlineTableFocus`, `TranscriberInlineTableLayout`, `TranscriberTableMeasurement` and `TranscriberTableSortMemory` in `inline-table-layout.swift`.
 
 Component page: [Editable table](./components/editable-table/README.md)
 
@@ -2110,7 +2110,7 @@ Component page: [Editable table](./components/editable-table/README.md)
 
 The well of a multi-line field and of read-only text shown in its place, such as a template's instructions and output layout in the editor and in a starter's read-only detail. Tier 1, a view modifier. Follows [Untitled UI's Textareas](https://www.untitledui.com/react/components/textareas) for the label, hint and well states and [React Aria's TextField](https://react-spectrum.adobe.com/react-aria/TextField.html) for keeping the native editor and its typing, undo, dictation and input method behaviour.
 
-**Anatomy.** No content slots of its own. It wraps the content in the base surface at `cornerMedium` with the boxed `MuesliFieldStyle` edge, the same edge as a one-line field: `borderStrong` at rest, the accent focus ring while focused and the `destructiveText` edge when invalid. The native text view stays mounted inside the well.
+**Anatomy.** No content slots of its own. It wraps the content in the base surface at `cornerMedium` with the boxed `TranscriberFieldStyle` edge, the same edge as a one-line field: `borderStrong` at rest, the accent focus ring while focused and the `destructiveText` edge when invalid. The native text view stays mounted inside the well.
 
 **Variants and sizes.** One size, filling the width its column offers. The three edge states are the rest edge, the focus ring and the invalid edge. The content decides the height, from a small preview box to a tall editor.
 
@@ -2121,10 +2121,10 @@ The well of a multi-line field and of read-only text shown in its place, such as
 **Usage.**
 
 - Use it around a multi-line editor, its preview and read-only template copy.
-- Use `muesliField(_:value:isFocused:...)` for a one-line field.
-- Use `MuesliFormSectionHeader` for the label and help above the well.
+- Use `transcriberField(_:value:isFocused:...)` for a one-line field.
+- Use `TranscriberFormSectionHeader` for the label and help above the well.
 
-Swift: `MuesliTextAreaChrome` applied with `.muesliTextArea(isFocused:isInvalid:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:)` in `form-parts.swift`.
 
 Component page: [Text area](./components/text-area/README.md)
 
@@ -2134,7 +2134,7 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 
 **Anatomy.** One slot, the `label`. The label keeps its own look, such as a scope chip, a sort chip or a quiet bar action, and the button adds the hit region, the accessibility label and the Opens a menu hint. The panel opens anchored below the button with the shared Menu panel presentation.
 
-**Variants and sizes.** One axis, `kind`, with the eight `MuesliButtonStyle.Kind` values. Nil keeps the label's own chrome, such as a chip, and a bar action passes `.quiet` so it hovers and presses like the plain buttons beside it. The size follows the label and the shared control height.
+**Variants and sizes.** One axis, `kind`, with the eight `TranscriberButtonStyle.Kind` values. Nil keeps the label's own chrome, such as a chip, and a bar action passes `.quiet` so it hovers and presses like the plain buttons beside it. The size follows the label and the shared control height.
 
 **States.** Rest, hover, pressed, focused, open and disabled come from the wrapped label and button style. While the panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
 
@@ -2143,10 +2143,10 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 **Usage.**
 
 - Use it for a filter chip, sort chip or bar action that opens the Menu panel.
-- Use `MuesliMenuButton` for a plain text pull-down with a chevron and `MuesliPopUpButton` for a closed choice control.
+- Use `TranscriberMenuButton` for a plain text pull-down with a chevron and `TranscriberPopUpButton` for a closed choice control.
 - Render a scope chip inside it rather than using a bare chip label as a click target.
 
-Swift: `MuesliPanelButton(title:sections:kind:label:)` in `muesli-item-context-menu.swift`.
+Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `item-context-menu.swift`.
 
 Component page: [Panel button](./components/panel-button/README.md)
 
@@ -2156,7 +2156,7 @@ The Command-K and Menu panel of every list screen: a searchable, grouped command
 
 **Keyboard and accessibility.** Returns run the highlighted row, Command-Return runs its alternate command, Escape backs out or closes, and the fixed header and footer keep common actions visible and clickable. The slash list suppresses Send while open and keeps Return for inserting a choice for review.
 
-Swift: `MuesliActionPanel`, `MuesliActionPanelState`, `MuesliActionSection` and `MuesliAction` in `design-system/organisms/muesli-action-panel.swift`.
+Swift: `TranscriberActionPanel`, `TranscriberActionPanelState`, `TranscriberActionSection` and `TranscriberAction` in `design-system/organisms/action-panel.swift`.
 
 Component page: [Action panel](./components/action-panel/README.md)
 
@@ -2175,10 +2175,10 @@ The side panel of the chat window: a titled panel at the trailing edge with a cl
 **Usage.**
 
 - Use it for the chat settings inspector and any later trailing settings panel.
-- Use `MuesliDialog` or a sheet for a scoped modal task.
-- Use `MuesliFormSectionHeader` inside the body for each setting block.
+- Use `TranscriberDialog` or a sheet for a scoped modal task.
+- Use `TranscriberFormSectionHeader` inside the body for each setting block.
 
-Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `muesli-side-panel.swift`.
+Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `side-panel.swift`.
 
 Component page: [Side panel](./components/side-panel/README.md)
 
@@ -2188,7 +2188,7 @@ The shared vertical bar chart for a measure over time. Tier 2, a behaviour model
 
 **Anatomy.** Slots: the points, the plot height, the dashed horizontal grid with y-axis labels, the bars, the active crosshair, series dot, date pill and tooltip, the x-axis ticks and the empty sentence. The peak bar draws in `textPrimary`, other non-zero bars in `chartSeries`, zero days as a 2 point baseline and the grid in `chartGrid`.
 
-**Variants and sizes.** No variant axis. The Root takes points, a plot height (`MuesliChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), interval count, unit name and empty message. All motion values come from `MuesliChartMotion`.
+**Variants and sizes.** No variant axis. The Root takes points, a plot height (`TranscriberChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), interval count, unit name and empty message. All motion values come from `TranscriberChartMotion`.
 
 **States.** Rest, hover or keyboard focus on one bar, first-load reveal, data or range morph, empty range and Reduce Motion. Hover or focus dims the other bars to 0.3 and draws the crosshair, dot, date pill and tooltip, which fades in over `tooltipFadeIn` and out over `tooltipFadeOut`. Reduce Motion snaps bars, skips springs and morphs and turns the reveal off.
 
@@ -2197,10 +2197,10 @@ The shared vertical bar chart for a measure over time. Tier 2, a behaviour model
 **Usage.**
 
 - Use it for Daily activity on Insights and any later time series of one measure.
-- Use `MuesliCalendarHeatmap` for a calendar of daily counts and `MuesliStatStrip` for rows of totals.
-- Keep aggregation, domain, tick and hover rules in `MuesliBarChartLogic`.
+- Use `TranscriberCalendarHeatmap` for a calendar of daily counts and `TranscriberStatStrip` for rows of totals.
+- Keep aggregation, domain, tick and hover rules in `TranscriberBarChartLogic`.
 
-Swift: `MuesliBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `muesli-bar-chart.swift`.
+Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `bar-chart.swift`.
 
 Component page: [Bar chart](./components/bar-chart/README.md)
 
@@ -2208,7 +2208,7 @@ Component page: [Bar chart](./components/bar-chart/README.md)
 
 A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Calendar](https://www.untitledui.com/react/components/calendars) for the weekday grid and numbered cells and bklit's heatmap for the sweep, sequential scale and dimming.
 
-**Anatomy.** Slots: numbered day cells, Monday to Sunday weekday labels, the month pager for long ranges, the in-surface tooltip and the `MuesliCalendarHeatmapLegend` key. Cells draw the five `chartSequential1` to `chartSequential5` steps and today takes the `textPrimary` outline.
+**Anatomy.** Slots: numbered day cells, Monday to Sunday weekday labels, the month pager for long ranges, the in-surface tooltip and the `TranscriberCalendarHeatmapLegend` key. Cells draw the five `chartSequential1` to `chartSequential5` steps and today takes the `textPrimary` outline.
 
 **Variants and sizes.** Axis `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells). Corners and gaps are 4 points. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar.
 
@@ -2219,10 +2219,10 @@ A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with n
 **Usage.**
 
 - Use it for Dictation streaks on Insights and any later calendar of daily counts.
-- Use `MuesliBarChart` for a bar series and `MuesliStatStrip` for streak figures.
-- Keep week rows, paging, levels and streaks in `MuesliCalendarHeatmapLogic`.
+- Use `TranscriberBarChart` for a bar series and `TranscriberStatStrip` for streak figures.
+- Keep week rows, paging, levels and streaks in `TranscriberCalendarHeatmapLogic`.
 
-Swift: `MuesliCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `muesli-calendar-heatmap.swift`.
+Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `calendar-heatmap.swift`.
 
 Component page: [Calendar heatmap](./components/calendar-heatmap/README.md)
 
@@ -2241,9 +2241,9 @@ One raised card of totals: four equal cells or one inline row under a span name.
 **Usage.**
 
 - Use it for the period totals and the lifetime All time row on Insights.
-- Use `MuesliCard` for a free-form panel and `MuesliListRow` for a ranked breakdown.
+- Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
 
-Swift: `MuesliStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `muesli-stat-strip.swift`.
+Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `stat-strip.swift`.
 
 Component page: [Stat strip](./components/stat-strip/README.md)
 
@@ -2253,7 +2253,7 @@ The top of a detail pane or a main-window page. Tier 1, a single component. Foll
 
 **Anatomy.** Title form: leading icon, title and subtitle block, and accessory. Breadcrumb form: back and forward history buttons, the crumb trail with a glyph and separator per crumb, and the trailing accessory on one 55 point bar above a `listHairline` rule.
 
-**Variants and sizes.** No variant axis. The title form keeps `titleInk`, `subtitleInk`, `spacing` and `titleBottomPadding`. The breadcrumb form takes `crumbs` of `MuesliPaneCrumb` with back and forward callbacks.
+**Variants and sizes.** No variant axis. The title form keeps `titleInk`, `subtitleInk`, `spacing` and `titleBottomPadding`. The breadcrumb form takes `crumbs` of `TranscriberPaneCrumb` with back and forward callbacks.
 
 **States.** Rest, disabled history buttons and the trailing accessory's own states.
 
@@ -2262,10 +2262,10 @@ The top of a detail pane or a main-window page. Tier 1, a single component. Foll
 **Usage.**
 
 - Use the title form at the top of a detail pane and the breadcrumb form at the top of a main-window page such as Insights.
-- Use `MuesliListSectionHeader` inside a list and `PageHeader` for a simple page title.
+- Use `TranscriberListSectionHeader` inside a list and `PageHeader` for a simple page title.
 - Pass the item status through `titleInk` rather than a local styled Text.
 
-Swift: `MuesliPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:leading:accessory:)` and `MuesliPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `muesli-pane-header.swift`.
+Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:leading:accessory:)` and `TranscriberPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `pane-header.swift`.
 
 Component page: [Pane header](./components/pane-header/README.md)
 
@@ -2353,20 +2353,20 @@ Each shared component has a standalone page under [`components/`](./components/)
 
 The native implementation owns behavior and token values. Browser specimens illustrate the design and cannot substitute for AppKit/SwiftUI rendering checks. One CSS pixel represents one layout point in the examples, not one physical Retina pixel.
 
-| Pattern | Native source under `muesli-native/sources/muesli-native-app/` |
+| Pattern | Native source under `native/sources/native-app/` |
 | --- | --- |
-| Adaptive colors, typography, spacing, reading width | `design-system/tokens/muesli-theme.swift`, `design-system/tokens/muesli-palette.swift` |
-| Main window zoom steps, rem scale, exempt surfaces, zoomed window minimum | `muesli-zoom.swift`, `design-system/tokens/muesli-theme.swift` |
-| Accent-derived foreground roles and contrast math | `muesli-accent-palette.swift` |
-| Shared button feedback, resting depth, motion policy, gesture-row activation | `muesli-control-styles.swift` |
+| Adaptive colors, typography, spacing, reading width | `design-system/tokens/theme.swift`, `design-system/tokens/palette.swift` |
+| Main window zoom steps, rem scale, exempt surfaces, zoomed window minimum | `zoom.swift`, `design-system/tokens/theme.swift` |
+| Accent-derived foreground roles and contrast math | `accent-palette.swift` |
+| Shared button feedback, resting depth, motion policy, gesture-row activation | `control-styles.swift` |
 | Sidebar width, compact layout, global tint | `dashboard-root-view.swift`, `sidebar-view.swift` |
 | Header statistics as one line of gray accessories that open Insights | `activity-list-layout.swift` |
 | Prominent, labeled Insights Share action and adaptive range controls | `insights-view.swift` |
 | History rows of one line, details under a row on Command-Y | `activity-list-components.swift`, `dictation-row-view.swift`, `timeline-view.swift`, `dictations-view.swift` |
-| Keyboard list rows, action bar, action panel and key caps | `muesli-list-components.swift`, `muesli-list-keyboard.swift`, `meetings-view.swift`, `meeting-detail-chrome.swift`, `activity-list-layout.swift` |
+| Keyboard list rows, action bar, action panel and key caps | `list-components.swift`, `list-keyboard.swift`, `meetings-view.swift`, `meeting-detail-chrome.swift`, `activity-list-layout.swift` |
 | Notes and transcript reading columns | `meeting-notes-view.swift`, `meeting-detail-view.swift` |
-| Accent swatches, account and maintenance actions | `muesli-settings-options.swift`, `settings-view.swift` |
-| Centered indicator choice captions | `design-system/organisms/muesli-recording-indicator-picker.swift` |
+| Accent swatches, account and maintenance actions | `settings-options.swift`, `settings-view.swift` |
+| Centered indicator choice captions | `design-system/organisms/recording-indicator-picker.swift` |
 | Single-line notch, aligned expansion, and compact computer-use tool responses | `notch-indicator-controller.swift` |
 | Image-only notification close button | `notification-dismiss-button.swift` |
 | Provider marks, sharing, and sync invitation | `models-view.swift`, `about-view.swift`, `iphone-bridge-card.swift` |
@@ -2390,7 +2390,7 @@ The app/model rankings in `DictationStore.insightsUsage` count one saved, non-de
 
 App rankings group by destination bundle ID, falling back to the app name. Model rankings group by backend, model, and recorded endpoint. Rankings sort by session count, then word count. Counts describe saved records, not time spent in an application or model invocations/retries.
 
-The overview's `dictationSessions` currently uses the broader daily cache and includes saved Quill/computer-use records. That inconsistency is documented here, not corrected as part of this visual reference update. The aggregation source is `muesli-native/sources/muesli-core/dictation-store.swift`.
+The overview's `dictationSessions` currently uses the broader daily cache and includes saved Quill/computer-use records. That inconsistency is documented here, not corrected as part of this visual reference update. The aggregation source is `native/sources/transcriber-core/dictation-store.swift`.
 
 ---
 
@@ -2402,17 +2402,17 @@ Show the latest three tool summaries under the working status, using 10pt text a
 
 Active dictation, processing, and computer-use sessions own the indicator until they finish. Background loading callbacks and cursor feedback must not hide or replace their presentation or cancellation controls. Loading may use the shared floating surface while idle; starting an activity retires that loading presentation so its later completion cannot reset the session.
 
-Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar navigation uses subtle selected/hover fills without outlines; appearance choices retain their neutral selection outline. Sidebar rings are reserved for keyboard focus. Composer focus has its own host-supplied color through AIElementsTheme. Native text-editing and recording behavior remain unchanged.
+Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar navigation uses subtle selected/hover fills without outlines; appearance choices retain their neutral selection outline. Sidebar rings are reserved for keyboard focus. Composer focus has its own host-supplied color through TranscriberChatTheme. Native text-editing and recording behavior remain unchanged.
 
 ### Pickers, steps and side panels
 
 The shared Menu panel follows Untitled UI's select with a combobox. The first use is the chat model picker. See **Model Picker and Side Panel** in the HTML specimen.
 
-- **Menu trigger.** `MuesliMenuTrigger` in `muesli-item-context-menu.swift` anchors the panel to a `MuesliMenuChipLabel`, `MuesliMenuFieldLabel` or `MuesliMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
-- **Grouped list with a field.** `MuesliActionPanel` in `muesli-list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `MuesliAction` can add search terms and two neutral `MuesliBadge` labels. The model search includes provider and ID.
+- **Menu trigger.** `TranscriberMenuTrigger` in `item-context-menu.swift` anchors the panel to a `TranscriberMenuChipLabel`, `TranscriberMenuFieldLabel` or `TranscriberMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
+- **Grouped list with a field.** `TranscriberActionPanel` in `list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `TranscriberAction` can add search terms and two neutral `TranscriberBadge` labels. The model search includes provider and ID.
 - **Second command and detail page.** Command-Return runs `alternate`. With an empty query, Right opens `detail` and Left returns to the highlighted model. While typing, these arrows move the caret. Escape backs out of a page before closing the menu.
-- **Stepped slider.** `MuesliSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds the shared `MuesliSliderTrack`, a 4pt track with marks, a secondary fill and a 14pt thumb. Provider default is a real unset state with a hollow thumb, and the chat inspector shows the slider only under Custom. Endpoint labels use secondary ink.
-- **Side panel.** `MuesliSidePanel` in `muesli-side-panel.swift` takes a title, close label and action, an optional scope badge such as This chat, an optional Esc key cap, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow over the light chat scrim. `ChatSettingsInspector` supplies the form and actions. Its host docks only when 268pt history, 420pt reading and 300pt panel fit, at 988pt and wider, and orders Escape after find.
+- **Stepped slider.** `TranscriberSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds the shared `TranscriberSliderTrack`, a 4pt track with marks, a secondary fill and a 14pt thumb. Provider default is a real unset state with a hollow thumb, and the chat inspector shows the slider only under Custom. Endpoint labels use secondary ink.
+- **Side panel.** `TranscriberSidePanel` in `side-panel.swift` takes a title, close label and action, an optional scope badge such as This chat, an optional Esc key cap, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow over the light chat scrim. `ChatSettingsInspector` supplies the form and actions. Its host docks only when 268pt history, 420pt reading and 300pt panel fit, at 988pt and wider, and orders Escape after find.
 
 **Menu trigger and labels**
 [Untitled UI Select](https://www.untitledui.com/react/components/select) supplies the icon, value and chevron in the field and chip. [React Aria Menu](https://react-aria.adobe.com/Menu) supplies the named trigger, open and disabled states and keyboard activation. Space or Return opens the list. The icon variant gives the composer plus a full square target and a spoken name.
@@ -2431,7 +2431,7 @@ The shared Menu panel follows Untitled UI's select with a combobox. The first us
 
 ### Described lists and the skills menu
 
-A list whose rows need a word about what each one does, such as Chat's skills, is the Menu panel's list variant with its filter field and four more parts: a description line per row, a note after each group title, a notice above the list and a preview footer. Search, the arrow keys, Return, Escape and VoiceOver come from the shared panel, so a surface that uses it writes no key or accessibility code of its own. The chat skills menu was the first. The parts live in `muesli-list-components.swift` (`MuesliActionRow`, `MuesliActionSectionHeader`, `MuesliActionPanelNoticeView`, `MuesliActionPanelPreview`, `MuesliActionPanelEmpty` and `MuesliReorderableRow`) and `muesli-item-context-menu.swift` (the trigger and the height estimate), and the visual reference is the **Described List and Skills Menu** entry in `muesli-design-system.html`. Nothing from the references' CSS crosses over: every value is a theme role or a `rem` step.
+A list whose rows need a word about what each one does, such as Chat's skills, is the Menu panel's list variant with its filter field and four more parts: a description line per row, a note after each group title, a notice above the list and a preview footer. Search, the arrow keys, Return, Escape and VoiceOver come from the shared panel, so a surface that uses it writes no key or accessibility code of its own. The chat skills menu was the first. The parts live in `list-components.swift` (`TranscriberActionRow`, `TranscriberActionSectionHeader`, `TranscriberActionPanelNoticeView`, `TranscriberActionPanelPreview`, `TranscriberActionPanelEmpty` and `TranscriberReorderableRow`) and `item-context-menu.swift` (the trigger and the height estimate), and the visual reference is the **Described List and Skills Menu** entry in `design-system.html`. Nothing from the references' CSS crosses over: every value is a theme role or a `rem` step.
 
 Each part follows an open-source reference, Untitled UI first:
 
@@ -2444,15 +2444,15 @@ Each part follows an open-source reference, Untitled UI first:
 - **Header icon trigger.** Untitled UI's icon dropdown trigger and [React Aria MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html): a labelled icon button that says it opens a menu and shows its open state.
 - **Switch with its state.** [Untitled UI toggles](https://www.untitledui.com/react/components/toggles) pair a toggle with a text label. The app's switch draws no label of its own, so the sentence sits beside it.
 
-- **Row with a description.** `MuesliAction.subtitle`: one line in Inter 12 `textTertiary` under the title, tail truncated, and the row grows from 32pt to `actionPanelTwoLineRowHeight`, 46pt, with the icon at the title's line. The return key, shortcut or chevron sits at the end of the title line, so the description keeps the row's full width whichever row is highlighted. A focused row with a detail page keeps its chevron beside the Return hint. Capability badges on a plain model row align at the trailing edge independent of the title length. The filter matches the title and this line, marks matches with the shared highlight whenever a row asks for it, and the panel has fixed header and footer slots around its own scrolling list. The chat slash list uses the header Insert skill and the fixed footer rows Insert, Review before sending, New, Import and Manage. The Manage skills reorderable row labels its checkbox column In menu and keeps reorder, visibility and detail as separate keyboard targets. Lists outside the panel draw the same `MuesliActionRow`, as Chat's "/" list does.
-- **Group note.** `MuesliActionSection.note`: a quieter word after the group title, Inter 11 `textTertiary` beside the title, which then reads in `metadata` `textSecondary`, such as "Built in". A title without a note keeps the panel's `textTertiary` header ink. The header reads as one element to VoiceOver.
-- **Search-only row.** `MuesliAction.isSearchOnly`: left out while the field is empty and listed for a match, such as a skill hidden from the menu. Give it a neutral badge with a glyph, such as Hidden with `eye.slash`, so the reason never rests on colour.
-- **Notice.** `MuesliActionPanelNotice`: a first-run tip above the list, a bold `textPrimary` title run into a `textSecondary` sentence in Inter 12 on a `surfacePrimary` plate at `cornerMedium`, with a close glyph. The field keeps focus, so the close button is for the pointer and VoiceOver. The surface stores the dismissal and stops passing the notice.
-- **Preview footer.** `MuesliAction.preview`: under the list on `backgroundHover` behind a hairline, up to three lines of Inter 12 `textSecondary` that say what the highlighted row reads and does. It shows while any listed row carries one, so every row of such a list should, the action rows included.
-- **Empty.** `MuesliActionPanelEmpty`: one line of `callout` in `textTertiary` in place of the rows. The panel takes an `emptyMessage` that names what is listed, and lists that draw Menu panel rows outside the panel, such as the "/" list and the Manage skills sheet, draw the same part.
+- **Row with a description.** `TranscriberAction.subtitle`: one line in Inter 12 `textTertiary` under the title, tail truncated, and the row grows from 32pt to `actionPanelTwoLineRowHeight`, 46pt, with the icon at the title's line. The return key, shortcut or chevron sits at the end of the title line, so the description keeps the row's full width whichever row is highlighted. A focused row with a detail page keeps its chevron beside the Return hint. Capability badges on a plain model row align at the trailing edge independent of the title length. The filter matches the title and this line, marks matches with the shared highlight whenever a row asks for it, and the panel has fixed header and footer slots around its own scrolling list. The chat slash list uses the header Insert skill and the fixed footer rows Insert, Review before sending, New, Import and Manage. The Manage skills reorderable row labels its checkbox column In menu and keeps reorder, visibility and detail as separate keyboard targets. Lists outside the panel draw the same `TranscriberActionRow`, as Chat's "/" list does.
+- **Group note.** `TranscriberActionSection.note`: a quieter word after the group title, Inter 11 `textTertiary` beside the title, which then reads in `metadata` `textSecondary`, such as "Built in". A title without a note keeps the panel's `textTertiary` header ink. The header reads as one element to VoiceOver.
+- **Search-only row.** `TranscriberAction.isSearchOnly`: left out while the field is empty and listed for a match, such as a skill hidden from the menu. Give it a neutral badge with a glyph, such as Hidden with `eye.slash`, so the reason never rests on colour.
+- **Notice.** `TranscriberActionPanelNotice`: a first-run tip above the list, a bold `textPrimary` title run into a `textSecondary` sentence in Inter 12 on a `surfacePrimary` plate at `cornerMedium`, with a close glyph. The field keeps focus, so the close button is for the pointer and VoiceOver. The surface stores the dismissal and stops passing the notice.
+- **Preview footer.** `TranscriberAction.preview`: under the list on `backgroundHover` behind a hairline, up to three lines of Inter 12 `textSecondary` that say what the highlighted row reads and does. It shows while any listed row carries one, so every row of such a list should, the action rows included.
+- **Empty.** `TranscriberActionPanelEmpty`: one line of `callout` in `textTertiary` in place of the rows. The panel takes an `emptyMessage` that names what is listed, and lists that draw Menu panel rows outside the panel, such as the "/" list and the Manage skills sheet, draw the same part.
 - **Width and height.** `describedPanelWidth`, 440pt, so a description line fits beside its icon. The estimate counts described rows at 46pt and adds `actionPanelNoticeHeight` and `actionPanelPreviewHeight` to the height cap, so a tip never pushes rows out of the cap.
 - **Header icon trigger.** `ChatSkillsButtonLabel`: the 24pt header square with the header button's hover fill, filled with `surfaceSelected` while its menu is open, as the settings button is while its panel is open.
-- **Manage sheet.** A scoped task attached to a window is a `.sheet`: a header with the title, one line of help and its actions, a 260pt list of groups drawn with `MuesliReorderableRow`, and a detail pane of label and value rows on `backgroundBase`. The row is a 20pt drag handle slot, a native checkbox and the title, on the selection plate with a hover step, with a 2pt `accentText` drop line above the row a drag would land in front of. An unchecked row's title steps down to `textSecondary`. A drop outside the dragged row's own group is refused, so the row springs back. Drag to reorder has a keyboard twin, Option-Command with an arrow, and each row has VoiceOver actions to show, hide and move it. The checkbox column is labelled In menu, the detail pane carries the visibility sentence instead of a second editable control, the instructions sit in a taller fixed box that scrolls with a visible scroll cue, and a skill that cannot be opened or imported says why in an alert.
+- **Manage sheet.** A scoped task attached to a window is a `.sheet`: a header with the title, one line of help and its actions, a 260pt list of groups drawn with `TranscriberReorderableRow`, and a detail pane of label and value rows on `backgroundBase`. The row is a 20pt drag handle slot, a native checkbox and the title, on the selection plate with a hover step, with a 2pt `accentText` drop line above the row a drag would land in front of. An unchecked row's title steps down to `textSecondary`. A drop outside the dragged row's own group is refused, so the row springs back. Drag to reorder has a keyboard twin, Option-Command with an arrow, and each row has VoiceOver actions to show, hide and move it. The checkbox column is labelled In menu, the detail pane carries the visibility sentence instead of a second editable control, the instructions sit in a taller fixed box that scrolls with a visible scroll cue, and a skill that cannot be opened or imported says why in an alert.
 
 ### Persistent chat composer
 
@@ -2474,7 +2474,7 @@ never replace it with a button.
 
 The chat panel and the separate non-modal chat window share one Raycast-style surface,
 drawn by `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar` with every length from
-`ChatPopoverMetrics` and `MuesliTheme`.
+`ChatPopoverMetrics` and `TranscriberTheme`.
 
 - One frame: the outer panel card keeps its lift, hairline and 560 point width. The inner
   card, its 20 point clip, its ring and its 16 by 12 point padding are gone, and inside the
@@ -2532,7 +2532,7 @@ The light-blue-on-site-ink lockup uses `#6AA0F4` over `#080E16`. The primary tra
 > The icon system moved to Phosphor after this audit. The SF Symbol names below are the
 > historical names, each translated one to one by the icon mapping (see **Icons** above).
 
-Audited against `origin/main` at `e1b52117ffb1ab6980f7266b72d9cb9e706a5afb`. Sources: `sidebar-view.swift`, `m-waveform-icon.swift`, `floating-indicator-controller.swift`, `indicator-waveform-dynamics.swift`, `notch-indicator-controller.swift`, and `recording-indicator-style-picker.swift` under `muesli-native/sources/muesli-native-app/`.
+Audited against `origin/main` at `e1b52117ffb1ab6980f7266b72d9cb9e706a5afb`. Sources: `sidebar-view.swift`, `m-waveform-icon.swift`, `floating-indicator-controller.swift`, `indicator-waveform-dynamics.swift`, `notch-indicator-controller.swift`, and `recording-indicator-style-picker.swift` under `native/sources/native-app/`.
 
 Corrected the missing Chat destination, Meetings symbols (`person.wave.2` expanded, `person.2` collapsed), preparing size/timing, waveform count/geometry/smoothing, waiting animation, and explicit meeting controls. Section 05 now distinguishes Classic, Minimal and Notch behavior. Browser emoji remain illustrative placeholders, not actual SF Symbols. This source audit does not certify pixel fidelity or all other component specifications; native visual and interaction checks still apply.
 
@@ -2551,7 +2551,7 @@ new place, and the View menu is rebuilt from the same list, so a hint always wor
 
 ### Responsive sidebar
 
-Below 760 points at actual size (compared in unzoomed points through `rem(760)`) the dashboard window switches to its compact sidebar. It starts as the 68 point icon rail whatever the regular collapse choice is. Opening it from the rail shows the full 196 point sidebar as an overlay above the detail on a `backgroundRaised` surface with a `listBorder` trailing edge and the floating shadow, over a black scrim at `MuesliTheme.opacityStrong` (0.60). The detail keeps its width and does not reflow. The overlay closes on a click or tap outside it, its collapse button, Escape, Control-Command-S, choosing a destination, and the window growing past the breakpoint. Focus moves into the overlay on open and returns to the rail button on close. The regular inline column and rail are unchanged above the breakpoint, and the regular collapse choice is remembered across a compact round trip. The model is `DashboardSidebarPresentation`, the overlay is `DashboardSidebarOverlay` and the dismissal is the shared `MuesliOverlayDismissLayer`. Control-Command-S toggles the sidebar in both modes, from the View menu's Show Sidebar or Hide Sidebar item, and the toggle tooltips and the Command-K panel row show the key. See the Sidebar, Sidebar overlay and Overlay dismiss layer component entries.
+Below 760 points at actual size (compared in unzoomed points through `rem(760)`) the dashboard window switches to its compact sidebar. It starts as the 68 point icon rail whatever the regular collapse choice is. Opening it from the rail shows the full 196 point sidebar as an overlay above the detail on a `backgroundRaised` surface with a `listBorder` trailing edge and the floating shadow, over a black scrim at `TranscriberTheme.opacityStrong` (0.60). The detail keeps its width and does not reflow. The overlay closes on a click or tap outside it, its collapse button, Escape, Control-Command-S, choosing a destination, and the window growing past the breakpoint. Focus moves into the overlay on open and returns to the rail button on close. The regular inline column and rail are unchanged above the breakpoint, and the regular collapse choice is remembered across a compact round trip. The model is `DashboardSidebarPresentation`, the overlay is `DashboardSidebarOverlay` and the dismissal is the shared `TranscriberOverlayDismissLayer`. Control-Command-S toggles the sidebar in both modes, from the View menu's Show Sidebar or Hide Sidebar item, and the toggle tooltips and the Command-K panel row show the key. See the Sidebar, Sidebar overlay and Overlay dismiss layer component entries.
 
 ### Reorderable sidebar
 
@@ -2566,7 +2566,7 @@ Only a completed drop changes the locally saved order. Right-click Move up / Mov
 down and VoiceOver actions offer alternatives; Reset sidebar order restores defaults.
 Reordering does not select a destination or reset the composer draft.
 
-The custom sidebar drag type (`com.muesli.sidebar-tab`) must be declared in the
+The custom sidebar drag type (`com.skilled.transcriber.sidebar-tab`) must be declared in the
 packaged app’s `UTExportedTypeDeclarations`, not just constructed in Swift.
 Without that declaration macOS can start a drag but fail to recognize its drop targets.
 Verify registration and actual pointer drops in the installed app, not only order logic.
@@ -2687,7 +2687,7 @@ text locally. Keep this disclosure at the shared 12pt helper-text size.
 ### New-feature discovery badges
 
 Use one compact, static `New` tag beside a major feature entry or setting,
-not every new control. It is the neutral `MuesliBadge`: 11pt medium primary text
+not every new control. It is the neutral `TranscriberBadge`: 11pt medium primary text
 on the Graphite surface fill, 6pt horizontal and 2pt vertical padding, in the
 small rounded tag. It never takes the accent blue. It has no shadow,
 animation or hit target; the parent control retains its normal click behavior.
@@ -2733,17 +2733,17 @@ One notice model for the four in-window notices, the action-bar toast and the me
 
 **Usage.**
 
-- Use `MuesliNotice` for an inline update, error, success or progress notice, an action-bar toast or invitation and the meeting page processing banner.
+- Use `TranscriberNotice` for an inline update, error, success or progress notice, an action-bar toast or invitation and the meeting page processing banner.
 - Use `ProgressStatusRow` factories so the determinate or indeterminate rule stays in one place.
 - Do not build a private notice view or fabricate a progress fraction.
 
-Swift: `MuesliNotice` and `ProgressStatusRow` in `design-system/molecules/muesli-notice.swift`.
+Swift: `TranscriberNotice` and `ProgressStatusRow` in `design-system/molecules/notice.swift`.
 
 #### Time link
 
 The one source-time control of the meeting page. Tier 1, a single atom. Follows the [Untitled UI button reference](https://www.untitledui.com/react/components/buttons) named in the approved design notes.
 
-**Anatomy.** A time string, a leading play glyph and a pill surface. `MuesliTimeLinkLogic` builds the spoken label and tooltip.
+**Anatomy.** A time string, a leading play glyph and a pill surface. `TranscriberTimeLinkLogic` builds the spoken label and tooltip.
 
 **Variants and sizes.** One size. `verb` picks play or seek. `showsGlyph` hides the glyph. `isActive` marks the playing turn time.
 
@@ -2753,17 +2753,17 @@ The one source-time control of the meeting page. Tier 1, a single atom. Follows 
 
 **Usage.**
 
-- Use `MuesliTimeLink` for every source time on the meeting page.
+- Use `TranscriberTimeLink` for every source time on the meeting page.
 - Pass no action when a transcript line has no saved recording.
 - Never add a private time button.
 
-Swift: `MuesliTimeLink` and `MuesliTimeLinkLogic` in `design-system/atoms/muesli-time-link.swift`.
+Swift: `TranscriberTimeLink` and `TranscriberTimeLinkLogic` in `design-system/atoms/time-link.swift`.
 
 #### Decision row
 
 A numbered decision in the meeting notes reading surface. Tier 1, a single molecule. Follows [Untitled UI list item patterns](https://www.untitledui.com/react/components/list-items) and the React Aria list keyboard rules.
 
-**Anatomy.** A tertiary ordinal index, the decision text and an optional trailing `MuesliTimeLink`. A hairline closes the row.
+**Anatomy.** A tertiary ordinal index, the decision text and an optional trailing `TranscriberTimeLink`. A hairline closes the row.
 
 **Variants and sizes.** One size at a 42 point minimum height. `time` is optional and `highlightTerms` draws shared search highlights.
 
@@ -2773,11 +2773,11 @@ A numbered decision in the meeting notes reading surface. Tier 1, a single molec
 
 **Usage.**
 
-- Use `MuesliDecisionRow` for every item under the Decisions heading.
+- Use `TranscriberDecisionRow` for every item under the Decisions heading.
 - Route `onSeek` to the transcript source turn.
 - Never number decisions with a private row.
 
-Swift: `MuesliDecisionRow` in `design-system/molecules/muesli-decision-row.swift`.
+Swift: `TranscriberDecisionRow` in `design-system/molecules/decision-row.swift`.
 
 #### Action item row
 
@@ -2793,11 +2793,11 @@ One action item in the meeting notes reading surface. Tier 1, a single molecule.
 
 **Usage.**
 
-- Use `MuesliActionItemRow` for every checkbox item under the Action items heading.
+- Use `TranscriberActionItemRow` for every checkbox item under the Action items heading.
 - Route `onToggle` to the existing notes checkbox path.
 - Never build a private task row.
 
-Swift: `MuesliActionItemRow` and `MuesliActionItemRowLogic` in `design-system/molecules/muesli-action-item-row.swift`.
+Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design-system/molecules/action-item-row.swift`.
 
 #### Transcript turn
 
@@ -2813,11 +2813,11 @@ One speaker turn of a saved or live transcript. Tier 1, a single molecule. Follo
 
 **Usage.**
 
-- Use `MuesliTranscriptTurn` for saved transcript gutters and live recording panes.
-- Pass shared highlight terms from `MuesliSearchHighlightLogic`.
+- Use `TranscriberTranscriptTurn` for saved transcript gutters and live recording panes.
+- Pass shared highlight terms from `TranscriberSearchHighlightLogic`.
 - Never add a private transcript bubble.
 
-Swift: `MuesliTranscriptTurn` in `design-system/molecules/muesli-transcript-turn.swift`.
+Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcript-turn.swift`.
 
 #### Recording bar
 
@@ -2833,11 +2833,11 @@ The live recording state row of the meeting page. Tier 1, a single molecule. Fol
 
 **Usage.**
 
-- Use `MuesliRecordingBar` at the top of the live recording page.
+- Use `TranscriberRecordingBar` at the top of the live recording page.
 - Keep the capture mode switch, mark moment, screen record and discard in the page action panel.
 - Never build a private recording row.
 
-Swift: `MuesliRecordingBar` and `MuesliRecordingBarLogic` in `design-system/molecules/muesli-recording-bar.swift`.
+Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-system/molecules/recording-bar.swift`.
 
 #### Context rail
 
@@ -2853,11 +2853,11 @@ The right rail of a finished meeting page. Tier 2, an organism with slots and th
 
 **Usage.**
 
-- Use `MuesliContextRail` on the finished meeting page at 760 points and wider.
+- Use `TranscriberContextRail` on the finished meeting page at 760 points and wider.
 - Build its model from speaker durations, notes markers and folder siblings read-only.
 - Route chapter activation to the transcript and related rows to that meeting.
 
-Swift: `MuesliContextRail` and `ContextRailModel` in `design-system/organisms/muesli-context-rail.swift`.
+Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organisms/context-rail.swift`.
 
 #### Notes toolbar
 
@@ -2867,17 +2867,17 @@ The persistent formatting toolbar above the always-editable notes document. Tier
 
 **Variants and sizes.** Controls are 28 points high with 7 or 8 point horizontal padding and a 6 point corner, separated into groups by 16 point hairline gaps. The compact model moves Numbered list, Quote, Callout and Divider into the More formatting action panel so every command stays reachable at 624 points and down to the 520 point window minimum.
 
-**States.** Rest, hover, pressed, focused, selected for active marks and block types, and disabled for unavailable Undo and Redo in tertiary ink. Arrow keys move focus and the block type dropdown opens through `MuesliActionPanel`.
+**States.** Rest, hover, pressed, focused, selected for active marks and block types, and disabled for unavailable Undo and Redo in tertiary ink. Arrow keys move focus and the block type dropdown opens through `TranscriberActionPanel`.
 
 **Keyboard and accessibility.** Every control is a Button with a spoken label and tooltip, reached in reading order by Tab. The compact overflow opens the shared action panel with its filter and arrow navigation. Return stays reserved for typing in the document.
 
 **Usage.**
 
-- Use `MuesliNotesToolbar` above every notes block editor, including My notes while recording and processing.
+- Use `TranscriberNotesToolbar` above every notes block editor, including My notes while recording and processing.
 - Use `NotesToolbarModel` to compute the compact overflow and active marks.
 - Never add a second formatting bar or hide a common action behind a shortcut menu.
 
-Swift: `MuesliNotesToolbar` and `NotesToolbarModel` in `design-system/organisms/muesli-notes-toolbar.swift`.
+Swift: `TranscriberNotesToolbar` and `NotesToolbarModel` in `design-system/organisms/notes-toolbar.swift`.
 
 #### Selection bubble
 
@@ -2889,15 +2889,15 @@ The floating formatting bubble above selected notes text. Tier 2, a data-driven 
 
 **States.** Rest, hover, pressed, focused, selected marks and pending while a skill is running. The bubble hides on collapse or Escape and never reflows the text underneath.
 
-**Keyboard and accessibility.** Every control is a keyboard-reachable Button with a spoken label. The block type menu opens `MuesliActionPanel`. Selection marks reflect the selected text. VoiceOver reads the bubble as selection formatting.
+**Keyboard and accessibility.** Every control is a keyboard-reachable Button with a spoken label. The block type menu opens `TranscriberActionPanel`. Selection marks reflect the selected text. VoiceOver reads the bubble as selection formatting.
 
 **Usage.**
 
-- Use `MuesliSelectionBubble` for a non-empty text selection in the notes editor.
+- Use `TranscriberSelectionBubble` for a non-empty text selection in the notes editor.
 - Route marks through `NotesBlockInteractions` so each toggle is one undo step.
 - Keep the selection plate a separate neutral role and never imitate a search match.
 
-Swift: `MuesliSelectionBubble` and `SelectionBubbleModel` in `design-system/organisms/muesli-selection-bubble.swift`.
+Swift: `TranscriberSelectionBubble` and `SelectionBubbleModel` in `design-system/organisms/selection-bubble.swift`.
 
 #### Block handle
 
@@ -2913,11 +2913,11 @@ The hover and keyboard-focus strip at the left of a notes block. Tier 1, a singl
 
 **Usage.**
 
-- Use `MuesliBlockHandle` at the left edge of every editable notes block and grouped task row.
-- Route `+` to the slash inserter and the grip to `MuesliActionPanel` block actions.
+- Use `TranscriberBlockHandle` at the left edge of every editable notes block and grouped task row.
+- Route `+` to the slash inserter and the grip to `TranscriberActionPanel` block actions.
 - Never attach a private hover control to a notes row.
 
-Swift: `MuesliBlockHandle` and `NotesBlockHandleLogic` in `design-system/molecules/muesli-block-handle.swift`.
+Swift: `TranscriberBlockHandle` and `NotesBlockHandleLogic` in `design-system/molecules/block-handle.swift`.
 
 #### Page actions
 
@@ -2925,7 +2925,7 @@ The always-visible page action row beside a meeting title or tab line and in a l
 
 **Anatomy.** A 48 point row with 12 point horizontal padding and a 4 point gap: an optional 15 point semibold title at the leading edge and trailing labelled buttons. Each button is 28 points high with 0 by 8 point padding, a 6 point gap and corner, a 14 point glyph and 12 point medium ink. The Ask button uses the tinted surface primary fill.
 
-**Variants and sizes.** One row height with an optional title slot and any list of `MuesliPageAction` items. On the narrow 624 point meeting column the Regenerate summary label shortens to Regenerate while all five actions stay visible.
+**Variants and sizes.** One row height with an optional title slot and any list of `TranscriberPageAction` items. On the narrow 624 point meeting column the Regenerate summary label shortens to Regenerate while all five actions stay visible.
 
 **States.** Rest, hover, pressed, focused, disabled and tinted emphasis for Ask. Keys and focus states follow the shared Button style.
 
@@ -2933,11 +2933,11 @@ The always-visible page action row beside a meeting title or tab line and in a l
 
 **Usage.**
 
-- Use `MuesliPageActions` beside the meeting tabs, on the transcript tab and in the All meetings list header.
+- Use `TranscriberPageActions` beside the meeting tabs, on the transcript tab and in the All meetings list header.
 - Pass always-visible actions such as Template, Regenerate summary, Copy, Export and Ask.
 - Never replace the row with a shortcut-only or overflow-only menu.
 
-Swift: `MuesliPageActions` and `MuesliPageAction` in `design-system/molecules/muesli-page-actions.swift`.
+Swift: `TranscriberPageActions` and `TranscriberPageAction` in `design-system/molecules/page-actions.swift`.
 
 #### Call notice
 
@@ -2947,11 +2947,11 @@ The floating call notice card for the call-end countdown, the post-stop Undo not
 
 **Variants and sizes.** One axis, `kind`, with `countdown`, `undo` and `advisory`. The countdown reads "Recording stops in 10 seconds" over "The call ended. Keep recording to continue." with Stop now and Keep recording. The advisory reads "Meeting signal lost" over "Recording continues even if this notice closes." with Stop recording on its own row. The undo notice reads "Meeting stopped" over "Undo resumes this meeting." with Undo and its remaining time.
 
-**States.** The final three countdown seconds use the `warningText` role on the title and strip and read "1 second" singular. Hover, pressed, focused and disabled follow `MuesliButtonStyle`. Only the advisory and Undo notices can be dismissed.
+**States.** The final three countdown seconds use the `warningText` role on the title and strip and read "1 second" singular. Hover, pressed, focused and disabled follow `TranscriberButtonStyle`. Only the advisory and Undo notices can be dismissed.
 
 **Keyboard and accessibility.** No widget pattern. The title is a header, the actions are native buttons and the close control reads Close notice. The countdown announces each second without taking focus and the close hit space stays outside the card corner.
 
-**Usage.** Use `MuesliCallNotice` for floating call notices and `MuesliNotice` for in-window notices. Never draw a second AppKit notice card. Swift: `MuesliCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/muesli-call-notice.swift`.
+**Usage.** Use `TranscriberCallNotice` for floating call notices and `TranscriberNotice` for in-window notices. Never draw a second AppKit notice card. Swift: `TranscriberCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/call-notice.swift`.
 
 #### Capture mode switch
 
@@ -2961,11 +2961,11 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 
 **Variants and sizes.** One axis, `style`, with `icon` and `named`, and one axis, `size`, with `mini` and `compact`. Named segments are 132 points wide for Live meeting and 112 for In person at 26 points high. A no-link event offers In person alone.
 
-**States.** Rest, hover, pressed, focused and selected from `MuesliButtonStyle`. Disabled glyphs use `textTertiary`. Selected text is `accentText` and unselected `textSecondary`.
+**States.** Rest, hover, pressed, focused and selected from `TranscriberButtonStyle`. Disabled glyphs use `textTertiary`. Selected text is `accentText` and unselected `textSecondary`.
 
 **Keyboard and accessibility.** Two radio-like buttons with Space or Return activation, the selected trait on the selected segment and VoiceOver reading Capture mode, its value and each segment label.
 
-**Usage.** Use `MeetingCaptureModeSwitch` on Today cards, the meeting header, the floating transcript and the Meeting now overlay. Use the named style in the overlay. Never use an icon-only wave selector in the overlay. Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/muesli-capture-mode-switch.swift`.
+**Usage.** Use `MeetingCaptureModeSwitch` on Today cards, the meeting header, the floating transcript and the Meeting now overlay. Use the named style in the overlay. Never use an icon-only wave selector in the overlay. Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/capture-mode-switch.swift`.
 
 #### Meeting now overlay
 
@@ -2979,7 +2979,7 @@ The full-window Meeting now surface for a due calendar meeting. Tier 2, a behavi
 
 **Keyboard and accessibility.** VoiceOver enters on the title only. Escape closes an open action panel first and otherwise dismisses only the overlay window. Every action is a visible native control.
 
-**Usage.** Use `MeetingNowOverlay` for the due-meeting overlay. Use `MuesliCallNotice` for call notices and `MuesliMenuTrigger` alone for a menu trigger. Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`.
+**Usage.** Use `MeetingNowOverlay` for the due-meeting overlay. Use `TranscriberCallNotice` for call notices and `TranscriberMenuTrigger` alone for a menu trigger. Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`.
 
 #### Notch instruction
 
@@ -2993,7 +2993,7 @@ The live instruction panel under the notch for its working and review states. Ti
 
 **Keyboard and accessibility.** The collapse control is quiet with a visible focus ring and returns focus to its trigger. Working pins focus on Cancel and the review handoff moves it to Review in app. The header, request, lead line and actions read in order.
 
-**Usage.** Use `NotchLiveInstructionView` for the live instruction and review handoff. Use `MuesliNotice` for in-window notices. Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requiresReview:outcome:toolResults:onReview:onCollapse:onCancel:)` in `design-system/organisms/notch-instruction.swift`.
+**Usage.** Use `NotchLiveInstructionView` for the live instruction and review handoff. Use `TranscriberNotice` for in-window notices. Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requiresReview:outcome:toolResults:onReview:onCollapse:onCancel:)` in `design-system/organisms/notch-instruction.swift`.
 
 #### Quill answer panel
 
@@ -3021,7 +3021,260 @@ The Settings picker that chooses the floating recording indicator style. Tier 2,
 
 **Keyboard and accessibility.** A radio group with Space selecting the focused row. VoiceOver reads the style name, Selected or Not selected and the description as the hint. The previews are hidden and the state labels appear once in the shared header.
 
-**Usage.** Use `RecordingIndicatorStylePicker` in Settings for the indicator style. Use `MuesliSegmentedControl` for a compact inline choice. Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
+**Usage.** Use `RecordingIndicatorStylePicker` in Settings for the indicator style. Use `TranscriberSegmentedControl` for a compact inline choice. Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/recording-indicator-picker.swift`.
+
+#### Phosphor icon
+
+A Phosphor glyph drawn directly as a SwiftUI vector at a final frame size, with an optional composed badge. Tier 1, a single atom. The artwork comes from the pinned Phosphor Icons 2.1.1 subset, generated into `phosphor-icon.swift` by `scripts/generate_icons.py`, and the file carries the Phosphor MIT notice.
+
+**Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square `size` frame, and the optional `badge`, a small second glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge 54 percent at the bottom trailing corner, and a gap of 8 percent of the frame is cut out of the main glyph around the badge's convex outline, so the two strokes never run together. `size` is the final frame in points, already at the design system's 1.2 times optical scale.
+
+**Variants and sizes.** Two axes. `weight` has `bold`, `fill` and `regular`, the three Phosphor weights, with `bold` the default. `badge` has the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`, or none. One frame size per call, 16 points by default.
+
+**States.** No interaction states. The glyph takes the surrounding foreground style, and the enclosing control supplies any hover, pressed, focused or disabled change of ink.
+
+**Keyboard and accessibility.** Decorative by default: `isDecorative` true hides the glyph from VoiceOver, and the enclosing control carries the accessible label. Pass `isDecorative` false only inside a control that announces the glyph itself.
+
+**Usage.**
+
+- Use `TranscriberPhosphorIcon` for a Phosphor glyph drawn in SwiftUI at an arbitrary frame size.
+- Use `TranscriberIcon` for the four design-system glyph sizes and weight roles, and `TranscriberStoredIcon` for a symbol name from stored data.
+- Do not hand-draw a path or substitute an SF Symbol where a Phosphor name exists.
+
+Swift: `TranscriberPhosphorIcon(_:size:weight:badge:isDecorative:)` in `design-system/atoms/phosphor-icon.swift`.
+
+Component page: [Phosphor icon](./components/phosphor-icon/README.md)
+
+#### Shimmer
+
+A readable status label with a subtle highlight sweep. Tier 1, a single atom. It owns no timer and communicates no progress beyond the host's supplied text.
+
+**Anatomy.** One slot: the `label`, drawn as verbatim text in the enclosing ink. A masked gradient sweep crosses the text, 65 percent of its width, once every 1.8 seconds after a 0.25 second delay.
+
+**Variants and sizes.** One size, set by the enclosing font. The only input is the text.
+
+**States.** Sweeping, and still under Reduce Motion, which removes the animated layer and leaves the baseline text readable.
+
+**Keyboard and accessibility.** VoiceOver reads the baseline text once. The sweep is hidden from accessibility and takes no hits.
+
+**Usage.**
+
+- Use `TranscriberShimmer` for a waiting label such as the Thinking… trigger of `TranscriberReasoning`.
+- Do not use it as a progress indicator. Supply real state through `TranscriberActivityRow` or `TranscriberTool`.
+
+Swift: `TranscriberShimmer(_:)` in `design-system/atoms/shimmer.swift`.
+
+Component page: [Shimmer](./components/shimmer/README.md)
+
+#### Disclosure
+
+Progressive disclosure for tool activity, provider summaries or sources. Tier 1, a single molecule. It does not invent reasoning or infer execution state.
+
+**Anatomy.** A `trigger` slot with an optional 13 point Phosphor icon and a 12 point medium title in muted ink, a trailing caret that rotates 180 degrees when open, and a `content` slot drawn below with 8 points of top padding.
+
+**Variants and sizes.** One size. `initiallyExpanded` sets the starting state and the icon is optional.
+
+**States.** Collapsed and expanded. The caret rotates, the content appears, and the trigger announces Expanded or Collapsed as its accessibility value.
+
+**Keyboard and accessibility.** The trigger is a plain button with the shared focus ring, operable with Space and Return, and carries the expanded value for VoiceOver.
+
+**Usage.**
+
+- Use `TranscriberDisclosure` for host-supplied progressive disclosure with no execution state of its own.
+- Use `TranscriberTool` or `TranscriberReasoning` when the disclosure carries a tool invocation or a provider summary.
+
+Swift: `TranscriberDisclosure(title:icon:initiallyExpanded:content:)` in `design-system/molecules/disclosure.swift`.
+
+Component page: [Disclosure](./components/disclosure/README.md)
+
+#### Activity row
+
+A row that displays an explicit execution state supplied by the host. Tier 1, a single molecule.
+
+**Anatomy.** An `indicator` slot holding the shared 16 point state dot, a `title` slot in 12 point medium, and an optional `detail` slot in muted 12 point ink that wraps.
+
+**Variants and sizes.** One axis, `state`, with four values: `pending`, `running`, `completed` and `failed`. One size.
+
+**States.** The four state values draw through the shared `TranscriberExecutionIndicator`: a muted circle for pending, an accent clock for running, a muted check circle for completed and a red x circle for failed.
+
+**Keyboard and accessibility.** One combined accessibility element reads the title and detail with the state as its value, such as Running. The indicator is hidden.
+
+**Usage.**
+
+- Use `TranscriberActivityRow` for one explicit activity state in a list.
+- Never infer the state from output text. The execution layer supplies it.
+
+Swift: `TranscriberActivityRow(title:detail:state:)` in `design-system/molecules/activity-row.swift`.
+
+Component page: [Activity row](./components/activity-row/README.md)
+
+#### Reasoning
+
+A disclosure that displays only provider-visible reasoning summaries supplied by the host. Tier 1, a single organism, because it embeds the Markdown response organism. It never synthesizes reasoning, requests hidden chain of thought or runs a timer.
+
+**Anatomy.** A `trigger` slot with a 16 point brain glyph, a state label and an optional monospaced `duration`, and a `summary` slot that renders the host's summary as Markdown in muted 12 point ink with links stripped, selectable and wrapping.
+
+**Variants and sizes.** One axis, `state`, with three values: `waiting`, `streaming` and `completed`. The label reads Thinking… while waiting or streaming and Reasoning when completed. `elapsedSeconds` is optional and host-supplied, drawn as a duration such as 1m 34s and capped at one year against erroneous values.
+
+**States.** Collapsed and expanded across the three state values. Waiting and streaming draw the label through `TranscriberShimmer`, completed draws it plain, and manual expansion survives text and state updates with a stable view identity.
+
+**Keyboard and accessibility.** The trigger combines its label and duration into one element, and the duration announces Elapsed 1m 34s. The summary is selectable text and its links are stripped, because reasoning is explanatory content and not a source of executable links.
+
+**Usage.**
+
+- Use `TranscriberReasoning` for a provider-visible reasoning summary in a chat answer.
+- Never synthesize a summary, request hidden chain of thought or start a timer of your own.
+
+Swift: `TranscriberReasoning(summary:state:elapsedSeconds:initiallyExpanded:)` in `design-system/organisms/reasoning.swift`.
+
+Component page: [Reasoning](./components/reasoning/README.md)
+
+#### Source passage
+
+A passage within a source group, with the original citation number, readable metadata, a preview and the action that opens the source. Tier 1, a single molecule.
+
+**Anatomy.** A `number` slot in a monospaced 11 point plate of at least 22 points on the theme surface with a 5 point corner radius, a `metadata` slot in muted 11 point medium, a `preview` slot in 12 point ink limited to three lines, and a trailing 12 point open glyph.
+
+**Variants and sizes.** One size. The caller supplies the original citation number, so numbering stays stable across groups.
+
+**States.** Rest, hover and pressed from the plain button style, and focused with the shared focus ring.
+
+**Keyboard and accessibility.** One combined button announces the number, metadata and preview with the hint Open source passage. The trailing glyph is hidden.
+
+**Usage.**
+
+- Use `TranscriberSourcePassage` for every passage in a chat citations group.
+- Pass the action that opens the source. The component never builds a URL itself.
+
+Swift: `TranscriberSourcePassage(number:metadata:preview:action:)` in `design-system/molecules/source-passage.swift`.
+
+Component page: [Source passage](./components/source-passage/README.md)
+
+#### Message
+
+A message layout: a restrained surface for the user and flat assistant content. Tier 1, a single molecule. Content, Markdown parsing, identity labels and message actions belong to the host.
+
+**Anatomy.** One `content` slot. The user role draws the content on the theme surface with 14 point horizontal and 10 point vertical padding and a 14 point corner radius, trailing-aligned behind a 24 point minimum leading spacer. The assistant role draws the content flat, leading-aligned and full width.
+
+**Variants and sizes.** One axis, `role`, with two values: `user` and `assistant`. Padding and corners follow the chat theme's metric, so they zoom with the host.
+
+**States.** One rest state. The host supplies any streaming or error look inside the content slot.
+
+**Keyboard and accessibility.** One accessibility container that holds the content's own elements.
+
+**Usage.**
+
+- Use `TranscriberMessage` for every chat message bubble.
+- Put Markdown through `TranscriberMarkdownResponse` inside the content slot, not beside it.
+
+Swift: `TranscriberMessage(role:content:)` in `design-system/molecules/message.swift`.
+
+Component page: [Message](./components/message/README.md)
+
+#### Attachment
+
+A compact removable context attachment. Tier 1, a single molecule. Removal semantics belong to the host.
+
+**Anatomy.** An `icon` slot with a 12 point Phosphor glyph in muted ink, a one-line `title` slot in 12 point ink, and a `remove` slot with an 18 point x button, on the theme surface with a 7 point corner radius and a hairline border.
+
+**Variants and sizes.** One size. The icon defaults to `fileText` and takes any Phosphor name.
+
+**States.** Rest, hover and pressed on the remove button, and focused with the shared focus ring.
+
+**Keyboard and accessibility.** The remove button announces Remove <title>. The leading glyph is hidden.
+
+**Usage.**
+
+- Use `TranscriberAttachment` for a file or context chip beside the composer.
+- Pass `onRemove`. The component never deletes anything itself.
+
+Swift: `TranscriberAttachment(title:icon:onRemove:)` in `design-system/molecules/attachment.swift`.
+
+Component page: [Attachment](./components/attachment/README.md)
+
+#### Attachment preview
+
+A host-supplied, transient file preview. Tier 1, a single molecule. The component never reads files.
+
+**Anatomy.** A `preview` slot 160 by 96 points on the theme surface with a 6 point corner radius, a `title` slot in 13 point ink limited to two lines, a `detail` slot in muted 12 point ink limited to one line, and an optional `remove` slot with a 20 point x button, all on a 160 point wide card with a 9 point corner radius.
+
+**Variants and sizes.** One size, 160 points wide. `showsPreview` false hides the preview area, and `preview` takes a host-drawn image, falling back to the icon glyph at 28 points.
+
+**States.** Rest, hover and pressed on the remove button when present, and focused with the shared focus ring.
+
+**Keyboard and accessibility.** The preview area is hidden from VoiceOver. The remove button announces Remove <title>.
+
+**Usage.**
+
+- Use `TranscriberAttachmentPreview` for a transient preview above the composer.
+- Supply the image and the removal action. The component never touches the file system.
+
+Swift: `TranscriberAttachmentPreview(title:detail:icon:preview:showsPreview:onRemove:)` in `design-system/molecules/attachment-preview.swift`.
+
+Component page: [Attachment preview](./components/attachment-preview/README.md)
+
+#### Tool
+
+A native disclosure card for a real tool invocation. Tier 1, a single molecule. The host owns execution, redaction and truncation of potentially sensitive or large input and output.
+
+**Anatomy.** A `trigger` slot with a 14 point wrench glyph, the title in 12 point medium and a `state` slot pairing the shared state dot with its 11 point label, and `input`, `output` and `error` slots drawn as monospaced selectable 12 point sections inside the expanded card, on the theme surface with a 10 point corner radius and a hairline border.
+
+**Variants and sizes.** One axis, `state`, with five values: `pending`, `running`, `completed`, `failed` and `cancelled`, labelled Pending, Running, Completed, Failed and Cancelled. Empty sections draw nothing.
+
+**States.** Collapsed and expanded across the five state values. The running dot takes the accent ink and the failed dot red.
+
+**Keyboard and accessibility.** The trigger combines title and state into one element. Each section is selectable text. Keep the view identity stable so manual expansion survives updates.
+
+**Usage.**
+
+- Use `TranscriberTool` for a real tool invocation in a chat answer.
+- Redact and truncate input and output before passing them, and take the state from the execution layer, never inferred from text.
+
+Swift: `TranscriberTool(title:state:input:output:error:initiallyExpanded:)` in `design-system/molecules/tool.swift`.
+
+Component page: [Tool](./components/tool/README.md)
+
+#### Markdown box
+
+A code block or a table on a raised surface with one hairline edge. Tier 1, a single organism. Wider content scrolls sideways inside the box with no scroll bar, and a fade at the trailing edge shows that more is there.
+
+**Anatomy.** One `content` slot, drawn once as it fits and once inside the scroller. The surface and the edge sit outside the scroll view, so the rounded edge stays whole while the content moves, and room as wide as the fade follows the content so the last column clears the fade at the scroll end.
+
+**Variants and sizes.** One size set by the theme. `fillsWidth` chooses a box that spans the full width, as a code block does, or hugs its content, as a table does. `surface`, `edge`, `edgeWidth`, `cornerRadius` and `fadeWidth` take the theme's values.
+
+**States.** Fitting, drawn as it is, and overflowing, drawn in the sideways scroller under the trailing fade.
+
+**Keyboard and accessibility.** The content keeps its own accessibility, and the fade overlay never takes hits.
+
+**Usage.**
+
+- Use `TranscriberMarkdownBox` for code blocks and tables inside `TranscriberMarkdownResponse`.
+- Do not rebuild the surface and scroller in a page.
+
+Swift: `TranscriberMarkdownBox(surface:edge:edgeWidth:cornerRadius:fadeWidth:fillsWidth:content:)` in `design-system/organisms/markdown-layout.swift`.
+
+Component page: [Markdown box](./components/markdown-box/README.md)
+
+#### Markdown response
+
+Native Markdown responses with headings, nested and task lists, quotes that hold any block, rules, code and GFM-style tables with aligned columns. Tier 1, a single organism.
+
+**Anatomy.** A `blocks` slot rendering the parsed document: headings by level, paragraphs, list items with bullet, number or task marks, quotes with bars, rules, code in a `TranscriberMarkdownBox` and tables on one. Spacing, fonts, indents and quote bars come from the chat theme, and a layout cache keeps the last eight documents so an unchanged answer is not parsed again.
+
+**Variants and sizes.** One size, set by the theme. `inlineContent` overrides inline attribution, so a host enforces its link policy or renders citations. Links otherwise follow the openURL environment, and the view loads no remote media.
+
+**States.** One rest state per block. A streamed answer parses once per new piece of text, since each piece makes a new document.
+
+**Keyboard and accessibility.** The whole answer is selectable text. Task marks read Done or Not done as static text and stay out of the tab order. Quote bars and list marks are hidden from VoiceOver.
+
+**Usage.**
+
+- Use `TranscriberMarkdownResponse` for every Markdown answer in chat and for host notes that share the rhythm.
+- Pass `inlineContent` to strip or rewrite links, as `TranscriberReasoning` does.
+
+Swift: `TranscriberMarkdownResponse(_:inlineContent:)` in `design-system/organisms/markdown-response.swift`.
+
+Component page: [Markdown response](./components/markdown-response/README.md)
 
 #### Floating surface references
 

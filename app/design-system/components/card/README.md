@@ -12,11 +12,11 @@ The one card chrome of the main window: a rounded surface with a hairline edge a
 
 **Usage.**
 
-- Use `MuesliCard(style: .raised)` for an insights panel, a Today card or a grouped block of reading content.
-- Use `MuesliCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
+- Use `TranscriberCard(style: .raised)` for an insights panel, a Today card or a grouped block of reading content.
+- Use `TranscriberCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
 - Never paint a raised fill and a `strokeBorder` in a rounded rectangle in a screen. Add a card style or a parameter instead.
 
-Swift: `MuesliCard(style:inset:fill:border:showsBorder:content:)` and `MuesliCardStyle` in `design-system/organisms/muesli-card.swift`.
+Swift: `TranscriberCard(style:inset:fill:border:showsBorder:content:)` and `TranscriberCardStyle` in `design-system/organisms/card.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliCard(style:inset:fill:border:showsBorder:content:)` and `MuesliCar
 
 ## Source
 
-- [`muesli-card.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift)
+- [`card.swift`](../../../native/sources/native-app/design-system/organisms/card.swift)

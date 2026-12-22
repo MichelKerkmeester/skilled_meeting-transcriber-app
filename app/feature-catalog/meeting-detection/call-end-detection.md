@@ -42,9 +42,9 @@ The operator's Slack call and closed Google Meet tab cases share one fix: the re
 
 A tracked input release beats a stale assertion or a stale Control Center sensor positive, and the log line names the winning signal and the positive signals it ignored. A source that stops giving its reliable signal falls back to the countdown. The silence safety net runs beside the countdown for unreliable sources only, defaults to 10 minutes, accepts 5 to 30 minutes, needs both streams quiet past the threshold and resets on pause or resume. The old signal-lost notice remains for a source with no end rule at all.
 
-The floating call notices draw through the shared `MuesliCallNotice` in `design-system/organisms/muesli-call-notice.swift`. The countdown notice reads "Recording stops in 10 seconds" over "The call ended. Keep recording to continue." with Stop now and Keep recording, carries the 3 point timed strip and has no close control. In the final three seconds the title reads "1 second" singular and the title and strip take the warningText role. The signal-lost advisory reads "Meeting signal lost" over "Recording continues even if this notice closes." with Stop recording on its own row and a close control, and it never shares the countdown strip. The post-stop Undo notice reads "Meeting stopped" over "Undo resumes this meeting." and shows the remaining time beside Undo, updated once per second, returning focus to the control that had it when the notice retires. The transcript-inactivity notice keeps its question title with the Stop recording action and the scheduled-end notice also reads Stop recording.
+The floating call notices draw through the shared `TranscriberCallNotice` in `design-system/organisms/call-notice.swift`. The countdown notice reads "Recording stops in 10 seconds" over "The call ended. Keep recording to continue." with Stop now and Keep recording, carries the 3 point timed strip and has no close control. In the final three seconds the title reads "1 second" singular and the title and strip take the warningText role. The signal-lost advisory reads "Meeting signal lost" over "Recording continues even if this notice closes." with Stop recording on its own row and a close control, and it never shares the countdown strip. The post-stop Undo notice reads "Meeting stopped" over "Undo resumes this meeting." and shows the remaining time beside Undo, updated once per second, returning focus to the control that had it when the notice retires. The transcript-inactivity notice keeps its question title with the Stop recording action and the scheduled-end notice also reads Stop recording.
 
-The settings are `call_end_grace_seconds` (default 3), `call_end_countdown_seconds` (default 10), `call_end_class_override` (empty by default, `source=class` entries, set through config or the CLI and kept out of the Settings page), `call_end_merge_floor_seconds` (default 10), `call_end_split_threshold_seconds` (default 60) and `call_end_silence_threshold_seconds` (default 600). The Settings page shows the call-end rows only when `meeting_auto_stop` is on, puts the countdown and silence safety net first, and folds the rest under **Advanced call-end timing**. `MeetingSignalProbe` and `muesli-cli meetings signals` print the assertions, mic clients, camera attribution, room state and default output state with no meeting title, URL text or file path, and the detection log writes a `call_signal mic=<bucket> system=<bucket>` line every two seconds while recording.
+The settings are `call_end_grace_seconds` (default 3), `call_end_countdown_seconds` (default 10), `call_end_class_override` (empty by default, `source=class` entries, set through config or the CLI and kept out of the Settings page), `call_end_merge_floor_seconds` (default 10), `call_end_split_threshold_seconds` (default 60) and `call_end_silence_threshold_seconds` (default 600). The Settings page shows the call-end rows only when `meeting_auto_stop` is on, puts the countdown and silence safety net first, and folds the rest under **Advanced call-end timing**. `MeetingSignalProbe` and `transcriber-cli meetings signals` print the assertions, mic clients, camera attribution, room state and default output state with no meeting title, URL text or file path, and the detection log writes a `call_signal mic=<bucket> system=<bucket>` line every two seconds while recording.
 
 ---
 
@@ -54,33 +54,33 @@ The settings are `call_end_grace_seconds` (default 3), `call_end_countdown_secon
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-end-signals.swift` | Shared | line 12: MeetingEndSignals holds one observation of the armed source signals |
-| `muesli-native/sources/muesli-native-app/meeting-end-signals.swift` | Shared | line 47: MeetingEndSignalReader reads retained processes, assertion, camera and room state |
-| `muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift` | Shared | line 9: MeetingEndSourceClass names reliable, corroborated and unreliable |
-| `muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift` | Shared | line 64: MeetingEndRule names the primary and corroborating signal for one source |
-| `muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift` | Shared | line 117: MeetingCallEndPolicy builds the rule and decides the end |
-| `muesli-native/sources/muesli-native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge, new meeting or too short to know |
-| `muesli-native/sources/muesli-native-app/meeting-silence-scanner.swift` | Shared | line 144: MeetingSilenceAutoStopTracker schedules one stop after both streams stay quiet |
-| `muesli-native/sources/muesli-native-app/meeting-signal-probe.swift` | Shared | line 36: MeetingSignalProbe prints the signal groups without meeting content |
-| `muesli-native/sources/muesli-native-app/meeting-signal-probe.swift` | Shared | line 183: MeetingCallSignalLogState emits the call_signal line once per two seconds |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | `MeetingDetectionService` runs the end reader in source liveness and logs call_signal |
-| `muesli-native/sources/muesli-native-app/meeting-signal-refresh-policy.swift` | Shared | `MeetingMonitoringMode.allowsTrackedAudioRefresh` allows tracked rechecks in source liveness only |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `handleCallEndDecision` routes reliable stops and countdown stops to stopMeetingRecording |
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 13: MeetingNotificationController shows the countdown, Keep recording, Stop now and post-stop Undo through MuesliCallNotice |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-call-notice.swift` | Component | line 174: MuesliCallNotice draws the raised countdown, Undo and advisory notice cards. line 45: MuesliCallNoticeLogic holds the approved copy and strip rules |
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 38: MeetingCountdownNoticeState holds the live count and cancellation state |
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Script | line 567: MeetingsSignalsCommand exposes meetings signals |
-| `muesli-native/sources/muesli-cli/meetings-end-command.swift` | Script | `MeetingsSignalsRunner` samples one source and groups the signal rows |
+| `native/sources/native-app/meeting-end-signals.swift` | Shared | line 12: MeetingEndSignals holds one observation of the armed source signals |
+| `native/sources/native-app/meeting-end-signals.swift` | Shared | line 47: MeetingEndSignalReader reads retained processes, assertion, camera and room state |
+| `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 9: MeetingEndSourceClass names reliable, corroborated and unreliable |
+| `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 64: MeetingEndRule names the primary and corroborating signal for one source |
+| `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 117: MeetingCallEndPolicy builds the rule and decides the end |
+| `native/sources/native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge, new meeting or too short to know |
+| `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 144: MeetingSilenceAutoStopTracker schedules one stop after both streams stay quiet |
+| `native/sources/native-app/meeting-signal-probe.swift` | Shared | line 36: MeetingSignalProbe prints the signal groups without meeting content |
+| `native/sources/native-app/meeting-signal-probe.swift` | Shared | line 183: MeetingCallSignalLogState emits the call_signal line once per two seconds |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | `MeetingDetectionService` runs the end reader in source liveness and logs call_signal |
+| `native/sources/native-app/meeting-signal-refresh-policy.swift` | Shared | `MeetingMonitoringMode.allowsTrackedAudioRefresh` allows tracked rechecks in source liveness only |
+| `native/sources/native-app/controller.swift` | Handler | `handleCallEndDecision` routes reliable stops and countdown stops to stopMeetingRecording |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 13: MeetingNotificationController shows the countdown, Keep recording, Stop now and post-stop Undo through TranscriberCallNotice |
+| `native/sources/native-app/design-system/organisms/call-notice.swift` | Component | line 174: TranscriberCallNotice draws the raised countdown, Undo and advisory notice cards. line 45: TranscriberCallNoticeLogic holds the approved copy and strip rules |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 38: MeetingCountdownNoticeState holds the live count and cancellation state |
+| `native/sources/transcriber-cli/cli.swift` | Script | line 583: MeetingsSignalsCommand exposes meetings signals |
+| `native/sources/transcriber-cli/meetings-end-command.swift` | Script | `MeetingsSignalsRunner` samples one source and groups the signal rows |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-call-end-policy-tests.swift` | Automated test | Exercises the eleven source rows, the reliable and countdown classes, stale positives, tracked rechecks and room URL loss |
-| `muesli-native/tests/muesli-tests/meeting-silence-auto-stop-tests.swift` | Automated test | Exercises the silence net threshold, pause, resume and Keep recording |
-| `muesli-native/tests/muesli-tests/meeting-signal-probe-tests.swift` | Automated test | Checks the probe groups, no private content and the call_signal cadence |
-| `muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the live countdown, Keep recording, Stop now and the post-stop Undo order |
-| `muesli-native/tests/muesli-tests/meeting-auto-stop-policy-tests.swift` | Automated test | Checks the rewritten Slack huddle boundary, the setting-off warning path and the probe bypass |
+| `native/tests/transcriber-tests/meeting-call-end-policy-tests.swift` | Automated test | Exercises the eleven source rows, the reliable and countdown classes, stale positives, tracked rechecks and room URL loss |
+| `native/tests/transcriber-tests/meeting-silence-auto-stop-tests.swift` | Automated test | Exercises the silence net threshold, pause, resume and Keep recording |
+| `native/tests/transcriber-tests/meeting-signal-probe-tests.swift` | Automated test | Checks the probe groups, no private content and the call_signal cadence |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the live countdown, Keep recording, Stop now and the post-stop Undo order |
+| `native/tests/transcriber-tests/meeting-auto-stop-policy-tests.swift` | Automated test | Checks the rewritten Slack huddle boundary, the setting-off warning path and the probe bypass |
 
 ---
 

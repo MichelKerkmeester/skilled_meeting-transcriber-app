@@ -19,16 +19,16 @@ This scenario checks the **Save meeting recording** setting on its asking value:
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
-- Microphone access is granted to muesli in System Settings.
+- Microphone access is granted to Skilled Transcriber in System Settings.
 - No meeting is recording.
 - No screen recording will be started for this meeting, because an attached screen recording keeps the audio without the alert.
 
 - Feature ID: MUE-049
 - Feature Name: Save the meeting recording
 - Scenario Objective: With the asking value set, the end of a meeting shows **Keep meeting audio?** and **Keep Audio** leaves a playable recording on the meeting.
-- Exact Prompt: `I want muesli to ask me at the end of a meeting whether it should keep the audio.`
+- Exact Prompt: `I want Skilled Transcriber to ask me at the end of a meeting whether it should keep the audio.`
 
 ### Exact Command Sequence
 

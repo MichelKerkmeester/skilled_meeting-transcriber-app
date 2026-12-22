@@ -14,11 +14,11 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 
 - Use it for every new glyph in the app.
 - Pass `label` only when the glyph is the only carrier of its meaning.
-- Use `MuesliStoredIcon` for a symbol name that comes from stored data or a shared string table.
+- Use `TranscriberStoredIcon` for a symbol name that comes from stored data or a shared string table.
 - Use a custom mark for brand shapes that stay custom.
 - Never add `Image(systemName:)` or a native symbol image outside the allowlist.
 
-Swift: `MuesliIcon(_:size:weight:badge:label:)` in `muesli-icon.swift`.
+Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `icon.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `MuesliIcon(_:size:weight:badge:label:)` in `muesli-icon.swift`.
 
 ## Source
 
-- [`muesli-icon.swift`](../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift)
+- [`icon.swift`](../../../native/sources/native-app/design-system/atoms/icon.swift)

@@ -36,17 +36,17 @@ The "Model" row appears once a key is set and offers the presets from `modelPres
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/openai-transcription-client.swift` | Shared | line 55: OpenAITranscriptionClient holds the model presets, the default model and the connection test |
-| `muesli-native/sources/muesli-native-app/hosted-dictation-session.swift` | Shared | line 21: OpenAIHostedDictationSession forwards live audio and reports the backend as `openai-realtime` |
-| `muesli-native/sources/muesli-native-app/dictation-provider.swift` | Shared | line 11: DictationProvider declares the provider choice labeled "OpenAI" |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 14244: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1033: openAIDictationSettingsRows lays out the "API Key", "Model" and "Connection" rows |
+| `native/sources/native-app/openai-transcription-client.swift` | Shared | line 55: OpenAITranscriptionClient holds the model presets, the default model and the connection test |
+| `native/sources/native-app/hosted-dictation-session.swift` | Shared | line 21: OpenAIHostedDictationSession forwards live audio and reports the backend as `openai-realtime` |
+| `native/sources/native-app/dictation-provider.swift` | Shared | line 11: DictationProvider declares the provider choice labeled "OpenAI" |
+| `native/sources/native-app/controller.swift` | Handler | line 14276: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1033: openAIDictationSettingsRows lays out the "API Key", "Model" and "Connection" rows |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks model normalization, the realtime session payload and the PCM encoder output |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks model normalization, the realtime session payload and the PCM encoder output |
 
 ---
 

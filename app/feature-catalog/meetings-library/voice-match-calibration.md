@@ -35,18 +35,18 @@ The row whose threshold sits within a small tolerance of the current automatic n
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 1079: calibrationSection draws the "Calibration" card, its notes and the rate grid |
-| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 600: loadCalibration replays the thresholds over every confirmed sample off the main actor and keeps only the summary |
-| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 139: calibrationSteps lists the thresholds the table replays |
-| `muesli-native/sources/muesli-core/speaker-threshold-calibration.swift` | Shared | line 80: leaveOneMeetingOut holds each meeting out in turn and counts the right, wrong and unnamed samples of every step |
-| `muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift` | Shared | line 141: match scores the held-out samples against the people of the other meetings and decides which name each one gets |
+| `native/sources/native-app/people-view.swift` | Handler | line 1079: calibrationSection draws the "Calibration" card, its notes and the rate grid |
+| `native/sources/native-app/people-view-model.swift` | Handler | line 600: loadCalibration replays the thresholds over every confirmed sample off the main actor and keeps only the summary |
+| `native/sources/native-app/people-view-model.swift` | Handler | line 139: calibrationSteps lists the thresholds the table replays |
+| `native/sources/transcriber-core/speaker-threshold-calibration.swift` | Shared | line 80: leaveOneMeetingOut holds each meeting out in turn and counts the right, wrong and unnamed samples of every step |
+| `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 141: match scores the held-out samples against the people of the other meetings and decides which name each one gets |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-threshold-calibration-tests.swift` | Automated test | Checks one row per step, the counts each step keeps, empty inputs, a clear voice named right, a high threshold that leaves voices unnamed, a confusable voice counted wrong, a meeting that never teaches its own samples, a foreign model key that never matches, rates that add to one and a row that holds counts only |
-| `muesli-native/tests/muesli-tests/people-view-model-tests.swift` | Automated test | The "Calibration reports counts without names" test checks the step count, the counts at loose and strict thresholds and that no person name reaches the summary |
+| `native/tests/transcriber-tests/speaker-threshold-calibration-tests.swift` | Automated test | Checks one row per step, the counts each step keeps, empty inputs, a clear voice named right, a high threshold that leaves voices unnamed, a confusable voice counted wrong, a meeting that never teaches its own samples, a foreign model key that never matches, rates that add to one and a row that holds counts only |
+| `native/tests/transcriber-tests/people-view-model-tests.swift` | Automated test | The "Calibration reports counts without names" test checks the step count, the counts at loose and strict thresholds and that no person name reaches the summary |
 
 ---
 

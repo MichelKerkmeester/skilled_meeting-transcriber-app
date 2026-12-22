@@ -35,16 +35,16 @@ Export opens a save panel with a "Format:" popup for "PDF" or "Markdown". The Ma
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-chat-exporter.swift` | Handler | line 8: MeetingChatExporter builds the clipboard text, the Markdown and the saved file |
-| `muesli-native/sources/muesli-native-app/speaker-name-citation-text.swift` | Shared | line 27: shownExcerpts of `SpeakerNameCitationText` names the excerpts the export writes under "## Sources" |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Draws the Copy button and the Export menu under a completed answer |
-| `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Shared | Provides `ExportFormatAccessory` and `writePDF` for the save panel |
+| `native/sources/native-app/meeting-chat-exporter.swift` | Handler | line 8: MeetingChatExporter builds the clipboard text, the Markdown and the saved file |
+| `native/sources/native-app/speaker-name-citation-text.swift` | Shared | line 27: shownExcerpts of `SpeakerNameCitationText` names the excerpts the export writes under "## Sources" |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Draws the Copy button and the Export menu under a completed answer |
+| `native/sources/native-app/meeting-exporter.swift` | Shared | Provides `ExportFormatAccessory` and `writePDF` for the save panel |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-chat-exporter-tests.swift` | Automated test | Checks the clipboard text, the Markdown source list and the PDF paging |
+| `native/tests/transcriber-tests/meeting-chat-exporter-tests.swift` | Automated test | Checks the clipboard text, the Markdown source list and the PDF paging |
 
 ---
 

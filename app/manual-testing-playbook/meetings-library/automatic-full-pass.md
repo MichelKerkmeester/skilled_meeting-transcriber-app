@@ -19,7 +19,7 @@ This scenario checks the automatic full pass. It records a short meeting with th
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**. Note your value first.
 - **Re-transcribe after each meeting** is on. It is on by default and sits under **Recording format**. Note your value first.
 - A meeting transcription model is downloaded in **Models**.

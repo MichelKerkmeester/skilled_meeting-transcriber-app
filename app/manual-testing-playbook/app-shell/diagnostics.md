@@ -19,7 +19,7 @@ This scenario checks the report sheet behind **Open report** on **About** and th
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A default web browser is set in macOS.
 
 - Feature ID: MUE-202
@@ -34,7 +34,7 @@ Preconditions:
 3. Click **Open report**.
 4. Scroll the report body to its end.
 5. Click **Open GitHub Issue**.
-6. Return to Muesli and click **Open report** again.
+6. Return to Skilled Transcriber and click **Open report** again.
 7. Click **Not Now**.
 
 ### Expected Signals
@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the **Support** card shows the **Report a problem** row with an **Open report** button, since the sheet comes only from that action.
 2. Click **Open report** again after a short wait, in case an earlier sheet is still dismissing.
-3. Quit and reopen Muesli and repeat step 3.
+3. Quit and reopen Skilled Transcriber and repeat step 3.
 
 ---
 

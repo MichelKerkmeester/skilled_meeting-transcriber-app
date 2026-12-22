@@ -35,18 +35,18 @@ On stop `finishStandardDictationStop` calls `finish` on the hosted session. When
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/hosted-dictation-session.swift` | Shared | line 46: HostedDictationFallbackPolicy decides which hosted failures allow a local fallback |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `beginHostedDictationIfNeeded` starts the hosted session and `finishStandardDictationStop` runs the local fallback |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | `supportsHostedDictationFallback` and `resolveHostedDictationFallback` choose the local model |
-| `muesli-native/sources/muesli-native-app/dictation-provider.swift` | Shared | `DictationProvider` names the provider choices and `isHosted` |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | The "Fallback model" row shows the fallback control for a hosted provider |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the "Hosted dictation fallback model" control and its unavailable message |
+| `native/sources/native-app/hosted-dictation-session.swift` | Shared | line 46: HostedDictationFallbackPolicy decides which hosted failures allow a local fallback |
+| `native/sources/native-app/controller.swift` | Handler | `beginHostedDictationIfNeeded` starts the hosted session and `finishStandardDictationStop` runs the local fallback |
+| `native/sources/native-app/models.swift` | Shared | `supportsHostedDictationFallback` and `resolveHostedDictationFallback` choose the local model |
+| `native/sources/native-app/dictation-provider.swift` | Shared | `DictationProvider` names the provider choices and `isHosted` |
+| `native/sources/native-app/settings-view.swift` | Handler | The "Fallback model" row shows the fallback control for a hosted provider |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the "Hosted dictation fallback model" control and its unavailable message |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/hosted-dictation-policy-tests.swift` | Automated test | Checks fallback for network errors, cancellation, stale sessions and the activation policy |
+| `native/tests/transcriber-tests/hosted-dictation-policy-tests.swift` | Automated test | Checks fallback for network errors, cancellation, stale sessions and the activation policy |
 
 ---
 

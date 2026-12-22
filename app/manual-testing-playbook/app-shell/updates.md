@@ -21,7 +21,7 @@ Design wave check: the sidebar Settings row carries the compact Update capsule a
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The installed app is a local development build, which leaves the update feed unset and creates no updater.
 - Preproduction and release builds carry a feed, so this scenario does not apply to them.
 
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the menu bar icon menu as well, because the two menus build the item separately.
 2. Open **About** and check whether a banner appears above **App info**.
-3. Quit and reopen Muesli and look at both menus again, because the updater is created only at launch.
+3. Quit and reopen Skilled Transcriber and look at both menus again, because the updater is created only at launch.
 
 ---
 

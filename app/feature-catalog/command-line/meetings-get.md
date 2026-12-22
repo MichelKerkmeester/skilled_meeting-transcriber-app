@@ -3,13 +3,13 @@ title: "Get a meeting"
 description: "The meetings get command returns one stored meeting as JSON, with the raw transcript, the formatted notes and the audio and recording paths."
 trigger_phrases:
   - "get a meeting"
-  - "muesli-cli meetings get"
+  - "transcriber-cli meetings get"
   - "meeting transcript json"
   - "read one meeting record"
 version: 1.0.0.0
 ---
 
-# Get a meeting (muesli-cli meetings get)
+# Get a meeting (transcriber-cli meetings get)
 
 ## 1. OVERVIEW
 
@@ -21,13 +21,13 @@ A caller runs it with an id from `meetings list` to read the detail payload of t
 
 ## 2. HOW IT WORKS
 
-`muesli-cli meetings get <id>` builds a `CLIContext` and calls `ensureDatabaseAvailable`. When the database file is missing the command fails with a database unavailable error instead of an empty result.
+`transcriber-cli meetings get <id>` builds a `CLIContext` and calls `ensureDatabaseAvailable`. When the database file is missing the command fails with a database unavailable error instead of an empty result.
 
 The command reads the meeting through `withMigration` and `meeting(id:)`, then prints a `MeetingDetailPayload` in the success envelope. The payload holds `rawTranscript`, `formattedNotes`, `wordCount`, `status`, `folderID`, `calendarEventID`, `micAudioPath`, `systemAudioPath`, `savedRecordingPath`, `visualContext` and the applied template fields, including `selectedTemplatePrompt`.
 
 `MeetingDetailPayload` fills `rawTranscript` through `SpeakerNameLayer.resolve` with the names the command reads through `speakerDisplayNames`. `data.rawTranscript` shows an applied name on the label at the start of a line. A name that is empty or is only an address or a phone number is left out.
 
-When no live meeting has that id the command fails with a not found error. The `fix` text points the caller at `muesli-cli meetings list`.
+When no live meeting has that id the command fails with a not found error. The `fix` text points the caller at `transcriber-cli meetings list`.
 
 ---
 
@@ -37,15 +37,15 @@ When no live meeting has that id the command fails with a not found error. The `
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 594: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Shared | line 301: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 38: meeting returns one meeting that is not deleted |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 610: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 301: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 38: meeting returns one meeting that is not deleted |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/muesli-cli-tests.swift` | Automated test | `meetingPayloadIncludesTemplateMetadata` checks that `MeetingDetailPayload` carries `selectedTemplatePrompt` |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `meetingPayloadIncludesTemplateMetadata` checks that `MeetingDetailPayload` carries `selectedTemplatePrompt` |
 
 ---
 

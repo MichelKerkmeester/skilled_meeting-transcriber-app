@@ -6,7 +6,7 @@
 set -euo pipefail
 
 # Benchmarks may narrow the test target locally, but CI shards must see every test.
-unset MUESLI_CLEANUP_EVALUATION_ONLY
+unset TRANSCRIBER_CLEANUP_EVALUATION_ONLY
 
 # 1. ARGUMENT PARSING
 list_filters=false
@@ -29,7 +29,7 @@ case "${shard}" in
       ConfigStoreTests
       RetiredFeatureCleanupTests
       CredentialMigrationTests
-      MuesliHistorySkillTests
+      TranscriberHistorySkillTests
       InsightsTests
       DictationStoreTests
       GlobalSearchTests
@@ -49,8 +49,8 @@ case "${shard}" in
       ComputerUseRunDiagnosticsTests
       ComputerUseToolRegistryTests
       ComputerUseTraceFormatterTests
-      MuesliCKSyncEngineTests
-      MuesliCLITests
+      TranscriberCKSyncEngineTests
+      TranscriberCLITests
       ChatGPTAuthTests
       ChatGPTResponsesTransportTests
       ChatGPTTokenStorageTests
@@ -66,27 +66,30 @@ case "${shard}" in
       IndicatorFrameSizeTests
       RecordingIndicatorStyleTests
       WindowAppearanceTests
-      MuesliColorRolesTests
-      MuesliModeStyleTests
-      MuesliDarkOnlyAppearanceTests
-      MuesliNeutralAccentTests
+      TranscriberColorRolesTests
+      TranscriberModeStyleTests
+      TranscriberDarkOnlyAppearanceTests
+      TranscriberNeutralAccentTests
       OpenAILogoShapeTests
       StandardMenuShortcutTests
-      MuesliListSelectionTests
-      MuesliKeyRoutingTests
-      MuesliActionPanelTests
+      TranscriberListSelectionTests
+      TranscriberKeyRoutingTests
+      TranscriberActionPanelTests
       ZoomMenuTests
       ZoomDashboardWindowTests
       GranolaGuideZoomTests
-      AIBubbleZoomTests
+      TranscriberBubbleZoomTests
+      MarkdownBlockTests
+      IconGeometryTests
+      ReasoningDurationTests
       ZoomSheetFitTests
       SpeakerPickerKeyboardTests
       SpeakerPickerAddPersonTests
-      MuesliZoomStepTests
-      MuesliZoomPersistenceTests
-      MuesliMetricsTests
+      TranscriberZoomStepTests
+      TranscriberZoomPersistenceTests
+      TranscriberMetricsTests
       MarkdownEditorZoomTests
-      MuesliZoomGlobalTests
+      TranscriberZoomGlobalTests
       LocalStorageUsageTests
       MeetingVideoStoreTests
       MeetingVideoAudioTests
@@ -157,7 +160,7 @@ case "${shard}" in
       BackendCoverageTests
       CleanupFormattingTests
       CleanupFormattingReplayTests
-      MuesliCleanupV2Tests
+      TranscriberCleanupV2Tests
       ManagedCleanupV12Tests
       CleanupMLXEvaluationTests
       CleanupModelUpdateTests
@@ -271,14 +274,14 @@ case "${shard}" in
       MeetingChatClientTests
       MeetingChatContextBudgetTests
       MeetingChatNativeBudgetTests
-      MuesliTaskRunnerTests
+      TranscriberTaskRunnerTests
       MeetingChatNavigationTests
       MeetingChatExporterTests
       MeetingChatNotesActionTests
       MeetingChatReviewTests
       MeetingChatHistoryLoadingTests
       MeetingChatPresentationTests
-      MuesliTypographyTests
+      TranscriberTypographyTests
       MeetingChatSourceGroupingTests
       ClaudeCodeSummarizerTests
       MeetingsNavigationTests
@@ -315,9 +318,9 @@ if [[ "${list_filters}" == true ]]; then
   exit 0
 fi
 
-build_args=(--package-path muesli-native --build-system native)
-if [[ -n "${MUESLI_SWIFTPM_SCRATCH_PATH:-}" ]]; then
-  build_args+=(--scratch-path "${MUESLI_SWIFTPM_SCRATCH_PATH}")
+build_args=(--package-path native --build-system native)
+if [[ -n "${TRANSCRIBER_SWIFTPM_SCRATCH_PATH:-}" ]]; then
+  build_args+=(--scratch-path "${TRANSCRIBER_SWIFTPM_SCRATCH_PATH}")
 fi
 args=("${build_args[@]}")
 if [[ "${shard}" == meetings || "${shard}" == dictation-transcription ]]; then
@@ -339,14 +342,14 @@ swift build "${build_args[@]}" --build-tests
 bin_path="$(swift build "${build_args[@]}" --show-bin-path)"
 metallib="$(find "${bin_path}" -path '*mlx-swift_Cmlx.bundle/*' -name default.metallib -print -quit)"
 if [[ -z "${metallib}" || ! -f "${metallib}" ]]; then
-  scratch="${MUESLI_SWIFTPM_SCRATCH_PATH:-.build}"
+  scratch="${TRANSCRIBER_SWIFTPM_SCRATCH_PATH:-.build}"
   if [[ "$scratch" != /* ]]; then
-    scratch="$PWD/muesli-native/$scratch"
+    scratch="$PWD/native/$scratch"
   fi
-  metallib="$bin_path/muesli-test.metallib"
+  metallib="$bin_path/transcriber-test.metallib"
   bash scripts/build_mlx_test_metallib.sh "$scratch/checkouts/mlx-swift" "$metallib"
 fi
-export MUESLI_MLX_EVAL_METALLIB="${metallib}"
+export TRANSCRIBER_MLX_EVAL_METALLIB="${metallib}"
 swift test "${args[@]}" --skip-build
 
 # 5. SHARD SPECIFIC CHECKS
@@ -356,8 +359,8 @@ if [[ "${shard}" == core ]]; then
   # pages scan folders under the home directory, so they run against an empty synthetic home.
   zoom_home="$(mktemp -d)"
   zoom_status=0
-  CFFIXED_USER_HOME="${zoom_home}" MUESLI_ZOOM_GLOBAL_TESTS=1 \
-    swift test "${build_args[@]}" --skip-build --filter MuesliZoomGlobalTests || zoom_status=$?
+  CFFIXED_USER_HOME="${zoom_home}" TRANSCRIBER_ZOOM_GLOBAL_TESTS=1 \
+    swift test "${build_args[@]}" --skip-build --filter TranscriberZoomGlobalTests || zoom_status=$?
   # The folder goes whether the run passed or failed; set -e would otherwise leave it behind.
   rm -rf "${zoom_home}"
   if [[ "${zoom_status}" -ne 0 ]]; then

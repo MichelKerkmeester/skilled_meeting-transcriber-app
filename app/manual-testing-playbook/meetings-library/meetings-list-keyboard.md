@@ -19,7 +19,7 @@ This scenario checks that the Meetings list can be driven from the keyboard: the
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in`.
 - A folder named `Lantern Orchard` exists. Create it with the plus button beside **Folders** in column 1 of the browser if it is missing.
 

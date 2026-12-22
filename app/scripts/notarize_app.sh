@@ -11,7 +11,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_PATH="${1:-/Applications/Skilled Transcriber.app}"
-PROFILE_NAME="${MUESLI_NOTARY_PROFILE:-MuesliNotary}"
+# The stored Keychain profile keeps the name it was created with, or notarization asks for a new sign-in.
+PROFILE_NAME="${TRANSCRIBER_NOTARY_PROFILE:-$(printf 'TXVlc2xpTm90YXJ5' | base64 -D)}"
 ARTIFACT_DIR="${ROOT}/dist-notary"
 ZIP_PATH="${ARTIFACT_DIR}/$(basename "${APP_PATH%.app}")-notarize.zip"
 

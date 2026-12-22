@@ -19,7 +19,7 @@ This scenario checks the samples a person collects on the **People** page. A nam
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Note your value first, because a sample is kept only while it is on.
 - A fixture audio file of the fixture script exists in a folder you choose. Part A and part B are read by two different people, so the file holds two voices.
 - A meeting transcription model is downloaded and selected in Settings.

@@ -19,7 +19,7 @@ This scenario checks that **Resume recording** on a finished meeting records a s
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture recording of the Lantern Orchard script exists and its meeting is finished.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Meetings** in the sidebar.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Click the fixture meeting of the Lantern Orchard recording.
 3. Note the duration shown beside the date in the header.
 4. Press Shift-Command-R, which the Command-K panel lists as **Resume recording**.

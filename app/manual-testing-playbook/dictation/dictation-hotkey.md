@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a shortcut recorded on the **Shortcuts** page starts and stops a dictation take in another app. It also checks that the **Activation delay** field keeps a typed value. A shortcut that only works inside muesli would leave dictation unusable where people actually write.
+This scenario checks that a shortcut recorded on the **Shortcuts** page starts and stops a dictation take in another app. It also checks that the **Activation delay** field keeps a typed value. A shortcut that only works inside Skilled Transcriber would leave dictation unusable where people actually write.
 
 ---
 
@@ -19,11 +19,11 @@ This scenario checks that a shortcut recorded on the **Shortcuts** page starts a
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli was set up so that dictation goes to the frontmost app and not to a voice note.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber was set up so that dictation goes to the frontmost app and not to a voice note.
 - The fixture script from the root playbook is at hand to read aloud.
 - A local dictation model is downloaded and selected in **Dictations**.
-- Microphone, Accessibility and Input Monitoring are granted to muesli.
+- Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 - The **Push to talk dictation** switch under **Options** in **Shortcuts** is on.
 - The key cap of the **Hold to dictate** row in **Shortcuts** shows `Right ⌥`, the **Recording mode** menu shows **Hold to talk** and the dictation **Activation delay** field shows `250`.
 
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Reopen **Shortcuts** and check that the key cap still shows `⌃⌥D` and the field still shows `400`.
-2. Check that the **Push to talk dictation** switch under **Options** is on and that Microphone, Accessibility and Input Monitoring are granted to muesli.
+2. Check that the **Push to talk dictation** switch under **Options** is on and that Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 3. Check in the macOS Keyboard settings that no other app has claimed the same keys.
 
 ---

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the mute system audio during dictation switch. Muesli quiets the Mac's output for the length of a dictation so the speaker does not bleed into the microphone. When the dictation ends it writes the earlier values back, unless you changed them yourself during the dictation.
+This scenario checks the mute system audio during dictation switch. Skilled Transcriber quiets the Mac's output for the length of a dictation so the speaker does not bleed into the microphone. When the dictation ends it writes the earlier values back, unless you changed them yourself during the dictation.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks the mute system audio during dictation switch. Muesli quiet
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
 - Sound plays on the Mac's own speakers and no headphones or headset are connected.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that no headphones are connected, because a headphone output is skipped.
 2. Check that sound was playing when the dictation started, because a Mac that plays nothing is skipped.
-3. Change the level during the dictation and then release. The level you set should stay, because muesli writes back only a value it muted.
+3. Change the level during the dictation and then release. The level you set should stay, because Skilled Transcriber writes back only a value it muted.
 
 ---
 

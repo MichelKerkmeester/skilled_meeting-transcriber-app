@@ -7,10 +7,10 @@
 # Shared LocalVQE runtime discovery and completeness validation.
 # This file is sourced by packaging and smoke-test scripts.
 
-[[ -n "${_MUESLI_LOCALVQE_RUNTIME_LOADED:-}" ]] && return 0
-_MUESLI_LOCALVQE_RUNTIME_LOADED=1
+[[ -n "${_TRANSCRIBER_LOCALVQE_RUNTIME_LOADED:-}" ]] && return 0
+_TRANSCRIBER_LOCALVQE_RUNTIME_LOADED=1
 
-muesli_collect_localvqe_runtime() {
+transcriber_collect_localvqe_runtime() {
   local dir="$1"
   local listing=""
   local -a found=()
@@ -27,7 +27,7 @@ muesli_collect_localvqe_runtime() {
   printf '%s\n' "${found[@]+"${found[@]}"}" | sort
 }
 
-muesli_localvqe_runtime_is_complete() {
+transcriber_localvqe_runtime_is_complete() {
   local dir="$1"
   local ggml_umbrella=""
   local primary=""
@@ -35,7 +35,7 @@ muesli_localvqe_runtime_is_complete() {
   local runtime_listing=""
   local -a runtime_files=()
 
-  if ! runtime_listing="$(muesli_collect_localvqe_runtime "$dir")"; then
+  if ! runtime_listing="$(transcriber_collect_localvqe_runtime "$dir")"; then
     return 1
   fi
   while IFS= read -r library; do

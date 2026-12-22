@@ -19,7 +19,7 @@ This scenario checks the **Start a follow-up** action on a finished meeting. It 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture recording of the Lantern Orchard script exists and its meeting is finished.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Meetings** in the sidebar.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Click the fixture meeting of the Lantern Orchard recording.
 3. Select the title in the header, type `Lantern Orchard check-in` and press Return.
 4. Press Command-K and choose **Start a follow-up**.

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks **Split a stored long recording**: `muesli-cli meetings split` prints the cuts, segment counts, line counts and estimated sizes in a dry run without writing, `--apply` writes one backup and one transaction while keeping the original `.m4a`, a refused call names its fix sentence, and the split can be undone from the backup.
+This scenario checks **Split a stored long recording**: `transcriber-cli meetings split` prints the cuts, segment counts, line counts and estimated sizes in a dry run without writing, `--apply` writes one backup and one transaction while keeping the original `.m4a`, a refused call names its fix sentence, and the split can be undone from the backup.
 
 ---
 
@@ -19,24 +19,24 @@ This scenario checks **Split a stored long recording**: `muesli-cli meetings spl
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library; note its id.
-- Note the fixture recording path shown by `muesli-cli meetings get ID`.
+- Note the fixture recording path shown by `transcriber-cli meetings get ID`.
 - No meeting is recording.
 
 - Feature ID: MUE-253
 - Feature Name: Split a stored long recording
 - Scenario Objective: Dry run writes nothing and matches the apply plan, apply writes one backup, keeps the original audio and moves transcript lines by clock time, and each refusal names its fix sentence.
-- Exact Prompt: `I want muesli to split one long recording into the separate meetings it holds.`
+- Exact Prompt: `I want Skilled Transcriber to split one long recording into the separate meetings it holds.`
 
 ### Exact Command Sequence
 
-1. Read the fixture meeting with `muesli-cli meetings get ID` and note its raw transcript line count, summary and audio path.
-2. Run `muesli-cli meetings split ID --detect-silence --min-silence 30 --dry-run` and read the cuts, segment counts, line counts and estimated sizes.
-3. Run `muesli-cli meetings split ID --detect-silence --min-silence 30 --apply` and read the printed backup path, undo path and segment meeting ids.
-4. Run `muesli-cli meetings split ID --detect-silence --min-silence 30 --apply` a second time and confirm it reports no change.
-5. Run `muesli-cli meetings split ID --at 00:00:10 --dry-run` and read the refusal with its fix sentence.
-6. Run `muesli-cli meetings split ID --at 00:00:10 --apply --force` and check the result.
+1. Read the fixture meeting with `transcriber-cli meetings get ID` and note its raw transcript line count, summary and audio path.
+2. Run `transcriber-cli meetings split ID --detect-silence --min-silence 30 --dry-run` and read the cuts, segment counts, line counts and estimated sizes.
+3. Run `transcriber-cli meetings split ID --detect-silence --min-silence 30 --apply` and read the printed backup path, undo path and segment meeting ids.
+4. Run `transcriber-cli meetings split ID --detect-silence --min-silence 30 --apply` a second time and confirm it reports no change.
+5. Run `transcriber-cli meetings split ID --at 00:00:10 --dry-run` and read the refusal with its fix sentence.
+6. Run `transcriber-cli meetings split ID --at 00:00:10 --apply --force` and check the result.
 7. Select the fixture meeting in **Meetings**, press Command-K and choose **Split recording** on a copy of the fixture.
 8. Restore the library from the printed backup and remove the new segment meetings.
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Run `muesli-cli meetings get ID` and confirm the meeting is completed and the audio path exists.
+1. Run `transcriber-cli meetings get ID` and confirm the meeting is completed and the audio path exists.
 2. Check `meta.warnings` in the refusal envelope and read the `error.fix` sentence.
 3. Check that the fixture meeting is not live, and that its transcript has at least two lines.
 

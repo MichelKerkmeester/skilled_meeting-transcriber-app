@@ -35,19 +35,19 @@ The controller also ignores a muted bundle ID in `recentMeetingActivityCandidate
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2173: mutedMeetingDetectionAppBundleIDs stores the muted bundle IDs in the app config |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Builds the app buttons and sends each change through `setSettingFromUI` |
-| `muesli-native/sources/muesli-native-app/muesli-settings-options.swift` | Shared | `meetingDetectionAppOptions` lists the app names and bundle IDs |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines a `mute_meeting_detection_` setting for each app with the choices "Muted" and "Not muted" |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | Reads `mutedBundleIDs` and clears a candidate from a muted app |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Supplies the muted set and ignores a muted recent candidate |
+| `native/sources/native-app/models.swift` | Shared | line 2171: mutedMeetingDetectionAppBundleIDs stores the muted bundle IDs in the app config |
+| `native/sources/native-app/settings-view.swift` | Handler | Builds the app buttons and sends each change through `setSettingFromUI` |
+| `native/sources/native-app/settings-options.swift` | Shared | `meetingDetectionAppOptions` lists the app names and bundle IDs |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines a `mute_meeting_detection_` setting for each app with the choices "Muted" and "Not muted" |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | Reads `mutedBundleIDs` and clears a candidate from a muted app |
+| `native/sources/native-app/controller.swift` | Handler | Supplies the muted set and ignores a muted recent candidate |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift` | Automated test | Checks that a muted bundle ID clears the cached meeting candidate |
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the default and the config round trip for `mutedMeetingDetectionAppBundleIDs` |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks that a muted bundle ID clears the cached meeting candidate |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default and the config round trip for `mutedMeetingDetectionAppBundleIDs` |
 
 ---
 

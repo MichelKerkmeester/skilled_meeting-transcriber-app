@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks **Call-end detection**: a call source is classified from the signals it actually emits, a reliable end stops at once with **Undo**, an unreliable end shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and `muesli-cli meetings signals` prints the diagnostic row before and after the call ends without meeting content.
+This scenario checks **Call-end detection**: a call source is classified from the signals it actually emits, a reliable end stops at once with **Undo**, an unreliable end shows **Call ended. Stopping in 10 s.** with **Keep recording** and **Stop now**, and `transcriber-cli meetings signals` prints the diagnostic row before and after the call ends without meeting content.
 
 
 Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control.
@@ -21,25 +21,25 @@ Design review note: the floating surface scenario checks the approved copy and s
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- muesli holds the Microphone and System Audio permissions in **Settings**, **General**, **Permissions**.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber holds the Microphone and System Audio permissions in **Settings**, **General**, **Permissions**.
 - **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
 - **Stop recording when a meeting ends** is turned on in the **Recording** section.
 - No meeting is recording.
-- No calendar event in muesli carries the fixture meeting link.
+- No calendar event in Skilled Transcriber carries the fixture meeting link.
 
 - Feature ID: MUE-254
 - Feature Name: Call-end detection for every call source
 - Scenario Objective: A reliable source stops at once with Undo, an unreliable source counts down with Keep recording and Stop now, and the diagnostic command prints the signals before and after the call ends.
-- Exact Prompt: `I want muesli to stop each call when its own source says the call ended and show me the signals it read.`
+- Exact Prompt: `I want Skilled Transcriber to stop each call when its own source says the call ended and show me the signals it read.`
 
 ### Exact Command Sequence
 
 1. In **Settings**, click **Meetings**, scroll to the **Recording** section, turn on **Stop recording when a meeting ends** and note **Countdown before stopping**, **Silence safety net** and the rows under **Advanced call-end timing**.
-2. Open a Chrome tab at `https://meet.google.com/abc-defg-hij`, start a recording from the **Meeting detected** prompt and run `muesli-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` while the call is live.
+2. Open a Chrome tab at `https://meet.google.com/abc-defg-hij`, start a recording from the **Meeting detected** prompt and run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` while the call is live.
 3. Leave the call or close the tab, keep the diagnostic capture running for thirty seconds, and read the output.
-4. Repeat with a Slack desktop call, running `muesli-cli meetings signals --bundle com.tinyspeck.slackmacgap --watch --seconds 60 --follow-log` before and after the call ends.
-5. Take and end a call on another audio device, running `muesli-cli meetings signals --watch --seconds 60 --follow-log` before and after the call ends.
+4. Repeat with a Slack desktop call, running `transcriber-cli meetings signals --bundle com.tinyspeck.slackmacgap --watch --seconds 60 --follow-log` before and after the call ends.
+5. Take and end a call on another audio device, running `transcriber-cli meetings signals --watch --seconds 60 --follow-log` before and after the call ends.
 6. When a countdown notice appears, click **Stop now** once; on a later countdown click **Keep recording** and wait for the next countdown.
 7. After a reliable stop, click **Undo** in the **Meeting stopped** notice.
 
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name, URL tex
 
 ### Failure Triage
 
-1. Run `muesli-cli meetings signals --bundle com.google.Chrome --json` once and check that the mic client list is not empty.
+1. Run `transcriber-cli meetings signals --bundle com.google.Chrome --json` once and check that the mic client list is not empty.
 2. Check the detection log for the `call_end` line, its source, class and winning signal.
 3. Check the `call_end` log line for the source and class, or the stored `call_end_class_override` config value, to see whether the source class was forced.
 

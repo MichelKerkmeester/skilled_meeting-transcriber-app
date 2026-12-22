@@ -35,16 +35,16 @@ The "Find participants" button sends part of the transcript and manual notes to 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-participants-view.swift` | Handler | line 22: MeetingParticipantsView shows the control, the popover and the suggestion actions |
-| `muesli-native/sources/muesli-native-app/meeting-contact-resolver.swift` | Shared | `MeetingContactResolver` resolves a contact through the contacts store before it is attached |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Reads and writes participants off the main actor and posts the change notification |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | `attachMeetingParticipant` and `removeMeetingParticipant` store the people rows |
+| `native/sources/native-app/meeting-participants-view.swift` | Handler | line 22: MeetingParticipantsView shows the control, the popover and the suggestion actions |
+| `native/sources/native-app/meeting-contact-resolver.swift` | Shared | `MeetingContactResolver` resolves a contact through the contacts store before it is attached |
+| `native/sources/native-app/controller.swift` | Handler | Reads and writes participants off the main actor and posts the change notification |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `attachMeetingParticipant` and `removeMeetingParticipant` store the people rows |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-participant-store-tests.swift` | Automated test | Covers attach, remove, suggestions and merge behavior |
+| `native/tests/transcriber-tests/meeting-participant-store-tests.swift` | Automated test | Covers attach, remove, suggestions and merge behavior |
 
 ---
 

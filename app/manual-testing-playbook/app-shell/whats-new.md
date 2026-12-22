@@ -1,16 +1,16 @@
 ---
-title: "MUE-199 -- What's New in muesli"
-description: "This scenario checks What's New in muesli for MUE-199: the menu item opens the latest tour on its first step and moves through it."
+title: "MUE-199 -- What's New in Skilled Transcriber"
+description: "This scenario checks What's New in Skilled Transcriber for MUE-199: the menu item opens the latest tour on its first step and moves through it."
 version: 1.0.0.0
 ---
 
-# MUE-199 -- What's New in muesli
+# MUE-199 -- What's New in Skilled Transcriber
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario checks that **What's New in muesli** opens the feature tour on its first step and that the callout buttons move through the steps. The menu item is the only way to replay the tour once the automatic invitation is gone.
+This scenario checks that **What's New in Skilled Transcriber** opens the feature tour on its first step and that the callout buttons move through the steps. The menu item is the only way to replay the tour once the automatic invitation is gone.
 
 ---
 
@@ -19,19 +19,19 @@ This scenario checks that **What's New in muesli** opens the feature tour on its
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Onboarding is finished, because the tour waits for a finished onboarding.
 - No feature tour is open.
 
 - Feature ID: MUE-199
-- Feature Name: What's New in muesli
+- Feature Name: What's New in Skilled Transcriber
 - Scenario Objective: Confirm that the menu command opens the tour at `1 of 10` and that **Next** and **Skip** work.
 - Exact Prompt: `I want to open the what's new tour from the menu and step through it.`
 
 ### Exact Command Sequence
 
 1. Open the application menu in the menu bar.
-2. Choose **What's New in muesli**.
+2. Choose **What's New in Skilled Transcriber**.
 3. Click **Next**.
 4. Click **Back**.
 5. Click **Skip**.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that onboarding is finished, because an unfinished onboarding takes the command to the onboarding screen instead.
-2. Quit and reopen Muesli, then choose **What's New in muesli** again.
+2. Quit and reopen Skilled Transcriber, then choose **What's New in Skilled Transcriber** again.
 3. Click **Next** until the counter reaches `10 of 10`, where the button reads **Done**.
 
 ---

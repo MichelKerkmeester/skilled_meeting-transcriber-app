@@ -3,13 +3,13 @@ title: "Search meetings"
 description: "The meetings search command finds stored meetings that hold every word of a query and prints the id, title, start time and an excerpt."
 trigger_phrases:
   - "search meetings"
-  - "muesli-cli meetings search"
+  - "transcriber-cli meetings search"
   - "find a meeting by word"
   - "read only meeting search"
 version: 1.0.0.0
 ---
 
-# Search meetings (muesli-cli meetings search)
+# Search meetings (transcriber-cli meetings search)
 
 ## 1. OVERVIEW
 
@@ -23,9 +23,9 @@ A caller runs it to find a meeting by a word it remembers, such as the word budg
 
 ## 2. HOW IT WORKS
 
-`muesli-cli meetings search <query>` takes `--limit` from 1 to 50 with a default of 10, plus the optional `--from` and `--until` bounds in ISO-8601. A blank query and a limit outside that range are input errors.
+`transcriber-cli meetings search <query>` takes `--limit` from 1 to 50 with a default of 10, plus the optional `--from` and `--until` bounds in ISO-8601. A blank query and a limit outside that range are input errors.
 
-The command parses the two dates and calls `MeetingsSearchCommand.rows(context:query:limit:from:until:)`. That function opens `GlobalSearchIndex` with `readOnly` set, asks for the `meeting` kind only and never migrates the store, so a read-only database file works. A missing database is a database unavailable error. A missing index is a not found error whose fix asks the caller to open Muesli once so it builds the index.
+The command parses the two dates and calls `MeetingsSearchCommand.rows(context:query:limit:from:until:)`. That function opens `GlobalSearchIndex` with `readOnly` set, asks for the `meeting` kind only and never migrates the store, so a read-only database file works. A missing database is a database unavailable error. A missing index is a not found error whose fix asks the caller to open Skilled Transcriber once so it builds the index.
 
 `matchExpression(for:)` turns each term into one quoted phrase and joins the phrases, so a meeting matches when it holds all the terms in any position and the words need not sit next to each other. Rows come with title matches first, then the newest meeting, then the lowest id. Each row is a `MeetingSearchRow` with `id`, `title`, `startTime` and `excerpt`.
 
@@ -37,16 +37,16 @@ The command parses the two dates and calls `MeetingsSearchCommand.rows(context:q
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 567: MeetingsSearchCommand declares the query options and prints the rows |
-| `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | line 65: GlobalSearchIndex opens the index read-only and runs the query |
-| `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | line 113: matchExpression makes each term a literal phrase |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 583: MeetingsSearchCommand declares the query options and prints the rows |
+| `native/sources/transcriber-core/global-search-index.swift` | Shared | line 65: GlobalSearchIndex opens the index read-only and runs the query |
+| `native/sources/transcriber-core/global-search-index.swift` | Shared | line 113: matchExpression makes each term a literal phrase |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/muesli-cli-tests.swift` | Automated test | `meetingsSearchReturnsBoundedRows` and `meetingsSearchWithoutIndexReportsFix` exercise `MeetingsSearchCommand.rows` |
-| `muesli-native/tests/muesli-tests/global-search-tests.swift` | Automated test | `operatorCharactersAreEscaped` checks that `matchExpression` keeps words literal |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `meetingsSearchReturnsBoundedRows` and `meetingsSearchWithoutIndexReportsFix` exercise `MeetingsSearchCommand.rows` |
+| `native/tests/transcriber-tests/global-search-tests.swift` | Automated test | `operatorCharactersAreEscaped` checks that `matchExpression` keeps words literal |
 
 ---
 

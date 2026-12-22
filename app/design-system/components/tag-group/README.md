@@ -2,9 +2,9 @@
 
 A titled group of tags in insert, removable or count-trigger style, from the insertable placeholder tokens of the Templates editor to the count trigger of a Dictionary tags cell. Tier 1, a single component. Follows Untitled UI's Tags and the React Aria TagGroup contract, adapted for the template placeholder picker and the Dictionary tags cell.
 
-**Anatomy.** Slots: optional title, row of `MuesliInsertTag` caps, optional trailing insert control, removable chips with an optional trailing add button, or one count trigger. Each tag is a small rounded chip with a glyph and label. The count trigger is one button labelled `3 tags` in `captionMedium` with a trailing chevron, on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline.
+**Anatomy.** Slots: optional title, row of `TranscriberInsertTag` caps, optional trailing insert control, removable chips with an optional trailing add button, or one count trigger. Each tag is a small rounded chip with a glyph and label. The count trigger is one button labelled `3 tags` in `captionMedium` with a trailing chevron, on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline.
 
-**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style `tags` carries the ids, labels and optional symbols, and `onInsert` receives the chosen tag. In the removable style tags walk with the arrow keys, Delete removes them and `visibleLimit` folds the rest into the overflow count. A removable group with three or more tags collapses to one count trigger such as `3 tags` through `MuesliTagGroupLogic.collapsesToCountTrigger` and `countTriggerLabel`. The count trigger opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names.
+**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style `tags` carries the ids, labels and optional symbols, and `onInsert` receives the chosen tag. In the removable style tags walk with the arrow keys, Delete removes them and `visibleLimit` folds the rest into the overflow count. A removable group with three or more tags collapses to one count trigger such as `3 tags` through `TranscriberTagGroupLogic.collapsesToCountTrigger` and `countTriggerLabel`. The count trigger opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names.
 
 **States.** Rest, hover, pressed, focused and disabled on each tag through the button style. The count trigger is a quiet button with the shared hover and pressed feedback. The group is static.
 
@@ -15,9 +15,9 @@ A titled group of tags in insert, removable or count-trigger style, from the ins
 - Use it for the placeholder groups of the Templates editor.
 - Use the removable style for the Dictionary tags cell and any later tag set with an add button.
 - Use the count trigger style when three or more tags would clip at a narrow or zoomed width.
-- Use `MuesliBadge` for a static tag and a filter chip for a toggled filter.
+- Use `TranscriberBadge` for a static tag and a filter chip for a toggled filter.
 
-Swift: `MuesliTagGroup(title:tags:onInsert:)`, `MuesliTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `MuesliTagGroup(tags:onOpen:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` in `form-parts.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `MuesliTagGroup(title:tags:onInsert:)`, `MuesliTagGroup(title:tags:style:
 
 ## Source
 
-- [`muesli-form-parts.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

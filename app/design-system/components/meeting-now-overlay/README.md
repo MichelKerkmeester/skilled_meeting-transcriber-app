@@ -13,7 +13,7 @@ The full-window Meeting now surface shown when a calendar meeting is due. Tier 2
 **Usage.**
 
 - Use `MeetingNowOverlay` for the due-meeting overlay hosted in the dashboard window.
-- Use `MuesliCallNotice` for floating call notices and `MuesliMenuTrigger` alone for a menu trigger.
+- Use `TranscriberCallNotice` for floating call notices and `TranscriberMenuTrigger` alone for a menu trigger.
 - Do not add a recording action to a modal overlay without a visible capture choice above it.
 
 Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`. Models: `MeetingNowLogic` and `MeetingNowMetrics` in `design-system/organisms/meeting-now-overlay.swift`.
@@ -26,4 +26,4 @@ Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:
 
 ## Source
 
-- [`meeting-now-overlay.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift)
+- [`meeting-now-overlay.swift`](../../../native/sources/native-app/design-system/organisms/meeting-now-overlay.swift)

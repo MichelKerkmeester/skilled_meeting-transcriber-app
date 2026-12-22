@@ -19,9 +19,9 @@ This scenario checks that sound played by another app reaches the meeting as sys
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access and the system audio permission are granted for muesli in System Settings.
+- Microphone access and the system audio permission are granted for Skilled Transcriber in System Settings.
 - Headphones are connected and selected as the sound output.
 - The fixture audio file holds Part B of the fixture script.
 - The fixture script is open and ready to read aloud.
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: the muesli window opens on the new meeting and the header shows **Stop**.
+- Step 3: the Skilled Transcriber window opens on the new meeting and the header shows **Stop**.
 - Step 5: the meeting keeps recording while the file plays.
 - Step 7: the transcript holds the words of Part A and a line with `four hundred and twenty tokens`.
 

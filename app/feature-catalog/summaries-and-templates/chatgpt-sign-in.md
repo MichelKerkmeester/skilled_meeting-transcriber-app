@@ -23,7 +23,7 @@ A user meets it in the "Account" row of the "Meeting summaries" section when Cha
 
 The "Sign in with ChatGPT" button calls `signIn`. The manager creates a PKCE verifier and challenge with `generatePKCE` and opens the authorization page in the browser with `buildAuthorizationURL`.
 
-muesli starts a local callback listener for the browser and stops waiting after `callbackTimeoutSeconds`. The authorization URL names `redirectURI` as the return address. muesli checks the returned state and sends the code through `exchangeCodeForTokens`. `CredentialFileMigration` stores the tokens in the Keychain. The browser shows "Signed in to muesli".
+Skilled Transcriber starts a local callback listener for the browser and stops waiting after `callbackTimeoutSeconds`. The authorization URL names `redirectURI` as the return address. Skilled Transcriber checks the returned state and sends the code through `exchangeCodeForTokens`. `CredentialFileMigration` stores the tokens in the Keychain. The browser shows "Signed in to Skilled Transcriber".
 
 `validAccessToken` refreshes a token that has expired or is about to expire. "Sign Out" calls `signOut` and deletes the stored tokens. The Settings account control selects ChatGPT as the summary backend after a successful sign-in. Signing out moves summaries to OpenAI.
 
@@ -35,15 +35,15 @@ muesli starts a local callback listener for the browser and stops waiting after 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chatgpt-auth-manager.swift` | Shared | line 35: ChatGPTAuthManager runs the sign-in, token refresh and sign-out |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Sign in with ChatGPT" and "Sign Out" controls in the "Account" row |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Starts the sign-in, selects ChatGPT as the backend and handles sign-out |
+| `native/sources/native-app/chatgpt-auth-manager.swift` | Shared | line 35: ChatGPTAuthManager runs the sign-in, token refresh and sign-out |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Sign in with ChatGPT" and "Sign Out" controls in the "Account" row |
+| `native/sources/native-app/controller.swift` | Handler | Starts the sign-in, selects ChatGPT as the backend and handles sign-out |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/chatgpt-auth-tests.swift` | Automated test | Checks PKCE, state, the authorization URL and account ID parsing |
+| `native/tests/transcriber-tests/chatgpt-auth-tests.swift` | Automated test | Checks PKCE, state, the authorization URL and account ID parsing |
 
 ---
 

@@ -35,19 +35,19 @@ Every row shows its "Heard as" and "Write as" cells as fields at rest, with "Sam
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 9: CustomWord holds the match word and the optional replacement |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | `DictionaryTableRow` edits both cells in place and the view saves each cell as it is left |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.applying` turns one saved cell into the entry to store |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | `DictionaryEditDraft` turns the fields into the entry to store |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `addCustomWord` and `updateCustomWord` store the entry |
-| `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | `merge` and `encode` keep replacements across import and export |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 9: CustomWord holds the match word and the optional replacement |
+| `native/sources/native-app/dictionary-view.swift` | Handler | `DictionaryTableRow` edits both cells in place and the view saves each cell as it is left |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.applying` turns one saved cell into the entry to store |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | `DictionaryEditDraft` turns the fields into the entry to store |
+| `native/sources/native-app/controller.swift` | Handler | `addCustomWord` and `updateCustomWord` store the entry |
+| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | `merge` and `encode` keep replacements across import and export |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/custom-word-matcher-tests.swift` | Automated test | Checks that a missing replacement uses the saved word |
-| `muesli-native/tests/muesli-tests/custom-word-dictionary-tests.swift` | Automated test | Checks the merge rules for a missing replacement and for an empty one |
+| `native/tests/transcriber-tests/custom-word-matcher-tests.swift` | Automated test | Checks that a missing replacement uses the saved word |
+| `native/tests/transcriber-tests/custom-word-dictionary-tests.swift` | Automated test | Checks the merge rules for a missing replacement and for an empty one |
 
 ---
 

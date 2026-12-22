@@ -19,7 +19,7 @@ def main():
         root = Path(directory)
         binary = root / "swift"
         log = root / "invocations"
-        (root / "muesli-test.metallib").write_bytes(b"fixture")
+        (root / "transcriber-test.metallib").write_bytes(b"fixture")
         binary.write_text("""#!/bin/bash
 if [[ "$1" == build ]]; then
   printf '%s\\n' "$FAKE_BIN_PATH"
@@ -38,7 +38,7 @@ exit 2
         binary.chmod(0o755)
         env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
                    FAKE_BIN_PATH=str(root), FAKE_SWIFT_LOG=str(log))
-        env.pop("MUESLI_SWIFTPM_SCRATCH_PATH", None)
+        env.pop("TRANSCRIBER_SWIFTPM_SCRATCH_PATH", None)
         result = subprocess.run(["python3", "scripts/diagnose_core_crash.py"], cwd=ROOT,
                                 env=env, capture_output=True, text=True, check=True)
         assert "Diagnostic store: exit status 1" in result.stdout, result.stdout

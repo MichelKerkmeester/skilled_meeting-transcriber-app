@@ -8,15 +8,15 @@ The one line-numbered text editor of the app: a trailing-aligned gutter of line 
 
 **States.** Rest, focused, typing and invalid. Focus is the shared accent ring outside the well, typing keeps native selection, undo, dictation and input methods, and invalid marks the one offending line and edge. Disabled is not a state of this component.
 
-**Keyboard and accessibility.** The native text editor keeps the text-area WAI-ARIA pattern: typing edits, arrows move the caret, Tab moves onward, and Escape stays with the owner. The gutter is hidden from VoiceOver, which reads the editor's accessibility label, the text and the invalid state from the notice that names the line and token. `MuesliLineNumberedEditorLogic` maps character offsets to one-based line numbers and line text.
+**Keyboard and accessibility.** The native text editor keeps the text-area WAI-ARIA pattern: typing edits, arrows move the caret, Tab moves onward, and Escape stays with the owner. The gutter is hidden from VoiceOver, which reads the editor's accessibility label, the text and the invalid state from the notice that names the line and token. `TranscriberLineNumberedEditorLogic` maps character offsets to one-based line numbers and line text.
 
 **Usage.**
 
-- Use `MuesliLineNumberedEditor` for the Templates Output layout editor and any multi-line source that needs line references.
-- Use `MuesliTextAreaChrome` for a plain multi-line field without line numbers.
-- Use `MuesliNotice` above it for the error message and its repair action.
+- Use `TranscriberLineNumberedEditor` for the Templates Output layout editor and any multi-line source that needs line references.
+- Use `TranscriberTextAreaChrome` for a plain multi-line field without line numbers.
+- Use `TranscriberNotice` above it for the error message and its repair action.
 
-Swift: `MuesliLineNumberedEditor(text:highlightedLine:minHeight:placeholder:accessibilityLabel:focusRequest:)` and `MuesliLineNumberedEditorLogic` in `design-system/molecules/muesli-line-numbered-editor.swift`.
+Swift: `TranscriberLineNumberedEditor(text:highlightedLine:minHeight:placeholder:accessibilityLabel:focusRequest:)` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/line-numbered-editor.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliLineNumberedEditor(text:highlightedLine:minHeight:placeholder:acce
 
 ## Source
 
-- [`muesli-line-numbered-editor.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-line-numbered-editor.swift)
+- [`line-numbered-editor.swift`](../../../native/sources/native-app/design-system/molecules/line-numbered-editor.swift)

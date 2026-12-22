@@ -19,7 +19,7 @@ This scenario checks the two word chip rows on the Insights screen, which count 
 Needs: recording, network-backend, api-key
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording exists in the library and its meeting shows **Completed**, so its transcript is stored.
 - A cloud meeting AI provider with a key is configured in settings, so **Chat** can answer.
 - A dictation exists that holds the word `lantern`.

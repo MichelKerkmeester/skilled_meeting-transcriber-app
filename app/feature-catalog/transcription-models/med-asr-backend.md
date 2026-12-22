@@ -35,21 +35,21 @@ The model is offered for dictation. Meeting model selection rejects MedASR becau
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/med-asr-backend.swift` | Shared | line 112: MedASRTranscriber requires the accepted terms, prepares the runtime and decodes windowed audio |
-| `muesli-native/sources/muesli-core/med-asr-license.swift` | Shared | Stores and checks the versioned terms acceptance record |
-| `muesli-native/sources/muesli-native-app/med-asr-terms-presentation.swift` | Handler | Shows the "MedASR terms" alert and records acceptance |
-| `muesli-native/sources/muesli-core/med-asr-model.swift` | Shared | Defines the model ID, window sizes and required files |
-| `muesli-native/sources/muesli-native-app/med-asr-frontend.swift` | Shared | Defines `MedASRAudioWindows` and `MedASRFormatting` |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Draws the "MedASR" card with the "Review terms" action |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `requestMedASRLicense` runs the terms alert before selection |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | Requires the terms before preparing MedASR and routes dictation |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Defines `BackendOption.medASR` |
+| `native/sources/native-app/med-asr-backend.swift` | Shared | line 112: MedASRTranscriber requires the accepted terms, prepares the runtime and decodes windowed audio |
+| `native/sources/transcriber-core/med-asr-license.swift` | Shared | Stores and checks the versioned terms acceptance record |
+| `native/sources/native-app/med-asr-terms-presentation.swift` | Handler | Shows the "MedASR terms" alert and records acceptance |
+| `native/sources/transcriber-core/med-asr-model.swift` | Shared | Defines the model ID, window sizes and required files |
+| `native/sources/native-app/med-asr-frontend.swift` | Shared | Defines `MedASRAudioWindows` and `MedASRFormatting` |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "MedASR" card with the "Review terms" action |
+| `native/sources/native-app/controller.swift` | Handler | `requestMedASRLicense` runs the terms alert before selection |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Requires the terms before preparing MedASR and routes dictation |
+| `native/sources/native-app/models.swift` | Shared | Defines `BackendOption.medASR` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/med-asr-tests.swift` | Automated test | Checks `MedASRTranscriber` preparation, `MedASRLicense` acceptance and the model plan |
+| `native/tests/transcriber-tests/med-asr-tests.swift` | Automated test | Checks `MedASRTranscriber` preparation, `MedASRLicense` acceptance and the model plan |
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks that the **Privacy** switch in the gray line of the Meeting
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
 - Feature ID: MUE-201
@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click **Meetings** again and check the gray line, because the notice is drawn only from the saved switch state.
 2. Turn the switch off and on again and compare the notice under the gray line.
-3. Quit and reopen muesli and check that the switch keeps its saved state.
+3. Quit and reopen Skilled Transcriber and check that the switch keeps its saved state.
 
 ---
 

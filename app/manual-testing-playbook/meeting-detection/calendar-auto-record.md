@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that **Auto-record calendar meetings** starts a meeting recording for a calendar event with a join link. The event is set to begin three minutes before the switch is turned on, because muesli still acts on an event up to ten minutes after its start, so a recording proves that late window works.
+This scenario checks that **Auto-record calendar meetings** starts a meeting recording for a calendar event with a join link. The event is set to begin three minutes before the switch is turned on, because Skilled Transcriber still acts on an event up to ten minutes after its start, so a recording proves that late window works.
 
 ---
 
@@ -19,27 +19,27 @@ This scenario checks that **Auto-record calendar meetings** starts a meeting rec
 Needs: calendar-event, model-download, permission, recording
 
 Preconditions:
-- Muesli is installed and open.
-- Calendar access is granted, so muesli can read the calendar that holds the fixture event.
+- Skilled Transcriber is installed and open.
+- Calendar access is granted, so Skilled Transcriber can read the calendar that holds the fixture event.
 - A meeting transcription model is downloaded and the **Final transcript** row in the **Transcription** section on the **Meetings** pane names a model instead of **No downloaded models**.
-- Microphone access is granted to muesli.
+- Microphone access is granted to Skilled Transcriber.
 - No browser call or meeting app is running and no meeting recording is running.
 - Any post-meeting hook or automatic export you have configured stays as it is and also acts on this recording.
 
 - Feature ID: MUE-073
 - Feature Name: Calendar auto-record
 - Scenario Objective: Turning on **Auto-record calendar meetings** starts a meeting recording for the fixture event that began three minutes earlier, with no confirmation panel in the way.
-- Exact Prompt: `I want muesli to start recording a calendar meeting by itself even when I open the app a few minutes late.`
+- Exact Prompt: `I want Skilled Transcriber to start recording a calendar meeting by itself even when I open the app a few minutes late.`
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings page's section navigation.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
 2. Read the **Auto-record calendar meetings** switch under **Recording** and note the value. It is off on a fresh install.
 3. In Calendar, create the fixture calendar event with a start three minutes ago, a length of 15 minutes and the link in the location field.
 4. Turn **Auto-record calendar meetings** on.
-5. Wait up to a minute, then open the muesli menu from the menu bar.
+5. Wait up to a minute, then open the Skilled Transcriber menu from the menu bar.
 6. Click **Meetings** in the sidebar and look at the top of the page.
-7. Run `muesli-cli meetings list --limit 5`.
+7. Run `transcriber-cli meetings list --limit 5`.
 
 ### Expected Signals
 
@@ -55,13 +55,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when a recording starts within a minute for an event that began three minutes earlier and the calendar title reaches the meeting list.
-- FAIL when no recording starts and no panel appears within two minutes for an event that began three minutes earlier. A panel titled **Confirm transcription** or **Meeting already active** means muesli saw a call or could not rule one out, so record `SKIP` with that blocker.
+- FAIL when no recording starts and no panel appears within two minutes for an event that began three minutes earlier. A panel titled **Confirm transcription** or **Meeting already active** means Skilled Transcriber saw a call or could not rule one out, so record `SKIP` with that blocker.
 
 ### Failure Triage
 
 1. Check the fixture event in Calendar. Its location field must still hold the link and its end time must still be ahead, because an event with no link or no time left is never recorded.
 2. Check the **Transcription** section on the **Meetings** pane. When no model is ready, a recording attempt shows an alert titled **Meeting failed to start**.
-3. Check that no call app and no browser tab with a call is running. A running call makes muesli ask first with a panel titled **Meeting already active**, and a refused power read makes it ask with **Confirm transcription**.
+3. Check that no call app and no browser tab with a call is running. A running call makes Skilled Transcriber ask first with a panel titled **Meeting already active**, and a refused power read makes it ask with **Confirm transcription**.
 
 ---
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: set **Auto-record calendar meetings** back to the value noted in step 2. Open the muesli menu and click **Stop Meeting Recording**. When the meeting has finished processing, open it on the **Meetings** page, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Then delete the fixture calendar event.
+- Undo: set **Auto-record calendar meetings** back to the value noted in step 2. Open the Skilled Transcriber menu and click **Stop Meeting Recording**. When the meeting has finished processing, open it on the **Meetings** page, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Then delete the fixture calendar event.
 
 ---
 

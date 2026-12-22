@@ -1,6 +1,6 @@
 ---
 title: "Summary retries"
-description: "The summary retries setting decides how often muesli runs a failed meeting summary again before it reports the error."
+description: "The summary retries setting decides how often Skilled Transcriber runs a failed meeting summary again before it reports the error."
 trigger_phrases:
   - "summary retries"
   - "meeting summary retries"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The summary retries setting decides how often muesli runs a failed meeting summary again before it reports the error.
+The summary retries setting decides how often Skilled Transcriber runs a failed meeting summary again before it reports the error.
 
 A user meets it as the "Summary retries" number field in the "Meeting notes" section of the "Meetings" pane of Settings. The field accepts zero retries, which turns automatic retries off.
 
@@ -35,15 +35,15 @@ The field shows `meetingSummaryRetryCount` after `MeetingSummaryRetryPolicy.clam
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 73: MeetingSummaryRetryPolicy decides which failures retry and how long to wait |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Stores the count and clamps it when the config is decoded |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Summary retries" number field |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 73: MeetingSummaryRetryPolicy decides which failures retry and how long to wait |
+| `native/sources/native-app/models.swift` | Shared | Stores the count and clamps it when the config is decoded |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Summary retries" number field |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks which failures retry, the retry counts and the log line |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks which failures retry, the retry counts and the log line |
 
 ---
 

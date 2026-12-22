@@ -1,6 +1,6 @@
 ---
 title: "Microphone activity detection"
-description: "muesli watches the default input device and reports when the microphone is running."
+description: "Skilled Transcriber watches the default input device and reports when the microphone is running."
 trigger_phrases:
   - "microphone activity detection"
   - "microphone in use"
@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-muesli watches the default input device and reports when the microphone is running.
+Skilled Transcriber watches the default input device and reports when the microphone is running.
 
 A person who speaks on a call meets it as one of the signals behind a detected meeting.
 
@@ -24,7 +24,7 @@ A person who speaks on a call meets it as one of the signals behind a detected m
 
 `CoreAudioMicrophoneActivityObserver` reads the device from `kAudioHardwarePropertyDefaultInputDevice`, adds a listener for `kAudioDevicePropertyDeviceIsRunningSomewhere` and reinstalls the listener when the default device changes. A failed registration of that listener is written to stderr and leaves `isActive` empty rather than false. `isMuted` is filled only when the observer is created with `observesMute`. `MicrophoneActivityMonitor` creates its observer without that flag.
 
-The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` drops the microphone while muesli is the app that owns it. `MeetingDetector` then needs a second signal, such as a calendar event, a frontmost app or a known meeting app, before it reports a meeting.
+The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` drops the microphone while Skilled Transcriber is the app that owns it. `MeetingDetector` then needs a second signal, such as a calendar event, a frontmost app or a known meeting app, before it reports a meeting.
 
 ---
 
@@ -34,15 +34,15 @@ The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` dr
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/microphone-activity-observer.swift` | Shared | line 18: MicrophoneActivityMonitor publishes the input device state |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the microphone signal that muesli owns |
-| `muesli-native/sources/muesli-native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector pairs the microphone with a second signal |
+| `native/sources/native-app/microphone-activity-observer.swift` | Shared | line 18: MicrophoneActivityMonitor publishes the input device state |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the microphone signal that Skilled Transcriber owns |
+| `native/sources/native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector pairs the microphone with a second signal |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/microphone-activity-monitor-tests.swift` | Automated test | Checks that listener work stays off the main actor and stops cleanly |
+| `native/tests/transcriber-tests/microphone-activity-monitor-tests.swift` | Automated test | Checks that listener work stays off the main actor and stops cleanly |
 
 ---
 

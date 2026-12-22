@@ -36,4 +36,4 @@ The probe reports through exit codes. A deadline result that does not match the 
 
 - [scripts README](../README.md) is the README of the folder above this one.
 - [architecture document](../../ARCHITECTURE.md) covers the app structure that the probe exercises.
-- The test gate command lives in section 3 of the [fork README](../../fork/README.md).
+- The test gate command lives in section 3 of the [maintenance README](../../maintenance/README.md).

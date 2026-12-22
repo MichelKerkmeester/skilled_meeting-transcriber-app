@@ -19,7 +19,7 @@ A template hands the summary model the sections the notes must follow, either as
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A ChatGPT account is signed in and the **Summary backend** row reads **ChatGPT**.
 - The fixture recording of the fixture script is in the library with its notes.
 - The name in the **Default template** row is noted before step 2.

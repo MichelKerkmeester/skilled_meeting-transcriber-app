@@ -13,10 +13,10 @@ A text-only secondary action with a 28 point target. Tier 1, a single component.
 **Usage.**
 
 - Use it for a small text action beside a message, such as Check again, Retry or Sign Out.
-- Use `MuesliButtonStyle(kind: .secondary)` for a bordered action and `MuesliButtonStyle(kind: .primary)` for the main action.
+- Use `TranscriberButtonStyle(kind: .secondary)` for a bordered action and `TranscriberButtonStyle(kind: .primary)` for the main action.
 - Keep the title to a short verb phrase.
 
-Swift: `MuesliTextButton(_:font:color:action:)` in `design-system/atoms/muesli-text-button.swift`.
+Swift: `TranscriberTextButton(_:font:color:action:)` in `design-system/atoms/text-button.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliTextButton(_:font:color:action:)` in `design-system/atoms/muesli-t
 
 ## Source
 
-- [`muesli-text-button.swift`](../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-text-button.swift)
+- [`text-button.swift`](../../../native/sources/native-app/design-system/atoms/text-button.swift)

@@ -13,7 +13,7 @@ The black Quill answer surface under the notch with a scrolling answer and a fix
 **Usage.**
 
 - Use `QuillAssistantView` for the answer panel shown under the notch.
-- Use `MuesliNotice` for non-answer status panels.
+- Use `TranscriberNotice` for non-answer status panels.
 - Do not hide New conversation behind an unlabelled glyph.
 
 Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)` in `design-system/organisms/quill-answer-panel.swift`. Models: `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `design-system/organisms/quill-answer-panel.swift`.
@@ -26,4 +26,4 @@ Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)`
 
 ## Source
 
-- [`quill-answer-panel.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/quill-answer-panel.swift)
+- [`quill-answer-panel.swift`](../../../native/sources/native-app/design-system/organisms/quill-answer-panel.swift)

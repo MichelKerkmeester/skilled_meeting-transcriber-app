@@ -19,7 +19,7 @@ This scenario checks Command-click marking, the bulk bar and the tag action that
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor` or `Kestrelite` and no word carries the tag `lantern`.
 
 - Feature ID: MUE-130
@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Dictionary** in the sidebar.
+1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Press Command-N, type `Velmoor` into the **New word** field and press Return.
 3. Press Command-N again, type `Kestrelite` into **New word** and press Return.
 4. Click the `Velmoor` row, then Command-click the `Kestrelite` row.

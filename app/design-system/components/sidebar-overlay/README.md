@@ -25,4 +25,4 @@ Swift: `DashboardSidebarOverlay(...)` in `dashboard-sidebar-overlay.swift`.
 
 ## Source
 
-- [`dashboard-sidebar-overlay.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/dashboard-sidebar-overlay.swift)
+- [`dashboard-sidebar-overlay.swift`](../../../native/sources/native-app/design-system/organisms/dashboard-sidebar-overlay.swift)

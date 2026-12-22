@@ -19,7 +19,7 @@ This scenario checks that a question typed in the Chat composer is sent, that a 
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording is in the library and its transcript is ready.
 - A meeting AI provider is connected and can answer a question from the chat window.
 

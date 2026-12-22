@@ -35,16 +35,16 @@ Only the first button records acceptance. It runs `license.accept()`, which writ
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/med-asr-terms-presentation.swift` | Handler | line 33: MedASRTermsPresentation builds the terms alert, records the answer and lays out the scroll view |
-| `muesli-native/sources/muesli-core/med-asr-license.swift` | Shared | line 9: MedASRLicense reads and writes the versioned acceptance record and returns the agreement text |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3415: requestMedASRLicense presents the alert and refreshes MedASRTermsState after acceptance |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Shows the "Review terms" button and asks for acceptance before a MedASR download |
+| `native/sources/native-app/med-asr-terms-presentation.swift` | Handler | line 33: MedASRTermsPresentation builds the terms alert, records the answer and lays out the scroll view |
+| `native/sources/transcriber-core/med-asr-license.swift` | Shared | line 9: MedASRLicense reads and writes the versioned acceptance record and returns the agreement text |
+| `native/sources/native-app/controller.swift` | Handler | line 3424: requestMedASRLicense presents the alert and refreshes MedASRTermsState after acceptance |
+| `native/sources/native-app/models-view.swift` | Handler | Shows the "Review terms" button and asks for acceptance before a MedASR download |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/med-asr-tests.swift` | Automated test | Suite "MedASR" checks the scroll view, the non-blocking answer and the acceptance snapshot |
+| `native/tests/transcriber-tests/med-asr-tests.swift` | Automated test | Suite "MedASR" checks the scroll view, the non-blocking answer and the acceptance snapshot |
 
 ---
 

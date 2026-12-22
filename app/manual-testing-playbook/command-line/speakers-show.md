@@ -19,9 +19,9 @@ This scenario checks that the show command lists the speaker labels of one fixtu
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
-- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
-- `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
+- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
+- `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - In the lane, **Remember voices** is on in **Settings** under **Meetings**, and it was on when the fixture meeting was imported.
 - In the lane, the library holds one completed meeting imported from the fixture audio file: press Command-K and choose **Import audio file…**. Part A and part B of that file are read by two different people, so its transcript shows **Speaker 1** and **Speaker 2**.
 - `Captain Teasel` and `Doctor Bramble` are people of that meeting, added in the lane with the people popover of the meeting page: **Edit people…** (Shift-Command-P), then **Add person**, then **Enter a name…**.
@@ -35,21 +35,21 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$D" --support-dir "$S"`.
-2. Run `muesli-cli meetings list --limit 1 --db-path "$D" --support-dir "$S"` and note the `id` of the only row.
-3. Run `muesli-cli speakers show <id> --db-path "$D" --support-dir "$S"` with the `id` from step 2.
-4. Run `muesli-cli speakers show 999999 --db-path "$D" --support-dir "$S"`.
-5. Run `muesli-cli speakers show 1 --db-path "$S/no-such-library.db" --support-dir "$S"`.
-6. Run `muesli-cli speakers show --db-path "$D" --support-dir "$S"`.
+1. Run `transcriber-cli info --db-path "$D" --support-dir "$S"`.
+2. Run `transcriber-cli meetings list --limit 1 --db-path "$D" --support-dir "$S"` and note the `id` of the only row.
+3. Run `transcriber-cli speakers show <id> --db-path "$D" --support-dir "$S"` with the `id` from step 2.
+4. Run `transcriber-cli speakers show 999999 --db-path "$D" --support-dir "$S"`.
+5. Run `transcriber-cli speakers show 1 --db-path "$S/no-such-library.db" --support-dir "$S"`.
+6. Run `transcriber-cli speakers show --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0 and the only row is the fixture meeting.
 - Step 3: exit status 0, `data.meetingID` is the `id` from step 2 and `data.labels` lists `Speaker 1` before `Speaker 2`, each with a `lineCount` above 0, `hasVoiceprint` set to `true`, `locked` set to `false` and no `name`. No value is a list of numbers, an address or a file path.
-- Step 4: exit status 3, `ok` is `false`, `command` reads `muesli-cli speakers show`, `error.code` is `not_found` and `error.message` reads `No meeting exists with id 999999.`
-- Step 5: exit status 5, `ok` is `false`, `command` reads `muesli-cli speakers show` and `error.code` is `database_unavailable`. No file named `no-such-library.db` appears in the lane folder.
-- Step 6: exit status 4, `ok` is `false`, `command` reads `muesli-cli speakers show`, `error.code` is `invalid_input` and `error.fix` reads ``Run `muesli-cli spec` for valid usage.``
+- Step 4: exit status 3, `ok` is `false`, `command` reads `transcriber-cli speakers show`, `error.code` is `not_found` and `error.message` reads `No meeting exists with id 999999.`
+- Step 5: exit status 5, `ok` is `false`, `command` reads `transcriber-cli speakers show` and `error.code` is `database_unavailable`. No file named `no-such-library.db` appears in the lane folder.
+- Step 6: exit status 4, `ok` is `false`, `command` reads `transcriber-cli speakers show`, `error.code` is `invalid_input` and `error.fix` reads ``Run `transcriber-cli spec` for valid usage.``
 
 ### Evidence
 

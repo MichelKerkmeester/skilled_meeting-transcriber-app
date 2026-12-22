@@ -21,7 +21,7 @@ You meet the feature in the "Suggestions" section of the "Dictionary" screen, wh
 
 ## 2. HOW IT WORKS
 
-You turn on "Dictionary suggestions" on the "Dictionary" screen. When macOS has not granted Accessibility access, the app shows the alert "Enable Accessibility?" with "Enable" and "Cancel". The switch stays off until the permission is granted. A pending request is settled at the next launch of muesli when the permission has been granted by then and the request is at most 24 hours old.
+You turn on "Dictionary suggestions" on the "Dictionary" screen. When macOS has not granted Accessibility access, the app shows the alert "Enable Accessibility?" with "Enable" and "Cancel". The switch stays off until the permission is granted. A pending request is settled at the next launch of Skilled Transcriber when the permission has been granted by then and the request is at most 24 hours old.
 
 ### The prompt
 
@@ -45,21 +45,21 @@ The suggestions row explains beside its label what turning suggestions on does (
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the suggestions description, combined VoiceOver label and value, and the empty dictionary shortcuts |
-| `muesli-native/sources/muesli-native-app/dictionary-suggestion-prompt-controller.swift` | Handler | line 11: DictionarySuggestionPromptController shows the floating card and runs its countdown |
-| `muesli-native/sources/muesli-native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
-| `muesli-native/sources/muesli-native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 580: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 5196: addDictionarySuggestion stores a suggestion and queues the prompt |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 1695: DictionarySuggestion carries the observed and replacement text |
+| `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the suggestions description, combined VoiceOver label and value, and the empty dictionary shortcuts |
+| `native/sources/native-app/dictionary-suggestion-prompt-controller.swift` | Handler | line 11: DictionarySuggestionPromptController shows the floating card and runs its countdown |
+| `native/sources/native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
+| `native/sources/native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 580: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
+| `native/sources/native-app/controller.swift` | Handler | line 5205: addDictionarySuggestion stores a suggestion and queues the prompt |
+| `native/sources/native-app/models.swift` | Shared | line 1693: DictionarySuggestion carries the observed and replacement text |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictionary-suggestion-prompt-controller-tests.swift` | Automated test | Checks the auto-dismiss decisions at timer fire and after the fade |
-| `muesli-native/tests/muesli-tests/dictionary-correction-detector-tests.swift` | Automated test | Checks which edit shapes become suggestions |
-| `muesli-native/tests/muesli-tests/dictionary-browser-tests.swift` | Automated test | Checks that an accepted suggestion gets an added date |
+| `native/tests/transcriber-tests/dictionary-suggestion-prompt-controller-tests.swift` | Automated test | Checks the auto-dismiss decisions at timer fire and after the fade |
+| `native/tests/transcriber-tests/dictionary-correction-detector-tests.swift` | Automated test | Checks which edit shapes become suggestions |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks that an accepted suggestion gets an added date |
 
 ---
 

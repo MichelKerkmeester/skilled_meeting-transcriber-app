@@ -35,17 +35,17 @@ The "Hands-Free Mode" section holds the `double_tap_dictation` switch. The setti
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2195: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
-| `muesli-native/sources/muesli-native-app/hotkey-monitor.swift` | Handler | Detects the second tap inside doubleTapWindow and runs the hands-free start and stop |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Applies enableDoubleTapDictation to the dictation, Quill and computer use monitors |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the `double_tap_dictation` switch with the label "Double tap dictation" |
-| `muesli-native/sources/muesli-native-app/shortcuts-view.swift` | Handler | Shows the "Hands-Free Mode" section with the double-tap switch |
+| `native/sources/native-app/models.swift` | Shared | line 2193: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
+| `native/sources/native-app/hotkey-monitor.swift` | Handler | Detects the second tap inside doubleTapWindow and runs the hands-free start and stop |
+| `native/sources/native-app/controller.swift` | Handler | Applies enableDoubleTapDictation to the dictation, Quill and computer use monitors |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `double_tap_dictation` switch with the label "Double tap dictation" |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Hands-Free Mode" section with the double-tap switch |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Covers the double-tap window, the hands-free lifecycle and the window guard for bare modifiers |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Covers the double-tap window, the hands-free lifecycle and the window guard for bare modifiers |
 
 ---
 

@@ -19,8 +19,8 @@ The cursor marker is the shared pointer cue for a computer use action. With the 
 Needs: network-backend, permission
 
 Preconditions:
-- muesli is installed and open.
-- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to muesli.
+- Skilled Transcriber is installed and open.
+- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
 - On **Shortcuts**, the **Computer Use Command** switch is on and its key is not your dictation key.
 - On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
@@ -30,7 +30,7 @@ Preconditions:
 - Feature ID: MUE-154
 - Feature Name: Cursor overlay
 - Scenario Objective: A run that clicks and types keeps the words and the stop control in the floating indicator while no marker bubble replaces them.
-- Exact Prompt: `I want to see where muesli is working, without losing the words I said or the button that stops it.`
+- Exact Prompt: `I want to see where Skilled Transcriber is working, without losing the words I said or the button that stops it.`
 
 ### Exact Command Sequence
 
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. If no action happens, click in the TextEdit body again and check that Accessibility is granted to muesli.
+1. If no action happens, click in the TextEdit body again and check that Accessibility is granted to Skilled Transcriber.
 2. If the run ends at once, check that the **Account** row in **Computer Use** shows **Signed in** and repeat.
 3. If a marker bubble appears only after the run ended, note the moment in the evidence and repeat the command once.
 

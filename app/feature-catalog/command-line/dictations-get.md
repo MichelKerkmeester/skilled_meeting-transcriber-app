@@ -3,13 +3,13 @@ title: "Get a dictation"
 description: "The dictations get command returns one dictation record, including its raw text, by ID."
 trigger_phrases:
   - "get a dictation"
-  - "muesli-cli dictations get"
+  - "transcriber-cli dictations get"
   - "full dictation record"
   - "dictation by id"
 version: 1.0.0.0
 ---
 
-# Get a dictation (muesli-cli dictations get)
+# Get a dictation (transcriber-cli dictations get)
 
 ## 1. OVERVIEW
 
@@ -21,7 +21,7 @@ A caller uses it after `dictations list` to read the transcript of one entry. Th
 
 ## 2. HOW IT WORKS
 
-The command takes the dictation ID as its argument. It calls `ensureDatabaseAvailable` first, so a missing database fails with `database_unavailable` and "No muesli database exists at the resolved path."
+The command takes the dictation ID as its argument. It calls `ensureDatabaseAvailable` first, so a missing database fails with `database_unavailable` and "No Skilled Transcriber database exists at the resolved path."
 
 `dictation` selects a row where `deleted_at` is null. An unknown or deleted ID fails with `not_found` and "No dictation exists with id ...". The success envelope carries a `DictationDetailPayload`.
 
@@ -35,15 +35,15 @@ The command takes the dictation ID as its argument. It calls `ensureDatabaseAvai
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 863: DictationsGetCommand declares the subcommand and prints the detail payload |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 128: dictation reads one dictation record by ID |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 879: DictationsGetCommand declares the subcommand and prints the detail payload |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 128: dictation reads one dictation record by ID |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/muesli-cli-tests.swift` | Automated test | Checks that `DictationDetailPayload` omits target app metadata from the encoded payload |
-| `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Reads a dictation back by ID, including the stored raw text |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | Checks that `DictationDetailPayload` omits target app metadata from the encoded payload |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Reads a dictation back by ID, including the stored raw text |
 
 ---
 

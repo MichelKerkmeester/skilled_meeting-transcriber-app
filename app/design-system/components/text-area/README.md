@@ -2,7 +2,7 @@
 
 The well of a multi-line field and of read-only text shown in its place, such as a template's instructions and output layout in the editor and in a starter's read-only detail. Tier 1, a view modifier.
 
-**Anatomy.** No content slots of its own. It wraps the content in the base surface at `cornerMedium` with the boxed `MuesliFieldStyle` edge, the same edge as a one-line field: `borderStrong` at rest, the accent focus ring while focused and the `destructiveText` edge when invalid. The native text view stays mounted inside the well.
+**Anatomy.** No content slots of its own. It wraps the content in the base surface at `cornerMedium` with the boxed `TranscriberFieldStyle` edge, the same edge as a one-line field: `borderStrong` at rest, the accent focus ring while focused and the `destructiveText` edge when invalid. The native text view stays mounted inside the well.
 
 **Variants and sizes.** One size, filling the width its column offers. The three edge states are the rest edge, the focus ring and the invalid edge. The content decides the height, from a small preview box to a tall editor.
 
@@ -13,10 +13,10 @@ The well of a multi-line field and of read-only text shown in its place, such as
 **Usage.**
 
 - Use it around a multi-line editor, its preview and read-only template copy.
-- Use `muesliField(_:value:isFocused:...)` for a one-line field.
-- Use `MuesliFormSectionHeader` for the label and help above the well.
+- Use `transcriberField(_:value:isFocused:...)` for a one-line field.
+- Use `TranscriberFormSectionHeader` for the label and help above the well.
 
-Swift: `MuesliTextAreaChrome` applied with `.muesliTextArea(isFocused:isInvalid:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:)` in `form-parts.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliTextAreaChrome` applied with `.muesliTextArea(isFocused:isInvalid:
 
 ## Source
 
-- [`muesli-form-parts.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

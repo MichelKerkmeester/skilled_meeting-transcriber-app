@@ -19,7 +19,7 @@ This scenario checks the threshold cell of a dictionary word and the small popov
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No word in the dictionary is spelled `Kestrelite`.
 
 - Feature ID: MUE-124

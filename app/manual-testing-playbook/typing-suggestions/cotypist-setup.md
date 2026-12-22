@@ -19,7 +19,7 @@ This scenario checks the first run of Cotypist on a Mac that does not have its i
 Needs: model-download
 
 Preconditions:
-- Muesli is open in a build that includes Cotypist.
+- Skilled Transcriber is open in a build that includes Cotypist.
 - The typeahead model is already downloaded.
 - **Typeahead suggestions** is off and the Cotypist input source is not in the input source list of System Settings.
 - TextEdit is open with an empty document.

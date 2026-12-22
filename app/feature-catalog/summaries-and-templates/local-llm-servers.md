@@ -35,16 +35,16 @@ The Ollama summary request uses `ollamaSummaryTimeout` and the title request use
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2245: ollamaURL declares the server address with its default |
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Sends notes to Ollama and LM Studio and builds the LM Studio endpoint |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Ollama URL" and "LM Studio URL" rows in the "Meeting summaries" section |
+| `native/sources/native-app/models.swift` | Shared | line 2243: ollamaURL declares the server address with its default |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Sends notes to Ollama and LM Studio and builds the LM Studio endpoint |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Ollama URL" and "LM Studio URL" rows in the "Meeting summaries" section |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the default `ollamaURL` and `lmStudioURL` values and rejects invalid URLs |
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks how `resolveLMStudioURL` builds a chat completions path |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default `ollamaURL` and `lmStudioURL` values and rejects invalid URLs |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks how `resolveLMStudioURL` builds a chat completions path |
 
 ---
 

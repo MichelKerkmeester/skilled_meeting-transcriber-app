@@ -8,12 +8,14 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/fork/**'
+      - 'scripts/checks/**'
+      - 'app/maintenance/**'
       - '.github/workflows/conversion-tools.yml'
   push:
     branches: [main]
     paths:
-      - 'app/fork/**'
+      - 'scripts/checks/**'
+      - 'app/maintenance/**'
       - '.github/workflows/conversion-tools.yml'
 
 permissions:
@@ -37,5 +39,5 @@ jobs:
           python-version: '3.12'
 
       - name: Run the conversion tool tests
-        working-directory: app/fork/conversion
+        working-directory: scripts/checks
         run: python3 -I -m unittest discover -p 'test_*.py'

@@ -23,7 +23,7 @@ The user meets this setup once, from the "Cotypist" section of Settings. macOS k
 
 ### The switch
 
-"Typeahead suggestions" is the switch. Setting it to "On" calls `setOn`, which downloads the selected model when it is missing and stores the input source in use. It then tries to select `inputModeID`. When that works the state is `on`. When it fails the state is `addingInputSource`, Muesli opens System Settings and shows a panel titled "Turn on Cotypist" beside the settings window.
+"Typeahead suggestions" is the switch. Setting it to "On" calls `setOn`, which downloads the selected model when it is missing and stores the input source in use. It then tries to select `inputModeID`. When that works the state is `on`. When it fails the state is `addingInputSource`, Skilled Transcriber opens System Settings and shows a panel titled "Turn on Cotypist" beside the settings window.
 
 The panel does not take focus, follows the settings window and closes when setup completes. `CotypistSetupGuideLayout` places it with `frame` on the right of the window, then on the left, then in the corner when neither side has room. `retrySelection` runs every `retryInterval`. The first success turns Cotypist on. After `reloginHintAfter` the panel warns that macOS can list a new input source only after a log out and back in. `giveUpAfter` ends the wait. Turning the switch off selects the previous input source or falls back to an ASCII-capable keyboard layout.
 
@@ -41,21 +41,21 @@ While the model is not ready the section shows its size or what went wrong, with
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/cotypist-setup.swift` | Handler | line 17: CotypistSetup selects the input source, retries the selection and downloads the model |
-| `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Handler | line 64: installInputSource copies the bundled helper and registers the copy |
-| `muesli-native/sources/muesli-native-app/cotypist-setup-guide-controller.swift` | Handler | line 12: CotypistSetupGuideLayout places the guide panel beside the System Settings page |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Draws the switch, the "Show setup guide" button and the model row |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Downloads, pauses and deletes the typeahead models in the model list |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares `cotypist_enabled` so the switch and voice share one validated setter |
-| `muesli-native/sources/muesli-native-app/cotypist-engine.swift` | Shared | Declares each `CotypistModel` with its revision, its files and `isDownloaded` |
-| `muesli-native/sources/muesli-core/model-download-coordinator.swift` | Shared | Downloads the model files and reports progress |
+| `native/sources/native-app/cotypist-setup.swift` | Handler | line 17: CotypistSetup selects the input source, retries the selection and downloads the model |
+| `native/sources/native-app/cotypist-service.swift` | Handler | line 64: installInputSource copies the bundled helper and registers the copy |
+| `native/sources/native-app/cotypist-setup-guide-controller.swift` | Handler | line 12: CotypistSetupGuideLayout places the guide panel beside the System Settings page |
+| `native/sources/native-app/settings-view.swift` | Handler | Draws the switch, the "Show setup guide" button and the model row |
+| `native/sources/native-app/models-view.swift` | Handler | Downloads, pauses and deletes the typeahead models in the model list |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares `cotypist_enabled` so the switch and voice share one validated setter |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | Declares each `CotypistModel` with its revision, its files and `isDownloaded` |
+| `native/sources/transcriber-core/model-download-coordinator.swift` | Shared | Downloads the model files and reports progress |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/cotypist-history-tests.swift` | Automated test | Checks that a build without the helper refuses the Cotypist settings the test lists and starts no download |
-| `muesli-native/tests/muesli-tests/cotypist-setup-guide-layout-tests.swift` | Automated test | Checks where the guide panel sits beside the settings window |
+| `native/tests/transcriber-tests/cotypist-history-tests.swift` | Automated test | Checks that a build without the helper refuses the Cotypist settings the test lists and starts no download |
+| `native/tests/transcriber-tests/cotypist-setup-guide-layout-tests.swift` | Automated test | Checks where the guide panel sits beside the settings window |
 
 ---
 

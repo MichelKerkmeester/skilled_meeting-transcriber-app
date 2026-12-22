@@ -35,15 +35,15 @@ The user can rescan with the "Refresh storage usage" button. When models are pre
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/local-storage-usage-view.swift` | Handler | line 8: LocalStorageUsageView renders the totals, bar and category rows |
-| `muesli-native/sources/muesli-core/local-storage-usage.swift` | Shared | line 22: scan walks the support directory and model roots and classifies sizes |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 709: generalSettingsPane hosts the Local storage section |
+| `native/sources/native-app/local-storage-usage-view.swift` | Handler | line 8: LocalStorageUsageView renders the totals, bar and category rows |
+| `native/sources/transcriber-core/local-storage-usage.swift` | Shared | line 22: scan walks the support directory and model roots and classifies sizes |
+| `native/sources/native-app/settings-view.swift` | Handler | line 709: generalSettingsPane hosts the Local storage section |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/local-storage-usage-tests.swift` | Automated test | Covers category mapping, link deduplication and missing folders |
+| `native/tests/transcriber-tests/local-storage-usage-tests.swift` | Automated test | Covers category mapping, link deduplication and missing folders |
 
 ---
 

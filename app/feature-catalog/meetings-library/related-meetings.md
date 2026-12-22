@@ -31,20 +31,20 @@ A user meets it in the right rail of the finished meeting page.
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 13: ContextRailModel derives related rows, chapter markers and talk time |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 213: MuesliContextRail renders the In folder section and its 44 point list rows |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | loadContextRail reads same-folder siblings and the shared people fallback |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2508: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
-| `muesli-native/sources/muesli-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |
+| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 13: ContextRailModel derives related rows, chapter markers and talk time |
+| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 213: TranscriberContextRail renders the In folder section and its 44 point list rows |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | loadContextRail reads same-folder siblings and the shared people fallback |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2507: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
+| `native/sources/native-app/controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
+| `native/sources/transcriber-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-participant-store-tests.swift` | Automated test | Checks that related meetings use stable identities and ignore removed participants |
-| `muesli-native/tests/muesli-tests/meeting-page-tests.swift` | Automated test | Checks the rail related rows, folder title and unfiled fallback |
+| `native/tests/transcriber-tests/meeting-participant-store-tests.swift` | Automated test | Checks that related meetings use stable identities and ignore removed participants |
+| `native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Checks the rail related rows, folder title and unfiled fallback |
 
 ---
 

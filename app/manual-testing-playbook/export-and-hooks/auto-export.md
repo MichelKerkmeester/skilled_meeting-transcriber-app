@@ -19,8 +19,8 @@ This scenario checks that automatic export writes a completed meeting to the cho
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is open.
-- Muesli has Microphone access in System Settings.
+- Skilled Transcriber is open.
+- Skilled Transcriber has Microphone access in System Settings.
 - A transcription model is downloaded and a fixture recording of the fixture script is in the library.
 - **Auto-export meetings** is off and no export folder is set for this run.
 
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Settings** in the sidebar.
+1. Open Skilled Transcriber and click **Settings** in the sidebar.
 2. Choose the **Meetings** tab in the Settings page's section navigation.
 3. Turn on **Auto-export meetings**, then check that **Content** reads **Notes** and **File format** reads **Markdown**.
 4. Click the folder button whose help text reads **Choose destination folder** and make a new empty folder named `lantern-exports` on your Desktop.
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example microphone access is denied for Muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example microphone access is denied for Skilled Transcriber.
 - Undo: turn off **Auto-export meetings**, click the x whose help text reads **Clear destination folder**, delete the `lantern-exports` folder with its files and delete the fixture recording.
 
 ---

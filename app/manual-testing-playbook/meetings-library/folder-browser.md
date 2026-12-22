@@ -21,7 +21,7 @@ Design wave check: at compact width the browser drops to one title-first list le
 Needs: none
 
 Preconditions:
-- Muesli is open on the Meetings page.
+- Skilled Transcriber is open on the Meetings page.
 - The library holds at least three folders, one of them with a subfolder and one with no meetings, and at least one meeting in no folder.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and sits in a folder.
 - The fixture meetings have people attached, at least one meeting with four or more people.

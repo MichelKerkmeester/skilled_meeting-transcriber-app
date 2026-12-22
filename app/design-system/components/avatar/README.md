@@ -16,7 +16,7 @@ A person's initials in a neutral Iron circle. Tier 1, a single component. Follow
 - Use `PeopleMonogram` for a larger People page monogram with its own size tokens.
 - Never use it as the only label for a person.
 
-Swift: `MuesliAvatar(name:size:fontSize:)` in `design-system/atoms/muesli-avatar.swift`.
+Swift: `TranscriberAvatar(name:size:fontSize:)` in `design-system/atoms/avatar.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliAvatar(name:size:fontSize:)` in `design-system/atoms/muesli-avatar
 
 ## Source
 
-- [`muesli-avatar.swift`](../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-avatar.swift)
+- [`avatar.swift`](../../../native/sources/native-app/design-system/atoms/avatar.swift)

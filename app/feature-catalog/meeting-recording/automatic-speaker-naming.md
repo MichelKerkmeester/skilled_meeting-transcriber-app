@@ -35,23 +35,23 @@ The labels "You", "Others", "Local speaker", "Multiple speakers" and "Unknown sp
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift` | Shared | line 32: SpeakerVoiceprintMatcher scores each label against the confirmed samples and returns no name, a suggestion or an automatic name |
-| `muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift` | Shared | line 105: `reservedLabels` holds the labels that are never named |
-| `muesli-native/sources/muesli-native-app/speaker-identity-capture.swift` | Shared | line 94: `thresholds(from:)` copies the floors and the margin from the app config into the matcher |
-| `muesli-native/sources/muesli-native-app/speaker-stop-naming.swift` | Shared | line 20: `captureThenName` runs the naming pass of a stopped meeting and renders the names into the transcript the summary reads |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | `personVoiceSamples` returns confirmed samples only. `writeSpeakerAssignment` leaves a locked row alone for an automatic write |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2489: `speakerSuggestSimilarity` holds the default suggest floor beside the other voice defaults |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Carries the "Name speakers automatically" switch with the setting id "speaker_auto_naming" |
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | line 144: `importAudioFile` names the labels of an import in the summary and stores the prints of the saved meeting |
+| `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 32: SpeakerVoiceprintMatcher scores each label against the confirmed samples and returns no name, a suggestion or an automatic name |
+| `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 105: `reservedLabels` holds the labels that are never named |
+| `native/sources/native-app/speaker-identity-capture.swift` | Shared | line 94: `thresholds(from:)` copies the floors and the margin from the app config into the matcher |
+| `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 20: `captureThenName` runs the naming pass of a stopped meeting and renders the names into the transcript the summary reads |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | `personVoiceSamples` returns confirmed samples only. `writeSpeakerAssignment` leaves a locked row alone for an automatic write |
+| `native/sources/native-app/models.swift` | Shared | line 2489: `speakerSuggestSimilarity` holds the default suggest floor beside the other voice defaults |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Carries the "Name speakers automatically" switch with the setting id "speaker_auto_naming" |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 144: `importAudioFile` names the labels of an import in the summary and stores the prints of the saved meeting |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-voiceprint-matcher-tests.swift` | Automated test | Names `SpeakerVoiceprintMatcher` and checks the suggest floor, the automatic floor, the margin, a rejection, a locked label, a reserved label and the one person per label rule |
-| `muesli-native/tests/muesli-tests/speaker-stop-naming-tests.swift` | Automated test | Names `SpeakerStopNaming` and checks the name a save applies, voice memory off, automatic naming off, a failing store and the import preview |
-| `muesli-native/tests/muesli-tests/speaker-capture-confirmed-sample-tests.swift` | Automated test | Checks that a capture keeps a confirmed sample on its label and stores the labels beside it |
-| `muesli-native/tests/muesli-tests/speaker-naming-rule-tests.swift` | Automated test | Checks the reserved local speaker label and the label reading of a transcript that carries carriage returns |
+| `native/tests/transcriber-tests/speaker-voiceprint-matcher-tests.swift` | Automated test | Names `SpeakerVoiceprintMatcher` and checks the suggest floor, the automatic floor, the margin, a rejection, a locked label, a reserved label and the one person per label rule |
+| `native/tests/transcriber-tests/speaker-stop-naming-tests.swift` | Automated test | Names `SpeakerStopNaming` and checks the name a save applies, voice memory off, automatic naming off, a failing store and the import preview |
+| `native/tests/transcriber-tests/speaker-capture-confirmed-sample-tests.swift` | Automated test | Checks that a capture keeps a confirmed sample on its label and stores the labels beside it |
+| `native/tests/transcriber-tests/speaker-naming-rule-tests.swift` | Automated test | Checks the reserved local speaker label and the label reading of a transcript that carries carriage returns |
 
 ---
 

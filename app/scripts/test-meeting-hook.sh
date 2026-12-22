@@ -10,7 +10,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   exit 1
 fi
 
-OUTPUT_DIR="${MUESLI_HOOK_TEST_DIR:-$HOME/Desktop/MuesliHookTest}"
+OUTPUT_DIR="${TRANSCRIBER_HOOK_TEST_DIR:-$HOME/Desktop/TranscriberHookTest}"
 mkdir -p "$OUTPUT_DIR"
 
 PAYLOAD_FILE="$(mktemp "$OUTPUT_DIR/payload.XXXXXX.json")"
@@ -36,14 +36,14 @@ if [[ -z "$MEETING_ID" ]]; then
   exit 1
 fi
 
-if [[ -x "/Applications/MuesliDev.app/Contents/MacOS/muesli-cli" ]]; then
-  CLI_BIN="/Applications/MuesliDev.app/Contents/MacOS/muesli-cli"
-elif [[ -x "/Applications/Skilled Transcriber.app/Contents/MacOS/muesli-cli" ]]; then
-  CLI_BIN="/Applications/Skilled Transcriber.app/Contents/MacOS/muesli-cli"
-elif command -v muesli-cli >/dev/null 2>&1; then
-  CLI_BIN="$(command -v muesli-cli)"
+if [[ -x "/Applications/TranscriberDev.app/Contents/MacOS/transcriber-cli" ]]; then
+  CLI_BIN="/Applications/TranscriberDev.app/Contents/MacOS/transcriber-cli"
+elif [[ -x "/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli" ]]; then
+  CLI_BIN="/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"
+elif command -v transcriber-cli >/dev/null 2>&1; then
+  CLI_BIN="$(command -v transcriber-cli)"
 else
-  echo "Could not find muesli-cli." >&2
+  echo "Could not find transcriber-cli." >&2
   exit 1
 fi
 

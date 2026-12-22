@@ -35,16 +35,16 @@ When the transcript is longer than the limit, the function keeps the start and t
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 253: transcriptCap cuts the transcript and counts the omitted characters |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2268: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
-| `muesli-native/sources/muesli-native-app/config-store.swift` | Shared | Reads and writes `config.json` |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 253: transcriptCap cuts the transcript and counts the omitted characters |
+| `native/sources/native-app/models.swift` | Shared | line 2266: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
+| `native/sources/native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks the head and tail split, the minimum limit, the marker count and the closing notice |
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks that the key round trips through the stored config |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the head and tail split, the minimum limit, the marker count and the closing notice |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that the key round trips through the stored config |
 
 ---
 

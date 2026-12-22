@@ -4,7 +4,7 @@ description: "The contributor and coding-agent map of Skilled Transcriber's loca
 trigger_phrases:
   - "database schema"
   - "Skilled Transcriber database"
-  - "muesli.db schema"
+  - "transcriber.db schema"
   - "sqlite tables and triggers"
   - "safe schema evolution"
 importance_tier: important
@@ -27,14 +27,14 @@ This document is the contributor and coding-agent map of Skilled Transcriber's l
 ### When to Use
 
 - Changing persistence, tables, triggers, migrations or serialization.
-- Answering what lives in `muesli.db` and what lives outside it.
+- Answering what lives in `transcriber.db` and what lives outside it.
 - Inspecting or evolving a user database safely.
 
 ### Key Sources
 
-- [`DictationStore.migrateIfNeeded()`](muesli-native/sources/muesli-core/dictation-store.swift): creates the schema and runs migrations.
-- [`MeetingChatSQL`](muesli-native/sources/muesli-core/meeting-chat-sql.swift): chat tables, triggers and deletion invariants.
-- [`MeetingVideoStore`](muesli-native/sources/muesli-core/meeting-video-store.swift): local meeting video rows and cleanup.
+- [`DictationStore.migrateIfNeeded()`](native/sources/transcriber-core/dictation-store.swift): creates the schema and runs migrations.
+- [`MeetingChatSQL`](native/sources/transcriber-core/meeting-chat-sql.swift): chat tables, triggers and deletion invariants.
+- [`MeetingVideoStore`](native/sources/transcriber-core/meeting-video-store.swift): local meeting video rows and cleanup.
 
 Retrieval initializes its FTS index lazily, and `importGranola` creates import provenance on demand. Update this guide whenever these schemas change.
 
@@ -42,15 +42,15 @@ Retrieval initializes its FTS index lazily, and `importGranola` creates import p
 
 ## 2. WHERE THE DATABASE LIVES
 
-The database filename is `muesli.db` inside the active app's Application
+The database filename is `transcriber.db` inside the active app's Application
 Support directory. Common locations are:
 
-- Stable: `~/Library/Application Support/Muesli/muesli.db`
-- Default development app: `~/Library/Application Support/MuesliDev/muesli.db`
-- Fixed development lanes: `MuesliDevA`, `MuesliDevB`, or `MuesliDevC` in the
+- Stable: `~/Library/Application Support/Skilled Transcriber/transcriber.db`
+- Default development app: `~/Library/Application Support/TranscriberDev/transcriber.db`
+- Fixed development lanes: `TranscriberDevA`, `TranscriberDevB`, or `TranscriberDevC` in the
   corresponding Application Support directory
 
-Use `muesli-cli info` to resolve the active database instead of assuming a path.
+Use `transcriber-cli info` to resolve the active database instead of assuming a path.
 Do not edit a user's database directly while Skilled Transcriber is running.
 
 ### Feature-discovery preferences outside SQLite
@@ -90,13 +90,13 @@ Dismissed apps remain available through Add App.
 ### Analytics preference outside SQLite
 
 The fork sends no network analytics. Earlier builds stored the opt-out in
-bundle-local UserDefaults keys `muesli.disableAnonymousAnalytics` and
-`muesli.analyticsConsentGeneration`; the current build no longer reads or writes
+bundle-local UserDefaults keys `transcriber.disableAnonymousAnalytics` and
+`transcriber.analyticsConsentGeneration`; the current build no longer reads or writes
 them. They are not AppConfig, SQLite, CloudKit, history, export or CLI fields.
 
 ### Privacy mode and ephemeral activity
 
-The bundle-local UserDefaults flag `muesli.privateMode` defaults to false and is
+The bundle-local UserDefaults flag `transcriber.privateMode` defaults to false and is
 owned by `ContentPrivacy`. Enabling
 immediately revokes earlier session tokens. Writes admitted before the switch
 can finish in the background. Turning the flag off never makes a private
@@ -128,7 +128,7 @@ counts.
 ### Local word analytics checkpoint outside SQLite
 
 `DictationWordAnalytics` owns `analytics-word-count.json` beside the active
-`muesli.db`. Version 1 stores only a baseline-attempted flag, local consent
+`transcriber.db`. Version 1 stores only a baseline-attempted flag, local consent
 generation, UTC day number and pending word count. It is not synced, exported,
 or exposed through the CLI. Atomic writes run on a utility queue. Corrupt,
 unknown-version or unwritable checkpoints fail closed. Retain this file when
@@ -166,7 +166,7 @@ leaves the legacy copy intact for retry; new secret saves never fall back to
 plaintext. Existing valid Keychain data takes precedence over stale files.
 Credential writes fail visibly rather than silently losing a new key. These
 credentials are local-only, not SQLite rows, CloudKit fields, chat exports or
-telemetry. See [credential storage](../references/app/credential-storage.md).
+telemetry. See [credential storage](../sk-cli--skilled-transcriber/references/app/credential-storage.md).
 Failed config credential reads leave the stored item unmodified: an existing
 item must be successfully hydrated before a later save may replace or clear it.
 Observer reads cannot hydrate the owner's save baseline. The standalone CLI reads stored
@@ -234,7 +234,7 @@ discard, or history clearing; no automatic expiry is implied.
 
 ### Appearance preferences outside SQLite
 
-muesli is always dark. An older configuration may still carry `dark_mode`,
+Skilled Transcriber is always dark. An older configuration may still carry `dark_mode`,
 `follow_system_appearance` or `ultra_dark_appearance`; the decoder ignores
 them and the next save drops them. An older build that reads a newer config
 finds no `dark_mode` and falls back to its default, Dark. Nothing about
@@ -242,13 +242,13 @@ appearance is synced.
 
 ### Model license acknowledgements outside SQLite
 
-`MedASRLicense` owns `~/Library/Application Support/Muesli/ModelLicenses/medasr.json`,
+`MedASRLicense` owns `~/Library/Application Support/Skilled Transcriber/ModelLicenses/medasr.json`,
 a per-Mac-user record shared by the app and CLI, including dev lanes. It contains
 only a terms `version` and an ISO-8601 `acceptedAt` date. Missing, malformed or
 unrecognized versions require explicit acceptance again. Removing model weights
 preserves this acknowledgement. It is local-only and does not enter SQLite,
 CloudKit, telemetry, transcripts or exports. Complete terms ship as resources;
-see [MedASR setup](../references/app/medasr.md).
+see [MedASR setup](../sk-cli--skilled-transcriber/references/app/medasr.md).
 
 ---
 
@@ -491,7 +491,7 @@ There are no new SQLite columns, sync fields, telemetry or exported tool payload
 
 A thread is independent of a meeting: one meeting can have multiple chats, and a
 chat can use multiple meetings. All chat tables are local-only. The full harness
-and context-budget policy is documented in [meeting chat architecture](../references/app/meeting-chat-architecture.md).
+and context-budget policy is documented in [meeting chat architecture](../sk-cli--skilled-transcriber/references/app/meeting-chat-architecture.md).
 
 | Table | Purpose and constraints |
 |---|---|
@@ -693,7 +693,7 @@ treated as the authoritative source for dictation or meeting history.
 
 ---
 
-## 6. WHAT IS NOT STORED IN `muesli.db`
+## 6. WHAT IS NOT STORED IN `transcriber.db`
 
 - Downloaded ASR and language-model weights
 - Audio recordings and waveform cache files
@@ -738,7 +738,7 @@ One removal is already recorded here. The first launch after the screen-capture
 and screen-recording features were removed runs a one-time cleanup: it
 permanently deletes their two data folders under the support directory, named
 in `changelog/v0.1.1.0.md`, and drops their feature-only tables and indexes
-from `muesli.db`. The cleanup never moves anything to the Trash, keeps no
+from `transcriber.db`. The cleanup never moves anything to the Trash, keeps no
 backup, records that it ran and never fails the launch. A database that has not
 launched since still holds the old tables on disk, and nothing reads them.
 
@@ -753,9 +753,9 @@ an offline snapshot, use SQLite's backup API to capture a consistent database
 Alternatively quit the relevant app before copying it. Inspect the snapshot:
 
 ```bash
-sqlite3 -readonly "/path/to/copied-muesli.db" '.tables'
-sqlite3 -readonly "/path/to/copied-muesli.db" '.schema meetings'
-sqlite3 -readonly "/path/to/copied-muesli.db" 'PRAGMA quick_check; PRAGMA foreign_key_check;'
+sqlite3 -readonly "/path/to/copied-transcriber.db" '.tables'
+sqlite3 -readonly "/path/to/copied-transcriber.db" '.schema meetings'
+sqlite3 -readonly "/path/to/copied-transcriber.db" 'PRAGMA quick_check; PRAGMA foreign_key_check;'
 ```
 
 Use normal store APIs for mutations. Direct SQL writes bypass sync bookkeeping,
@@ -771,7 +771,7 @@ AppConfig, SQLite, CloudKit, exports or CLI output.
 
 ### Global search
 
-`GlobalSearchIndex` lazily installs a local, rebuildable index in `muesli.db`
+`GlobalSearchIndex` lazily installs a local, rebuildable index in `transcriber.db`
 on the first query that requests main-database content. It does not change source ownership,
 CloudKit serialization, exports, or meeting-agent retrieval scope.
 
@@ -889,13 +889,13 @@ text preview to the system clipboard at the user's request.
 
 ### Shared history task access (no additional history tables)
 
-`MuesliHistoryAccess` and `MuesliHistoryReader` are shared by app history tasks and
-`muesli-cli history sample/read`. They reuse existing source tables, not a copied history database. `MuesliHistorySource` preserves the existing
+`TranscriberHistoryAccess` and `TranscriberHistoryReader` are shared by app history tasks and
+`transcriber-cli history sample/read`. They reuse existing source tables, not a copied history database. `TranscriberHistorySource` preserves the existing
 history object's JSON keys and kind values; its revision includes the entire
 source text even when the returned text is truncated at 16 KB. CLI consumers must
 honor `textIsTruncated` and the packet's explicit partial-coverage notice.
 
-Versioned task definitions live in code (`MuesliHistoryTask`/`MuesliHistorySkill`),
+Versioned task definitions live in code (`TranscriberHistoryTask`/`TranscriberHistorySkill`),
 not in SQLite. Resume work, Project brief and Follow-ups invoked in Chat use ordinary
 persisted chat turns, history and evidence dependencies; they add no separate
 task-results table or CloudKit field. App/CLI sampling selects the same bounded source set and uses the same

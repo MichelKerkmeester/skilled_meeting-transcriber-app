@@ -37,17 +37,17 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
-| `muesli-native/sources/muesli-native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 865: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
+| `native/sources/native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 865: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
+| `native/sources/native-app/controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
+| `native/sources/native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Exercises filter availability, date filtering, sorting, invalid dates, the title filter and the empty state actions |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Exercises filter availability, date filtering, sorting, invalid dates, the title filter and the empty state actions |
 
 ---
 

@@ -13,9 +13,9 @@ The underlined tab row of a page header or pane. Tier 1, a single component. Fol
 **Usage.**
 
 - Use it for in-page tabs such as a Settings pane or the chat inspector.
-- Use `MuesliToolbarTabs` for the Settings page section navigation.
+- Use `TranscriberToolbarTabs` for the Settings page section navigation.
 
-Swift: `MuesliUnderlineTabs(options:selection:title:shortcut:)` in `muesli-underline-tabs.swift`.
+Swift: `TranscriberUnderlineTabs(options:selection:title:shortcut:)` in `underline-tabs.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliUnderlineTabs(options:selection:title:shortcut:)` in `muesli-under
 
 ## Source
 
-- [`muesli-underline-tabs.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-underline-tabs.swift)
+- [`underline-tabs.swift`](../../../native/sources/native-app/design-system/molecules/underline-tabs.swift)

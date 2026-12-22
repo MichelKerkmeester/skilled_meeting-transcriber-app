@@ -42,7 +42,7 @@ Preconditions:
 - Step 3: a save panel opens for a PNG file named after the app, activity and period. No share sheet opens.
 - Step 4: the file saves and **Saved image** appears in the action bar.
 - Step 5: the file is a PNG of 1200 by 630 points showing the range label, the period totals, the current and all-time streaks, aggregate app names and numbered anonymous meeting type ranks with no template names, and no transcript, person name, meeting title or email address.
-- Step 6: the action panel opens through MuesliActionPanel and **Copied summary** appears after Copy summary.
+- Step 6: the action panel opens through TranscriberActionPanel and **Copied summary** appears after Copy summary.
 
 ### Evidence
 

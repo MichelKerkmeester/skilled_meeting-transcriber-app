@@ -19,8 +19,8 @@ This scenario checks that a Whisper variant installs and becomes the model that 
 Needs: recording, permission, model-download
 
 Preconditions:
-- Muesli finished its first-run setup and is open.
-- Muesli holds the Microphone permission. Grant System Audio Recording too if Muesli asks for it when the meeting starts.
+- Skilled Transcriber finished its first-run setup and is open.
+- Skilled Transcriber holds the Microphone permission. Grant System Audio Recording too if Skilled Transcriber asks for it when the meeting starts.
 - Whisper Small Multilingual is not downloaded on this Mac.
 - Live captions are off. In Settings → **Meetings** the **Live transcript model** row reads **Off**.
 - The Mac has a working internet connection and about 250 MB of free disk space.
@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Muesli has no Microphone permission, so the meeting records no audio.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Skilled Transcriber has no Microphone permission, so the meeting records no audio.
 - Undo: delete the meeting this run recorded and any export file it produced. Delete the dictionary word `Velmoor` and set **Final transcript** back to the model you noted in step 4. Then open **Models**, click the **Whisper** row, choose **Whisper Small Multilingual** in the **Variant** menu of the pane, click **Delete** in the pane and confirm **Delete**.
 
 ---

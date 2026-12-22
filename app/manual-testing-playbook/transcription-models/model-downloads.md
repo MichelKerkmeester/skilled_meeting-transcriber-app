@@ -19,7 +19,7 @@ This scenario checks the progress a model card reports while its files arrive. I
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No model download and no model delete is running.
 - Whisper Medium English is not downloaded on this Mac.
 - The Mac has a working internet connection and about 1.5 GB of free disk space.

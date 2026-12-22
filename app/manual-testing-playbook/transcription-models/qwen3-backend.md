@@ -19,7 +19,7 @@ This scenario checks the Qwen3 ASR model listed under the **Dictation · Experim
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open on macOS 15 or later.
+- Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - The **Qwen3 ASR** row under **Dictation · Experimental** offers **Download** in its pane.
 - The **Language** menu on that card shows **Auto-detect**.
@@ -39,7 +39,7 @@ Preconditions:
 3. Open the **Language** menu in the pane, read its entries and close it.
 4. Click **Download** in the pane and wait until the row's chip changes.
 5. Click **Set Active**.
-6. Run `muesli-cli transcribe ~/fixture-audio.m4a --model qwen3-asr --format json`.
+6. Run `transcriber-cli transcribe ~/fixture-audio.m4a --model qwen3-asr --format json`.
 
 ### Expected Signals
 

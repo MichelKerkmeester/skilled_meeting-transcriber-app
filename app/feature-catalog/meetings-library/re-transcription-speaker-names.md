@@ -35,21 +35,21 @@ With voice memory off a confirmed name still follows its voice to the new label.
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/speaker-retranscription-naming.swift` | Handler | line 17: SpeakerRetranscriptionNaming plans the new rows before the summary and applies them once the transcript is saved |
-| `muesli-native/sources/muesli-native-app/speaker-retranscription-remap.swift` | Shared | line 11: SpeakerRetranscriptionRemap derives the rows from the voices of the new pass instead of its labels |
-| `muesli-native/sources/muesli-native-app/meeting-dropped-speaker-names-view.swift` | Handler | line 136: MeetingDroppedSpeakerNamesList draws each unmatched person with the "Assign to…" menu and the dismiss button |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 261: droppedSpeakerNames holds the model the transcript view reads |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs the plan after diarization and again after the transcript and the notes are saved |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | Reads the unmatched people of a meeting and deletes one when the user dismisses it |
+| `native/sources/native-app/speaker-retranscription-naming.swift` | Handler | line 17: SpeakerRetranscriptionNaming plans the new rows before the summary and applies them once the transcript is saved |
+| `native/sources/native-app/speaker-retranscription-remap.swift` | Shared | line 11: SpeakerRetranscriptionRemap derives the rows from the voices of the new pass instead of its labels |
+| `native/sources/native-app/meeting-dropped-speaker-names-view.swift` | Handler | line 136: MeetingDroppedSpeakerNamesList draws each unmatched person with the "Assign to…" menu and the dismiss button |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 260: droppedSpeakerNames holds the model the transcript view reads |
+| `native/sources/native-app/controller.swift` | Handler | Runs the plan after diarization and again after the transcript and the notes are saved |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | Reads the unmatched people of a meeting and deletes one when the user dismisses it |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-retranscription-tests.swift` | Automated test | Checks a confirmed name that follows its voice to a renumbered label, a name that becomes a suggestion, a dropped name, a rejection that follows its voice and the cleared names of a failed plan |
-| `muesli-native/tests/muesli-tests/speaker-retranscription-record-tests.swift` | Automated test | Checks the list of dropped people, the dismissal, the merge that moves an entry and that no voice data reaches the model |
-| `muesli-native/tests/muesli-tests/speaker-dropped-name-record-tests.swift` | Automated test | Checks that a re-transcription records a dropped confirmed name and that naming that person clears the entry |
-| `muesli-native/tests/muesli-tests/speaker-dropped-name-option-tests.swift` | Automated test | Checks which labels the "Assign to…" menu offers and that a name a label already carries is never overwritten |
+| `native/tests/transcriber-tests/speaker-retranscription-tests.swift` | Automated test | Checks a confirmed name that follows its voice to a renumbered label, a name that becomes a suggestion, a dropped name, a rejection that follows its voice and the cleared names of a failed plan |
+| `native/tests/transcriber-tests/speaker-retranscription-record-tests.swift` | Automated test | Checks the list of dropped people, the dismissal, the merge that moves an entry and that no voice data reaches the model |
+| `native/tests/transcriber-tests/speaker-dropped-name-record-tests.swift` | Automated test | Checks that a re-transcription records a dropped confirmed name and that naming that person clears the entry |
+| `native/tests/transcriber-tests/speaker-dropped-name-option-tests.swift` | Automated test | Checks which labels the "Assign to…" menu offers and that a name a label already carries is never overwritten |
 
 ---
 

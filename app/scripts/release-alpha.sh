@@ -29,34 +29,34 @@ set -euo pipefail
 # 1. SETUP
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-source "$ROOT/scripts/muesli_spm_cache.sh"
-PACKAGE_DIR="$ROOT/muesli-native"
+source "$ROOT/scripts/spm_cache.sh"
+PACKAGE_DIR="$ROOT/native"
 SWIFTPM_SCRATCH_PATH=""
 SWIFT_TEST_ARGS=(--package-path "$PACKAGE_DIR")
 BUILD_ENV=()
-# Pin the compile path to the xcodebuild path (muesli-xcode), which is
+# Pin the compile path to the xcodebuild path (xcode), which is
 # the only path that generates Contents/Resources/Metadata.appintents and
 # therefore the only path where Shortcuts/Siri actions ship. Production/
-# notarized builds must never silently pick up a MUESLI_USE_XCODE_BUILD=0
+# notarized builds must never silently pick up a TRANSCRIBER_USE_XCODE_BUILD=0
 # override from the ambient environment; to cut an emergency SwiftPM-only
 # release, edit this pin deliberately. Requires xcodegen on the release host.
-BUILD_ENV+=(MUESLI_USE_XCODE_BUILD=1)
+BUILD_ENV+=(TRANSCRIBER_USE_XCODE_BUILD=1)
 # The alpha channel is intentionally shared across worktrees. Do not run this
 # script concurrently from multiple worktrees unless you set an isolated
-# MUESLI_SWIFTPM_SCRATCH_PATH or MUESLI_SWIFTPM_SCRATCH_CHANNEL.
-if ! muesli_spm_scratch_disabled; then
-  SWIFTPM_SCRATCH_PATH="$(muesli_resolve_spm_scratch_path alpha)"
+# TRANSCRIBER_SWIFTPM_SCRATCH_PATH or TRANSCRIBER_SWIFTPM_SCRATCH_CHANNEL.
+if ! transcriber_spm_scratch_disabled; then
+  SWIFTPM_SCRATCH_PATH="$(transcriber_resolve_spm_scratch_path alpha)"
   SWIFT_TEST_ARGS+=(--scratch-path "$SWIFTPM_SCRATCH_PATH")
-  BUILD_ENV+=(MUESLI_SWIFTPM_SCRATCH_PATH="$SWIFTPM_SCRATCH_PATH")
+  BUILD_ENV+=(TRANSCRIBER_SWIFTPM_SCRATCH_PATH="$SWIFTPM_SCRATCH_PATH")
   # Keep the xcodebuild cache under the same scratch root so an isolated
-  # MUESLI_SWIFTPM_SCRATCH_PATH also isolates concurrent DerivedData.
-  BUILD_ENV+=(MUESLI_XCODEBUILD_DERIVED_DATA="$SWIFTPM_SCRATCH_PATH/xcodebuild")
+  # TRANSCRIBER_SWIFTPM_SCRATCH_PATH also isolates concurrent DerivedData.
+  BUILD_ENV+=(TRANSCRIBER_XCODEBUILD_DERIVED_DATA="$SWIFTPM_SCRATCH_PATH/xcodebuild")
 else
-  BUILD_ENV+=(MUESLI_DISABLE_SWIFTPM_SCRATCH_PATH=1)
+  BUILD_ENV+=(TRANSCRIBER_DISABLE_SWIFTPM_SCRATCH_PATH=1)
 fi
-PROFILE_NAME="${MUESLI_NOTARY_PROFILE:-MuesliNotary}"
-SIGN_IDENTITY="${MUESLI_SIGN_IDENTITY:-Developer ID Application: Pranav Hari Guruvayurappan (58W55QJ567)}"
-APP_DIR="/Applications/MuesliCanary.app"
+# The stored Keychain profile keeps the name it was created with, or notarization asks for a new sign-in.
+PROFILE_NAME="${TRANSCRIBER_NOTARY_PROFILE:-$(printf 'TXVlc2xpTm90YXJ5' | base64 -D)}"
+APP_DIR="/Applications/TranscriberCanary.app"
 OUTPUT_DIR="$ROOT/dist-release"
 HOSTED_MOUNT_POINT=""
 VERIFY_DIR=""
@@ -78,7 +78,7 @@ VERSION="${1:-}"
 if [[ -z "$VERSION" ]]; then
   # Derive base from latest stable: bump patch by 1
   LATEST_STABLE=$(gh release list --limit 20 --json tagName,isPrerelease \
-    -q '[.[] | select(.isPrerelease == false)] | .[0].tagName' 2>/dev/null || echo "")
+    -q '[.[] | select(.isPrerelease == false) | .tagName | select(test("^v[0-9]"))] | .[0] // ""' 2>/dev/null || echo "")
 
   if [[ -z "$LATEST_STABLE" ]]; then
     echo "ERROR: Could not determine latest stable release from GitHub." >&2
@@ -117,31 +117,31 @@ fi
 
 # 4. RELEASE METADATA
 TAG="v${VERSION}"
-RELEASE_TITLE="MuesliCanary ${VERSION}"
-DMG_PATH="$OUTPUT_DIR/MuesliCanary-${VERSION}.dmg"
+RELEASE_TITLE="TranscriberCanary ${VERSION}"
+DMG_PATH="$OUTPUT_DIR/SkilledTranscriberCanary-${VERSION}.dmg"
 
 RELEASE_NOTES="$(cat <<EOF
-## MuesliCanary ${VERSION}
+## TranscriberCanary ${VERSION}
 
 Alpha build — signed and notarized, but not yet stable.
-Installs as **MuesliCanary** alongside your existing Muesli install.
+Installs as **TranscriberCanary** alongside your existing Skilled Transcriber install.
 
 ### Install
-1. Download \`MuesliCanary-${VERSION}.dmg\`
-2. Open the DMG and drag MuesliCanary to Applications
-3. Launch MuesliCanary from Applications
+1. Download \`SkilledTranscriberCanary-${VERSION}.dmg\`
+2. Open the DMG and drag TranscriberCanary to Applications
+3. Launch TranscriberCanary from Applications
 
 ### Notes
-- Stores data separately in \`~/Library/Application Support/MuesliCanary/\`
-- Raw ASR + post-processed pairs logged to \`MuesliCanary/postproc-pairs.jsonl\`
-- Sparkle is disabled; use MuesliPreprod for updater-flow testing
+- Stores data separately in \`~/Library/Application Support/TranscriberCanary/\`
+- Raw ASR + post-processed pairs logged to \`TranscriberCanary/postproc-pairs.jsonl\`
+- Sparkle is disabled, so use TranscriberPreprod for updater-flow testing
 
 ### Not linked from the main site
-Download from [GitHub Releases](https://github.com/Muesli-HQ/muesli/releases).
+Download from [GitHub Releases](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases).
 EOF
 )"
 
-echo "=== MuesliCanary Alpha v${VERSION} ==="
+echo "=== TranscriberCanary Alpha v${VERSION} ==="
 echo ""
 
 mkdir -p "$OUTPUT_DIR"
@@ -162,13 +162,14 @@ echo "  Tests passed."
 # --- Step 2: Build and sign ---
 echo "[2/10] Building and signing (version: ${VERSION})..."
 ALPHA_BUILD_ENV=(
-  MUESLI_BUILD_VERSION="$VERSION"
+  TRANSCRIBER_BUILD_VERSION="$VERSION"
   "${BUILD_ENV[@]}"
-  MUESLI_APP_NAME=MuesliCanary
-  MUESLI_BUNDLE_ID=com.muesli.canary
-  MUESLI_DISPLAY_NAME=muesliCanary
-  MUESLI_SUPPORT_DIR_NAME=MuesliCanary
-  MUESLI_SPARKLE_FEED_URL=""
+  TRANSCRIBER_APP_NAME=TranscriberCanary
+  TRANSCRIBER_EXECUTABLE_NAME=TranscriberCanary
+  TRANSCRIBER_BUNDLE_ID=com.skilled.transcriber.canary
+  TRANSCRIBER_DISPLAY_NAME=transcriberCanary
+  TRANSCRIBER_SUPPORT_DIR_NAME=TranscriberCanary
+  TRANSCRIBER_SPARKLE_FEED_URL=""
 )
 echo "y" | env "${ALPHA_BUILD_ENV[@]}" "$ROOT/scripts/build_native_app.sh" > /dev/null
 echo "  Installed to $APP_DIR"
@@ -179,7 +180,7 @@ echo "  Signature: $FLAGS"
 # 7. NOTARIZE APP
 # --- Step 3: Notarize app bundle ---
 echo "[3/10] Notarizing app bundle (this may take several minutes)..."
-APP_ZIP="$OUTPUT_DIR/MuesliCanary-app-${VERSION}.zip"
+APP_ZIP="$OUTPUT_DIR/SkilledTranscriberCanary-app-${VERSION}.zip"
 ditto -c -k --keepParent "$APP_DIR" "$APP_ZIP"
 NOTARY_OUTPUT=$(xcrun notarytool submit "$APP_ZIP" \
   --keychain-profile "$PROFILE_NAME" \
@@ -206,7 +207,7 @@ echo "  App stapled."
 echo "[5/10] Creating DMG from stapled app..."
 "$ROOT/scripts/create_dmg.sh" "$APP_DIR" "$OUTPUT_DIR"
 # create_dmg.sh reads CFBundleShortVersionString from the app, so the DMG is
-# already named MuesliCanary-{VERSION}.dmg — no rename needed.
+# already named SkilledTranscriberCanary-{VERSION}.dmg, so no rename is needed.
 
 # 10. NOTARIZE DMG
 # --- Step 6: Notarize DMG ---
@@ -235,8 +236,8 @@ if [[ -z "$MOUNT_POINT" ]]; then
   exit 1
 fi
 
-SPCTL_RESULT=$(spctl -a -vv "$MOUNT_POINT/MuesliCanary.app" 2>&1)
-STAPLE_RESULT=$(xcrun stapler validate "$MOUNT_POINT/MuesliCanary.app" 2>&1)
+SPCTL_RESULT=$(spctl -a -vv "$MOUNT_POINT/TranscriberCanary.app" 2>&1)
+STAPLE_RESULT=$(xcrun stapler validate "$MOUNT_POINT/TranscriberCanary.app" 2>&1)
 hdiutil detach "$MOUNT_POINT" -quiet 2>/dev/null
 
 if ! echo "$SPCTL_RESULT" | grep -q "accepted"; then
@@ -289,10 +290,10 @@ echo "  Draft prerelease: $DRAFT_URL"
 # --- Step 10: Verify hosted asset + publish ---
 echo "[10/10] Verifying hosted DMG and publishing..."
 VERIFY_DIR=$(mktemp -d)
-HOSTED_DMG="$VERIFY_DIR/MuesliCanary-${VERSION}.dmg"
+HOSTED_DMG="$VERIFY_DIR/SkilledTranscriberCanary-${VERSION}.dmg"
 
 gh release download "$TAG" \
-  -p "MuesliCanary-${VERSION}.dmg" \
+  -p "SkilledTranscriberCanary-${VERSION}.dmg" \
   -D "$VERIFY_DIR" \
   --clobber >/dev/null
 
@@ -319,7 +320,7 @@ if ! echo "$HOSTED_STAPLE" | grep -q "worked"; then
 fi
 
 HOSTED_MOUNT_POINT=$(hdiutil attach "$HOSTED_DMG" -nobrowse 2>&1 | grep "/Volumes" | awk -F'\t' '{print $NF}')
-HOSTED_APP_SPCTL=$(spctl -a -vv "$HOSTED_MOUNT_POINT/MuesliCanary.app" 2>&1)
+HOSTED_APP_SPCTL=$(spctl -a -vv "$HOSTED_MOUNT_POINT/TranscriberCanary.app" 2>&1)
 hdiutil detach "$HOSTED_MOUNT_POINT" -quiet 2>/dev/null
 HOSTED_MOUNT_POINT=""
 

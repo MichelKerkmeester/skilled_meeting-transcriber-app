@@ -17,7 +17,7 @@ This entry names the microphone bleed filter for the playbook label `meeting-rec
 
 ## 2. HOW IT WORKS
 
-`MicrophoneBleedFilter.filter` drops a microphone sentence when its word trigrams match the system route in a padded window at or above the overlap threshold, with a four-word floor. `TranscriptFormatter` caps every line at 600 characters and 90 seconds. `MeetingTranscriptRepair` and `muesli-cli meetings repair-transcript` repair a stored transcript after a backup with a dry run, refusal guards and a compare-and-swap write.
+`MicrophoneBleedFilter.filter` drops a microphone sentence when its word trigrams match the system route in a padded window at or above the overlap threshold, with a four-word floor. `TranscriptFormatter` caps every line at 600 characters and 90 seconds. `MeetingTranscriptRepair` and `transcriber-cli meetings repair-transcript` repair a stored transcript after a backup with a dry run, refusal guards and a compare-and-swap write.
 
 ---
 
@@ -27,13 +27,13 @@ This entry names the microphone bleed filter for the playbook label `meeting-rec
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/microphone-bleed-filter.swift` | Shared | line 8: BleedFilterConfiguration holds the switch, threshold, padding and word floor |
+| `native/sources/native-app/microphone-bleed-filter.swift` | Shared | line 8: BleedFilterConfiguration holds the switch, threshold, padding and word floor |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/microphone-bleed-filter-tests.swift` | Automated test | Checks the filter fixture, boundary, word floor and time window |
+| `native/tests/transcriber-tests/microphone-bleed-filter-tests.swift` | Automated test | Checks the filter fixture, boundary, word floor and time window |
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks the transcript side of a finished meeting: speaker gutter t
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and it is finished. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - That meeting was never summarized, so it has no written notes of its own.
 - One more meeting in the library holds typed notes and no transcript.
@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click **Transcript** again, since the page keeps whichever segment you choose once the notes segment is opened.
 2. Read the last line of the text in the editor, since a stray colon turns the words before it into a speaker label.
-3. Quit and reopen Muesli and open the row again, since an old page can show the text from the previous visit.
+3. Quit and reopen Skilled Transcriber and open the row again, since an old page can show the text from the previous visit.
 
 ---
 

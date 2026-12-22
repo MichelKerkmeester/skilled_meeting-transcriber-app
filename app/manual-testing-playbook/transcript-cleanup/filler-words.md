@@ -19,8 +19,8 @@ This scenario dictates a sentence with several spoken fillers and checks the ins
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli has Microphone and Accessibility access.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber has Microphone and Accessibility access.
 - **AI transcript cleanup** is off and no **App formatting** rule exists for the app you dictate into, so only the recognizer and the filler filter shape the text.
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.

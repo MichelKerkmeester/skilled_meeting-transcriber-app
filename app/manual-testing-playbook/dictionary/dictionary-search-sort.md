@@ -19,7 +19,7 @@ This scenario checks that the bar above the word list searches words and replace
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor` or `Kestrelite` and no other word or replacement contains `lantern`.
 - The Dictionary screen shows no active filter and the filter chip reads **All words**.
 
@@ -30,7 +30,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Dictionary** in the sidebar.
+1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Press Command-N, type `Velmoor` into the **New word** field, press Tab, type `lantern` into the **Write as** field and press Return.
 3. Type `Kestrelite` into **New word**, which kept the caret, press Tab, type `lantern frame` into **Write as**, press Return and then Escape.
 4. Type `lantern` into the search field at the top of the page.

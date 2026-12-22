@@ -24,31 +24,31 @@ Quit Dev C normally, then run:
   ./scripts/dev-dictation-fault.sh clear
     Launch normally with simulations disabled.
 
-Debug com.muesli.dev.c only. Each fault fires once per launch. No dictation is
+Debug com.skilled.transcriber.dev.c only. Each fault fires once per launch. No dictation is
 started automatically. Fault signals stay local.
 EOF
     exit 0 ;;
   *) echo 'Choose mic-startup, streaming, or clear; use --help for instructions.' >&2; exit 2 ;;
 esac
-app=/Applications/MuesliDevC.app
+app=/Applications/TranscriberDevC.app
 python3 - "$app" <<'PY'
 import mmap, pathlib, plistlib, sys
 app=pathlib.Path(sys.argv[1])
 with (app/'Contents/Info.plist').open('rb') as f: info=plistlib.load(f)
-if info.get('CFBundleIdentifier')!='com.muesli.dev.c':
+if info.get('CFBundleIdentifier')!='com.skilled.transcriber.dev.c':
     sys.exit('This helper requires the isolated Dev C app.')
-with (app/'Contents/MacOS/MuesliDevC').open('rb') as f:
+with (app/'Contents/MacOS/TranscriberDevC').open('rb') as f:
     with mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as binary:
-        if binary.find(b'MUESLI_DEV_DICTATION_FAULT')<0 or binary.find(b'dictation.microphone.startup.warning')<0:
+        if binary.find(b'TRANSCRIBER_DEV_DICTATION_FAULT')<0 or binary.find(b'dictation.microphone.startup.warning')<0:
             sys.exit('Rebuild Debug Dev C with the warning-only fault hooks before using this helper.')
 PY
-if pgrep -f '^/Applications/MuesliDevC\.app/Contents/MacOS/MuesliDevC' >/dev/null; then
+if pgrep -f '^/Applications/TranscriberDevC\.app/Contents/MacOS/TranscriberDevC' >/dev/null; then
   echo 'Quit Dev C normally first, then rerun this command. Existing data is kept.' >&2
   exit 1
 fi
 value="$mode"
 [[ "$mode" != clear ]] || value=""
-open --env "MUESLI_DEV_DICTATION_FAULT=$value" -a "$app"
+open --env "TRANSCRIBER_DEV_DICTATION_FAULT=$value" -a "$app"
 if [[ "$mode" == clear ]]; then
   echo 'Dev C launched with simulations disabled.'
 else

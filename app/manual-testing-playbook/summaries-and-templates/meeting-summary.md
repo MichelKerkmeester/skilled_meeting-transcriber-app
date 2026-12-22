@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a finished meeting recording is turned into markdown notes by the chosen model and that the meeting shows those notes under **Notes**. It also checks the output limit that **Meeting summaries** offers for the summary. Two more behaviours in this build, a capped transcript notice and a notes language, need settings that no muesli screen shows, so they stay untested.
+This scenario checks that a finished meeting recording is turned into markdown notes by the chosen model and that the meeting shows those notes under **Notes**. It also checks the output limit that **Meeting summaries** offers for the summary. Two more behaviours in this build, a capped transcript notice and a notes language, need settings that no Skilled Transcriber screen shows, so they stay untested.
 
 ---
 
@@ -19,8 +19,8 @@ This scenario checks that a finished meeting recording is turned into markdown n
 Needs: recording, model-download, network-backend, api-key, permission
 
 Preconditions:
-- Muesli is installed and open and no meeting is recording.
-- Microphone access is granted to muesli in System Settings.
+- Skilled Transcriber is installed and open and no meeting is recording.
+- Microphone access is granted to Skilled Transcriber in System Settings.
 - A meeting transcription model is downloaded and selected in Settings → **Meetings** → **Transcription**.
 - In **Meeting summaries**, the **Summary backend** reads **OpenAI** and its **API Key** row holds a working key.
 - A post-meeting hook or an automatic export, if either is configured, also acts on the fixture recording. Leave both settings as they are.

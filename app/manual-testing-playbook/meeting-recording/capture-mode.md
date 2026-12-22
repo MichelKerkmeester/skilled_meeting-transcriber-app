@@ -19,9 +19,9 @@ This scenario checks that a meeting's capture mode can be picked from the Up nex
 Needs: recording, model-download, permission, calendar-event
 
 Preconditions:
-- Muesli is installed and open on **Meetings**.
+- Skilled Transcriber is installed and open on **Meetings**.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - Calendar access is granted and today has an invented event with a meeting link that starts within the hour.
 - **Settings > Meetings > Recording > Capture mode** is **Automatic**.
 - The fixture script is open and ready to read aloud.

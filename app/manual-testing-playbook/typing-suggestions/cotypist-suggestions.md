@@ -19,7 +19,7 @@ This scenario checks that a suggestion appears as grey text after the caret whil
 Needs: model-download
 
 Preconditions:
-- Muesli is open in a build that includes Cotypist, so the **Cotypist** section shows in Settings.
+- Skilled Transcriber is open in a build that includes Cotypist, so the **Cotypist** section shows in Settings.
 - **Typeahead suggestions** is on and its typeahead model is downloaded.
 - **Suggestion length** is **Up to a sentence** and **How often to suggest** is **Balanced**.
 - TextEdit is open with an empty document.
@@ -32,12 +32,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
+1. Open Skilled Transcriber, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
 2. Switch to TextEdit, click in the document and type `The lanterns hang on the north path ` with a space at the end.
 3. Wait two seconds, then press Tab once.
 4. Type `We keep the Kestrelite frames and `, wait for the grey text, then press Option-Right once.
 5. Type the letter `s` and wait a moment.
-6. Open Muesli, click **Meetings** in the sidebar and set the scope menu beside the search field, which shows **All meetings**, to **Cotypist** under **Activity**.
+6. Open Skilled Transcriber, click **Meetings** in the sidebar and set the scope menu beside the search field, which shows **All meetings**, to **Cotypist** under **Activity**.
 
 ### Expected Signals
 

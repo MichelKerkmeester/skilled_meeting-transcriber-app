@@ -1,0 +1,1 @@
+../../../native/sources/native-app/design-system/organisms/person-card.swift

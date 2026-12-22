@@ -13,9 +13,9 @@ A slider that picks one of a small list of named steps, with an optional unset s
 **Usage.**
 
 - Use it for a small ordered choice such as model capability or creativity.
-- Use `MuesliSlider` for a continuous value.
+- Use `TranscriberSlider` for a continuous value.
 
-Swift: `MuesliSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `muesli-stepped-slider.swift`.
+Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `stepped-slider.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` i
 
 ## Source
 
-- [`muesli-stepped-slider.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stepped-slider.swift)
+- [`stepped-slider.swift`](../../../native/sources/native-app/design-system/molecules/stepped-slider.swift)

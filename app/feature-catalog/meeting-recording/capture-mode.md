@@ -36,24 +36,24 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-capture-mode-switch.swift` | Component | line 150: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
-| `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 621: timeLine puts the control at the end of a card's time line |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9685: setCaptureMode keeps an event's choice; line 1325: setActiveMeetingCaptureMode switches the live meeting |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1176: liveCaptureMode feeds the recording bar and the page state |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2280: liveCaptureMode feeds the header control and the recording tag |
-| `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 157: MeetingCaptureModeSwitch draws the control |
-| `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 75: captureModeMenuEntries builds the Record as section |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 574: setCaptureMode switches the tap and writes the boundary |
-| `muesli-native/sources/muesli-core/meeting-capture-mode.swift` | Shared | line 12: MeetingCaptureMode, its default and its ledger |
+| `native/sources/native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
+| `native/sources/native-app/design-system/molecules/capture-mode-switch.swift` | Component | line 150: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 621: timeLine puts the control at the end of a card's time line |
+| `native/sources/native-app/controller.swift` | Handler | line 9716: setCaptureMode keeps an event's choice; line 1328: setActiveMeetingCaptureMode switches the live meeting |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1175: liveCaptureMode feeds the recording bar and the page state |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2279: liveCaptureMode feeds the header control and the recording tag |
+| `native/sources/native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 157: MeetingCaptureModeSwitch draws the control |
+| `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 75: captureModeMenuEntries builds the Record as section |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 574: setCaptureMode switches the tap and writes the boundary |
+| `native/sources/transcriber-core/meeting-capture-mode.swift` | Shared | line 12: MeetingCaptureMode, its default and its ledger |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-capture-mode-control-tests.swift` | Automated test | Checks the switch state, the refused-switch readback, the event resolution, the header summary, Command-L, the action items, the panel zones and the notification menu |
-| `muesli-native/tests/muesli-tests/meeting-capture-mode-tests.swift` | Automated test | Checks the link rule, the default, the per-event memory and the ledger |
+| `native/tests/transcriber-tests/meeting-capture-mode-control-tests.swift` | Automated test | Checks the switch state, the refused-switch readback, the event resolution, the header summary, Command-L, the action items, the panel zones and the notification menu |
+| `native/tests/transcriber-tests/meeting-capture-mode-tests.swift` | Automated test | Checks the link rule, the default, the per-event memory and the ledger |
 
 ---
 

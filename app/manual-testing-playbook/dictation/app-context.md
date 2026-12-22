@@ -19,9 +19,9 @@ This scenario checks that turning on App context lets a dictation read the app y
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Microphone and Accessibility are granted to muesli in System Settings.
-- Screen Recording is not granted to muesli and muesli was restarted after that state was set.
+- Skilled Transcriber is installed and open.
+- Microphone and Accessibility are granted to Skilled Transcriber in System Settings.
+- Screen Recording is not granted to Skilled Transcriber and Skilled Transcriber was restarted after that state was set.
 - The **AI transcript cleanup** switch is on in the **Dictations** pane of **Settings**.
 - A local dictation model is downloaded from **Models**.
 - The **Privacy** switch on the **Meetings** page is off.
@@ -30,7 +30,7 @@ Preconditions:
 - Feature ID: MUE-014
 - Feature Name: App context for dictation
 - Scenario Objective: With App context on, a dictation into TextEdit stores TextEdit and the line typed before the cursor as its app context.
-- Exact Prompt: `I want muesli to use the text already on screen in the app I am dictating into.`
+- Exact Prompt: `I want Skilled Transcriber to use the text already on screen in the app I am dictating into.`
 
 ### Exact Command Sequence
 
@@ -40,7 +40,7 @@ Preconditions:
 4. Read the **Screen OCR context** row.
 5. Open TextEdit, type `The Lantern Orchard budget is ready.` and leave the caret at the end of the line.
 6. Start a dictation with your dictation shortcut, say `Velmoor lanterns` and stop it.
-7. In Terminal run `muesli-cli dictations list --limit 1`.
+7. In Terminal run `transcriber-cli dictations list --limit 1`.
 
 ### Expected Signals
 
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click once inside the TextEdit document before you start the dictation so the caret sits in the text.
-2. Check that Accessibility is still granted to muesli in System Settings.
+2. Check that Accessibility is still granted to Skilled Transcriber in System Settings.
 3. Check that **AI transcript cleanup** is still on, then repeat the dictation.
 
 ---

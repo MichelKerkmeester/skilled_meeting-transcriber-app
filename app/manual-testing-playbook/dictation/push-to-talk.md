@@ -19,11 +19,11 @@ This scenario checks the hold gesture of the dictation shortcut in another app. 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli was set up so that dictation goes to the frontmost app and not to a voice note.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber was set up so that dictation goes to the frontmost app and not to a voice note.
 - The fixture script from the root playbook is at hand to read aloud.
 - A local dictation model is downloaded and selected in **Dictations**.
-- Microphone, Accessibility and Input Monitoring are granted to muesli.
+- Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 - The switch in the **Dictation** section of **Shortcuts** is on.
 - The **Recording mode** menu shows **Hold to talk** and the shortcut badge shows `Right ⌥`.
 

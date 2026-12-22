@@ -19,13 +19,13 @@ This scenario checks that a dry run of remove-person predicts the removal of a p
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a copy of a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
+- Run this scenario only against a copy of a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
 - In the lane, the library holds one completed meeting imported from the fixture audio file: press Command-K and choose **Import audio file…**.
 - `Captain Teasel` is a person of that meeting, added in the lane with the people popover of the meeting page: **Edit people…** (Shift-Command-P), then **Add person**, then **Enter a name…**. No other person in the lane is called `Captain Teasel`.
 - `Ada Synthetic` was added to that meeting the same way and then removed from it with the remove button in its **People** row, so she is a person of the library with no place in any meeting.
 - No meeting records and no model download runs in the lane. Quit the lane app before the copy is made, so the copy holds every write.
-- In one Terminal window, `D` holds the path of the lane's library file. Type `D=`, drag the library file of the lane folder, the file whose name ends in `.db` and that is not a backup, and press Return. Then run `T=$(mktemp -d)`, then `for f in "$D" "$D-wal" "$D-shm"; do [ -e "$f" ] && cp "$f" "$T/"; done` and then `C="$T/$(basename "$D")"`. `C` is the copy. Every `muesli-cli` step carries `--db-path "$C" --support-dir "$T"`, and no step runs without them, so no step reads or writes the lane's own library.
-- `muesli-cli speakers --help` lists `remove-person`, so the installed tool has the command.
+- In one Terminal window, `D` holds the path of the lane's library file. Type `D=`, drag the library file of the lane folder, the file whose name ends in `.db` and that is not a backup, and press Return. Then run `T=$(mktemp -d)`, then `for f in "$D" "$D-wal" "$D-shm"; do [ -e "$f" ] && cp "$f" "$T/"; done` and then `C="$T/$(basename "$D")"`. `C` is the copy. Every `transcriber-cli` step carries `--db-path "$C" --support-dir "$T"`, and no step runs without them, so no step reads or writes the lane's own library.
+- `transcriber-cli speakers --help` lists `remove-person`, so the installed tool has the command.
 - The real removal runs only after the dry run printed what this scenario expects.
 
 - Feature ID: MUE-243
@@ -35,25 +35,25 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$C" --support-dir "$T"`.
-2. Run `muesli-cli meetings list --limit 1 --db-path "$C" --support-dir "$T"` and note the `id` of the only row.
-3. Run `muesli-cli speakers people --query "Ada" --db-path "$C" --support-dir "$T"`.
+1. Run `transcriber-cli info --db-path "$C" --support-dir "$T"`.
+2. Run `transcriber-cli meetings list --limit 1 --db-path "$C" --support-dir "$T"` and note the `id` of the only row.
+3. Run `transcriber-cli speakers people --query "Ada" --db-path "$C" --support-dir "$T"`.
 4. Run `shasum "$C"` and note the checksum.
-5. Run `muesli-cli speakers remove-person "Ada Synthetic" --dry-run --db-path "$C" --support-dir "$T"`.
+5. Run `transcriber-cli speakers remove-person "Ada Synthetic" --dry-run --db-path "$C" --support-dir "$T"`.
 6. Run `shasum "$C"` again.
-7. Run `muesli-cli speakers remove-person "Captain Teasel" --db-path "$C" --support-dir "$T"`.
+7. Run `transcriber-cli speakers remove-person "Captain Teasel" --db-path "$C" --support-dir "$T"`.
 8. Run `shasum "$C"` again.
-9. Run `muesli-cli speakers remove-person "Ada Synthetic" --db-path "$C" --support-dir "$T"`.
-10. Run `muesli-cli speakers remove-person "Ada Synthetic" --dry-run --db-path "$C" --support-dir "$T"`.
-11. Run `muesli-cli speakers people --query "Capt" --db-path "$C" --support-dir "$T"`.
+9. Run `transcriber-cli speakers remove-person "Ada Synthetic" --db-path "$C" --support-dir "$T"`.
+10. Run `transcriber-cli speakers remove-person "Ada Synthetic" --dry-run --db-path "$C" --support-dir "$T"`.
+11. Run `transcriber-cli speakers people --query "Capt" --db-path "$C" --support-dir "$T"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `databasePath` is the path of `C`. Stop here if it names the folder of your own Muesli or the lane folder.
+- Step 1: exit status 0, `databaseExists` is `true` and `databasePath` is the path of `C`. Stop here if it names the folder of your own Skilled Transcriber or the lane folder.
 - Step 3: exit status 0 and `data` is empty, because `speakers people` lists only people with a place in a meeting.
 - Step 5: exit status 0, `ok` is `true`, `action` is `remove-person`, `dryRun` is `true`, `changed` is `true`, `removedPerson.name` is `Ada Synthetic` with a `personID` that starts with `person:`, `nameIsIdentifier` is `false`, `identifiersRemoved` holds one row with `kind` `typedName` and `count` 1, `undo` is `null` and `undoNote` starts with `No command brings back a removed person`.
 - Step 6: the checksum equals the one of step 4.
-- Step 7: exit status 4, `ok` is `false`, `command` reads `muesli-cli speakers remove-person`, `error.code` is `invalid_input` and `error.message` starts with `Person person:` and holds `is still in use, so nothing was removed:` and `meetingPeople`, followed by the meeting id of step 2 in brackets. The fix starts with `Remove them from the people of meeting` and the same id. Nothing the command printed holds `Captain Teasel`.
+- Step 7: exit status 4, `ok` is `false`, `command` reads `transcriber-cli speakers remove-person`, `error.code` is `invalid_input` and `error.message` starts with `Person person:` and holds `is still in use, so nothing was removed:` and `meetingPeople`, followed by the meeting id of step 2 in brackets. The fix starts with `Remove them from the people of meeting` and the same id. Nothing the command printed holds `Captain Teasel`.
 - Step 8: the checksum equals the one of step 4.
 - Step 9: exit status 0, `dryRun` is `false`, `removedPerson` and `identifiersRemoved` read as in step 5 and `undo` is `null`.
 - Step 10: exit status 3, `error.code` is `not_found` and `error.message` reads `No person is called "Ada Synthetic".`
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 1. Run step 1 again. If `databasePath` is not the path of `C`, the variables point at the wrong file: set `C` and `T` again before any other step.
 2. When step 5 exits 4 and names `meetingPeople`, `Ada Synthetic` is still in the meeting's people. Remove her in the lane, quit it and make the copy again.
 3. When step 5 exits 4 with `More than one person is called`, an earlier run left a second `Ada Synthetic`. Pass the id the message lists for the one with no place in a meeting.
-4. Run `muesli-cli speakers --help`. When it does not list `remove-person`, the installed tool predates it.
+4. Run `transcriber-cli speakers --help`. When it does not list `remove-person`, the installed tool predates it.
 
 ---
 

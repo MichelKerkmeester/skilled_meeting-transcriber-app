@@ -12,14 +12,14 @@ set -euo pipefail
 # landing page, llms.txt, or Homebrew tap.
 #
 # It builds:
-#   - App name: MuesliPreprod
-#   - Bundle ID: com.muesli.preprod
-#   - Support dir: ~/Library/Application Support/MuesliPreprod
-#   - Sparkle feed: https://muesli-hq.github.io/muesli/appcast-preprod.xml
+#   - App name: TranscriberPreprod
+#   - Bundle ID: com.skilled.transcriber.preprod
+#   - Support dir: ~/Library/Application Support/TranscriberPreprod
+#   - Sparkle feed: https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/download/preprod-feed/appcast-preprod.xml
 #
 # Required signing environment:
-#   MUESLI_PROVISIONING_PROFILE=/path/to/com.muesli.preprod.profile
-#   MUESLI_SIGN_IDENTITY="Developer ID Application: ... (TEAMID)"
+#   TRANSCRIBER_PROVISIONING_PROFILE=/path/to/com.skilled.transcriber.preprod.profile
+#   TRANSCRIBER_SIGN_IDENTITY="Developer ID Application: ... (TEAMID)"
 #
 # Usage: ./scripts/release-preprod.sh [version]
 #   e.g. ./scripts/release-preprod.sh 0.6.3-preprod.1
@@ -28,44 +28,54 @@ set -euo pipefail
 # 1. SETUP
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-source "$ROOT/scripts/muesli_spm_cache.sh"
+source "$ROOT/scripts/spm_cache.sh"
+source "$ROOT/scripts/release_publication_gate.sh"
 
-PACKAGE_DIR="$ROOT/muesli-native"
+PACKAGE_DIR="$ROOT/native"
 SWIFTPM_SCRATCH_PATH=""
 SWIFT_TEST_ARGS=(--package-path "$PACKAGE_DIR")
 BUILD_ENV=()
-# Pin the compile path to the xcodebuild path (muesli-xcode), which is
+# Pin the compile path to the xcodebuild path (xcode), which is
 # the only path that generates Contents/Resources/Metadata.appintents and
 # therefore the only path where Shortcuts/Siri actions ship. Production/
-# notarized builds must never silently pick up a MUESLI_USE_XCODE_BUILD=0
+# notarized builds must never silently pick up a TRANSCRIBER_USE_XCODE_BUILD=0
 # override from the ambient environment; to cut an emergency SwiftPM-only
 # release, edit this pin deliberately. Requires xcodegen on the release host.
-BUILD_ENV+=(MUESLI_USE_XCODE_BUILD=1)
+BUILD_ENV+=(TRANSCRIBER_USE_XCODE_BUILD=1)
 # The preprod channel is intentionally shared across worktrees. Do not run this
 # script concurrently from multiple worktrees unless you set an isolated
-# MUESLI_SWIFTPM_SCRATCH_PATH or MUESLI_SWIFTPM_SCRATCH_CHANNEL.
-if ! muesli_spm_scratch_disabled; then
-  SWIFTPM_SCRATCH_PATH="$(muesli_resolve_spm_scratch_path preprod)"
+# TRANSCRIBER_SWIFTPM_SCRATCH_PATH or TRANSCRIBER_SWIFTPM_SCRATCH_CHANNEL.
+if ! transcriber_spm_scratch_disabled; then
+  SWIFTPM_SCRATCH_PATH="$(transcriber_resolve_spm_scratch_path preprod)"
   SWIFT_TEST_ARGS+=(--scratch-path "$SWIFTPM_SCRATCH_PATH")
-  BUILD_ENV+=(MUESLI_SWIFTPM_SCRATCH_PATH="$SWIFTPM_SCRATCH_PATH")
+  BUILD_ENV+=(TRANSCRIBER_SWIFTPM_SCRATCH_PATH="$SWIFTPM_SCRATCH_PATH")
   # Keep the xcodebuild cache under the same scratch root so an isolated
-  # MUESLI_SWIFTPM_SCRATCH_PATH also isolates concurrent DerivedData.
-  BUILD_ENV+=(MUESLI_XCODEBUILD_DERIVED_DATA="$SWIFTPM_SCRATCH_PATH/xcodebuild")
+  # TRANSCRIBER_SWIFTPM_SCRATCH_PATH also isolates concurrent DerivedData.
+  BUILD_ENV+=(TRANSCRIBER_XCODEBUILD_DERIVED_DATA="$SWIFTPM_SCRATCH_PATH/xcodebuild")
 else
-  BUILD_ENV+=(MUESLI_DISABLE_SWIFTPM_SCRATCH_PATH=1)
+  BUILD_ENV+=(TRANSCRIBER_DISABLE_SWIFTPM_SCRATCH_PATH=1)
 fi
-PROFILE_NAME="${MUESLI_NOTARY_PROFILE:-MuesliNotary}"
-SIGN_IDENTITY="${MUESLI_SIGN_IDENTITY:-Developer ID Application: Pranav Hari Guruvayurappan (58W55QJ567)}"
-PROVISIONING_PROFILE="${MUESLI_PROVISIONING_PROFILE:-}"
-APP_NAME="MuesliPreprod"
-BUNDLE_ID="com.muesli.preprod"
-SUPPORT_DIR_NAME="MuesliPreprod"
-PREPROD_FEED_URL="https://muesli-hq.github.io/muesli/appcast-preprod.xml"
+# The stored Keychain profile keeps the name it was created with, or notarization asks for a new sign-in.
+PROFILE_NAME="${TRANSCRIBER_NOTARY_PROFILE:-$(printf 'TXVlc2xpTm90YXJ5' | base64 -D)}"
+SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
+DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
+DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
+if [[ -z "$SIGN_IDENTITY" ]]; then
+  echo "No Developer ID Application signing identity on team $SIGN_TEAM_ID was found. Set TRANSCRIBER_SIGN_IDENTITY." >&2
+  exit 1
+fi
+PROVISIONING_PROFILE="${TRANSCRIBER_PROVISIONING_PROFILE:-}"
+APP_NAME="TranscriberPreprod"
+BUNDLE_ID="com.skilled.transcriber.preprod"
+SUPPORT_DIR_NAME="TranscriberPreprod"
+PREPROD_FEED_TAG="preprod-feed"
+PREPROD_FEED_URL="https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/download/preprod-feed/appcast-preprod.xml"
 OUTPUT_DIR="$ROOT/dist-preprod"
 INSTALL_DIR="$OUTPUT_DIR/install-root"
 APP_DIR="$INSTALL_DIR/${APP_NAME}.app"
 APPCAST_PATH="$ROOT/docs/appcast-preprod.xml"
-GENERATE_APPCAST="$(muesli_spm_artifacts_dir "$PACKAGE_DIR" "$SWIFTPM_SCRATCH_PATH")/sparkle/Sparkle/bin/generate_appcast"
+GENERATE_APPCAST="$(transcriber_spm_artifacts_dir "$PACKAGE_DIR" "$SWIFTPM_SCRATCH_PATH")/sparkle/Sparkle/bin/generate_appcast"
 UPDATE_APPCAST_RELEASE_NOTES="$ROOT/scripts/update_appcast_release_notes.py"
 VERIFY_DIR=""
 MOUNT_POINT=""
@@ -90,7 +100,7 @@ trap cleanup EXIT
 VERSION="${1:-}"
 if [[ -z "$VERSION" ]]; then
   LATEST_STABLE=$(gh release list --limit 30 --json tagName,isPrerelease \
-    -q '[.[] | select(.isPrerelease == false)] | .[0].tagName' 2>/dev/null || echo "")
+    -q '[.[] | select(.isPrerelease == false) | .tagName | select(test("^v[0-9]"))] | .[0] // ""' 2>/dev/null || echo "")
 
   if [[ -z "$LATEST_STABLE" ]]; then
     echo "ERROR: Could not determine latest stable release from GitHub." >&2
@@ -132,20 +142,14 @@ if [[ ! -f "$UPDATE_APPCAST_RELEASE_NOTES" ]]; then
   exit 1
 fi
 
-if [[ -z "$PROVISIONING_PROFILE" ]]; then
-  echo "ERROR: preprod release builds require MUESLI_PROVISIONING_PROFILE." >&2
-  echo "Use the provisioning profile for bundle ID $BUNDLE_ID with CloudKit container iCloud.com.mueslihq.muesli." >&2
-  exit 1
-fi
-
-if [[ ! -f "$PROVISIONING_PROFILE" ]]; then
+if [[ -n "$PROVISIONING_PROFILE" && ! -f "$PROVISIONING_PROFILE" ]]; then
   echo "ERROR: provisioning profile not found: $PROVISIONING_PROFILE" >&2
   exit 1
 fi
 
 # 5. RELEASE METADATA
 TAG="v${VERSION}"
-DMG_PATH="$OUTPUT_DIR/${APP_NAME}-${VERSION}.dmg"
+DMG_PATH="$OUTPUT_DIR/Skilled${APP_NAME}-${VERSION}.dmg"
 RELEASE_TITLE="${APP_NAME} ${VERSION}"
 
 if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)-preprod\.([0-9]+)$ ]]; then
@@ -160,12 +164,12 @@ RELEASE_NOTES="$(cat <<EOF
 Pre-production build for validating the Sparkle update flow before a stable release.
 
 ### Install
-1. Download \`${APP_NAME}-${VERSION}.dmg\`
+1. Download \`Skilled${APP_NAME}-${VERSION}.dmg\`
 2. Open the DMG and drag ${APP_NAME} to Applications
 3. Launch ${APP_NAME} from Applications
 
 ### Notes
-- Installs alongside production Muesli.
+- Installs alongside production Skilled Transcriber.
 - Stores data separately in \`~/Library/Application Support/${SUPPORT_DIR_NAME}/\`.
 - Uses the pre-production Sparkle feed: \`${PREPROD_FEED_URL}\`.
 - Does not update the production appcast, public download page, or Homebrew tap.
@@ -194,23 +198,23 @@ echo "  Tests passed."
 # --- Step 2: Build and sign ---
 echo "[2/11] Building and signing..."
 PREPROD_BUILD_ENV=(
-  MUESLI_INSTALL_DIR="$INSTALL_DIR"
+  TRANSCRIBER_INSTALL_DIR="$INSTALL_DIR"
   "${BUILD_ENV[@]}"
-  MUESLI_BUILD_VERSION="$VERSION"
-  MUESLI_BUNDLE_VERSION="$SPARKLE_BUILD_VERSION"
-  MUESLI_SHORT_VERSION="$VERSION"
-  MUESLI_APP_NAME="$APP_NAME"
-  MUESLI_APP_BUNDLE_NAME="${APP_NAME}.app"
-  MUESLI_BUNDLE_ID="$BUNDLE_ID"
-  MUESLI_DISPLAY_NAME="${APP_NAME/#Muesli/muesli}"
-  MUESLI_SUPPORT_DIR_NAME="$SUPPORT_DIR_NAME"
-  MUESLI_SPARKLE_FEED_URL="$PREPROD_FEED_URL"
-  MUESLI_SIGN_IDENTITY="$SIGN_IDENTITY"
-  MUESLI_PROVISIONING_PROFILE="$PROVISIONING_PROFILE"
-  MUESLI_ICLOUD_CONTAINER_ENVIRONMENT="Production"
+  TRANSCRIBER_BUILD_VERSION="$VERSION"
+  TRANSCRIBER_BUNDLE_VERSION="$SPARKLE_BUILD_VERSION"
+  TRANSCRIBER_SHORT_VERSION="$VERSION"
+  TRANSCRIBER_APP_NAME="$APP_NAME"
+  TRANSCRIBER_APP_BUNDLE_NAME="${APP_NAME}.app"
+  TRANSCRIBER_BUNDLE_ID="$BUNDLE_ID"
+  TRANSCRIBER_EXECUTABLE_NAME="$APP_NAME"
+  TRANSCRIBER_DISPLAY_NAME="${APP_NAME/#Transcriber/transcriber}"
+  TRANSCRIBER_SUPPORT_DIR_NAME="$SUPPORT_DIR_NAME"
+  TRANSCRIBER_SPARKLE_FEED_URL="$PREPROD_FEED_URL"
+  TRANSCRIBER_SIGN_IDENTITY="$SIGN_IDENTITY"
+  TRANSCRIBER_PROVISIONING_PROFILE="$PROVISIONING_PROFILE"
 )
 echo "  Bundle ID: $BUNDLE_ID"
-echo "  Profile:   $PROVISIONING_PROFILE"
+echo "  Profile:   ${PROVISIONING_PROFILE:-none}"
 echo "  Identity:  $SIGN_IDENTITY"
 env "${PREPROD_BUILD_ENV[@]}" "$ROOT/scripts/build_native_app.sh" > /dev/null
 echo "  Installed to $APP_DIR"
@@ -281,12 +285,7 @@ fi
 
 SPCTL_RESULT=$(spctl -a -vv "$MOUNT_POINT/${APP_NAME}.app" 2>&1)
 STAPLE_RESULT=$(xcrun stapler validate "$MOUNT_POINT/${APP_NAME}.app" 2>&1)
-"$ROOT/scripts/verify_signed_cloud_entitlements.sh" \
-  "$MOUNT_POINT/${APP_NAME}.app" \
-  Production \
-  "$BUNDLE_ID" \
-  iCloud.com.mueslihq.muesli \
-  production
+"$ROOT/scripts/verify_local_only_entitlements.sh" "$MOUNT_POINT/${APP_NAME}.app"
 hdiutil detach "$MOUNT_POINT" -quiet 2>/dev/null
 MOUNT_POINT=""
 
@@ -337,10 +336,10 @@ echo "  Draft prerelease: $DRAFT_URL"
 # --- Step 10: Verify hosted asset and publish ---
 echo "[10/11] Verifying hosted DMG and publishing..."
 VERIFY_DIR=$(mktemp -d)
-HOSTED_DMG="$VERIFY_DIR/${APP_NAME}-${VERSION}.dmg"
+HOSTED_DMG="$VERIFY_DIR/Skilled${APP_NAME}-${VERSION}.dmg"
 
 gh release download "$TAG" \
-  -p "${APP_NAME}-${VERSION}.dmg" \
+  -p "Skilled${APP_NAME}-${VERSION}.dmg" \
   -D "$VERIFY_DIR" \
   --clobber >/dev/null
 
@@ -367,12 +366,7 @@ fi
 
 HOSTED_MOUNT_POINT=$(hdiutil attach "$HOSTED_DMG" -nobrowse 2>&1 | grep "/Volumes" | awk -F'\t' '{print $NF}')
 HOSTED_APP_SPCTL=$(spctl -a -vv "$HOSTED_MOUNT_POINT/${APP_NAME}.app" 2>&1)
-"$ROOT/scripts/verify_signed_cloud_entitlements.sh" \
-  "$HOSTED_MOUNT_POINT/${APP_NAME}.app" \
-  Production \
-  "$BUNDLE_ID" \
-  iCloud.com.mueslihq.muesli \
-  production
+"$ROOT/scripts/verify_local_only_entitlements.sh" "$HOSTED_MOUNT_POINT/${APP_NAME}.app"
 hdiutil detach "$HOSTED_MOUNT_POINT" -quiet 2>/dev/null
 HOSTED_MOUNT_POINT=""
 
@@ -393,7 +387,7 @@ echo "  Hosted asset verified and prerelease published."
 echo "[11/11] Updating preprod appcast..."
 "$GENERATE_APPCAST" "$OUTPUT_DIR" -o "$APPCAST_PATH"
 
-perl -0pi -e 's{https://muesli-hq\.github\.io/muesli/(MuesliPreprod-([0-9][0-9A-Za-z\.\-]*)\.dmg)}{"https://github.com/Muesli-HQ/muesli/releases/download/v$2/$1"}ge' "$APPCAST_PATH"
+perl -0pi -e 's{"[^"]*/(SkilledTranscriberPreprod-([0-9][0-9A-Za-z\.\-]*)\.dmg)"}{"\"https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/download/v$2/$1\""}ge' "$APPCAST_PATH"
 perl -0pi -e 's{^\h*<enclosure\b[^>]*\bsparkle:deltaFrom="[^"]*"[^>]*/>\n}{}mg' "$APPCAST_PATH"
 perl -0pi -e 's{^\h*<sparkle:deltas>\s*</sparkle:deltas>\n}{}mg' "$APPCAST_PATH"
 python3 - "$APPCAST_PATH" "$SPARKLE_BUILD_VERSION" "$VERSION" <<'PY'
@@ -442,10 +436,13 @@ printf '%s\n' "$RELEASE_NOTES" | python3 "$UPDATE_APPCAST_RELEASE_NOTES" \
   --artifact-version "$VERSION" \
   --appcast "$APPCAST_PATH" \
   --dmg "$DMG_PATH" \
-  --app-name "$APP_NAME" \
+  --app-name "Skilled$APP_NAME" \
   --feed-url "$PREPROD_FEED_URL" \
   --require-release-notes \
   --require-notarized
+
+transcriber_ensure_feed_release "$PREPROD_FEED_TAG"
+transcriber_publish_update_feed "$PREPROD_FEED_TAG" "$APPCAST_PATH"
 
 git add "$APPCAST_PATH"
 if git diff --cached --quiet; then

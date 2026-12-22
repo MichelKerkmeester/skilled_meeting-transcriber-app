@@ -19,7 +19,7 @@ This scenario checks that an answer about the fixture recording keeps numbered s
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording is in the library and its transcript is ready.
 - A meeting AI provider is connected and can answer a question in the chat window.
 

@@ -35,17 +35,17 @@ The section opens with the line "Set a writing style for each app." and lists on
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictation-formatting-settings-view.swift` | Handler | line 10: DictationFormattingSettingsView draws the app rows, the suggestions and the template sheet |
-| `muesli-native/sources/muesli-native-app/muesli-controller+dictation-formatting.swift` | Handler | line 35: saveDictationFormattingTemplate stores a named template and links it to the app rule |
-| `muesli-native/sources/muesli-native-app/dictation-app-formatting.swift` | Shared | line 73: DictationFormattingTemplate holds the built-in templates and the preview text the sheet renders |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the per-app `dictation_format_case_` and `dictation_format_period_` settings that the rows render |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Mounts the view as the "App formatting" section of the "Dictations" pane |
+| `native/sources/native-app/dictation-formatting-settings-view.swift` | Handler | line 10: DictationFormattingSettingsView draws the app rows, the suggestions and the template sheet |
+| `native/sources/native-app/controller+dictation-formatting.swift` | Handler | line 35: saveDictationFormattingTemplate stores a named template and links it to the app rule |
+| `native/sources/native-app/dictation-app-formatting.swift` | Shared | line 73: DictationFormattingTemplate holds the built-in templates and the preview text the sheet renders |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the per-app `dictation_format_case_` and `dictation_format_period_` settings that the rows render |
+| `native/sources/native-app/settings-view.swift` | Handler | Mounts the view as the "App formatting" section of the "Dictations" pane |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictation-app-formatting-tests.swift` | Automated test | Drives `dictation_format_preset_` and `dictation_format_case_` and the template save rules this screen uses |
+| `native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Drives `dictation_format_preset_` and `dictation_format_case_` and the template save rules this screen uses |
 
 ---
 

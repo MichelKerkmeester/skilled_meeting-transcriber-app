@@ -19,11 +19,11 @@ This scenario checks that the list command returns the recent dictations as JSON
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Microphone access is granted to Muesli and a dictation model is ready, so a short dictation transcribes.
+- Skilled Transcriber is installed and open.
+- Microphone access is granted to Skilled Transcriber and a dictation model is ready, so a short dictation transcribes.
 - A dictation shortcut is set in the **Dictation** section of **Shortcuts** and a short sentence transcribes when you speak into it.
 - No dictation with the sentence used in step 3 was made today.
-- The muesli-cli tool you run comes from the same install as the app you are testing.
+- The transcriber-cli tool you run comes from the same install as the app you are testing.
 
 - Feature ID: MUE-177
 - Feature Name: List dictations
@@ -32,11 +32,11 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Dictations** in the sidebar.
+1. Open Skilled Transcriber and click **Dictations** in the sidebar.
 2. Open TextEdit and click in a new document so it is the frontmost app.
 3. Press your dictation shortcut and say `The Velmoor lanterns use Kestrelite frames.` then stop the dictation.
-4. Click back in Muesli and find the new row under **Today**.
-5. Run `muesli-cli dictations list --limit 5`.
+4. Click back in Skilled Transcriber and find the new row under **Today**.
+5. Run `transcriber-cli dictations list --limit 5`.
 
 ### Expected Signals
 
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **Dictations** again and check that the row you dictated is still listed.
-2. Run `muesli-cli info` and check that the support directory belongs to the app you are testing.
+2. Run `transcriber-cli info` and check that the support directory belongs to the app you are testing.
 3. Dictate one more short sentence and run the command again.
 
 ---

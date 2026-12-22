@@ -19,7 +19,7 @@ This scenario checks the origin badge that marks where a record came from. A mee
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - A meeting imported from the fixture Granola CSV is in the library, as MUE-165 leaves it.
 - A fixture recording of the fixture script, made on this Mac, is in the library.
 
@@ -30,7 +30,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Meetings** in the sidebar.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Find the row for `Lantern Orchard check-in`.
 3. Click that row and read the header.
 4. Rest the pointer on the badge in the header.

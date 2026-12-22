@@ -19,10 +19,10 @@ This scenario checks that the **Microphone** menu in the **Transcription** secti
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Microphone** row in the **Dictations** pane of **Settings** is set to **Automatic**.
 - A local dictation model is downloaded from **Models**.
-- Microphone, Accessibility and Input Monitoring are granted to muesli in System Settings.
+- Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber in System Settings.
 - TextEdit is open with an empty document.
 
 - Feature ID: MUE-019
@@ -35,7 +35,7 @@ Preconditions:
 1. Open **Settings** in the sidebar and choose the **Dictations** pane.
 2. Find the **Transcription** section and open the **Microphone** menu.
 3. Choose one input device from the menu.
-4. Quit muesli, open it again and return to the **Microphone** row in **Settings**.
+4. Quit Skilled Transcriber, open it again and return to the **Microphone** row in **Settings**.
 5. Open TextEdit, click in the document, start a dictation with your dictation shortcut, say the fixture line about the Kestrelite frames and stop it.
 6. Open **Dictations** in the sidebar.
 
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Microphone permission is not granted to muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Microphone permission is not granted to Skilled Transcriber.
 - Undo: set **Microphone** back to **Automatic** and select the test dictation in **Dictations**, press Control-X and confirm **Delete**.
 
 ---

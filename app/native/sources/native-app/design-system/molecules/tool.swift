@@ -1,0 +1,105 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Tool
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import SwiftUI
+
+/// Execution state supplied by the host, never inferred from output text.
+public enum TranscriberToolState: Equatable, Sendable {
+    case pending, running, completed, failed, cancelled
+
+    public var label: String {
+        switch self {
+        case .pending: "Pending"
+        case .running: "Running"
+        case .completed: "Completed"
+        case .failed: "Failed"
+        case .cancelled: "Cancelled"
+        }
+    }
+}
+
+/// A native disclosure card for a real tool invocation. The host owns execution,
+/// redaction, and truncation of potentially sensitive or large input/output.
+/// Keep the view's identity stable to preserve manual expansion during updates.
+public struct TranscriberTool: View {
+    private let title: String
+    private let state: TranscriberToolState
+    private let input: String?
+    private let output: String?
+    private let error: String?
+    @State private var isExpanded: Bool
+    @Environment(\.chatTheme) private var theme
+
+    public init(
+        title: String,
+        state: TranscriberToolState,
+        input: String? = nil,
+        output: String? = nil,
+        error: String? = nil,
+        initiallyExpanded: Bool = false
+    ) {
+        self.title = title
+        self.state = state
+        self.input = input
+        self.output = output
+        self.error = error
+        _isExpanded = State(initialValue: initiallyExpanded)
+    }
+
+    public var body: some View {
+        DisclosureGroup(isExpanded: $isExpanded) {
+            VStack(alignment: .leading, spacing: theme.metric(12)) {
+                section("Input", text: input)
+                section("Output", text: output)
+                section("Error", text: error)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, theme.metric(10))
+        } label: {
+            HStack(spacing: theme.metric(8)) {
+                TranscriberPhosphorIcon(.wrench, size: 14).foregroundStyle(theme.muted)
+                Text(title).font(theme.font(size: 12, weight: .medium))
+                Spacer(minLength: 8)
+                HStack(spacing: theme.metric(4)) {
+                    TranscriberExecutionIndicator(state: state).accessibilityHidden(true)
+                    Text(state.label).font(theme.font(size: 11)).foregroundStyle(theme.muted)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .disclosureGroupStyle(TranscriberDisclosureStyle())
+        .padding(theme.metric(12))
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(10)))
+        .overlay(RoundedRectangle(cornerRadius: theme.metric(10)).stroke(theme.border, lineWidth: 1))
+    }
+
+    @ViewBuilder private func section(_ title: String, text: String?) -> some View {
+        if let text, !text.isEmpty {
+            VStack(alignment: .leading, spacing: theme.metric(4)) {
+                Text(title).font(theme.font(size: 11, weight: .semibold)).foregroundStyle(theme.muted)
+                Text(verbatim: text).font(theme.codeFont(12))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Shared visual treatment, without a timer or inferred progress.
+struct TranscriberExecutionIndicator: View {
+    let state: TranscriberToolState
+    @Environment(\.chatTheme) private var theme
+
+    var body: some View {
+        Group {
+            switch state {
+            case .pending: TranscriberPhosphorIcon(.circle, size: 14).foregroundStyle(theme.muted)
+            case .running: TranscriberPhosphorIcon(.clock, size: 14).foregroundStyle(theme.accent)
+            case .completed: TranscriberPhosphorIcon(.checkCircle, size: 14).foregroundStyle(theme.muted)
+            case .failed: TranscriberPhosphorIcon(.xCircle, size: 14).foregroundStyle(TranscriberTheme.destructiveText)
+            case .cancelled: TranscriberPhosphorIcon(.xCircle, size: 14).foregroundStyle(theme.muted)
+            }
+        }.frame(width: 16, height: 16)
+    }
+}

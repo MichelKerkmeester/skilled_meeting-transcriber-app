@@ -19,7 +19,7 @@ This scenario checks the warning banner that appears when the microphone stops d
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - A fixture audio file of part B exists in a folder you can play from.
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Meetings** in the sidebar.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar.
 2. Press Command-N on the **Meetings** list and wait until the header shows a running timer.
 3. In a window narrower than about 880 points click **Live**, or in a wider window read the live transcript beside the notes.
 4. Play the fixture audio file of part B through the Mac speakers and read part A aloud.

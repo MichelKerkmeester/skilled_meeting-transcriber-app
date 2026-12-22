@@ -19,7 +19,7 @@ This scenario checks the prepared questions that the Chat composer offers from i
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The chat window is idle, with no answer being written.
 
 - Feature ID: MUE-115

@@ -19,7 +19,7 @@ This scenario records the fixture script as a meeting with a one word entry and 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and named in the **Final transcript** row under **Settings** and **Meetings**.
 - The **Microphone** and **System Audio** rows under **Settings** and **General** show that access is granted.
 - No word in the dictionary is spelled `lantern` and no word is spelled `south path`.
@@ -34,7 +34,7 @@ Preconditions:
 1. Click **Dictionary** in the sidebar.
 2. Press Command-N, type `lantern` into the **New word** field, press Tab, type `lantern frame` into the **Write as** field and press Return.
 3. Press Command-N again, type `south path` into the **New word** field, press Tab, type `south walk` into the **Write as** field and press Return.
-4. Open the muesli menu in the menu bar and choose **Start Meeting Recording**.
+4. Open the Skilled Transcriber menu in the menu bar and choose **Start Meeting Recording**.
 5. Read part A and part B of the fixture script aloud at a normal pace.
 6. Click **Stop** and wait until the meeting finishes processing.
 7. Click **Meetings** in the sidebar, open the meeting you just recorded and click **Transcript** next to **Notes**.

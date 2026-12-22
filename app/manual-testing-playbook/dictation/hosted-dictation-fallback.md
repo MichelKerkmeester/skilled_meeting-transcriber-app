@@ -19,10 +19,10 @@ This scenario checks that a hosted dictation whose request fails is transcribed 
 Needs: recording, network-backend, api-key, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Provider** row in the **Dictations** pane of **Settings** is set to **OpenAI** with a saved API key and a transcription model chosen.
 - A local model listed in the **Fallback model** menu is downloaded and selected there.
-- Microphone and Accessibility are granted to muesli in System Settings.
+- Microphone and Accessibility are granted to Skilled Transcriber in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
 - Wi-Fi is on when you start.
 

@@ -35,14 +35,14 @@ When OCR is on and Screen Recording is granted, `capture` calls `captureVisibleS
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/screen-context-capture.swift` | Shared | line 43: ScreenContextCapture binds the focused window and turns it into recognized text |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `app_context` and `ocr_context` rows write the two config values and request the enable flow |
+| `native/sources/native-app/screen-context-capture.swift` | Shared | line 43: ScreenContextCapture binds the focused window and turns it into recognized text |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `app_context` and `ocr_context` rows write the two config values and request the enable flow |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the prompt text that `DictationContextCapture.formatForPrompt` builds |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the prompt text that `DictationContextCapture.formatForPrompt` builds |
 
 ---
 

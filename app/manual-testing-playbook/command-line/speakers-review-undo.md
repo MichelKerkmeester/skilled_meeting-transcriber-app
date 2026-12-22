@@ -19,11 +19,11 @@ This scenario checks that undoing a review batch removes its voice samples and i
 Needs: recording, model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
-- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
-- `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
+- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
+- `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane, one review batch exists whose suggestions nobody decided: [MUE-228](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
+- In the lane, one review batch exists whose suggestions nobody decided: [MUE-228](speakers-review-run.md) up to its step 4 makes one. `transcriber-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
 - No meeting records and no model download runs in the lane.
 
 - Feature ID: MUE-233
@@ -33,18 +33,18 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$D" --support-dir "$S"`.
-2. Run `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` and note the `batchID` of the first row.
-3. Run `muesli-cli speakers review undo <batchID> --dry-run --db-path "$D" --support-dir "$S"`.
-4. Run `muesli-cli speakers review list --db-path "$D" --support-dir "$S"`.
-5. Run `muesli-cli speakers review undo <batchID> --db-path "$D" --support-dir "$S"`.
-6. Run `muesli-cli speakers review list --db-path "$D" --support-dir "$S"`.
-7. Run `muesli-cli speakers review run --dry-run --db-path "$D" --support-dir "$S"`.
-8. Run `muesli-cli speakers review undo <batchID> --dry-run --db-path "$D" --support-dir "$S"`.
+1. Run `transcriber-cli info --db-path "$D" --support-dir "$S"`.
+2. Run `transcriber-cli speakers review list --db-path "$D" --support-dir "$S"` and note the `batchID` of the first row.
+3. Run `transcriber-cli speakers review undo <batchID> --dry-run --db-path "$D" --support-dir "$S"`.
+4. Run `transcriber-cli speakers review list --db-path "$D" --support-dir "$S"`.
+5. Run `transcriber-cli speakers review undo <batchID> --db-path "$D" --support-dir "$S"`.
+6. Run `transcriber-cli speakers review list --db-path "$D" --support-dir "$S"`.
+7. Run `transcriber-cli speakers review run --dry-run --db-path "$D" --support-dir "$S"`.
+8. Run `transcriber-cli speakers review undo <batchID> --dry-run --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: exit status 0, `dryRun` is `true`, `removedVoicePrints` is above 0 and `removedAssignments` is 1.
 - Step 4: the batch of step 2 is still listed.
 - Step 5: exit status 0 with the same counts and `dryRun` set to `false`.

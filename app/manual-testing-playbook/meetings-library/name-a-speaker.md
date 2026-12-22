@@ -19,7 +19,7 @@ This scenario checks the speaker chip above a transcript turn. It names a number
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Final transcript** row in the **Transcription** section of **Settings** under **Meetings** names a downloaded meeting model.
 - **Remember voices** is **On** in **Settings** under **Meetings**. A name still applies with the switch off, but then no voice sample is kept. Note your value first.
 - A fixture audio file of the fixture script exists in a folder you choose, with part A read by one person and part B read by a different person, so the import finds two voices. A file read by one person gives a transcript without numbered labels.

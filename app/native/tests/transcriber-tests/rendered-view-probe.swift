@@ -1,0 +1,165 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Rendered View Probe
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// Hosts a SwiftUI view in a hidden dark window so tests read the labels, values and controls its
+// accessibility tree exposes and can press its buttons.
+import AppKit
+import Observation
+import SwiftUI
+import Testing
+@testable import TranscriberApp
+
+// MARK: - 1. ACCESSIBILITY NODE
+/// One element of a rendered view's accessibility tree. SwiftUI's accessibility nodes answer
+/// these selectors without declaring the protocol, so they are asked through selectors.
+@MainActor
+struct RenderedAccessibilityNode {
+    let node: NSObject
+
+    private func object(_ name: String) -> Any? {
+        let selector = NSSelectorFromString(name)
+        return node.responds(to: selector) ? node.perform(selector)?.takeUnretainedValue() : nil
+    }
+
+    var label: String? { object("accessibilityLabel") as? String }
+    var value: String? { object("accessibilityValue") as? String }
+    var role: String? { object("accessibilityRole") as? String }
+    var children: [Any] { object("accessibilityChildren") as? [Any] ?? [] }
+    var text: [String] { [label, value].compactMap { $0 } }
+
+    /// Runs the control's own press action.
+    func press() -> Bool {
+        let selector = NSSelectorFromString("accessibilityPerformPress")
+        guard node.responds(to: selector) else { return false }
+        let method = unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> Bool).self)
+        return method(node, selector)
+    }
+
+    static func all(_ node: Any) -> [RenderedAccessibilityNode] {
+        guard let node = node as? NSObject else { return [] }
+        let element = RenderedAccessibilityNode(node: node)
+        return [element] + element.children.flatMap { all($0) }
+    }
+}
+
+@MainActor
+func renderedText(_ view: NSView) -> [String] {
+    NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+    return RenderedAccessibilityNode.all(view).flatMap(\.text)
+}
+
+// MARK: - 2. VIEW PROBE
+/// A view hosted at a fixed size in a hidden dark window. Call `close()` when done.
+@MainActor
+final class RenderedViewProbe<Content: View> {
+    private let host: NSHostingView<Content>
+    let window: NSWindow
+    private let enhancedAttribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
+    private let previousEnhanced: Any?
+    private var closed = false
+
+    init(_ view: Content, width: CGFloat, height: CGFloat) {
+        _ = NSApplication.shared
+        let attribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
+        previousEnhanced = NSApp.accessibilityAttributeValue(attribute)
+        NSApp.accessibilitySetValue(true, forAttribute: attribute)
+        host = NSHostingView(rootView: view)
+        host.sizingOptions = []
+        host.appearance = NSAppearance(named: .darkAqua)
+        host.frame = NSRect(x: 0, y: 0, width: width, height: height)
+        window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+    }
+
+    var nodes: [RenderedAccessibilityNode] {
+        NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
+        return RenderedAccessibilityNode.all(host)
+    }
+    var strings: [String] { nodes.flatMap(\.text) }
+
+    func node(label: String) -> RenderedAccessibilityNode? {
+        nodes.first { $0.label == label }
+    }
+
+    func node(containing text: String) -> RenderedAccessibilityNode? {
+        nodes.first { ($0.label ?? $0.value ?? "").contains(text) }
+    }
+
+    var scrollViews: [NSScrollView] {
+        func find(_ view: NSView) -> [NSScrollView] {
+            if let scroll = view as? NSScrollView { return [scroll] + view.subviews.flatMap(find) }
+            return view.subviews.flatMap(find)
+        }
+        return find(host)
+    }
+
+    /// Lets SwiftUI run its lifecycle updates and lay out the hosted view again.
+    func settle(_ rounds: Int = 8, milliseconds: Int = 20) async {
+        for _ in 0..<rounds {
+            host.layoutSubtreeIfNeeded()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(milliseconds))
+        }
+    }
+
+    func close() {
+        guard !closed else { return }
+        closed = true
+        window.contentView = nil
+        window.close()
+        NSApp.accessibilitySetValue(previousEnhanced, forAttribute: enhancedAttribute)
+    }
+}
+
+// MARK: - 3. ACTION PANEL SCROLL BEHAVIOR
+@MainActor
+@Observable
+private final class ActionPanelScrollSelection {
+    var selectedID: String?
+}
+
+private struct ActionPanelScrollProbe: View {
+    let sections: [TranscriberActionSection]
+    let model: ActionPanelScrollSelection
+
+    var body: some View {
+        TranscriberActionPanel(sections: sections, selectedID: model.selectedID, query: .constant(""), onRun: { _ in })
+    }
+}
+
+/// Renders the shared action panel with enough rows to scroll, changes the selected row and
+/// checks that the rendered scroll view moves the selected row whole into view and centers it.
+@MainActor
+func expectRenderedActionPanelCentersSelection() async throws {
+    let rowCount = 20
+    let selectedIndex = 10
+    let sections = [TranscriberActionSection(id: "rows", actions: (0..<rowCount).map { index in
+        TranscriberAction(id: "row-\(index)", title: "Row \(index)", symbol: "circle")
+    })]
+    let model = ActionPanelScrollSelection()
+    let probe = RenderedViewProbe(ActionPanelScrollProbe(sections: sections, model: model), width: 300, height: 420)
+    await probe.settle()
+    defer { probe.close() }
+    let scroll = try #require(probe.scrollViews.first)
+    let before = scroll.contentView.bounds.origin.y
+    model.selectedID = "row-\(selectedIndex)"
+    await probe.settle(20, milliseconds: 25)
+    let after = scroll.contentView.bounds.origin.y
+    let padding = rem(TranscriberListMetrics.actionPanelPadding)
+    let rowHeight = rem(TranscriberListMetrics.actionPanelRowHeight)
+    let contentHeight = padding * 2 + CGFloat(rowCount) * rowHeight
+    let viewportHeight = scroll.contentView.bounds.height
+    #expect(contentHeight > viewportHeight)
+    let rowTop = padding + CGFloat(selectedIndex) * rowHeight
+    let rowCenter = rowTop + rowHeight / 2
+    let maxOffset = max(0, contentHeight - viewportHeight)
+    let expected = min(max(rowCenter - viewportHeight / 2, 0), maxOffset)
+    #expect(abs((after - before) - expected) <= 1)
+    let rowTopInView = rowTop - after
+    #expect(rowTopInView >= -1 && rowTopInView + rowHeight <= viewportHeight + 1)
+    #expect(abs(rowCenter - after - viewportHeight / 2) <= rowHeight / 2 + 1)
+}

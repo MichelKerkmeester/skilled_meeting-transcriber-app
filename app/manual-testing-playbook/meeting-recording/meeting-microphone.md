@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Automatic** meeting microphone records the meeting and follows a change of the Mac sound input while the meeting runs. It matters because the user's side of a meeting is lost when muesli keeps an input that no longer produces audio.
+This scenario checks that the **Automatic** meeting microphone records the meeting and follows a change of the Mac sound input while the meeting runs. It matters because the user's side of a meeting is lost when Skilled Transcriber keeps an input that no longer produces audio.
 
 ---
 
@@ -19,9 +19,9 @@ This scenario checks that the **Automatic** meeting microphone records the meeti
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - A headset or another second audio input is connected and you can speak into it.
 - In the **Meetings** settings pane the **Microphone** row reads **Automatic**.
 - The fixture script is open and ready to read aloud.
@@ -38,7 +38,7 @@ Preconditions:
 3. Open the menu bar icon and choose **Start Meeting Recording**.
 4. Read the opening line of the fixture script into the Mac built-in microphone.
 5. Open System Settings and choose the headset as the sound input.
-6. Return to muesli and read the budget line of the fixture script into the headset.
+6. Return to Skilled Transcriber and read the budget line of the fixture script into the headset.
 7. Click **Stop** in the meeting header.
 8. Open the new meeting from **Meetings** and click **Transcript**.
 

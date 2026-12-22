@@ -19,10 +19,10 @@ This scenario checks the In folder section of the context rail beside the notes 
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Two fixture recordings of the fixture script exist in **Meetings** and both are completed. Record the fixture script twice through the app first if the library has none.
 - Both recordings list the same `Captain Teasel` contact as a person. Create the contact once with **Create New Contact…** and add it to the other recording with **Choose from Contacts…**.
-- Contacts access for muesli is granted in System Settings.
+- Contacts access for Skilled Transcriber is granted in System Settings.
 
 - Feature ID: MUE-091
 - Feature Name: Related meetings
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that `Captain Teasel` was added in both meetings from the same contact, not typed by name.
 2. Check that the open meeting shows **Notes**, since the section sits at the end of the notes.
-3. Quit and reopen muesli, then open the meeting again.
+3. Quit and reopen Skilled Transcriber, then open the meeting again.
 
 ---
 

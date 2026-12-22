@@ -19,7 +19,7 @@ This scenario checks the setup window that links an iPhone or iPad to the privat
 Needs: none
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - No iPhone or iPad is linked to this Mac.
 
 - Feature ID: MUE-167
@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Settings** in the sidebar.
+1. Open Skilled Transcriber and click **Settings** in the sidebar.
 2. Choose the **General** tab in the Settings page's section navigation.
 3. Click **Set up sync** in the **iCloud sync** section.
 4. Read the window that opens.
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that **Settings** opens on **General** with the **iCloud sync** section in view.
 2. Check that the subtitle reads **Scan the code with the iPhone or iPad camera. This window closes when your device connects.**, because that line marks the setup window.
-3. Check that no phone with muesli open sits near the Mac, because a linked phone closes the window.
+3. Check that no phone with Skilled Transcriber open sits near the Mac, because a linked phone closes the window.
 
 ---
 

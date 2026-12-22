@@ -20,12 +20,12 @@ Needs: recording, model-download, permission
 
 Preconditions:
 - macOS 15 or later is installed.
-- Muesli is installed and open.
-- Muesli was set up so that dictation goes to the frontmost app and not to a voice note.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber was set up so that dictation goes to the frontmost app and not to a voice note.
 - The fixture script from the root playbook is at hand to read aloud.
 - The **Nemotron 3.5 Multilingual** model is downloaded from **Models**.
 - In **Dictations**, **Provider** is **Local** and **Dictation model** is **Nemotron 3.5 Multilingual**.
-- Microphone, Accessibility and Input Monitoring are granted to muesli.
+- Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 - The switch in the **Dictation** section of **Shortcuts** is on, the switch in the **Hands-Free Mode** section is on and the shortcut badge shows `Right ⌥`.
 
 - Feature ID: MUE-005

@@ -35,17 +35,17 @@ When a decode starts, `makeDecodeOptions` asks `preferenceForLoadedModel` for th
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2148: whisperLanguage stores the chosen code in the config |
-| `muesli-native/sources/muesli-native-app/whisper-cpp-backend.swift` | Shared | line 135: makeDecodeOptions turns the choice into WhisperKit decode options |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Registers the "Whisper language" setting and its choices |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1410: whisperLanguageMenu limits the control to the languages the loaded model can decode |
+| `native/sources/native-app/models.swift` | Shared | line 2146: whisperLanguage stores the chosen code in the config |
+| `native/sources/native-app/whisper-cpp-backend.swift` | Shared | line 135: makeDecodeOptions turns the choice into WhisperKit decode options |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Registers the "Whisper language" setting and its choices |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1410: whisperLanguageMenu limits the control to the languages the loaded model can decode |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks which models offer the setting and that the decode options carry the pinned code |
-| `muesli-native/tests/muesli-tests/computer-use-settings-tests.swift` | Automated test | Checks that the `whisper_language` setting lists every `WhisperKitLanguage` case |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks which models offer the setting and that the decode options carry the pinned code |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that the `whisper_language` setting lists every `WhisperKitLanguage` case |
 
 ---
 

@@ -21,9 +21,9 @@ A user meets the result in the "Cleanup" category of the "Models" screen, where 
 
 ## 2. HOW IT WORKS
 
-`CleanupModelCatalog.fetchLatest` downloads `cleanup-models.json` and its detached signature file from `defaultURL`. The `MUESLI_CLEANUP_MODEL_CATALOG_URL` environment variable overrides that URL. It checks the signature with `Curve25519.Signing.PublicKey`, using the `SUPublicEDKey` value of the bundle or `productionPublicKey`. A non-production build also accepts an unsigned catalog when `MUESLI_CLEANUP_MODEL_CATALOG_ALLOW_UNSIGNED` is set to 1.
+`CleanupModelCatalog.fetchLatest` downloads `cleanup-models.json` and its detached signature file from `defaultURL`. The `TRANSCRIBER_CLEANUP_MODEL_CATALOG_URL` environment variable overrides that URL. It checks the signature with `Curve25519.Signing.PublicKey`, using the `SUPublicEDKey` value of the bundle or `productionPublicKey`. A non-production build also accepts an unsigned catalog when `TRANSCRIBER_CLEANUP_MODEL_CATALOG_ALLOW_UNSIGNED` is set to 1.
 
-`latestReleases` merges the accepted releases over `bundledLatest`, which holds the build each slot ships with. A release is kept only when `validationFailure` passes. That check requires a matching slot and runtime, a positive sequence and a version, a repository under `Muesli-HQ/`, a full hex revision, flat and unique file names whose first file is the one the runtime loads, a size and a lower-case SHA-256 digest for each file and, when a `minimumAppVersion` is given, one the app meets. A wrong signature raises `CatalogError.badSignature` and a schema other than 1 raises `CatalogError.unsupportedSchema`.
+`latestReleases` merges the accepted releases over `bundledLatest`, which holds the build each slot ships with. A release is kept only when `validationFailure` passes. That check requires a matching slot and runtime, a positive sequence and a version, a repository under `skilled-transcriber/`, a full hex revision, flat and unique file names whose first file is the one the runtime loads, a size and a lower-case SHA-256 digest for each file and, when a `minimumAppVersion` is given, one the app meets. A wrong signature raises `CatalogError.badSignature` and a schema other than 1 raises `CatalogError.unsupportedSchema`.
 
 `fetchLatest` returns nil on any failure, so the previous set stays in place. `checkCleanupModelUpdates` calls it at most once per `6 * 3600` seconds after a fetch that worked, unless `force` is set, and never downloads weights. `ModelLibraryState` starts `latestCleanupReleases` from `bundledLatest`. `cleanupModelUpdates` lists the installed models whose catalog release has a higher `sequence`. The update prompt names the download size and states that cleanup keeps using the current model until the update finishes.
 
@@ -35,17 +35,17 @@ A user meets the result in the "Cleanup" category of the "Models" screen, where 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/cleanup-model-catalog.swift` | Shared | line 15: CleanupModelCatalog fetches and verifies the signed release list |
-| `muesli-native/sources/muesli-native-app/cleanup-model-release.swift` | Shared | line 76: validationFailure rejects a release that the app could not run |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 637: checkCleanupModelUpdates refreshes the catalog on the controller's schedule |
-| `muesli-native/sources/muesli-native-app/model-library-state.swift` | Shared | line 21: cleanupModelUpdates compares catalog releases with the installed ones |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 1166: postProcessorUpdateMessage describes the download and the running model it keeps |
+| `native/sources/native-app/cleanup-model-catalog.swift` | Shared | line 16: CleanupModelCatalog fetches and verifies the signed release list |
+| `native/sources/native-app/cleanup-model-release.swift` | Shared | line 76: validationFailure rejects a release that the app could not run |
+| `native/sources/native-app/controller.swift` | Handler | line 637: checkCleanupModelUpdates refreshes the catalog on the controller's schedule |
+| `native/sources/native-app/model-library-state.swift` | Shared | line 21: cleanupModelUpdates compares catalog releases with the installed ones |
+| `native/sources/native-app/models-view.swift` | Handler | line 1166: postProcessorUpdateMessage describes the download and the running model it keeps |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/cleanup-model-update-tests.swift` | Automated test | Checks signature verification, the rejected release fields and the fallback to the bundled set |
+| `native/tests/transcriber-tests/cleanup-model-update-tests.swift` | Automated test | Checks signature verification, the rejected release fields and the fallback to the bundled set |
 
 ---
 

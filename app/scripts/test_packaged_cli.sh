@@ -8,30 +8,30 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/scripts/localvqe_runtime.sh"
 BUILD_CONFIG="${1:-debug}"
-INSTALL_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/muesli-packaging-test.XXXXXX")"
-APP_BUNDLE_NAME="MuesliPackagingTest.app"
+INSTALL_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/transcriber-packaging-test.XXXXXX")"
+APP_BUNDLE_NAME="TranscriberPackagingTest.app"
 APP_PATH="$INSTALL_ROOT/$APP_BUNDLE_NAME"
-APP_BIN="$APP_PATH/Contents/MacOS/Muesli"
-CLI_BIN="$APP_PATH/Contents/MacOS/muesli-cli"
-SPEC_OUTPUT="$INSTALL_ROOT/muesli-cli-spec.json"
-TRANSCRIBE_HELP_OUTPUT="$INSTALL_ROOT/muesli-cli-transcribe-help.txt"
+APP_BIN="$APP_PATH/Contents/MacOS/Transcriber"
+CLI_BIN="$APP_PATH/Contents/MacOS/transcriber-cli"
+SPEC_OUTPUT="$INSTALL_ROOT/transcriber-cli-spec.json"
+TRANSCRIBE_HELP_OUTPUT="$INSTALL_ROOT/transcriber-cli-transcribe-help.txt"
 
 cleanup() {
   rm -rf "$INSTALL_ROOT"
 }
 trap cleanup EXIT
 
-LOCALVQE_LIB_DIR="${MUESLI_LOCALVQE_LIB_DIR:-$ROOT/muesli-native/local-vqe/lib}"
-if ! muesli_localvqe_runtime_is_complete "$LOCALVQE_LIB_DIR"; then
+LOCALVQE_LIB_DIR="${TRANSCRIBER_LOCALVQE_LIB_DIR:-$ROOT/native/local-vqe/lib}"
+if ! transcriber_localvqe_runtime_is_complete "$LOCALVQE_LIB_DIR"; then
   echo "Building LocalVQE runtime for packaging smoke test..."
   "$ROOT/scripts/build_localvqe.sh"
 fi
 
 echo "Building isolated app bundle in $INSTALL_ROOT"
-MUESLI_INSTALL_DIR="$INSTALL_ROOT" \
-MUESLI_APP_BUNDLE_NAME="$APP_BUNDLE_NAME" \
-MUESLI_SKIP_SIGN=1 \
-MUESLI_REQUIRE_LOCALVQE=1 \
+TRANSCRIBER_INSTALL_DIR="$INSTALL_ROOT" \
+TRANSCRIBER_APP_BUNDLE_NAME="$APP_BUNDLE_NAME" \
+TRANSCRIBER_SKIP_SIGN=1 \
+TRANSCRIBER_REQUIRE_LOCALVQE=1 \
 "$ROOT/scripts/build_native_app.sh" "$BUILD_CONFIG"
 
 if [[ ! -d "$APP_PATH" ]]; then
@@ -51,16 +51,16 @@ fi
 
 # Exercise the default release identity: the optional feature must be available
 # in the distributed bundle even though users have not enabled its input source.
-if [[ "${MUESLI_INCLUDE_COTYPIST:-1}" == 1 ]]; then
-  COTYPIST_PATH="$APP_PATH/Contents/Library/Input Methods/MuesliCotypist.app"
-  if [[ ! -x "$COTYPIST_PATH/Contents/MacOS/MuesliCotypist" ]]; then
+if [[ "${TRANSCRIBER_INCLUDE_COTYPIST:-1}" == 1 ]]; then
+  COTYPIST_PATH="$APP_PATH/Contents/Library/Input Methods/TranscriberCotypist.app"
+  if [[ ! -x "$COTYPIST_PATH/Contents/MacOS/TranscriberCotypist" ]]; then
     echo "Packaged app is missing the default Cotypist input method." >&2
     exit 1
   fi
 fi
 
 MACOS_DIR="$APP_PATH/Contents/MacOS"
-if ! muesli_localvqe_runtime_is_complete "$MACOS_DIR"; then
+if ! transcriber_localvqe_runtime_is_complete "$MACOS_DIR"; then
   echo "Packaged app is missing a complete LocalVQE runtime under Contents/MacOS." >&2
   echo "Expected liblocalvqe*.dylib and libggml-base*.dylib." >&2
   ls -la "$MACOS_DIR" >&2 || true
@@ -75,13 +75,13 @@ fi
 "$CLI_BIN" spec > "$SPEC_OUTPUT"
 "$CLI_BIN" transcribe --help > "$TRANSCRIBE_HELP_OUTPUT"
 
-if ! grep -q '"command" : "muesli-cli spec"' "$SPEC_OUTPUT"; then
+if ! grep -q '"command" : "transcriber-cli spec"' "$SPEC_OUTPUT"; then
   echo "Packaged CLI did not return the expected spec payload." >&2
   cat "$SPEC_OUTPUT" >&2
   exit 1
 fi
 
-if ! grep -q 'USAGE: muesli-cli transcribe' "$TRANSCRIBE_HELP_OUTPUT"; then
+if ! grep -q 'USAGE: transcriber-cli transcribe' "$TRANSCRIBE_HELP_OUTPUT"; then
   echo "Packaged CLI did not return transcribe help." >&2
   cat "$TRANSCRIBE_HELP_OUTPUT" >&2
   exit 1

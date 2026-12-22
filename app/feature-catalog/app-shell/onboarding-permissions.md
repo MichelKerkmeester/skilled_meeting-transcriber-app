@@ -24,9 +24,9 @@ A new user meets it after the Shortcut step, or after the Speech model step when
 
 `OnboardingPermissionGate` reads an `OnboardingPermissionSnapshot` and answers whether the chosen use case has what it needs. Dictation needs microphone, accessibility and input monitoring. Voice notes needs microphone and input monitoring. Meetings needs microphone plus system audio through the Core Audio tap. When the tap is off it needs screen recording instead.
 
-`OnboardingSetupState.permissionRows` builds the rows for the chosen use case in the shared `MuesliListRow` setup layout: `Microphone` with "Hear your voice for dictation and meetings.", `Accessibility` with "Insert dictated text into other apps.", `Screen Recording` with "Capture other speakers’ audio in calls." or the `System Audio` equivalent, and `Input Monitoring` when push-to-talk needs it. A granted row shows a success check and `Allowed`. A missing row shows `Off` and an `Allow access` button. Pressing it requests the existing native prompt or opens the existing System Settings guide, the row shows a waiting state such as `Waiting for macOS` with `Open Settings`, and the one-second poll flips the row to `Allowed` on its own. `AccessibilityPermissionGuideController`, the System Settings yield behavior and the restart prompt through `confirmPermissionRestart` stay authoritative.
+`OnboardingSetupState.permissionRows` builds the rows for the chosen use case in the shared `TranscriberListRow` setup layout: `Microphone` with "Hear your voice for dictation and meetings.", `Accessibility` with "Insert dictated text into other apps.", `Screen Recording` with "Capture other speakers’ audio in calls." or the `System Audio` equivalent, and `Input Monitoring` when push-to-talk needs it. A granted row shows a success check and `Allowed`. A missing row shows `Off` and an `Allow access` button. Pressing it requests the existing native prompt or opens the existing System Settings guide, the row shows a waiting state such as `Waiting for macOS` with `Open Settings`, and the one-second poll flips the row to `Allowed` on its own. `AccessibilityPermissionGuideController`, the System Settings yield behavior and the restart prompt through `confirmPermissionRestart` stay authoritative.
 
-`Meeting setup` shows the people glyph, `When a call starts`, `Choose when to start taking notes.` and the compact `MuesliSegmentedControl` with `Ask me` selected by default and `Manual`. The choice persists to the existing meeting prompt preference (`showMeetingDetectionNotification`) and neither choice starts a recording automatically.
+`Meeting setup` shows the people glyph, `When a call starts`, `Choose when to start taking notes.` and the compact `TranscriberSegmentedControl` with `Ask me` selected by default and `Manual`. The choice persists to the existing meeting prompt preference (`showMeetingDetectionNotification`) and neither choice starts a recording automatically.
 
 Continue stays disabled until the required permissions for the chosen use case are granted, and pressing it follows the capability-derived advance action, including the restart for push-to-talk. The quiet `Set up later` link skips ungranted permissions without starting any recording and continues to the next active step or Finish. `OnboardingPermissionGate.resumeStep` still returns the shared permissions step when a resume asks to pass it with access missing.
 
@@ -38,18 +38,18 @@ Continue stays disabled until the required permissions for the chosen use case a
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
-| `muesli-native/sources/muesli-native-app/onboarding-view.swift` | Handler | line 1380: accessView draws the permission rows, requests access, polls the system state and shows the Meeting setup card |
-| `muesli-native/sources/muesli-native-app/onboarding-setup-state.swift` | Shared | line 569: permissionRows builds the rows, status labels and waiting state for the chosen use case |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6213: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
+| `native/sources/native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
+| `native/sources/native-app/onboarding-view.swift` | Handler | line 1380: accessView draws the permission rows, requests access, polls the system state and shows the Meeting setup card |
+| `native/sources/native-app/onboarding-setup-state.swift` | Shared | line 568: permissionRows builds the rows, status labels and waiting state for the chosen use case |
+| `native/sources/native-app/controller.swift` | Handler | line 6222: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/onboarding-progress-tests.swift` | Automated test | Requirement checks per use case, resume gate and schema migration |
-| `muesli-native/tests/muesli-tests/onboarding-flow-tests.swift` | Automated test | Advance, restart, Set up later destination and re-entry rules |
-| `muesli-native/tests/muesli-tests/onboarding-redesign-tests.swift` | Automated test | Permission row copy, status and action labels, waiting state and meeting choice mapping |
+| `native/tests/transcriber-tests/onboarding-progress-tests.swift` | Automated test | Requirement checks per use case, resume gate and schema migration |
+| `native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Advance, restart, Set up later destination and re-entry rules |
+| `native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | Permission row copy, status and action labels, waiting state and meeting choice mapping |
 
 ---
 

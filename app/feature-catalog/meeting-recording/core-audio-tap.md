@@ -23,7 +23,7 @@ The Core Audio tap backend records the system audio mix from a private aggregate
 
 ### Capture
 
-`CoreAudioSystemRecorder` creates a global stereo process tap through `start` that excludes muesli's own process. The tap feeds a private aggregate device named "Muesli System Audio". The device uses the UID `com.muesli.system-audio-tap`. A second attempt uses `com.muesli.system-audio-tap-fallback` when the first UID is taken.
+`CoreAudioSystemRecorder` creates a global stereo process tap through `start` that excludes Skilled Transcriber's own process. The tap feeds a private aggregate device named "Skilled Transcriber System Audio". The device uses the UID `com.skilled.transcriber.system-audio-tap`. A second attempt uses `com.skilled.transcriber.system-audio-tap-fallback` when the first UID is taken.
 
 `makeAggregateDeviceDescription` sets `kAudioAggregateDeviceTapAutoStartKey` to false, so the recorder starts the device with `AudioDeviceStart` even while the mix is silent. Buffers are mixed to mono. When the tap rate differs from `targetSampleRate` of 16 kHz, `AVAudioConverter` resamples them. Converted samples go to a temporary WAV and to `onPCMSamples`.
 
@@ -43,15 +43,15 @@ A default output change does not rebuild the tap. `restartTapForDefaultOutputDev
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/core-audio-system-recorder.swift` | Shared | line 88: CoreAudioSystemRecorder creates the tap and the aggregate device |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | Creates this backend when `useCoreAudioTap` is true |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "System Audio" permission row and requests access |
+| `native/sources/native-app/core-audio-system-recorder.swift` | Shared | line 88: CoreAudioSystemRecorder creates the tap and the aggregate device |
+| `native/sources/native-app/meeting-session.swift` | Shared | Creates this backend when `useCoreAudioTap` is true |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "System Audio" permission row and requests access |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/core-audio-system-recorder-tests.swift` | Automated test | Checks the tap description, the aggregate description and the rebuild retry policy |
+| `native/tests/transcriber-tests/core-audio-system-recorder-tests.swift` | Automated test | Checks the tap description, the aggregate description and the rebuild retry policy |
 
 ---
 

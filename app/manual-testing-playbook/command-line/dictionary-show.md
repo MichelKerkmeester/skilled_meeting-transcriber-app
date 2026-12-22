@@ -19,43 +19,43 @@ This scenario checks that show finds one word of a lane dictionary by its id and
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Muesli. Use a lane such as `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli, and its own dictionary.
-- In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `muesli-cli` step carries `--support-dir "$S"`, and no step runs without it.
-- `muesli-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
+- In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
+- `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Zentrabox Arch` and `Quillmere`.
 
 - Feature ID: MUE-235
 - Feature Name: Show a dictionary word
-- Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `muesli`.
-- Exact Prompt: `I want to look up one word in my muesli dictionary from the command line and see its replacement, threshold and tags.`
+- Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
+- Exact Prompt: `I want to look up one word in my Skilled Transcriber dictionary from the command line and see its replacement, threshold and tags.`
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --support-dir "$S"`.
-2. Run `muesli-cli dictionary add Caivex "Zentrabox Arch" --threshold 90 --tag lantern --dry-run --support-dir "$S"`.
-3. Run `muesli-cli dictionary add Caivex "Zentrabox Arch" --threshold 90 --tag lantern --support-dir "$S"` and note the `id` of `Caivex` in `added`.
-4. Run `muesli-cli dictionary show <id> --support-dir "$S"`.
-5. Run `muesli-cli dictionary show "  CAIVEX " --support-dir "$S"`.
-6. Run `muesli-cli dictionary show "zentrabox   arch" --support-dir "$S"`.
-7. Run `muesli-cli dictionary show Quillmere --support-dir "$S"`.
+1. Run `transcriber-cli info --support-dir "$S"`.
+2. Run `transcriber-cli dictionary add Caivex "Zentrabox Arch" --threshold 90 --tag lantern --dry-run --support-dir "$S"`.
+3. Run `transcriber-cli dictionary add Caivex "Zentrabox Arch" --threshold 90 --tag lantern --support-dir "$S"` and note the `id` of `Caivex` in `added`.
+4. Run `transcriber-cli dictionary show <id> --support-dir "$S"`.
+5. Run `transcriber-cli dictionary show "  CAIVEX " --support-dir "$S"`.
+6. Run `transcriber-cli dictionary show "zentrabox   arch" --support-dir "$S"`.
+7. Run `transcriber-cli dictionary show Quillmere --support-dir "$S"`.
 8. Run `T=$(mktemp -d) && printf '{"custom_words": 5}\n' > "$T/config".json` in Terminal. This makes an empty temporary folder whose settings file holds a dictionary that cannot be read. It is not the lane's folder and not your own.
-9. Run `muesli-cli dictionary show Caivex --support-dir "$T"`.
-10. Run `muesli-cli dictionary show muesli --support-dir "$T"`.
-11. Run `muesli-cli dictionary remove Caivex "Zentrabox Arch" --dry-run --support-dir "$S"`.
-12. Run `muesli-cli dictionary remove Caivex "Zentrabox Arch" --support-dir "$S"`.
+9. Run `transcriber-cli dictionary show Caivex --support-dir "$T"`.
+10. Run `transcriber-cli dictionary show Skilled Transcriber --support-dir "$T"`.
+11. Run `transcriber-cli dictionary remove Caivex "Zentrabox Arch" --dry-run --support-dir "$S"`.
+12. Run `transcriber-cli dictionary remove Caivex "Zentrabox Arch" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0, `dryRun` is `true`, `written` is `false` and `added` lists `Caivex` and `Zentrabox Arch`.
 - Step 3: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 4: exit status 0, `word.id` is the id from step 3, `word.word` is `Caivex`, there is no `word.replacement`, `word.thresholdPercent` is 90, `word.tags` holds `lantern`, `word.addedAt` is set and `dictionaryState` is `stored`.
 - Step 5: exit status 0 and the same word as step 4.
 - Step 6: exit status 0 and `word.word` is `Zentrabox Arch`.
-- Step 7: exit status 3, `error.code` is `not_found` and `error.fix` names `muesli-cli dictionary list` to see every word with its id and `muesli-cli dictionary list --query <text>` to find a word by its text.
-- Step 9: exit status 4, not 3, `error.code` is `invalid_input`, the message says the stored dictionary cannot be read, so Muesli shows its built-in default instead, and `error.fix` says to restore a backup or correct the dictionary by hand.
-- Step 10: exit status 0, `word.word` is `muesli`, `dictionaryState` is `undecodable`, `usesBuiltInDefault` is `true` and `meta.warnings` says the stored words cannot be read, so these are Muesli's built-in default words.
+- Step 7: exit status 3, `error.code` is `not_found` and `error.fix` names `transcriber-cli dictionary list` to see every word with its id and `transcriber-cli dictionary list --query <text>` to find a word by its text.
+- Step 9: exit status 4, not 3, `error.code` is `invalid_input`, the message says the stored dictionary cannot be read, so Skilled Transcriber shows its built-in default instead, and `error.fix` says to restore a backup or correct the dictionary by hand.
+- Step 10: exit status 0, `word.word` is `Skilled Transcriber`, `dictionaryState` is `undecodable`, `usesBuiltInDefault` is `true` and `meta.warnings` says the stored words cannot be read, so these are Skilled Transcriber's built-in default words.
 - Step 11: exit status 0, `dryRun` is `true` and `removed` lists both words.
 - Step 12: exit status 0, `written` is `true` and `verified` is `true`.
 
@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the lane is not installed or the installed tool lacks the dictionary commands.
-- Undo: Remove each of `Caivex` and `Zentrabox Arch` that the lane still lists with `muesli-cli dictionary remove <word> --support-dir "$S"` after its dry run. Run `rm -r "$T"` to delete the temporary folder of step 8.
+- Undo: Remove each of `Caivex` and `Zentrabox Arch` that the lane still lists with `transcriber-cli dictionary remove <word> --support-dir "$S"` after its dry run. Run `rm -r "$T"` to delete the temporary folder of step 8.
 
 ---
 

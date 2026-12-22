@@ -45,22 +45,22 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | line 913: MeetingSpeakerSuggestionChips draws one chip per waiting name and hands the checkmark and the xmark to the model |
-| `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | line 124: suggestions keeps only the rows that still wait and orders them by speaker label |
-| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
-| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 758: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1398: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
-| `muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift` | Shared | line 141: match proposes a name only above the floor, so a weak lead stays unnamed |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Places the chips above the transcript while the transcript side of the document picker is chosen |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 913: MeetingSpeakerSuggestionChips draws one chip per waiting name and hands the checkmark and the xmark to the model |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 124: suggestions keeps only the rows that still wait and orders them by speaker label |
+| `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
+| `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 758: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1398: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
+| `native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Shared | line 141: match proposes a name only above the floor, so a weak lead stays unnamed |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Places the chips above the transcript while the transcript side of the document picker is chosen |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-assignment-service-tests.swift` | Automated test | Names `SpeakerAssignmentService` and checks that accept applies the suggestion with its batch, that reject removes it and leaves a remembered rejection, and that a suggested name stays out of the transcript |
-| `muesli-native/tests/muesli-tests/speaker-store-rule-tests.swift` | Automated test | Names `rejectSpeaker` and checks that a rejection withdraws the name on every route and stays keyed by label |
-| `muesli-native/tests/muesli-tests/speaker-meeting-view-tests.swift` | Automated test | Hosts the meeting detail view and checks that a shown name follows a rename while the view is open |
+| `native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Automated test | Names `SpeakerAssignmentService` and checks that accept applies the suggestion with its batch, that reject removes it and leaves a remembered rejection, and that a suggested name stays out of the transcript |
+| `native/tests/transcriber-tests/speaker-store-rule-tests.swift` | Automated test | Names `rejectSpeaker` and checks that a rejection withdraws the name on every route and stays keyed by label |
+| `native/tests/transcriber-tests/speaker-meeting-view-tests.swift` | Automated test | Hosts the meeting detail view and checks that a shown name follows a rename while the view is open |
 
 ---
 

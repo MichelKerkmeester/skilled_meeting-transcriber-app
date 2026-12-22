@@ -45,18 +45,18 @@ The controller starts the preview when Quill sends the audio directly to the mod
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/quil-instruction-preview.swift` | Shared | line 39: QuilInstructionPreview owns the preview task, the deadline and the identity checks |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Starts the preview for a direct audio turn and reads `availableText` when the answer completes |
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | `showQuilInstruction` writes the preview text into the notch instruction |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | `transcribeQuilDisplayAudio` transcribes the recording for the preview |
-| `muesli-native/sources/muesli-native-app/quill-question-recognition.swift` | Shared | `finish` returns the recognized question when the live session is reused |
+| `native/sources/native-app/quil-instruction-preview.swift` | Shared | line 39: QuilInstructionPreview owns the preview task, the deadline and the identity checks |
+| `native/sources/native-app/controller.swift` | Handler | Starts the preview for a direct audio turn and reads `availableText` when the answer completes |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | `showQuilInstruction` writes the preview text into the notch instruction |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | `transcribeQuilDisplayAudio` transcribes the recording for the preview |
+| `native/sources/native-app/quill-question-recognition.swift` | Shared | `finish` returns the recognized question when the live session is reused |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/quil-transformation-tests.swift` | Automated test | Checks the preview start, the deadline, the stop result and the late result rules |
-| `muesli-native/tests/muesli-tests/content-privacy-tests.swift` | Automated test | Checks `QuilRecordedAudio` under content privacy |
+| `native/tests/transcriber-tests/quil-transformation-tests.swift` | Automated test | Checks the preview start, the deadline, the stop result and the late result rules |
+| `native/tests/transcriber-tests/content-privacy-tests.swift` | Automated test | Checks `QuilRecordedAudio` under content privacy |
 
 ---
 

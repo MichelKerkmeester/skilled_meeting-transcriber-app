@@ -19,7 +19,7 @@ This scenario selects the on-device Gemma backend and regenerates the notes of a
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The Mac runs macOS 15 or later.
 - **Gemma 4 E2B** is downloaded in **Models**.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Open **Models** and check that the **Gemma 4 E2B** card has no **Download** button.
 2. Choose **Gemma 4 E2B** again in the **Model** row and re-summarize once.
-3. Restart Muesli and check that the **Model** row still shows the chosen model.
+3. Restart Skilled Transcriber and check that the **Model** row still shows the chosen model.
 
 ---
 

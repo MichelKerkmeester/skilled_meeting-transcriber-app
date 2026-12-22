@@ -1,7 +1,7 @@
 # Test dictation failures in Dev C
 
-These controls require a Debug build of `/Applications/MuesliDevC.app`
-(`com.muesli.dev.c`, dev telemetry channel). They are compiled out of Release
+These controls require a Debug build of `/Applications/TranscriberDevC.app`
+(`com.skilled.transcriber.dev.c`, dev telemetry channel). They are compiled out of Release
 builds and do not change persistent preferences, microphone permissions, or
 CoreAudio. They start no dictation automatically. Each simulation fires once per
 launch; the next matching take uses the ordinary path.
@@ -36,7 +36,7 @@ normally. If you choose
 Keep Waiting, the simulation remains pending until you cancel; no real mic opens.
 
 Production also observes selected-device availability and abnormal I/O-stop
-events, plus unexpected running-to-stopped notifications on Muesli’s AudioQueue.
+events, plus unexpected running-to-stopped notifications on Skilled Transcriber’s AudioQueue.
 Those confirmed failures terminate capture independently of the capture queue.
 Unknown/unsupported properties, silence, the initial stopped queue state, and
 ordinary stop/cancel do not count as failures. Default-input changes rebind the
@@ -87,7 +87,7 @@ Quit Dev C, then run:
 
 Normal launching also leaves these simulations disabled. No `defaults` or
 `launchctl` settings are written; the variable applies only to that launched
-process. The selected mode is `MUESLI_DEV_DICTATION_FAULT=mic-startup` or
+process. The selected mode is `TRANSCRIBER_DEV_DICTATION_FAULT=mic-startup` or
 `streaming`; empty/unrecognized values disable simulation. The fixed-label
 `dictation.dev_fault.triggered` event identifies simulated failures in dev
 analytics. Startup telemetry schema 2 contains nine allowlisted fields: owner, outcome,

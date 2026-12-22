@@ -35,17 +35,17 @@ On startup `reconcileOnStartup` enables the login item when the saved config ask
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/launch-at-login-manager.swift` | Shared | line 35: LaunchAtLoginCoordinator reconciles the saved setting with the system registration state |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Applies the coordinator result to the config and app state |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the `launch_at_login` toggle with the label "Launch at login" |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Launch at login" row and the approval prompt |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Stores the `launchAtLogin` value |
+| `native/sources/native-app/launch-at-login-manager.swift` | Shared | line 35: LaunchAtLoginCoordinator reconciles the saved setting with the system registration state |
+| `native/sources/native-app/controller.swift` | Handler | Applies the coordinator result to the config and app state |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `launch_at_login` toggle with the label "Launch at login" |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Launch at login" row and the approval prompt |
+| `native/sources/native-app/models.swift` | Shared | Stores the `launchAtLogin` value |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/launch-at-login-manager-tests.swift` | Automated test | Checks `LaunchAtLoginCoordinator` startup reconciliation, the enable result and the approval state |
+| `native/tests/transcriber-tests/launch-at-login-manager-tests.swift` | Automated test | Checks `LaunchAtLoginCoordinator` startup reconciliation, the enable result and the approval state |
 
 ---
 

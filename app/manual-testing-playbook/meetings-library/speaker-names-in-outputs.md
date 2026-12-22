@@ -19,7 +19,7 @@ This scenario names the two voices of a fixture meeting that came from an audio 
 Needs: recording, model-download, network-backend, api-key
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded in **Models**.
 - **Remember voices** in **Settings** under **Meetings** is **On**, so the voice of each label becomes a sample for the person. Note your value first.
 - A fixture audio file of the fixture script exists in a folder you choose. Part A is read by one person and part B by another. The file plays with speech.

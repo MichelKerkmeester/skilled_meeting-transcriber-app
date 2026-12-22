@@ -19,7 +19,7 @@ This scenario checks that a meeting transcript does not print the far side of a 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
 - Microphone and System Audio access are granted.
 - The fixture recordings and audio files below are ready and contain invented sentences only.
@@ -32,16 +32,16 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open the fixture recording file `muesli-bleed-fixture.m4a` in QuickTime Player but do not play it yet.
+1. Open the fixture recording file `transcriber-bleed-fixture.m4a` in QuickTime Player but do not play it yet.
 2. Open **Meetings**, press Command-N to start a meeting, and wait for the running timer.
 3. Play the fixture through the Mac speakers while reading the local lines of the fixture script aloud.
 4. Click **Stop**, wait for **Completed**, and open **Transcript**.
 5. Read the You lines and the Speaker lines.
 6. Press Command-K and choose **Repair transcript** on the completed meeting.
 7. Read the result line and compare the notes with the notes before the repair.
-8. Run `muesli-cli meetings list --limit 5` and note the id of the fixture meeting.
-9. Run `muesli-cli meetings repair-transcript <id> --dry-run`.
-10. Run `muesli-cli meetings repair-transcript <id> --apply --mode filter`.
+8. Run `transcriber-cli meetings list --limit 5` and note the id of the fixture meeting.
+9. Run `transcriber-cli meetings repair-transcript <id> --dry-run`.
+10. Run `transcriber-cli meetings repair-transcript <id> --apply --mode filter`.
 11. Run the same apply command a second time.
 
 ### Expected Signals

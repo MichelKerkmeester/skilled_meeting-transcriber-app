@@ -19,7 +19,7 @@ This scenario checks that a tour started from the menu bar dims the dashboard, s
 Needs: none
 
 Preconditions:
-- Muesli is open and has finished onboarding, so the dashboard opens.
+- Skilled Transcriber is open and has finished onboarding, so the dashboard opens.
 - No tour overlay and no tour invitation is on screen.
 
 - Feature ID: MUE-205
@@ -29,17 +29,17 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click the muesli icon in the menu bar.
-2. Choose **What's New in muesli**.
+1. Click the Skilled Transcriber icon in the menu bar.
+2. Choose **What's New in Skilled Transcriber**.
 3. Click **Next**.
 4. Click **Back**.
 5. Click **Skip**.
-6. Click the muesli icon in the menu bar and choose **What's New in muesli** again.
+6. Click the Skilled Transcriber icon in the menu bar and choose **What's New in Skilled Transcriber** again.
 7. Click the close button whose help text reads **End walkthrough**.
 
 ### Expected Signals
 
-- Step 1: the menu bar menu opens with **What's New in muesli** among its items.
+- Step 1: the menu bar menu opens with **What's New in Skilled Transcriber** among its items.
 - Step 2: the dashboard window comes forward on the **Meetings** page, dimmed, with a callout that reads **GRANOLA IMPORT**, **Import your Granola conversations** and `1 of 10`.
 - Step 3: the callout reads **CHAT**, **Ask your meetings** and `2 of 10`, a **Back** button shows and the **Chat** row is selected in the sidebar.
 - Step 4: the callout reads `1 of 10` again and **Back** is gone.
@@ -58,9 +58,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click the muesli icon in the menu bar and check that **What's New in muesli** is listed.
+1. Click the Skilled Transcriber icon in the menu bar and check that **What's New in Skilled Transcriber** is listed.
 2. Click the close button whose help text reads **End walkthrough** and start the tour again.
-3. Quit and reopen muesli and start the tour again.
+3. Quit and reopen Skilled Transcriber and start the tour again.
 
 ---
 

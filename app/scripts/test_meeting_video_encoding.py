@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "muesli-native/sources/muesli-native-app/screen-video-recorder.swift"
+SOURCE = ROOT / "native/sources/native-app/screen-video-recorder.swift"
 HARNESS = r"""
 final class StalledAudioInput: AVAssetWriterInput, @unchecked Sendable {
  let blocked = OSAllocatedUnfairLock(initialState: false)
@@ -168,10 +168,10 @@ extension ScreenVideoRecorder {
 @main struct Probe { static func main() async throws { try await ScreenVideoRecorder.probe(); try await ScreenVideoRecorder.probeDelayedFinalization(); try await ScreenVideoRecorder.probeStalledAudioDrain(); try await ScreenVideoRecorder.probeFirstAcceptedVideoFrame() } }
 """
 
-with tempfile.TemporaryDirectory(prefix="muesli-meeting-encoding-") as directory:
+with tempfile.TemporaryDirectory(prefix="transcriber-meeting-encoding-") as directory:
     folder = Path(directory)
     source = folder / "Probe.swift"
-    source.write_text(SOURCE.read_text().replace("import MuesliCore", "") + (ROOT / "muesli-native/sources/muesli-core/meeting-video-audio.swift").read_text() + (ROOT / "muesli-native/sources/muesli-native-app/wav-writer.swift").read_text() + (ROOT / "muesli-native/sources/muesli-native-app/meeting-recording-writer.swift").read_text() + HARNESS)
+    source.write_text(SOURCE.read_text().replace("import TranscriberCore", "") + (ROOT / "native/sources/transcriber-core/meeting-video-audio.swift").read_text() + (ROOT / "native/sources/native-app/wav-writer.swift").read_text() + (ROOT / "native/sources/native-app/meeting-recording-writer.swift").read_text() + HARNESS)
     executable = folder / "probe"
     subprocess.run(["swiftc", "-j4", "-parse-as-library", str(source), "-o", str(executable)], check=True)
     subprocess.run([str(executable), str(folder / "audio.mp4")], check=True, timeout=30)

@@ -1,6 +1,6 @@
 ---
 title: "Computer use actions"
-description: "The computer use actions are the screen reads, clicks, typing, key presses, scrolling, dragging and browser calls that muesli can run on the Mac."
+description: "The computer use actions are the screen reads, clicks, typing, key presses, scrolling, dragging and browser calls that Skilled Transcriber can run on the Mac."
 trigger_phrases:
   - "computer use actions"
   - "computer use tools"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The computer use actions are the screen reads, clicks, typing, key presses, scrolling, dragging and browser calls that muesli can run on the Mac.
+The computer use actions are the screen reads, clicks, typing, key presses, scrolling, dragging and browser calls that Skilled Transcriber can run on the Mac.
 
 The planner chooses one action per step from this catalog. A person sees the action happen in the target app.
 
@@ -35,18 +35,18 @@ The planner chooses one action per step from this catalog. A person sees the act
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/computer-use-tool-registry.swift` | Shared | line 82: ComputerUseToolRegistry declares each tool, its schema and its risk policy. |
-| `muesli-native/sources/muesli-native-app/computer-use-executor.swift` | Handler | Performs each tool call against the screen or an accessibility element. |
-| `muesli-native/sources/muesli-native-app/computer-use-planner-types.swift` | Shared | Defines the tool names, arguments, validation and confirmation rules. |
-| `muesli-native/sources/muesli-native-app/computer-use-browser-automation.swift` | Shared | Runs the browser tab, navigation and page read calls. |
-| `muesli-native/sources/muesli-native-app/writing-service.swift` | Shared | Prepares an `edit_text` call from an observed editable field. |
+| `native/sources/native-app/computer-use-tool-registry.swift` | Shared | line 82: ComputerUseToolRegistry declares each tool, its schema and its risk policy. |
+| `native/sources/native-app/computer-use-executor.swift` | Handler | Performs each tool call against the screen or an accessibility element. |
+| `native/sources/native-app/computer-use-planner-types.swift` | Shared | Defines the tool names, arguments, validation and confirmation rules. |
+| `native/sources/native-app/computer-use-browser-automation.swift` | Shared | Runs the browser tab, navigation and page read calls. |
+| `native/sources/native-app/writing-service.swift` | Shared | Prepares an `edit_text` call from an observed editable field. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/computer-use-planner-tests.swift` | Automated test | Checks the tool schemas, the native definitions and the decoded tool calls. |
-| `muesli-native/tests/muesli-tests/computer-use-executor-tests.swift` | Automated test | Checks paste, scroll, stale element and browser URL behavior. |
+| `native/tests/transcriber-tests/computer-use-planner-tests.swift` | Automated test | Checks the tool schemas, the native definitions and the decoded tool calls. |
+| `native/tests/transcriber-tests/computer-use-executor-tests.swift` | Automated test | Checks paste, scroll, stale element and browser URL behavior. |
 
 ---
 

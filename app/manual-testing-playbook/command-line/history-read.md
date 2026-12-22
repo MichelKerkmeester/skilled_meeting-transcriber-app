@@ -20,8 +20,8 @@ It also checks that meetings are refused by name, so a caller uses the meeting c
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is open and dictation works in this install, with a local dictation model downloaded.
-- Muesli holds the Microphone, Accessibility and Input Monitoring permissions.
+- Skilled Transcriber is open and dictation works in this install, with a local dictation model downloaded.
+- Skilled Transcriber holds the Microphone, Accessibility and Input Monitoring permissions.
 
 - Feature ID: MUE-180
 - Feature Name: Read a history record
@@ -32,9 +32,9 @@ Preconditions:
 
 1. Start a dictation and say `We keep the frames and drop the painted glass.` then stop.
 2. Click **Dictations** in the sidebar and check the newest row.
-3. Run `muesli-cli dictations list --limit 1` and note the `id`.
-4. Run `muesli-cli history read dictations <id>` with that id.
-5. Run `muesli-cli history read meetings 1`.
+3. Run `transcriber-cli dictations list --limit 1` and note the `id`.
+4. Run `transcriber-cli history read dictations <id>` with that id.
+5. Run `transcriber-cli history read meetings 1`.
 
 ### Expected Signals
 
@@ -53,8 +53,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Run `muesli-cli dictations list --limit 3` and check that the id you used is the first row.
-2. Run `muesli-cli history read dictations <id>` again with the id copied from that output.
+1. Run `transcriber-cli dictations list --limit 3` and check that the id you used is the first row.
+2. Run `transcriber-cli history read dictations <id>` again with the id copied from that output.
 3. Check that the dictation was saved in the install that the command reads, since a dev lane needs `--support-dir`.
 
 ---

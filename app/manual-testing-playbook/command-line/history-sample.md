@@ -20,8 +20,8 @@ It also checks the two refusals a caller meets first, an unknown source name and
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is open and dictation works in this install, with a local dictation model downloaded.
-- Muesli holds the Microphone, Accessibility and Input Monitoring permissions.
+- Skilled Transcriber is open and dictation works in this install, with a local dictation model downloaded.
+- Skilled Transcriber holds the Microphone, Accessibility and Input Monitoring permissions.
 - Note the day of your dictation. In every command below, replace `2026-02-01` with the day before it and `2026-02-04` with the day after it.
 
 - Feature ID: MUE-179
@@ -33,10 +33,10 @@ Preconditions:
 
 1. Start a dictation and say `We keep the frames and drop the painted glass.` then stop.
 2. Click **Dictations** in the sidebar and check the newest row.
-3. Run `muesli-cli history sample --from 2026-02-01T00:00:00Z --until 2026-02-04T00:00:00Z`.
-4. Run `muesli-cli history sample --from 2026-02-01T00:00:00Z --until 2026-02-04T00:00:00Z --sources dictations`.
-5. Run `muesli-cli history sample --from 2026-02-01T00:00:00Z --until 2026-02-04T00:00:00Z --sources podcasts` with that source name as written.
-6. Run `muesli-cli history sample --from 2026-02-01T00:00:00 --until 2026-02-04T00:00:00Z --sources dictations` with the first timestamp left without a zone.
+3. Run `transcriber-cli history sample --from 2026-02-01T00:00:00Z --until 2026-02-04T00:00:00Z`.
+4. Run `transcriber-cli history sample --from 2026-02-01T00:00:00Z --until 2026-02-04T00:00:00Z --sources dictations`.
+5. Run `transcriber-cli history sample --from 2026-02-01T00:00:00Z --until 2026-02-04T00:00:00Z --sources podcasts` with that source name as written.
+6. Run `transcriber-cli history sample --from 2026-02-01T00:00:00 --until 2026-02-04T00:00:00Z --sources dictations` with the first timestamp left without a zone.
 
 ### Expected Signals
 
@@ -58,8 +58,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Move the two dates one day out on each side and run step 4 again, because a timezone can shift a recording out of a narrow window.
-2. Run `muesli-cli dictations list --limit 1` and check that the `timestamp` of the newest dictation falls inside your interval.
-3. Run `muesli-cli history read dictations <id>` with the id from that list to check the record itself.
+2. Run `transcriber-cli dictations list --limit 1` and check that the `timestamp` of the newest dictation falls inside your interval.
+3. Run `transcriber-cli history read dictations <id>` with the id from that list to check the record itself.
 
 ---
 

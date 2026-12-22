@@ -19,7 +19,7 @@ This scenario checks that a voice a person confirmed in one meeting names the sa
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Remember voices** and **Name speakers automatically** are both on in **Settings** under **Meetings**, in the **Transcription** section. Both start on. Note your values first.
 - A meeting transcription model is downloaded in **Models**.
 - A fixture audio file of the fixture script exists in a folder you choose, in m4a, mp4, wav or mp3. One person reads part A and a different person reads part B in that one file, so the file holds two voices.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-210
 - Feature Name: Automatic speaker naming
 - Scenario Objective: The second import of the same audio file carries `Captain Teasel` on the label of the voice that the first import taught.
-- Exact Prompt: `I want muesli to put a person's name on the speaker label when it hears that voice again.`
+- Exact Prompt: `I want Skilled Transcriber to put a person's name on the speaker label when it hears that voice again.`
 
 ### Exact Command Sequence
 

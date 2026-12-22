@@ -72,4 +72,4 @@ The script prints that line to stderr and exits with status 2 when it does not r
 
 - [`scripts` README](../README.md)
 - [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
-- [fork README](../../fork/README.md) section 3 holds the test gate command.
+- [maintenance README](../../maintenance/README.md) section 3 holds the test gate command.

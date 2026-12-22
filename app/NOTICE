@@ -3,18 +3,20 @@ Skilled Transcriber includes software vendored from FluidAudio
 Apache License, Version 2.0.
 
 The vendored sources live in:
-  app/muesli-native/sources/muesli-core/qwen3-asr/
+  app/native/sources/transcriber-core/qwen3-asr/
 
 A copy of the Apache License, Version 2.0 is included alongside those
 sources in LICENSE-Apache-2.0. The files were copied from FluidAudio
-v0.15.1 (ASR/Qwen3/) and renamed with a MuesliQwen3 prefix; this
+v0.15.1 (ASR/Qwen3/) and renamed with a TranscriberQwen3 prefix; this
 distribution preserves that origin and license.
 
-Skilled Transcriber includes AI Elements Swift (app/ai-elements-swift), an independent
-SwiftUI adaptation of Vercel AI Elements concepts, licensed under Apache-2.0.
-It includes Phosphor icons under MIT (Copyright (c) 2023 Phosphor Icons,
-@phosphor-icons/core 2.1.1). Attribution, pinned revisions, and complete license
-notices are retained in app/ai-elements-swift/NOTICE and app/ai-elements-swift/licenses/.
+Skilled Transcriber includes AI Elements Swift, folded into the design system under
+app/native/sources/native-app/design-system/, an independent SwiftUI adaptation of
+Vercel AI Elements concepts, licensed under Apache-2.0. It includes Phosphor icons
+under MIT (Copyright (c) 2023 Phosphor Icons, @phosphor-icons/core 2.1.1).
+Attribution, pinned revisions, and complete license notices are retained in
+app/native/sources/native-app/resources/licenses/AI-Elements-NOTICE.txt and
+app/native/sources/native-app/resources/licenses/.
 
 Skilled Transcriber includes SwiftTerm v1.99.6 (https://github.com/migueldeicaza/SwiftTerm),
 the terminal view of the Agent terminal screen, licensed under the MIT License:

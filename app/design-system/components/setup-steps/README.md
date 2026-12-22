@@ -13,10 +13,10 @@ The left Setup rail of the onboarding window: the coral diamond waveform mark an
 **Usage.**
 
 - Use it as the left rail of the onboarding window only.
-- Use `MuesliListRow` for selectable rows inside content cards.
-- Use `MuesliPaneHeader` with the setup style for the heading above the content column.
+- Use `TranscriberListRow` for selectable rows inside content cards.
+- Use `TranscriberPaneHeader` with the setup style for the heading above the content column.
 
-Swift: `MuesliSetupSteps(model:)` with `MuesliSetupStepsModel` and `MuesliSetupStepsLogic` in `design-system/molecules/muesli-setup-steps.swift`.
+Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/setup-steps.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliSetupSteps(model:)` with `MuesliSetupStepsModel` and `MuesliSetupS
 
 ## Source
 
-- [`muesli-setup-steps.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-setup-steps.swift)
+- [`setup-steps.swift`](../../../native/sources/native-app/design-system/molecules/setup-steps.swift)

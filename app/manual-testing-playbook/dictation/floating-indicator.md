@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the small floating pill that follows a dictation. The pill shows the dictation state and lets you stop or cancel without returning to the muesli window. It also checks that the place you drag it to is kept for the next dictation.
+This scenario checks the small floating pill that follows a dictation. The pill shows the dictation state and lets you stop or cancel without returning to the Skilled Transcriber window. It also checks that the place you drag it to is kept for the next dictation.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks the small floating pill that follows a dictation. The pill 
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A local dictation model is downloaded and selected. A short test dictation already works.
 - Microphone, Accessibility and Input Monitoring are granted.
 - In **Appearance**, the **Recording indicator** style is **Classic** and **Keep visible when idle** is on. It is off on a new install, so turn it on first.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Open **Appearance** and check that the **Position** row no longer reads **Top Center** after the drag.
 2. Start a hands-free dictation by a double tap on the dictation key and click the middle of the pill. It should stop the dictation and paste the word. While the default Option key is held, any click counts as an Option click and cancels.
-3. Quit and reopen muesli, start a dictation and look at the place of the pill.
+3. Quit and reopen Skilled Transcriber, start a dictation and look at the place of the pill.
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks what leaves the chat window: the clipboard and a saved Mark
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting AI provider answers: open **Settings**, choose **Meetings** and check that **Summary backend** names a provider that is signed in or keyed.
 - The fixture recording of the fixture script is in the library.
 - TextEdit is closed, so the paste lands in a new document.
@@ -38,7 +38,7 @@ Preconditions:
 5. Wait until the answer and its source line are shown.
 6. Move the pointer under the answer and click **Copy**.
 7. Open TextEdit, make a new document and paste.
-8. Back in Muesli click **Export**, choose **Export answer…**, choose **Markdown** in the **Format:** popup, pick a folder and save.
+8. Back in Skilled Transcriber click **Export**, choose **Export answer…**, choose **Markdown** in the **Format:** popup, pick a folder and save.
 
 ### Expected Signals
 

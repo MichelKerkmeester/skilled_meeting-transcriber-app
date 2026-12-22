@@ -19,9 +19,9 @@ This scenario checks the **Auto-detected meetings** switch in **Settings**. With
 Needs: permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
-- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Accessibility**, so muesli can read the page address of another app.
+- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Accessibility**, so Skilled Transcriber can read the page address of another app.
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
 - No card is on screen when you start.
 - No calendar event starts within the next five minutes.
@@ -33,12 +33,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click the muesli icon in the menu bar and choose **Settings…**.
+1. Click the Skilled Transcriber icon in the menu bar and choose **Settings…**.
 2. Click the **Meetings** tab in the Settings page's section navigation.
 3. Click the **Auto-detected meetings** switch off.
 4. In Safari, open `https://meet.google.com/abc-defg-hij`.
 5. Watch the top right corner of the screen for 30 seconds.
-6. Click the muesli icon in the menu bar and choose **Settings…**.
+6. Click the Skilled Transcriber icon in the menu bar and choose **Settings…**.
 7. Click the **Auto-detected meetings** switch on.
 8. Click the Safari window.
 9. Watch the top right corner of the screen for 30 seconds.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the switch really reads off and that Safari is the frontmost app on the fixture link.
-2. Check the **Accessibility** row, then quit and reopen muesli and repeat steps 2 to 9.
+2. Check the **Accessibility** row, then quit and reopen Skilled Transcriber and repeat steps 2 to 9.
 3. A platform listed for automatic recording starts a recording by itself. The app has no screen for that list, so record `SKIP` when a recording starts without a card.
 
 ---
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Accessibility permission is granted to muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Accessibility permission is granted to Skilled Transcriber.
 - Undo: Turn the **Auto-detected meetings** switch back on if you left it off. Close the tab in Safari.
 
 ---

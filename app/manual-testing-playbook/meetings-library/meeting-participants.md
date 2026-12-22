@@ -19,7 +19,7 @@ This scenario checks the people popover of a meeting, opened with **Edit peopleâ
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and it is finished. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - No person is attached to that meeting.
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Press **Add** again after typing, since the text alone in the field attaches nothing.
-2. Quit and reopen Muesli and open the row again, since the control reads the people back from the meeting.
+2. Quit and reopen Skilled Transcriber and open the row again, since the control reads the people back from the meeting.
 3. Open **Add person** and try **Enter a nameâ€¦** once more, since the popover has to close before the alert can open.
 
 ---

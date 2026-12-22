@@ -19,7 +19,7 @@ The retry count decides how often a failed meeting summary runs again before the
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Summary retries** field holds a number between `0` and `5` and that number is noted before step 3.
 
 - Feature ID: MUE-099
@@ -34,7 +34,7 @@ Preconditions:
 3. Click the up arrow beside the field until the number stops rising.
 4. Click the down arrow beside the field until the number stops falling.
 5. Click the up arrow beside the field once.
-6. Quit muesli, open it again, then open **Settings** and click **Meetings**.
+6. Quit Skilled Transcriber, open it again, then open **Settings** and click **Meetings**.
 7. Set the field back to the number noted in step 2.
 
 ### Expected Signals
@@ -58,14 +58,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Press Return after a click in the field, then use the arrows again.
 2. Switch to another settings pane and back, then look at the field again.
-3. Quit muesli a second time and reopen it, then look at the field once more.
+3. Quit Skilled Transcriber a second time and reopen it, then look at the field once more.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no way to quit and reopen muesli during the run.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no way to quit and reopen Skilled Transcriber during the run.
 - Undo: set the **Summary retries** field back to the number noted in step 2.
 
 ---

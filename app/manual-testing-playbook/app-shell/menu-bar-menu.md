@@ -19,14 +19,14 @@ This scenario checks the menu that opens from the menu bar icon. The menu must s
 Needs: none
 
 Preconditions:
-- muesli is open and its icon shows in the menu bar.
+- Skilled Transcriber is open and its icon shows in the menu bar.
 - The dashboard window is closed.
 - No meeting is recording.
 
 - Feature ID: MUE-183
 - Feature Name: Menu bar menu
 - Scenario Objective: The menu bar menu lists the recording, dictation and model rows and its Settings item opens the Settings screen.
-- Exact Prompt: `I want to see what the menu bar icon offers and open the muesli settings from it.`
+- Exact Prompt: `I want to see what the menu bar icon offers and open the Skilled Transcriber settings from it.`
 
 ### Exact Command Sequence
 
@@ -59,7 +59,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click the menu bar icon once more and check the same rows are listed.
-2. Quit muesli and open it again, then check the rows return.
+2. Quit Skilled Transcriber and open it again, then check the rows return.
 3. Check that no meeting is recording, because the recording rows change while one records.
 
 ---
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a menu bar too full to show the muesli icon.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a menu bar too full to show the Skilled Transcriber icon.
 - Undo: Nothing to undo.
 
 ---

@@ -19,7 +19,7 @@ This scenario checks the **Shortcuts** page: one table of every shortcut grouped
 Needs: none
 
 Preconditions:
-- Muesli is installed and open, and setup is finished.
+- Skilled Transcriber is installed and open, and setup is finished.
 - Push to Talk is on for this copy, which the **Dictation** choice during setup sets, so the **Hold to dictate** row shows a key to change.
 - No dictation and no meeting recording is running.
 - The **Quill shortcut** switch under **Options** is off.
@@ -47,7 +47,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: a **Search shortcuts…** field, the columns **Action**, **Shortcut** and **Scope**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit muesli** marked **Fixed**.
+- Step 1: a **Search shortcuts…** field, the columns **Action**, **Shortcut** and **Scope**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit Skilled Transcriber** marked **Fixed**.
 - Step 2: the **Hold to dictate** row shows one key cap and the scope **Global**.
 - Step 3: the cell reads **Press keys…** with a coral dot and the action bar reads **Recording: press the new keys** with **Clear**, **Actions** and **Cancel**.
 - Step 4: the cell shows the key from step 2 again and the action bar shows the shortcut count.

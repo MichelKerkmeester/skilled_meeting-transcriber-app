@@ -1,0 +1,18 @@
+Qwen 3.5 cleanup and typing models
+
+The original models are by the Qwen team, Copyright 2026 Alibaba Cloud:
+  https://huggingface.co/Qwen/Qwen3.5-0.8B
+  https://huggingface.co/Qwen/Qwen3.5-2B
+  https://huggingface.co/Qwen/Qwen3.5-0.8B-Base
+  https://huggingface.co/Qwen/Qwen3.5-2B-Base
+
+Licence: Apache License, Version 2.0, in licence-apache-2.0.txt.
+
+These files are changed versions of the originals:
+- qwen35-0.8b-cleanup-v12 and v14, qwen35-2b-cleanup-v12 and v14: fine-tuned to clean up dictated
+  text by the project this app is based on, then converted to MLX with 8-bit weights or to GGUF.
+- qwen35-0.8b-base-cotypist-mlx-4bit and qwen35-2b-base-cotypist-mlx-4bit: converted by that
+  project to MLX with 4-bit weights, text weights only. They are not fine-tuned.
+
+Skilled Transcriber renamed the files and changed nothing inside the weights. Neither the Qwen team
+nor Alibaba Cloud endorses this app.

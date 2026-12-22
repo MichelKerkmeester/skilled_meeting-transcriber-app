@@ -19,7 +19,7 @@ This scenario checks that the **Parakeet** row's pane chooses a variant, install
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - Parakeet v3 is not downloaded on this Mac.
 - The fixture audio file is recorded and saved in your home folder as `fixture-audio.m4a`.
@@ -38,7 +38,7 @@ Preconditions:
 3. Open the **Language** menu in the pane, note the choice it holds and choose **English**.
 4. Click **Download** in the pane and wait until the download ends.
 5. Click **Set Active** in the pane.
-6. Run `muesli-cli transcribe ~/fixture-audio.m4a --model parakeet-v3 --format json`.
+6. Run `transcriber-cli transcribe ~/fixture-audio.m4a --model parakeet-v3 --format json`.
 
 ### Expected Signals
 

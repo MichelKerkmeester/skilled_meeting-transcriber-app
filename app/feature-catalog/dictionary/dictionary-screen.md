@@ -33,7 +33,7 @@ Command-K opens the action panel for the selected word: "Edit word", "Set thresh
 `DictionaryBrowser.visible` returns the matching rows in the chosen order, and the action bar reports how many are shown against the total. The table's parts are the shared editable table of the design system, so later pages reuse its header, cells and keys.
 ### Library page review
 
-The Tags board governs the page. The create row Match percentage aligns with the word rows, and Match is explained as the closeness needed before Write as replaces the heard word across the column, create row, help and Actions. The replacement cell reserves an arrow gutter that clears the focused outline, and the editing bar names the word and column with an Esc hint beside Save. One Tags submenu holds checkable existing tags and New tag, and the keyboard panel lists full tag names with Add tag. Bulk selection always reserves the check gutter so columns never shift, focused and checked rows read apart, and threshold and tag commands name the count such as "Set match for 3 words" and "Add tag to 3 words". At 200 percent zoom the sort chip shortens first and three or more tags collapse to a count button such as "3 tags" that opens the same full-name keyboard panel, also reachable from Actions. A saved word is revealed, or an active filter that hides it is explained with Clear filters. At the 520 point minimum width Add word gives way first. Word and replacement cells use the shared `MuesliSearchHighlightLogic`. The compact rail centers the complete selected target and keeps Settings pinned at its foot.
+The Tags board governs the page. The create row Match percentage aligns with the word rows, and Match is explained as the closeness needed before Write as replaces the heard word across the column, create row, help and Actions. The replacement cell reserves an arrow gutter that clears the focused outline, and the editing bar names the word and column with an Esc hint beside Save. One Tags submenu holds checkable existing tags and New tag, and the keyboard panel lists full tag names with Add tag. Bulk selection always reserves the check gutter so columns never shift, focused and checked rows read apart, and threshold and tag commands name the count such as "Set match for 3 words" and "Add tag to 3 words". At 200 percent zoom the sort chip shortens first and three or more tags collapse to a count button such as "3 tags" that opens the same full-name keyboard panel, also reachable from Actions. A saved word is revealed, or an active filter that hides it is explained with Clear filters. At the 520 point minimum width Add word gives way first. Word and replacement cells use the shared `TranscriberSearchHighlightLogic`. The compact rail centers the complete selected target and keeps Settings pinned at its foot.
 
 ---
 
@@ -43,27 +43,27 @@ The Tags board governs the page. The create row Match percentage aligns with the
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 49: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1348: DictionaryTableRow draws one word as a 36 point row of cells |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1461: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 320: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
-| `muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | Shared | line 119: MuesliInlineTableLayout fits the columns to the width and sorts on a header click |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | Shared | line 123: MuesliTableHeader draws the sortable column header |
-| `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `addCustomWord`, `updateCustomWord` and `removeCustomWord` write the config |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Routes the `dictionary` destination to `DictionaryView` |
-| `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | Names the destination "Dictionary" and gives it a sidebar icon |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 49: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1348: DictionaryTableRow draws one word as a 36 point row of cells |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1461: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 320: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
+| `native/sources/native-app/inline-table-layout.swift` | Shared | line 119: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 123: TranscriberTableHeader draws the sortable column header |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
+| `native/sources/native-app/controller.swift` | Handler | `addCustomWord`, `updateCustomWord` and `removeCustomWord` write the config |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the `dictionary` destination to `DictionaryView` |
+| `native/sources/native-app/sidebar-order.swift` | Shared | Names the destination "Dictionary" and gives it a sidebar icon |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictionary-browser-tests.swift` | Automated test | Checks search, filters, sort order and the count labels the list shows |
-| `muesli-native/tests/muesli-tests/dictionary-list-layout-tests.swift` | Automated test | Checks the keys, the threshold bands, the filter chip, click selection, the key outcomes and the edit draft |
-| `muesli-native/tests/muesli-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column, saving and reverting a cell, the arrow-key threshold steps, the narrow-window columns and the Tab order |
-| `muesli-native/tests/muesli-tests/muesli-inline-table-tests.swift` | Automated test | Checks the shared table's widths, header sort, cell edit, Escape and cell chrome |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks search, filters, sort order and the count labels the list shows |
+| `native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks the keys, the threshold bands, the filter chip, click selection, the key outcomes and the edit draft |
+| `native/tests/transcriber-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column, saving and reverting a cell, the arrow-key threshold steps, the narrow-window columns and the Tab order |
+| `native/tests/transcriber-tests/inline-table-tests.swift` | Automated test | Checks the shared table's widths, header sort, cell edit, Escape and cell chrome |
 
 ---
 

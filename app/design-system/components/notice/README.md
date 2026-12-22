@@ -12,12 +12,12 @@ One notice model for the four in-window notices and the action-bar toast. Tier 1
 
 **Usage.**
 
-- Use `MuesliNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation, for the meeting page processing banner and for a blocker card that states why a surface cannot act beside its one remedy.
-- Use `MuesliCallNotice` for floating call notices, the call-end countdown, Undo and the advisory signal-lost notice.
-- Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
+- Use `TranscriberNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation, for the meeting page processing banner and for a blocker card that states why a surface cannot act beside its one remedy.
+- Use `TranscriberCallNotice` for floating call notices, the call-end countdown, Undo and the advisory signal-lost notice.
+- Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 
-Swift: `MuesliNotice(style:title:message:...)` in `design-system/molecules/muesli-notice.swift`.
+Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/notice.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `MuesliNotice(style:title:message:...)` in `design-system/molecules/muesl
 
 ## Source
 
-- [`muesli-notice.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift)
+- [`notice.swift`](../../../native/sources/native-app/design-system/molecules/notice.swift)

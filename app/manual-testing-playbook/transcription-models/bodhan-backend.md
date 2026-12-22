@@ -20,11 +20,11 @@ Needs: model-download, recording, permission
 
 Preconditions:
 - **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - Both **Bodhan Flex** tiers are downloaded in **Models**, so **Set Active** stays available after step 3.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
-- muesli holds Microphone permission in macOS Privacy & Security.
+- Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 
 - Feature ID: MUE-026
 - Feature Name: Bodhan speech backend

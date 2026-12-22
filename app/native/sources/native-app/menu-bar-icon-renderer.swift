@@ -1,0 +1,242 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Menu Bar Icon Renderer
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
+import AppKit
+
+// MARK: - 2. MENU BAR ICON RENDERER
+enum MenuBarIconRenderer {
+
+    private static let displaySize = NSSize(width: 18, height: 18)
+    /// Pixel bounds of the waveform mark inside the canonical 1024px app icon.
+    /// The menu-bar mark is extracted from this source directly; it is never
+    /// reconstructed from approximate bars or inferred measurements.
+    static let canonicalMarkSourceRect = CGRect(x: 20, y: 185, width: 984, height: 655)
+    static let canonicalMarkOpacityBoost: CGFloat = 1.08
+    static let canonicalMarkMask: CGImage? = loadCanonicalMarkMask()
+
+    static let options: [(id: String, label: String)] = [
+        ("transcriber", "Transcriber Logo"),
+        ("mic.fill", "Microphone"),
+        ("waveform", "Waveform"),
+        ("bubble.left.fill", "Bubble"),
+        ("text.bubble", "Speech Bubble"),
+        ("pencil.line", "Pencil"),
+        ("brain.head.profile", "Brain"),
+        ("sparkles", "Sparkles"),
+        ("headphones", "Headphones"),
+        ("person.wave.2", "Meeting"),
+        ("character.bubble", "Character"),
+        ("doc.text", "Document"),
+    ]
+
+    /// Returns the configured menu bar/floating indicator icon. The Transcriber mark
+    /// is drawn as a resolution-independent template so its narrow waveform
+    /// gaps stay crisp at menu-bar scale.
+    static func make(choice: String = "transcriber") -> NSImage? {
+        if choice == "transcriber" {
+            return makeTranscriberMark()
+        }
+        let name = AppIdentity.displayName
+        if let translated = TranscriberGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name) {
+            return translated
+        }
+        let image = TranscriberGlyphImage.image(symbol: choice, size: 18, accessibilityDescription: name)
+        image.isTemplate = true
+        return image
+    }
+
+    static func hotkeyCueLabel(for hotkey: HotkeyConfig) -> String {
+        if hotkey.isCombination {
+            return hotkey.label
+        }
+        switch hotkey.keyCode {
+        case 55: return "L⌘"
+        case 54: return "R⌘"
+        case 63: return "fn"
+        case 59: return "L⌃"
+        case 62: return "R⌃"
+        case 58: return "L⌥"
+        case 61: return "R⌥"
+        case 56: return "L⇧"
+        case 60: return "R⇧"
+        default: return hotkey.displayLabel
+        }
+    }
+
+    static func statusTitle(
+        hotkey: HotkeyConfig,
+        showsHotkey: Bool = true,
+        detail: String? = nil
+    ) -> NSAttributedString {
+        let result = NSMutableAttributedString()
+        if showsHotkey {
+            result.append(NSAttributedString(
+                string: "\u{2009}\(hotkeyCueLabel(for: hotkey))",
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 9, weight: .medium),
+                    .baselineOffset: 1,
+                ]
+            ))
+        }
+        if let detail, !detail.isEmpty {
+            if result.length > 0 {
+                result.append(NSAttributedString(string: "  "))
+            }
+            result.append(NSAttributedString(
+                string: detail,
+                attributes: [.font: NSFont.menuBarFont(ofSize: 0)]
+            ))
+        }
+        return result
+    }
+
+    private static func makeTranscriberMark() -> NSImage {
+        guard let canonicalMarkMask else {
+            return makeBundledMarkFallback()
+        }
+
+        let sourceSize = NSSize(
+            width: canonicalMarkMask.width,
+            height: canonicalMarkMask.height
+        )
+        let sourceImage = NSImage(cgImage: canonicalMarkMask, size: sourceSize)
+        let image = NSImage(size: displaySize, flipped: false) { rect in
+            let markHeight: CGFloat = 14
+            let markWidth = markHeight * sourceSize.width / sourceSize.height
+            let markRect = NSRect(
+                x: rect.midX - markWidth / 2,
+                y: rect.midY - markHeight / 2,
+                width: markWidth,
+                height: markHeight
+            )
+            sourceImage.draw(
+                in: markRect,
+                from: NSRect(origin: .zero, size: sourceSize),
+                operation: .sourceOver,
+                fraction: 1,
+                respectFlipped: true,
+                hints: [.interpolation: NSImageInterpolation.high]
+            )
+
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
+    private static func loadCanonicalMarkMask() -> CGImage? {
+        guard let sourceURL = canonicalAppIconURL(),
+              let sourceImage = NSImage(contentsOf: sourceURL),
+              let sourceCGImage = sourceImage.cgImage(
+                forProposedRect: nil,
+                context: nil,
+                hints: nil
+              ),
+              let croppedImage = sourceCGImage.cropping(to: canonicalMarkSourceRect) else {
+            return nil
+        }
+
+        let width = croppedImage.width
+        let height = croppedImage.height
+        let bytesPerRow = width * 4
+        let bitmapInfo = CGBitmapInfo.byteOrder32Big.rawValue |
+            CGImageAlphaInfo.premultipliedLast.rawValue
+
+        guard let inputContext = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: bitmapInfo
+        ), let inputData = inputContext.data else {
+            return nil
+        }
+
+        inputContext.interpolationQuality = .none
+        inputContext.draw(croppedImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+        let inputPixels = inputData.assumingMemoryBound(to: UInt8.self)
+        let pixelCount = width * height
+        var backgroundBrightness = 255
+        var foregroundBrightness = 0
+        for pixel in 0..<pixelCount {
+            let offset = pixel * 4
+            // Transparent crop corners belong to no layer: ignoring them keeps the
+            // opaque dark background as the true minimum instead of zero.
+            guard inputPixels[offset + 3] > 0 else { continue }
+            let brightness = max(Int(inputPixels[offset]), Int(inputPixels[offset + 1]), Int(inputPixels[offset + 2]))
+            backgroundBrightness = min(backgroundBrightness, brightness)
+            foregroundBrightness = max(foregroundBrightness, brightness)
+        }
+        guard foregroundBrightness > backgroundBrightness else { return nil }
+
+        guard let outputContext = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: bitmapInfo
+        ), let outputData = outputContext.data else {
+            return nil
+        }
+
+        let outputPixels = outputData.assumingMemoryBound(to: UInt8.self)
+        let brightnessRange = foregroundBrightness - backgroundBrightness
+        for pixel in 0..<pixelCount {
+            let offset = pixel * 4
+            let brightness = max(Int(inputPixels[offset]), Int(inputPixels[offset + 1]), Int(inputPixels[offset + 2]))
+            let sourceAlpha = inputPixels[offset + 3] == 0
+                ? 0
+                : max(0, min(255, (brightness - backgroundBrightness) * 255 / brightnessRange))
+            let alpha = min(255, Int((CGFloat(sourceAlpha) * canonicalMarkOpacityBoost).rounded()))
+            outputPixels[offset] = 0
+            outputPixels[offset + 1] = 0
+            outputPixels[offset + 2] = 0
+            outputPixels[offset + 3] = UInt8(alpha)
+        }
+
+        return outputContext.makeImage()
+    }
+
+    private static func canonicalAppIconURL() -> URL? {
+        if let bundled = Bundle.main.url(forResource: "app_icon", withExtension: "png") {
+            return bundled
+        }
+
+        let fileManager = FileManager.default
+        let startingPoints = [
+            URL(fileURLWithPath: fileManager.currentDirectoryPath, isDirectory: true),
+            URL(fileURLWithPath: #filePath).deletingLastPathComponent(),
+        ]
+        for startingPoint in startingPoints {
+            var directory = startingPoint
+            for _ in 0..<8 {
+                let candidate = directory.appendingPathComponent("assets/app_icon.png")
+                if fileManager.fileExists(atPath: candidate.path) {
+                    return candidate
+                }
+                directory.deleteLastPathComponent()
+            }
+        }
+        return nil
+    }
+
+    private static func makeBundledMarkFallback() -> NSImage {
+        if let url = Bundle.main.url(forResource: "menu_m_template", withExtension: "png"),
+           let image = NSImage(contentsOf: url) {
+            image.size = displaySize
+            image.isTemplate = true
+            return image
+        }
+
+        return TranscriberGlyphImage.image(.waveform, size: displaySize.width,
+                                      accessibilityDescription: AppIdentity.displayName)
+    }
+
+}

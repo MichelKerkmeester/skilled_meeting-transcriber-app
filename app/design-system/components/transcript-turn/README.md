@@ -2,7 +2,7 @@
 
 One speaker turn of a saved or live transcript. The saved gutter gives every turn the same left edge, while the live layout puts the avatar, name and time above an indented streaming message. Tier 1, a single molecule built from the avatar, time link and shared search highlight. Follows Untitled UI's avatar and list patterns and the React Aria list semantics.
 
-**Anatomy.** A time gutter with a `MuesliTimeLink`, a fixed 118 point speaker column with a 24 point avatar and 12 point semibold name, and the 14 point message at a 22 point line height. The live layout stacks a 24 point avatar, 13 point semibold name, 12 point time and a 32 point indented 14 point message that can end in a recording coral ellipsis. A hairline separates saved rows.
+**Anatomy.** A time gutter with a `TranscriberTimeLink`, a fixed 118 point speaker column with a 24 point avatar and 12 point semibold name, and the 14 point message at a 22 point line height. The live layout stacks a 24 point avatar, 13 point semibold name, 12 point time and a 32 point indented 14 point message that can end in a recording coral ellipsis. A hairline separates saved rows.
 
 **Variants and sizes.** One size. `layout` picks `gutter` for saved transcripts or `live` for recording and streaming turns. `time`, `timeVerb` and `timeAction` feed the time link. `highlightTerms` draws shared search highlights in the message. `isPartial` draws the coral ellipsis and primary ink on a live turn.
 
@@ -12,11 +12,11 @@ One speaker turn of a saved or live transcript. The saved gutter gives every tur
 
 **Usage.**
 
-- Use `MuesliTranscriptTurn` for saved transcript gutters, live recording transcript panes and transcript galleries.
+- Use `TranscriberTranscriptTurn` for saved transcript gutters, live recording transcript panes and transcript galleries.
 - Pass `highlightTerms` from the shared term extractor so matches use the shared highlight.
 - Do not build a private transcript bubble or a private time link.
 
-Swift: `MuesliTranscriptTurn` in `design-system/molecules/muesli-transcript-turn.swift`.
+Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcript-turn.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliTranscriptTurn` in `design-system/molecules/muesli-transcript-turn
 
 ## Source
 
-- [`muesli-transcript-turn.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-transcript-turn.swift)
+- [`transcript-turn.swift`](../../../native/sources/native-app/design-system/molecules/transcript-turn.swift)

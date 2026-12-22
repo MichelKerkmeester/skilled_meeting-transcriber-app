@@ -2,9 +2,9 @@
 
 The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action.
 
-Tier 1, a single molecule in `design-system/molecules/muesli-page-actions.swift`. Follows the component references named in the approved design notes.
+Tier 1, a single molecule in `design-system/molecules/page-actions.swift`. Follows the component references named in the approved design notes.
 
-**Anatomy.** The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `MuesliTheme`.
+**Anatomy.** The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
 **Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
 
@@ -14,8 +14,8 @@ Tier 1, a single molecule in `design-system/molecules/muesli-page-actions.swift`
 
 **Usage.**
 
-- Use `MuesliPageActions` for its notes editor surface and keep page-local copies out of screens.
-- Read the sizes from `NotesEditorMetrics` and the tokens from `MuesliTheme`.
+- Use `TranscriberPageActions` for its notes editor surface and keep page-local copies out of screens.
+- Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
 - Update `components.json`, this page, the README entry and the gallery together with the code.
 
 ---
@@ -26,4 +26,4 @@ Tier 1, a single molecule in `design-system/molecules/muesli-page-actions.swift`
 
 ## Source
 
-- [`muesli-page-actions.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-page-actions.swift)
+- [`page-actions.swift`](../../../native/sources/native-app/design-system/molecules/page-actions.swift)

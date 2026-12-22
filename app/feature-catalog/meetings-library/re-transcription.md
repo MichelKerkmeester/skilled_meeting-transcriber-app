@@ -37,24 +37,24 @@ A two-channel recording takes the fork's per-channel pass of `two-channel-record
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 293: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7367: StereoRecordingFullPass runs when the saved recording has two channels |
-| `muesli-native/sources/muesli-native-app/stereo-recording-full-pass.swift` | Shared | line 15: StereoRecordingFullPass transcribes each channel apart and merges the sides |
-| `muesli-native/sources/muesli-native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps the microphone turns and the system segments apart |
-| `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter labels the microphone lines "You" or "Local speaker N" and the system lines "Speaker N" |
-| `muesli-native/sources/muesli-native-app/speaker-retranscription-naming.swift` | Handler | line 35: prepare plans one route for each diarized channel |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7450: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
+| `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 293: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
+| `native/sources/native-app/controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
+| `native/sources/native-app/controller.swift` | Handler | line 7377: StereoRecordingFullPass runs when the saved recording has two channels |
+| `native/sources/native-app/stereo-recording-full-pass.swift` | Shared | line 15: StereoRecordingFullPass transcribes each channel apart and merges the sides |
+| `native/sources/native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps the microphone turns and the system segments apart |
+| `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter labels the microphone lines "You" or "Local speaker N" and the system lines "Speaker N" |
+| `native/sources/native-app/speaker-retranscription-naming.swift` | Handler | line 35: prepare plans one route for each diarized channel |
+| `native/sources/native-app/controller.swift` | Handler | line 7480: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-recording-transcriber-tests.swift` | Automated test | Checks the window overlap join and the running phases of `MeetingRetranscriptionProgress` |
-| `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Checks the failure status, the busy rejection and the cancellation of `retranscribe` |
-| `muesli-native/tests/muesli-tests/stereo-recording-full-pass-tests.swift` | Automated test | Checks the "You" and "Speaker N" labels, the microphone diarization, the warning and the cancellation of the stereo pass |
-| `muesli-native/tests/muesli-tests/speaker-retranscription-routes-tests.swift` | Automated test | Checks that one route per diarized channel plans its own labels |
+| `native/tests/transcriber-tests/meeting-recording-transcriber-tests.swift` | Automated test | Checks the window overlap join and the running phases of `MeetingRetranscriptionProgress` |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks the failure status, the busy rejection and the cancellation of `retranscribe` |
+| `native/tests/transcriber-tests/stereo-recording-full-pass-tests.swift` | Automated test | Checks the "You" and "Speaker N" labels, the microphone diarization, the warning and the cancellation of the stereo pass |
+| `native/tests/transcriber-tests/speaker-retranscription-routes-tests.swift` | Automated test | Checks that one route per diarized channel plans its own labels |
 
 ---
 

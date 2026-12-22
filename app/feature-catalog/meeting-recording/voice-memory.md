@@ -45,28 +45,28 @@ The samples live in the local tables alone. They never enter the iCloud sync rec
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/speaker-identity-capture.swift` | Shared | line 37: SpeakerIdentityCapture picks the labels of a finished meeting that get a sample and writes them with the names they match |
-| `muesli-native/sources/muesli-native-app/speaker-print-accumulator.swift` | Shared | line 12: SpeakerPrintAccumulator folds the diarized segments of one voice into a single centroid with its longest span |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 393: insertSpeakerCapture writes the samples and the names in one transaction and skips a vector that cannot describe a voice |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10708: captureSpeakerIdentity runs the capture once the meeting row is saved |
-| `muesli-native/sources/muesli-native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName shows the names a save would apply and writes nothing |
-| `muesli-native/sources/muesli-native-app/speaker-resume-labels.swift` | Shared | line 24: setApart moves the labels of a resumed session past the earlier ones and keeps an earlier label only for a voice that matches |
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | Captures the voices of an imported file on the "mixed" route after the import saves the meeting |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1124: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the "speaker_voice_memory" setting with its two choices and the manual-only restriction |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2334: speakerVoiceMemoryEnabled is the stored switch and starts at true |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4141: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4114 drops the speaker rows of every meeting |
+| `native/sources/native-app/speaker-identity-capture.swift` | Shared | line 37: SpeakerIdentityCapture picks the labels of a finished meeting that get a sample and writes them with the names they match |
+| `native/sources/native-app/speaker-print-accumulator.swift` | Shared | line 12: SpeakerPrintAccumulator folds the diarized segments of one voice into a single centroid with its longest span |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 393: insertSpeakerCapture writes the samples and the names in one transaction and skips a vector that cannot describe a voice |
+| `native/sources/native-app/controller.swift` | Handler | line 10739: captureSpeakerIdentity runs the capture once the meeting row is saved |
+| `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName shows the names a save would apply and writes nothing |
+| `native/sources/native-app/speaker-resume-labels.swift` | Shared | line 24: setApart moves the labels of a resumed session past the earlier ones and keeps an earlier label only for a voice that matches |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | Captures the voices of an imported file on the "mixed" route after the import saves the meeting |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1124: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the "speaker_voice_memory" setting with its two choices and the manual-only restriction |
+| `native/sources/native-app/models.swift` | Shared | line 2330: speakerVoiceMemoryEnabled is the stored switch and starts at true |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4141: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4114 drops the speaker rows of every meeting |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-identity-capture-tests.swift` | Automated test | Checks that a stored label matches the transcript, that a label the transcript does not show is dropped, that a switch set to off stores nothing and that an import stores on the "mixed" route |
-| `muesli-native/tests/muesli-tests/speaker-print-accumulator-tests.swift` | Automated test | Checks that speech time weights the centroid, that a segment crossing the window keeps only its clipped seconds, that an invalid vector is skipped and counted, and that a long meeting still keeps one entry per voice |
-| `muesli-native/tests/muesli-tests/speaker-identity-store-tests.swift` | Automated test | Checks that a sample reads back with its label and vector, that deleting a meeting drops its rows, that clearing the meetings drops every row and that a discarded batch removes only its own rows |
-| `muesli-native/tests/muesli-tests/speaker-identity-privacy-tests.swift` | Automated test | Checks that the sync record, the markdown export, the CLI output, the summary prompt and the insights payload carry no vector bytes and no field name of the samples |
-| `muesli-native/tests/muesli-tests/speaker-identity-settings-tests.swift` | Automated test | Checks that a fresh config remembers voices, that a config written without the key reads as on and that a voice request cannot flip the switch |
-| `muesli-native/tests/muesli-tests/speaker-stop-save-failure-tests.swift` | Automated test | Checks that a failed save of a new meeting stores no speaker row and that a failed save of a resumed meeting keeps the rows it had |
+| `native/tests/transcriber-tests/speaker-identity-capture-tests.swift` | Automated test | Checks that a stored label matches the transcript, that a label the transcript does not show is dropped, that a switch set to off stores nothing and that an import stores on the "mixed" route |
+| `native/tests/transcriber-tests/speaker-print-accumulator-tests.swift` | Automated test | Checks that speech time weights the centroid, that a segment crossing the window keeps only its clipped seconds, that an invalid vector is skipped and counted, and that a long meeting still keeps one entry per voice |
+| `native/tests/transcriber-tests/speaker-identity-store-tests.swift` | Automated test | Checks that a sample reads back with its label and vector, that deleting a meeting drops its rows, that clearing the meetings drops every row and that a discarded batch removes only its own rows |
+| `native/tests/transcriber-tests/speaker-identity-privacy-tests.swift` | Automated test | Checks that the sync record, the markdown export, the CLI output, the summary prompt and the insights payload carry no vector bytes and no field name of the samples |
+| `native/tests/transcriber-tests/speaker-identity-settings-tests.swift` | Automated test | Checks that a fresh config remembers voices, that a config written without the key reads as on and that a voice request cannot flip the switch |
+| `native/tests/transcriber-tests/speaker-stop-save-failure-tests.swift` | Automated test | Checks that a failed save of a new meeting stores no speaker row and that a failed save of a resumed meeting keeps the rows it had |
 
 ---
 

@@ -20,7 +20,7 @@ It also checks that the Markdown flag prints the same text as a file a caller co
 Needs: none
 
 Preconditions:
-- Muesli is installed.
+- Skilled Transcriber is installed.
 
 - Feature ID: MUE-182
 - Feature Name: Get a skill
@@ -29,15 +29,15 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli skills get daily-recap`.
-2. Run `muesli-cli skills get muesli-history --markdown`.
-3. Run `muesli-cli skills get template-auto`.
-4. Run `muesli-cli skills get velmoor`.
+1. Run `transcriber-cli skills get daily-recap`.
+2. Run `transcriber-cli skills get transcriber-history --markdown`.
+3. Run `transcriber-cli skills get template-auto`.
+4. Run `transcriber-cli skills get velmoor`.
 
 ### Expected Signals
 
-- Step 1: the JSON shows `id` as `daily-recap` and an `instructions` text that starts with `---` and holds `# Daily recap` and a later `# muesli history access (version 1)` heading.
-- Step 2: the output is plain Markdown that starts with `---` and holds `name: muesli-history`, with no JSON envelope around it.
+- Step 1: the JSON shows `id` as `daily-recap` and an `instructions` text that starts with `---` and holds `# Daily recap` and a later `# Skilled Transcriber history access (version 1)` heading.
+- Step 2: the output is plain Markdown that starts with `---` and holds `name: transcriber-history`, with no JSON envelope around it.
 - Step 3: the JSON shows `id` as `template-auto` and an `instructions` text that starts with `---` and holds `name: template-auto` and `## Action Items`.
 - Step 4: the command exits with status 3 and an error code of `not_found` with the message `Unknown skill: velmoor`.
 
@@ -52,7 +52,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Run `muesli-cli skills list` and copy the id exactly as it is printed there.
+1. Run `transcriber-cli skills list` and copy the id exactly as it is printed there.
 2. Run the same id again with `--markdown` to see whether the text or the envelope is wrong.
 3. Check that the app bundle was installed from a complete build, since a missing skill file is reported as an error.
 

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that muesli offers the correction a tester makes right after a dictation and that accepting it adds the pair to the dictionary. The accepted entry must carry an added date, so it lands first under **Recently added**. The permission alert is not part of this run and Accessibility access is assumed.
+This scenario checks that Skilled Transcriber offers the correction a tester makes right after a dictation and that accepting it adds the pair to the dictionary. The accepted entry must carry an added date, so it lands first under **Recently added**. The permission alert is not part of this run and Accessibility access is assumed.
 
 Design wave check: the suggestions row shows its short description near the label and VoiceOver reads the label and the switch value together with the hint. The empty dictionary centers below suggestions and Add word Command-N and Import dictionary Shift-Command-I run the controls with a visible focus ring on Import.
 
@@ -21,8 +21,8 @@ Design wave check: the suggestions row shows its short description near the labe
 Needs: recording, permission, model-download
 
 Preconditions:
-- Muesli is installed and open.
-- Accessibility access is granted to muesli in the macOS privacy settings.
+- Skilled Transcriber is installed and open.
+- Accessibility access is granted to Skilled Transcriber in the macOS privacy settings.
 - A dictation model is downloaded and dictation into another app already works.
 - **Privacy mode** is off.
 - No search text and no filter is active on the **Dictionary** page.
@@ -31,23 +31,23 @@ Preconditions:
 - Feature ID: MUE-127
 - Feature Name: Word suggestions from corrections
 - Scenario Objective: A correction made after one dictation shows on the card and in the **Suggestions** section, and **Add** stores it as the newest word.
-- Exact Prompt: `I want muesli to notice the word I keep fixing after a dictation and add it to my dictionary in one click.`
+- Exact Prompt: `I want Skilled Transcriber to notice the word I keep fixing after a dictation and add it to my dictionary in one click.`
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Dictionary** in the sidebar.
+1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Note whether the **Dictionary suggestions** switch is on and switch it on if it is off.
 3. Open TextEdit, make a new document and click in it.
 4. Use your dictation shortcut, say `We keep the Velmoor lanterns` and end the dictation.
-5. In TextEdit, correct the word muesli wrote for `Velmoor` so the sentence reads `We keep the Velmoor lanterns`.
+5. In TextEdit, correct the word Skilled Transcriber wrote for `Velmoor` so the sentence reads `We keep the Velmoor lanterns`.
 6. Watch for the card near the recording indicator and wait until it fades.
-7. Return to Muesli, click **Dictionary**, open the sort chip, choose **Added** under **Sort by** and **Newest first** under **Order**, and click **Add** on that pair in the **Suggestions** section.
+7. Return to Skilled Transcriber, click **Dictionary**, open the sort chip, choose **Added** under **Sort by** and **Newest first** under **Order**, and click **Add** on that pair in the **Suggestions** section.
 
 ### Expected Signals
 
 - Step 2: the switch shows on.
 - Step 4: the dictated sentence appears in the TextEdit document.
-- Step 6: a small card titled **Add correction?** shows the text muesli heard and `Velmoor`, with **Add** and **Ignore**, then fades after a short countdown.
+- Step 6: a small card titled **Add correction?** shows the text Skilled Transcriber heard and `Velmoor`, with **Add** and **Ignore**, then fades after a short countdown.
 - Step 7: the accepted pair leaves the **Suggestions** section and a new word row shows `Velmoor` after its arrow at the top of the list.
 
 ### Evidence
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Accessibility access is not granted to muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Accessibility access is not granted to Skilled Transcriber.
 - Undo: select the new `Velmoor` row, press Control-X and click **Delete** in the dialog, then click **Dismiss** on the pair if the pair is still listed and switch **Dictionary suggestions** off if it was off before step 2.
 
 ---

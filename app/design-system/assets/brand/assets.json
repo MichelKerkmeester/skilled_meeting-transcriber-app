@@ -5,8 +5,8 @@
     {
       "id": "icon",
       "name": "App icon",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-icon.png",
-      "path": "/brand/muesli-icon.png",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/icon.png",
+      "path": "/brand/icon.png",
       "group": "icons",
       "description": "The Skilled Transcriber waveform mark on charcoal. Use for app listings, avatars, and product mentions.",
       "alt": "App icon for Skilled Transcriber",
@@ -15,13 +15,13 @@
       "height": 1024,
       "format": "PNG",
       "bytes": 54792,
-      "localPath": "assets/brand/muesli-icon.png"
+      "localPath": "assets/brand/icon.png"
     },
     {
       "id": "icon-black",
       "name": "Black and white",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-icon-black.svg",
-      "path": "/brand/muesli-icon-black.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/icon-black.svg",
+      "path": "/brand/icon-black.svg",
       "group": "icons",
       "description": "Black waveform on white. Use on light backgrounds.",
       "alt": "Black and white for Skilled Transcriber",
@@ -30,13 +30,13 @@
       "height": 180,
       "format": "SVG",
       "bytes": 468,
-      "localPath": "assets/brand/muesli-icon-black.svg"
+      "localPath": "assets/brand/icon-black.svg"
     },
     {
       "id": "icon-white",
       "name": "White and black",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-icon-white.svg",
-      "path": "/brand/muesli-icon-white.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/icon-white.svg",
+      "path": "/brand/icon-white.svg",
       "group": "icons",
       "description": "White waveform on black. Use on dark backgrounds.",
       "alt": "White and black for Skilled Transcriber",
@@ -45,13 +45,13 @@
       "height": 180,
       "format": "SVG",
       "bytes": 468,
-      "localPath": "assets/brand/muesli-icon-white.svg"
+      "localPath": "assets/brand/icon-white.svg"
     },
     {
       "id": "lockup-primary",
       "name": "Primary lockup",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-waveform-lockup-navy.svg",
-      "path": "/brand/muesli-waveform-lockup-navy.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/waveform-lockup-navy.svg",
+      "path": "/brand/waveform-lockup-navy.svg",
       "group": "lockups",
       "description": "The Skilled Transcriber waveform and wordmark on a transparent background.",
       "alt": "Primary lockup for Skilled Transcriber",
@@ -60,13 +60,13 @@
       "height": 161,
       "format": "SVG",
       "bytes": 704,
-      "localPath": "assets/brand/muesli-waveform-lockup-navy.svg"
+      "localPath": "assets/brand/waveform-lockup-navy.svg"
     },
     {
       "id": "lockup-black",
       "name": "Black lockup",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-waveform-lockup-black.svg",
-      "path": "/brand/muesli-waveform-lockup-black.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/waveform-lockup-black.svg",
+      "path": "/brand/waveform-lockup-black.svg",
       "group": "lockups",
       "description": "Black waveform and wordmark on a transparent background for light surfaces.",
       "alt": "Black lockup for Skilled Transcriber",
@@ -75,13 +75,13 @@
       "height": 161,
       "format": "SVG",
       "bytes": 704,
-      "localPath": "assets/brand/muesli-waveform-lockup-black.svg"
+      "localPath": "assets/brand/waveform-lockup-black.svg"
     },
     {
       "id": "lockup-white",
       "name": "White lockup",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-waveform-lockup-white.svg",
-      "path": "/brand/muesli-waveform-lockup-white.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/waveform-lockup-white.svg",
+      "path": "/brand/waveform-lockup-white.svg",
       "group": "lockups",
       "description": "White waveform and wordmark on a transparent background for dark surfaces.",
       "alt": "White lockup for Skilled Transcriber",
@@ -90,13 +90,13 @@
       "height": 161,
       "format": "SVG",
       "bytes": 704,
-      "localPath": "assets/brand/muesli-waveform-lockup-white.svg"
+      "localPath": "assets/brand/waveform-lockup-white.svg"
     },
     {
       "id": "lockup-on-ink",
       "name": "Light blue on site ink",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-waveform-lockup-blue-on-ink.svg",
-      "path": "/brand/muesli-waveform-lockup-blue-on-ink.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/waveform-lockup-blue-on-ink.svg",
+      "path": "/brand/waveform-lockup-blue-on-ink.svg",
       "group": "lockups",
       "description": "The Skilled Transcriber waveform and wordmark on #080e16.",
       "alt": "Light blue on site ink for Skilled Transcriber",
@@ -105,13 +105,13 @@
       "height": 161,
       "format": "SVG",
       "bytes": 751,
-      "localPath": "assets/brand/muesli-waveform-lockup-blue-on-ink.svg"
+      "localPath": "assets/brand/waveform-lockup-blue-on-ink.svg"
     },
     {
       "id": "wordmark-primary",
       "name": "Primary wordmark",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-wordmark-primary.svg",
-      "path": "/brand/muesli-wordmark-primary.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/wordmark-primary.svg",
+      "path": "/brand/wordmark-primary.svg",
       "group": "wordmarks",
       "description": "Skilled Transcriber lettering for light surfaces.",
       "alt": "Primary wordmark for Skilled Transcriber",
@@ -120,13 +120,13 @@
       "height": 180,
       "format": "SVG",
       "bytes": 634,
-      "localPath": "assets/brand/muesli-wordmark-primary.svg"
+      "localPath": "assets/brand/wordmark-primary.svg"
     },
     {
       "id": "wordmark-black",
       "name": "Black wordmark",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-wordmark-black.svg",
-      "path": "/brand/muesli-wordmark-black.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/wordmark-black.svg",
+      "path": "/brand/wordmark-black.svg",
       "group": "wordmarks",
       "description": "Black Skilled Transcriber lettering.",
       "alt": "Black wordmark for Skilled Transcriber",
@@ -135,13 +135,13 @@
       "height": 180,
       "format": "SVG",
       "bytes": 634,
-      "localPath": "assets/brand/muesli-wordmark-black.svg"
+      "localPath": "assets/brand/wordmark-black.svg"
     },
     {
       "id": "wordmark-white",
       "name": "White wordmark",
-      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/muesli-wordmark-white.svg",
-      "path": "/brand/muesli-wordmark-white.svg",
+      "url": "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/blob/main/app/design-system/assets/brand/wordmark-white.svg",
+      "path": "/brand/wordmark-white.svg",
       "group": "wordmarks",
       "description": "White Skilled Transcriber lettering.",
       "alt": "White wordmark for Skilled Transcriber",
@@ -150,7 +150,7 @@
       "height": 180,
       "format": "SVG",
       "bytes": 634,
-      "localPath": "assets/brand/muesli-wordmark-white.svg"
+      "localPath": "assets/brand/wordmark-white.svg"
     }
   ]
 }

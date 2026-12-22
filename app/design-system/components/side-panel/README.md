@@ -13,10 +13,10 @@ The side panel of the chat window: a titled panel at the trailing edge with a cl
 **Usage.**
 
 - Use it for the chat settings inspector and any later trailing settings panel.
-- Use `MuesliDialog` or a sheet for a scoped modal task.
-- Use `MuesliFormSectionHeader` inside the body for each setting block.
+- Use `TranscriberDialog` or a sheet for a scoped modal task.
+- Use `TranscriberFormSectionHeader` inside the body for each setting block.
 
-Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `muesli-side-panel.swift`.
+Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `side-panel.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `mue
 
 ## Source
 
-- [`muesli-side-panel.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-side-panel.swift)
+- [`side-panel.swift`](../../../native/sources/native-app/design-system/organisms/side-panel.swift)

@@ -35,20 +35,20 @@ The "Watch text appear during hands-free mode" control does not appear when Cohe
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/cohere-transcribe-backend.swift` | Shared | line 1196: CohereTranscribeTranscriber downloads or resolves the model, transcribes files and runs the background warmup |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | Routes dictation to Cohere and skips silent audio before inference |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Draws the "Cohere Transcribe" card with its "Language" menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Cohere language" row |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the `cohere_language` setting |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `selectCohereLanguage` saves the language code |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Defines `BackendOption.cohereTranscribe` and `resolvedCohereLanguage` |
+| `native/sources/native-app/cohere-transcribe-backend.swift` | Shared | line 1196: CohereTranscribeTranscriber downloads or resolves the model, transcribes files and runs the background warmup |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Routes dictation to Cohere and skips silent audio before inference |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "Cohere Transcribe" card with its "Language" menu |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Cohere language" row |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `cohere_language` setting |
+| `native/sources/native-app/controller.swift` | Handler | `selectCohereLanguage` saves the language code |
+| `native/sources/native-app/models.swift` | Shared | Defines `BackendOption.cohereTranscribe` and `resolvedCohereLanguage` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/transcription-runtime-tests.swift` | Automated test | Checks `CohereTranscribeLanguage` prompt ids and `CohereTranscribeUtils` merge and cleanup rules |
-| `muesli-native/tests/muesli-tests/muesli-cleanup-v2-tests.swift` | Automated test | Checks the `CohereTranscribeModelStore` cache folder and the `CohereTranscribeTranscriber` load path |
+| `native/tests/transcriber-tests/transcription-runtime-tests.swift` | Automated test | Checks `CohereTranscribeLanguage` prompt ids and `CohereTranscribeUtils` merge and cleanup rules |
+| `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Checks the `CohereTranscribeModelStore` cache folder and the `CohereTranscribeTranscriber` load path |
 
 ---
 

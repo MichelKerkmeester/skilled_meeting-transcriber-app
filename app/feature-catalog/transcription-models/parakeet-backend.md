@@ -35,18 +35,18 @@ The `loadModels` method on `FluidAudioTranscriber` keeps one loaded model per tr
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/fluid-audio-backend.swift` | Shared | line 13: FluidAudioTranscriber loads a Parakeet model, shares pending preparation and decodes audio |
-| `muesli-native/sources/muesli-core/parakeet-runtime-policy.swift` | Shared | line 8: ParakeetRuntimePolicy sets the encoder compute units, the local component choice and the macOS requirement per model |
-| `muesli-native/sources/muesli-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelDownloader and ManagedASRModelPlans download and validate the files the transcriber loads |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | BackendOption declares the Parakeet family, its labels and its compatibility checks |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | The "Parakeet" row's pane selects a variant and a language |
+| `native/sources/native-app/fluid-audio-backend.swift` | Shared | line 13: FluidAudioTranscriber loads a Parakeet model, shares pending preparation and decodes audio |
+| `native/sources/transcriber-core/parakeet-runtime-policy.swift` | Shared | line 8: ParakeetRuntimePolicy sets the encoder compute units, the local component choice and the macOS requirement per model |
+| `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelDownloader and ManagedASRModelPlans download and validate the files the transcriber loads |
+| `native/sources/native-app/models.swift` | Shared | BackendOption declares the Parakeet family, its labels and its compatibility checks |
+| `native/sources/native-app/models-view.swift` | Handler | The "Parakeet" row's pane selects a variant and a language |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/fluid-audio-model-load-tests.swift` | Automated test | Suite "FluidAudio load ownership" checks shared preparation, independent cancellation and unload ownership |
-| `muesli-native/tests/muesli-tests/backend-tests.swift` | Automated test | Suite "FluidAudioTranscriber" checks the runtime policy for each Parakeet and Phonon model |
+| `native/tests/transcriber-tests/fluid-audio-model-load-tests.swift` | Automated test | Suite "FluidAudio load ownership" checks shared preparation, independent cancellation and unload ownership |
+| `native/tests/transcriber-tests/backend-tests.swift` | Automated test | Suite "FluidAudioTranscriber" checks the runtime policy for each Parakeet and Phonon model |
 
 ---
 

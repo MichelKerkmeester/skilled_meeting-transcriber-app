@@ -36,17 +36,17 @@ The buttons appear only when their action is still open: "Star on GitHub", "Buy 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/contribution-milestone-prompt.swift` | Shared | line 34: ContributionMilestonePrompt declares the prompt model, policy and share text |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `refreshContributionMilestonePrompt` chooses the prompt and the action handlers record clicks |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Shows the alert and its buttons |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | `AppConfig` stores the next milestone counts and clicked flags |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Holds `contributionMilestonePrompt` |
+| `native/sources/native-app/contribution-milestone-prompt.swift` | Shared | line 34: ContributionMilestonePrompt declares the prompt model, policy and share text |
+| `native/sources/native-app/controller.swift` | Handler | `refreshContributionMilestonePrompt` chooses the prompt and the action handlers record clicks |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the alert and its buttons |
+| `native/sources/native-app/models.swift` | Shared | `AppConfig` stores the next milestone counts and clicked flags |
+| `native/sources/native-app/app-state.swift` | Shared | Holds `contributionMilestonePrompt` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/contribution-milestone-tests.swift` | Automated test | Checks milestone boundaries, prompt eligibility, dismissal, action gating and share text |
+| `native/tests/transcriber-tests/contribution-milestone-tests.swift` | Automated test | Checks milestone boundaries, prompt eligibility, dismissal, action gating and share text |
 
 ---
 

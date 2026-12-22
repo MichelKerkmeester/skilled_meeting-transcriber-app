@@ -19,9 +19,9 @@ This scenario checks that the General pane reports the System Audio permission a
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - Headphones are connected and selected as the sound output.
 - The fixture audio file holds Part B of the fixture script.
 - The fixture script is open and ready to read aloud.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-039
 - Feature Name: Core Audio tap capture
 - Scenario Objective: The General pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
-- Exact Prompt: `I want to check that muesli has system audio access and that my meeting records what another app plays.`
+- Exact Prompt: `I want to check that Skilled Transcriber has system audio access and that my meeting records what another app plays.`
 
 ### Exact Command Sequence
 

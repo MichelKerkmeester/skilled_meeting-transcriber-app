@@ -35,18 +35,18 @@ A keep answer reaches `persistTemporaryRecordingAsync`. That function checks the
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2178: meetingRecordingSavePolicy stores the choice and defaults to never |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Save meeting recordings" menu |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10431: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1578: setupRetainedRecordingWriterIfNeeded opens the retained track only when the policy is not never |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
+| `native/sources/native-app/models.swift` | Shared | line 2176: meetingRecordingSavePolicy stores the choice and defaults to never |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Save meeting recordings" menu |
+| `native/sources/native-app/controller.swift` | Handler | line 11036: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 1578: setupRetainedRecordingWriterIfNeeded opens the retained track only when the policy is not never |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Calls `shouldRetainMeetingRecording` for the `prompt` and `never` policies and sets `meetingRecordingSavePolicy` before a stop |
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the default of `meetingRecordingSavePolicy` and its round trip through the stored config |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Calls `shouldRetainMeetingRecording` for the `prompt` and `never` policies and sets `meetingRecordingSavePolicy` before a stop |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default of `meetingRecordingSavePolicy` and its round trip through the stored config |
 
 ---
 

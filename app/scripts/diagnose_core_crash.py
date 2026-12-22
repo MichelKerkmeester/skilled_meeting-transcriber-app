@@ -44,19 +44,19 @@ def main():
     if sys.argv[1:]:
         raise SystemExit("usage: diagnose_core_crash.py [--list-groups]")
 
-    build_args = ["--package-path", "muesli-native", "--build-system", "native"]
-    scratch = os.environ.get("MUESLI_SWIFTPM_SCRATCH_PATH")
+    build_args = ["--package-path", "native", "--build-system", "native"]
+    scratch = os.environ.get("TRANSCRIBER_SWIFTPM_SCRATCH_PATH")
     if scratch:
         build_args += ["--scratch-path", scratch]
     bin_path = Path(subprocess.check_output(
         ["swift", "build", *build_args, "--show-bin-path"], cwd=ROOT, text=True,
     ).strip())
     metallibs = list(bin_path.glob("**/mlx-swift_Cmlx.bundle/**/default.metallib"))
-    metallib = metallibs[0] if metallibs else bin_path / "muesli-test.metallib"
+    metallib = metallibs[0] if metallibs else bin_path / "transcriber-test.metallib"
     if not metallib.is_file():
         raise SystemExit("Core diagnostic cannot find the prebuilt MLX test metallib")
-    env = dict(os.environ, MUESLI_MLX_EVAL_METALLIB=str(metallib))
-    env.pop("MUESLI_CLEANUP_EVALUATION_ONLY", None)
+    env = dict(os.environ, TRANSCRIBER_MLX_EVAL_METALLIB=str(metallib))
+    env.pop("TRANSCRIBER_CLEANUP_EVALUATION_ONLY", None)
 
     deadline = time.monotonic() + 420
 

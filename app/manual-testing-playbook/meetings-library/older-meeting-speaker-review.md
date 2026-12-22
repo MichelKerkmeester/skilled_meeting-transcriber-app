@@ -19,7 +19,7 @@ This scenario checks the review that names the speakers of an older meeting. It 
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
 - A fixture audio file of the fixture script exists in a folder you choose. Part A and part B are read by two different people, so the file holds two voices. A single reader gives no speaker labels and this scenario has nothing to name.
 - **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Note your value first.
@@ -28,7 +28,7 @@ Preconditions:
 - Feature ID: MUE-216
 - Feature Name: Review older meetings for speaker names
 - Scenario Objective: The one older fixture meeting is offered to the review, a name from the stored voice is accepted and the undo of the review removes it, and a later pass stays undoable from the People voice settings after its sheet closed.
-- Exact Prompt: `I want muesli to listen again to an older meeting and suggest which person each speaker was.`
+- Exact Prompt: `I want Skilled Transcriber to listen again to an older meeting and suggest which person each speaker was.`
 
 ### Exact Command Sequence
 

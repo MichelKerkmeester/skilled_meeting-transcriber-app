@@ -25,7 +25,7 @@ A person changes the order in the dashboard sidebar. The order survives a relaun
 
 A row in `SidebarOrder.defaults` outside the App section gets `SidebarDragSourceModifier` and `SidebarDropModifier`. Dragging shows a capsule marker above or below a row, and the drop calls `SidebarOrder.inserting`. The sidebar groups the rows under "Library", "Capture" and "App", and only Library and Capture rows move, so a row moves within its own section: `SidebarOrder.acceptsDrop` keeps the marker and the drop off the rows of the other section, and "Move up" and "Move down" step to the neighbours `SidebarOrder.neighbors` finds in the same section. The context menu offers "Move up", "Move down" and "Reset sidebar order". Reset stores an empty string, which `SidebarOrder.tabs` turns back into the default order.
 
-Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu through `OptionalSidebarReorderModifier`. The move helpers animate with `MuesliMotion` and honor Reduce Motion.
+Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu through `OptionalSidebarReorderModifier`. The move helpers animate with `TranscriberMotion` and honor Reduce Motion.
 
 ---
 
@@ -35,16 +35,16 @@ Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu thro
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder stores the saved order and computes moves and insertions |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Declares the `DashboardTab` ids that the order stores |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder stores the saved order and computes moves and insertions |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
+| `native/sources/native-app/app-state.swift` | Shared | Declares the `DashboardTab` ids that the order stores |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/window-appearance-tests.swift` | Automated test | Checks `SidebarOrder` restoration, moves, insertion boundaries and persistence |
-| `muesli-native/tests/muesli-tests/sidebar-layout-tests.swift` | Automated test | Checks that a drop and a move stay within a section and that the neighbours come from the same section |
+| `native/tests/transcriber-tests/window-appearance-tests.swift` | Automated test | Checks `SidebarOrder` restoration, moves, insertion boundaries and persistence |
+| `native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Checks that a drop and a move stay within a section and that the neighbours come from the same section |
 
 ---
 

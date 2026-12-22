@@ -20,18 +20,18 @@ Needs: model-download, permission
 
 Preconditions:
 - Setup has not been finished on this Mac, so the setup window still opens in place of the dashboard.
-- Microphone access is not granted to this muesli copy yet, so macOS still shows its prompt at step 5.
+- Microphone access is not granted to this Skilled Transcriber copy yet, so macOS still shows its prompt at step 5.
 - The transcription model on the first card of the model step is already on disk, so that step offers **Continue** rather than **Download & Continue**.
 - No meeting is recording and no dictation is running.
 
 - Feature ID: MUE-192
 - Feature Name: Onboarding permission gate
 - Scenario Objective: Grant the microphone permission inside setup and check that the gate keeps the primary button disabled while the other permissions are still missing.
-- Exact Prompt: `I want to see how muesli asks for microphone access before it lets me continue setup.`
+- Exact Prompt: `I want to see how Skilled Transcriber asks for microphone access before it lets me continue setup.`
 
 ### Exact Command Sequence
 
-1. Start Muesli and type `Captain Teasel` into **Enter your name**.
+1. Start Skilled Transcriber and type `Captain Teasel` into **Enter your name**.
 2. Click the **Dictation** card and then click **Continue**.
 3. On **Choose your transcription model** click the button that reads **Continue**, then click **Continue** on the **Dictation Shortcut** step.
 4. Look at the permission step and read its title and the counter above it.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check whether microphone access was already granted to this copy, because then step 4 starts on **Accessibility** and the counter counts from one for a different title.
 2. Give the one second permission poll a moment before judging the title.
-3. Check that muesli is in front when the macOS prompt appears, because a prompt behind another window looks like missing access.
+3. Check that Skilled Transcriber is in front when the macOS prompt appears, because a prompt behind another window looks like missing access.
 
 ---
 

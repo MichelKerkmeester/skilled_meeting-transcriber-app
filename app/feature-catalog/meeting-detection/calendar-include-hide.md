@@ -35,18 +35,18 @@ When every calendar is hidden, the upcoming list can be empty. The settings list
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2292: disabledCalendarIDs stores hidden calendar IDs in the app config |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | `calendarSourcesControl` draws the calendar buttons and sends each change |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines a per-calendar setting with "Included" and "Hidden" choices |
-| `muesli-native/sources/muesli-native-app/calendar-monitor.swift` | Shared | `upcomingEvents` filters events from hidden calendars |
-| `muesli-native/sources/muesli-native-app/google-calendar-client.swift` | Shared | `filter` on `UnifiedCalendarEvent` drops hidden events |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `refreshUpcomingCalendarEvents` passes the hidden IDs to the calendar query |
+| `native/sources/native-app/models.swift` | Shared | line 2288: disabledCalendarIDs stores hidden calendar IDs in the app config |
+| `native/sources/native-app/settings-view.swift` | Handler | `calendarSourcesControl` draws the calendar buttons and sends each change |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines a per-calendar setting with "Included" and "Hidden" choices |
+| `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` filters events from hidden calendars |
+| `native/sources/native-app/google-calendar-client.swift` | Shared | `filter` on `UnifiedCalendarEvent` drops hidden events |
+| `native/sources/native-app/controller.swift` | Handler | `refreshUpcomingCalendarEvents` passes the hidden IDs to the calendar query |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/disabled-calendar-filter-tests.swift` | Automated test | Checks the per-calendar filter for empty, matching, unknown and missing calendar IDs |
+| `native/tests/transcriber-tests/disabled-calendar-filter-tests.swift` | Automated test | Checks the per-calendar filter for empty, matching, unknown and missing calendar IDs |
 
 ---
 

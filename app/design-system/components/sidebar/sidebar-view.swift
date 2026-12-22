@@ -1,1 +1,1 @@
-../../../muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift
+../../../native/sources/native-app/design-system/organisms/sidebar-view.swift

@@ -13,10 +13,10 @@ The anchored Menu panel trigger around any custom label, such as a scope chip, a
 **Usage.**
 
 - Use it for a scope chip, a toolbar icon menu or a settings value trigger.
-- Use `MuesliMenuButton` when the fixed button label is enough.
-- Apply `.muesliMenuLabel` to its label where the shared label treatment fits.
+- Use `TranscriberMenuButton` when the fixed button label is enough.
+- Apply `.transcriberMenuLabel` to its label where the shared label treatment fits.
 
-Swift: `MuesliMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` in `muesli-item-context-menu.swift`.
+Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:f
 
 ## Source
 
-- [`muesli-item-context-menu.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

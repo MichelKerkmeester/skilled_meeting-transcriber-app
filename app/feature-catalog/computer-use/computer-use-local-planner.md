@@ -43,17 +43,17 @@ The answer must be one native tool call for a supplied tool, with arguments that
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/computer-use-local-planner.swift` | Shared | line 10: ComputerUseLocalPlanner holds the model list, the tool filter and the local call path |
-| `muesli-native/sources/muesli-native-app/computer-use-planner-client.swift` | Shared | `planNextTool` and `callTool` route a step to the local planner when the model is local |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares `cua_backend` and `cua_model` and writes `computerUsePlannerModel` |
-| `muesli-native/sources/muesli-native-app/settings-model-availability.swift` | Shared | Publishes `localPlannerIDs` from the available local planners |
+| `native/sources/native-app/computer-use-local-planner.swift` | Shared | line 10: ComputerUseLocalPlanner holds the model list, the tool filter and the local call path |
+| `native/sources/native-app/computer-use-planner-client.swift` | Shared | `planNextTool` and `callTool` route a step to the local planner when the model is local |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares `cua_backend` and `cua_model` and writes `computerUsePlannerModel` |
+| `native/sources/native-app/settings-model-availability.swift` | Shared | Publishes `localPlannerIDs` from the available local planners |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/computer-use-local-planner-tests.swift` | Automated test | Exercises `decode`, `decodeNativeResponse`, `callTool` and `supportedTools` |
-| `muesli-native/tests/muesli-tests/computer-use-local-planner-benchmark-tests.swift` | Automated test | Runs `callTool` against an available local model when the benchmark flag is set |
+| `native/tests/transcriber-tests/computer-use-local-planner-tests.swift` | Automated test | Exercises `decode`, `decodeNativeResponse`, `callTool` and `supportedTools` |
+| `native/tests/transcriber-tests/computer-use-local-planner-benchmark-tests.swift` | Automated test | Runs `callTool` against an available local model when the benchmark flag is set |
 
 ---
 

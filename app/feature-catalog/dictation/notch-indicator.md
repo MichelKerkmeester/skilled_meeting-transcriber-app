@@ -38,15 +38,15 @@ Settings lists "Recording indicator style" and writes the `notch` case of `Recor
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | line 186: NotchIndicatorController owns the notch panel, its geometry, its statuses and its outcomes |
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | Feeds the notch surface from the dictation state and takes messages back through `refreshNotchFeedbackPlacement` |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `indicator_style` definition selects the notch presentation |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 186: NotchIndicatorController owns the notch panel, its geometry, its statuses and its outcomes |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | Feeds the notch surface from the dictation state and takes messages back through `refreshNotchFeedbackPlacement` |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `indicator_style` definition selects the notch presentation |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/notch-indicator-tests.swift` | Automated test | Checks geometry resolution, notch notices and pointer behavior for `NotchIndicatorController` |
+| `native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Checks geometry resolution, notch notices and pointer behavior for `NotchIndicatorController` |
 
 ---
 

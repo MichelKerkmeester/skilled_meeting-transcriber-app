@@ -19,20 +19,20 @@ This scenario checks that the **Default action** setting decides which of the th
 Needs: calendar-event, model-download, permission, recording
 
 Preconditions:
-- Muesli is installed and open.
-- Calendar access is granted, so muesli can read the calendar that holds the fixture event.
+- Skilled Transcriber is installed and open.
+- Calendar access is granted, so Skilled Transcriber can read the calendar that holds the fixture event.
 - A meeting transcription model is downloaded and the **Transcription** section on the **Meetings** pane names a model.
-- Microphone access is granted to muesli.
+- Microphone access is granted to Skilled Transcriber.
 - **Default action** reads **Join & transcribe** and no meeting recording is running.
 
 - Feature ID: MUE-074
 - Feature Name: Default join action
 - Scenario Objective: After **Default action** is set to **Transcribe only**, the **Up next** line shows **Transcribe only** as its action, its menu keeps the other two actions, and Command-T starts a recording without opening a browser.
-- Exact Prompt: `I join my calls in another app and I want the join button in muesli to record without opening a browser.`
+- Exact Prompt: `I join my calls in another app and I want the join button in Skilled Transcriber to record without opening a browser.`
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings page's section navigation.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
 2. Under **Meeting notifications**, read **Default action** and note its value. It reads **Join & transcribe**.
 3. Set **Default action** to **Transcribe only**.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
@@ -47,7 +47,7 @@ Preconditions:
 - Step 3: **Default action** now reads **Transcribe only**, and the caption keeps only its first sentence.
 - Step 6: the line shows **Transcribe only** as its action with the Command-T key cap.
 - Step 7: the menu lists **Join & transcribe**, **Join only** and **Transcribe only** for that event, next to **Add to meetings**, **Add to folder…** and **Hide from Today**.
-- Step 8: a muesli window opens on the new meeting and no browser window appears, and the muesli menu then offers **Stop Meeting Recording**.
+- Step 8: a Skilled Transcriber window opens on the new meeting and no browser window appears, and the Skilled Transcriber menu then offers **Stop Meeting Recording**.
 
 ### Evidence
 
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: set **Default action** back to the value noted in step 2. Open the muesli menu and click **Stop Meeting Recording**. When the meeting has finished processing, open it on the **Meetings** page, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Then delete the fixture calendar event.
+- Undo: set **Default action** back to the value noted in step 2. Open the Skilled Transcriber menu and click **Stop Meeting Recording**. When the meeting has finished processing, open it on the **Meetings** page, press Command-K, choose **Delete meeting…** and confirm with **Delete**. Then delete the fixture calendar event.
 
 ---
 

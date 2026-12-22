@@ -19,10 +19,10 @@ This scenario checks that the show command lists the suggestion of one review ba
 Needs: recording, model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
-- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
-- `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
-- In the lane, one review batch exists whose suggestions nobody decided: [MUE-228](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
+- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
+- `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
+- In the lane, one review batch exists whose suggestions nobody decided: [MUE-228](speakers-review-run.md) up to its step 4 makes one. `transcriber-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
 - No meeting records and no model download runs in the lane.
 
 - Feature ID: MUE-230
@@ -32,14 +32,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$D" --support-dir "$S"`.
-2. Run `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` and note the `batchID` of the first row.
-3. Run `muesli-cli speakers review show <batchID> --db-path "$D" --support-dir "$S"`.
-4. Run `muesli-cli speakers review show no-such-batch --db-path "$D" --support-dir "$S"`.
+1. Run `transcriber-cli info --db-path "$D" --support-dir "$S"`.
+2. Run `transcriber-cli speakers review list --db-path "$D" --support-dir "$S"` and note the `batchID` of the first row.
+3. Run `transcriber-cli speakers review show <batchID> --db-path "$D" --support-dir "$S"`.
+4. Run `transcriber-cli speakers review show no-such-batch --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0 and the first row holds one meeting id.
 - Step 3: exit status 0, `rows` holds one row with that meeting id, a numbered `label`, `state` `suggested`, `name` `Captain Teasel`, a `score` and a `confidence` of `high`, `medium` or `low`.
 - Step 4: exit status 3, `error.code` is `not_found` and `error.message` reads `No review batch has the id no-such-batch.`
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no review batch could be made in the lane.
-- Undo: Nothing to undo, because the command writes nothing. Run `muesli-cli speakers review undo <batchID> --db-path "$D" --support-dir "$S"` when your run is over, and delete the fixture meetings in the lane.
+- Undo: Nothing to undo, because the command writes nothing. Run `transcriber-cli speakers review undo <batchID> --db-path "$D" --support-dir "$S"` when your run is over, and delete the fixture meetings in the lane.
 
 ---
 

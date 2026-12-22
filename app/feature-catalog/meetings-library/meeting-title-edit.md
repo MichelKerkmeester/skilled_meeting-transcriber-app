@@ -35,15 +35,15 @@ A title wider than its column scrolls while the pointer rests on it. Reduce Moti
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2772: MarqueeTitleTextField shows and edits the title in the page header |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1764: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `updateMeetingTitle` writes the new name while `cacheMeetingTitle` holds the pending text |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2771: MarqueeTitleTextField shows and edits the title in the page header |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1763: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
+| `native/sources/native-app/controller.swift` | Handler | `updateMeetingTitle` writes the new name while `cacheMeetingTitle` holds the pending text |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-title-layout-tests.swift` | Automated test | Checks that `MarqueeTitleTextField` fills its pane width and keeps one line |
+| `native/tests/transcriber-tests/meeting-title-layout-tests.swift` | Automated test | Checks that `MarqueeTitleTextField` fills its pane width and keeps one line |
 
 ---
 

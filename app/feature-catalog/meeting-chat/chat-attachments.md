@@ -35,18 +35,18 @@ An image needs a vision-capable provider, and the reader reports `ChatFileError.
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chat-file-reader.swift` | Shared | line 58: ChatFileReader resolves, checks and bounds each attachment |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Runs the file importer and lays out the chips |
-| `muesli-native/sources/muesli-native-app/meeting-chat-attachment-preview.swift` | Handler | `MeetingChatAttachmentPreview` draws a chip and its thumbnail |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Shared | `attachFiles` and `removeFile` keep the list per conversation |
-| `muesli-native/sources/muesli-core/chat-file-reference.swift` | Shared | `ChatFileReference` stores the reference with its kind and byte count |
+| `native/sources/native-app/chat-file-reader.swift` | Shared | line 58: ChatFileReader resolves, checks and bounds each attachment |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Runs the file importer and lays out the chips |
+| `native/sources/native-app/meeting-chat-attachment-preview.swift` | Handler | `MeetingChatAttachmentPreview` draws a chip and its thumbnail |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `attachFiles` and `removeFile` keep the list per conversation |
+| `native/sources/transcriber-core/chat-file-reference.swift` | Shared | `ChatFileReference` stores the reference with its kind and byte count |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/chat-attachment-tests.swift` | Automated test | Exercises `ChatFileReader` sizing, digests, changed files and provider limits |
-| `muesli-native/tests/muesli-tests/chat-pdf-processing-tests.swift` | Automated test | Builds `ChatFileReader` references for the PDF document tools |
+| `native/tests/transcriber-tests/chat-attachment-tests.swift` | Automated test | Exercises `ChatFileReader` sizing, digests, changed files and provider limits |
+| `native/tests/transcriber-tests/chat-pdf-processing-tests.swift` | Automated test | Builds `ChatFileReader` references for the PDF document tools |
 
 ---
 

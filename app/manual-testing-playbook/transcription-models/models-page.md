@@ -19,7 +19,7 @@ This scenario checks the screen where a model is installed, compared and chosen.
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open on macOS 15 or later.
+- Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - Whisper Small Multilingual is downloaded and Parakeet v3 is not downloaded.
 - No model download and no model delete is running.
@@ -27,7 +27,7 @@ Preconditions:
 - Feature ID: MUE-020
 - Feature Name: Models page
 - Scenario Objective: The list finds and scopes models, the status column and setting chips line up, the Language chip changes the setting from the row, the pane changes a variant, Return and Command K run the selected model's actions and a delete asks for confirmation before it removes a downloaded model.
-- Exact Prompt: `I want to see the models muesli offers, find one, and check what I can do with each from the list.`
+- Exact Prompt: `I want to see the models Skilled Transcriber offers, find one, and check what I can do with each from the list.`
 
 ### Exact Command Sequence
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that no download or delete is already running, then open **Models** again.
-2. Quit and reopen Muesli and read the same card once more.
+2. Quit and reopen Skilled Transcriber and read the same card once more.
 3. Check whether the **Whisper** pane shows a failure line in place of its buttons.
 
 ---

@@ -35,16 +35,16 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 390: prepare fills the composer from the selected action |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 716: applyPreparedPrompt applies the prompt scope and text to the composer |
+| `native/sources/native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 389: prepare fills the composer from the selected action |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 716: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-chat-exporter-tests.swift` | Automated test | Checks that "Draft follow-up" sets `isDraft` and that "My next steps" asks for a participant name |
-| `muesli-native/tests/muesli-tests/meeting-chat-review-tests.swift` | Automated test | Checks that a delayed weekly recap prompt does not overwrite a newer chat selection |
+| `native/tests/transcriber-tests/meeting-chat-exporter-tests.swift` | Automated test | Checks that "Draft follow-up" sets `isDraft` and that "My next steps" asks for a participant name |
+| `native/tests/transcriber-tests/meeting-chat-review-tests.swift` | Automated test | Checks that a delayed weekly recap prompt does not overwrite a newer chat selection |
 
 ---
 

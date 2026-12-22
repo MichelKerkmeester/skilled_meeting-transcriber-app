@@ -39,24 +39,24 @@ Manual notes are kept as in a manual re-transcription. A pass with a guard sends
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-full-pass-policy.swift` | Shared | line 11: MeetingFullPassGuard stores the transcript and notes the pass may replace |
-| `muesli-native/sources/muesli-native-app/meeting-full-pass-policy.swift` | Shared | line 22: MeetingFullPassPolicy decides when a finished meeting gets a full pass |
-| `muesli-native/sources/muesli-native-app/meeting-full-pass-policy.swift` | Shared | line 23: shouldStart requires the setting, a completed meeting, no pending decision and a saved recording |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7231: startAutomaticFullPassIfEnabled starts the pass after a stop |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7256: releaseAutomaticFullPasses cancels the running automatic passes |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7271: retranscribe takes the edit guard and runs the full pass |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 289: editedDuringPass carries the message the strip shows |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11734: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7231: startAutomaticFullPassIfEnabled starts the automatic pass on the stop path |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2182: autoRetranscribeAfterMeeting stores the setting and defaults to on |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 35: toggle exposes the auto_full_pass setting |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3395: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
+| `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 11: MeetingFullPassGuard stores the transcript and notes the pass may replace |
+| `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 22: MeetingFullPassPolicy decides when a finished meeting gets a full pass |
+| `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 23: shouldStart requires the setting, a completed meeting, no pending decision and a saved recording |
+| `native/sources/native-app/controller.swift` | Handler | line 7261: startAutomaticFullPassIfEnabled starts the pass after a stop |
+| `native/sources/native-app/controller.swift` | Handler | line 7286: releaseAutomaticFullPasses cancels the running automatic passes |
+| `native/sources/native-app/controller.swift` | Handler | line 7301: retranscribe takes the edit guard and runs the full pass |
+| `native/sources/native-app/controller.swift` | Handler | line 289: editedDuringPass carries the message the strip shows |
+| `native/sources/native-app/controller.swift` | Handler | line 11766: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
+| `native/sources/native-app/controller.swift` | Handler | line 7261: startAutomaticFullPassIfEnabled starts the automatic pass on the stop path |
+| `native/sources/native-app/models.swift` | Shared | line 2180: autoRetranscribeAfterMeeting stores the setting and defaults to on |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 35: toggle exposes the auto_full_pass setting |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3395: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-full-pass-policy-tests.swift` | Automated test | Checks the guard, the policy, the on default and the edit message |
+| `native/tests/transcriber-tests/meeting-full-pass-policy-tests.swift` | Automated test | Checks the guard, the policy, the on default and the edit message |
 
 ---
 

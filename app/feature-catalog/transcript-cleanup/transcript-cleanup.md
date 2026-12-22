@@ -43,18 +43,18 @@ Meeting transcripts do not go to the cleanup model. The recording path calls `cl
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/transcript-cleanup-client.swift` | Shared | line 38: TranscriptCleanupClient sends the transcript to the selected backend and cleans the reply |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Handler | line 372: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
-| `muesli-native/sources/muesli-native-app/qwen3-post-processor.swift` | Shared | line 45: Qwen3PostProcessorOutputCleaner strips model scaffolding and decides when the reply is unusable |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1245: dictationCleanupSettingsSection draws the switch and the cleanup rows in the "Dictations" pane |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3915: setPostProcessorEnabled checks the model and stores the switch value |
+| `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 38: TranscriptCleanupClient sends the transcript to the selected backend and cleans the reply |
+| `native/sources/native-app/transcription-runtime.swift` | Handler | line 372: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
+| `native/sources/native-app/qwen3-post-processor.swift` | Shared | line 45: Qwen3PostProcessorOutputCleaner strips model scaffolding and decides when the reply is unusable |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1245: dictationCleanupSettingsSection draws the switch and the cleanup rows in the "Dictations" pane |
+| `native/sources/native-app/controller.swift` | Handler | line 3924: setPostProcessorEnabled checks the model and stores the switch value |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/cleanup-formatting-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` keeps lists, paragraphs and inline spacing |
-| `muesli-native/tests/muesli-tests/muesli-cleanup-v2-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` pulls spaces before punctuation and leaves relative paths alone |
+| `native/tests/transcriber-tests/cleanup-formatting-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` keeps lists, paragraphs and inline spacing |
+| `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` pulls spaces before punctuation and leaves relative paths alone |
 
 ---
 

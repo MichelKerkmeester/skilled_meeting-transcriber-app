@@ -13,9 +13,9 @@ The title line of a popover or panel header with an optional detail. Tier 1, a s
 **Usage.**
 
 - Use it at the top of a popover or small sheet.
-- Use `MuesliPaneHeader` for a detail pane and `PageHeader` for a page.
+- Use `TranscriberPaneHeader` for a detail pane and `PageHeader` for a page.
 
-Swift: `MuesliPopoverTitle(title:detail:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberPopoverTitle(title:detail:)` in `form-parts.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliPopoverTitle(title:detail:)` in `muesli-form-parts.swift`.
 
 ## Source
 
-- [`muesli-form-parts.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

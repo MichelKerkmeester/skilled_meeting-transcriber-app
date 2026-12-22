@@ -35,17 +35,17 @@ A pause also calls `setMeetingPaused` on the meeting screen recording controller
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/recording-pause-button.swift` | Handler | line 8: RecordingPauseButton swaps the Pause and Resume labels |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2256: recordingBar wires the Pause control of MuesliRecordingBar to the controller |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8526: toggleMeetingRecordingPause picks pause or resume |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 836: pause runs the capture boundary and suspends partials |
-| `muesli-native/sources/muesli-native-app/meeting-screen-recording-controller.swift` | Handler | line 340: setMeetingPaused closes or reopens the screen clip |
+| `native/sources/native-app/recording-pause-button.swift` | Handler | line 8: RecordingPauseButton swaps the Pause and Resume labels |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2255: recordingBar wires the Pause control of TranscriberRecordingBar to the controller |
+| `native/sources/native-app/controller.swift` | Handler | line 8556: toggleMeetingRecordingPause picks pause or resume |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 836: pause runs the capture boundary and suspends partials |
+| `native/sources/native-app/meeting-screen-recording-controller.swift` | Handler | line 340: setMeetingPaused closes or reopens the screen clip |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/recording-ux-tests.swift` | Automated test | Checks that the Pause and Stop controls keep single-line labels under narrow widths |
+| `native/tests/transcriber-tests/recording-ux-tests.swift` | Automated test | Checks that the Pause and Stop controls keep single-line labels under narrow widths |
 
 ---
 

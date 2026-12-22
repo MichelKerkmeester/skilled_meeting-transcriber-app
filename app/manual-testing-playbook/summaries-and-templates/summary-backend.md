@@ -19,7 +19,7 @@ This scenario checks the **Summary backend** pop-up in **Meeting summaries** and
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 
 - Feature ID: MUE-094
@@ -34,7 +34,7 @@ Preconditions:
 3. Read the service named in the **Summary backend** pop-up and write it down for Undo.
 4. Click the **Summary backend** pop-up and choose **Ollama**.
 5. Read the rows below the pop-up.
-6. Click the muesli icon in the menu bar and open **Meetings Backend**.
+6. Click the Skilled Transcriber icon in the menu bar and open **Meetings Backend**.
 
 ### Expected Signals
 
@@ -55,15 +55,15 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Choose **Ollama** in the pop-up again and check whether the two rows appear.
-2. Click the muesli icon in the menu bar and check that **Meetings Backend** sits above **Settings…**.
-3. Quit and reopen muesli and check whether the pop-up still reads **Ollama**.
+2. Click the Skilled Transcriber icon in the menu bar and check that **Meetings Backend** sits above **Settings…**.
+3. Quit and reopen Skilled Transcriber and check whether the pop-up still reads **Ollama**.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the muesli icon is hidden by other menu bar items, so the submenu cannot be checked.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Skilled Transcriber icon is hidden by other menu bar items, so the submenu cannot be checked.
 - Undo: choose the noted service in the **Summary backend** pop-up.
 
 ---

@@ -2,7 +2,7 @@
 # MODULE: Generate Gemma Audio References
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
-"""Offline reference generation only; never imported by Muesli or its build.
+"""Offline reference generation only; never imported by Skilled Transcriber or its build.
 
 Install the isolated tools listed in Context/gemma-audio-parity-2026-10-24.md.
 The original forward methods execute unchanged. Hooks copy outputs; they do

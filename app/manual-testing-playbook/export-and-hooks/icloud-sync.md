@@ -19,17 +19,17 @@ This scenario checks the iCloud Sync section in Settings and the iCloud command 
 Needs: none
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - No iPhone or iPad is linked to this Mac.
 
 - Feature ID: MUE-166
 - Feature Name: iCloud sync
 - Scenario Objective: The app keeps iCloud sync off without an error and offers the setup action only.
-- Exact Prompt: `I want to see what muesli says about iCloud sync and whether it can turn it on in this build.`
+- Exact Prompt: `I want to see what Skilled Transcriber says about iCloud sync and whether it can turn it on in this build.`
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Settings** in the sidebar.
+1. Open Skilled Transcriber and click **Settings** in the sidebar.
 2. Choose the **General** tab in the Settings page's section navigation.
 3. Read the **iCloud sync** section.
 4. Click **Set up sync**.
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that **Settings** is on the **General** pane, because the section is not on the **Meetings** pane.
-2. Quit and reopen Muesli and read the section again, because the app decides its sync state at launch.
+2. Quit and reopen Skilled Transcriber and read the section again, because the app decides its sync state at launch.
 3. Check that the action panel lists **Set up iCloud sync…** and not **Sync with iCloud**.
 
 ---

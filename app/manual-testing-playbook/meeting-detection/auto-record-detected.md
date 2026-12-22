@@ -19,13 +19,13 @@ This scenario checks that a detected browser meeting starts recording by itself,
 Needs: recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- The setting `auto_record_detected_meeting_platforms` holds `googleMeet` and was in place before muesli launched. No screen in the app can set it.
-- muesli holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **General** pane of Settings.
+- Skilled Transcriber is installed and open.
+- The setting `auto_record_detected_meeting_platforms` holds `googleMeet` and was in place before Skilled Transcriber launched. No screen in the app can set it.
+- Skilled Transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **General** pane of Settings.
 - **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
 - Chrome is open and no tab is on a meeting link.
 - No meeting is recording.
-- No calendar event in muesli carries the fixture meeting link, so the new recording takes the platform name.
+- No calendar event in Skilled Transcriber carries the fixture meeting link, so the new recording takes the platform name.
 
 - Feature ID: MUE-066
 - Feature Name: Auto-record detected meetings
@@ -36,9 +36,9 @@ Preconditions:
 
 1. In **Settings**, click **Meetings** and check that the switch for **Auto-detected meetings** is on.
 2. Open a Chrome tab at `https://meet.google.com/abc-defg-hij` and keep that tab in the front window.
-3. Click the Muesli window, then click the Chrome window again and stay in Chrome for a minute.
-4. Switch to Muesli and click **Meetings** in the sidebar.
-5. Run `muesli-cli meetings list --limit 3`.
+3. Click the Skilled Transcriber window, then click the Chrome window again and stay in Chrome for a minute.
+4. Switch to Skilled Transcriber and click **Meetings** in the sidebar.
+5. Run `transcriber-cli meetings list --limit 3`.
 6. Select the live **Google Meet** row on the **Meetings** page and press Command-period, or choose **Stop recording** in its action panel.
 
 ### Expected Signals
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that **Accessibility** shows **Granted** in the **General** pane of Settings and grant it if it does not.
 2. Check that no window sits above the Chrome tab, so the tab really is the front window of the front app.
-3. Quit muesli, confirm that `auto_record_detected_meeting_platforms` still holds `googleMeet`, reopen muesli and try the run once more.
+3. Quit Skilled Transcriber, confirm that `auto_record_detected_meeting_platforms` still holds `googleMeet`, reopen Skilled Transcriber and try the run once more.
 
 ---
 

@@ -19,9 +19,9 @@ This scenario checks that the update-notes command replaces the stored notes of 
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture script was recorded through the app, or a fixture recording from an earlier run is in the library, and that meeting is the most recent meeting and its recording has finished. Its **Notes** view shows generated notes, not the raw transcript, since a meeting without generated notes keeps showing its transcript after this command.
-- The muesli-cli tool you run comes from the same install as the app you are testing.
+- The transcriber-cli tool you run comes from the same install as the app you are testing.
 - No file named `lantern-notes.md` is on the Desktop.
 
 - Feature ID: MUE-176
@@ -31,14 +31,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In Muesli click **Meetings** in the sidebar and open the fixture meeting at the top of the list.
+1. In Skilled Transcriber click **Meetings** in the sidebar and open the fixture meeting at the top of the list.
 2. Click **Notes** in the document switcher and note the text the view shows.
 3. Open TextEdit and press `Shift-Command-T` so the document is plain text.
 4. Type `We keep the Kestrelite frames and drop the painted glass.` and save the document on the Desktop as `lantern-notes.md`.
-5. Run `muesli-cli meetings list --limit 1` and note the `id` of the only row.
-6. Run `muesli-cli meetings update-notes <id> --file ~/Desktop/lantern-notes.md` with the `id` from step 5.
-7. Run `muesli-cli meetings get <id>` with the same `id`.
-8. In Muesli open the same meeting from **Meetings** again and click **Notes**.
+5. Run `transcriber-cli meetings list --limit 1` and note the `id` of the only row.
+6. Run `transcriber-cli meetings update-notes <id> --file ~/Desktop/lantern-notes.md` with the `id` from step 5.
+7. Run `transcriber-cli meetings get <id>` with the same `id`.
+8. In Skilled Transcriber open the same meeting from **Meetings** again and click **Notes**.
 
 ### Expected Signals
 
@@ -59,8 +59,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the Desktop file is named exactly `lantern-notes.md` and holds the sentence you typed.
-2. Run `muesli-cli info` and check that the support directory belongs to the app you are testing.
-3. Run `muesli-cli meetings get <id>` and check whether `formattedNotes` in the output holds the new body.
+2. Run `transcriber-cli info` and check that the support directory belongs to the app you are testing.
+3. Run `transcriber-cli meetings get <id>` and check whether `formattedNotes` in the output holds the new body.
 
 ---
 

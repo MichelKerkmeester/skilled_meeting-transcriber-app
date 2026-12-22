@@ -19,9 +19,9 @@ This scenario checks that clear removes the name of a label, that the label's vo
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
-- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
-- `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
+- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
+- `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
 - In the lane, **Remember voices** is on in **Settings** under **Meetings**, and it was on when the fixture meeting was imported.
 - In the lane, the library holds one completed meeting imported from the fixture audio file: press Command-K and choose **Import audio file…**. Part A and part B of that file are read by two different people, so its transcript shows **Speaker 1** and **Speaker 2**.
@@ -36,29 +36,29 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$D" --support-dir "$S"`.
-2. Run `muesli-cli meetings list --limit 1 --db-path "$D" --support-dir "$S"` and note the `id` of the only row.
-3. Run `muesli-cli speakers clear <id> --label "Speaker 1" --dry-run --db-path "$D" --support-dir "$S"`.
-4. Run `muesli-cli speakers show <id> --db-path "$D" --support-dir "$S"`.
-5. Run `muesli-cli speakers clear <id> --label "Speaker 1" --db-path "$D" --support-dir "$S"` and note `data.undo`.
-6. Run `muesli-cli speakers show <id> --db-path "$D" --support-dir "$S"`.
-7. Run `muesli-cli speakers clear <id> --label "Speaker 1" --dry-run --db-path "$D" --support-dir "$S"`.
+1. Run `transcriber-cli info --db-path "$D" --support-dir "$S"`.
+2. Run `transcriber-cli meetings list --limit 1 --db-path "$D" --support-dir "$S"` and note the `id` of the only row.
+3. Run `transcriber-cli speakers clear <id> --label "Speaker 1" --dry-run --db-path "$D" --support-dir "$S"`.
+4. Run `transcriber-cli speakers show <id> --db-path "$D" --support-dir "$S"`.
+5. Run `transcriber-cli speakers clear <id> --label "Speaker 1" --db-path "$D" --support-dir "$S"` and note `data.undo`.
+6. Run `transcriber-cli speakers show <id> --db-path "$D" --support-dir "$S"`.
+7. Run `transcriber-cli speakers clear <id> --label "Speaker 1" --dry-run --db-path "$D" --support-dir "$S"`.
 8. Run the command from `data.undo` of step 5 as it was printed. It already carries `--db-path` and `--support-dir`. Note `data.after.personID`.
-9. Run `muesli-cli speakers clear <id> --label "Speaker 1" --remove-person "<after.personID from step 8>" --dry-run --db-path "$D" --support-dir "$S"`.
-10. Run `muesli-cli speakers clear <id> --label "Speaker 1" --remove-person "synthetic-person" --dry-run --db-path "$D" --support-dir "$S"`.
-11. Run `muesli-cli speakers people --query "Capt" --db-path "$D" --support-dir "$S"`.
+9. Run `transcriber-cli speakers clear <id> --label "Speaker 1" --remove-person "<after.personID from step 8>" --dry-run --db-path "$D" --support-dir "$S"`.
+10. Run `transcriber-cli speakers clear <id> --label "Speaker 1" --remove-person "synthetic-person" --dry-run --db-path "$D" --support-dir "$S"`.
+11. Run `transcriber-cli speakers people --query "Capt" --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: exit status 0, `dryRun` is `true`, `changed` is `true`, `before.name` is `Captain Teasel` and `after` has no `state`.
 - Step 4: `Speaker 1` still reads `Captain Teasel`.
-- Step 5: exit status 0, `undo` starts with `muesli-cli speakers assign <id> --label 'Speaker 1' --person`, and after the person id it carries `--route` and the route of the label, then `--db-path` and `--support-dir` with the paths of `D` and `S`, and `undoNote` is `null`.
+- Step 5: exit status 0, `undo` starts with `transcriber-cli speakers assign <id> --label 'Speaker 1' --person`, and after the person id it carries `--route` and the route of the label, then `--db-path` and `--support-dir` with the paths of `D` and `S`, and `undoNote` is `null`.
 - Step 6: `Speaker 1` has no `name` and `voiceSampleConfirmed` is `false`.
 - Step 7: exit status 0, `changed` is `false`, `after` equals `before`, and `undo` and `undoNote` are both `null`.
 - Step 8: exit status 0, `after.name` is `Captain Teasel` and `after.locked` is `true`.
 - Step 9: exit status 0, `dryRun` is `true`, `removedPerson.personID` is the id from step 8, `removedPerson.name` is `Captain Teasel`, `createdPerson` is `null`, `undo` is `null`, `undoNote` holds `No command brings back a removed person`, after the label change's own note when that change has no exact undo, and ends with `makes a new person with another id.`, and `meta.warnings` holds a line that starts with `A dry run does not check whether anything else uses the person` and ends with `still changes the label and prints the undo of that label change.`
-- Step 10: exit status 4, `ok` is `false`, `command` reads `muesli-cli speakers clear`, `error.code` is `invalid_input` and `error.message` reads `--remove-person must be the id of the person Speaker 1 is named after.` Nothing the command printed holds `synthetic-person`.
+- Step 10: exit status 4, `ok` is `false`, `command` reads `transcriber-cli speakers clear`, `error.code` is `invalid_input` and `error.message` reads `--remove-person must be the id of the person Speaker 1 is named after.` Nothing the command printed holds `synthetic-person`.
 - Step 11: exit status 0 and `data` still holds the `Captain Teasel` row.
 
 ### Evidence
@@ -73,8 +73,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Run step 1 again. If `supportDirectory` does not end with the lane name, `S` and `D` point at the wrong folder: set them again before any other step.
-2. Run `muesli-cli speakers show <id> --db-path "$D" --support-dir "$S"` before step 3 and check that `Speaker 1` reads `Captain Teasel`.
-3. Run `muesli-cli speakers --help`. When it does not list the speaker commands, the installed tool predates them.
+2. Run `transcriber-cli speakers show <id> --db-path "$D" --support-dir "$S"` before step 3 and check that `Speaker 1` reads `Captain Teasel`.
+3. Run `transcriber-cli speakers --help`. When it does not list the speaker commands, the installed tool predates them.
 
 ---
 
@@ -82,7 +82,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the lane is not installed or the fixture file holds one voice.
-- Undo: Run `muesli-cli speakers clear <id> --label "Speaker 1" --db-path "$D" --support-dir "$S"` if you want **Speaker 1** without a name again. Delete the fixture meeting in the lane when your run is over.
+- Undo: Run `transcriber-cli speakers clear <id> --label "Speaker 1" --db-path "$D" --support-dir "$S"` if you want **Speaker 1** without a name again. Delete the fixture meeting in the lane when your run is over.
 
 ---
 

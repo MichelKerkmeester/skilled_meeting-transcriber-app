@@ -6,17 +6,17 @@ The floating call notice card for the call-end countdown, the post-stop Undo not
 
 **Variants and sizes.** One axis, `kind`, with `countdown`, `undo` and `advisory`. The countdown shows "Recording stops in 10 seconds" over "The call ended. Keep recording to continue." with Stop now and Keep recording. The advisory shows "Meeting signal lost" over "Recording continues even if this notice closes." with Stop recording on its own row. The undo notice shows "Meeting stopped" over "Undo resumes this meeting." with Undo and its remaining time. Card widths are 344 points for the countdown and the undo notice and 416 points for the advisory notice.
 
-**States.** The final three countdown seconds turn the title and the strip to the `warningText` role and read "1 second" singular. The strip fraction follows the remaining time. Buttons carry the shared rest, hover, pressed, focused and disabled looks of `MuesliButtonStyle`.
+**States.** The final three countdown seconds turn the title and the strip to the `warningText` role and read "1 second" singular. The strip fraction follows the remaining time. Buttons carry the shared rest, hover, pressed, focused and disabled looks of `TranscriberButtonStyle`.
 
 **Keyboard and accessibility.** No widget pattern. The title is a header, each action is a native button and the close control reads Close notice. The countdown announces each second and never takes focus. Only the advisory side can be dismissed. The close control keeps its hit space outside the card corner.
 
 **Usage.**
 
-- Use `MuesliCallNotice` for every floating call notice: countdown, Undo and signal loss or transcript inactivity.
-- Use `MuesliNotice` for in-window notices and the action-bar toast.
+- Use `TranscriberCallNotice` for every floating call notice: countdown, Undo and signal loss or transcript inactivity.
+- Use `TranscriberNotice` for in-window notices and the action-bar toast.
 - Do not draw another AppKit notice card by hand.
 
-Swift: `MuesliCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/muesli-call-notice.swift`. Models: `MuesliCallNoticeLogic`, `MuesliCallNoticeMetrics` and `MuesliCallNoticeModel` in `design-system/organisms/muesli-call-notice.swift`.
+Swift: `TranscriberCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/call-notice.swift`. Models: `TranscriberCallNoticeLogic`, `TranscriberCallNoticeMetrics` and `TranscriberCallNoticeModel` in `design-system/organisms/call-notice.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-sys
 
 ## Source
 
-- [`muesli-call-notice.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-call-notice.swift)
+- [`call-notice.swift`](../../../native/sources/native-app/design-system/organisms/call-notice.swift)

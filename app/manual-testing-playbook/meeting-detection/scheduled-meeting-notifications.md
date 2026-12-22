@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a calendar meeting with a join link raises a reminder panel before the meeting starts, at the lead time chosen in Settings. The reminder is how muesli tells a person that a meeting is close, so a missed panel leaves a meeting unseen until its start.
+This scenario checks that a calendar meeting with a join link raises a reminder panel before the meeting starts, at the lead time chosen in Settings. The reminder is how Skilled Transcriber tells a person that a meeting is close, so a missed panel leaves a meeting unseen until its start.
 
 ---
 
@@ -19,8 +19,8 @@ This scenario checks that a calendar meeting with a join link raises a reminder 
 Needs: calendar-event, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Calendar access is granted, so muesli can read the calendar that holds the fixture event.
+- Skilled Transcriber is installed and open.
+- Calendar access is granted, so Skilled Transcriber can read the calendar that holds the fixture event.
 - On the **Meetings** pane, **Scheduled meetings** is on.
 - **Auto-record calendar meetings** is off.
 - **Default action** reads **Join & transcribe**.
@@ -29,16 +29,16 @@ Preconditions:
 - Feature ID: MUE-072
 - Feature Name: Scheduled meeting reminders
 - Scenario Objective: A panel titled **Upcoming meeting** appears before the fixture event starts once **Reminder timing** is set to `3 minutes before`.
-- Exact Prompt: `I want muesli to remind me a few minutes before a calendar meeting starts.`
+- Exact Prompt: `I want Skilled Transcriber to remind me a few minutes before a calendar meeting starts.`
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings page's section navigation.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
 2. Under **Meeting notifications**, read **Reminder timing** and note the value. It reads **At start** on a fresh install.
 3. Set **Reminder timing** to `3 minutes before`.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
 5. Click **Meetings** in the sidebar, open **All meetings** and find that event on the **Up next** line.
-6. Leave muesli in the background and watch the top right corner of the screen for three minutes.
+6. Leave Skilled Transcriber in the background and watch the top right corner of the screen for three minutes.
 
 ### Expected Signals
 
@@ -58,15 +58,15 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check the fixture event in Calendar and confirm the link sits in its location field. An event with no join link is never reminded about.
-2. Check that **Scheduled meetings** still reads on and that **Auto-record calendar meetings** is off. With auto-record on, muesli still reminds before the event and also starts a recording once the event has started, which this scenario does not want.
-3. Quit and reopen muesli and wait for the next calendar check. A check that ran while the event was still outside the window does not consume the reminder.
+2. Check that **Scheduled meetings** still reads on and that **Auto-record calendar meetings** is off. With auto-record on, Skilled Transcriber still reminds before the event and also starts a recording once the event has started, which this scenario does not want.
+3. Quit and reopen Skilled Transcriber and wait for the next calendar check. A check that ran while the event was still outside the window does not consume the reminder.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Calendar access is granted to muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Calendar access is granted to Skilled Transcriber.
 - Undo: set **Reminder timing** back to the value noted in step 2, then delete the fixture calendar event.
 
 ---

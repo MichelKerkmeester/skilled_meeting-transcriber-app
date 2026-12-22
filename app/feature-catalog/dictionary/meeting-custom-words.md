@@ -1,6 +1,6 @@
 ---
 title: "Dictionary in meeting transcripts"
-description: "Muesli applies the personal dictionary to meeting transcripts, imported recordings and live captions."
+description: "Skilled Transcriber applies the personal dictionary to meeting transcripts, imported recordings and live captions."
 trigger_phrases:
   - "dictionary in meeting transcripts"
   - "meeting custom words"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Muesli applies the personal dictionary to meeting transcripts, imported recordings and live captions.
+Skilled Transcriber applies the personal dictionary to meeting transcripts, imported recordings and live captions.
 
 A person who saved names, brands or internal terms in the Dictionary destination finds those words spelled the same way in meeting text. The replacement rewrites the transcript text after transcription. In this fork the dictionary is applied to meeting transcripts and to live captions.
 
@@ -35,18 +35,18 @@ The finished meeting transcript takes this path after the mic and system segment
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-vocabulary.swift` | Shared | line 8: MeetingVocabulary splits a line into speaker prefix and spoken text, replaces words and counts changed lines |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | Applies the dictionary to the stitched transcript before the title and the notes |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Builds live caption lines with `liveLine` and re-runs the replacement on a re-transcribed meeting |
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | Runs the replacement on an imported recording after diarization |
-| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | `CustomWordMatcher.apply` does the word matching for each line |
+| `native/sources/native-app/meeting-vocabulary.swift` | Shared | line 8: MeetingVocabulary splits a line into speaker prefix and spoken text, replaces words and counts changed lines |
+| `native/sources/native-app/meeting-session.swift` | Shared | Applies the dictionary to the stitched transcript before the title and the notes |
+| `native/sources/native-app/controller.swift` | Handler | Builds live caption lines with `liveLine` and re-runs the replacement on a re-transcribed meeting |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | Runs the replacement on an imported recording after diarization |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | `CustomWordMatcher.apply` does the word matching for each line |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift` | Automated test | Checks speaker labels, live lines, per-entry thresholds and the hint on meeting routes |
-| `muesli-native/tests/muesli-tests/meeting-vocabulary-corpus-tests.swift` | Automated test | Runs recorded meeting lines through `apply` and `liveLine` |
+| `native/tests/transcriber-tests/meeting-vocabulary-tests.swift` | Automated test | Checks speaker labels, live lines, per-entry thresholds and the hint on meeting routes |
+| `native/tests/transcriber-tests/meeting-vocabulary-corpus-tests.swift` | Automated test | Runs recorded meeting lines through `apply` and `liveLine` |
 
 ---
 

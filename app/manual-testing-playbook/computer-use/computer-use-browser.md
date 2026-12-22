@@ -1,6 +1,6 @@
 ---
 title: "MUE-161 -- Browser automation"
-description: "This scenario checks Browser automation for MUE-161: two spoken requests make Muesli list the Google Chrome tabs and read the page text while the copied trace shows both results."
+description: "This scenario checks Browser automation for MUE-161: two spoken requests make Skilled Transcriber list the Google Chrome tabs and read the page text while the copied trace shows both results."
 version: 1.0.0.0
 ---
 
@@ -20,19 +20,19 @@ Needs: network-backend, model-download, permission
 
 Preconditions:
 - **Recording indicator style** is **Notch**, because the lines for tool results are drawn only in the notch panel. Note your value first.
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A ChatGPT account is connected and **Planner backend** is **ChatGPT**, because the on-device planner is not offered the browser tools.
 - The switch in the **Enable planner** row of the **Computer Use** section is on.
 - A dictation model is downloaded and selected so the spoken request can be transcribed.
 - The switch beside **Computer Use Command** on the **Shortcuts** page is on and a key is shown there.
-- **Screen Recording** and **Accessibility** are granted for Muesli and macOS allows Muesli to control Google Chrome.
+- **Screen Recording** and **Accessibility** are granted for Skilled Transcriber and macOS allows Skilled Transcriber to control Google Chrome.
 - Google Chrome is the browser in use and Chrome allows JavaScript from Apple Events.
 - Chrome is in front on a local page you prepared that holds the sentence `We keep the Kestrelite frames and drop the painted glass.`
 
 - Feature ID: MUE-161
 - Feature Name: Browser automation
 - Scenario Objective: One spoken request lists the Chrome tabs and a second reads the page text while the copied trace holds the tab title and the fixture sentence.
-- Exact Prompt: `I want muesli to look at my Chrome tabs and read the page I have open.`
+- Exact Prompt: `I want Skilled Transcriber to look at my Chrome tabs and read the page I have open.`
 
 ### Exact Command Sequence
 

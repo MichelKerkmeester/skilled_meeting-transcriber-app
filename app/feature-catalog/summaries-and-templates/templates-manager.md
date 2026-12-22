@@ -44,7 +44,7 @@ When the layout is empty and the instructions hold level-two or level-three head
 
 ### Import and export
 
-The page's Import opens a JSON file panel and reports added, updated and skipped counts in a page banner, including the names of templates whose prompt, skeleton or icon changed and the first invalid-skeleton reason. Export writes the version 2 envelope with all custom templates and no starters to `muesli-templates.json`. The decoder accepts v2, the legacy bare array and the config shape, and refuses a newer version with a message. An invalid-skeleton entry is skipped and counted; a second import while one runs is refused. The Chat skill editor sheet still uses `MeetingTemplatesManagerView` with its `initialDraft` path.
+The page's Import opens a JSON file panel and reports added, updated and skipped counts in a page banner, including the names of templates whose prompt, skeleton or icon changed and the first invalid-skeleton reason. Export writes the version 2 envelope with all custom templates and no starters to `transcriber-templates.json`. The decoder accepts v2, the legacy bare array and the config shape, and refuses a newer version with a message. An invalid-skeleton entry is skipped and counted; a second import while one runs is refused. The Chat skill editor sheet still uses `MeetingTemplatesManagerView` with its `initialDraft` path.
 ### Library page review
 
 The Repair and Preview boards govern the page. Template list rows carry secondary metadata on a subtitle line below the name such as "Default for new meetings" instead of badges that squeeze the title. Short Instructions size to their content. An invalid Output layout names the unknown placeholder in an error notice above the field with its Remove line repair, marks the exact line and token in the shared Line-numbered editor, disables Save in the header and bar, and turns the footer primary into Go to error with the bar reading "1 layout error"; Remove line clears only the standalone offending line and preserves the draft. Preview opens from the persistent Edit and Preview switch in the detail header without saving, renders the invented sample notes as a reading-type card with the Sample meeting switch, the no-model notice and exact input behind What is sent to the model, and preserves the draft and editor position. The narrow layout keeps Back and the switch on one row, pins the action bar, restores list focus on Back and guards unsaved changes. Instruction-only templates surface the heading decision next to Instructions and name the fillable Summary, Action items and Decisions sections. Auto explains its fallback role once, starter Instructions read as reading text while only the literal layout keeps the code well, and Duplicate to edit stays primary with Set as default secondary.
@@ -57,26 +57,26 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4207: createCustomMeetingTemplate stores a new custom template |
-| `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 673: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
-| `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | Handler | MuesliMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4273: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6804: showMeetingTemplatesManager selects the Templates destination |
-| `muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
-| `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
-| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |
+| `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
+| `native/sources/native-app/controller.swift` | Handler | line 4216: createCustomMeetingTemplate stores a new custom template |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 673: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
+| `native/sources/native-app/design-system/molecules/form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
+| `native/sources/native-app/controller.swift` | Handler | line 4282: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `native/sources/native-app/controller.swift` | Handler | line 6813: showMeetingTemplatesManager selects the Templates destination |
+| `native/sources/native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
+| `native/sources/native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
+| `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-templates-page-tests.swift` | Automated test | Checks the Templates sidebar row, duplicate naming, reorder bounds, dirty guard, save validation, default reset, selection reconciliation, import banners and narrow threshold |
-| `muesli-native/tests/muesli-tests/meeting-templates-guided-stack-tests.swift` | Automated test | Checks the custom-first order and keyboard order, the level-two and level-three heading reader, the section count and helper note, the status line, the default switch copy, the help lines and the chip groups |
-| `muesli-native/tests/muesli-tests/meeting-template-file-operations-tests.swift` | Automated test | Checks the import message, the export file and a refused file |
-| `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Checks that the Manage Templates entry opens the Templates page and keeps the meetings context |
+| `native/tests/transcriber-tests/meeting-templates-page-tests.swift` | Automated test | Checks the Templates sidebar row, duplicate naming, reorder bounds, dirty guard, save validation, default reset, selection reconciliation, import banners and narrow threshold |
+| `native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift` | Automated test | Checks the custom-first order and keyboard order, the level-two and level-three heading reader, the section count and helper note, the status line, the default switch copy, the help lines and the chip groups |
+| `native/tests/transcriber-tests/meeting-template-file-operations-tests.swift` | Automated test | Checks the import message, the export file and a refused file |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that the Manage Templates entry opens the Templates page and keeps the meetings context |
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks the terms alert that stands between a person and the MedASR
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The MedASR terms have not been accepted on this Mac.
 - MedASR is not downloaded on this Mac.
 - The **MedASR** card shows in the **Dictation** category.
@@ -28,7 +28,7 @@ Preconditions:
 - Feature ID: MUE-022
 - Feature Name: MedASR license terms
 - Scenario Objective: The terms alert shows the agreement, records nothing on **Cancel**, starts the download after **Agree & Continue** and leaves the card offering a selection action.
-- Exact Prompt: `I want to download MedASR and see the terms muesli asks me to accept before it starts.`
+- Exact Prompt: `I want to download MedASR and see the terms Skilled Transcriber asks me to accept before it starts.`
 
 ### Exact Command Sequence
 
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that **Cancel** was clicked and not **Agree & Continue**, because the first button of the alert accepts the terms.
 2. Check the Mac's network connection and free disk space.
-3. Quit and reopen Muesli and press **Download** on the **MedASR** card once more.
+3. Quit and reopen Skilled Transcriber and press **Download** on the **MedASR** card once more.
 
 ---
 

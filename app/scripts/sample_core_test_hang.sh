@@ -6,8 +6,8 @@
 # Emit a stack sample before the CI job timeout if core tests remain running.
 set -u
 
-delay="${MUESLI_CORE_SAMPLE_DELAY_SECONDS:-300}"
-interval="${MUESLI_CORE_SAMPLE_POLL_SECONDS:-10}"
+delay="${TRANSCRIBER_CORE_SAMPLE_DELAY_SECONDS:-300}"
+interval="${TRANSCRIBER_CORE_SAMPLE_POLL_SECONDS:-10}"
 
 while :; do
   pid="$(pgrep -f '[/]swiftpm-testing-helper' | head -n 1 || true)"

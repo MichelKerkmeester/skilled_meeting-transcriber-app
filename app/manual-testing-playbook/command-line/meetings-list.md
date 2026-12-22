@@ -19,11 +19,11 @@ This scenario checks that the command lists the newest meetings with the id, tit
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
-- The Muesli sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
-- `muesli-cli` runs in Terminal.
-- A fixture recording is in the library. Make one by reading the fixture script through Muesli, or use an earlier fixture recording.
+- `transcriber-cli` runs in Terminal.
+- A fixture recording is in the library. Make one by reading the fixture script through Skilled Transcriber, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
 - Feature ID: MUE-173
@@ -33,11 +33,11 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Meetings** in the sidebar. Note the title of the newest row, the fixture recording.
+1. Open Skilled Transcriber and click **Meetings** in the sidebar. Note the title of the newest row, the fixture recording.
 2. Open Terminal.
-3. Run `muesli-cli meetings list`.
-4. Run `muesli-cli meetings list --limit 1`.
-5. Run `muesli-cli meetings list --limit 0`.
+3. Run `transcriber-cli meetings list`.
+4. Run `transcriber-cli meetings list --limit 1`.
+5. Run `transcriber-cli meetings list --limit 0`.
 
 ### Expected Signals
 
@@ -56,9 +56,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Confirm the fixture recording finished transcribing in Muesli and sits above every older meeting.
-2. Run `muesli-cli info` and confirm `databaseExists` is `true`.
-3. Run `muesli-cli meetings list --limit 3` and confirm the rows are newest first.
+1. Confirm the fixture recording finished transcribing in Skilled Transcriber and sits above every older meeting.
+2. Run `transcriber-cli info` and confirm `databaseExists` is `true`.
+3. Run `transcriber-cli meetings list --limit 3` and confirm the rows are newest first.
 
 ---
 

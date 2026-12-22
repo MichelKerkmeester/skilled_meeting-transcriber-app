@@ -37,22 +37,22 @@ An In person capture resolves `MeetingMicDiarizationResolution` with microphone 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2184: diarizeMicrophoneAudio holds the setting and is decoded from `diarize_microphone_audio` |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Identify in-room speakers" toggle |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 189: MeetingMicDiarizationResolution turns microphone diarization on for an In person capture without changing the stored toggle |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1592: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1129: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 1694: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 147: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
-| `muesli-native/sources/muesli-native-app/pcm-chunk-recorder.swift` | Shared | line 8: PCMChunkRecorder writes the whole-meeting microphone track to disk |
-| `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | Puts the "Local speaker" labels on the microphone lines |
+| `native/sources/native-app/models.swift` | Shared | line 2182: diarizeMicrophoneAudio holds the setting and is decoded from `diarize_microphone_audio` |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Identify in-room speakers" toggle |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 189: MeetingMicDiarizationResolution turns microphone diarization on for an In person capture without changing the stored toggle |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 1592: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 1129: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 1694: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
+| `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 147: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
+| `native/sources/native-app/pcm-chunk-recorder.swift` | Shared | line 8: PCMChunkRecorder writes the whole-meeting microphone track to disk |
+| `native/sources/native-app/transcript-formatter.swift` | Shared | Puts the "Local speaker" labels on the microphone lines |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-microphone-delivery-tests.swift` | Automated test | Turns `diarizeMicrophoneAudio` on and reads `testingMicDiarizationFileURL` while capture runs |
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the default of `diarizeMicrophoneAudio` and its round trip through the stored key |
+| `native/tests/transcriber-tests/meeting-microphone-delivery-tests.swift` | Automated test | Turns `diarizeMicrophoneAudio` on and reads `testingMicDiarizationFileURL` while capture runs |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default of `diarizeMicrophoneAudio` and its round trip through the stored key |
 
 ---
 

@@ -2,9 +2,9 @@
 
 The hover and keyboard-focus strip at the left of a notes block with a 28 point Insert block control and a grip that opens block actions or starts a drag.
 
-Tier 1, a single molecule in `design-system/molecules/muesli-block-handle.swift`. Follows the component references named in the approved design notes.
+Tier 1, a single molecule in `design-system/molecules/block-handle.swift`. Follows the component references named in the approved design notes.
 
-**Anatomy.** The hover and keyboard-focus strip at the left of a notes block with a 28 point Insert block control and a grip that opens block actions or starts a drag. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `MuesliTheme`.
+**Anatomy.** The hover and keyboard-focus strip at the left of a notes block with a 28 point Insert block control and a grip that opens block actions or starts a drag. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
 **Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
 
@@ -14,8 +14,8 @@ Tier 1, a single molecule in `design-system/molecules/muesli-block-handle.swift`
 
 **Usage.**
 
-- Use `MuesliBlockHandle` for its notes editor surface and keep page-local copies out of screens.
-- Read the sizes from `NotesEditorMetrics` and the tokens from `MuesliTheme`.
+- Use `TranscriberBlockHandle` for its notes editor surface and keep page-local copies out of screens.
+- Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
 - Update `components.json`, this page, the README entry and the gallery together with the code.
 
 ---
@@ -26,4 +26,4 @@ Tier 1, a single molecule in `design-system/molecules/muesli-block-handle.swift`
 
 ## Source
 
-- [`muesli-block-handle.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-block-handle.swift)
+- [`block-handle.swift`](../../../native/sources/native-app/design-system/molecules/block-handle.swift)

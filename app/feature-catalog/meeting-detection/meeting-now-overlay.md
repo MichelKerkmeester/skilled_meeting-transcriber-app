@@ -39,25 +39,25 @@ The card follows the approved Meeting board: a 472 point raised card with a 28 p
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | Shared | line 16: MeetingNowLeadTime defines the lead choices; line 53: MeetingNowCandidate holds the due event and its lines; line 96: MeetingNowLogic selects the candidate and next boundary; line 169: peopleLine caps names and hides emails |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 665: MeetingNowOverlay draws the opaque full-window field, the approved card, status line, platform, attendee stack, named Capture block and action group |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 456: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4637: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
-| `muesli-native/sources/muesli-native-app/recent-history-window-controller.swift` | Handler | line 123: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 282: meetingNowOverlay publishes the candidate to the window |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2167: showMeetingNowOverlay and line 2181: meetingNowLeadTime store the settings with their coding keys and defaults |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 35: toggle declares `meeting_now_overlay`; line 33: menu declares `meeting_now_lead_time` |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 713: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Shared | line 16: MeetingNowLeadTime defines the lead choices; line 53: MeetingNowCandidate holds the due event and its lines; line 96: MeetingNowLogic selects the candidate and next boundary; line 169: peopleLine caps names and hides emails |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 665: MeetingNowOverlay draws the opaque full-window field, the approved card, status line, platform, attendee stack, named Capture block and action group |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 456: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
+| `native/sources/native-app/controller.swift` | Handler | line 4646: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
+| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 123: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |
+| `native/sources/native-app/app-state.swift` | Shared | line 284: meetingNowOverlay publishes the candidate to the window |
+| `native/sources/native-app/models.swift` | Shared | line 2165: showMeetingNowOverlay and line 2331: meetingNowLeadTime store the settings with their coding keys and defaults |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 170: toggle declares `meeting_now_overlay`; line 643: menu declares `meeting_now_lead_time` |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3438: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-now-overlay-tests.swift` | Automated test | Checks the lead boundary, start and end labels, eligibility, no-link action, overlap, back-to-back swap, reschedule and delete, people line, config defaults, dismiss, snooze, Escape, ownership and next boundary |
-| `muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift` | Automated test | Checks that the overlay owns a due, dismissed or snoozed occurrence so the scheduled panel stays quiet |
-| `muesli-native/tests/muesli-tests/floating-surfaces-tests.swift` | Automated test | Checks the status line, source explanations, no-link variant, capture block order, action wrapping, stable action slots, Escape layering and announcement suppression |
-| `muesli-native/tests/muesli-tests/computer-use-settings-tests.swift` | Automated test | Checks that both overlay settings read back through the shared definitions and persist |
-| `muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Render suite | Draws the before start, started, no link and narrow overlay pages from invented fixtures |
+| `native/tests/transcriber-tests/meeting-now-overlay-tests.swift` | Automated test | Checks the lead boundary, start and end labels, eligibility, no-link action, overlap, back-to-back swap, reschedule and delete, people line, config defaults, dismiss, snooze, Escape, ownership and next boundary |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks that the overlay owns a due, dismissed or snoozed occurrence so the scheduled panel stays quiet |
+| `native/tests/transcriber-tests/floating-surfaces-tests.swift` | Automated test | Checks the status line, source explanations, no-link variant, capture block order, action wrapping, stable action slots, Escape layering and announcement suppression |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that both overlay settings read back through the shared definitions and persist |
+| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Render suite | Draws the before start, started, no link and narrow overlay pages from invented fixtures |
 
 ---
 

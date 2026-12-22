@@ -19,7 +19,7 @@ This scenario selects Claude Code as the summary backend and regenerates the not
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Claude Code is installed and signed in on this Mac.
 - This Mac has a working network connection.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.

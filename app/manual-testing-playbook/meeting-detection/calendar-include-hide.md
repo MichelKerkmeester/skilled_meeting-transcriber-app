@@ -19,8 +19,8 @@ This scenario checks that the buttons in the **Calendars** section decide which 
 Needs: calendar-event, permission
 
 Preconditions:
-- Muesli is installed and open.
-- muesli holds Calendar access, shown as **Granted** in the **Calendar access** row of the **Calendars** section in the **Meetings** pane.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber holds Calendar access, shown as **Granted** in the **Calendar access** row of the **Calendars** section in the **Meetings** pane.
 - The fixture calendar event exists in a calendar named `Lantern Orchard` that holds no other event, and it falls on today, since the **Up next** line shows only today's events, and only at **All meetings**: a folder does not show it, and a search hides it.
 - Every calendar is included before step 1.
 
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In Muesli, click **Meetings** in the sidebar, open **All meetings** and find `Lantern Orchard check-in` on the **Up next** line.
+1. In Skilled Transcriber, click **Meetings** in the sidebar, open **All meetings** and find `Lantern Orchard check-in` on the **Up next** line.
 2. In **Settings**, click **Meetings** and scroll to the **Calendars** section.
 3. Click the button for the `Lantern Orchard` calendar so its box empties.
 4. Click **Meetings** in the sidebar.

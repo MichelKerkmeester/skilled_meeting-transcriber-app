@@ -3,13 +3,13 @@ title: "Show the speakers of a meeting"
 description: "The speakers show command lists the speaker labels of one meeting with the applied name, the suggestions and how sure each one is, and the people ruled out."
 trigger_phrases:
   - "show the speakers of a meeting"
-  - "muesli-cli speakers show"
+  - "transcriber-cli speakers show"
   - "speaker labels of a meeting"
   - "speaker suggestions with confidence"
 version: 1.0.0.0
 ---
 
-# Show the speakers of a meeting (muesli-cli speakers show)
+# Show the speakers of a meeting (transcriber-cli speakers show)
 
 ## 1. OVERVIEW
 
@@ -21,7 +21,7 @@ An agent reads it before it names, clears, accepts or rejects a label, and again
 
 ## 2. HOW IT WORKS
 
-`muesli-cli speakers show <meeting-id>` takes one meeting ID. An unknown ID fails with `not_found` and "No meeting exists with id ...", and the fix names `muesli-cli meetings list`. A failure of the store read exits 6 with `database_error`. Every refusal prints the JSON failure envelope on stdout with `ok` `false`: an unknown ID exits 3, no database at the path exits 5 with `database_unavailable`, and a call the parser refuses, such as one without a meeting ID, exits 4 with `invalid_input` and the fix "Run `muesli-cli spec` for valid usage.". The envelope's `command` reads `muesli-cli speakers show` and never repeats the arguments, and `meta.dbPath` is the database path the call resolved. The command reads the speaker keys of the config file in the support directory through `SpeakerIdentitySettings.load`, and a missing file or key keeps the app's default for that value. No other key of the file is read.
+`transcriber-cli speakers show <meeting-id>` takes one meeting ID. An unknown ID fails with `not_found` and "No meeting exists with id ...", and the fix names `transcriber-cli meetings list`. A failure of the store read exits 6 with `database_error`. Every refusal prints the JSON failure envelope on stdout with `ok` `false`: an unknown ID exits 3, no database at the path exits 5 with `database_unavailable`, and a call the parser refuses, such as one without a meeting ID, exits 4 with `invalid_input` and the fix "Run `transcriber-cli spec` for valid usage.". The envelope's `command` reads `transcriber-cli speakers show` and never repeats the arguments, and `meta.dbPath` is the database path the call resolved. The command reads the speaker keys of the config file in the support directory through `SpeakerIdentitySettings.load`, and a missing file or key keeps the app's default for that value. No other key of the file is read.
 
 `SpeakerRoster.build` lists a label when the transcript shows it or a stored voice print or name carries it, and leaves out the reserved labels that stand for a channel or a group. The labels sort in natural order, so `Speaker 2` comes before `Speaker 10`. The route of a label is the route of its applied name, else of a print or a suggestion, else `microphone` for a `Local speaker` label and `system` for any other.
 
@@ -37,18 +37,18 @@ Each `SpeakerLabelRow` carries `label`, `route`, `lineCount`, the applied `perso
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/speakers-command.swift` | Handler | line 920: SpeakersShowCommand declares the command and its meeting ID argument and emits the payload |
-| `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 35: SpeakerLabelRow maps one roster label to the printed fields |
-| `muesli-native/sources/muesli-core/speaker-roster.swift` | Shared | line 55: build lists the labels of the meeting with their names, suggestions and rejections |
-| `muesli-native/sources/muesli-core/speaker-roster.swift` | Shared | line 30: confidence turns a score into `high`, `medium` or `low` by the two floors |
-| `muesli-native/sources/muesli-core/speaker-identity-settings.swift` | Shared | line 28: load reads only the named speaker keys of the config file |
+| `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 920: SpeakersShowCommand declares the command and its meeting ID argument and emits the payload |
+| `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 35: SpeakerLabelRow maps one roster label to the printed fields |
+| `native/sources/transcriber-core/speaker-roster.swift` | Shared | line 55: build lists the labels of the meeting with their names, suggestions and rejections |
+| `native/sources/transcriber-core/speaker-roster.swift` | Shared | line 30: confidence turns a score into `high`, `medium` or `low` by the two floors |
+| `native/sources/transcriber-core/speaker-identity-settings.swift` | Shared | line 28: load reads only the named speaker keys of the config file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-roster-tests.swift` | Automated test | `SpeakerRosterTests` checks the labels and line counts, the reserved labels left out, an applied name with its source and lock, the confidence at and around each floor and a rejected person |
-| `muesli-native/tests/muesli-tests/speaker-cli-read-tests.swift` | Automated test | `SpeakerCLIReadTests` checks the floors read from the config file, that no vector, address or audio path is printed, and the missing meeting and the missing database |
+| `native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerRosterTests` checks the labels and line counts, the reserved labels left out, an applied name with its source and lock, the confidence at and around each floor and a rejected person |
+| `native/tests/transcriber-tests/speaker-cli-read-tests.swift` | Automated test | `SpeakerCLIReadTests` checks the floors read from the config file, that no vector, address or audio path is printed, and the missing meeting and the missing database |
 
 ---
 

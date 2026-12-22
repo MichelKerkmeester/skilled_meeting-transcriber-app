@@ -19,7 +19,7 @@ This scenario checks the **Remember voices** switch with an audio file that hold
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Remember voices** is on. It sits in **Settings** under **Meetings** in the **Transcription** section, and **People** links to it from **Speaker names**.
 - A meeting transcription model is downloaded.
 - A fixture audio file exists in a folder you choose. One person reads part A and a second person reads part B, so the file holds two voices.
@@ -30,7 +30,7 @@ Preconditions:
 - Feature ID: MUE-209
 - Feature Name: Voice memory
 - Scenario Objective: The first imported meeting keeps one voice sample for each named speaker and a second import of the same file with the switch off adds no sample.
-- Exact Prompt: `I want muesli to remember the voices of my meetings so it can recognize the people who spoke later.`
+- Exact Prompt: `I want Skilled Transcriber to remember the voices of my meetings so it can recognize the people who spoke later.`
 
 ### Exact Command Sequence
 

@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // swiftc -O -whole-module-optimization \
-//   muesli-native/sources/muesli-native-app/dictation-startup-watchdog.swift \
+//   native/sources/native-app/dictation-startup-watchdog.swift \
 //   scripts/benchmark-dictation-startup.swift -o /tmp/benchmark-dictation-startup
 // /tmp/benchmark-dictation-startup [iterations]
 //

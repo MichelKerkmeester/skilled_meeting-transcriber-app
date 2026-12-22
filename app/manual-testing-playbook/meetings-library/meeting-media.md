@@ -19,9 +19,9 @@ This scenario checks the screen capture controls of a meeting and the video they
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Microphone access for muesli is granted in System Settings.
-- Screen Recording permission for muesli is granted in System Settings.
+- Skilled Transcriber is installed and open.
+- Microphone access for Skilled Transcriber is granted in System Settings.
+- Screen Recording permission for Skilled Transcriber is granted in System Settings.
 - A meeting transcription model is downloaded in **Models**.
 
 - Feature ID: MUE-092
@@ -31,14 +31,14 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Choose **Start Meeting Recording** from the muesli menu in the menu bar.
+1. Choose **Start Meeting Recording** from the Skilled Transcriber menu in the menu bar.
 2. Read the fixture script aloud for about fifteen seconds.
 3. Press Command-K and choose **Record screen…**.
 4. In the sheet choose **Entire displays**, pick a display and click **Record Screen**.
 5. Click **Pause screen**, then click **Resume screen**.
 6. Click **Stop screen**.
 7. Click the play button on the video that appears in the media area.
-8. Choose **Stop Meeting Recording** from the muesli menu in the menu bar.
+8. Choose **Stop Meeting Recording** from the Skilled Transcriber menu in the menu bar.
 
 ### Expected Signals
 
@@ -47,7 +47,7 @@ Preconditions:
 - Step 5: the label reads **Screen paused** with a **Resume screen** button, then **Recording screen** with **Pause screen** again.
 - Step 6: **Saving screen recording…** shows for a moment while the **Recording screen** label is still there. Then both go away and a video appears in the media area.
 - Step 7: the clip plays with its inline controls.
-- Step 8: the muesli menu shows **Start Meeting Recording** again, so the recording has stopped.
+- Step 8: the Skilled Transcriber menu shows **Start Meeting Recording** again, so the recording has stopped.
 
 ### Evidence
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check Screen Recording for muesli in System Settings, since a refusal leaves a **Review permissions** button in the media area.
+1. Check Screen Recording for Skilled Transcriber in System Settings, since a refusal leaves a **Review permissions** button in the media area.
 2. Check that the Mac has at least 2 GB of free disk space.
 3. Close any open dialog over the meeting window and try **Record screen…** again.
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Screen Recording permission for muesli is refused.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Screen Recording permission for Skilled Transcriber is refused.
 - Undo: open the meeting and delete it with **Delete meeting…** in the Command-K panel.
 
 ---

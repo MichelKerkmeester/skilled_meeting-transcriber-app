@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - No template of your own is saved, so **My templates** holds only the one this run saves.
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No **App formatting** rule exists for TextEdit.
 - No saved template is named `Lantern style`.
 

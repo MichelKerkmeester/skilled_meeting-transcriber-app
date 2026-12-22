@@ -37,21 +37,21 @@ A finished answer appears in a `MeetingChatAnswerView` under its gray question p
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 12: MeetingChatView draws the shared header, the turns and the composer |
-| `muesli-native/sources/muesli-native-app/chat-popover-chrome.swift` | Handler | `ChatHeaderBar`, `ChatMessageView`, `ChatComposerBar` and `ChatHistorySidebar` draw both surfaces |
-| `muesli-native/sources/muesli-native-app/chat-popover-metrics.swift` | Shared | `ChatPopoverMetrics` holds the 44 point header, the composer growth cap and the pill limit |
-| `muesli-native/sources/muesli-native-app/chat-window-controller.swift` | Handler | `ChatWindowController` opens the separate non-modal chat window at its remembered frame |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Shared | `send` reserves the turn and drives the answer |
-| `muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift` | Shared | `MeetingChatAnswerView` renders the answer text |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Draws the floating panel card over the action bar of the list screens |
-| `muesli-native/sources/muesli-core/meeting-chat-models.swift` | Shared | Holds the turn, the answer and the question length rule |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 11: MeetingChatView draws the shared header, the turns and the composer |
+| `native/sources/native-app/chat-popover-chrome.swift` | Handler | `ChatHeaderBar`, `ChatMessageView`, `ChatComposerBar` and `ChatHistorySidebar` draw both surfaces |
+| `native/sources/native-app/chat-popover-metrics.swift` | Shared | `ChatPopoverMetrics` holds the 44 point header, the composer growth cap and the pill limit |
+| `native/sources/native-app/chat-window-controller.swift` | Handler | `ChatWindowController` opens the separate non-modal chat window at its remembered frame |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `send` reserves the turn and drives the answer |
+| `native/sources/native-app/meeting-chat-response-view.swift` | Shared | `MeetingChatAnswerView` renders the answer text |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Draws the floating panel card over the action bar of the list screens |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | Holds the turn, the answer and the question length rule |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-chat-presentation-tests.swift` | Automated test | Calls `MeetingChatView.attributedAnswer` and `MeetingChatMentionQuery.find` |
-| `muesli-native/tests/muesli-tests/chat-popover-layout-tests.swift` | Automated test | Covers the popover metrics, growth cap, streaming fade, keys, window frame and page retirement |
+| `native/tests/transcriber-tests/meeting-chat-presentation-tests.swift` | Automated test | Calls `MeetingChatView.attributedAnswer` and `MeetingChatMentionQuery.find` |
+| `native/tests/transcriber-tests/chat-popover-layout-tests.swift` | Automated test | Covers the popover metrics, growth cap, streaming fade, keys, window frame and page retirement |
 
 ---
 

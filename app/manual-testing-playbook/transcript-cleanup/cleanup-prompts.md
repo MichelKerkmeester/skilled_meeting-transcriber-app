@@ -19,7 +19,7 @@ This scenario duplicates the built-in cleanup preset, gives it a name and its ow
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **AI transcript cleanup** is on.
 - **Cleanup source** is **Local Model** and **Cleanup model** is **Qwen Basic Cleanup**.
 - No cleanup preset is named `Lantern cleanup`.

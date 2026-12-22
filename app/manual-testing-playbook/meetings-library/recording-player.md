@@ -19,7 +19,7 @@ This scenario checks the inset player card that sits above the tabs of a complet
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**. The default is **Never**, which keeps no audio. Note your value first.
 - A fixture recording of the fixture script exists in **Meetings**, it is completed, it kept its audio and it was captured without a screen recording. Record the fixture script through the app after the setting above if the library has none.
 

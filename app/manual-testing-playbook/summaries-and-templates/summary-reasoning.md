@@ -19,7 +19,7 @@ The thinking row sets how much effort the ChatGPT and OpenAI summary models spen
 Needs: network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A ChatGPT account is signed in and the **Summary backend** row reads **ChatGPT**.
 - The **Model** row in **Meeting summaries** reads **GPT-6.1 Sol (default)**.
 - The level at the right of the **Thinking** row is noted before step 3.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check that the **Summary backend** row reads **ChatGPT** and that the **Model** row names a model with a level list.
 2. Click the slider and move it with the arrow keys instead of dragging.
-3. Quit muesli, open it again and look at the **Thinking** row once more.
+3. Quit Skilled Transcriber, open it again and look at the **Thinking** row once more.
 
 ---
 

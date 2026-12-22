@@ -23,7 +23,7 @@ The user finishes a dictation in a notes app or another text field and the app i
 
 When the user stops a dictation, `completeDictationPaste` calls `paste` in `PasteController` with the final text and `appendDictationSentenceSpace` set to true. `paste` saves the current clipboard, writes the transcript to the general pasteboard, sends the paste chord and restores the previous clipboard after `clipboardRestoreDelay`. The restore is skipped when the clipboard changed in between, and content that an app renders on demand may come back in part.
 
-The paste chord comes from `PasteShortcut`. "Automatic (⌘V)" resolves Command and the key that types "v" in the current keyboard layout. A custom chord is used as recorded. `simulatePaste` posts the chord as a synthetic key event that Muesli marks.
+The paste chord comes from `PasteShortcut`. "Automatic (⌘V)" resolves Command and the key that types "v" in the current keyboard layout. A custom chord is used as recorded. `simulatePaste` posts the chord as a synthetic key event that Skilled Transcriber marks.
 
 If the clipboard write fails or another app takes the clipboard before dispatch, the app sends no paste. The app still saves the transcript to History when privacy mode allows it. It then shows the warning "Dictation wasn't pasted. Find it in History." When the paste is dispatched, the same completion saves the prepared text and starts dictionary correction monitoring if it is enabled. The "Paste shortcut" row in the "Dictations" screen selects the automatic chord or starts the recording of a custom chord.
 
@@ -35,18 +35,18 @@ If the clipboard write fails or another app takes the clipboard before dispatch,
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/paste-controller.swift` | Shared | line 10: PasteController stages the text, dispatches the paste chord and restores the clipboard |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 15098: completeDictationPaste calls the paste and saves or warns after the clipboard settles |
-| `muesli-native/sources/muesli-native-app/paste-shortcut.swift` | Shared | Defines PasteShortcut and resolves the automatic Command-V chord for the current layout |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the `paste_shortcut` menu with the label "Paste shortcut" |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Paste shortcut" row in the "Advanced" section of the "Dictations" screen |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Stores `pasteShortcut` |
+| `native/sources/native-app/paste-controller.swift` | Shared | line 10: PasteController stages the text, dispatches the paste chord and restores the clipboard |
+| `native/sources/native-app/controller.swift` | Handler | line 15130: completeDictationPaste calls the paste and saves or warns after the clipboard settles |
+| `native/sources/native-app/paste-shortcut.swift` | Shared | Defines PasteShortcut and resolves the automatic Command-V chord for the current layout |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `paste_shortcut` menu with the label "Paste shortcut" |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Paste shortcut" row in the "Advanced" section of the "Dictations" screen |
+| `native/sources/native-app/models.swift` | Shared | Stores `pasteShortcut` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/paste-controller-tests.swift` | Automated test | Covers clipboard-preserving paste, keyboard simulation and clipboard restoration |
+| `native/tests/transcriber-tests/paste-controller-tests.swift` | Automated test | Covers clipboard-preserving paste, keyboard simulation and clipboard restoration |
 
 ---
 

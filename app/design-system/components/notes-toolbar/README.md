@@ -2,9 +2,9 @@
 
 The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel.
 
-Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/muesli-notes-toolbar.swift`. Follows the component references named in the approved design notes.
+Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/notes-toolbar.swift`. Follows the component references named in the approved design notes.
 
-**Anatomy.** The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `MuesliTheme`.
+**Anatomy.** The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
 **Variants and sizes.** One shared component with the variants named in `components.json`. Its sizes follow the notes editor metrics and scale through `rem()`.
 
@@ -14,8 +14,8 @@ Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/
 
 **Usage.**
 
-- Use `MuesliNotesToolbar` for its notes editor surface and keep page-local copies out of screens.
-- Read the sizes from `NotesEditorMetrics` and the tokens from `MuesliTheme`.
+- Use `TranscriberNotesToolbar` for its notes editor surface and keep page-local copies out of screens.
+- Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
 - Update `components.json`, this page, the README entry and the gallery together with the code.
 
 ---
@@ -26,4 +26,4 @@ Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/
 
 ## Source
 
-- [`muesli-notes-toolbar.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-notes-toolbar.swift)
+- [`notes-toolbar.swift`](../../../native/sources/native-app/design-system/organisms/notes-toolbar.swift)

@@ -19,7 +19,7 @@ This scenario checks that an audio file chosen from the action panel becomes a m
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
 - A fixture audio file of the fixture script exists in a folder you choose and plays with speech.
 - No meeting is recording and no model download is running.

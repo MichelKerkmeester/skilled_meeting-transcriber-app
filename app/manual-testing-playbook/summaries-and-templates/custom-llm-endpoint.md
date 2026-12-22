@@ -19,7 +19,7 @@ This scenario checks the rows that **Custom LLM** adds to **Meeting summaries** 
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - **Custom LLM** holds no endpoint, no model and no key, so its fields show their placeholders.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 

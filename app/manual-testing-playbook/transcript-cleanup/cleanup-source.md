@@ -19,10 +19,10 @@ This scenario checks the **Cleanup** category of the Models screen against the c
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A cleanup model is downloaded and selected. The **Cleanup model** row under **Dictation cleanup** reads **Skilled Transcriber Cleanup Lite**.
 - **AI transcript cleanup** is on.
-- Muesli has network access, so it can read the cleanup model catalog.
+- Skilled Transcriber has network access, so it can read the cleanup model catalog.
 
 - Feature ID: MUE-134
 - Feature Name: Cleanup model source
@@ -54,7 +54,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that **Cleanup source** is **Local Model**, because a hosted source has no card in **Cleanup**.
-2. Quit and reopen Muesli, then revisit **Models** so the catalog check runs again.
+2. Quit and reopen Skilled Transcriber, then revisit **Models** so the catalog check runs again.
 3. Compare the card badge with the **Cleanup model** row in Settings.
 
 ---

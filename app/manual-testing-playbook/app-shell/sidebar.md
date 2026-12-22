@@ -21,17 +21,17 @@ Design wave check: the Settings row keeps the icon and whole word Settings on on
 Needs: recording, model-download, permission
 
 Preconditions:
-- muesli is open and the dashboard window is in front.
+- Skilled Transcriber is open and the dashboard window is in front.
 - The sidebar is expanded, not the narrow icon rail.
 
 - Feature ID: MUE-186
 - Feature Name: Sidebar navigation
 - Scenario Objective: The sidebar rows open their screens, the Meetings tree folds and unfolds and the toggle collapses the sidebar to a rail and restores it.
-- Exact Prompt: `I want to move between the muesli screens from the sidebar and fold the sidebar away when I need the space.`
+- Exact Prompt: `I want to move between the Skilled Transcriber screens from the sidebar and fold the sidebar away when I need the space.`
 
 ### Exact Command Sequence
 
-1. Note the top of the sidebar, the name **muesli** and the **Search** row with its **⌘F** key cap.
+1. Note the top of the sidebar, the name **Skilled Transcriber** and the **Search** row with its **⌘F** key cap.
 2. Click **Dictations**.
 3. Click **Meetings**.
 4. Hold the pointer over the **Meetings** row and click the chevron button that shows at its right. Its help text reads **Collapse meeting folders**.
@@ -52,12 +52,12 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: there is no greeting under **muesli**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
+- Step 1: there is no greeting under **Skilled Transcriber**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
 - Step 2: the Dictations screen fills the right side and the row stays highlighted.
 - Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it.
 - Step 4: the indented rows fold away and the chevron points right.
 - Step 5: the folder rows come back.
-- Step 6: the sidebar narrows to a rail of icons where **muesli** and **Search** are gone.
+- Step 6: the sidebar narrows to a rail of icons where **Skilled Transcriber** and **Search** are gone.
 - Step 7: the full sidebar returns with the same row still highlighted.
 - Step 8: a search panel opens over the window with a field that reads **Search all history…**.
 - Step 9: the meeting page opens with the recording running.
@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click the toggle twice more and check the full sidebar returns with the same row selected.
 2. Check a folder row was not clicked, because folder rows open a folder instead of folding the tree.
-3. Quit muesli and open it again, then check the sidebar starts expanded.
+3. Quit Skilled Transcriber and open it again, then check the sidebar starts expanded.
 
 ---
 

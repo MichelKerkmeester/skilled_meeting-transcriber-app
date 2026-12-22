@@ -19,9 +19,9 @@ This scenario checks that a meeting can be paused and resumed from the meeting h
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for muesli in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - The meeting window stays open while the meeting records.
 - The fixture script is open and ready to read aloud.
 

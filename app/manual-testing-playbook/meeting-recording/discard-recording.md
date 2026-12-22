@@ -19,7 +19,7 @@ This scenario checks **Stop and discard…**, its sheet and what happens to a no
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording.
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Meetings** in the sidebar.
+1. Open Skilled Transcriber and click **Meetings** in the sidebar.
 2. Press Command-N on the **Meetings** list and wait until the header shows a running timer.
 3. Click into the empty note area below the recording controls and type `Kestrelite frames stay`.
 4. Press Command-K and look at the panel's groups.

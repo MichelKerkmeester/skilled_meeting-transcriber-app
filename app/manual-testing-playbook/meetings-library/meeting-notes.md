@@ -19,10 +19,10 @@ This scenario checks how a meeting's notes are drawn from Markdown and that an e
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and it is finished. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - That meeting was never summarized, so its notes still hold the transcript. It is one of your ten newest meetings, so step 8 lists it.
-- The `muesli-cli` binary is available as the root playbook describes.
+- The `transcriber-cli` binary is available as the root playbook describes.
 
 - Feature ID: MUE-082
 - Feature Name: Meeting notes editing
@@ -38,7 +38,7 @@ Preconditions:
 5. Click at the end of the text, press Return and type `- [ ] send the supplier the new order`.
 6. Click the button that now reads **Done**.
 7. Click **Meetings ›** at the top, then click the row again and read the end of the notes.
-8. Run `muesli-cli meetings list --limit 10` and read the entry for `Lantern Orchard check-in`.
+8. Run `transcriber-cli meetings list --limit 10` and read the entry for `Lantern Orchard check-in`.
 9. Read the row of controls above the notes.
 10. Click the square in front of `send the supplier the new order`.
 11. Click **Meetings ›** at the top, then click the row again and read the last line.

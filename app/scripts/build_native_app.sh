@@ -7,49 +7,54 @@ set -euo pipefail
 
 # 1. CONFIGURATION
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT/scripts/muesli_spm_cache.sh"
+source "$ROOT/scripts/spm_cache.sh"
 source "$ROOT/scripts/localvqe_runtime.sh"
-PACKAGE_DIR="$ROOT/muesli-native"
+PACKAGE_DIR="$ROOT/native"
 DIST_DIR="$ROOT/dist-native"
-INSTALL_DIR="${MUESLI_INSTALL_DIR:-/Applications}"
+INSTALL_DIR="${TRANSCRIBER_INSTALL_DIR:-/Applications}"
 BUILD_CONFIG="${1:-release}"
-APP_BINARY="MuesliNativeApp"
-CLI_BINARY="muesli-cli"
-APP_NAME="${MUESLI_APP_NAME:-Skilled Transcriber}"
+APP_BINARY="TranscriberApp"
+CLI_BINARY="transcriber-cli"
+APP_NAME="${TRANSCRIBER_APP_NAME:-Skilled Transcriber}"
 DEFAULT_APP_DISPLAY_NAME="$APP_NAME"
-APP_DISPLAY_NAME="${MUESLI_DISPLAY_NAME:-$DEFAULT_APP_DISPLAY_NAME}"
-APP_BUNDLE_NAME="${MUESLI_APP_BUNDLE_NAME:-$APP_NAME.app}"
-APP_EXECUTABLE_NAME="${MUESLI_EXECUTABLE_NAME:-Muesli}"
-APP_SUPPORT_DIR_NAME="${MUESLI_SUPPORT_DIR_NAME:-Muesli}"
-BUNDLE_ID="${MUESLI_BUNDLE_ID:-com.muesli.app}"
+APP_DISPLAY_NAME="${TRANSCRIBER_DISPLAY_NAME:-$DEFAULT_APP_DISPLAY_NAME}"
+APP_BUNDLE_NAME="${TRANSCRIBER_APP_BUNDLE_NAME:-$APP_NAME.app}"
+APP_EXECUTABLE_NAME="${TRANSCRIBER_EXECUTABLE_NAME:-Transcriber}"
+APP_SUPPORT_DIR_NAME="${TRANSCRIBER_SUPPORT_DIR_NAME:-Skilled Transcriber}"
+BUNDLE_ID="${TRANSCRIBER_BUNDLE_ID:-com.skilled.transcriber}"
 DEFAULT_APP_VERSION="0.1.1.0"
-APP_VERSION="${MUESLI_BUILD_VERSION:-$DEFAULT_APP_VERSION}"
-APP_BUNDLE_VERSION="${MUESLI_BUNDLE_VERSION:-$APP_VERSION}"
-APP_SHORT_VERSION="${MUESLI_SHORT_VERSION:-$APP_VERSION}"
-SPARKLE_FEED_URL="${MUESLI_SPARKLE_FEED_URL-https://muesli-hq.github.io/muesli/appcast.xml}"
-SPARKLE_EDKEY="${MUESLI_SPARKLE_EDKEY-ok9CQBJ3f0MJ2GXuGBubc6VyeWyb5exmqP2b9DceqH4=}"
+APP_VERSION="${TRANSCRIBER_BUILD_VERSION:-$DEFAULT_APP_VERSION}"
+APP_BUNDLE_VERSION="${TRANSCRIBER_BUNDLE_VERSION:-$APP_VERSION}"
+APP_SHORT_VERSION="${TRANSCRIBER_SHORT_VERSION:-$APP_VERSION}"
+SPARKLE_FEED_URL="${TRANSCRIBER_SPARKLE_FEED_URL-https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/latest/download/appcast.xml}"
+SPARKLE_EDKEY="${TRANSCRIBER_SPARKLE_EDKEY-qzeP+ieopcASU1dNM8MRqMFtv0YHRJ6Hg3bTj7qa/cw=}"
 STAGED_APP_DIR="$DIST_DIR/$APP_BUNDLE_NAME"
 APP_DIR="$INSTALL_DIR/$APP_BUNDLE_NAME"
-DEFAULT_SIGN_IDENTITY="Developer ID Application: Pranav Hari Guruvayurappan (58W55QJ567)"
-SIGN_IDENTITY="${MUESLI_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
-SKIP_SIGN="${MUESLI_SKIP_SIGN:-0}"
-PROVISIONING_PROFILE="${MUESLI_PROVISIONING_PROFILE:-}"
-CODESIGN_TIMESTAMP="${MUESLI_CODESIGN_TIMESTAMP:---timestamp}"
+# The signing default resolves a team identity at run time, so no personal
+# certificate name is tracked and a machine without the team certificate stops
+# with a fix instead of falling back to another team's identity.
+SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
+DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
+DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
+SKIP_SIGN="${TRANSCRIBER_SKIP_SIGN:-0}"
+PROVISIONING_PROFILE="${TRANSCRIBER_PROVISIONING_PROFILE:-}"
+CODESIGN_TIMESTAMP="${TRANSCRIBER_CODESIGN_TIMESTAMP:---timestamp}"
 if [[ "$CODESIGN_TIMESTAMP" == "none" ]]; then
   CODESIGN_TIMESTAMP="--timestamp=none"
 fi
-BUNDLE_THIN_ARCH="${MUESLI_BUNDLE_THIN_ARCH:-arm64}"
-# Compile path switch: xcodebuild against muesli-xcode (1) vs plain
+BUNDLE_THIN_ARCH="${TRANSCRIBER_BUNDLE_THIN_ARCH:-arm64}"
+# Compile path switch: xcodebuild against xcode (1) vs plain
 # `swift build` (0). Only the xcodebuild path generates
 # Contents/Resources/Metadata.appintents (App Intents metadata extraction
 # runs for real Xcode Application targets, not SwiftPM executables), so all
 # shipped builds — release.sh, release-preprod.sh, release-alpha.sh — pin
 # this to 1, and dev-test.sh defaults to 1. The script-level default stays 0
 # so bare contributor invocations don't require xcodegen; set
-# MUESLI_USE_XCODE_BUILD=1 explicitly when testing Shortcuts by hand.
-USE_XCODE_BUILD="${MUESLI_USE_XCODE_BUILD:-0}"
-XCODE_PROJECT_DIR="$ROOT/muesli-xcode"
-XCODE_PRODUCT_NAME="Muesli"
+# TRANSCRIBER_USE_XCODE_BUILD=1 explicitly when testing Shortcuts by hand.
+USE_XCODE_BUILD="${TRANSCRIBER_USE_XCODE_BUILD:-0}"
+XCODE_PROJECT_DIR="$ROOT/xcode"
+XCODE_PRODUCT_NAME="Transcriber"
 
 # 2. ARCH THINNING HELPER
 thin_macho_to_bundle_arch() {
@@ -73,12 +78,12 @@ thin_macho_to_bundle_arch() {
 
 # 4. SWIFTPM SCRATCH PATH
 SWIFT_BUILD_ARGS=(--package-path "$PACKAGE_DIR" -c "$BUILD_CONFIG")
-if ! muesli_spm_scratch_disabled; then
+if ! transcriber_spm_scratch_disabled; then
   DEFAULT_SCRATCH_CHANNEL="release"
   if [[ "$BUILD_CONFIG" == "debug" ]]; then
-    DEFAULT_SCRATCH_CHANNEL="$(muesli_worktree_spm_scratch_channel dev "$ROOT")"
+    DEFAULT_SCRATCH_CHANNEL="$(transcriber_worktree_spm_scratch_channel dev "$ROOT")"
   fi
-  SWIFTPM_SCRATCH_PATH="$(muesli_resolve_spm_scratch_path "$DEFAULT_SCRATCH_CHANNEL")"
+  SWIFTPM_SCRATCH_PATH="$(transcriber_resolve_spm_scratch_path "$DEFAULT_SCRATCH_CHANNEL")"
   mkdir -p "$SWIFTPM_SCRATCH_PATH"
   SWIFT_BUILD_ARGS+=(--scratch-path "$SWIFTPM_SCRATCH_PATH")
   echo "Using SwiftPM scratch path: $SWIFTPM_SCRATCH_PATH"
@@ -90,7 +95,7 @@ mkdir -p "$DIST_DIR"
 XCODE_APP_DIR=""
 if [[ "$USE_XCODE_BUILD" == "1" ]]; then
   if ! command -v xcodegen >/dev/null 2>&1; then
-    echo "MUESLI_USE_XCODE_BUILD=1 requires xcodegen. Install with: brew install xcodegen" >&2
+    echo "TRANSCRIBER_USE_XCODE_BUILD=1 requires xcodegen. Install with: brew install xcodegen" >&2
     exit 1
   fi
 
@@ -98,14 +103,14 @@ if [[ "$USE_XCODE_BUILD" == "1" ]]; then
   [[ "$BUILD_CONFIG" == "release" ]] && XCODE_CONFIG="Release"
 
   # Scope DerivedData like the SwiftPM scratch path: per-worktree for debug
-  # builds and per-app-name so concurrent dev lanes (MuesliDevA/B/C) and the
+  # builds and per-app-name so concurrent dev lanes (TranscriberDevA/B/C) and the
   # production build never share an xcodebuild cache directory.
   if [[ "$BUILD_CONFIG" == "release" ]]; then
     XCODE_SCRATCH_CHANNEL="release"
   else
-    XCODE_SCRATCH_CHANNEL="$(muesli_worktree_spm_scratch_channel dev "$ROOT")"
+    XCODE_SCRATCH_CHANNEL="$(transcriber_worktree_spm_scratch_channel dev "$ROOT")"
   fi
-  XCODE_DERIVED_DATA="${MUESLI_XCODEBUILD_DERIVED_DATA:-$(muesli_default_spm_cache_root)/$XCODE_SCRATCH_CHANNEL/xcodebuild/$APP_NAME-$BUILD_CONFIG}"
+  XCODE_DERIVED_DATA="${TRANSCRIBER_XCODEBUILD_DERIVED_DATA:-$(transcriber_default_spm_cache_root)/$XCODE_SCRATCH_CHANNEL/xcodebuild/$APP_NAME-$BUILD_CONFIG}"
   mkdir -p "$XCODE_DERIVED_DATA"
 
   echo "Generating Xcode project (xcodegen)..."
@@ -114,16 +119,16 @@ if [[ "$USE_XCODE_BUILD" == "1" ]]; then
   echo "Building app target via xcodebuild ($XCODE_CONFIG)..."
   set +e
   plugin_validation_args=()
-  if [[ "${MUESLI_TRUST_PACKAGE_PLUGINS:-0}" == "1" ]]; then
+  if [[ "${TRANSCRIBER_TRUST_PACKAGE_PLUGINS:-0}" == "1" ]]; then
     plugin_validation_args=(-skipPackagePluginValidation)
   fi
   performance_args=()
-  if [[ "${MUESLI_PROFILE_OPTIMIZED:-0}" == "1" ]]; then
+  if [[ "${TRANSCRIBER_PROFILE_OPTIMIZED:-0}" == "1" ]]; then
     performance_args=(SWIFT_OPTIMIZATION_LEVEL=-O GCC_OPTIMIZATION_LEVEL=3)
   fi
   xcodebuild build ${plugin_validation_args[@]+"${plugin_validation_args[@]}"} ${performance_args[@]+"${performance_args[@]}"} \
-    -project "$XCODE_PROJECT_DIR/MuesliXcode.xcodeproj" \
-    -scheme Muesli \
+    -project "$XCODE_PROJECT_DIR/TranscriberXcode.xcodeproj" \
+    -scheme Transcriber \
     -configuration "$XCODE_CONFIG" \
     -destination 'platform=macOS' \
     -skipMacroValidation \
@@ -243,10 +248,10 @@ fi
 # Bundle LocalVQE runtime (default meeting AEC). The .gguf model is committed;
 # the shared libraries under local-vqe/lib/ are gitignored and produced by
 # scripts/build_localvqe.sh. Without them the app silently falls back to DTLN.
-LOCALVQE_LIB_DIR="${MUESLI_LOCALVQE_LIB_DIR:-$ROOT/muesli-native/local-vqe/lib}"
-ALLOW_MISSING_LOCALVQE="${MUESLI_ALLOW_MISSING_LOCALVQE:-0}"
-REQUIRE_LOCALVQE="${MUESLI_REQUIRE_LOCALVQE:-0}"
-BUILD_LOCALVQE="${MUESLI_BUILD_LOCALVQE:-0}"
+LOCALVQE_LIB_DIR="${TRANSCRIBER_LOCALVQE_LIB_DIR:-$ROOT/native/local-vqe/lib}"
+ALLOW_MISSING_LOCALVQE="${TRANSCRIBER_ALLOW_MISSING_LOCALVQE:-0}"
+REQUIRE_LOCALVQE="${TRANSCRIBER_REQUIRE_LOCALVQE:-0}"
+BUILD_LOCALVQE="${TRANSCRIBER_BUILD_LOCALVQE:-0}"
 
 # Reject partial LocalVQE installs (e.g. liblocalvqe present but libggml-base
 # missing). Otherwise packaging would "succeed" and the app would still fall
@@ -254,7 +259,7 @@ BUILD_LOCALVQE="${MUESLI_BUILD_LOCALVQE:-0}"
 refresh_localvqe_runtime_files() {
   local collected=""
   LOCALVQE_RUNTIME_FILES=()
-  if ! collected="$(muesli_collect_localvqe_runtime "$LOCALVQE_LIB_DIR")"; then
+  if ! collected="$(transcriber_collect_localvqe_runtime "$LOCALVQE_LIB_DIR")"; then
     echo "Unable to inspect LocalVQE runtime in $LOCALVQE_LIB_DIR" >&2
     return 1
   fi
@@ -263,7 +268,7 @@ refresh_localvqe_runtime_files() {
     LOCALVQE_RUNTIME_FILES+=("$dylib")
   done <<< "$collected"
 
-  if [[ ${#LOCALVQE_RUNTIME_FILES[@]} -gt 0 ]] && ! muesli_localvqe_runtime_is_complete "$LOCALVQE_LIB_DIR"; then
+  if [[ ${#LOCALVQE_RUNTIME_FILES[@]} -gt 0 ]] && ! transcriber_localvqe_runtime_is_complete "$LOCALVQE_LIB_DIR"; then
     echo "Ignoring incomplete LocalVQE runtime in $LOCALVQE_LIB_DIR" >&2
     LOCALVQE_RUNTIME_FILES=()
   fi
@@ -272,7 +277,7 @@ refresh_localvqe_runtime_files() {
 refresh_localvqe_runtime_files
 
 if [[ ${#LOCALVQE_RUNTIME_FILES[@]} -eq 0 && "$BUILD_LOCALVQE" == "1" ]]; then
-  echo "LocalVQE runtime missing/incomplete; building via scripts/build_localvqe.sh (MUESLI_BUILD_LOCALVQE=1)..."
+  echo "LocalVQE runtime missing/incomplete; building via scripts/build_localvqe.sh (TRANSCRIBER_BUILD_LOCALVQE=1)..."
   "$ROOT/scripts/build_localvqe.sh"
   refresh_localvqe_runtime_files
 fi
@@ -288,21 +293,21 @@ WARNING: Complete LocalVQE runtime not found in $LOCALVQE_LIB_DIR
     ./scripts/build_localvqe.sh
 
   Or re-run this build with:
-    MUESLI_BUILD_LOCALVQE=1 $0 $*
+    TRANSCRIBER_BUILD_LOCALVQE=1 $0 $*
 EOF
   if [[ "$ALLOW_MISSING_LOCALVQE" == "1" && "$SKIP_SIGN" == "1" && "$REQUIRE_LOCALVQE" != "1" ]]; then
-    echo "Continuing without LocalVQE (MUESLI_ALLOW_MISSING_LOCALVQE=1, unsigned packaging)." >&2
+    echo "Continuing without LocalVQE (TRANSCRIBER_ALLOW_MISSING_LOCALVQE=1, unsigned packaging)." >&2
   elif [[ "$ALLOW_MISSING_LOCALVQE" == "1" ]]; then
-    echo "ERROR: MUESLI_ALLOW_MISSING_LOCALVQE=1 cannot override signed packaging or MUESLI_REQUIRE_LOCALVQE=1." >&2
+    echo "ERROR: TRANSCRIBER_ALLOW_MISSING_LOCALVQE=1 cannot override signed packaging or TRANSCRIBER_REQUIRE_LOCALVQE=1." >&2
     exit 1
   elif [[ "$REQUIRE_LOCALVQE" == "1" || "$SKIP_SIGN" != "1" ]]; then
     # Intentionally keyed on signing, not BUILD_CONFIG: signed packaging
     # (release scripts and maintainer ./scripts/dev-test.sh without
-    # MUESLI_SKIP_SIGN=1) must not silently ship a DTLN-only bundle.
-    echo "ERROR: refusing to package without a complete LocalVQE runtime. Set MUESLI_ALLOW_MISSING_LOCALVQE=1 with MUESLI_SKIP_SIGN=1 to override for unsigned builds." >&2
+    # TRANSCRIBER_SKIP_SIGN=1) must not silently ship a DTLN-only bundle.
+    echo "ERROR: refusing to package without a complete LocalVQE runtime. Set TRANSCRIBER_ALLOW_MISSING_LOCALVQE=1 with TRANSCRIBER_SKIP_SIGN=1 to override for unsigned builds." >&2
     exit 1
   else
-    echo "Continuing without LocalVQE for unsigned packaging (MUESLI_SKIP_SIGN=1). Set MUESLI_REQUIRE_LOCALVQE=1 to fail instead." >&2
+    echo "Continuing without LocalVQE for unsigned packaging (TRANSCRIBER_SKIP_SIGN=1). Set TRANSCRIBER_REQUIRE_LOCALVQE=1 to fail instead." >&2
   fi
 else
   for dylib in "${LOCALVQE_RUNTIME_FILES[@]}"; do
@@ -312,7 +317,7 @@ else
   done
   echo "Bundled LocalVQE runtime (${#LOCALVQE_RUNTIME_FILES[@]} files) from $LOCALVQE_LIB_DIR"
 fi
-LOCALVQE_MODEL_PATH="${MUESLI_LOCALVQE_MODEL_PATH:-$ROOT/muesli-native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf}"
+LOCALVQE_MODEL_PATH="${TRANSCRIBER_LOCALVQE_MODEL_PATH:-$ROOT/native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf}"
 if [[ -f "$LOCALVQE_MODEL_PATH" ]]; then
   mkdir -p "$STAGED_APP_DIR/Contents/Resources/Models/localvqe"
   cp "$LOCALVQE_MODEL_PATH" "$STAGED_APP_DIR/Contents/Resources/Models/localvqe/localvqe-v1.2-1.3M-f32.gguf"
@@ -321,7 +326,7 @@ fi
 # 10. BUNDLE ASSETS
 # Bundle assets
 cp "$ROOT/assets/menu_m_template.png" "$STAGED_APP_DIR/Contents/Resources/menu_m_template.png"
-cp "$ROOT/assets/muesli.icns" "$STAGED_APP_DIR/Contents/Resources/muesli.icns"
+cp "$ROOT/assets/app.icns" "$STAGED_APP_DIR/Contents/Resources/app.icns"
 cp "$ROOT/assets/zoom-app.png" "$STAGED_APP_DIR/Contents/Resources/zoom-app.png"
 cp "$ROOT/assets/Google_Meet_icon_(2020).svg.png" "$STAGED_APP_DIR/Contents/Resources/google-meet.png"
 cp "$ROOT/assets/Microsoft_Office_Teams_(2025–present).svg.png" "$STAGED_APP_DIR/Contents/Resources/teams.png"
@@ -337,9 +342,9 @@ cp "$ROOT/assets/google-logo.svg" "$STAGED_APP_DIR/Contents/Resources/google-log
 cp "$ROOT/assets/x-logo.png" "$STAGED_APP_DIR/Contents/Resources/x-logo.png"
 cp "$ROOT/assets/linkedin-logo.png" "$STAGED_APP_DIR/Contents/Resources/linkedin-logo.png"
 cp "$ROOT/assets/insights-share-background.png" "$STAGED_APP_DIR/Contents/Resources/insights-share-background.png"
-cp "$ROOT/assets/muesli_app_icon.png" "$STAGED_APP_DIR/Contents/Resources/muesli_app_icon.png"
+cp "$ROOT/assets/app_icon.png" "$STAGED_APP_DIR/Contents/Resources/app_icon.png"
 cp "$ROOT/assets/quill-icon.svg" "$STAGED_APP_DIR/Contents/Resources/quill-icon.svg"
-# App typography ships in the MuesliNativeApp SwiftPM resource bundle. Do not
+# App typography ships in the TranscriberApp SwiftPM resource bundle. Do not
 # also ship the retired Inter assets; no native surface loads them anymore.
 if [[ -d "$ROOT/assets/audio" ]]; then
   ditto "$ROOT/assets/audio" "$STAGED_APP_DIR/Contents/Resources/audio"
@@ -371,16 +376,16 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>com.muesli.sidebar-tab</string>
+      <string>com.skilled.transcriber.sidebar-tab</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.data</string></array>
       <key>UTTypeDescription</key>
-      <string>muesli sidebar navigation item</string>
+      <string>Skilled Transcriber sidebar navigation item</string>
     </dict>
   </array>
   <key>CFBundleIconFile</key>
-  <string>muesli.icns</string>
-  <key>MuesliSupportDirectoryName</key>
+  <string>app.icns</string>
+  <key>TranscriberSupportDirectoryName</key>
   <string>$APP_SUPPORT_DIR_NAME</string>
   <key>LSUIElement</key>
   <true/>
@@ -413,9 +418,9 @@ PLIST
 # uses FP16 activations; retain its regression checks when updating this policy.
 /usr/libexec/PlistBuddy -c 'Add :LSEnvironment dict' "$STAGED_APP_DIR/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Add :LSEnvironment:MLX_ENABLE_TF32 string 0' "$STAGED_APP_DIR/Contents/Info.plist"
-if [[ "$BUNDLE_ID" == com.muesli.dev* ]]; then
+if [[ "$BUNDLE_ID" == com.skilled.transcriber.dev* ]]; then
   # Legacy name is still read by Gemma4LiteRTLogging for saved diagnostic tooling.
-  /usr/bin/plutil -insert LSEnvironment.MUESLI_GEMMA4_LITERT_PROFILE_PATH -string "$HOME/Library/Application Support/$APP_SUPPORT_DIR_NAME/gemma-native-audio-profile.log" "$STAGED_APP_DIR/Contents/Info.plist"
+  /usr/bin/plutil -insert LSEnvironment.TRANSCRIBER_GEMMA4_LITERT_PROFILE_PATH -string "$HOME/Library/Application Support/$APP_SUPPORT_DIR_NAME/gemma-native-audio-profile.log" "$STAGED_APP_DIR/Contents/Info.plist"
 fi
 # Gemma MTP defaults on in the shared Swift policy; no lane-specific activation flags.
 
@@ -423,20 +428,20 @@ bash "$ROOT/scripts/verify_no_litert.sh" "$STAGED_APP_DIR" "$APP_EXECUTABLE_NAME
 
 # 12. COTYPIST INPUT METHOD
 # Cotypist (experimental): the typeahead input method lives inside the app and is registered by
-# Muesli at launch. It owns keys and the inline ghost; Muesli does the rest. Muesli enables the
+# The app at launch. It owns keys and the inline ghost; the app does the rest. The app enables the
 # feature only when this helper is bundled. Include it in all builds by default; users still
-# enable Cotypist in Settings. MUESLI_INCLUDE_COTYPIST=0 explicitly omits the helper.
+# enable Cotypist in Settings. TRANSCRIBER_INCLUDE_COTYPIST=0 explicitly omits the helper.
 # Release helpers use the app's Developer ID signing, hardened runtime and notarization.
-INCLUDE_COTYPIST="${MUESLI_INCLUDE_COTYPIST:-1}"
+INCLUDE_COTYPIST="${TRANSCRIBER_INCLUDE_COTYPIST:-1}"
 if [[ "$INCLUDE_COTYPIST" == 1 ]]; then
-  COTYPIST_DIR="$STAGED_APP_DIR/Contents/Library/Input Methods/MuesliCotypist.app"
+  COTYPIST_DIR="$STAGED_APP_DIR/Contents/Library/Input Methods/TranscriberCotypist.app"
   COTYPIST_ID="$BUNDLE_ID.inputmethod.Cotypist"
   mkdir -p "$COTYPIST_DIR/Contents/MacOS" "$COTYPIST_DIR/Contents/Resources"
   xcrun clang -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=14.2 \
     -framework Cocoa -framework InputMethodKit -framework Security \
-    "$ROOT/cotypist-input-method/main.m" "$ROOT/cotypist-input-method/CotypistController.m" \
-    -o "$COTYPIST_DIR/Contents/MacOS/MuesliCotypist"
-  # The white Muesli mark the menu bar uses, as a template: macOS tints it for the menu bar and the
+    "$ROOT/native/sources/cotypist-input-method/main.m" "$ROOT/native/sources/cotypist-input-method/CotypistController.m" \
+    -o "$COTYPIST_DIR/Contents/MacOS/TranscriberCotypist"
+  # The white Transcriber mark the menu bar uses, as a template: macOS tints it for the menu bar and the
   # input-switch indicator, like other keyboard icons, instead of showing the blue app icon.
   tiffutil -cathidpicheck "$ROOT/assets/menu_m_template.png" "$ROOT/assets/menu_m_template@2x.png" \
     -out "$COTYPIST_DIR/Contents/Resources/icon.tiff" >/dev/null
@@ -454,14 +459,14 @@ if [[ "$INCLUDE_COTYPIST" == 1 ]]; then
   <key>CFBundleIdentifier</key><string>$COTYPIST_ID</string>
   <key>CFBundleName</key><string>$APP_DISPLAY_NAME Cotypist</string>
   <key>CFBundleDisplayName</key><string>$APP_DISPLAY_NAME Cotypist</string>
-  <key>CFBundleExecutable</key><string>MuesliCotypist</string>
+  <key>CFBundleExecutable</key><string>TranscriberCotypist</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$APP_BUNDLE_VERSION</string>
   <key>CFBundleShortVersionString</key><string>$APP_SHORT_VERSION</string>
   <key>LSMinimumSystemVersion</key><string>14.2</string>
   <key>LSBackgroundOnly</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
-  <key>MuesliSupportDirectoryName</key><string>$APP_SUPPORT_DIR_NAME</string>
+  <key>TranscriberSupportDirectoryName</key><string>$APP_SUPPORT_DIR_NAME</string>
   <key>InputMethodConnectionName</key><string>${COTYPIST_ID}_Connection</string>
   <key>InputMethodServerControllerClass</key><string>CotypistController</string>
   <key>TISInputSourceID</key><string>$COTYPIST_ID</string>
@@ -510,9 +515,14 @@ xattr -cr "$APP_DIR" 2>/dev/null || true
 
 # 14. CODESIGN
 if [[ "$SKIP_SIGN" != "1" ]]; then
+  if [[ -z "$SIGN_IDENTITY" ]]; then
+    echo "No Developer ID Application signing identity on team $SIGN_TEAM_ID was found." >&2
+    echo "Install the team certificate or set TRANSCRIBER_SIGN_IDENTITY. Local builds can run with TRANSCRIBER_SKIP_SIGN=1." >&2
+    exit 1
+  fi
   if ! security find-identity -v -p codesigning | grep -Fq "$SIGN_IDENTITY"; then
     echo "Signing identity not found: $SIGN_IDENTITY" >&2
-    echo "For local contributor builds without this certificate, run: MUESLI_SKIP_SIGN=1 ./scripts/dev-test.sh" >&2
+    echo "For local contributor builds without this certificate, run: TRANSCRIBER_SKIP_SIGN=1 ./scripts/dev-test.sh" >&2
     exit 1
   fi
 
@@ -560,9 +570,9 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
 
   codesign --force --options runtime "$CODESIGN_TIMESTAMP" \
     --sign "$SIGN_IDENTITY" \
-    "$APP_DIR/Contents/MacOS/muesli-cli"
+    "$APP_DIR/Contents/MacOS/transcriber-cli"
 
-  COTYPIST_APP="$APP_DIR/Contents/Library/Input Methods/MuesliCotypist.app"
+  COTYPIST_APP="$APP_DIR/Contents/Library/Input Methods/TranscriberCotypist.app"
   if [[ -d "$COTYPIST_APP" ]]; then
     # Nested code is signed before the app. Notarization rejects nested executables without
     # hardened runtime or a secure timestamp, so check both here rather than at the notary.
@@ -580,12 +590,10 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
   fi
 
   # Sign the app bundle with hardened runtime, secure timestamp, and entitlements
-  ENTITLEMENTS="${MUESLI_ENTITLEMENTS:-$ROOT/scripts/Muesli.entitlements}"
+  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/App.entitlements}"
   CODESIGN_ENTITLEMENTS="$ENTITLEMENTS"
   TEMP_ENTITLEMENTS=""
-  APS_ENVIRONMENT="${MUESLI_APS_ENVIRONMENT:-}"
-  ICLOUD_CONTAINER_ENVIRONMENT="${MUESLI_ICLOUD_CONTAINER_ENVIRONMENT:-}"
-  ICLOUD_CONTAINER_ID="${MUESLI_ICLOUD_CONTAINER_ID:-iCloud.com.mueslihq.muesli}"
+  APS_ENVIRONMENT="${TRANSCRIBER_APS_ENVIRONMENT:-}"
   PROFILE_PLIST=""
   SIGN_TEMP_FILES=()
   cleanup_sign_temp_files() {
@@ -596,7 +604,7 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
   }
   trap cleanup_sign_temp_files EXIT
   if [[ -n "$PROVISIONING_PROFILE" ]]; then
-    PROFILE_PLIST="$(mktemp "${TMPDIR:-/tmp}/muesli-profile.XXXXXX")"
+    PROFILE_PLIST="$(mktemp "${TMPDIR:-/tmp}/transcriber-profile.XXXXXX")"
     SIGN_TEMP_FILES+=("$PROFILE_PLIST")
     if ! security cms -D -i "$PROVISIONING_PROFILE" > "$PROFILE_PLIST" 2>/dev/null; then
       echo "ERROR: could not decode provisioning profile: $PROVISIONING_PROFILE" >&2
@@ -609,7 +617,7 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
     fi
     if [[ -n "$PROFILE_APP_IDENTIFIER" ]]; then
       PROFILE_BUNDLE_ID="${PROFILE_APP_IDENTIFIER#*.}"
-      # shellcheck disable=SC2053 # Intentionally glob-match wildcard App IDs such as com.muesli.*.
+      # shellcheck disable=SC2053 # Intentionally glob-match wildcard App IDs such as com.skilled.transcriber.*.
       if [[ "$BUNDLE_ID" != $PROFILE_BUNDLE_ID ]]; then
         echo "ERROR: provisioning profile app identifier '$PROFILE_APP_IDENTIFIER' does not match bundle ID '$BUNDLE_ID'." >&2
         exit 1
@@ -623,17 +631,10 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
         APS_ENVIRONMENT="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:aps-environment' "$PROFILE_PLIST" 2>/dev/null || true)"
       fi
     fi
-
-    if /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.icloud-container-environment' "$PROFILE_PLIST" >/dev/null 2>&1 \
-      && [[ -z "$ICLOUD_CONTAINER_ENVIRONMENT" ]]; then
-      echo "ERROR: CloudKit provisioning profiles require an explicit MUESLI_ICLOUD_CONTAINER_ENVIRONMENT." >&2
-      echo "Set it to Development or Production; signed builds may not silently use an unspecified environment." >&2
-      exit 1
-    fi
   fi
 
   if [[ -n "$APS_ENVIRONMENT" || -n "$PROFILE_PLIST" ]]; then
-    TEMP_ENTITLEMENTS="$(mktemp "${TMPDIR:-/tmp}/muesli-entitlements.XXXXXX")"
+    TEMP_ENTITLEMENTS="$(mktemp "${TMPDIR:-/tmp}/transcriber-entitlements.XXXXXX")"
     SIGN_TEMP_FILES+=("$TEMP_ENTITLEMENTS")
     cp "$ENTITLEMENTS" "$TEMP_ENTITLEMENTS"
     copy_profile_string_entitlement() {
@@ -646,32 +647,9 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
         /usr/libexec/PlistBuddy -c "Add :$key string $value" "$TEMP_ENTITLEMENTS"
       fi
     }
-    copy_explicit_icloud_container_environment_entitlement() {
-      local key="$1"
-      local value
-      [[ -n "$PROFILE_PLIST" ]] || return 0
-      [[ -n "$ICLOUD_CONTAINER_ENVIRONMENT" ]] || return 0
-      /usr/libexec/PlistBuddy -c "Print :Entitlements:$key" "$PROFILE_PLIST" >/dev/null 2>&1 || return 0
-      value="$(printf '%s' "$ICLOUD_CONTAINER_ENVIRONMENT" | tr '[:upper:]' '[:lower:]')"
-      case "$value" in
-        development) value="Development" ;;
-        production) value="Production" ;;
-        *)
-          echo "ERROR: unsupported iCloud container environment '$value'. Expected development or production." >&2
-          exit 1
-          ;;
-      esac
-      ICLOUD_CONTAINER_ENVIRONMENT="$value"
-      /usr/libexec/PlistBuddy -c "Delete :$key" "$TEMP_ENTITLEMENTS" >/dev/null 2>&1 || true
-      /usr/libexec/PlistBuddy -c "Add :$key string $value" "$TEMP_ENTITLEMENTS"
-      echo "Using iCloud entitlement: $key=$value"
-    }
     copy_profile_string_entitlement "com.apple.application-identifier"
     copy_profile_string_entitlement "application-identifier"
     copy_profile_string_entitlement "com.apple.developer.team-identifier"
-    # Do not copy this profile entitlement by default: Apple profiles may store
-    # it as an array, while the signed app requires one case-sensitive value.
-    copy_explicit_icloud_container_environment_entitlement "com.apple.developer.icloud-container-environment"
     if [[ -n "$APS_ENVIRONMENT" ]]; then
       if ! /usr/libexec/PlistBuddy -c "Set :com.apple.developer.aps-environment $APS_ENVIRONMENT" "$TEMP_ENTITLEMENTS" 2>/dev/null; then
         /usr/libexec/PlistBuddy -c "Add :com.apple.developer.aps-environment string $APS_ENVIRONMENT" "$TEMP_ENTITLEMENTS"
@@ -701,22 +679,11 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
     exit 1
   fi
   echo "  Deep signature valid."
-  if [[ -n "$ICLOUD_CONTAINER_ENVIRONMENT" ]]; then
-    if [[ -z "$APS_ENVIRONMENT" ]]; then
-      echo "ERROR: CloudKit signed builds require an APNs environment from the profile or MUESLI_APS_ENVIRONMENT." >&2
-      exit 1
-    fi
-    "$ROOT/scripts/verify_signed_cloud_entitlements.sh" \
-      "$APP_DIR" \
-      "$ICLOUD_CONTAINER_ENVIRONMENT" \
-      "$BUNDLE_ID" \
-      "$ICLOUD_CONTAINER_ID" \
-      "$APS_ENVIRONMENT"
-  fi
+  "$ROOT/scripts/verify_local_only_entitlements.sh" "$APP_DIR"
 else
   # No Developer ID certificate: ad-hoc sign for local dev instead of leaving the
   # bundle with SwiftPM's incoherent per-binary signature. An ad-hoc *bundle* signature
-  # binds Info.plist and adopts the bundle's CFBundleIdentifier (com.muesli.*) as the
+  # binds Info.plist and adopts the bundle's CFBundleIdentifier (com.skilled.transcriber.*) as the
   # signing identity, which macOS TCC needs to attribute Accessibility / Input-Monitoring
   # grants to the running process. Without it, AXIsProcessTrusted()/CGPreflightListenEventAccess()
   # keep returning false even after the user grants permission, so onboarding stalls.
@@ -724,20 +691,20 @@ else
   # Note: ad-hoc signatures have no stable designated requirement, so the cdhash changes on
   # every rebuild and macOS privacy grants must be re-approved after each dev build. For grants
   # that persist across rebuilds, create a self-signed code-signing certificate and pass its name
-  # via MUESLI_SIGN_IDENTITY. No hardened runtime here: ad-hoc has no Team ID, so library
+  # via TRANSCRIBER_SIGN_IDENTITY. No hardened runtime here: ad-hoc has no Team ID, so library
   # validation would block dlopen of the bundled frameworks/dylibs.
   LOCAL_SIGN_IDENTITY="-"
-  if [[ -n "${MUESLI_SIGN_IDENTITY:-}" ]]; then
-    LOCAL_SIGN_IDENTITY="$MUESLI_SIGN_IDENTITY"
+  if [[ -n "${TRANSCRIBER_SIGN_IDENTITY:-}" ]]; then
+    LOCAL_SIGN_IDENTITY="$TRANSCRIBER_SIGN_IDENTITY"
     if ! security find-identity -v -p codesigning | grep -Fq "$LOCAL_SIGN_IDENTITY"; then
       echo "Signing identity not found: $LOCAL_SIGN_IDENTITY" >&2
       exit 1
     fi
-    echo "Local signing with MUESLI_SIGN_IDENTITY=$LOCAL_SIGN_IDENTITY (MUESLI_SKIP_SIGN=1)..."
+    echo "Local signing with TRANSCRIBER_SIGN_IDENTITY=$LOCAL_SIGN_IDENTITY (TRANSCRIBER_SKIP_SIGN=1)..."
   else
-    echo "Ad-hoc signing for local dev (MUESLI_SKIP_SIGN=1; no Developer ID)..."
+    echo "Ad-hoc signing for local dev (TRANSCRIBER_SKIP_SIGN=1; no Developer ID)..."
   fi
-  ENTITLEMENTS="${MUESLI_ENTITLEMENTS:-$ROOT/scripts/Muesli.entitlements}"
+  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/App.entitlements}"
 
   find "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Frameworks" -maxdepth 1 -name "*.framework" -type d | while read -r framework; do
     # Sign every nested standalone Mach-O (e.g. Sparkle's Versions/B/Autoupdate),
@@ -761,12 +728,12 @@ else
     fi
   done
 
-  if [[ -f "$APP_DIR/Contents/MacOS/muesli-cli" ]]; then
-    codesign --force --sign "$LOCAL_SIGN_IDENTITY" "$APP_DIR/Contents/MacOS/muesli-cli"
+  if [[ -f "$APP_DIR/Contents/MacOS/transcriber-cli" ]]; then
+    codesign --force --sign "$LOCAL_SIGN_IDENTITY" "$APP_DIR/Contents/MacOS/transcriber-cli"
   fi
 
-  if [[ -d "$APP_DIR/Contents/Library/Input Methods/MuesliCotypist.app" ]]; then
-    codesign --force --sign "$LOCAL_SIGN_IDENTITY" "$APP_DIR/Contents/Library/Input Methods/MuesliCotypist.app"
+  if [[ -d "$APP_DIR/Contents/Library/Input Methods/TranscriberCotypist.app" ]]; then
+    codesign --force --sign "$LOCAL_SIGN_IDENTITY" "$APP_DIR/Contents/Library/Input Methods/TranscriberCotypist.app"
   fi
 
   # Sign the bundle last so the Info.plist binding / identity stick.

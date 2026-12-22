@@ -19,8 +19,8 @@ This scenario checks that the command prints the full MedASR terms and the prohi
 Needs: none
 
 Preconditions:
-- Muesli is installed.
-- `muesli-cli` runs in Terminal.
+- Skilled Transcriber is installed.
+- `transcriber-cli` runs in Terminal.
 
 - Feature ID: MUE-171
 - Feature Name: Read model terms
@@ -30,14 +30,14 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Terminal.
-2. Run `muesli-cli model-terms medasr`.
+2. Run `transcriber-cli model-terms medasr`.
 3. Scroll to the end of the output.
-4. Run `muesli-cli model-terms parakeet-unified`.
+4. Run `transcriber-cli model-terms parakeet-unified`.
 
 ### Expected Signals
 
 - Step 2: exit status 0, the output starts with `MedASR model terms` and includes `HAI-DEF Prohibited Use Policy`.
-- Step 3: the last line reads `To accept: muesli-cli model-terms medasr --accept`.
+- Step 3: the last line reads `To accept: transcriber-cli model-terms medasr --accept`.
 - Step 4: exit status 4 and `error.message` reads `Terms are available for medasr.`
 
 ### Evidence
@@ -51,16 +51,16 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Run `muesli-cli model-terms medasr` again and confirm the output is plain text, not a JSON envelope.
+1. Run `transcriber-cli model-terms medasr` again and confirm the output is plain text, not a JSON envelope.
 2. Confirm the CLI comes from the build under test, because the terms are read from files that ship with the command.
-3. Run `muesli-cli spec` and confirm the `model-terms` entry exists.
+3. Run `transcriber-cli spec` and confirm the `model-terms` entry exists.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once, in order, and judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terminal cannot find `muesli-cli`.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terminal cannot find `transcriber-cli`.
 - Undo: Nothing to undo.
 
 ---

@@ -6,17 +6,17 @@ The right-click context menu of a row or region, drawn by the app's own Menu pan
 
 **Variants and sizes.** No variant axis. A request carries the item id, title, sections, pointer x and anchor, placeholder, footer, width, notice, query label, empty message and the close callback.
 
-**States.** Closed, open, hover, selected and dismissed. The panel shares every Menu panel state. An anchored choice menu seeds its highlighted row from `MuesliActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row. The region has no resting chrome.
+**States.** Closed, open, hover, selected and dismissed. The panel shares every Menu panel state. An anchored choice menu seeds its highlighted row from `TranscriberActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row. The region has no resting chrome.
 
 **Keyboard and accessibility.** The region adds the `.showMenu` accessibility action so VoiceOver and the keyboard context menu key can open the same panel. The panel exposes the menu role tree. Escape and outside clicks close it.
 
 **Usage.**
 
-- Use `.muesliItemContextMenu(itemID:title:sections:...)` on a row or list item.
-- Use `MuesliMenuButton` or `MuesliMenuTrigger` for a visible trigger.
+- Use `.transcriberItemContextMenu(itemID:title:sections:...)` on a row or list item.
+- Use `TranscriberMenuButton` or `TranscriberMenuTrigger` for a visible trigger.
 - Never add a native `.contextMenu` or `NSMenu`.
 
-Swift: `MuesliItemContextMenuPresenter` and `.muesliItemContextMenu(...)` in `muesli-item-context-menu.swift`.
+Swift: `TranscriberItemContextMenuPresenter` and `.transcriberItemContextMenu(...)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliItemContextMenuPresenter` and `.muesliItemContextMenu(...)` in `mu
 
 ## Source
 
-- [`muesli-item-context-menu.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

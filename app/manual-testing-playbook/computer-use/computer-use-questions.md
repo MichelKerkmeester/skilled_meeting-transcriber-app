@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-When a spoken Muesli settings request lacks a choice, the settings planner asks for it and the run waits for the answer. This scenario checks the question in the floating indicator: its heading, its option buttons, the field for a typed answer, the disabled Submit button, Cancel and an answer that lets the run continue. Whether the planner asks at all depends on your wording, so a request it settles on its own shows no question and the evidence says so.
+When a spoken Skilled Transcriber settings request lacks a choice, the settings planner asks for it and the run waits for the answer. This scenario checks the question in the floating indicator: its heading, its option buttons, the field for a typed answer, the disabled Submit button, Cancel and an answer that lets the run continue. Whether the planner asks at all depends on your wording, so a request it settles on its own shows no question and the evidence says so.
 
 ---
 
@@ -19,8 +19,8 @@ When a spoken Muesli settings request lacks a choice, the settings planner asks 
 Needs: network-backend, permission
 
 Preconditions:
-- muesli is installed and open.
-- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to muesli.
+- Skilled Transcriber is installed and open.
+- Microphone, Accessibility, Input Monitoring and Screen Recording are granted to Skilled Transcriber.
 - Dictation works on this Mac, so the spoken command can be transcribed.
 - On **Shortcuts**, the **Computer use shortcut** switch under **Options** is on and the key cap of the **Hold for a computer use command** row shows **Right ⌘**.
 - On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-155
 - Feature Name: Questions during a run
 - Scenario Objective: The question appears for an ambiguous shortcut request, Submit stays disabled while the answer field is empty, Cancel ends the run and an option answer ends it as well.
-- Exact Prompt: `I want muesli to ask me which side of the Command key to use before it changes my computer use shortcut.`
+- Exact Prompt: `I want Skilled Transcriber to ask me which side of the Command key to use before it changes my computer use shortcut.`
 
 ### Exact Command Sequence
 

@@ -19,10 +19,10 @@ This scenario checks that a dictation whose transcription fails is kept on this 
 Needs: recording, network-backend, api-key, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Provider** row in the **Dictations** pane of **Settings** is set to **OpenAI** with a saved API key and a transcription model chosen.
 - The Mac runs a macOS version before 26, so the model row under **Provider** reads **No compatible model installed**. From macOS 26 Apple Speech counts as installed and is used as the fallback, so record `SKIP` there.
-- Microphone is granted to muesli in System Settings.
+- Microphone is granted to Skilled Transcriber in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
 - Wi-Fi is on when you start.
 

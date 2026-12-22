@@ -19,10 +19,10 @@ The transcript cap keeps a long transcript inside a character limit and names th
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A ChatGPT account is signed in and the **Summary backend** row reads **ChatGPT**.
 - The fixture recording of the fixture script is in the library with its notes.
-- The `meeting_summary_max_transcript_characters` setting is already `200`. Muesli has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
+- The `meeting_summary_max_transcript_characters` setting is already `200`. Skilled Transcriber has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
 
 - Feature ID: MUE-101
 - Feature Name: Transcript length guard

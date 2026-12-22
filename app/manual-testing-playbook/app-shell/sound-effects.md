@@ -19,12 +19,12 @@ This scenario checks that the short cue at the start of a dictation follows the 
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The dictation shortcut is the default `Right Option` key.
 - The Mac plays sound through its built-in speakers, not headphones or a headset, because cues are skipped on headphone-like output.
 - The macOS sound settings play interface sound effects.
 - The alert volume is up and the Mac is not muted.
-- Microphone, Accessibility and Input Monitoring are granted to muesli in System Settings, since the dictation key is watched only with all three.
+- Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber in System Settings, since the dictation key is watched only with all three.
 - A dictation model is downloaded and selected in **Models**.
 - No meeting is recording.
 - The **Play sound effects** switch in the **Appearance** pane of **Settings** is on.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the output device in macOS Control Center and switch back to the built-in speakers if headphones are connected.
 2. Raise the alert volume and check that interface sound effects are on in the macOS sound settings, then repeat step 7.
-3. Quit and reopen Muesli, turn **Play sound effects** off and on again, then repeat step 7.
+3. Quit and reopen Skilled Transcriber, turn **Play sound effects** off and on again, then repeat step 7.
 
 ---
 

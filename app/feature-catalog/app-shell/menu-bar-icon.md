@@ -21,7 +21,7 @@ A person changes it on the "Settings" screen in the "Appearance" pane, under "Me
 
 ## 2. HOW IT WORKS
 
-`MenuBarIconRenderer.options` holds the available ids and labels. The `muesli` choice draws the mark from the canonical app icon. `loadCanonicalMarkMask` crops the `canonicalMarkSourceRect` region, turns the blue waveform into a template mask and the renderer draws it at a fixed size. When the mask is unavailable, the renderer falls back to the bundled `menu_m_template` image or the `waveform` symbol.
+`MenuBarIconRenderer.options` holds the available ids and labels. The `Skilled Transcriber` choice draws the mark from the canonical app icon. `loadCanonicalMarkMask` crops the `canonicalMarkSourceRect` region, turns the blue waveform into a template mask and the renderer draws it at a fixed size. When the mask is unavailable, the renderer falls back to the bundled `menu_m_template` image or the `waveform` symbol.
 
 Every other choice builds an `NSImage` from an SF Symbol. The returned image is a template image in both paths. `statusTitle` builds the text beside the image from the dictation hotkey cue and an optional detail string.
 
@@ -35,17 +35,17 @@ Every other choice builds an `NSImage` from an SF Symbol. The returned image is 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer lists the icon choices and draws the menu bar image |
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | Applies the rendered image to the status item and refreshes it |
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | Uses the rendered image for the idle floating indicator |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines `menu_icon` as a menu over `MenuBarIconRenderer.options` |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Stores the choice in `menuBarIcon` |
+| `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer lists the icon choices and draws the menu bar image |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | Applies the rendered image to the status item and refreshes it |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | Uses the rendered image for the idle floating indicator |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines `menu_icon` as a menu over `MenuBarIconRenderer.options` |
+| `native/sources/native-app/models.swift` | Shared | Stores the choice in `menuBarIcon` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/appearance-effects-tests.swift` | Automated test | Checks `MenuBarIconRenderer.make`, the canonical mark and the status title |
+| `native/tests/transcriber-tests/appearance-effects-tests.swift` | Automated test | Checks `MenuBarIconRenderer.make`, the canonical mark and the status title |
 
 ---
 

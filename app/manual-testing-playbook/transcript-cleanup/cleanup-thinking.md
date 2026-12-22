@@ -19,12 +19,12 @@ This scenario opens the **Thinking** row that only some cleanup models offer, mo
 Needs: recording, network-backend, api-key, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - An OpenAI API key is entered in the **API Key** row and has credit.
 - **AI transcript cleanup** is on.
 - **Cleanup source** is **OpenAI** and **Cleanup model** is **GPT-6.1 Sol (default)**.
 - The **Thinking** value is **Medium**.
-- Muesli has Microphone and Accessibility access.
+- Skilled Transcriber has Microphone and Accessibility access.
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
 

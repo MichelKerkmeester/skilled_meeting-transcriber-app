@@ -19,7 +19,7 @@ This scenario checks that Attach files in the chat composer's plus menu adds a f
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Screenshots are saved as files to the Desktop, not to the clipboard.
 - No file is attached to the composer in the chat window.
 
@@ -30,7 +30,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Shift-Command-4, then press Space, then click the Muesli window. A screenshot file is saved to the Desktop.
+1. Press Shift-Command-4, then press Space, then click the Skilled Transcriber window. A screenshot file is saved to the Desktop.
 2. Click **Chat** in the sidebar.
 3. Click **New chat** in the header.
 4. Open the composer plus menu, whose tooltip reads **More chat options**, and choose **Attach files…**.

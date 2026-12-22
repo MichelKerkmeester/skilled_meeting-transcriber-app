@@ -37,17 +37,17 @@ While a recording runs, `MeetingCallBoundaryPolicy` compares the observed gap si
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 12037: autoRecordDetectedMeetingIfEnabled decides and starts the automatic recording |
-| `muesli-native/sources/muesli-native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge or a new meeting from the observed gap |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | `autoRecordDetectedMeetingPlatforms` stores the platform list under `auto_record_detected_meeting_platforms` |
-| `muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift` | Shared | `MeetingCandidate` holds the platform, app name and `suppressionID` used by the guard |
-| `muesli-native/sources/muesli-native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` carries the detected candidate into the recording |
+| `native/sources/native-app/controller.swift` | Handler | line 12069: autoRecordDetectedMeetingIfEnabled decides and starts the automatic recording |
+| `native/sources/native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge or a new meeting from the observed gap |
+| `native/sources/native-app/models.swift` | Shared | `autoRecordDetectedMeetingPlatforms` stores the platform list under `auto_record_detected_meeting_platforms` |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | `MeetingCandidate` holds the platform, app name and `suppressionID` used by the guard |
+| `native/sources/native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` carries the detected candidate into the recording |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks the default and the config round trip for `autoRecordDetectedMeetingPlatforms` |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default and the config round trip for `autoRecordDetectedMeetingPlatforms` |
 
 ---
 

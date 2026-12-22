@@ -19,7 +19,7 @@ This scenario checks **Sort order** and **Date range** in the action panel and t
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The library holds at least two meetings, including the fixture recording with the title `Lantern Orchard check-in`. Record the fixture script through the app if that recording is not there yet and set that title on the meeting.
 - At least one meeting in the library started more than a day ago, so **Date range** offers a range besides **All time**.
 

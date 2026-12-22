@@ -35,16 +35,16 @@ The `summarize` function of `MeetingSummaryClient` passes the value to `template
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 240: templateSnapshot appends the language sentence to the template prompt |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2267: meetingSummaryOutputLanguage declares the key and its decoding |
-| `muesli-native/sources/muesli-native-app/config-store.swift` | Shared | Reads and writes `config.json` |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 240: templateSnapshot appends the language sentence to the template prompt |
+| `native/sources/native-app/models.swift` | Shared | line 2265: meetingSummaryOutputLanguage declares the key and its decoding |
+| `native/sources/native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks the appended sentence, the trimming and the cut at forty characters |
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Checks that the key round trips through the stored config |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the appended sentence, the trimming and the cut at forty characters |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that the key round trips through the stored config |
 
 ---
 

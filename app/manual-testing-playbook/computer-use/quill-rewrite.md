@@ -19,18 +19,18 @@ This scenario checks that a spoken instruction reaches the writing model with th
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A Gemma 4 model is downloaded on the **Models** page.
 - **Rewrite selected text** is on in the **Quill** section of **Settings** under **Experimental**.
 - **Writing model source** reads **Local Models** and **Writing model** names a downloaded Gemma 4 model.
-- **Accessibility** and **Microphone** are granted for Muesli in System Settings.
+- **Accessibility** and **Microphone** are granted for Skilled Transcriber in System Settings.
 - TextEdit holds no document with unsaved work.
 - The **Dictations** page shows no row with the text `We keep the Kestrelite frames and drop the painted glass.`
 
 - Feature ID: MUE-158
 - Feature Name: Quill rewrites selected text
 - Scenario Objective: A spoken instruction replaces one highlighted fixture sentence with a version that holds `varnished` while the untouched words `Kestrelite` and `glass` survive and a new row with the **Quill** tag records the rewrite.
-- Exact Prompt: `I want to select a sentence in my document and tell muesli to swap one word in it.`
+- Exact Prompt: `I want to select a sentence in my document and tell Skilled Transcriber to swap one word in it.`
 
 ### Exact Command Sequence
 

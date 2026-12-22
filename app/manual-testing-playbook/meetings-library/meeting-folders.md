@@ -19,7 +19,7 @@ This scenario checks a new folder in column 1 of the meetings browser, the **Mov
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and sits in no folder. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - No meeting folder named `Lantern Orchard` exists.
 - The browser shows the Columns view. Press Control-Command-3 if it does not.

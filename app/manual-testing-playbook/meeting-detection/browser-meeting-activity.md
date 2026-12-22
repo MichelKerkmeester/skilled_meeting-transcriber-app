@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that muesli reads the address of the frontmost browser window and reports a call from that address alone. No microphone and no camera are in use, so the address is the only signal. The same browser on an ordinary page must produce no card.
+This scenario checks that Skilled Transcriber reads the address of the frontmost browser window and reports a call from that address alone. No microphone and no camera are in use, so the address is the only signal. The same browser on an ordinary page must produce no card.
 
 ---
 
@@ -19,9 +19,9 @@ This scenario checks that muesli reads the address of the frontmost browser wind
 Needs: permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on.
-- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Accessibility**, so muesli can read the page address of another app.
+- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Accessibility**, so Skilled Transcriber can read the page address of another app.
 - No meeting app is running. The microphone and the camera are idle.
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
 - No calendar event starts within the next five minutes.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-059
 - Feature Name: Browser call detection
 - Scenario Objective: A meeting page in the front browser window is reported as a detected meeting, while an empty page in the same window is not.
-- Exact Prompt: `I keep my calls in a browser tab and I want muesli to notice the call by itself.`
+- Exact Prompt: `I keep my calls in a browser tab and I want Skilled Transcriber to notice the call by itself.`
 
 ### Exact Command Sequence
 
@@ -57,14 +57,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click inside the page and check that Safari is the frontmost app, since only the front browser window is read.
 2. Check that the address bar still shows the fixture link and that the page did not move to a sign-in address instead.
-3. Check that the **Accessibility** row shows **Granted** and allow the macOS request if one appears while muesli reads a browser window.
+3. Check that the **Accessibility** row shows **Granted** and allow the macOS request if one appears while Skilled Transcriber reads a browser window.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Accessibility permission is granted to muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Accessibility permission is granted to Skilled Transcriber.
 - Undo: Close the tab in Safari. Nothing else changed.
 
 ---

@@ -35,20 +35,20 @@ While words are marked, the action bar reads "3 selected" with "Clear" (Escape),
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 294: DictionaryEdits applies tag additions, tag removals and deletions to a set of words |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 284: effectiveSelection limits the selection to the visible words |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 288: deleteTitle builds the confirmation title from the selected count |
-| `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 31: removeCustomWords writes the removal through the controller |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1174: bulkBar shows the marked count with Set threshold, Add tag and Delete |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 223: clicked turns a click with Command or Shift into the marked set |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 49: DictionaryView holds the marked words and the delete confirmation |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 294: DictionaryEdits applies tag additions, tag removals and deletions to a set of words |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 284: effectiveSelection limits the selection to the visible words |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 288: deleteTitle builds the confirmation title from the selected count |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 31: removeCustomWords writes the removal through the controller |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1174: bulkBar shows the marked count with Set threshold, Add tag and Delete |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 223: clicked turns a click with Command or Shift into the marked set |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 49: DictionaryView holds the marked words and the delete confirmation |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictionary-browser-tests.swift` | Automated test | Checks selection limits, tag edits, deletions and the count labels |
-| `muesli-native/tests/muesli-tests/dictionary-list-layout-tests.swift` | Automated test | Checks click marking, the bulk threshold and the Escape order |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks selection limits, tag edits, deletions and the count labels |
+| `native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks click marking, the bulk threshold and the Escape order |
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "MUE-189 -- Launch at login"
-description: "This scenario checks Launch at login for MUE-189: the switch adds muesli to the macOS login items and removes it again."
+description: "This scenario checks Launch at login for MUE-189: the switch adds Skilled Transcriber to the macOS login items and removes it again."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Launch at login** switch in the **General** pane. Turning it on must register muesli as a macOS login item. Turning it off must remove it again.
+This scenario checks the **Launch at login** switch in the **General** pane. Turning it on must register Skilled Transcriber as a macOS login item. Turning it off must remove it again.
 
 ---
 
@@ -19,15 +19,15 @@ This scenario checks the **Launch at login** switch in the **General** pane. Tur
 Needs: none
 
 Preconditions:
-- muesli is installed in the Applications folder and open.
+- Skilled Transcriber is installed in the Applications folder and open.
 - The dashboard window is open on the Settings screen.
 - The **Launch at login** switch is off, so the run starts from the same state.
 - System Settings is closed.
 
 - Feature ID: MUE-189
 - Feature Name: Launch at login
-- Scenario Objective: Turning **Launch at login** on adds muesli to the login items and turning it off removes it.
-- Exact Prompt: `I want muesli to start by itself when I log in to my Mac and to be able to turn that off again.`
+- Scenario Objective: Turning **Launch at login** on adds Skilled Transcriber to the login items and turning it off removes it.
+- Exact Prompt: `I want Skilled Transcriber to start by itself when I log in to my Mac and to be able to turn that off again.`
 
 ### Exact Command Sequence
 
@@ -36,17 +36,17 @@ Preconditions:
 3. Click the switch, so it turns on.
 4. Open System Settings.
 5. Open the login items list under General.
-6. Look for muesli in that list.
-7. Return to muesli, then click the **Launch at login** switch, so it turns off.
+6. Look for Skilled Transcriber in that list.
+7. Return to Skilled Transcriber, then click the **Launch at login** switch, so it turns off.
 8. Open the login items list again.
 
 ### Expected Signals
 
 - Step 2: the switch is off.
 - Step 3: the switch moves to on and stays on. When macOS holds the request for approval, a note that reads **Requires approval in System Settings** appears with an **Open** button and System Settings opens on the login items.
-- Step 6: the login items list shows muesli, possibly marked as waiting for approval.
+- Step 6: the login items list shows Skilled Transcriber, possibly marked as waiting for approval.
 - Step 7: the switch is off.
-- Step 8: the list no longer shows muesli or shows it turned off.
+- Step 8: the list no longer shows Skilled Transcriber or shows it turned off.
 
 ### Evidence
 
@@ -54,21 +54,21 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the switch stays on, muesli appears in the login items and the switch turns off again when it is clicked.
-- FAIL when the switch flips back by itself or muesli never appears in the login items while the switch reads on.
+- PASS when the switch stays on, Skilled Transcriber appears in the login items and the switch turns off again when it is clicked.
+- FAIL when the switch flips back by itself or Skilled Transcriber never appears in the login items while the switch reads on.
 
 ### Failure Triage
 
-1. Click **Open** in the approval note and check muesli is waiting in the login items list.
+1. Click **Open** in the approval note and check Skilled Transcriber is waiting in the login items list.
 2. Switch to another screen and back, then check the switch still shows the state it was left in.
-3. Quit muesli and open it again, then check the switch matches the login items list.
+3. Quit Skilled Transcriber and open it again, then check the switch matches the login items list.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a copy of muesli that runs outside the Applications folder, where macOS refuses the login item.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a copy of Skilled Transcriber that runs outside the Applications folder, where macOS refuses the login item.
 - Undo: turn the **Launch at login** switch off and close System Settings.
 
 ---

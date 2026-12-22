@@ -19,13 +19,13 @@ This scenario checks that the computer use planner can move from ChatGPT to a Ge
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A Gemma 4 model is downloaded on the **Models** page, so an on-device planner is offered.
 - A dictation model is downloaded and selected so the spoken command can be transcribed.
 - The switch in the **Enable planner** row of the **Computer Use** section is on.
 - The switch beside **Computer Use Command** on the **Shortcuts** page is on and a key is shown there.
-- **Screen Recording** and **Accessibility** are granted for Muesli in System Settings.
-- Muesli is not signed in to ChatGPT.
+- **Screen Recording** and **Accessibility** are granted for Skilled Transcriber in System Settings.
+- Skilled Transcriber is not signed in to ChatGPT.
 - **Planner backend** is **ChatGPT** and its **Account** row shows **Sign in with ChatGPT**.
 - **Planner model** holds a hosted name.
 

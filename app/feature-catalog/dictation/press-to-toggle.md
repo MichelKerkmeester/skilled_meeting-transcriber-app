@@ -35,18 +35,18 @@ Selecting "Press to toggle" while the shortcut is a bare modifier starts a short
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2198: dictationCombinationActivation stores the chosen mode and isDictationCombinationToggle requires a saved key combination |
-| `muesli-native/sources/muesli-native-app/hotkey-monitor.swift` | Handler | Fires the toggle on the key press when the monitor does not require a hold |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the "Dictation recording mode" setting with the "Hold to talk" and "Press to toggle" choices |
-| `muesli-native/sources/muesli-native-app/shortcuts-view.swift` | Handler | Shows the "Recording mode" menu in the "Dictation" section and the toggle wording in the caption |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | updateDictationCombinationActivation validates the mode and handleToggleStart and handleToggleStop run the session |
+| `native/sources/native-app/models.swift` | Shared | line 2196: dictationCombinationActivation stores the chosen mode and isDictationCombinationToggle requires a saved key combination |
+| `native/sources/native-app/hotkey-monitor.swift` | Handler | Fires the toggle on the key press when the monitor does not require a hold |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the "Dictation recording mode" setting with the "Hold to talk" and "Press to toggle" choices |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Recording mode" menu in the "Dictation" section and the toggle wording in the caption |
+| `native/sources/native-app/controller.swift` | Handler | updateDictationCombinationActivation validates the mode and handleToggleStart and handleToggleStop run the session |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/models-tests.swift` | Automated test | Covers the immediate toggle gesture and the saved activation value |
-| `muesli-native/tests/muesli-tests/computer-use-settings-tests.swift` | Automated test | Covers the recording mode setting transaction and the reset to push to talk |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Covers the immediate toggle gesture and the saved activation value |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Covers the recording mode setting transaction and the reset to push to talk |
 
 ---
 

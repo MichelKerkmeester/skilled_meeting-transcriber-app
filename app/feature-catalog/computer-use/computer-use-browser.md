@@ -43,16 +43,16 @@ The script runs as an `/usr/bin/osascript` process. Cancelling the task terminat
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/computer-use-browser-automation.swift` | Handler | line 9: ComputerUseBrowserAutomation runs the Chrome scripts for tabs, navigation and page reads |
-| `muesli-native/sources/muesli-native-app/computer-use-executor.swift` | Handler | `execute` routes the browser tool names to the automation calls |
-| `muesli-native/sources/muesli-native-app/computer-use-tool-registry.swift` | Shared | Declares the browser tool definitions and their required arguments |
-| `muesli-native/sources/muesli-native-app/computer-use-planner-types.swift` | Shared | Declares the browser tool names and the confirmation rule for unsafe addresses |
+| `native/sources/native-app/computer-use-browser-automation.swift` | Handler | line 9: ComputerUseBrowserAutomation runs the Chrome scripts for tabs, navigation and page reads |
+| `native/sources/native-app/computer-use-executor.swift` | Handler | `execute` routes the browser tool names to the automation calls |
+| `native/sources/native-app/computer-use-tool-registry.swift` | Shared | Declares the browser tool definitions and their required arguments |
+| `native/sources/native-app/computer-use-planner-types.swift` | Shared | Declares the browser tool names and the confirmation rule for unsafe addresses |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/computer-use-executor-tests.swift` | Automated test | Drives `listTabs`, `activateTab`, `openNewTab`, `navigate`, `navigateScript`, `pageText` and `queryDOM` through `runAppleScriptForTests` |
+| `native/tests/transcriber-tests/computer-use-executor-tests.swift` | Automated test | Drives `listTabs`, `activateTab`, `openNewTab`, `navigate`, `navigateScript`, `pageText` and `queryDOM` through `runAppleScriptForTests` |
 
 ---
 

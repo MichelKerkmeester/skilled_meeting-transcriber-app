@@ -1,0 +1,17 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Feature Text Model Selection
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import Foundation
+import TranscriberCore
+
+/// Feature preferences select a model; connections and transports stay shared.
+/// Resolve once at request start without modifying another feature's defaults.
+struct FeatureTextModelSelection: Codable, Equatable, Sendable {
+    var backend: String
+    var model: String
+
+    func configuration(from config: AppConfig) -> AppConfig {
+        MeetingSummaryBackendOption.resolved(backend).summaryConfiguration(from: config, model: model)
+    }
+}

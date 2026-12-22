@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Mute system audio while dictating quiets the default output device for the length of a dictation and puts the previous values back afterwards.
 
-The user meets it in Settings, and it acts on the default output device while muesli records.
+The user meets it in Settings, and it acts on the default output device while Skilled Transcriber records.
 
 ---
 
@@ -35,14 +35,14 @@ Settings lists "Mute system audio during dictation", which writes `muteSystemAud
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/audio-ducking-controller.swift` | Shared | line 54: AudioDuckingController mutes the default output device, keeps the previous values and restores them |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `mute_audio` toggle writes `muteSystemAudioDuringDictation` |
+| `native/sources/native-app/audio-ducking-controller.swift` | Shared | line 54: AudioDuckingController mutes the default output device, keeps the previous values and restores them |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `mute_audio` toggle writes `muteSystemAudioDuringDictation` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/audio-ducking-controller-tests.swift` | Automated test | Drives `beginDictationDucking` and `restoreDictationDucking` with a fake device client for the disabled, inactive, headphone and active cases |
+| `native/tests/transcriber-tests/audio-ducking-controller-tests.swift` | Automated test | Drives `beginDictationDucking` and `restoreDictationDucking` with a fake device client for the disabled, inactive, headphone and active cases |
 
 ---
 

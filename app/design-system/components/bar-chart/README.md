@@ -4,7 +4,7 @@ The shared vertical bar chart: one bar per day, week or month with a dashed grid
 
 **Anatomy.** Slots in drawing order: the plot points, the plot height, the grid and y-axis labels, the bars, the active crosshair, series dot, date pill and tooltip, the x-axis tick labels and the empty state sentence. The peak bar draws in `textPrimary`, other non-zero bars in `chartSeries`, zero days as a 2 point baseline in `chartGrid`, the grid in `chartGrid`, the labels in `chartAxisLabel` and the crosshair and dot in `chartCrosshair`.
 
-**Variants and sizes.** No variant axis. The Root takes the points, a plot height (`MuesliChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), the interval count and the empty message. The line height follows the app type scale with tabular digits. Every motion value comes from `MuesliChartMotion`.
+**Variants and sizes.** No variant axis. The Root takes the points, a plot height (`TranscriberChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), the interval count and the empty message. The line height follows the app type scale with tabular digits. Every motion value comes from `TranscriberChartMotion`.
 
 **States.** Rest, hover or keyboard focus at one bar, reveal on first load, morph on a data or range change, empty range and Reduce Motion. Hovering or focusing a bar dims the others to 0.3, draws the vertical crosshair, the dot on the bar top, the date pill on the x axis and the tooltip panel, and leaving hides the tooltip after the 120 ms delay. Reduce Motion snaps the bars, skips the springs and morphs and turns the reveal off.
 
@@ -13,10 +13,10 @@ The shared vertical bar chart: one bar per day, week or month with a dashed grid
 **Usage.**
 
 - Use it for Daily activity on Insights and any later time series of one measure.
-- Use `MuesliCalendarHeatmap` for a calendar of daily counts and `MuesliStatStrip` for one row of totals.
-- Keep the aggregation, domain, tick and hover rules in `MuesliBarChartLogic` rather than a page-local copy.
+- Use `TranscriberCalendarHeatmap` for a calendar of daily counts and `TranscriberStatStrip` for one row of totals.
+- Keep the aggregation, domain, tick and hover rules in `TranscriberBarChartLogic` rather than a page-local copy.
 
-Swift: `MuesliBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `design-system/organisms/muesli-bar-chart.swift`.
+Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `design-system/organisms/bar-chart.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessa
 
 ## Source
 
-- [`muesli-bar-chart.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-bar-chart.swift)
+- [`bar-chart.swift`](../../../native/sources/native-app/design-system/organisms/bar-chart.swift)

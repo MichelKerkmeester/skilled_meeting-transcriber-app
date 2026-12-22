@@ -21,7 +21,7 @@ A person turns it on in Settings, on the "Meetings" pane under "Recording", with
 
 ## 2. HOW IT WORKS
 
-With `autoRecordMeetings` on, `checkUpcomingCalendarNotifications` on `MuesliController` asks `autoRecordCandidates` in `ScheduledMeetingNotificationPolicy` for the events that qualify. A candidate must pass `isJoinableMeeting`, so it needs a `meetingURL`, and it must not be all-day or hidden. The call passes `autoRecordGracePeriod`, so an event that started up to that window before the check still qualifies. An event that has ended is dropped.
+With `autoRecordMeetings` on, `checkUpcomingCalendarNotifications` on `TranscriberController` asks `autoRecordCandidates` in `ScheduledMeetingNotificationPolicy` for the events that qualify. A candidate must pass `isJoinableMeeting`, so it needs a `meetingURL`, and it must not be all-day or hidden. The call passes `autoRecordGracePeriod`, so an event that started up to that window before the check still qualifies. An event that has ended is dropped.
 
 For each new candidate the app calls `autoRecordDecision`. A running recording stays as it is. A detected call in the event's own room gives `recordDetectedCall` and is recorded at once. Any other detected call, or a call assertion that reports a meeting, gives `askBeforeRecording` and a panel titled "Meeting already active" with the split button of the default join action. A failed assertion read leaves the value unknown and gives the same decision, with the title "Confirm transcription". When neither a detected call nor a call assertion is present the app starts the meeting recording at once and marks the event as handled.
 
@@ -35,17 +35,17 @@ While a recording runs, `markLateAutoRecordEventsHandled` adds the events from `
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 105: lateAutoRecordEvents lists the late events a running recording marks as handled |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4590: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2158: autoRecordMeetings stores the switch |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `auto_record_meetings` toggle labelled "Auto-record calendar meetings" |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Recording" section with the "Auto-record calendar meetings" row |
+| `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 105: lateAutoRecordEvents lists the late events a running recording marks as handled |
+| `native/sources/native-app/controller.swift` | Handler | line 4599: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
+| `native/sources/native-app/models.swift` | Shared | line 2156: autoRecordMeetings stores the switch |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `auto_record_meetings` toggle labelled "Auto-record calendar meetings" |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Recording" section with the "Auto-record calendar meetings" row |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the auto-record candidates, the late event window and the recording decision |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the auto-record candidates, the late event window and the recording decision |
 
 ---
 

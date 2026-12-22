@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the card muesli shows for a call that is not listed for automatic recording: its two lines, its countdown bar, the pause under the pointer and the recording its button starts. Without that fallback, a detected call on any other platform would have no way to start.
+This scenario checks the card Skilled Transcriber shows for a call that is not listed for automatic recording: its two lines, its countdown bar, the pause under the pointer and the recording its button starts. Without that fallback, a detected call on any other platform would have no way to start.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks the card muesli shows for a call that is not listed for aut
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open. No meeting recording is running.
+- Skilled Transcriber is installed and open. No meeting recording is running.
 - In **Settings** under **Meetings**, **Auto-detected meetings** is switched on.
 - In **Settings** under **Meetings**, the **Transcription** section shows a model in the **Final transcript** row, not **No downloaded models**.
 - In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Microphone** and next to **Accessibility**.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-063
 - Feature Name: Detected meeting prompt
 - Scenario Objective: The detected meeting card names the platform, holds while the pointer rests on it and starts a meeting recording from its button.
-- Exact Prompt: `I want to see what muesli offers when it notices a call by itself.`
+- Exact Prompt: `I want to see what Skilled Transcriber offers when it notices a call by itself.`
 
 ### Exact Command Sequence
 
@@ -38,7 +38,7 @@ Preconditions:
 3. Rest the pointer on the card and keep it still for 20 seconds.
 4. Move the pointer off the card.
 5. Click **Start Transcribing** before the countdown ends.
-6. Click the muesli icon in the menu bar.
+6. Click the Skilled Transcriber icon in the menu bar.
 
 ### Expected Signals
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: Click the muesli icon, choose **Discard Meeting Recording...** and confirm with **Discard**. Then close the tab in Safari.
+- Undo: Click the Skilled Transcriber icon, choose **Discard Meeting Recording...** and confirm with **Discard**. Then close the tab in Safari.
 
 ---
 

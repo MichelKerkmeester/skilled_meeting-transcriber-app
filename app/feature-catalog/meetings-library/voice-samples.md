@@ -35,23 +35,23 @@ The play button, Space on the selected row and "Play sample" in the Command-K pa
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 160: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
-| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 523: firstSample finds the sample a row plays, from the open person's list or read on its own |
-| `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 407: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
-| `muesli-native/sources/muesli-native-app/speaker-sample-player.swift` | Shared | line 89: playableRange decides from the kept recording whether a stored range can play |
-| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 204: removeVoiceSample deletes a sample and rebuilds the automatic names it backed in one transaction |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 188: meetingIDsWithAutomaticNames lists the meetings where the matcher, not a user, named the person |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | Plays the newest sample on Space or the row's button, lists "Delete a sample…" in the panel, asks before a delete and pins the error note for a failed delete |
+| `native/sources/native-app/people-table.swift` | Handler | line 160: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
+| `native/sources/native-app/people-view-model.swift` | Handler | line 523: firstSample finds the sample a row plays, from the open person's list or read on its own |
+| `native/sources/native-app/people-view-model.swift` | Handler | line 407: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
+| `native/sources/native-app/speaker-sample-player.swift` | Shared | line 89: playableRange decides from the kept recording whether a stored range can play |
+| `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 204: removeVoiceSample deletes a sample and rebuilds the automatic names it backed in one transaction |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 188: meetingIDsWithAutomaticNames lists the meetings where the matcher, not a user, named the person |
+| `native/sources/native-app/people-view.swift` | Handler | Plays the newest sample on Space or the row's button, lists "Delete a sample…" in the panel, asks before a delete and pins the error note for a failed delete |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/speaker-sample-player-tests.swift` | Automated test | Checks the range pulled inside the file, a missing recording, a missing stored range, a range past the end of the file and a file that is not audio |
-| `muesli-native/tests/muesli-tests/speaker-sample-removal-tests.swift` | Automated test | Checks that deleting the only sample behind an automatic name removes that name, that the label then matches the next clear voice, that a second sample keeps the name and that a confirmed name survives |
-| `muesli-native/tests/muesli-tests/speaker-sample-removal-atomic-tests.swift` | Automated test | Forces a failing rename and checks that the sample and its automatic name stay as they were |
-| `muesli-native/tests/muesli-tests/speaker-playback-export-tests.swift` | Automated test | Checks that a silent sample starts and stops, that the file opens and the sound starts off the main thread, that a stop while the file opens keeps it silent and that a stop while the sample starts silences it |
-| `muesli-native/tests/muesli-tests/speaker-people-page-tests.swift` | Automated test | Checks that a failed sample read keeps its note and clears it when another person is selected |
+| `native/tests/transcriber-tests/speaker-sample-player-tests.swift` | Automated test | Checks the range pulled inside the file, a missing recording, a missing stored range, a range past the end of the file and a file that is not audio |
+| `native/tests/transcriber-tests/speaker-sample-removal-tests.swift` | Automated test | Checks that deleting the only sample behind an automatic name removes that name, that the label then matches the next clear voice, that a second sample keeps the name and that a confirmed name survives |
+| `native/tests/transcriber-tests/speaker-sample-removal-atomic-tests.swift` | Automated test | Forces a failing rename and checks that the sample and its automatic name stay as they were |
+| `native/tests/transcriber-tests/speaker-playback-export-tests.swift` | Automated test | Checks that a silent sample starts and stops, that the file opens and the sound starts off the main thread, that a stop while the file opens keeps it silent and that a stop while the sample starts silences it |
+| `native/tests/transcriber-tests/speaker-people-page-tests.swift` | Automated test | Checks that a failed sample read keeps its note and clears it when another person is selected |
 
 ---
 

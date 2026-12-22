@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the main muesli window as a window. It must open in front, close while the app stays in the menu bar, reopen on the same screen and stop at a minimum size. Command-F in the window must open the search panel.
+This scenario checks the main Skilled Transcriber window as a window. It must open in front, close while the app stays in the menu bar, reopen on the same screen and stop at a minimum size. Command-F in the window must open the search panel.
 
 ---
 
@@ -19,14 +19,14 @@ This scenario checks the main muesli window as a window. It must open in front, 
 Needs: none
 
 Preconditions:
-- muesli is open and only its menu bar icon shows.
+- Skilled Transcriber is open and only its menu bar icon shows.
 - The dashboard window is closed.
 - The window is not in full screen.
 
 - Feature ID: MUE-185
 - Feature Name: Dashboard window
 - Scenario Objective: The dashboard window opens in front, closes and reopens on the same screen, resizes down to a stop and opens search on Command-F.
-- Exact Prompt: `I want to open the muesli window, close it, open it again and make it smaller.`
+- Exact Prompt: `I want to open the Skilled Transcriber window, close it, open it again and make it smaller.`
 
 ### Exact Command Sequence
 
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check the menu bar still holds the muesli icon after the close, then open the window once more.
+1. Check the menu bar still holds the Skilled Transcriber icon after the close, then open the window once more.
 2. Click the window before pressing Command-F, because the shortcut belongs to that window.
 3. Check the window is not in full screen, where the close button is hidden.
 

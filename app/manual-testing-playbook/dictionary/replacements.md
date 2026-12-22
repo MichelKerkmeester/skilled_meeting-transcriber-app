@@ -19,7 +19,7 @@ This scenario checks the **Write as** cell of a saved dictionary word and the ru
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No word in the dictionary is spelled `lantern`.
 - A folder you can write to is open in Finder for the exported file.
 
@@ -32,7 +32,7 @@ Preconditions:
 
 1. Click **Dictionary** in the sidebar.
 2. Press Command-N, type `lantern` into the **New word** field, leave the **Write as** field empty and press Return.
-3. Press Command-E and save the file as `muesli-dictionary.json` in the folder from the preconditions.
+3. Press Command-E and save the file as `transcriber-dictionary.json` in the folder from the preconditions.
 4. Read the alert titled **Dictionary** and click **OK**.
 5. Click the **Write as** cell of the `lantern` row, type `lantern frame` and press Return.
 6. Press Shift-Command-I and choose the file you saved in step 3.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **OK** and read the **Write as** cell of the `lantern` row once more.
-2. Quit and reopen Muesli, open **Dictionary** and check that the row still holds `lantern frame`.
+2. Quit and reopen Skilled Transcriber, open **Dictionary** and check that the row still holds `lantern frame`.
 3. Check that the file from step 3 was saved before you typed the replacement in step 5.
 
 ---
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `lantern` already exists and must stay.
-- Undo: select the `lantern` row, press Control-X and click **Delete** in the dialog, then delete `muesli-dictionary.json` from that folder.
+- Undo: select the `lantern` row, press Control-X and click **Delete** in the dialog, then delete `transcriber-dictionary.json` from that folder.
 
 ---
 

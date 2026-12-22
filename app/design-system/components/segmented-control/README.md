@@ -15,9 +15,9 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 - Use it for two or three views or modes that switch in place.
 - Use the `setup` size for the onboarding Ask me and Manual meeting start choice.
 - Use the `keyed` style where each segment shows its own key cap on a page header.
-- Use the Menu panel through `MuesliMenuButton` for four or more choices.
+- Use the Menu panel through `TranscriberMenuButton` for four or more choices.
 
-Swift: `MuesliSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `muesli-segmented-control.swift`, with the radio group model `MuesliSegmentedControlLogic`.
+Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `MuesliSegmentedControl(options:selection:accessibilityLabel:selectedKind
 
 ## Source
 
-- [`muesli-segmented-control.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-segmented-control.swift)
+- [`segmented-control.swift`](../../../native/sources/native-app/design-system/molecules/segmented-control.swift)

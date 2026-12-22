@@ -33,7 +33,7 @@ Preconditions:
 2. Read the value beside **Version** and the text beside **Updates**.
 3. Click **Open report**.
 4. Click **Not Now** in the sheet.
-5. Scroll down to the **Licenses** group and read the **Skilled Transcriber** and **Upstream Muesli** rows.
+5. Scroll down to the **Licenses** group and read the **Skilled Transcriber** and **The upstream project** rows.
 6. Click **View notices** on the **Third-party notices** row.
 7. Read the **All notices** sheet and press Escape.
 8. Click **View terms** on the **Model terms** row, then click **Done**.
@@ -47,11 +47,11 @@ Preconditions:
 - Step 2: the version reads as `v` followed by the version number of the installed app, while the guidance reads **Use the menu bar icon > Check for Updates...**.
 - Step 3: a sheet opens with the title **Report a Problem**, a monospaced report body and the buttons **Not Now** and **Open GitHub Issue**.
 - Step 4: the sheet closes and the About page shows again.
-- Step 5: the **Licenses** group shows **Apache License 2.0** with **Copyright (c) 2026 Michel Kerkmeester** on the **Skilled Transcriber** row and **Based on Muesli by Pranav Hari, MIT** with **Copyright (c) 2026 Pranav Hari** on the **Upstream Muesli** row, plus the **View notices** and **View terms** buttons.
+- Step 5: the **Licenses** group shows **Apache License 2.0** with **Copyright (c) 2026 Michel Kerkmeester** on the **Skilled Transcriber** row and **Based on work by Pranav Hari, MIT** with **Copyright (c) 2026 Pranav Hari** on the **The upstream project** row, plus the **View notices** and **View terms** buttons.
 - Step 6: a sheet titled **All notices** opens at the top with the app's Apache License 2.0 notice and the upstream MIT text, then the **Third-party notices** list and the **Model terms** list.
 - Step 7: Escape closes the sheet and the About page shows again.
 - Step 8: the same sheet opens scrolled to the **Model terms** section, and **Done** closes it.
-- Step 9: the **Acknowledgements** group shows the headings **Vendored and adapted source**, **Swift packages**, **Models** and **Fonts and assets**, with entries such as **FluidAudio Qwen3 ASR**, one-line **SwiftTerm** and **Sparkle** rows and **Inter by the Inter Project Authors**. It does not repeat the **Skilled Transcriber** and **Muesli by Pranav Hari** rows of the **Licenses** group.
+- Step 9: the **Acknowledgements** group shows the headings **Vendored and adapted source**, **Swift packages**, **Models** and **Fonts and assets**, with entries such as **FluidAudio Qwen3 ASR**, one-line **SwiftTerm** and **Sparkle** rows and **Inter by the Inter Project Authors**. It does not repeat the **Skilled Transcriber** and **Skilled Transcriber by Pranav Hari** rows of the **Licenses** group.
 - Step 10: a Finder window opens at the folder path printed beside the **Open** button.
 - Step 11: the Finder window shows the same folder as that path.
 

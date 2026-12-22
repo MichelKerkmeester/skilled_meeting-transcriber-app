@@ -35,17 +35,17 @@ A CSV must carry the expected Granola header. The parser requires `document_id`,
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/granola-import-view.swift` | Handler | line 9: GranolaImportView shows the guide, the file picker and the preview |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 865: screenActions opens the sheet from "Import from Granola…" in the action panel |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 1478: importGranolaMeetings stores the records and schedules a sync |
-| `muesli-native/sources/muesli-core/granola-import.swift` | Shared | line 39: GranolaImport parses CSV and ZIP exports and bounds their size |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 7455: importGranola writes the meetings, reuses the "Granola" folder and skips known documents |
+| `native/sources/native-app/granola-import-view.swift` | Handler | line 9: GranolaImportView shows the guide, the file picker and the preview |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 865: screenActions opens the sheet from "Import from Granola…" in the action panel |
+| `native/sources/native-app/controller.swift` | Handler | line 1481: importGranolaMeetings stores the records and schedules a sync |
+| `native/sources/transcriber-core/granola-import.swift` | Shared | line 39: GranolaImport parses CSV and ZIP exports and bounds their size |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 7455: importGranola writes the meetings, reuses the "Granola" folder and skips known documents |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/granola-import-tests.swift` | Automated test | Covers CSV parsing, ZIP entry checks, duplicate skipping and the import report |
+| `native/tests/transcriber-tests/granola-import-tests.swift` | Automated test | Covers CSV parsing, ZIP entry checks, duplicate skipping and the import report |
 
 ---
 

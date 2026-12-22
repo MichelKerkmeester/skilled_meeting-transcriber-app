@@ -20,7 +20,7 @@ It also checks that a template created in the app appears under a template id, w
 Needs: none
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - No meeting template is named `Lantern Orchard`.
 
 - Feature ID: MUE-181
@@ -34,7 +34,7 @@ Preconditions:
 2. Find **Meeting notes** and click **Manage Templates…**.
 3. Click **New template**, type `Lantern Orchard` into **Name** and type `Summarise the lantern decisions and the open questions.` into **Prompt**.
 4. Click **Create template**, then click **Done**.
-5. Run `muesli-cli skills list`.
+5. Run `transcriber-cli skills list`.
 
 ### Expected Signals
 
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Open **Manage Templates…** again and check that `Lantern Orchard` is still there.
-2. Quit and reopen Muesli, then run `muesli-cli skills list` again.
+2. Quit and reopen Skilled Transcriber, then run `transcriber-cli skills list` again.
 3. Check that the command reads the install you edited, since a dev lane needs `--support-dir`.
 
 ---

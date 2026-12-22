@@ -19,7 +19,7 @@ This scenario checks that the Dictionary screen writes every word to a JSON file
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor`.
 - A folder the tester can write to is open, for example the Desktop.
 - The Dictionary screen shows no active filter.
@@ -31,18 +31,18 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Dictionary** in the sidebar.
+1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Note how many rows the word list shows.
 3. Press Command-N, type `Velmoor` into the **New word** field and press Return.
-4. Press Command-K, choose **Export dictionary…**, choose the Desktop and keep the name `muesli-dictionary.json`, then click **Export** in the panel.
+4. Press Command-K, choose **Export dictionary…**, choose the Desktop and keep the name `transcriber-dictionary.json`, then click **Export** in the panel.
 5. Select the `Velmoor` row, press Control-X and click **Delete** in the dialog.
-6. Press Command-K, choose **Import dictionary…** and choose the `muesli-dictionary.json` file on the Desktop.
+6. Press Command-K, choose **Import dictionary…** and choose the `transcriber-dictionary.json` file on the Desktop.
 7. Check the alert titled **Dictionary**.
 
 ### Expected Signals
 
 - Step 3: a `Velmoor` row appears in the list and the **Words** header shows one more word.
-- Step 4: the alert titled **Dictionary** gives the number of entries it exported and `muesli-dictionary.json` is on the Desktop.
+- Step 4: the alert titled **Dictionary** gives the number of entries it exported and `transcriber-dictionary.json` is on the Desktop.
 - Step 5: the `Velmoor` row disappears.
 - Step 7: the alert reports one new entry and the `Velmoor` row is back in the list.
 
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `Velmoor` already exists and must stay.
-- Undo: select the `Velmoor` row, press Control-X and click **Delete** in the dialog, then move `muesli-dictionary.json` from the Desktop to the Trash.
+- Undo: select the `Velmoor` row, press Control-X and click **Delete** in the dialog, then move `transcriber-dictionary.json` from the Desktop to the Trash.
 
 ---
 

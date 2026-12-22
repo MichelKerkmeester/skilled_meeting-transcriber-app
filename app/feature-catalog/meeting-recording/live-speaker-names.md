@@ -45,21 +45,21 @@ Live names also need the diarizer. Without a loaded diarizer no line gets a name
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/live-speaker-naming.swift` | Shared | line 81: LiveSpeakerNaming embeds each system chunk, groups it into a voice of the meeting and matches the confirmed voices against the people read at start |
-| `muesli-native/sources/muesli-core/live-speaker-grouper.swift` | Shared | line 14: LiveSpeakerGrouper decides when a candidate becomes a voice of the meeting |
-| `muesli-native/sources/muesli-core/system-chunk-purity.swift` | Shared | line 9: SystemChunkPurity counts the chunks that carry two diarized speakers |
-| `muesli-native/sources/muesli-native-app/live-transcript-view.swift` | Handler | line 201: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 1743: embedSpeakerAudio embeds one chunk as a single voice through the diarizer |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 250: begin starts live naming with the meeting, and the stop path calls finish |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9423: onProvisionalSpeaker records the name for the running session |
+| `native/sources/native-app/live-speaker-naming.swift` | Shared | line 81: LiveSpeakerNaming embeds each system chunk, groups it into a voice of the meeting and matches the confirmed voices against the people read at start |
+| `native/sources/transcriber-core/live-speaker-grouper.swift` | Shared | line 14: LiveSpeakerGrouper decides when a candidate becomes a voice of the meeting |
+| `native/sources/transcriber-core/system-chunk-purity.swift` | Shared | line 9: SystemChunkPurity counts the chunks that carry two diarized speakers |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 201: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 1743: embedSpeakerAudio embeds one chunk as a single voice through the diarizer |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 250: begin starts live naming with the meeting, and the stop path calls finish |
+| `native/sources/native-app/controller.swift` | Handler | line 9454: onProvisionalSpeaker records the name for the running session |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/live-speaker-naming-tests.swift` | Automated test | Checks the two switches, a candidate that becomes a named voice, the chunk length and backlog skips, one failed embedding, three failures in a row, the names dropped at finish and the purity count |
-| `muesli-native/tests/muesli-tests/live-speaker-grouper-tests.swift` | Automated test | Checks when a candidate becomes a voice, the group cap, the degenerate embeddings and the scale invariance |
-| `muesli-native/tests/muesli-tests/live-provisional-speaker-names-tests.swift` | Automated test | Checks the line key of a recorded name, that only an "Others" line reads it and that clear drops every name |
+| `native/tests/transcriber-tests/live-speaker-naming-tests.swift` | Automated test | Checks the two switches, a candidate that becomes a named voice, the chunk length and backlog skips, one failed embedding, three failures in a row, the names dropped at finish and the purity count |
+| `native/tests/transcriber-tests/live-speaker-grouper-tests.swift` | Automated test | Checks when a candidate becomes a voice, the group cap, the degenerate embeddings and the scale invariance |
+| `native/tests/transcriber-tests/live-provisional-speaker-names-tests.swift` | Automated test | Checks the line key of a recorded name, that only an "Others" line reads it and that clear drops every name |
 
 ---
 

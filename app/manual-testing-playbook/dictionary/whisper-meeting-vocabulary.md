@@ -19,7 +19,7 @@ This scenario sets a Whisper model as the meeting model, adds a dictionary entry
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - The **Whisper Small Multilingual** model is downloaded on the **Models** page.
 - The **Live transcript model** row under **Settings** and **Meetings** shows **Off**.
 - No word in the dictionary is spelled `vel more`.
@@ -35,7 +35,7 @@ Preconditions:
 1. Click **Settings** in the sidebar, choose **Meetings** and read the model named in the **Final transcript** row.
 2. Choose **Whisper Small Multilingual** in the **Final transcript** row.
 3. Click **Dictionary** in the sidebar, Press Command-N, type `vel more` into the **New word** field, press Tab, type `Velmoor` into the **Write as** field and press Return.
-4. Open the muesli menu in the menu bar and choose **Start Meeting Recording**.
+4. Open the Skilled Transcriber menu in the menu bar and choose **Start Meeting Recording**.
 5. Read part A and part B of the fixture script aloud at a normal pace, then click **Stop** and wait until the meeting finishes processing.
 6. Click **Meetings** in the sidebar, open the meeting you just recorded and click **Transcript** next to **Notes**.
 7. Read the lines that mention the product.

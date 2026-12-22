@@ -19,8 +19,8 @@ This scenario checks that a dictation of the activation phrase unlocks the count
 Needs: recording, calendar-event, permission
 
 Preconditions:
-- Muesli is open, microphone and Accessibility access are granted and a dictation model is downloaded.
-- Muesli has calendar access and reads the calendar that holds the fixture event, so the next meeting shows in the menu bar title.
+- Skilled Transcriber is open, microphone and Accessibility access are granted and a dictation model is downloaded.
+- Skilled Transcriber has calendar access and reads the calendar that holds the fixture event, so the next meeting shows in the menu bar title.
 - **Show next meeting in menu bar** is on in the Appearance pane of Settings.
 - The Appearance pane shows no countdown section yet, so the feature is still locked.
 
@@ -60,8 +60,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Open the Dictations page and check that the newest row holds `solemnly swear`.
-2. Check that the event starts within the next hour and sits in a calendar Muesli reads.
-3. Quit and reopen muesli and say the phrase in a fresh dictation.
+2. Check that the event starts within the next hour and sits in a calendar Skilled Transcriber reads.
+3. Quit and reopen Skilled Transcriber and say the phrase in a fresh dictation.
 
 ---
 

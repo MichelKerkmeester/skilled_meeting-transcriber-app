@@ -13,7 +13,7 @@ The timeline tile of the folder browser icon view, at three tiers with rest, hov
 **Usage.**
 
 - Use it for folders in the folder browser icon view.
-- Use `MuesliCard` for a content card and `MeetingThumbnail` for meetings inside a folder.
+- Use `TranscriberCard` for a content card and `MeetingThumbnail` for meetings inside a folder.
 
 Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`, with `FolderBrowserLogic.tileInfoLabel(_:)` for the `0 meetings` info line.
 
@@ -25,4 +25,4 @@ Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`, wi
 
 ## Source
 
-- [`meetings-folder-browser.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift)
+- [`meetings-folder-browser.swift`](../../../native/sources/native-app/design-system/organisms/meetings-folder-browser.swift)

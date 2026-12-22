@@ -35,18 +35,18 @@ The `PermissionProfile` of `PushToTalkEnablementPolicy` chooses the `.paste` or 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/push-to-talk-enablement-policy.swift` | Shared | line 32: PushToTalkEnablementPolicy decides when the dictation monitor may start and which permissions the chosen use case needs |
-| `muesli-native/sources/muesli-native-app/hotkey-monitor.swift` | Handler | Runs the held-key gesture and reports the start and stop callbacks |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | updatePushToTalkEnabled applies the switch, stores a pending request and starts or stops the monitor |
-| `muesli-native/sources/muesli-native-app/shortcuts-view.swift` | Handler | Shows the "Dictation" section with the switch and the permission message |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Defines the `push_to_talk` setting with the label "Push to talk dictation" |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Stores `enablePushToTalk` |
+| `native/sources/native-app/push-to-talk-enablement-policy.swift` | Shared | line 32: PushToTalkEnablementPolicy decides when the dictation monitor may start and which permissions the chosen use case needs |
+| `native/sources/native-app/hotkey-monitor.swift` | Handler | Runs the held-key gesture and reports the start and stop callbacks |
+| `native/sources/native-app/controller.swift` | Handler | updatePushToTalkEnabled applies the switch, stores a pending request and starts or stops the monitor |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Dictation" section with the switch and the permission message |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `push_to_talk` setting with the label "Push to talk dictation" |
+| `native/sources/native-app/models.swift` | Shared | Stores `enablePushToTalk` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/push-to-talk-enablement-policy-tests.swift` | Automated test | Covers the start gate, the permission outcomes and the pending enable policy |
+| `native/tests/transcriber-tests/push-to-talk-enablement-policy-tests.swift` | Automated test | Covers the start gate, the permission outcomes and the pending enable policy |
 
 ---
 

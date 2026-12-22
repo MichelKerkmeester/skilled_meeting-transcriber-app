@@ -19,7 +19,7 @@ The Templates page is the dedicated list and detail page for meeting templates. 
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No custom template is named `Orchard recap` or `Orchard recap Copy`.
 - The default template is noted before step 12 so it can be restored.
 

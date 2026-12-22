@@ -19,7 +19,7 @@ Two settings shape every suggestion and a third allows one inside a half-typed w
 Needs: model-download
 
 Preconditions:
-- Muesli is open in a build that includes Cotypist.
+- Skilled Transcriber is open in a build that includes Cotypist.
 - **Typeahead suggestions** is on and its typeahead model is downloaded.
 - **Suggestion length** is **Up to a sentence**, **How often to suggest** is **Balanced** and **Finish half-typed words** is on.
 - TextEdit is open with an empty document.
@@ -35,9 +35,9 @@ Preconditions:
 1. Open **Settings…** from the app menu, choose **Experimental**, scroll to the **Cotypist** section and read the values of **Suggestion length**, **How often to suggest** and **Finish half-typed words**.
 2. Set **Suggestion length** to **One word**.
 3. Switch to TextEdit, click in the document and type `We keep the Kestrelite frames and ` with a space at the end.
-4. Back in Muesli, set **Suggestion length** to **Up to a sentence**.
+4. Back in Skilled Transcriber, set **Suggestion length** to **Up to a sentence**.
 5. In TextEdit, press Return, type `We keep the Kestrelite frames and ` again and wait two seconds.
-6. Back in Muesli, drag **How often to suggest** to **Fewer, more accurate**.
+6. Back in Skilled Transcriber, drag **How often to suggest** to **Fewer, more accurate**.
 7. Turn **Finish half-typed words** off and read the rows under it.
 8. In TextEdit, press Return, type `Thank you for the `, wait for the grey text, then type `Velm` and pause for two seconds.
 

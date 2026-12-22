@@ -36,21 +36,21 @@ The "Language" menu on the card and the "Nemotron language" setting map a choice
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/nemotron35-streaming-backend.swift` | Shared | line 20: Nemotron35StreamingTranscriber loads the Core ML bundle, decodes streaming chunks and transcribes full files |
-| `muesli-native/sources/muesli-core/nemotron35-model-store.swift` | Shared | Stores the model files and records the installed revision |
-| `muesli-native/sources/muesli-native-app/meeting-streaming-partial-session.swift` | Shared | Feeds meeting audio to the Nemotron transcriber and publishes the running text |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | Draws the "Nemotron 3.5 Multilingual" card with the "Language" menu and the update control |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Nemotron language" control for the live transcript |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines the `nemotron_language` setting |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | Holds the selected prompt id and routes full-file dictation to the transcriber |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Saves the language choice and starts the streaming dictation session |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Defines `BackendOption.nemotron35Multilingual`, `Nemotron35Language` and `MeetingLiveCaptionBackend` |
+| `native/sources/native-app/nemotron35-streaming-backend.swift` | Shared | line 20: Nemotron35StreamingTranscriber loads the Core ML bundle, decodes streaming chunks and transcribes full files |
+| `native/sources/transcriber-core/nemotron35-model-store.swift` | Shared | Stores the model files and records the installed revision |
+| `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | Feeds meeting audio to the Nemotron transcriber and publishes the running text |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "Nemotron 3.5 Multilingual" card with the "Language" menu and the update control |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Nemotron language" control for the live transcript |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `nemotron_language` setting |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Holds the selected prompt id and routes full-file dictation to the transcriber |
+| `native/sources/native-app/controller.swift` | Handler | Saves the language choice and starts the streaming dictation session |
+| `native/sources/native-app/models.swift` | Shared | Defines `BackendOption.nemotron35Multilingual`, `Nemotron35Language` and `MeetingLiveCaptionBackend` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/nemotron-streaming-tests.swift` | Automated test | Covers `Nemotron35StreamingTranscriber` stream state, chunk decoding and file ownership |
+| `native/tests/transcriber-tests/nemotron-streaming-tests.swift` | Automated test | Covers `Nemotron35StreamingTranscriber` stream state, chunk decoding and file ownership |
 
 ---
 

@@ -23,7 +23,7 @@ The inspector places the Search saved meetings switch directly beneath the Meeti
 
 ## 2. HOW IT WORKS
 
-A segmented control offers "All saved meetings", "Folder" and "Specific meetings". Folder mode lists the folders of the library and adds a note that the folder alone is searched and its subfolders are excluded. Specific mode lists meetings with a "Find meetings by title" field, the shared `MuesliSearchField` with its clear button, and a checkbox per meeting, and it offers "Clear selection" once a meeting is ticked.
+A segmented control offers "All saved meetings", "Folder" and "Specific meetings". Folder mode lists the folders of the library and adds a note that the folder alone is searched and its subfolders are excluded. Specific mode lists meetings with a "Find meetings by title" field, the shared `TranscriberSearchField` with its clear button, and a checkbox per meeting, and it offers "Clear selection" once a meeting is ticked.
 
 The "Date range" switch adds the "From" and "Through" date pickers, limited by `MeetingChatScopePolicy.dateBounds` to the days from the earliest listed meeting through today. "Apply" stays disabled while folder mode has no folder or the end date is before the start date, and `MeetingChatScopePolicy.validDates` rejects a range that reaches past today. "Cancel" closes the sheet without a change.
 
@@ -37,17 +37,17 @@ Applying calls `MeetingChatCoordinator.setScope`. With no conversation open the 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-chat-scope-picker.swift` | Handler | line 9: MeetingChatScopePicker collects the selection and the date range |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Opens the sheet from the chat settings inspector and the plus menu and reports the active scope through `scopeLabel` |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Shared | `setScope` and `addMeetingToScope` store the scope on the conversation |
-| `muesli-native/sources/muesli-native-app/meeting-chat-scope-policy.swift` | Shared | `suggestedScope`, `validDates` and `dateBounds` bound the choice |
-| `muesli-native/sources/muesli-core/meeting-chat-models.swift` | Shared | `MeetingChatScope` and `MeetingChatSelection` carry the value |
+| `native/sources/native-app/meeting-chat-scope-picker.swift` | Handler | line 8: MeetingChatScopePicker collects the selection and the date range |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Opens the sheet from the chat settings inspector and the plus menu and reports the active scope through `scopeLabel` |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `setScope` and `addMeetingToScope` store the scope on the conversation |
+| `native/sources/native-app/meeting-chat-scope-policy.swift` | Shared | `suggestedScope`, `validDates` and `dateBounds` bound the choice |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatScope` and `MeetingChatSelection` carry the value |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-chat-navigation-tests.swift` | Automated test | Checks `MeetingChatScopePolicy.suggestedScope`, the rejected future range and `MeetingChatScopePresentation.dateLabel` |
+| `native/tests/transcriber-tests/meeting-chat-navigation-tests.swift` | Automated test | Checks `MeetingChatScopePolicy.suggestedScope`, the rejected future range and `MeetingChatScopePresentation.dateLabel` |
 
 ---
 

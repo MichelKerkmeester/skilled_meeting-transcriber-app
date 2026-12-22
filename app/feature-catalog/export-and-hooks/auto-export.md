@@ -49,17 +49,17 @@ Each export attempt appends a line to `meeting-markdown-export.log`. `rotateLogI
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift` | Shared | line 69: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10779: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
-| `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Handler | line 157: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3700: autoExportFolderPicker chooses and clears the destination folder |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the auto-export switch and the content and format menus |
+| `native/sources/native-app/meeting-markdown-auto-exporter.swift` | Shared | line 69: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
+| `native/sources/native-app/controller.swift` | Handler | line 10810: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
+| `native/sources/native-app/meeting-exporter.swift` | Handler | line 157: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3700: autoExportFolderPicker chooses and clears the destination folder |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the auto-export switch and the content and format menus |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-markdown-auto-exporter-tests.swift` | Automated test | Covers the destination rules, the replacement of an earlier file and the log rotation |
+| `native/tests/transcriber-tests/meeting-markdown-auto-exporter-tests.swift` | Automated test | Covers the destination rules, the replacement of an earlier file and the log rotation |
 
 ---
 

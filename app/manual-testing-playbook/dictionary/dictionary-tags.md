@@ -19,7 +19,7 @@ This scenario checks that a tag added to one dictionary word shows on its row an
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor` and no word carries the tag `lantern`.
 
 - Feature ID: MUE-129
@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Dictionary** in the sidebar.
+1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Press Command-N, type `Velmoor` into the **New word** field and press Return.
 3. Click the `Velmoor` row and press Command-T.
 4. Type `lantern` into the **New tag** field and press Return.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Choose **Clear filters** in the filter chip and check that the `Velmoor` row still carries the chip.
-2. Quit and reopen Muesli, then check whether the chip is still there.
+2. Quit and reopen Skilled Transcriber, then check whether the chip is still there.
 3. Open the filter chip again and check that `lantern (1)` is still offered under **Tag**.
 
 ---

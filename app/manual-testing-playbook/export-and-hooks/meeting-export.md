@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Export menu on an open meeting writes the notes and the whole meeting to files you pick and that each saved file opens by itself. It also checks the format control in the save panel and the muesli footer in the PDF. Export is how a meeting leaves the app for a report or a shared file.
+This scenario checks that the Export menu on an open meeting writes the notes and the whole meeting to files you pick and that each saved file opens by itself. It also checks the format control in the save panel and the Skilled Transcriber footer in the PDF. Export is how a meeting leaves the app for a report or a shared file.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that the Export menu on an open meeting writes the notes an
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - A fixture recording of the fixture script is in the library.
 - That recording is finished and nothing is being recorded.
 
@@ -30,12 +30,12 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli and click **Meetings** in the sidebar.
+1. Open Skilled Transcriber and click **Meetings** in the sidebar.
 2. Open the fixture recording from the meeting list.
 3. Click **Notes** in the switch at the top right, then press Command-E and choose **Export notes**.
 4. Choose **Markdown** in the **Format:** control of the save panel and click Save.
 5. Read the first lines of the file that opens by itself.
-6. Switch back to Muesli, click **Transcript** in the switch at the top right, press Command-E and choose **Export full meeting**.
+6. Switch back to Skilled Transcriber, click **Transcript** in the switch at the top right, press Command-E and choose **Export full meeting**.
 7. Leave **PDF** in the **Format:** control of the save panel and click Save.
 8. Read the PDF that opens by itself.
 
@@ -47,7 +47,7 @@ Preconditions:
 - Step 6: the panel page lists **Export transcript** while **Transcript** is showing.
 - Step 7: the name field ends in `.pdf` and carries no `-notes` part.
 - Step 8: the first page starts with the meeting title and the header lines.
-- Step 8: the body holds a **Raw Transcript** heading with the script words and every page carries **Exported with muesli** at the bottom.
+- Step 8: the body holds a **Raw Transcript** heading with the script words and every page carries **Exported with Skilled Transcriber** at the bottom.
 
 ### Evidence
 

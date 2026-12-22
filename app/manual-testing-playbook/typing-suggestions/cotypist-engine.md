@@ -19,7 +19,7 @@ The typeahead runs one local model at a time. This scenario checks that choosing
 Needs: model-download
 
 Preconditions:
-- Muesli is open in a build that includes Cotypist.
+- Skilled Transcriber is open in a build that includes Cotypist.
 - **Typeahead suggestions** is on.
 - The models **Qwen 3.5 0.8B** and **Qwen 3.5 2B** are both downloaded and **Qwen 3.5 0.8B** is the selected one.
 - TextEdit is open with an empty document.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
+1. Open Skilled Transcriber, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
 2. Read the **Model** row.
 3. Click **Change** beside it.
 4. Read the cards under the **Cotypist** category.

@@ -19,10 +19,10 @@ This scenario checks the confirmation sheet that stands between a recording meet
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
-- Microphone access is granted to muesli in System Settings.
-- Screen Recording access is granted to muesli in System Settings.
+- Microphone access is granted to Skilled Transcriber in System Settings.
+- Screen Recording access is granted to Skilled Transcriber in System Settings.
 - A Finder window is open on screen, so the picker has a window from another app to list.
 - At least 2 GB of disk space is free, which a screen recording requires.
 - No meeting is recording.
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check the Screen Recording permission for muesli in System Settings.
+1. Check the Screen Recording permission for Skilled Transcriber in System Settings.
 2. Check that the meeting header showed the running timer before you pressed Command-K.
 3. Open the sheet again, click **Entire displays** and check that a display card is listed.
 
@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Screen Recording permission is not granted to muesli.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Screen Recording permission is not granted to Skilled Transcriber.
 - Undo: once the meeting shows **Completed**, open the fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---

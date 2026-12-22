@@ -6,7 +6,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
-test_root="$repo_root/muesli-native/tests/muesli-tests"
+test_root="$repo_root/native/tests/transcriber-tests"
 baseline="$repo_root/scripts/ci_unsharded_test_suites.txt"
 runner="$repo_root/scripts/run_ci_test_shard.sh"
 tmp_dir="$(mktemp -d)"

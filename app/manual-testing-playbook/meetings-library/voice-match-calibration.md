@@ -19,7 +19,7 @@ This scenario checks the **Calibration** card on the **People** page. Two import
 Needs: model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in **Settings** under **Meetings**.
 - A fixture audio file of the fixture script exists in a folder you choose and it plays with speech in m4a, mp4, wav or mp3. Part A and part B are read by two different people.
 - **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. An import keeps no voice sample while it is off. This scenario changes no setting.

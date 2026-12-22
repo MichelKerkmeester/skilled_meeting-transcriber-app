@@ -19,7 +19,7 @@ This scenario checks the **Nemotron 3.5 Multilingual** card under **Live meeting
 Needs: model-download, recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - The **Nemotron 3.5 Multilingual** card in **Models**, **Live meetings** is downloaded.
 - A fixture audio file of the fixture script is saved in a folder you choose.
@@ -37,7 +37,7 @@ Preconditions:
 2. Click the **Nemotron 3.5 Multilingual** row, open the **Language** menu in the pane and choose **English**.
 3. Click **Set Active** in the pane if the row's chip does not already read **Active**.
 4. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
-5. Run `muesli-cli transcribe <fixture audio file> --model nemotron35 --format json`.
+5. Run `transcriber-cli transcribe <fixture audio file> --model nemotron35 --format json`.
 
 ### Expected Signals
 

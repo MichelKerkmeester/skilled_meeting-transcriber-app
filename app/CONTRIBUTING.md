@@ -6,7 +6,7 @@ Thank you for wanting to improve Skilled Transcriber. This guide covers the cont
 
 ## 1. OVERVIEW
 
-Fork the repository and clone it. The local development build, test commands, telemetry, release signing and SwiftPM cache rules live in the private local mode at [`../local-skills/local-skilled-transcriber/SKILL.md`](../local-skills/local-skilled-transcriber/SKILL.md). Follow [Code style](#2-code-style), sign every non-merge commit as [Commit messages](#3-commit-messages) describes, and open a pull request with the details [Pull requests](#4-pull-requests) asks for. [What to contribute](#5-what-to-contribute) lists the changes the project wants most, and [Questions and security](#6-questions-and-security) covers help and private reports.
+Fork the repository and clone it. The local development build, test commands, telemetry, release signing and SwiftPM cache rules live in the private local mode at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md). Follow [Code style](#2-code-style), sign every non-merge commit as [Commit messages](#3-commit-messages) describes, and open a pull request with the details [Pull requests](#4-pull-requests) asks for. [What to contribute](#5-what-to-contribute) lists the changes the project wants most, and [Questions and security](#6-questions-and-security) covers help and private reports.
 
 Local checks and CI verify the change. Every non-merge commit also needs a valid Developer Certificate of Origin sign-off and a pull request must disclose material AI assistance.
 
@@ -14,7 +14,7 @@ Local checks and CI verify the change. Every non-merge commit also needs a valid
 
 ## 2. CODE STYLE
 
-Follow the app's source conventions in [`../local-skills/local-skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../local-skills/local-skilled-transcriber/references/swift/skilled-transcriber-swift.md) and the rules in [`AGENTS.md`](AGENTS.md). The old conventions file at [`../references/code-conventions.md`](../references/code-conventions.md) is a pointer to the local mode. Match the Swift and SwiftPM style of the surrounding files, keep changes focused and name new Swift files in kebab-case.
+Follow the app's source conventions in [`../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md) and the rules in [`AGENTS.md`](AGENTS.md). The old conventions file at [`../sk-cli--skilled-transcriber/references/code-conventions.md`](../sk-cli--skilled-transcriber/references/code-conventions.md) is a pointer to the local mode. Match the Swift and SwiftPM style of the surrounding files, keep changes focused and name new Swift files in kebab-case.
 
 Keep the visible product naming as `Skilled Transcriber` with the short label `Transcriber`. Never rename bundle identifiers, executable names, Application Support directories, database paths or keychain identities as part of copy cleanup.
 
@@ -52,8 +52,8 @@ This requirement applies to every pull request merged after adoption of this pol
 
 Keep changes focused and include tests for behavioral changes. Mention the test commands you ran in the pull request description.
 
-- Use `MUESLI_SKIP_SIGN=1` for local app verification unless you have a valid signing identity.
-- Use `--local-only` unless your change specifically needs iCloud/CloudKit entitlements.
+- Use `TRANSCRIBER_SKIP_SIGN=1` for local app verification unless you have a valid signing identity.
+- Keep the app local-only. A signed build with an iCloud entitlement is refused.
 - Avoid committing generated build artifacts, app bundles, model files or local application data.
 - Identify third-party code, models, datasets, media or other assets in the pull request description. Include the source and applicable license or terms.
 
@@ -66,7 +66,7 @@ If you used an AI coding tool or agent, you remain responsible for every contrib
 
 ### Checks
 
-CI runs the test shards and the conversion checker tests. The documentation check verifies that README screenshots match the screenshot library. A DCO check verifies the `Signed-off-by` trailer on every non-merge commit. The local app gate runs on a Mac through `bash scripts/fork.sh build` from the repository root.
+CI runs the test shards and the conversion checker tests. The documentation check verifies that README screenshots match the screenshot library. A DCO check verifies the `Signed-off-by` trailer on every non-merge commit. The local app gate runs on a Mac through `bash scripts/app.sh build` from the repository root.
 
 ### What Reviewers Look For
 
@@ -76,7 +76,7 @@ Reviewers look for a focused change with tests for changed behavior, the test co
 
 ## 5. WHAT TO CONTRIBUTE
 
-The project wants focused bug fixes, features covered by tests and corrections to documentation that match the current behavior. Start from the existing tests under `app/muesli-native/tests/` and add coverage for each behavior change. Keep the change small enough to review, report the verification you ran and leave unrelated cleanup out.
+The project wants focused bug fixes, features covered by tests and corrections to documentation that match the current behavior. Start from the existing tests under `app/native/tests/` and add coverage for each behavior change. Keep the change small enough to review, report the verification you ran and leave unrelated cleanup out.
 
 Before contributing, confirm that you have the right to submit the work. If the contribution was created in the course of employment, contracting, research or another relationship that may affect ownership, obtain any permission required by that relationship before submitting it.
 

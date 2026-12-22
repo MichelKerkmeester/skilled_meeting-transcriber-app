@@ -39,32 +39,32 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9801: discardMeetingWithConfirmation opens the live discard sheet |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9872: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9929: discardAlert builds the sheet with Cancel on Return and the destructive button last |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9906: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10021: discardMeetingRecording stops the capture and resolves the row |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10212: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
-| `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardCopy holds the one name in each casing |
-| `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 28: MeetingDiscardSheet holds the titles, buttons and answers |
-| `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 104: MeetingStopPhase decides whether a processing stop can still be discarded |
-| `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 142: MeetingsMeetingActionLayout orders the Meetings panel sections |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 873: abandonStopIfRequested throws at each gate of a discarded stop |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 886: discard removes the temporary microphone and system audio files |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 708: meetingSections lists a meeting's actions in the shared order |
-| `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 234: dangerItems puts Stop and discard first in the meeting page's Delete group |
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 518: StatusBarRecordingRow orders the status menu's recording rows |
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 125: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4640: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
+| `native/sources/native-app/controller.swift` | Handler | line 9832: discardMeetingWithConfirmation opens the live discard sheet |
+| `native/sources/native-app/controller.swift` | Handler | line 9903: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
+| `native/sources/native-app/controller.swift` | Handler | line 9951: discardAlert builds the sheet with Cancel on Return and the destructive button last |
+| `native/sources/native-app/controller.swift` | Handler | line 9937: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
+| `native/sources/native-app/controller.swift` | Handler | line 10052: discardMeetingRecording stops the capture and resolves the row |
+| `native/sources/native-app/controller.swift` | Handler | line 10243: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardCopy holds the one name in each casing |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 28: MeetingDiscardSheet holds the titles, buttons and answers |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 104: MeetingStopPhase decides whether a processing stop can still be discarded |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 142: MeetingsMeetingActionLayout orders the Meetings panel sections |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 873: abandonStopIfRequested throws at each gate of a discarded stop |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 886: discard removes the temporary microphone and system audio files |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 708: meetingSections lists a meeting's actions in the shared order |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 234: dangerItems puts Stop and discard first in the meeting page's Delete group |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | line 518: StatusBarRecordingRow orders the status menu's recording rows |
+| `native/sources/native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 125: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4640: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-discard-tests.swift` | Automated test | Checks the sheet's buttons, keys and answers, the stop phase, the order on every surface and the four session gates |
-| `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Checks how the keep notes box maps to discard resolutions |
-| `muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift` | Automated test | Checks the Stop warning's buttons, including Discard instead |
+| `native/tests/transcriber-tests/meeting-discard-tests.swift` | Automated test | Checks the sheet's buttons, keys and answers, the stop phase, the order on every surface and the four session gates |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks how the keep notes box maps to discard resolutions |
+| `native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the Stop warning's buttons, including Discard instead |
 
 ---
 

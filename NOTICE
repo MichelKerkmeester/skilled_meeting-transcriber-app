@@ -4,15 +4,14 @@ Copyright 2026 Michel Kerkmeester
 This product is licensed under the Apache License, Version 2.0. See the
 LICENSE file at the root of this repository.
 
-This product includes Muesli by Pranav Hari
-(https://github.com/Muesli-HQ/muesli), licensed under the MIT License. The
-upstream Muesli code keeps that license, and its full notice follows,
-reproduced verbatim. The same notice is kept in app/LICENSE.
+Based on work by Pranav Hari, licensed under the MIT License. The inherited
+code keeps that license, and its full notice follows, reproduced verbatim.
+The same notice is kept in app/LICENSE.
 
 Third-party components bundled with this product keep their own licenses and
 notices. They are listed in THIRD-PARTY-NOTICES and app/NOTICE.
 
-Upstream Muesli MIT License
+Inherited code MIT License
 
 MIT License
 

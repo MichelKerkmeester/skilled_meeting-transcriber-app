@@ -19,8 +19,8 @@ This scenario checks that the post-meeting hook runs the chosen executable once 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is open.
-- Muesli has Microphone access in System Settings.
+- Skilled Transcriber is open.
+- Skilled Transcriber has Microphone access in System Settings.
 - A transcription model is downloaded.
 - **Enable post-meeting hook** is off and the **Hook script** row reads **Choose a script…**.
 
@@ -32,12 +32,12 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open TextEdit, type `hook test` and press Command-C so the clipboard holds that text.
-2. Open Muesli and click **Settings** in the sidebar.
+2. Open Skilled Transcriber and click **Settings** in the sidebar.
 3. Choose **Meetings** at the top of Settings and scroll to **Advanced**.
 4. Turn on **Enable post-meeting hook**.
 5. Click the folder button whose help text reads **Choose hook script**.
 6. In the panel titled **Choose a hook script**, press Shift-Command-G, type `/usr/bin/pbcopy`, press Return and click **Choose Script**.
-7. Open the muesli icon in the menu bar and choose **Start Meeting Recording**.
+7. Open the Skilled Transcriber icon in the menu bar and choose **Start Meeting Recording**.
 8. Say two lines of the fixture script and click **Stop** in the meeting window.
 9. When the meeting is finished, open a new document in TextEdit and press Command-V.
 

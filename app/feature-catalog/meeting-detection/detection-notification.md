@@ -35,16 +35,16 @@ The detected meeting card carries no join link, so it shows one button labelled 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 13: MeetingNotificationController builds and dismisses the panel |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 12073: presentMeetingDetection supplies the text and the callbacks |
-| `muesli-native/sources/muesli-native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when a card may appear |
-| `muesli-native/sources/muesli-native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction holds the button labels |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 13: MeetingNotificationController builds and dismisses the panel |
+| `native/sources/native-app/controller.swift` | Handler | line 12105: presentMeetingDetection supplies the text and the callbacks |
+| `native/sources/native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when a card may appear |
+| `native/sources/native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction holds the button labels |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift` | Automated test | Covers the auto-dismiss and close callback guards and the button labels |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Covers the auto-dismiss and close callback guards and the button labels |
 
 ---
 

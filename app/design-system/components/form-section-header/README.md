@@ -13,9 +13,9 @@ The heading of a guided form section with an optional tag, caption, help line an
 **Usage.**
 
 - Use it for a section inside a guided form, template editor or settings sheet.
-- Use `MuesliListSectionHeader` in a list and `MuesliPaneHeader` in a detail pane.
+- Use `TranscriberListSectionHeader` in a list and `TranscriberPaneHeader` in a detail pane.
 
-Swift: `MuesliFormSectionHeader(_:tag:caption:help:trailing:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `form-parts.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliFormSectionHeader(_:tag:caption:help:trailing:)` in `muesli-form-p
 
 ## Source
 
-- [`muesli-form-parts.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

@@ -19,7 +19,7 @@ Cotypist can stay quiet in apps you name. This scenario checks that a suggestion
 Needs: model-download
 
 Preconditions:
-- Muesli is open in a build that includes Cotypist.
+- Skilled Transcriber is open in a build that includes Cotypist.
 - **Typeahead suggestions** is on.
 - **Quiet in these apps** is empty and shows **On in every app**.
 - TextEdit is open with an empty document.
@@ -32,13 +32,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
+1. Open Skilled Transcriber, click **Settings** in the sidebar, choose **Experimental** and scroll to the **Cotypist** section.
 2. Read the **Quiet in these apps** row and the empty state under it.
 3. Switch to TextEdit, click in the document and type `The lanterns hang on the ` with a space at the end.
-4. Switch back to Muesli, click **Add app** and choose TextEdit in the **Open apps** section.
+4. Switch back to Skilled Transcriber, click **Add app** and choose TextEdit in the **Open apps** section.
 5. Read the **Quiet in these apps** row again.
 6. Switch to TextEdit, press Return, type `The north path has ` with a space at the end and wait.
-7. Switch back to Muesli and click the small remove button inside the TextEdit chip.
+7. Switch back to Skilled Transcriber and click the small remove button inside the TextEdit chip.
 8. Switch to TextEdit, press Return, type `I will send the supplier the ` with a space at the end and wait.
 
 ### Expected Signals

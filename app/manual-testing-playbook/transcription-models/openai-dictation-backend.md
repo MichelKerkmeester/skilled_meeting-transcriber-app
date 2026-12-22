@@ -19,10 +19,10 @@ This scenario checks that the app offers OpenAI as the dictation provider, that 
 Needs: recording, network-backend, api-key, model-download, permission
 
 Preconditions:
-- Muesli is open and the Mac is online.
+- Skilled Transcriber is open and the Mac is online.
 - An OpenAI API key is held. Never copy the key itself into the report.
 - A local dictation model is downloaded, to act as the fallback.
-- Microphone access, Accessibility and Input Monitoring are granted to muesli in macOS Privacy and Security.
+- Microphone access, Accessibility and Input Monitoring are granted to Skilled Transcriber in macOS Privacy and Security.
 - The fixture script is at hand to read one line aloud.
 
 - Feature ID: MUE-033

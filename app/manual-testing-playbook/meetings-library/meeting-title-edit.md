@@ -19,7 +19,7 @@ This scenario checks the editable title at the top of a meeting. It renames the 
 Needs: recording
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture recording of the fixture script exists in **Meetings** and it is completed. Record the fixture script through the app first if the library has none.
 
 - Feature ID: MUE-089
@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click the title and check whether the field holds the old name or the new one.
 2. Type the name again, press Return and wait a moment before going back.
-3. Quit and reopen muesli, then open the meeting.
+3. Quit and reopen Skilled Transcriber, then open the meeting.
 
 ---
 

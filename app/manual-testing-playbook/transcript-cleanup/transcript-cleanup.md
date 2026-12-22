@@ -19,8 +19,8 @@ This scenario turns on **AI transcript cleanup** with an on-device model and dic
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli has Microphone and Accessibility access.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber has Microphone and Accessibility access.
 - The **Skilled Transcriber Cleanup Lite** model is downloaded and its card in **Models** under **Cleanup** shows **Cleanup Active**.
 - **AI transcript cleanup** is off.
 - The words you dictate come from the fixture script.
@@ -37,7 +37,7 @@ Preconditions:
 2. Under **Dictation cleanup**, check that **AI transcript cleanup** is off and that no other row appears in the section.
 3. Open TextEdit, click in a new document and hold the dictation shortcut. Say `We keep the Kestrelite frames, scratch that, we drop the painted glass` and release.
 4. Read the inserted words in TextEdit.
-5. Return to Muesli. Turn **AI transcript cleanup** on and read the rows that appear.
+5. Return to Skilled Transcriber. Turn **AI transcript cleanup** on and read the rows that appear.
 6. Return to TextEdit, click at the end of the first insertion and dictate the same sentence again.
 7. Compare the second insertion with the first.
 

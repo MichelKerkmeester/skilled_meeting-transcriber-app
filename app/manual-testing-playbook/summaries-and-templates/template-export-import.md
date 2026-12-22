@@ -19,9 +19,9 @@ The Templates page exports custom meeting templates to a versioned JSON file and
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - No custom template named `Lantern Recap` exists.
-- No file named `muesli-templates.json` exists on the Desktop.
+- No file named `transcriber-templates.json` exists on the Desktop.
 - The Desktop is available for the exported file.
 
 - Feature ID: MUE-104
@@ -34,24 +34,24 @@ Preconditions:
 1. Click **Templates** in the sidebar and click **New template**.
 2. Type `Lantern Recap` in the name field, type `List the decisions and the owner of each action.` in the **Instructions** box and type `## Decisions\n{{decisions}}` in the **Output layout** box, then click **Save**.
 3. Open the **Template actions** menu and choose **Export**.
-4. In the panel titled **Export Skilled Transcriber Templates**, keep the name `muesli-templates.json` and save it to the Desktop.
+4. In the panel titled **Export Skilled Transcriber Templates**, keep the name `transcriber-templates.json` and save it to the Desktop.
 5. Open the **Template actions** menu on the `Lantern Recap` row, choose **Delete** and confirm **Delete**.
-6. Open the **Template actions** menu and choose **Import**, then choose `muesli-templates.json` from the Desktop in the panel titled **Import Skilled Transcriber Templates**.
+6. Open the **Template actions** menu and choose **Import**, then choose `transcriber-templates.json` from the Desktop in the panel titled **Import Skilled Transcriber Templates**.
 7. Open the imported `Lantern Recap` row, change the **Output layout** to `## Summary\n{{summary}}` and click **Save**.
-8. Open the **Template actions** menu, choose **Import** and choose `muesli-templates.json` from the Desktop again.
+8. Open the **Template actions** menu, choose **Import** and choose `transcriber-templates.json` from the Desktop again.
 9. Open any text editor and change `"version": 2` in a copy of the file to `"version": 3`; import that copy from the Templates page.
 
 ### Expected Signals
 
 - Step 2: a `Lantern Recap` row appears under **Custom** with a **Layout** badge.
 - Step 3: the **Template actions** menu lists **Import** and **Export**.
-- Step 4: `muesli-templates.json` appears on the Desktop and the page banner reports `Exported 1 templates.`.
+- Step 4: `transcriber-templates.json` appears on the Desktop and the page banner reports `Exported 1 templates.`.
 - Step 5: the `Lantern Recap` row disappears and **Custom** shows **No custom templates yet**.
 - Step 6: the page banner reports `Imported 1 new, updated 0, skipped 0 templates.` and the row returns with its **Layout** badge.
 - Step 7: the row shows the edited layout `## Summary` with `{{summary}}`.
 - Step 8: the page banner reports `Imported 0 new, updated 1, skipped 0 templates. Replaced the prompt, skeleton or icon of: Lantern Recap.` and the row shows `## Decisions` with `{{decisions}}` again.
 - Step 9: the page banner reports that the template file was made with a newer version of Skilled Transcriber and the `Lantern Recap` row stays unchanged.
-- An exported file holds `"format": "muesli-templates"` and `"version": 2` around a `templates` list.
+- An exported file holds `"format": "transcriber-templates"` and `"version": 2` around a `templates` list.
 
 ### Evidence
 
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open the Desktop in Finder and check that `muesli-templates.json` exists and that step 6 chose that file.
+1. Open the Desktop in Finder and check that `transcriber-templates.json` exists and that step 6 chose that file.
 2. Quit and reopen Skilled Transcriber, open the **Templates** page and check whether the `Lantern Recap` row is still there.
 3. Export again and compare the count in the page banner with the rows in the list.
 
@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Desktop is not available for the export file.
-- Undo: click **Delete** on each `Lantern Recap` row and confirm. Remove `muesli-templates.json` and its copy from the Desktop in Finder.
+- Undo: click **Delete** on each `Lantern Recap` row and confirm. Remove `transcriber-templates.json` and its copy from the Desktop in Finder.
 
 ---
 

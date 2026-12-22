@@ -1,0 +1,1 @@
+../../../native/sources/native-app/design-system/organisms/editable-table.swift

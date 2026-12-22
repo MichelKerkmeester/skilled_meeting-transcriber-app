@@ -35,17 +35,17 @@ A person meets the result in meeting titles, the upcoming meetings list and save
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/calendar-monitor.swift` | Shared | line 85: CalendarMonitor reads events, attendees and available calendars |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Starts the monitor and refreshes calendar data on a change |
-| `muesli-native/sources/muesli-native-app/upcoming-meetings-window.swift` | Shared | `endDate` bounds the upcoming event query |
-| `muesli-native/sources/muesli-native-app/google-calendar-client.swift` | Shared | `UnifiedCalendarEvent` holds the event, occurrence and attendee values |
+| `native/sources/native-app/calendar-monitor.swift` | Shared | line 85: CalendarMonitor reads events, attendees and available calendars |
+| `native/sources/native-app/controller.swift` | Handler | Starts the monitor and refreshes calendar data on a change |
+| `native/sources/native-app/upcoming-meetings-window.swift` | Shared | `endDate` bounds the upcoming event query |
+| `native/sources/native-app/google-calendar-client.swift` | Shared | `UnifiedCalendarEvent` holds the event, occurrence and attendee values |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/calendar-monitor-lifecycle-tests.swift` | Automated test | Covers authorization, repeated starts and stops and stale callbacks |
-| `muesli-native/tests/muesli-tests/google-calendar-tests.swift` | Automated test | Covers the `findMeetingURL` extraction of meeting links |
+| `native/tests/transcriber-tests/calendar-monitor-lifecycle-tests.swift` | Automated test | Covers authorization, repeated starts and stops and stale callbacks |
+| `native/tests/transcriber-tests/google-calendar-tests.swift` | Automated test | Covers the `findMeetingURL` extraction of meeting links |
 
 ---
 

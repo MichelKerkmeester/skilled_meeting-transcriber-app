@@ -36,21 +36,21 @@ The Meetings page draws one browser for every place, described in [folder-browse
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 5254: createFolder inserts a folder row with an optional parent |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2526: createFolder makes a folder in the browsed place and starts its inline name field |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 895: folderSections lists the folders a meeting can move to and offers a new folder |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2644: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2406: sections groups a place's meetings by day, or by week and month inside a folder |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2535: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2579: MuesliListSectionHeader draws one section header per date group |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 5254: createFolder inserts a folder row with an optional parent |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2537: createFolder makes a folder in the browsed place and starts its inline name field |
+| `native/sources/native-app/controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 895: folderSections lists the folders a meeting can move to and offers a new folder |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2655: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2406: sections groups a place's meetings by day, or by week and month inside a folder |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2546: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2590: TranscriberListSectionHeader draws one section header per date group |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Covers folder creation, nesting, reparenting, deletion and meeting moves |
-| `muesli-native/tests/muesli-tests/meetings-folder-browser-tests.swift` | Automated test | Checks the merged columns for All meetings, Unfiled and a nested folder, the week and month groups inside a folder and the inline folder name commit and revert |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Covers folder creation, nesting, reparenting, deletion and meeting moves |
+| `native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | Automated test | Checks the merged columns for All meetings, Unfiled and a nested folder, the week and month groups inside a folder and the inline folder name commit and revert |
 
 ---
 

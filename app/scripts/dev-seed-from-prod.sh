@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 
-# Safely seed MuesliDev from production data without touching production files.
+# Safely seed TranscriberDev from production data without touching production files.
 #
 # Default behavior:
-# - Reads from ~/Library/Application Support/Muesli
-# - Writes to ~/Library/Application Support/MuesliDev
+# - Reads from ~/Library/Application Support/Skilled Transcriber
+# - Writes to ~/Library/Application Support/TranscriberDev
 # - Stages the current dev support dir first so unrelated dev-only files are preserved
-# - Overlays production muesli.db / sidecars and config.json into the staged temp directory
+# - Overlays production transcriber.db / sidecars and config.json into the staged temp directory
 # - Validates the staged files
 # - Backs up the current dev support dir
 # - Swaps the staged directory into place
@@ -19,12 +19,12 @@ set -euo pipefail
 # Usage:
 #   ./scripts/dev-seed-from-prod.sh
 #   ./scripts/dev-seed-from-prod.sh --db-only
-#   ./scripts/dev-seed-from-prod.sh --prod-dir "/path/to/Muesli" --dev-dir "/path/to/MuesliDev"
+#   ./scripts/dev-seed-from-prod.sh --prod-dir "/path/to/Skilled Transcriber" --dev-dir "/path/to/TranscriberDev"
 #   ./scripts/dev-seed-from-prod.sh --dry-run
 
 # 1. CONFIGURATION
-PROD_SUPPORT_DIR="${MUESLI_PROD_SUPPORT_DIR:-$HOME/Library/Application Support/Muesli}"
-DEV_SUPPORT_DIR="${MUESLI_DEV_SUPPORT_DIR:-$HOME/Library/Application Support/MuesliDev}"
+PROD_SUPPORT_DIR="${TRANSCRIBER_PROD_SUPPORT_DIR:-$HOME/Library/Application Support/Skilled Transcriber}"
+DEV_SUPPORT_DIR="${TRANSCRIBER_DEV_SUPPORT_DIR:-$HOME/Library/Application Support/TranscriberDev}"
 COPY_CONFIG=1
 DRY_RUN=0
 FORCE=0
@@ -34,14 +34,14 @@ SEEDED_DEV=0
 # 2. HELPERS
 usage() {
   cat <<'EOF'
-Safely seed MuesliDev from production data.
+Safely seed TranscriberDev from production data.
 
 Options:
   --prod-dir PATH   Override the production support directory.
   --dev-dir PATH    Override the dev support directory.
-  --db-only         Copy only muesli.db, not config.json.
+  --db-only         Copy only transcriber.db, not config.json.
   --dry-run         Print the planned actions without modifying files.
-  --force           Continue even if Muesli or MuesliDev appears to be running.
+  --force           Continue even if Skilled Transcriber or TranscriberDev appears to be running.
   --help            Show this help text.
 EOF
 }
@@ -76,7 +76,7 @@ require_safe_support_dir() {
 }
 
 running_processes() {
-  ps ax -o pid=,comm= | awk '$2 == "Muesli" || $2 == "MuesliDev" { print }'
+  ps ax -o pid=,comm= | awk '$2 == "Transcriber" || $2 == "TranscriberDev" { print }'
 }
 
 run_or_echo() {
@@ -162,19 +162,19 @@ require_safe_support_dir "Dev support directory" "$DEV_SUPPORT_DIR"
 [[ "$PROD_SUPPORT_DIR" != "$DEV_SUPPORT_DIR" ]] || die "Production and dev support directories must differ."
 
 # 5. STAGING
-PROD_DB="$PROD_SUPPORT_DIR/muesli.db"
-PROD_DB_SHM="$PROD_SUPPORT_DIR/muesli.db-shm"
-PROD_DB_WAL="$PROD_SUPPORT_DIR/muesli.db-wal"
+PROD_DB="$PROD_SUPPORT_DIR/transcriber.db"
+PROD_DB_SHM="$PROD_SUPPORT_DIR/transcriber.db-shm"
+PROD_DB_WAL="$PROD_SUPPORT_DIR/transcriber.db-wal"
 PROD_CONFIG="$PROD_SUPPORT_DIR/config.json"
 DEV_PARENT="$(dirname "$DEV_SUPPORT_DIR")"
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="${DEV_SUPPORT_DIR}.backup.${TIMESTAMP}"
 ROLLOVER_DIR="${DEV_SUPPORT_DIR}.swap.${TIMESTAMP}"
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  STAGE_DIR="${DEV_PARENT}/muesli-dev-seed-stage.${TIMESTAMP}"
+  STAGE_DIR="${DEV_PARENT}/transcriber-dev-seed-stage.${TIMESTAMP}"
 else
   mkdir -p "$DEV_PARENT"
-  STAGE_DIR="$(mktemp -d "${DEV_PARENT}/muesli-dev-seed-stage.XXXXXX")"
+  STAGE_DIR="$(mktemp -d "${DEV_PARENT}/transcriber-dev-seed-stage.XXXXXX")"
 fi
 
 # 6. CLEANUP
@@ -192,7 +192,7 @@ trap cleanup EXIT
 # 7. PREFLIGHT
 if [[ "$FORCE" -ne 1 ]]; then
   if running="$(running_processes)" && [[ -n "$running" ]]; then
-    printf 'Refusing to seed while Muesli or MuesliDev is running:\n%s\n' "$running" >&2
+    printf 'Refusing to seed while Skilled Transcriber or TranscriberDev is running:\n%s\n' "$running" >&2
     die "Quit both apps or rerun with --force."
   fi
 fi
@@ -214,12 +214,12 @@ run_or_echo mkdir -p "$STAGE_DIR"
 if [[ -d "$DEV_SUPPORT_DIR" ]]; then
   run_or_echo ditto "$DEV_SUPPORT_DIR" "$STAGE_DIR"
 fi
-run_or_echo ditto "$PROD_DB" "$STAGE_DIR/muesli.db"
+run_or_echo ditto "$PROD_DB" "$STAGE_DIR/transcriber.db"
 if [[ -f "$PROD_DB_SHM" ]]; then
-  run_or_echo ditto "$PROD_DB_SHM" "$STAGE_DIR/muesli.db-shm"
+  run_or_echo ditto "$PROD_DB_SHM" "$STAGE_DIR/transcriber.db-shm"
 fi
 if [[ -f "$PROD_DB_WAL" ]]; then
-  run_or_echo ditto "$PROD_DB_WAL" "$STAGE_DIR/muesli.db-wal"
+  run_or_echo ditto "$PROD_DB_WAL" "$STAGE_DIR/transcriber.db-wal"
 fi
 if [[ "$COPY_CONFIG" -eq 1 ]]; then
   run_or_echo ditto "$PROD_CONFIG" "$STAGE_DIR/config.json"
@@ -227,7 +227,7 @@ fi
 
 # 9. VALIDATION
 if [[ "$DRY_RUN" -eq 0 ]]; then
-  validate_sqlite_db "$STAGE_DIR/muesli.db"
+  validate_sqlite_db "$STAGE_DIR/transcriber.db"
   if [[ -f "$STAGE_DIR/config.json" ]]; then
     validate_json_file "$STAGE_DIR/config.json"
   fi

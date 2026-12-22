@@ -19,7 +19,7 @@ This scenario checks the menu bar tree the app installs: the application menu th
 Needs: none
 
 Preconditions:
-- Muesli is installed and open, and setup is finished, so the dashboard opens in place of the setup window.
+- Skilled Transcriber is installed and open, and setup is finished, so the dashboard opens in place of the setup window.
 - No meeting is recording.
 - Note the sidebar page that is selected now, so that Undo can return to it.
 
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click the muesli window once so it is frontmost, then open the menu again.
+1. Click the Skilled Transcriber window once so it is frontmost, then open the menu again.
 2. Check that setup is finished, because an unfinished setup opens the setup window in place of the dashboard.
 3. Check whether a meeting is recording, because the meeting commands stay greyed while none records.
 

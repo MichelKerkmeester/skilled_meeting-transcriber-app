@@ -19,14 +19,14 @@ This scenario checks that the sidebar rows can be reordered and that the new ord
 Needs: none
 
 Preconditions:
-- muesli is open and the dashboard window is in front.
+- Skilled Transcriber is open and the dashboard window is in front.
 - The sidebar is expanded, not the narrow icon rail.
 - **Open dashboard on launch** is on, so the window returns after a relaunch.
 
 - Feature ID: MUE-187
 - Feature Name: Reorder sidebar items
 - Scenario Objective: Moving **Insights** up with the row menu puts it above **Dictations** and the new order survives a quit and a relaunch.
-- Exact Prompt: `I want to put the Insights row higher in the sidebar and have it stay there after I restart muesli.`
+- Exact Prompt: `I want to put the Insights row higher in the sidebar and have it stay there after I restart Skilled Transcriber.`
 
 ### Exact Command Sequence
 
@@ -34,7 +34,7 @@ Preconditions:
 2. Choose **Move up**.
 3. Click the menu bar icon.
 4. Choose **Quit**.
-5. Open muesli again from the Applications folder.
+5. Open Skilled Transcriber again from the Applications folder.
 6. Note where **Insights** sits in the list.
 7. Right-click **Insights**.
 8. Choose **Move down**.
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Right-click another row and check **Move up** and **Move down** appear there too.
-2. Quit and open muesli once more, then check the order again.
+2. Quit and open Skilled Transcriber once more, then check the order again.
 3. Check **Open dashboard on launch** is on, so the sidebar is on screen after the relaunch.
 
 ---

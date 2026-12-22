@@ -2,7 +2,7 @@
 
 A date entry control with its own calendar panel, month header, weekday row, day cells and a typed date entry. Tier 1, a single component backed by a tested date picker model. Follows Untitled UI's Date picker and React Aria's DateField.
 
-**Anatomy.** Slots: date text, calendar button, month header, weekday row, day cell and date entry. The panel opens under the field and uses the same Menu panel surface. `MuesliDatePickerModel` and `MuesliCalendarLogic` hold month math and parsing.
+**Anatomy.** Slots: date text, calendar button, month header, weekday row, day cell and date entry. The panel opens under the field and uses the same Menu panel surface. `TranscriberDatePickerModel` and `TranscriberCalendarLogic` hold month math and parsing.
 
 **Variants and sizes.** No variant axis. The field accepts a date range and locale rules. Typed entry validates and reports an error under the field.
 
@@ -13,9 +13,9 @@ A date entry control with its own calendar panel, month header, weekday row, day
 **Usage.**
 
 - Use it for date range filters in the Chat scope picker and any form date.
-- Use `MuesliPopUpButton` for a closed list of options.
+- Use `TranscriberPopUpButton` for a closed list of options.
 
-Swift: `MuesliDateField(...)` and `MuesliDatePickerModel` in `muesli-date-field.swift`.
+Swift: `TranscriberDateField(...)` and `TranscriberDatePickerModel` in `date-field.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliDateField(...)` and `MuesliDatePickerModel` in `muesli-date-field.
 
 ## Source
 
-- [`muesli-date-field.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift)
+- [`date-field.swift`](../../../native/sources/native-app/design-system/organisms/date-field.swift)

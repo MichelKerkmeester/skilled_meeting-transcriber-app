@@ -12,11 +12,11 @@ The pinned line above the model picker results: the model the surface uses now s
 
 **Usage.**
 
-- Use it in the `header` slot of `MuesliMenuTrigger` for the chat model picker, above the grouped model rows.
-- Use `MuesliActionSection` titles for provider group headings and keep this header for the current model only.
+- Use it in the `header` slot of `TranscriberMenuTrigger` for the chat model picker, above the grouped model rows.
+- Use `TranscriberActionSection` titles for provider group headings and keep this header for the current model only.
 - Do not add a page-local copy of the pinned header, and do not place a menu row in it.
 
-Swift: `MuesliModelPickerHeader(label:name:)` in `design-system/molecules/muesli-model-picker-header.swift`.
+Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/model-picker-header.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliModelPickerHeader(label:name:)` in `design-system/molecules/muesli
 
 ## Source
 
-- [`muesli-model-picker-header.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-model-picker-header.swift)
+- [`model-picker-header.swift`](../../../native/sources/native-app/design-system/molecules/model-picker-header.swift)

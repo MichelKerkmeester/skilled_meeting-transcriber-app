@@ -19,16 +19,16 @@ This scenario checks that the words Quill heard appear under the indicator while
 Needs: model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A Gemma 4 model is downloaded on the **Models** page and a dictation model is downloaded and selected.
 - **Rewrite selected text** is on in the **Quill** section of **Settings** under **Experimental**.
-- **Microphone** and **Accessibility** are granted for Muesli in System Settings.
+- **Microphone** and **Accessibility** are granted for Skilled Transcriber in System Settings.
 - TextEdit holds no document with unsaved work.
 
 - Feature ID: MUE-160
 - Feature Name: Quill instruction preview
 - Scenario Objective: The spoken instruction appears under the indicator before the result and the rewrite then lands in the highlighted sentence, so the display never blocks or replaces the edit.
-- Exact Prompt: `I want to see what muesli heard while it is still working on my spoken request.`
+- Exact Prompt: `I want to see what Skilled Transcriber heard while it is still working on my spoken request.`
 
 ### Exact Command Sequence
 

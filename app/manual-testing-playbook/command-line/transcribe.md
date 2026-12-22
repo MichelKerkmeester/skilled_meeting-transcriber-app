@@ -19,11 +19,11 @@ This scenario checks that the command turns the fixture audio file into a transc
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
-- The Muesli sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
-- `muesli-cli` runs in Terminal.
-- The fixture script is recorded outside Muesli and saved as `lantern-orchard.m4a` on the Desktop.
+- `transcriber-cli` runs in Terminal.
+- The fixture script is recorded outside Skilled Transcriber and saved as `lantern-orchard.m4a` on the Desktop.
 - **Parakeet Unified** is downloaded on the **Models** page.
 - No meeting titled `Lantern Orchard CLI import` is in the library.
 
@@ -35,12 +35,12 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Terminal.
-2. Run `muesli-cli transcribe ~/Desktop/lantern-orchard.m4a`.
-3. Run `muesli-cli transcribe ~/Desktop/lantern-orchard.m4a --format json --save-meeting --title "Lantern Orchard CLI import"`.
-4. Click **Meetings** in Muesli and open the meeting titled `Lantern Orchard CLI import`.
+2. Run `transcriber-cli transcribe ~/Desktop/lantern-orchard.m4a`.
+3. Run `transcriber-cli transcribe ~/Desktop/lantern-orchard.m4a --format json --save-meeting --title "Lantern Orchard CLI import"`.
+4. Click **Meetings** in Skilled Transcriber and open the meeting titled `Lantern Orchard CLI import`.
 5. Click **Transcript** above the text.
-6. Run `muesli-cli meetings list --limit 50`.
-7. Run `muesli-cli transcribe ~/Desktop/lantern-orchard.m4a --format markdown --output ~/Desktop/lantern-orchard.md --title "Lantern Orchard CLI import"`.
+6. Run `transcriber-cli meetings list --limit 50`.
+7. Run `transcriber-cli transcribe ~/Desktop/lantern-orchard.m4a --format markdown --output ~/Desktop/lantern-orchard.md --title "Lantern Orchard CLI import"`.
 8. Open `lantern-orchard.md` on the Desktop in a text editor.
 
 ### Expected Signals
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Play `lantern-orchard.m4a` and confirm the fixture speech is audible.
-2. Run `muesli-cli info` and confirm `databaseExists` is `true`.
+2. Run `transcriber-cli info` and confirm `databaseExists` is `true`.
 3. On the **Models** page confirm **Parakeet Unified** shows **Downloaded** or **Active**.
 
 ---

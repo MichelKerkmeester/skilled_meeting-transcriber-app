@@ -19,7 +19,7 @@ This scenario checks that Command-N on the **Meetings** list starts a meeting re
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and chosen under **Final transcript** in the **Meetings** pane of Settings.
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording and no meeting is being prepared.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Muesli, click **Meetings** in the sidebar and check that the scope menu reads **All meetings**.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar and check that the scope menu reads **All meetings**.
 2. Press Command-K and check that **New meeting** carries the Command-N key cap. Press Escape, then press Command-N.
 3. In a window narrower than about 880 points click **Live**, or in a wider window read the live transcript beside the notes.
 4. Read the first two lines of the fixture script aloud at a normal pace.

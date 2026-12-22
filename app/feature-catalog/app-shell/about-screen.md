@@ -36,11 +36,11 @@ The "Spread the word" group appears only when `completedWordMilestone` returns a
 
 The "Data" group prints the folder from `AppIdentity.supportDirectoryURL` under "App data directory". The "Open" button reveals that folder in Finder.
 
-The "Licenses" group shows the app's Apache License 2.0 with Copyright (c) 2026 Michel Kerkmeester, the upstream credit "Based on Muesli by Pranav Hari, MIT" with Copyright (c) 2026 Pranav Hari, a "View notices" button on the "Third-party notices" row and a "View terms" button on the "Model terms" row. Each button sets `noticesFocus`, which presents the `AboutNoticesView` sheet: "View notices" opens it at the top and "View terms" opens it scrolled to the model terms.
+The "Licenses" group shows the app's Apache License 2.0 with Copyright (c) 2026 Michel Kerkmeester, the upstream credit "Based on work by Pranav Hari, MIT" with Copyright (c) 2026 Pranav Hari, a "View notices" button on the "Third-party notices" row and a "View terms" button on the "Model terms" row. Each button sets `noticesFocus`, which presents the `AboutNoticesView` sheet: "View notices" opens it at the top and "View terms" opens it scrolled to the model terms.
 
-`AboutNoticesView` is titled "All notices" and opens with the `noticeIntro` sentence. It shows the app's Apache License 2.0 notice and the upstream Muesli MIT license text, then the "Third-party notices" section with one row for every `AboutAcknowledgements.acknowledgements` entry with its name, license, copyright and summary, read by VoiceOver as one stop. An entry with a `noticePath` prints that path and an entry with `bundledNotices` offers a disclosure group with the bundled license text. The sheet reads those texts from `Bundle.module` once when it appears, not while it draws. Escape or "Done" closes it. Its "Model terms" section lists `AboutAcknowledgements.modelTerms` with an "Open" button for each terms URL. The sheet states that downloaded models keep their own terms and names MedASR, Phonon-2.5, Parakeet Redux and LocalVQE.
+`AboutNoticesView` is titled "All notices" and opens with the `noticeIntro` sentence. It shows the app's Apache License 2.0 notice and the upstream MIT license text, then the "Third-party notices" section with one row for every `AboutAcknowledgements.acknowledgements` entry with its name, license, copyright and summary, read by VoiceOver as one stop. An entry with a `noticePath` prints that path and an entry with `bundledNotices` offers a disclosure group with the bundled license text. The sheet reads those texts from `Bundle.module` once when it appears, not while it draws. Escape or "Done" closes it. Its "Model terms" section lists `AboutAcknowledgements.modelTerms` with an "Open" button for each terms URL. The sheet states that downloaded models keep their own terms and names MedASR, Phonon-2.5, Parakeet Redux and LocalVQE.
 
-The "Acknowledgements" group lists `AboutAcknowledgements.aboutPageSections()` under the headings "Vendored and adapted source", "Swift packages", "Models" and "Fonts and assets". It skips the app and upstream Muesli entries the "Licenses" group already shows. Swift packages draw as one-line rows with the license on the right; the other entries show a name, a summary and their license and copyright line. `AboutAcknowledgements` is the single acknowledgements source and keeps one `packageIdentity` per `Package.resolved` pin.
+The "Acknowledgements" group lists `AboutAcknowledgements.aboutPageSections()` under the headings "Vendored and adapted source", "Swift packages", "Models" and "Fonts and assets". It skips the app and the upstream project entries the "Licenses" group already shows. Swift packages draw as one-line rows with the license on the right; the other entries show a name, a summary and their license and copyright line. `AboutAcknowledgements` is the single acknowledgements source and keeps one `packageIdentity` per `Package.resolved` pin.
 
 ---
 
@@ -50,23 +50,23 @@ The "Acknowledgements" group lists `AboutAcknowledgements.aboutPageSections()` u
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/about-view.swift` | Handler | line 8: AboutView builds the groups, rows and buttons of the "About" page |
-| `muesli-native/sources/muesli-native-app/about-acknowledgements.swift` | Shared | line 96: AboutAcknowledgements holds the app and upstream licenses, acknowledgements, model terms and notice text loader |
-| `muesli-native/sources/muesli-native-app/about-acknowledgements.swift` | Handler | line 867: AboutNoticesView builds the full notices and model terms sheet |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Shows the page for the sidebar item and passes the callbacks |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `openManualDiagnosticReport` and `setAutomaticDiagnosticIssuePrompts` change the report state and the config |
-| `muesli-native/sources/muesli-native-app/diagnostic-incident-reporter.swift` | Shared | `recordManualReport` builds the manual incident and stores it on the app state |
-| `muesli-native/sources/muesli-native-app/contribution-milestone-prompt.swift` | Shared | `completedWordMilestone` decides whether the share group appears |
-| `muesli-native/sources/muesli-native-app/app-identity.swift` | Shared | `supportDirectoryURL` supplies the folder shown in the "Data" group |
+| `native/sources/native-app/about-view.swift` | Handler | line 8: AboutView builds the groups, rows and buttons of the "About" page |
+| `native/sources/native-app/about-acknowledgements.swift` | Shared | line 96: AboutAcknowledgements holds the app and upstream licenses, acknowledgements, model terms and notice text loader |
+| `native/sources/native-app/about-acknowledgements.swift` | Handler | line 867: AboutNoticesView builds the full notices and model terms sheet |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the page for the sidebar item and passes the callbacks |
+| `native/sources/native-app/controller.swift` | Handler | `openManualDiagnosticReport` and `setAutomaticDiagnosticIssuePrompts` change the report state and the config |
+| `native/sources/native-app/diagnostic-incident-reporter.swift` | Shared | `recordManualReport` builds the manual incident and stores it on the app state |
+| `native/sources/native-app/contribution-milestone-prompt.swift` | Shared | `completedWordMilestone` decides whether the share group appears |
+| `native/sources/native-app/app-identity.swift` | Shared | `supportDirectoryURL` supplies the folder shown in the "Data" group |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/update-failure-guidance-tests.swift` | Automated test | Reads the About view source and expects the menu bar guidance text and no in-app install controls |
-| `muesli-native/tests/muesli-tests/fork-branding-tests.swift` | Automated test | Checks the visible Skilled Transcriber copy and the upstream credit |
-| `muesli-native/tests/muesli-tests/about-tagline-tests.swift` | Automated test | Pins the About tagline to the picked public tagline and the page header subtitle |
-| `muesli-native/tests/muesli-tests/about-acknowledgements-tests.swift` | Automated test | Checks the acknowledgements model against `Package.resolved` and bundled license files, the model terms entry points and the About notices sheet wiring |
+| `native/tests/transcriber-tests/update-failure-guidance-tests.swift` | Automated test | Reads the About view source and expects the menu bar guidance text and no in-app install controls |
+| `native/tests/transcriber-tests/branding-tests.swift` | Automated test | Checks the visible Skilled Transcriber copy and the upstream credit |
+| `native/tests/transcriber-tests/about-tagline-tests.swift` | Automated test | Pins the About tagline to the picked public tagline and the page header subtitle |
+| `native/tests/transcriber-tests/about-acknowledgements-tests.swift` | Automated test | Checks the acknowledgements model against `Package.resolved` and bundled license files, the model terms entry points and the About notices sheet wiring |
 
 ---
 

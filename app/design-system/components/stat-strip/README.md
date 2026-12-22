@@ -13,10 +13,10 @@ One raised card of totals: four equal cells with a label, a large tabular value 
 **Usage.**
 
 - Use it for the period totals and the lifetime All time row on Insights.
-- Use `MuesliCard` for a free-form panel and `MuesliListRow` for a ranked breakdown.
+- Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
 - Pass formatted values and captions from the page's logic rather than formatting inside the strip.
 
-Swift: `MuesliStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `design-system/molecules/muesli-stat-strip.swift`.
+Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `design-system/molecules/stat-strip.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)
 
 ## Source
 
-- [`muesli-stat-strip.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stat-strip.swift)
+- [`stat-strip.swift`](../../../native/sources/native-app/design-system/molecules/stat-strip.swift)

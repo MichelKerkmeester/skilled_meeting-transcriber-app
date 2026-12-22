@@ -39,16 +39,16 @@ Below those rows sit the "Recent dictations", "Dictation model", "Cleanup model"
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 44: StatusBarController owns the status item and rebuilds the menu each time it opens |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Implements the dashboard, recording, model and settings actions that the menu items call |
-| `muesli-native/sources/muesli-native-app/menu-bar-icon-renderer.swift` | Shared | Draws the status item image and builds the status title |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Stores the `showHotkeyInMenuBar` and `showNextMeetingInMenuBar` preferences |
+| `native/sources/native-app/status-bar-controller.swift` | Handler | line 44: StatusBarController owns the status item and rebuilds the menu each time it opens |
+| `native/sources/native-app/controller.swift` | Handler | Implements the dashboard, recording, model and settings actions that the menu items call |
+| `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | Draws the status item image and builds the status title |
+| `native/sources/native-app/models.swift` | Shared | Stores the `showHotkeyInMenuBar` and `showNextMeetingInMenuBar` preferences |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/qol-tests.swift` | Automated test | Checks the `showHotkeyInMenuBar` default and its JSON round trip |
+| `native/tests/transcriber-tests/qol-tests.swift` | Automated test | Checks the `showHotkeyInMenuBar` default and its JSON round trip |
 
 ---
 

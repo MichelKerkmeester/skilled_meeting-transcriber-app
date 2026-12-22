@@ -1,17 +1,19 @@
 ---
-title: "Muesli App: Manual Testing Playbook"
-description: "Hand-run scenarios for the Muesli app: the run rules, the invented fixtures and an index of one scenario per feature of the catalog."
+title: "Skilled Transcriber App: Manual Testing Playbook"
+description: "Hand-run scenarios for the Skilled Transcriber app: the run rules, the invented fixtures and an index of one scenario per feature of the catalog."
 version: 1.0.0.0
 ---
 
-# Muesli App: Manual Testing Playbook
+# Skilled Transcriber App: Manual Testing Playbook
 
-This playbook checks the installed Muesli app by hand. It holds one scenario for each entry of the [feature catalog](../feature-catalog/feature-catalog.md). This root file holds the run rules, the fixtures and the index. Each scenario file holds the preconditions, the steps, the expected signals and the pass or fail rule.
+This playbook covers the native app. See the [agent skill testing playbook](../../sk-cli--skilled-transcriber/manual-testing-playbook/manual-testing-playbook.md).
+
+This playbook checks the installed Skilled Transcriber app by hand. It holds one scenario for each entry of the [feature catalog](../feature-catalog/feature-catalog.md). This root file holds the run rules, the fixtures and the index. Each scenario file holds the preconditions, the steps, the expected signals and the pass or fail rule.
 
 ### Result persistence
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and its reason are saved under `benchmark/reports/<YYYY-MM-DD>--muesli-app--<variant>/` at the repository root. Write one `verdicts.csv` per run folder with the header `scenario_id,verdict,reason,evidence`. Write the file by hand, since the playbook recorder script does not write to that folder.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and its reason are saved under `benchmark/reports/<YYYY-MM-DD>--transcriber-app--<variant>/` at the repository root. Write one `verdicts.csv` per run folder with the header `scenario_id,verdict,reason,evidence`. Write the file by hand, since the playbook recorder script does not write to that folder.
 
 A record holds the scenario id, the verdict and one line of reason. It holds no transcript, no note text, no name and no key.
 
@@ -19,7 +21,7 @@ A record holds the scenario id, the verdict and one line of reason. It holds no 
 
 ## 1. OVERVIEW
 
-A scenario starts from a request a person would make. You follow its steps in the app, or with one `muesli-cli` command, and judge what you see. A scenario passes only when every expected signal shows.
+A scenario starts from a request a person would make. You follow its steps in the app, or with one `transcriber-cli` command, and judge what you see. A scenario passes only when every expected signal shows.
 
 Each scenario states what it needs in its `Needs:` line:
 
@@ -28,23 +30,23 @@ Each scenario states what it needs in its `Needs:` line:
 | `none` | Only the installed app |
 | `recording` | A recording of your own, made from the fixtures below |
 | `calendar-event` | The fixture calendar event |
-| `network-backend` | A transcription, summary or chat backend that is reached over the network and set up in Muesli |
+| `network-backend` | A transcription, summary or chat backend that is reached over the network and set up in Skilled Transcriber |
 | `api-key` | A key for a hosted service, which may cost money |
 | `model-download` | A model download, which takes disk space and time |
 | `permission` | A macOS permission that the preconditions name |
 
 ### Layout and contract adaptation
 
-This playbook keeps the Feature Catalog split-document layout: this root file plus one scenario file per feature catalog entry under the category folders. The per-feature files keep the bullet contract for the scenario fields and the named headings of the test execution section instead of the playbook template's 9-column row. This is an accepted adaptation of the template's root section 7 and per-feature scenario table. `app/fork/conversion/check_playbook_scenarios.py` stays the validator. The template's wave-planning section is omitted because one operator runs one scenario at a time; this playbook's section 6 holds the fixtures.
+This playbook keeps the Feature Catalog split-document layout: this root file plus one scenario file per feature catalog entry under the category folders. The per-feature files keep the bullet contract for the scenario fields and the named headings of the test execution section instead of the playbook template's 9-column row. This is an accepted adaptation of the template's root section 7 and per-feature scenario table. `scripts/checks/check_playbook_scenarios.py` stays the validator. The template's wave-planning section is omitted because one operator runs one scenario at a time; this playbook's section 6 holds the fixtures.
 
 ---
 
 ## 2. GLOBAL PRECONDITIONS
 
-1. Muesli is installed in the Applications folder and open.
-2. Command line steps use the tool inside the app: `/Applications/Skilled Transcriber.app/Contents/MacOS/muesli-cli`. Where a step says `muesli-cli`, run that file.
+1. Skilled Transcriber is installed in the Applications folder and open.
+2. Command line steps use the tool inside the app: `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`. Where a step says `transcriber-cli`, run that file.
 3. Scenarios use only the fixtures below. Never use a meeting, a dictation or a word that is already yours.
-4. A step is an action in the app or one `muesli-cli` command. No step reads or writes the app's files by hand. The one exception is a setup step that makes a new temporary folder with `mktemp -d` and writes only inside it, because a scenario that needs a broken or empty settings file must never use the real one.
+4. A step is an action in the app or one `transcriber-cli` command. No step reads or writes the app's files by hand. The one exception is a setup step that makes a new temporary folder with `mktemp -d` and writes only inside it, because a scenario that needs a broken or empty settings file must never use the real one.
 5. A scenario that changes or deletes something does it to its own fixture data and ends with an undo line when one exists. Read the preconditions and the undo line before the first step.
 6. Note the value of a setting before you change it, and set it back when the scenario ends.
 7. A meeting recording needs both Microphone and System Audio access, shown under **Settings**, **General**, **Permissions**. The app does not start a meeting without them.
@@ -123,15 +125,15 @@ Read it aloud at a normal pace. It takes about 90 seconds. Part A is Captain Tea
 
 ### Fixture Recording
 
-A fixture recording is a meeting you record in Muesli while you read the fixture script. When a scenario says to use the fixture recording, an earlier fixture recording that is still in the library also counts. It is a real entry in the library, so a post-meeting hook or an automatic export that you have turned on acts on it too. Delete it when your run is over.
+A fixture recording is a meeting you record in Skilled Transcriber while you read the fixture script. When a scenario says to use the fixture recording, an earlier fixture recording that is still in the library also counts. It is a real entry in the library, so a post-meeting hook or an automatic export that you have turned on acts on it too. Delete it when your run is over.
 
 ### Fixture Audio File
 
-A fixture audio file is the fixture script recorded outside Muesli, for example with Voice Memos or QuickTime Player, and saved as an audio file in a folder you choose. A scenario about recognising voices needs part A and part B read by two different people.
+A fixture audio file is the fixture script recorded outside Skilled Transcriber, for example with Voice Memos or QuickTime Player, and saved as an audio file in a folder you choose. A scenario about recognising voices needs part A and part B read by two different people.
 
 ### Fixture Calendar Event
 
-Create it in the calendar that Muesli reads:
+Create it in the calendar that Skilled Transcriber reads:
 
 - Title: `Lantern Orchard check-in`
 - Start: five minutes after you create it. A scenario may name another start.
@@ -263,7 +265,7 @@ Desired user-visible outcome: The transcript lands at the cursor and Command-V s
 A recorded Command and V chord replaces the automatic paste shortcut and a dictated word still lands in the document.
 
 #### Scenario Contract
-Prompt: `I want muesli to paste with a shortcut I record myself.`
+Prompt: `I want Skilled Transcriber to paste with a shortcut I record myself.`
 
 Needs: model-download, permission
 
@@ -359,7 +361,7 @@ Desired user-visible outcome: The Mac's speakers are silent for the length of th
 With App context on, a dictation into TextEdit stores TextEdit and the line typed before the cursor as its app context.
 
 #### Scenario Contract
-Prompt: `I want muesli to use the text already on screen in the app I am dictating into.`
+Prompt: `I want Skilled Transcriber to use the text already on screen in the app I am dictating into.`
 
 Needs: recording, model-download, permission
 
@@ -423,7 +425,7 @@ Desired user-visible outcome: The spoken words appear in TextEdit while Wi-Fi is
 The button records a note, reads **Stop Voice Note** while it runs and leaves one transcript row under **Today**.
 
 #### Scenario Contract
-Prompt: `I want to say a quick note out loud and have muesli keep the words for me.`
+Prompt: `I want to say a quick note out loud and have Skilled Transcriber keep the words for me.`
 
 Needs: recording, model-download, permission
 
@@ -459,7 +461,7 @@ Desired user-visible outcome: The chosen device stays on the row after a restart
 The category control switches the model list and a delete action asks for confirmation before it removes a downloaded model.
 
 #### Scenario Contract
-Prompt: `I want to see the models muesli offers, find one, and check what I can do with each from the list.`
+Prompt: `I want to see the models Skilled Transcriber offers, find one, and check what I can do with each from the list.`
 
 Needs: model-download
 
@@ -491,7 +493,7 @@ Desired user-visible outcome: The download shows live progress, stops on **Pause
 The terms alert shows the agreement, records nothing on **Cancel**, starts the download after **Agree & Continue** and leaves the card offering a selection action.
 
 #### Scenario Contract
-Prompt: `I want to download MedASR and see the terms muesli asks me to accept before it starts.`
+Prompt: `I want to download MedASR and see the terms Skilled Transcriber asks me to accept before it starts.`
 
 Needs: model-download
 
@@ -799,7 +801,7 @@ Desired user-visible outcome: The transcript holds a line with `four hundred and
 The General pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
 
 #### Scenario Contract
-Prompt: `I want to check that muesli has system audio access and that my meeting records what another app plays.`
+Prompt: `I want to check that Skilled Transcriber has system audio access and that my meeting records what another app plays.`
 
 Needs: recording, model-download, permission
 
@@ -991,7 +993,7 @@ Desired user-visible outcome: The meeting reaches **Completed**, the transcript 
 With the asking value set, the end of a meeting shows **Keep meeting audio?** and **Keep Audio** leaves a playable recording on the meeting.
 
 #### Scenario Contract
-Prompt: `I want muesli to ask me at the end of a meeting whether it should keep the audio.`
+Prompt: `I want Skilled Transcriber to ask me at the end of a meeting whether it should keep the audio.`
 
 Needs: recording, model-download, permission
 
@@ -1135,7 +1137,7 @@ Desired user-visible outcome: The silent microphone banner appears while your vo
 The first imported meeting keeps one voice sample for each named speaker and a second import of the same file with the switch off adds no sample.
 
 #### Scenario Contract
-Prompt: `I want muesli to remember the voices of my meetings so it can recognize the people who spoke later.`
+Prompt: `I want Skilled Transcriber to remember the voices of my meetings so it can recognize the people who spoke later.`
 
 Needs: recording, model-download
 
@@ -1151,7 +1153,7 @@ Desired user-visible outcome: The first import keeps one voice sample for each n
 The second import of the same audio file carries `Captain Teasel` on the label of the voice that the first import taught.
 
 #### Scenario Contract
-Prompt: `I want muesli to put a person's name on the speaker label when it hears that voice again.`
+Prompt: `I want Skilled Transcriber to put a person's name on the speaker label when it hears that voice again.`
 
 Needs: model-download
 
@@ -1203,7 +1205,7 @@ Desired user-visible outcome: No **Meeting detected** card appears and the menu 
 A meeting page in the front browser window is reported as a detected meeting, while an empty page in the same window is not.
 
 #### Scenario Contract
-Prompt: `I keep my calls in a browser tab and I want muesli to notice the call by itself.`
+Prompt: `I keep my calls in a browser tab and I want Skilled Transcriber to notice the call by itself.`
 
 Needs: permission
 
@@ -1219,7 +1221,7 @@ Desired user-visible outcome: The empty page produces no card and the fixture me
 A running camera plus a near calendar event is reported as a detected meeting, while the same calendar event without the camera is not.
 
 #### Scenario Contract
-Prompt: `I want muesli to notice a video call from my camera and a near calendar event.`
+Prompt: `I want Skilled Transcriber to notice a video call from my camera and a near calendar event.`
 
 Needs: calendar-event, permission
 
@@ -1235,7 +1237,7 @@ Desired user-visible outcome: No card appears while only the calendar event is n
 A microphone that runs alone stays quiet and the same microphone activity with a calendar event about to start produces the detected meeting card.
 
 #### Scenario Contract
-Prompt: `I talk in another app and I want muesli to tell me when that talk is a meeting.`
+Prompt: `I talk in another app and I want Skilled Transcriber to tell me when that talk is a meeting.`
 
 Needs: calendar-event, permission
 
@@ -1251,7 +1253,7 @@ Desired user-visible outcome: No card appears while only the microphone runs and
 The detected meeting card carries the name of the desktop app that holds the microphone.
 
 #### Scenario Contract
-Prompt: `I want muesli to name the app I am calling from, not just say that a call is going on.`
+Prompt: `I want Skilled Transcriber to name the app I am calling from, not just say that a call is going on.`
 
 Needs: permission
 
@@ -1267,7 +1269,7 @@ Desired user-visible outcome: The card names the app that holds the microphone.
 The detected meeting card names the platform, holds while the pointer rests on it and starts a meeting recording from its button.
 
 #### Scenario Contract
-Prompt: `I want to see what muesli offers when it notices a call by itself.`
+Prompt: `I want to see what Skilled Transcriber offers when it notices a call by itself.`
 
 Needs: recording, model-download, permission
 
@@ -1299,7 +1301,7 @@ Desired user-visible outcome: The muted app list hides with the switch off and n
 A meeting in a muted app raises no prompt and the same meeting raises the prompt after the app is unmuted.
 
 #### Scenario Contract
-Prompt: `I want muesli to stop asking me about calls in an app I have muted and to ask again when I unmute it.`
+Prompt: `I want Skilled Transcriber to stop asking me about calls in an app I have muted and to ask again when I unmute it.`
 
 Needs: permission
 
@@ -1331,7 +1333,7 @@ Desired user-visible outcome: No prompt appears, the banner above the meeting li
 With the switch on, losing the meeting tab raises the **Meeting signal lost** prompt and **Stop Transcribing** ends the recording.
 
 #### Scenario Contract
-Prompt: `I want muesli to notice when my call ends and offer to stop the recording.`
+Prompt: `I want Skilled Transcriber to notice when my call ends and offer to stop the recording.`
 
 Needs: recording, permission
 
@@ -1347,7 +1349,7 @@ Desired user-visible outcome: The switch stays on, the command lists the meeting
 A reliable source stops at once with Undo, an unreliable source counts down with Keep recording and Stop now, and the diagnostic command prints the signals before and after a call.
 
 #### Scenario Contract
-Prompt: `I want muesli to stop each call when its own source says the call ended and show me the signals it read.`
+Prompt: `I want Skilled Transcriber to stop each call when its own source says the call ended and show me the signals it read.`
 
 Needs: recording, permission
 
@@ -1360,10 +1362,10 @@ Desired user-visible outcome: The diagnostic output names the signal groups with
 ### MUE-068 | Calendar monitoring
 
 #### Description
-An event created, renamed and deleted in Apple Calendar appears, changes and leaves the upcoming list while muesli stays open.
+An event created, renamed and deleted in Apple Calendar appears, changes and leaves the upcoming list while Skilled Transcriber stays open.
 
 #### Scenario Contract
-Prompt: `I want to see a meeting I just added to my calendar in muesli without restarting it.`
+Prompt: `I want to see a meeting I just added to my calendar in Skilled Transcriber without restarting it.`
 
 Needs: calendar-event, permission
 
@@ -1379,7 +1381,7 @@ Desired user-visible outcome: The new event shows in **Coming Up**, its new titl
 The row shows **Granted** with access, turns to **Open Settings** without access, opens the right system pane and returns to **Granted** after access comes back.
 
 #### Scenario Contract
-Prompt: `I want to see whether muesli can read my calendar and get to the setting that controls it.`
+Prompt: `I want to see whether Skilled Transcriber can read my calendar and get to the setting that controls it.`
 
 Needs: permission
 
@@ -1411,7 +1413,7 @@ Desired user-visible outcome: The fixture event leaves the meeting list once its
 An event set for tomorrow is absent under **Today only**, appears under **Three days** and is absent again once the value returns.
 
 #### Scenario Contract
-Prompt: `I want to see how far ahead muesli lists my meetings and change that range.`
+Prompt: `I want to see how far ahead Skilled Transcriber lists my meetings and change that range.`
 
 Needs: calendar-event, permission
 
@@ -1427,7 +1429,7 @@ Desired user-visible outcome: The event set for tomorrow is missing under **Toda
 A panel titled **Upcoming meeting** appears before the fixture event starts once **Reminder timing** is set to `3 minutes before`.
 
 #### Scenario Contract
-Prompt: `I want muesli to remind me a few minutes before a calendar meeting starts.`
+Prompt: `I want Skilled Transcriber to remind me a few minutes before a calendar meeting starts.`
 
 Needs: calendar-event, permission
 
@@ -1443,7 +1445,7 @@ Desired user-visible outcome: The panel titled **Upcoming meeting** appears one 
 Turning on **Auto-record calendar meetings** starts a meeting recording for the fixture event that began three minutes earlier, with no confirmation panel in the way.
 
 #### Scenario Contract
-Prompt: `I want muesli to start recording a calendar meeting by itself even when I open the app a few minutes late.`
+Prompt: `I want Skilled Transcriber to start recording a calendar meeting by itself even when I open the app a few minutes late.`
 
 Needs: calendar-event, model-download, permission, recording
 
@@ -1459,7 +1461,7 @@ Desired user-visible outcome: A recording starts within a minute for an event th
 After **Default action** is set to **Transcribe only**, the **Coming Up** row arms **Transcribe only** on its main button, keeps the other two actions in its chevron menu and starts a recording without opening a browser.
 
 #### Scenario Contract
-Prompt: `I join my calls in another app and I want the green button in muesli to record without opening a browser.`
+Prompt: `I join my calls in another app and I want the green button in Skilled Transcriber to record without opening a browser.`
 
 Needs: calendar-event, model-download, permission, recording
 
@@ -1472,7 +1474,7 @@ Desired user-visible outcome: The row arms **Transcribe only**, the chevron menu
 ### MUE-075 | Upcoming meetings in the menu bar
 
 #### Description
-The muesli menu lists the fixture event under a **Starts in** header with its submenu, and the menu bar title carries that meeting until the title switch is turned off.
+The Skilled Transcriber menu lists the fixture event under a **Starts in** header with its submenu, and the menu bar title carries that meeting until the title switch is turned off.
 
 #### Scenario Contract
 Prompt: `I want to see my next meeting in the menu bar and open its details from the menu.`
@@ -1491,11 +1493,11 @@ Desired user-visible outcome: The menu lists the fixture event under a **Starts 
 The **Calendars** section lists the calendars of this Mac by account with two links into macOS, and no Google sign-in control exists anywhere in the app.
 
 #### Scenario Contract
-Prompt: `I want to see my Google calendar meetings in muesli and I am looking for where to connect that account.`
+Prompt: `I want to see my Google calendar meetings in Skilled Transcriber and I am looking for where to connect that account.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The calendars of this Mac are listed by account, both links open their macOS app and no Google sign-in control appears anywhere in muesli.
+Desired user-visible outcome: The calendars of this Mac are listed by account, both links open their macOS app and no Google sign-in control appears anywhere in Skilled Transcriber.
 
 #### Test Execution
 > **Feature File:** [MUE-076](meeting-detection/google-calendar-account.md)
@@ -1507,7 +1509,7 @@ Desired user-visible outcome: The calendars of this Mac are listed by account, b
 With the switch on, removing the join link from the fixture event takes it out of **Coming Up** and the menu bar list, and turning the switch off brings the row back.
 
 #### Scenario Contract
-Prompt: `I added a calendar event without a link and I want to know why muesli does not list it.`
+Prompt: `I added a calendar event without a link and I want to know why Skilled Transcriber does not list it.`
 
 Needs: calendar-event, permission
 
@@ -1735,7 +1737,7 @@ Desired user-visible outcome: The meeting shows **Re-transcribing**, the transcr
 A stored long recording splits into separate meetings at clock cuts or long silences, with a dry run, one backup, the original audio kept and a refusal fix sentence.
 
 #### Scenario Contract
-Prompt: `I want muesli to split one long recording into the separate meetings it holds.`
+Prompt: `I want Skilled Transcriber to split one long recording into the separate meetings it holds.`
 
 Needs: recording
 
@@ -1831,7 +1833,7 @@ Desired user-visible outcome: The speaker chip takes `Captain Teasel` from the p
 A second import of the same two voices shows one waiting name per voice, the accepted name replaces that label in the transcript and the rejected name leaves its label generic.
 
 #### Scenario Contract
-Prompt: `I want muesli to offer a name for a speaker it thinks it knows instead of naming them without asking.`
+Prompt: `I want Skilled Transcriber to offer a name for a speaker it thinks it knows instead of naming them without asking.`
 
 Needs: model-download
 
@@ -1879,7 +1881,7 @@ Desired user-visible outcome: The run ends with **Re-transcription complete**, o
 The one older fixture meeting is offered to the review, a name from the stored voice is accepted and the undo of the review removes it.
 
 #### Scenario Contract
-Prompt: `I want muesli to listen again to an older meeting and suggest which person each speaker was.`
+Prompt: `I want Skilled Transcriber to listen again to an older meeting and suggest which person each speaker was.`
 
 Needs: recording, model-download
 
@@ -1927,7 +1929,7 @@ Desired user-visible outcome: The sample row shows the meeting, the label, a len
 Forgetting one fixture person's voice takes that person out of **Voices**, takes the name the app set by voice off its label and leaves the confirmed name in place, while the cancelled **Forget all voices** confirmation changes nothing.
 
 #### Scenario Contract
-Prompt: `I want muesli to forget the voice it keeps for one of the people in my meetings, and I want to read what clearing every voice would remove before I decide.`
+Prompt: `I want Skilled Transcriber to forget the voice it keeps for one of the people in my meetings, and I want to read what clearing every voice would remove before I decide.`
 
 Needs: model-download
 
@@ -2027,11 +2029,11 @@ Desired user-visible outcome: The pop-up reads **Ollama**, the section shows **O
 A successful browser sign-in turns the **Account** row into **Signed in** with a **Sign Out** button and leaves **ChatGPT** as the summary backend.
 
 #### Scenario Contract
-Prompt: `I want to sign in to my ChatGPT account so muesli can write meeting notes with it.`
+Prompt: `I want to sign in to my ChatGPT account so Skilled Transcriber can write meeting notes with it.`
 
 Needs: network-backend
 
-Desired user-visible outcome: The browser reaches the **Signed in to muesli** page and the **Account** row then shows **Signed in** with **Sign Out**, while **Meetings Backend** marks **ChatGPT**.
+Desired user-visible outcome: The browser reaches the **Signed in to Skilled Transcriber** page and the **Account** row then shows **Signed in** with **Sign Out**, while **Meetings Backend** marks **ChatGPT**.
 
 #### Test Execution
 > **Feature File:** [MUE-095](summaries-and-templates/chatgpt-sign-in.md)
@@ -2563,7 +2565,7 @@ Desired user-visible outcome: The file lands in the chosen folder, the export al
 A correction made after one dictation shows on the card and in the **Suggestions** section, and **Add** stores it as the newest word.
 
 #### Scenario Contract
-Prompt: `I want muesli to notice the word I keep fixing after a dictation and add it to my dictionary in one click.`
+Prompt: `I want Skilled Transcriber to notice the word I keep fixing after a dictation and add it to my dictionary in one click.`
 
 Needs: recording, permission, model-download
 
@@ -2979,7 +2981,7 @@ Desired user-visible outcome: The ghost is one word under **One word**, grows pa
 A spoken two-line typing command reaches TextEdit and ends on Done while a second run ends as soon as the stop control is clicked.
 
 #### Scenario Contract
-Prompt: `I want to tell muesli to type two words into a new document, watch each action and stop the next command part way.`
+Prompt: `I want to tell Skilled Transcriber to type two words into a new document, watch each action and stop the next command part way.`
 
 Needs: network-backend, permission
 
@@ -2995,7 +2997,7 @@ Desired user-visible outcome: The floating indicator shows the spoken words and 
 A typed word and a Return reach the document while a Command Q request stops on Confirm without quitting TextEdit.
 
 #### Scenario Contract
-Prompt: `I want muesli to type a word and start a new line in my document, with a quit request that asks me before it acts.`
+Prompt: `I want Skilled Transcriber to type a word and start a new line in my document, with a quit request that asks me before it acts.`
 
 Needs: network-backend, permission
 
@@ -3011,7 +3013,7 @@ Desired user-visible outcome: `Velmoor` appears with the insertion point on the 
 A run that clicks and types keeps the words and the stop control in the floating indicator while no marker bubble replaces them.
 
 #### Scenario Contract
-Prompt: `I want to see where muesli is working, without losing the words I said or the button that stops it.`
+Prompt: `I want to see where Skilled Transcriber is working, without losing the words I said or the button that stops it.`
 
 Needs: network-backend, permission
 
@@ -3027,7 +3029,7 @@ Desired user-visible outcome: The floating indicator stays with its **✕** thro
 The question appears for an ambiguous shortcut request, Submit stays disabled while the answer field is empty, Cancel ends the run and an option answer ends it as well.
 
 #### Scenario Contract
-Prompt: `I want muesli to ask me which side of the Command key to use before it changes my computer use shortcut.`
+Prompt: `I want Skilled Transcriber to ask me which side of the Command key to use before it changes my computer use shortcut.`
 
 Needs: network-backend, permission
 
@@ -3075,7 +3077,7 @@ Desired user-visible outcome: **Planner backend** stays on **On-device** after t
 A spoken instruction replaces one highlighted fixture sentence with a version that holds `varnished` while the untouched words `Kestrelite` and `glass` survive and a new row with the **Quill** tag records the rewrite.
 
 #### Scenario Contract
-Prompt: `I want to select a sentence in my document and tell muesli to swap one word in it.`
+Prompt: `I want to select a sentence in my document and tell Skilled Transcriber to swap one word in it.`
 
 Needs: model-download, permission
 
@@ -3107,7 +3109,7 @@ Desired user-visible outcome: One spoken question opens the **Quill** panel with
 The spoken instruction appears under the indicator before the result and the rewrite then lands in the highlighted sentence, so the display never blocks or replaces the edit.
 
 #### Scenario Contract
-Prompt: `I want to see what muesli heard while it is still working on my spoken request.`
+Prompt: `I want to see what Skilled Transcriber heard while it is still working on my spoken request.`
 
 Needs: model-download, permission
 
@@ -3123,7 +3125,7 @@ Desired user-visible outcome: The spoken instruction appears in the indicator wh
 One spoken request lists the Chrome tabs and a second reads the page text while the copied trace holds the tab title and the fixture sentence.
 
 #### Scenario Contract
-Prompt: `I want muesli to look at my Chrome tabs and read the page I have open.`
+Prompt: `I want Skilled Transcriber to look at my Chrome tabs and read the page I have open.`
 
 Needs: network-backend, model-download, permission
 
@@ -3191,7 +3193,7 @@ Desired user-visible outcome: The pasted payload names the finished meeting with
 A Granola CSV import adds its document as one meeting in the **Granola** folder and a repeat import of the same file reports the meeting as already there.
 
 #### Scenario Contract
-Prompt: `I want to bring one old Granola meeting into muesli from its CSV export and see that a second import of that file does not add it twice.`
+Prompt: `I want to bring one old Granola meeting into Skilled Transcriber from its CSV export and see that a second import of that file does not add it twice.`
 
 Needs: none
 
@@ -3207,7 +3209,7 @@ Desired user-visible outcome: The first import adds one meeting in the **Granola
 The app keeps iCloud sync off without an error and offers the setup action only.
 
 #### Scenario Contract
-Prompt: `I want to see what muesli says about iCloud sync and whether it can turn it on in this build.`
+Prompt: `I want to see what Skilled Transcriber says about iCloud sync and whether it can turn it on in this build.`
 
 Needs: none
 
@@ -3563,7 +3565,7 @@ Desired user-visible outcome: The dry run predicts an empty label and writes not
 The waiting suggestion on one label becomes a locked user name and a second accept changes nothing.
 
 #### Scenario Contract
-Prompt: `I want to accept the name muesli suggests for one speaker from the command line.`
+Prompt: `I want to accept the name Skilled Transcriber suggests for one speaker from the command line.`
 
 Needs: model-download
 
@@ -3579,7 +3581,7 @@ Desired user-visible outcome: The dry run predicts `Captain Teasel` and writes n
 The waiting suggestion on one label goes and stays rejected, and an assign to the same person names the label and clears the rejection.
 
 #### Scenario Contract
-Prompt: `I want to tell muesli that a suggested speaker is not that person, from the command line.`
+Prompt: `I want to tell Skilled Transcriber that a suggested speaker is not that person, from the command line.`
 
 Needs: model-download
 
@@ -3595,7 +3597,7 @@ Desired user-visible outcome: The dry run changes nothing, the reject removes th
 The dry run counts one older meeting, the run stores one suggestion and names nothing, with one progress line on stderr.
 
 #### Scenario Contract
-Prompt: `I want muesli to check my older meetings for speakers it already knows, from the command line, without naming anyone yet.`
+Prompt: `I want Skilled Transcriber to check my older meetings for speakers it already knows, from the command line, without naming anyone yet.`
 
 Needs: recording, model-download
 
@@ -3691,7 +3693,7 @@ Desired user-visible outcome: The dry run lists the rows it would remove and wri
 Three invented words of a lane dictionary come back in the Dictionary screen's order with its counts, each filter narrows them, a loosely typed tag still names its tag, and a bad limit, a missing folder, a blank tag and an unknown flag are refused.
 
 #### Scenario Contract
-Prompt: `I want to see the words in my muesli dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
+Prompt: `I want to see the words in my Skilled Transcriber dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
 
 Needs: none
 
@@ -3707,11 +3709,11 @@ Desired user-visible outcome: The three invented words come back with the tag fi
 One invented word of a lane dictionary comes back by its id or by its text with case and runs of spaces ignored, an unknown word is refused with a fix that names both list commands, and an unreadable dictionary refuses a word it cannot show.
 
 #### Scenario Contract
-Prompt: `I want to look up one word in my muesli dictionary from the command line and see its replacement, threshold and tags.`
+Prompt: `I want to look up one word in my Skilled Transcriber dictionary from the command line and see its replacement, threshold and tags.`
 
 Needs: none
 
-Desired user-visible outcome: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `muesli`.
+Desired user-visible outcome: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
 
 #### Test Execution
 > **Feature File:** [MUE-235](command-line/dictionary-show.md)
@@ -3723,11 +3725,11 @@ Desired user-visible outcome: `Caivex` comes back by its id and by `  CAIVEX `, 
 A dry run predicts two new words, the write adds them with a dated backup and the open lane app shows them without a reload, four bad adds are refused with status 4, the words survive a save of another setting, and a temporary folder with no dictionary shows how an add over the built-in default is named and stored.
 
 #### Scenario Contract
-Prompt: `I want to add words to my muesli dictionary from the command line, even while muesli is open, without losing my other settings.`
+Prompt: `I want to add words to my Skilled Transcriber dictionary from the command line, even while Skilled Transcriber is open, without losing my other settings.`
 
 Needs: none
 
-Desired user-visible outcome: The dry run predicts `Caivex` and `Plinthwick` and writes nothing, the write adds them with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, four bad adds are refused with status 4, `Caivex` is still found after the lane app saved another setting, and in a temporary folder with no dictionary the add of the default word names `muesli` in its fix and a write stores the list.
+Desired user-visible outcome: The dry run predicts `Caivex` and `Plinthwick` and writes nothing, the write adds them with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, four bad adds are refused with status 4, `Caivex` is still found after the lane app saved another setting, and in a temporary folder with no dictionary the add of the default word names `Skilled Transcriber` in its fix and a write stores the list.
 
 #### Test Execution
 > **Feature File:** [MUE-236](command-line/dictionary-add.md)
@@ -3739,7 +3741,7 @@ Desired user-visible outcome: The dry run predicts `Caivex` and `Plinthwick` and
 A dry run predicts a new threshold and tag, the write keeps the word's id with a dated backup, an edit that changes nothing writes nothing, eight bad edits are refused, a loosely typed tag is removed and a rename keeps the id.
 
 #### Scenario Contract
-Prompt: `I want to change the threshold, tags and spelling of a word in my muesli dictionary from the command line.`
+Prompt: `I want to change the threshold, tags and spelling of a word in my Skilled Transcriber dictionary from the command line.`
 
 Needs: none
 
@@ -3755,7 +3757,7 @@ Desired user-visible outcome: The dry run predicts `Caivex` at 90 percent with t
 A dry run predicts the removal, the write removes two words by id and by text with a dated backup and the open lane app drops them, an unknown word is refused and an add brings them back.
 
 #### Scenario Contract
-Prompt: `I want to remove words from my muesli dictionary from the command line and know I can get them back.`
+Prompt: `I want to remove words from my Skilled Transcriber dictionary from the command line and know I can get them back.`
 
 Needs: none
 
@@ -3771,7 +3773,7 @@ Desired user-visible outcome: The dry run predicts the removal of `Zentrabox` an
 A file exported from the lane imports back with one added, one updated and the rest skipped, the dry run writes nothing, the write makes a dated backup, and a missing or bad file is refused.
 
 #### Scenario Contract
-Prompt: `I want to import a list of words into my muesli dictionary from the command line and see what it adds and changes first.`
+Prompt: `I want to import a list of words into my Skilled Transcriber dictionary from the command line and see what it adds and changes first.`
 
 Needs: none
 
@@ -3787,7 +3789,7 @@ Desired user-visible outcome: The exported file imports back with one added, one
 The lane's words come back as the Dictionary screen's portable list, a new file is written only without the dry run, an existing file is never replaced, the dry run refuses each output the real run refuses, an unreadable dictionary writes no file and the dictionary stays as it was.
 
 #### Scenario Contract
-Prompt: `I want to export my muesli dictionary to a file from the command line without changing anything in muesli.`
+Prompt: `I want to export my Skilled Transcriber dictionary to a file from the command line without changing anything in Skilled Transcriber.`
 
 Needs: none
 
@@ -3803,7 +3805,7 @@ Desired user-visible outcome: The export returns the lane's words as portable en
 Each replacement of a typed text and of the lane's fixture meeting comes back with its line, the words heard, the entry and whether it changes the text, a piped text with Windows line breaks keeps its lines, bad input is refused with its own exit status, and nothing is saved.
 
 #### Scenario Contract
-Prompt: `I want to see what my muesli dictionary would change in a piece of text before I rely on it in a meeting.`
+Prompt: `I want to see what my Skilled Transcriber dictionary would change in a piece of text before I rely on it in a meeting.`
 
 Needs: model-download
 
@@ -3835,7 +3837,7 @@ Desired user-visible outcome: The dry run predicts removing `Ada Synthetic` with
 With UI inspection off the lane app refuses, and with it on the lane app draws its main window into a PNG, prints its tree and focus, presses Command-K, clicks and opens a sidebar destination, with no window picker shown.
 
 #### Scenario Contract
-Prompt: `I want an agent to check the real Muesli window and its focus without screen recording prompts.`
+Prompt: `I want an agent to check the real Skilled Transcriber window and its focus without screen recording prompts.`
 
 Needs: none
 
@@ -3855,7 +3857,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 The menu bar menu lists the recording, dictation and model rows and its Settings item opens the Settings screen.
 
 #### Scenario Contract
-Prompt: `I want to see what the menu bar icon offers and open the muesli settings from it.`
+Prompt: `I want to see what the menu bar icon offers and open the Skilled Transcriber settings from it.`
 
 Needs: none
 
@@ -3871,7 +3873,7 @@ Desired user-visible outcome: The menu lists the recording row and the three sub
 The tile chosen under **Menu bar icon** becomes the menu bar mark and the earlier tile restores the old mark.
 
 #### Scenario Contract
-Prompt: `I want to change the little symbol muesli shows in the menu bar and then put it back.`
+Prompt: `I want to change the little symbol Skilled Transcriber shows in the menu bar and then put it back.`
 
 Needs: none
 
@@ -3887,7 +3889,7 @@ Desired user-visible outcome: The menu bar symbol changes to the microphone and 
 The dashboard window opens in front, closes and reopens on the same screen, resizes down to a stop and opens search on Command-F.
 
 #### Scenario Contract
-Prompt: `I want to open the muesli window, close it, open it again and make it smaller.`
+Prompt: `I want to open the Skilled Transcriber window, close it, open it again and make it smaller.`
 
 Needs: none
 
@@ -3903,7 +3905,7 @@ Desired user-visible outcome: The window opens in front, closes without quitting
 The sidebar rows open their screens, the Meetings tree folds and unfolds and the toggle collapses the sidebar to a rail and restores it.
 
 #### Scenario Contract
-Prompt: `I want to move between the muesli screens from the sidebar and fold the sidebar away when I need the space.`
+Prompt: `I want to move between the Skilled Transcriber screens from the sidebar and fold the sidebar away when I need the space.`
 
 Needs: none
 
@@ -3919,7 +3921,7 @@ Desired user-visible outcome: Each row opens its screen, the tree folds and unfo
 Moving **Insights** up with the row menu puts it above **Dictations** and the new order survives a quit and a relaunch.
 
 #### Scenario Contract
-Prompt: `I want to put the Insights row higher in the sidebar and have it stay there after I restart muesli.`
+Prompt: `I want to put the Insights row higher in the sidebar and have it stay there after I restart Skilled Transcriber.`
 
 Needs: none
 
@@ -3948,14 +3950,14 @@ Desired user-visible outcome: Settings opens as a page in the main window, the s
 ### MUE-189 | Launch at login
 
 #### Description
-Turning **Launch at login** on adds muesli to the login items and turning it off removes it.
+Turning **Launch at login** on adds Skilled Transcriber to the login items and turning it off removes it.
 
 #### Scenario Contract
-Prompt: `I want muesli to start by itself when I log in to my Mac and to be able to turn that off again.`
+Prompt: `I want Skilled Transcriber to start by itself when I log in to my Mac and to be able to turn that off again.`
 
 Needs: none
 
-Desired user-visible outcome: The switch stays on, muesli appears in the login items and the switch turns off again when it is clicked.
+Desired user-visible outcome: The switch stays on, Skilled Transcriber appears in the login items and the switch turns off again when it is clicked.
 
 #### Test Execution
 > **Feature File:** [MUE-189](app-shell/launch-at-login.md)
@@ -3983,7 +3985,7 @@ Desired user-visible outcome: **Dictations** and **Meetings** select those sideb
 Setup counts five steps for a meetings user, offers **Continue** for a model already on disk, and ends on the **Meetings** page of the dashboard.
 
 #### Scenario Contract
-Prompt: `I am starting muesli for the first time and want setup for meeting notes without granting every permission now.`
+Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes without granting every permission now.`
 
 Needs: model-download
 
@@ -3999,7 +4001,7 @@ Desired user-visible outcome: The **Meetings** choice gives five dots, the model
 Grant the microphone permission inside setup and check that the gate keeps the primary button disabled while the other permissions are still missing.
 
 #### Scenario Contract
-Prompt: `I want to see how muesli asks for microphone access before it lets me continue setup.`
+Prompt: `I want to see how Skilled Transcriber asks for microphone access before it lets me continue setup.`
 
 Needs: model-download, permission
 
@@ -4015,7 +4017,7 @@ Desired user-visible outcome: The step shows one title and a counter per permiss
 Each permission row reports its state, the arrow beside a row opens that permission pane in System Settings and the restart row offers a choice.
 
 #### Scenario Contract
-Prompt: `I want to check which permissions muesli has and open the right System Settings pane for one that is missing.`
+Prompt: `I want to check which permissions Skilled Transcriber has and open the right System Settings pane for one that is missing.`
 
 Needs: permission
 
@@ -4031,7 +4033,7 @@ Desired user-visible outcome: Every listed permission shows **Granted** or a **G
 The guide appears over System Settings with a draggable app row, and after a drop inside the permission list it shows the turn-on message with **If it appears above, turn on its switch**.
 
 #### Scenario Contract
-Prompt: `I want to add muesli to the accessibility list by dragging the row the app shows me.`
+Prompt: `I want to add Skilled Transcriber to the accessibility list by dragging the row the app shows me.`
 
 Needs: model-download, permission
 
@@ -4063,7 +4065,7 @@ Desired user-visible outcome: The cell takes the captured chord, Escape leaves t
 The **Appearance** pane has no theme or accent choice, the window stays dark when the Mac is set to Light, and controls are neutral while color marks only meaning.
 
 #### Scenario Contract
-Prompt: `I want to check that muesli is always dark and looks like Raycast, with gray controls and no blue.`
+Prompt: `I want to check that Skilled Transcriber is always dark and looks like Raycast, with gray controls and no blue.`
 
 Needs: none
 
@@ -4105,7 +4107,7 @@ Desired user-visible outcome: The item is greyed in both menus and **About** sho
 > **Feature File:** [MUE-198](app-shell/updates.md)
 > **Catalog:** [app-shell/updates.md](../feature-catalog/app-shell/updates.md)
 
-### MUE-199 | What's New in muesli
+### MUE-199 | What's New in Skilled Transcriber
 
 #### Description
 Confirm that the menu command opens the tour at `1 of 10` and that **Next** and **Skip** work.
@@ -4159,7 +4161,7 @@ Desired user-visible outcome: The sheet shows the anonymized report and its butt
 The Local storage section shows a total size, one row per category and a named list of the downloaded models.
 
 #### Scenario Contract
-Prompt: `I want to see how much disk space muesli and its downloaded models use.`
+Prompt: `I want to see how much disk space Skilled Transcriber and its downloaded models use.`
 
 Needs: model-download
 
@@ -4220,14 +4222,14 @@ Desired user-visible outcome: The countdown row appears after the phrase, the pr
 ### MUE-207 | Shortcuts app actions
 
 #### Description
-The Shortcuts app lists all six muesli actions and **Get Last Dictation** returns the words of the newest dictation.
+The Shortcuts app lists all six Skilled Transcriber actions and **Get Last Dictation** returns the words of the newest dictation.
 
 #### Scenario Contract
-Prompt: `I want to run muesli actions from a shortcut and read back my last dictation.`
+Prompt: `I want to run Skilled Transcriber actions from a shortcut and read back my last dictation.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: All six actions are listed and the read action returns the words just dictated, also after muesli quit.
+Desired user-visible outcome: All six actions are listed and the read action returns the words just dictated, also after Skilled Transcriber quit.
 
 #### Test Execution
 > **Feature File:** [MUE-207](app-shell/app-intents.md)
@@ -4303,7 +4305,7 @@ Desired user-visible outcome: Every shared icon surface draws Phosphor glyphs in
 A zoom scales the main window and nothing else, keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
 
 #### Scenario Contract
-Prompt: `I want to make the muesli window larger and smaller like a web page, also while a meeting records.`
+Prompt: `I want to make the Skilled Transcriber window larger and smaller like a web page, also while a meeting records.`
 
 Needs: recording, permission
 

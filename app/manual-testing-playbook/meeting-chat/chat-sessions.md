@@ -19,7 +19,7 @@ Each saved conversation is a session with a title, a scope and its turns. This s
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting AI provider answers: open **Settings**, choose **Meetings** and check that **Summary backend** names a provider that is signed in or keyed.
 - The fixture recording of the fixture script is in the library.
 - No chat is named `Lantern check-in`.

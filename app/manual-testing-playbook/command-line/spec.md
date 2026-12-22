@@ -19,8 +19,8 @@ This scenario checks that one command prints the whole command list as JSON, wit
 Needs: none
 
 Preconditions:
-- Muesli is installed.
-- `muesli-cli` runs in Terminal.
+- Skilled Transcriber is installed.
+- `transcriber-cli` runs in Terminal.
 
 - Feature ID: MUE-169
 - Feature Name: Show the command spec
@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Terminal.
-2. Run `muesli-cli spec`.
+2. Run `transcriber-cli spec`.
 3. Read the `data.commands` list and find the entry named `meetings search`.
 4. Read that entry's `usage`, `summary` and `examples` fields.
 
@@ -38,7 +38,7 @@ Preconditions:
 
 - Step 2: exit status 0 and `data.commands` is a list of more than ten entries.
 - Step 3: the list holds an entry named `meetings search`.
-- Step 4: the `usage` field names `meetings search`, the `--limit` range, the `--from` bound and the `--until` bound, the `summary` field reads `Search meetings by words. Read-only.` and the `examples` field holds `muesli-cli meetings search budget --limit 3`.
+- Step 4: the `usage` field names `meetings search`, the `--limit` range, the `--from` bound and the `--until` bound, the `summary` field reads `Search meetings by words. Read-only.` and the `examples` field holds `transcriber-cli meetings search budget --limit 3`.
 
 ### Evidence
 
@@ -51,7 +51,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Run `muesli-cli spec` again and confirm the output holds an `"ok"` field set to `true` and a `data` object.
+1. Run `transcriber-cli spec` again and confirm the output holds an `"ok"` field set to `true` and a `data` object.
 2. Confirm Terminal runs the binary from the folder named in the root playbook, not an older copy.
 3. Search the output for `search` and confirm the entry is `meetings search`.
 
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once, in order, and judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terminal cannot find `muesli-cli`.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the terminal cannot find `transcriber-cli`.
 - Undo: Nothing to undo.
 
 ---

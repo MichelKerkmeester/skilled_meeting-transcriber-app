@@ -19,9 +19,9 @@ This scenario checks that accept turns the waiting suggestion of one label into 
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
-- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
-- `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
+- In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
+- `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
 - In the lane, **Remember voices** is on and **Name speakers automatically** is off in **Settings** under **Meetings**. Note your values first.
 - In the lane, the fixture audio file, with part A and part B read by two different people, was imported twice: press Command-K and choose **Import audio file…** each time. In the first meeting the part A label was named `Captain Teasel` and the part B label `Doctor Bramble` with the speaker chip, before the second import.
@@ -31,26 +31,26 @@ Preconditions:
 - Feature ID: MUE-226
 - Feature Name: Accept a speaker suggestion
 - Scenario Objective: The dry run predicts `Captain Teasel` and writes nothing, an accept on another route is refused, the accept makes a locked user name of the suggestion and prints no undo, and a second accept changes nothing.
-- Exact Prompt: `I want to accept the name muesli suggests for one speaker from the command line.`
+- Exact Prompt: `I want to accept the name Skilled Transcriber suggests for one speaker from the command line.`
 
 ### Exact Command Sequence
 
-1. Run `muesli-cli info --db-path "$D" --support-dir "$S"`.
-2. Run `muesli-cli meetings list --limit 1 --db-path "$D" --support-dir "$S"` and note the `id` of the only row, the second import.
-3. Run `muesli-cli speakers show <id> --db-path "$D" --support-dir "$S"` and note the `label` whose `suggestions` name `Captain Teasel` and the `route` of that label.
-4. Run `muesli-cli speakers accept <id> --label "<label>" --dry-run --db-path "$D" --support-dir "$S"` with that label.
-5. Run `muesli-cli speakers accept <id> --label "<label>" --route microphone --dry-run --db-path "$D" --support-dir "$S"`, or with `--route system` when the route of step 3 is `microphone`.
-6. Run `muesli-cli speakers accept <id> --label "<label>" --db-path "$D" --support-dir "$S"`.
-7. Run `muesli-cli speakers accept <id> --label "<label>" --person "Captain Teasel" --dry-run --db-path "$D" --support-dir "$S"`.
-8. Run `muesli-cli speakers show <id> --db-path "$D" --support-dir "$S"`.
+1. Run `transcriber-cli info --db-path "$D" --support-dir "$S"`.
+2. Run `transcriber-cli meetings list --limit 1 --db-path "$D" --support-dir "$S"` and note the `id` of the only row, the second import.
+3. Run `transcriber-cli speakers show <id> --db-path "$D" --support-dir "$S"` and note the `label` whose `suggestions` name `Captain Teasel` and the `route` of that label.
+4. Run `transcriber-cli speakers accept <id> --label "<label>" --dry-run --db-path "$D" --support-dir "$S"` with that label.
+5. Run `transcriber-cli speakers accept <id> --label "<label>" --route microphone --dry-run --db-path "$D" --support-dir "$S"`, or with `--route system` when the route of step 3 is `microphone`.
+6. Run `transcriber-cli speakers accept <id> --label "<label>" --db-path "$D" --support-dir "$S"`.
+7. Run `transcriber-cli speakers accept <id> --label "<label>" --person "Captain Teasel" --dry-run --db-path "$D" --support-dir "$S"`.
+8. Run `transcriber-cli speakers show <id> --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `MuesliDevB`. Stop here if it names the folder of your own Muesli.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: that label has one suggestion with `name` `Captain Teasel`, a `score`, a `confidence` of `high`, `medium` or `low` and no `name` of its own.
 - Step 4: exit status 0, `dryRun` is `true`, `before.state` is `suggested` and `after.name` is `Captain Teasel` with `after.locked` set to `true`.
-- Step 5: exit status 4, `ok` is `false`, `command` reads `muesli-cli speakers accept`, `error.code` is `invalid_input` and the message says the suggestion is on the route of step 3.
-- Step 6: exit status 0, `after.state` is `applied`, `after.source` is `user`, `undo` is `null` and `undoNote` says that no command restores a suggestion and names `muesli-cli speakers review run`.
+- Step 5: exit status 4, `ok` is `false`, `command` reads `transcriber-cli speakers accept`, `error.code` is `invalid_input` and the message says the suggestion is on the route of step 3.
+- Step 6: exit status 0, `after.state` is `applied`, `after.source` is `user`, `undo` is `null` and `undoNote` says that no command restores a suggestion and names `transcriber-cli speakers review run`.
 - Step 7: exit status 0, `changed` is `false`, `after` equals `before`, and `undo` and `undoNote` are both `null`.
 - Step 8: the label reads `Captain Teasel` with `source` `user` and `locked` `true`, and its `suggestions` are empty.
 
@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the lane is not installed or the second import shows no suggestion chip.
-- Undo: Run `muesli-cli speakers clear <id> --label "<label>" --db-path "$D" --support-dir "$S"` to take the name of step 6 back. The suggestion does not come back. Set **Name speakers automatically** back to your value and delete both fixture meetings in the lane when your run is over.
+- Undo: Run `transcriber-cli speakers clear <id> --label "<label>" --db-path "$D" --support-dir "$S"` to take the name of step 6 back. The suggestion does not come back. Set **Name speakers automatically** back to your value and delete both fixture meetings in the lane when your run is over.
 
 ---
 

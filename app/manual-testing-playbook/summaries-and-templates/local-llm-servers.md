@@ -19,7 +19,7 @@ This scenario checks the **Ollama URL** and **LM Studio URL** rows in **Meeting 
 Needs: recording, network-backend
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - Ollama runs on this Mac and holds the `qwen3.5` model.
 - A fixture recording is in the library. Record the fixture script through the app or use the fixture recording.
 - The service named in the **Summary backend** pop-up is written down for Undo.

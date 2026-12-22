@@ -22,7 +22,7 @@ It is the "Shortcuts" tab of the Settings page, and a search in that window's to
 
 ## 2. HOW IT WORKS
 
-The shared search bar of every list, `MuesliSearchBar` with the placeholder "Search shortcuts…" and a clear button while it holds text, sits on top and filters the table by action name, area, scope or key, so "meeting" also finds every row under Meeting page. A key can be typed as glyphs ("⌘J"), and modifier names with one key ("command j") find exactly the rows on that chord. The table has the columns "Action", "Shortcut" and "Scope" and groups its 36 point rows by area: Recording, Dictation, Quill and Computer Use, Chat, Meetings, Meeting page, Lists, People, Navigation, Editing and App and window.
+The shared search bar of every list, `TranscriberSearchBar` with the placeholder "Search shortcuts…" and a clear button while it holds text, sits on top and filters the table by action name, area, scope or key, so "meeting" also finds every row under Meeting page. A key can be typed as glyphs ("⌘J"), and modifier names with one key ("command j") find exactly the rows on that chord. The table has the columns "Action", "Shortcut" and "Scope" and groups its 36 point rows by area: Recording, Dictation, Quill and Computer Use, Chat, Meetings, Meeting page, Lists, People, Navigation, Editing and App and window.
 
 The four global shortcuts (meeting recording, dictation, Quill and the computer use command) carry a key-cap recorder cell with one cap per shortcut. A click on the cell, or Return on the selected row, hands the next key press to `HotkeyShortcutRecorder`. The cell then reads "Press keys…" with a coral dot and the modifiers held so far, a gray line under the row says what to press, and the action bar reads "Recording: press the new keys" with Clear, Actions and Cancel. Escape cancels and keeps the saved key. Delete pressed alone clears the shortcut, which turns it off, since a global shortcut cannot be left without a key. A captured key shows "Saving…" until `applySetting` verifies the stored value. A shortcut that is off keeps its key, drawn dimmed and marked "Off".
 
@@ -42,18 +42,18 @@ An "Options" group under the table holds the switch of each global shortcut, the
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/shortcuts-view.swift` | Handler | line 16: ShortcutsView declares the search bar, the table, the record and save path, the Options group and the action panel |
-| `muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift` | Shared | `ShortcutsTableLogic` builds the rows from the global shortcuts, the main menu and the list keys; `ShortcutConflictLogic` writes the conflict note |
-| `muesli-native/sources/muesli-native-app/hotkey-shortcut-recorder.swift` | Shared | `HotkeyShortcutRecorder` captures the key press, reports the held modifiers and a rejected chord, clears on Delete and releases the capture |
-| `muesli-native/sources/muesli-native-app/shortcut-assignment.swift` | Shared | `ShortcutAssignment` names each target with its setting id and its stored key |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `applySetting` verifies and stores a captured shortcut. `resetShortcutDefaults` restores the defaults |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | line 16: ShortcutsView declares the search bar, the table, the record and save path, the Options group and the action panel |
+| `native/sources/native-app/shortcuts-table-layout.swift` | Shared | `ShortcutsTableLogic` builds the rows from the global shortcuts, the main menu and the list keys; `ShortcutConflictLogic` writes the conflict note |
+| `native/sources/native-app/hotkey-shortcut-recorder.swift` | Shared | `HotkeyShortcutRecorder` captures the key press, reports the held modifiers and a rejected chord, clears on Delete and releases the capture |
+| `native/sources/native-app/shortcut-assignment.swift` | Shared | `ShortcutAssignment` names each target with its setting id and its stored key |
+| `native/sources/native-app/controller.swift` | Handler | `applySetting` verifies and stores a captured shortcut. `resetShortcutDefaults` restores the defaults |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/hotkey-shortcut-recorder-tests.swift` | Automated test | Checks that the recorder takes a chord, rejects a bare modifier and cancels without saving |
-| `muesli-native/tests/muesli-tests/shortcuts-table-tests.swift` | Automated test | Checks the complete row set, the search, the selection kept when the screen clears a search, the conflict notes, Delete to clear and the live held modifiers |
+| `native/tests/transcriber-tests/hotkey-shortcut-recorder-tests.swift` | Automated test | Checks that the recorder takes a chord, rejects a bare modifier and cancels without saving |
+| `native/tests/transcriber-tests/shortcuts-table-tests.swift` | Automated test | Checks the complete row set, the search, the selection kept when the screen clears a search, the conflict notes, Delete to clear and the live held modifiers |
 
 ---
 

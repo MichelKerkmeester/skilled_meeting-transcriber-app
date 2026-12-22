@@ -19,12 +19,12 @@ This scenario checks that a Gemma 4 model transcribes a short spoken line on thi
 Needs: recording, model-download, permission
 
 Preconditions:
-- Muesli is open on macOS 15 or later.
+- Skilled Transcriber is open on macOS 15 or later.
 - **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
 - The **Gemma 4 E2B** model is downloaded and no download is running.
 - Gemma 4 is not the selected cleanup backend.
 - The dictation model is another downloaded local model and not a Gemma 4 model, so the card offers **Set Active** and the run can end with that model again.
-- Microphone access, Accessibility and Input Monitoring are granted to muesli in macOS Privacy and Security.
+- Microphone access, Accessibility and Input Monitoring are granted to Skilled Transcriber in macOS Privacy and Security.
 - The fixture script is at hand to read one line aloud.
 
 - Feature ID: MUE-032

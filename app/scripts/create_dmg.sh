@@ -12,7 +12,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_PATH="${1:-/Applications/Skilled Transcriber.app}"
 OUTPUT_DIR="${2:-$ROOT/dist-release}"
-SIGN_IDENTITY="${MUESLI_SIGN_IDENTITY:-Developer ID Application: Pranav Hari Guruvayurappan (58W55QJ567)}"
+SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
+DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
+DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
 BACKGROUND_DIR="$ROOT/scripts/assets"
 
 if [[ ! -d "$APP_PATH" ]]; then
@@ -28,11 +31,14 @@ fi
 
 # Extract version from Info.plist
 VERSION=$(defaults read "$APP_PATH/Contents/Info" CFBundleShortVersionString 2>/dev/null || echo "0.0.0")
-APP_NAME=$(defaults read "$APP_PATH/Contents/Info" CFBundleDisplayName 2>/dev/null || echo "Muesli")
-export MUESLI_DMG_APP_NAME="$APP_NAME"
+APP_NAME=$(defaults read "$APP_PATH/Contents/Info" CFBundleDisplayName 2>/dev/null || echo "Skilled Transcriber")
+export TRANSCRIBER_DMG_APP_NAME="$APP_NAME"
 APP_BUNDLE_NAME="$(basename "$APP_PATH")"
 # Keep release asset names stable when user-facing branding changes.
-DMG_NAME="${APP_BUNDLE_NAME%.app}-${VERSION}.dmg"
+# Release asset names carry no spaces, and every channel starts with the product name.
+DMG_STEM="${APP_BUNDLE_NAME%.app}"
+DMG_STEM="Skilled${DMG_STEM#Skilled}"
+DMG_NAME="${DMG_STEM// /}-${VERSION}.dmg"
 APPLESCRIPT_APP_NAME=$(APPLESCRIPT_VALUE="$APP_NAME" python3 - <<'PY'
 import os
 
@@ -176,6 +182,10 @@ hdiutil convert "$TEMP_DMG" -format UDZO -o "$DMG_PATH"
 rm -f "$TEMP_DMG"
 
 # Sign the DMG
+if [[ -z "$SIGN_IDENTITY" ]]; then
+  echo "No Developer ID Application signing identity on team $SIGN_TEAM_ID was found. Set TRANSCRIBER_SIGN_IDENTITY." >&2
+  exit 1
+fi
 codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$DMG_PATH"
 
 echo "DMG created: $DMG_PATH ($(du -sh "$DMG_PATH" | cut -f1))"

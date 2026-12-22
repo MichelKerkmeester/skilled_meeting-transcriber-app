@@ -35,17 +35,17 @@ The controller types only the new part of each update. `receiveNemotronStreaming
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/streaming-dictation-controller.swift` | Handler | line 29: StreamingDictationController records audio, transcribes chunks and reports the accumulated transcript |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 14560: receiveNemotronStreamingPartial types the new delta and startNemotronStreamingAsync builds the controller |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | Lists nemotron35Multilingual as the streaming backend with the label "Nemotron 3.5 Multilingual" |
-| `muesli-native/sources/muesli-native-app/dictation-provider.swift` | Shared | Restricts the streaming path to the local provider |
-| `muesli-native/sources/muesli-native-app/paste-controller.swift` | Shared | typeText posts the text as keyboard events |
+| `native/sources/native-app/streaming-dictation-controller.swift` | Handler | line 29: StreamingDictationController records audio, transcribes chunks and reports the accumulated transcript |
+| `native/sources/native-app/controller.swift` | Handler | line 14592: receiveNemotronStreamingPartial types the new delta and startNemotronStreamingAsync builds the controller |
+| `native/sources/native-app/models.swift` | Shared | Lists nemotron35Multilingual as the streaming backend with the label "Nemotron 3.5 Multilingual" |
+| `native/sources/native-app/dictation-provider.swift` | Shared | Restricts the streaming path to the local provider |
+| `native/sources/native-app/paste-controller.swift` | Shared | typeText posts the text as keyboard events |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/nemotron-streaming-tests.swift` | Automated test | Covers the streaming controller start, stop, drain and failure paths |
+| `native/tests/transcriber-tests/nemotron-streaming-tests.swift` | Automated test | Covers the streaming controller start, stop, drain and failure paths |
 
 ---
 

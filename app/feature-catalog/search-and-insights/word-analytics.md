@@ -22,7 +22,7 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 
 `DictationStore` saves every local dictation and `insightsSnapshot` reads the totals for the Insights page. The period Words dictated figure and the lifetime words dictated figure come from that local database view, and the period session count counts one saved non-deleted dictation record as one session, excluding Quill and computer use, so the overview, app breakdown and lifetime session counts agree.
 
-`DictationWordAnalytics` still persists its baseline and daily count state for tests and future local use, but its default token and sink send nothing. `MuesliTelemetry` is local-only: it holds no network transport and no analytics vendor identifiers.
+`DictationWordAnalytics` still persists its baseline and daily count state for tests and future local use, but its default token and sink send nothing. `TranscriberTelemetry` is local-only: it holds no network transport and no analytics vendor identifiers.
 
 ---
 
@@ -32,17 +32,17 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
-| `muesli-native/sources/muesli-native-app/telemetry-privacy.swift` | Shared | line 16: MuesliTelemetry is a local-only no-op |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
+| `native/sources/native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
+| `native/sources/native-app/telemetry-privacy.swift` | Shared | line 16: TranscriberTelemetry is a local-only no-op |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/dictation-word-analytics-tests.swift` | Automated test | Checks baseline, daily deltas, consent changes and a corrupt checkpoint |
-| `muesli-native/tests/muesli-tests/insights-tests.swift` | Automated test | Checks the local Insights totals and word analysis |
+| `native/tests/transcriber-tests/dictation-word-analytics-tests.swift` | Automated test | Checks baseline, daily deltas, consent changes and a corrupt checkpoint |
+| `native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks the local Insights totals and word analysis |
 
 ---
 

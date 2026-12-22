@@ -19,7 +19,7 @@ This scenario checks that the Whisper language control appears only while a mult
 Needs: model-download
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
 - **Whisper Large Turbo Multilingual** and **Whisper Tiny English** are both downloaded from **Models** and neither download is running.
 - The dictation model is not a Whisper model. The **Variant** picker of the **Whisper** card then starts on **Whisper Small Multilingual**, so its button may read **Download** until a step selects a downloaded variant.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Read the **Dictation model** row. The **Whisper language** row follows the model named there, not the variant shown on the **Whisper** card.
 2. Check the **Variant** picker on the **Whisper** card still names the variant you activated.
-3. Quit and reopen Muesli and check that **Cantonese** is still the entry the multilingual model shows.
+3. Quit and reopen Skilled Transcriber and check that **Cantonese** is still the entry the multilingual model shows.
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks the speaker names of a meeting after its saved audio is tra
 Needs: recording, model-download
 
 Preconditions:
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded in **Models**.
 - A fixture audio file of the fixture script exists in a folder you choose and plays with speech. Part A and part B are read by two different people, so the file holds two voices.
 - **Remember voices** is **On** in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. The default is **On**.

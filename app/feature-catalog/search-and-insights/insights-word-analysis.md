@@ -36,16 +36,16 @@ The analyzer detects the dominant language with `NLLanguageRecognizer` and appli
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/insights-word-analyzer.swift` | Shared | line 8: InsightsWordAnalyzer declares the analyzer, stop word table and query lists |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | Calls `accumulate` and `accumulateMeetingTranscript` while it rebuilds the insights cache |
-| `muesli-native/sources/muesli-core/meeting-chat-retrieval.swift` | Shared | `questionStopWords` adds the detected language's list to its English core set |
-| `muesli-native/sources/muesli-native-app/chat-history-sql.swift` | Shared | `populate` writes `queryStopWords` into the `stop_words` table |
+| `native/sources/transcriber-core/insights-word-analyzer.swift` | Shared | line 8: InsightsWordAnalyzer declares the analyzer, stop word table and query lists |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | Calls `accumulate` and `accumulateMeetingTranscript` while it rebuilds the insights cache |
+| `native/sources/transcriber-core/meeting-chat-retrieval.swift` | Shared | `questionStopWords` adds the detected language's list to its English core set |
+| `native/sources/native-app/chat-history-sql.swift` | Shared | `populate` writes `queryStopWords` into the `stop_words` table |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/insights-tests.swift` | Automated test | Checks stop word removal, Dutch function words, Unicode tokens and meeting label cleanup |
+| `native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks stop word removal, Dutch function words, Unicode tokens and meeting label cleanup |
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Start and stop a meeting recording"
-description: "muesli records a meeting from the microphone and the system audio and stops capture when the recording ends."
+description: "Skilled Transcriber records a meeting from the microphone and the system audio and stops capture when the recording ends."
 trigger_phrases:
   - "start and stop a meeting recording"
   - "start meeting recording"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-muesli records a meeting from the microphone and the system audio and stops capture when the recording ends.
+Skilled Transcriber records a meeting from the microphone and the system audio and stops capture when the recording ends.
 
 A user starts a recording from the "Start Meeting Recording" status bar menu item or from a hotkey. The meeting header shows "Stop" while capture runs. The status bar menu offers "Stop Meeting Recording".
 
@@ -27,7 +27,7 @@ A user starts a recording from the "Start Meeting Recording" status bar menu ite
 
 The session `start` prepares the realtime audio pipeline and the retained recording writer, then starts capture through `MeetingCaptureLifecycle`. The lifecycle prepares the microphone and starts the system audio recorder. It then starts the microphone. `MeetingCapturePhase` moves from `preparing` to `capturing` when all three stages finish.
 
-A failed stage requests a stop with the error. A start that passes the 20 second default of `start` also requests a stop with the `StartError` case `timedOut`. Its message reads "The audio device did not finish starting. muesli is releasing capture before another recording can start."
+A failed stage requests a stop with the error. A start that passes the 20 second default of `start` also requests a stop with the `StartError` case `timedOut`. Its message reads "The audio device did not finish starting. Skilled Transcriber is releasing capture before another recording can start."
 
 ### Stop
 
@@ -41,18 +41,18 @@ Stopping sets the phase to `stopping`. The microphone and the system audio drive
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-capture-lifecycle.swift` | Shared | line 24: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
-| `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 506: start prepares the audio pipeline and calls the lifecycle |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8640: startMeetingRecording creates the live meeting and installs capture |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2256: recordingBar sends the "Stop" control of MuesliRecordingBar to the controller |
-| `muesli-native/sources/muesli-native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
+| `native/sources/native-app/meeting-capture-lifecycle.swift` | Shared | line 24: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 506: start prepares the audio pipeline and calls the lifecycle |
+| `native/sources/native-app/controller.swift` | Handler | line 8670: startMeetingRecording creates the live meeting and installs capture |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2255: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
+| `native/sources/native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-capture-lifecycle-tests.swift` | Automated test | Exercises start, pause and stop on `MeetingCaptureLifecycle` |
-| `muesli-native/tests/muesli-tests/meeting-capture-shutdown-tests.swift` | Automated test | Checks that each driver stops independently under `MeetingCaptureShutdown` |
+| `native/tests/transcriber-tests/meeting-capture-lifecycle-tests.swift` | Automated test | Exercises start, pause and stop on `MeetingCaptureLifecycle` |
+| `native/tests/transcriber-tests/meeting-capture-shutdown-tests.swift` | Automated test | Checks that each driver stops independently under `MeetingCaptureShutdown` |
 
 ---
 

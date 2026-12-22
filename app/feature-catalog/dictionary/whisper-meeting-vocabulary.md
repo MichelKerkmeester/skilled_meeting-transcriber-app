@@ -35,17 +35,17 @@ The `transcribe` method of `WhisperKitTranscriber` reads `MeetingVocabulary.acti
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/whisper-cpp-backend.swift` | Shared | line 10: WhisperKitTranscriber adds the vocabulary hint to the decode options of a Whisper transcription |
-| `muesli-native/sources/muesli-native-app/meeting-vocabulary.swift` | Shared | `promptTokens` keeps whole terms inside the token budget |
-| `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | `setMeetingVocabularyTerms` stores the terms and the meeting routes publish `activeHintTerms` |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Supplies `hintTerms` at meeting start and at re-transcription |
-| `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | Supplies `hintTerms` for an imported recording |
+| `native/sources/native-app/whisper-cpp-backend.swift` | Shared | line 10: WhisperKitTranscriber adds the vocabulary hint to the decode options of a Whisper transcription |
+| `native/sources/native-app/meeting-vocabulary.swift` | Shared | `promptTokens` keeps whole terms inside the token budget |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | `setMeetingVocabularyTerms` stores the terms and the meeting routes publish `activeHintTerms` |
+| `native/sources/native-app/controller.swift` | Handler | Supplies `hintTerms` at meeting start and at re-transcription |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | Supplies `hintTerms` for an imported recording |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift` | Automated test | Checks the token budget and that meeting routes carry the hint while dictation does not |
+| `native/tests/transcriber-tests/meeting-vocabulary-tests.swift` | Automated test | Checks the token budget and that meeting routes carry the hint while dictation does not |
 
 ---
 

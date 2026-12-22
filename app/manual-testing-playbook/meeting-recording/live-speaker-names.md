@@ -20,9 +20,9 @@ Needs: recording, model-download, permission
 
 Preconditions:
 - **Remember voices** is on before you import the fixture audio file. An import keeps a voice sample only while that switch is on.
-- Muesli is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
-- Microphone and System Audio access is granted to muesli in System Settings.
+- Microphone and System Audio access is granted to Skilled Transcriber in System Settings.
 - A fixture audio file of the fixture script exists, with part A read by one person and part B read by another, so the import shows two speaker labels.
 - `Doctor Bramble` is a person in the library. Add the name with **Edit people…** (Shift-Command-P) on the meeting page, then **Add person** and **Enter a name…**, when the people picker does not list it.
 - `Doctor Bramble` holds a confirmed voice sample of part B. Import the fixture audio file, open the new meeting and click **Transcript**. Then click the label of its part B lines, then pick `Doctor Bramble` in its **Search people** field. Part B gives that label about 45 seconds of speech, well past the 10 seconds a sample needs.

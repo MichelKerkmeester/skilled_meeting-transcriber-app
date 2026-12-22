@@ -19,8 +19,8 @@ This scenario selects the **Skilled Transcriber Cleanup Lite** card and runs one
 Needs: model-download, recording, permission
 
 Preconditions:
-- Muesli is installed and open.
-- Muesli has Microphone and Accessibility access.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber has Microphone and Accessibility access.
 - The **Skilled Transcriber Cleanup Lite** model is downloaded but not selected. Its card in **Models** under **Cleanup** shows **Downloaded** and the **Qwen Basic Cleanup** card shows **Cleanup Active**.
 - **AI transcript cleanup** is off.
 - The words you dictate come from the fixture script.

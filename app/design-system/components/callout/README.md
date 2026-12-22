@@ -13,9 +13,9 @@ An informational or suggestion callout inside a guided form, with optional actio
 **Usage.**
 
 - Use it for guidance inside a form or editor.
-- Use `MuesliNotice` for a page-level status, warning or progress notice.
+- Use `TranscriberNotice` for a page-level status, warning or progress notice.
 
-Swift: `MuesliCallout(_:tone:actions:)` in `muesli-form-parts.swift`.
+Swift: `TranscriberCallout(_:tone:actions:)` in `form-parts.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `MuesliCallout(_:tone:actions:)` in `muesli-form-parts.swift`.
 
 ## Source
 
-- [`muesli-form-parts.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

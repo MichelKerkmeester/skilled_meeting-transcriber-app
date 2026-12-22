@@ -13,10 +13,10 @@ A glyph and a title set as one label from a shared control size. Tier 1, a singl
 **Usage.**
 
 - Use it inside a `Button`, a menu trigger or a settings row where a glyph sits beside a title.
-- Use `.labelStyle(.muesliIconLabel(size:))` rather than per-site glyph frames.
-- Use `MuesliIconButtonStyle` for an icon-only action.
+- Use `.labelStyle(.transcriberIconLabel(size:))` rather than per-site glyph frames.
+- Use `TranscriberIconButtonStyle` for an icon-only action.
 
-Swift: `MuesliIconLabelStyle(size:spacing:showsTitle:)` in `design-system/atoms/muesli-icon-button.swift`.
+Swift: `TranscriberIconLabelStyle(size:spacing:showsTitle:)` in `design-system/atoms/icon-button.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliIconLabelStyle(size:spacing:showsTitle:)` in `design-system/atoms/
 
 ## Source
 
-- [`muesli-icon-button.swift`](../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon-button.swift)
+- [`icon-button.swift`](../../../native/sources/native-app/design-system/atoms/icon-button.swift)

@@ -15,9 +15,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`scripts/` holds the commands that build the app from `muesli-native`, sign it, package it as a DMG and publish a release. It also holds the checks that run against a built bundle, the entitlements plists used for signing and small helper libraries that other scripts source.
+`scripts/` holds the commands that build the app from `native`, sign it, package it as a DMG and publish a release. It also holds the checks that run against a built bundle, the entitlements plists used for signing and small helper libraries that other scripts source.
 
-Some files here are sourced by the others instead of being run on their own. `muesli_spm_cache.sh` resolves the SwiftPM scratch path, `localvqe_runtime.sh` inspects the LocalVQE libraries and `release_publication_gate.sh` blocks publication when release metadata is not ready.
+Some files here are sourced by the others instead of being run on their own. `spm_cache.sh` resolves the SwiftPM scratch path, `localvqe_runtime.sh` inspects the LocalVQE libraries and `release_publication_gate.sh` blocks publication when release metadata is not ready.
 
 ---
 
@@ -34,7 +34,7 @@ scripts/
 +-- create_dmg.sh             # signed DMG creation
 +-- verify_update_flow.sh     # appcast and DMG checks
 +-- run_ci_test_shard.sh      # CI test shard runner
-+-- muesli_spm_cache.sh       # SwiftPM scratch path helpers
++-- spm_cache.sh       # SwiftPM scratch path helpers
 +-- localvqe_runtime.sh       # LocalVQE runtime checks
 +-- assets/                   # DMG background images
 +-- fixtures/                 # termination probe source
@@ -51,7 +51,7 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 
 | File | Responsibility |
 |---|---|
-| `build_native_app.sh` | Builds the app and `muesli-cli`, stages the bundle, copies frameworks, resource bundles and the LocalVQE runtime, signs, verifies and installs it. |
+| `build_native_app.sh` | Builds the app and `transcriber-cli`, stages the bundle, copies frameworks, resource bundles and the LocalVQE runtime, signs, verifies and installs it. |
 | `dev-test.sh` | Builds and launches a dev app with its own bundle ID and support directory. Lanes A, B and C install as separate apps. |
 | `canary-test.sh` | Builds and launches the isolated Canary app with its own support directory. |
 | `release.sh` | Stable pipeline. Sets the version, runs tests, builds and signs, notarizes and staples the app, builds the DMG, notarizes and staples the DMG and publishes the GitHub release. |
@@ -60,33 +60,31 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 | `create_dmg.sh` | Builds the signed DMG with a Finder window layout. Reads `assets/dmg-background.png`. |
 | `notarize_app.sh` | Troubleshooting helper that zips, submits, staples and validates one app bundle. |
 | `store_notary_profile.sh` | Stores the `notarytool` keychain profile that the release scripts read. |
-| `Muesli.entitlements` | Default signing entitlements, including the CloudKit container and service. |
-| `MuesliLocalOnly.entitlements` | Local-only signing entitlements. Omits the CloudKit keys. |
-| `verify_signed_cloud_entitlements.sh` | Checks the signature, extracts the entitlements, decodes the embedded profile and calls `verify_cloud_entitlements.py`. |
-| `verify_cloud_entitlements.py` | Validates the entitlements and the profile against an expected environment, bundle ID, container and APNs value. |
+| `App.entitlements` | Default signing entitlements. Carries no iCloud container or service. |
+| `LocalOnly.entitlements` | Signing entitlements of the local build and the dev lanes. |
+| `verify_local_only_entitlements.sh` | Checks the signature of an app and fails when it carries an iCloud entitlement. |
 | `verify_no_litert.sh` | Scans every Mach-O file in a bundle and fails on a LiteRT load command. |
 | `verify_update_flow.sh` | Validates the appcast and, when given a DMG, the artifact Sparkle installs. Options include `--skip-dmg` and `--require-notarized`. |
 | `merge_appcast_item.py` | Merges one generated item into the existing appcast. Rejects duplicate versions, rewrites the enclosure URL to the GitHub release and drops unhosted delta enclosures. |
 | `update_appcast_release_notes.py` | Converts markdown release notes to the HTML and CDATA body of an appcast item. |
-| `release_publication_gate.sh` | Sourceable function that fails when metadata validation or the metadata pull request is missing. |
+| `release_publication_gate.sh` | Sourceable functions. One fails when metadata validation or the metadata pull request is missing. The others put the update feed on its GitHub release and read it back. |
 | `cleanup_model_catalog.py` | Adds a pinned Hugging Face revision to the cleanup model catalog or checks the catalog the way the app does. |
 | `sign_cleanup_model_catalog.sh` | Signs the catalog with Sparkle `sign_update` and verifies the signature against the public key. |
-| `muesli_spm_cache.sh` | Resolves the SwiftPM scratch path and the artifacts directory from the environment. |
+| `spm_cache.sh` | Resolves the SwiftPM scratch path and the artifacts directory from the environment. |
 | `localvqe_runtime.sh` | Collects the LocalVQE and ggml libraries and checks the set with `otool -L`. |
-| `build_localvqe.sh` | Clones the pinned LocalVQE ref, builds it with cmake and copies the dylibs into `muesli-native/local-vqe/lib`. |
+| `build_localvqe.sh` | Clones the pinned LocalVQE ref, builds it with cmake and copies the dylibs into `native/local-vqe/lib`. |
 | `build_mlx_test_metallib.sh` | Compiles the pinned MLX metal sources into a `metallib` for tests. |
-| `run_ci_test_shard.sh` | Runs one shard of Swift tests by filter. Shard names are `core`, `dictation-transcription` and `meetings`. Exports `MUESLI_MLX_EVAL_METALLIB`. |
+| `run_ci_test_shard.sh` | Runs one shard of Swift tests by filter. Shard names are `core`, `dictation-transcription` and `meetings`. Exports `TRANSCRIBER_MLX_EVAL_METALLIB`. |
 | `diagnose_core_crash.py` | Splits the core shard into groups and runs them one at a time to find a crash. |
 | `ci_unsharded_test_suites.txt` | Lists suites that no shard runs. |
 | `test_ci_test_shards.sh` | Compares the suites it discovers with the shard filters, `ci_unsharded_test_suites.txt` and the crash diagnostic groups. |
 | `sample_core_test_hang.sh` | Waits for a test process and emits a `sample` of it before a CI timeout. |
 | `dev-seed-from-prod.sh` | Stages the dev support directory, overlays the production database and config, then swaps it in. |
-| `dev-production-sync-soak.sh` | Runs a Production CloudKit sync soak from the dev lane. Writes a results file in the dev support directory. |
 | `dev-reset-permissions.sh` | Resets TCC permissions for the dev bundle with `tccutil`. |
 | `canary-reset-permissions.sh` | Resets TCC permissions for the Canary bundle with `tccutil`. |
 | `dev-dictation-fault.sh` | Launches Dev C with one dictation fault. Each fault fires once per launch. |
 | `monitor-memory.sh` | Samples footprint, float array totals, AttributeGraph nodes and tracking dictionaries. Writes a TSV log. |
-| `test-meeting-hook.sh` | Reads a meeting hook payload on standard input and fetches the meeting with `muesli-cli meetings get`. |
+| `test-meeting-hook.sh` | Reads a meeting hook payload on standard input and fetches the meeting with `transcriber-cli meetings get`. |
 | `generate_dmg_background.py` | Renders the DMG background images. Requires Pillow. |
 | `generate_gemma_audio_references.py` | Builds offline Gemma audio reference tensors for parity checks. |
 | `medasr_frontend_reference.py` | Generates float64 MedASR mel references from a PCM fixture. |
@@ -100,12 +98,13 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 The test scripts below each drive one script, build artifact or runtime path.
 
 - `test_application_termination.sh` compiles the termination sources with `fixtures/application-termination-probe.swift` and runs the probe.
-- `test_packaged_cli.sh` builds an unsigned bundle in a temporary install root and runs the packaged `muesli-cli`.
+- `test_packaged_cli.sh` builds an unsigned bundle in a temporary install root and runs the packaged `transcriber-cli`.
 - `test_ci_metallib_scratch_path.sh` stubs `swift` and checks the unset, relative and absolute scratch path modes.
 - `test_localvqe_runtime_validation.sh` stubs `otool` and checks complete and incomplete runtime sets.
 - `test_sample_core_test_hang.sh` stubs `pgrep` and `sample` and checks the sampler output.
 - `test_meeting_video_encoding.py` compiles the production recorder sources and checks the AAC settings with synthetic audio.
-- `test_verify_cloud_entitlements.py`, `test_merge_appcast_item.py` and `test_diagnose_core_crash.py` test `verify_cloud_entitlements.py`, `merge_appcast_item.py` and `diagnose_core_crash.py`.
+- `test_update_feed_publication.sh` stubs `gh` and checks that a feed is uploaded, read back and refused when it differs, that the feed step works on an empty app folder and on the next release, that both release scripts publish it and that the feed address of the preproduction build is the one the script writes to.
+- `test_merge_appcast_item.py` and `test_diagnose_core_crash.py` test `merge_appcast_item.py` and `diagnose_core_crash.py`.
 
 ---
 
@@ -113,10 +112,10 @@ The test scripts below each drive one script, build artifact or runtime path.
 
 | Boundary | Rule |
 |---|---|
-| Shared helpers | Scripts `source` `muesli_spm_cache.sh`, `localvqe_runtime.sh` and `release_publication_gate.sh` from this folder. |
-| Build inputs | `build_native_app.sh` reads `muesli-native` and, on the xcodebuild path, `muesli-xcode`. |
+| Shared helpers | Scripts `source` `spm_cache.sh`, `localvqe_runtime.sh` and `release_publication_gate.sh` from this folder. |
+| Build inputs | `build_native_app.sh` reads `native` and, on the xcodebuild path, `xcode`. |
 | Build outputs | `build_native_app.sh` stages into `dist-native`. Releases write to `dist-release`. Preproduction writes to `dist-preprod`. |
-| Signing | Signing reads `Muesli.entitlements` by default. `dev-test.sh` selects `MuesliLocalOnly.entitlements` for local-only lanes. |
+| Signing | Signing reads `App.entitlements` by default. `dev-test.sh` always selects `LocalOnly.entitlements`. |
 
 `release.sh` calls the build, DMG and entitlement scripts in order. `RELEASE_CHECKLIST.md` lists the appcast and update-flow checks that follow the DMG step.
 
@@ -140,7 +139,7 @@ The test scripts below each drive one script, build artifact or runtime path.
                     │
                     ▼
 ┌──────────────────────────────────────────────┐
-│ verify_signed_cloud_entitlements.sh          │
+│ verify_local_only_entitlements.sh            │
 │   entitlements of the app inside the DMG     │
 └──────────────────────────────────────────────┘
 ```
@@ -171,9 +170,9 @@ The usage text of each script runs it from the app root, with the folder name in
 
 ## 6. VALIDATION
 
-The scripts in this folder run from the app root, the folder that holds `scripts/`. `build_native_app.sh` verifies the deep signature before it installs. `verify_signed_cloud_entitlements.sh` verifies the signed entitlements of a built bundle.
+The scripts in this folder run from the app root, the folder that holds `scripts/`. `build_native_app.sh` verifies the deep signature before it installs. `verify_local_only_entitlements.sh` proves a built bundle carries no iCloud entitlement.
 
-These scripts compile production sources from `muesli-native` or stub a command on `PATH`. The test gate command is not repeated here. Section 3 of the [fork README](../fork/README.md) holds it.
+These scripts compile production sources from `native` or stub a command on `PATH`. The test gate command is not repeated here. Section 3 of the [maintenance README](../maintenance/README.md) holds it.
 
 ---
 
@@ -181,4 +180,4 @@ These scripts compile production sources from `muesli-native` or stub a command 
 
 - [App README](../README.md)
 - [Architecture](../ARCHITECTURE.md)
-- [fork README](../fork/README.md)
+- [maintenance README](../maintenance/README.md)

@@ -43,17 +43,17 @@ The evidence records each used meeting with its revision, and the store rejects 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/meeting-chat-retrieval.swift` | Shared | line 12: MeetingChatRetrieval selects passages and builds the evidence packet |
-| `muesli-native/sources/muesli-core/insights-word-analyzer.swift` | Shared | line 50: queryStopWords exposes the stop word set for each detected language |
-| `muesli-native/sources/muesli-core/meeting-chat-passages.swift` | Shared | Splits transcript lines and note paragraphs into passages |
-| `muesli-native/sources/muesli-native-app/speaker-name-chat-input.swift` | Shared | line 15: attachingNames of `SpeakerNameChatInput` reads each meeting's speaker names into the evidence packet |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | Runs `retrieve` for the sent question and for tool searches |
+| `native/sources/transcriber-core/meeting-chat-retrieval.swift` | Shared | line 12: MeetingChatRetrieval selects passages and builds the evidence packet |
+| `native/sources/transcriber-core/insights-word-analyzer.swift` | Shared | line 50: queryStopWords exposes the stop word set for each detected language |
+| `native/sources/transcriber-core/meeting-chat-passages.swift` | Shared | Splits transcript lines and note paragraphs into passages |
+| `native/sources/native-app/speaker-name-chat-input.swift` | Shared | line 15: attachingNames of `SpeakerNameChatInput` reads each meeting's speaker names into the evidence packet |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | Runs `retrieve` for the sent question and for tool searches |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/meeting-chat-retrieval-tests.swift` | Automated test | Checks the language-based stop word sets and the Dutch token filtering |
+| `native/tests/transcriber-tests/meeting-chat-retrieval-tests.swift` | Automated test | Checks the language-based stop word sets and the Dutch token filtering |
 
 ---
 

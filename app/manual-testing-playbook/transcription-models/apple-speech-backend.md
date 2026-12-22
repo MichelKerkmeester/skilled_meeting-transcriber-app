@@ -20,10 +20,10 @@ Needs: recording, permission
 
 Preconditions:
 - **Dictations** shows **Record Voice Note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
-- Muesli is installed and open on macOS 26 or later.
+- Skilled Transcriber is installed and open on macOS 26 or later.
 - The **Apple Speech** card appears in **Models**, **Dictation**.
 - In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
-- muesli holds Microphone permission in macOS Privacy & Security.
+- Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 - The Mac has an internet connection for the first use of a speech language.
 - Note the **Live transcript model** value in **Settings**, **Meetings** before step 1, so Undo can put it back.
 

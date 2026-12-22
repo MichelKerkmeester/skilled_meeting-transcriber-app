@@ -2,7 +2,7 @@
 
 The live recording state row of the meeting page: the recording dot, state word, elapsed timer, capture mode, waveform and the Pause and Stop controls. Tier 1, a single molecule built from the shared buttons and icons. Follows Untitled UI's button and badge patterns.
 
-**Anatomy.** A 7 point recording dot, `Recording` or `Paused` in the state ink, the tabular elapsed timer, a 16 point divider, a microphone glyph with the capture mode label, a decorative coral waveform and the trailing Pause or Resume and Stop buttons. `MuesliRecordingBarLogic` owns the state words, button titles and waveform pattern.
+**Anatomy.** A 7 point recording dot, `Recording` or `Paused` in the state ink, the tabular elapsed timer, a 16 point divider, a microphone glyph with the capture mode label, a decorative coral waveform and the trailing Pause or Resume and Stop buttons. `TranscriberRecordingBarLogic` owns the state words, button titles and waveform pattern.
 
 **Variants and sizes.** One size on a 68 point row with 24 point horizontal margins and a 12 point gap. `isPaused` swaps the coral dot and word to the amber transcribing role and the Pause title to Resume. `captureMode` is empty when no mode is known. `isEnabled` disables both buttons while a recording prepares.
 
@@ -12,11 +12,11 @@ The live recording state row of the meeting page: the recording dot, state word,
 
 **Usage.**
 
-- Use `MuesliRecordingBar` at the top of the live recording page below the meeting header.
+- Use `TranscriberRecordingBar` at the top of the live recording page below the meeting header.
 - Keep capture mode switch, mark moment, screen record and discard in the page action panel and their existing keys.
 - Do not draw a private recording row or a second stop button style.
 
-Swift: `MuesliRecordingBar` and `MuesliRecordingBarLogic` in `design-system/molecules/muesli-recording-bar.swift`.
+Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-system/molecules/recording-bar.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MuesliRecordingBar` and `MuesliRecordingBarLogic` in `design-system/mole
 
 ## Source
 
-- [`muesli-recording-bar.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-recording-bar.swift)
+- [`recording-bar.swift`](../../../native/sources/native-app/design-system/molecules/recording-bar.swift)
