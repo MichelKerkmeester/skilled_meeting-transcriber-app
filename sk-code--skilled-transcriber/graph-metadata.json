@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "skill_id": "sk-code-skilled-transcriber",
+  "family": "sk-code",
+  "category": "app",
+  "surface_detection": {
+    "label": "TRANSCRIBER",
+    "role": "specific",
+    "pathMarkers": [
+      "app/",
+      "app/native/",
+      "native/",
+      "app/maintenance/",
+      "scripts/app.sh",
+      "scripts/gate-config.sh",
+      "scripts/checks/"
+    ],
+    "contentMarkers": [
+      "TranscriberTheme",
+      "transcriberSettingDefinitions",
+      "transcriber-cli",
+      "GATE_TEST_FILTERS"
+    ]
+  },
+  "edges": {
+    "depends_on": [],
+    "enhances": [],
+    "siblings": [
+      {
+        "target": "sk-code",
+        "weight": 0.5,
+        "context": "Skilled Transcriber evidence applied by the generic code implementation workflow"
+      }
+    ],
+    "conflicts_with": [],
+    "prerequisite_for": []
+  },
+  "domains": [
+    "skilled-transcriber",
+    "transcriber-app",
+    "app",
+    "swift",
+    "swiftui",
+    "macos",
+    "design-system",
+    "testing",
+    "build-and-land",
+    "privacy",
+    "docs-alignment",
+    "python-shell"
+  ],
+  "intent_signals": [
+    "Skilled Transcriber app",
+    "Skilled Transcriber view",
+    "Skilled Transcriber theme",
+    "Skilled Transcriber settings definition",
+    "Skilled Transcriber fork build",
+    "app.sh install",
+    "Skilled Transcriber screenshot render",
+    "Skilled Transcriber gate",
+    "Skilled Transcriber",
+    "swiftui view in the app",
+    "GATE_TEST_FILTERS",
+    "TranscriberTheme",
+    "LocalVQE",
+    "transcriber-cli ui",
+    "app/ folder",
+    "feature catalog anchor",
+    "playbook scenario"
+  ],
+  "derived": {
+    "trigger_phrases": [
+      "sk-code-skilled-transcriber",
+      "skilled transcriber sk-code surface",
+      "Skilled Transcriber app swift",
+      "Skilled Transcriber theme",
+      "Skilled Transcriber settings definition",
+      "Skilled Transcriber fork build",
+      "Skilled Transcriber screenshot render",
+      "Skilled Transcriber gate",
+      "transcriber surface mode"
+    ],
+    "key_topics": [
+      "skilled-transcriber",
+      "sk-code",
+      "transcriber",
+      "swift",
+      "swiftui",
+      "testing",
+      "build-and-land",
+      "privacy",
+      "docs-alignment"
+    ],
+    "intent_signals": [
+      "implement a Skilled Transcriber Swift change",
+      "write a SwiftUI view with TranscriberTheme tokens",
+      "add a settings definition and control",
+      "add a suite to GATE_TEST_FILTERS and run the gate",
+      "build or install the app with app.sh",
+      "verify the app change and check docs alignment"
+    ],
+    "key_files": [
+      "sk-code--skilled-transcriber/SKILL.md",
+      "sk-code--skilled-transcriber/README.md",
+      "sk-code--skilled-transcriber/graph-metadata.json",
+      "sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md",
+      "sk-code--skilled-transcriber/references/verification.md"
+    ],
+    "source_docs": [
+      "SKILL.md",
+      "README.md",
+      "references/swift/skilled-transcriber-swift.md",
+      "references/verification.md"
+    ],
+    "entities": [
+      {
+        "name": "sk-code-skilled-transcriber",
+        "kind": "skill",
+        "path": "sk-code--skilled-transcriber/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "README",
+        "kind": "reference",
+        "path": "sk-code--skilled-transcriber/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "skilled_transcriber_swift",
+        "kind": "reference",
+        "path": "sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md",
+        "source": "derived"
+      },
+      {
+        "name": "verification",
+        "kind": "reference",
+        "path": "sk-code--skilled-transcriber/references/verification.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Skilled Transcriber app evidence for Swift, SwiftUI, testing, build, privacy and docs work, detected as the TRANSCRIBER specific surface ahead of the SKILLED fallback.",
+    "created_at": "2026-12-18T00:00:00Z",
+    "last_updated_at": "2026-12-18T00:00:00Z",
+    "sanitizer_version": "sanitizeSkillLabel:v2"
+  }
+}

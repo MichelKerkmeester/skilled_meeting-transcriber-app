@@ -6,12 +6,13 @@
 # Checks the licence and notice layout of the flattened fork tree: required
 # licence files exist, the top-level THIRD-PARTY-NOTICES file exists, every
 # Package.resolved pin is credited in the About acknowledgements source and in
-# that notices file, and the main third-party components are named.
+# that notices file, the main third-party components are named, no third-party
+# copyright line credits this product and every path in the notices exists.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PKG_RESOLVED="${ROOT}/app/muesli-native/Package.resolved"
-ABOUT_SOURCE="${ROOT}/app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift"
+PKG_RESOLVED="${ROOT}/app/native/Package.resolved"
+ABOUT_SOURCE="${ROOT}/app/native/sources/native-app/about-acknowledgements.swift"
 NOTICES_FILE="${NOTICES_FILE:-${ROOT}/THIRD-PARTY-NOTICES}"
 DRAFT_NOTICES_HINT="specs/system/010-app-fork-improvements/079-public-release-and-licensing/scratch/THIRD-PARTY-NOTICES"
 
@@ -30,24 +31,24 @@ for path in \
   LICENSE \
   app/LICENSE \
   app/NOTICE \
-  app/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0 \
-  app/ai-elements-swift/LICENSE \
-  app/ai-elements-swift/NOTICE \
-  app/ai-elements-swift/licenses/AI-Elements-LICENSE \
-  app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt \
-  app/muesli-native/sources/gemma-audio-evaluation/LICENSE \
-  app/muesli-native/sources/muesli-llm/LICENSE \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/MLX-Swift-MIT.txt \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/MLX-Swift-LM-MIT.txt \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/Swift-Transformers-Apache-2.0.txt \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/XGrammar-Apache-2.0.txt \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/XGrammar-NOTICE.txt \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/Phonon-2.5-CC-BY-4.0.txt \
-  app/muesli-native/sources/muesli-native-app/resources/licenses/Phonon-2.5-NOTICE.txt \
-  app/muesli-native/sources/muesli-native-app/resources/fonts/OFL.txt \
-  app/muesli-native/sources/muesli-core/resources/ZIPFoundation-LICENSE.txt \
-  app/muesli-native/sources/muesli-core/resources/med-asr/LICENSE.txt \
-  app/muesli-native/sources/muesli-core/resources/med-asr/PROHIBITED_USE_POLICY.txt
+  app/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0 \
+  app/native/sources/native-app/resources/licenses/Apache-2.0.txt \
+  app/native/sources/native-app/resources/licenses/AI-Elements-NOTICE.txt \
+  app/native/sources/native-app/resources/licenses/AI-Elements-LICENSE \
+  app/native/sources/native-app/resources/licenses/Phosphor-Icons-MIT.txt \
+  app/native/sources/gemma-audio-evaluation/LICENSE \
+  app/native/sources/transcriber-llm/LICENSE \
+  app/native/sources/native-app/resources/licenses/MLX-Swift-MIT.txt \
+  app/native/sources/native-app/resources/licenses/MLX-Swift-LM-MIT.txt \
+  app/native/sources/native-app/resources/licenses/Swift-Transformers-Apache-2.0.txt \
+  app/native/sources/native-app/resources/licenses/XGrammar-Apache-2.0.txt \
+  app/native/sources/native-app/resources/licenses/XGrammar-NOTICE.txt \
+  app/native/sources/native-app/resources/licenses/Phonon-2.5-CC-BY-4.0.txt \
+  app/native/sources/native-app/resources/licenses/Phonon-2.5-NOTICE.txt \
+  app/native/sources/native-app/resources/fonts/OFL.txt \
+  app/native/sources/transcriber-core/resources/ZIPFoundation-LICENSE.txt \
+  app/native/sources/transcriber-core/resources/med-asr/LICENSE.txt \
+  app/native/sources/transcriber-core/resources/med-asr/PROHIBITED_USE_POLICY.txt
 do
   check_file "${path}"
 done
@@ -62,7 +63,7 @@ check_contains() {
 
 # First-party code is Apache-2.0. The root LICENSE is the unmodified Apache
 # text, and the root NOTICE names the copyright holder and carries the upstream
-# Muesli MIT notice, which must survive byte for byte.
+# MIT notice, which must survive byte for byte.
 check_contains "LICENSE" "Apache License"
 check_contains "LICENSE" "Version 2.0, January 2004"
 if grep -qF -- "Permission is hereby granted" "${ROOT}/LICENSE" 2>/dev/null; then
@@ -72,7 +73,7 @@ fi
 check_file NOTICE
 check_contains "NOTICE" "Skilled Transcriber"
 check_contains "NOTICE" "Copyright 2026 Michel Kerkmeester"
-check_contains "NOTICE" "Muesli by Pranav Hari"
+check_contains "NOTICE" "Based on work by Pranav Hari"
 if [[ -s "${ROOT}/NOTICE" && -s "${ROOT}/app/LICENSE" ]]; then
   if ! python3 -I - "${ROOT}/NOTICE" "${ROOT}/app/LICENSE" <<'PY'
 import sys
@@ -100,7 +101,7 @@ check_contains "app/NOTICE" "SwiftTerm"
 check_contains "app/NOTICE" "Parakeet"
 
 if [[ ! -s "${PKG_RESOLVED}" ]]; then
-  echo "missing app/muesli-native/Package.resolved"
+  echo "missing app/native/Package.resolved"
   missing=$((missing + 1))
 fi
 
@@ -158,7 +159,7 @@ if [[ -n "${notice_file}" ]]; then
 fi
 
 for name in \
-  "Muesli" "Pranav Hari" "FluidAudio" "Qwen3" "Apache" "AI Elements" "Vercel" \
+  "Skilled Transcriber" "Pranav Hari" "FluidAudio" "Qwen3" "Apache" "AI Elements" "Vercel" \
   "Phosphor" "Gemma" "Hugging Face" "SwiftTerm" "LLM.swift" "WhisperKit" \
   "Meeting Transcriber" "ZIPFoundation" "swift-argument-parser" "Sparkle" \
   "dtln" "LocalVQE" "Parakeet" "Phonon" "MedASR" "Inter" "XGrammar" "MLX" \
@@ -169,6 +170,11 @@ do
     uncovered=$((uncovered + 1))
   fi
 done
+
+# A name on the right line and a path that still exists need more than a search for one word.
+if [[ "${notice_kind}" == "root" ]] && ! python3 -I "${ROOT}/scripts/checks/check_notice_lines.py" --root "${ROOT}"; then
+  missing=$((missing + 1))
+fi
 
 echo "pins=${pin_count}"
 echo "notices_source=${notice_kind}"

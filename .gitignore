@@ -2,7 +2,7 @@
 .DS_Store
 
 # Xcode's Swift package state stays on the machine
-app/muesli-native/.swiftpm/
+app/native/.swiftpm/
 
 # context/: reference material for the AI stays on this machine. The folder, .gitkeep and README.md are tracked
 /context/*
@@ -12,7 +12,7 @@ app/muesli-native/.swiftpm/
 # local-settings.json: names used by the filing rules stay on this machine
 /local-settings.json
 
-# meeting-notes/: Muesli auto-exports each finished meeting's notes here. Meeting content is never committed
+# meeting-notes/: Skilled Transcriber auto-exports each finished meeting's notes here. Meeting content is never committed
 /meeting-notes/
 
 # Database copies and a copied config.json hold meeting content or machine settings, so they never enter the repository
@@ -36,7 +36,7 @@ app/muesli-native/.swiftpm/
 !/specs/personal/z_archive/.gitkeep
 !/specs/personal/z_archive/README.md
 
-# specs/system/: the Muesli app and skill spec packets are tracked so the work is reviewable.
+# specs/system/: the Skilled Transcriber app and skill spec packets are tracked so the work is reviewable.
 # The heavy and machine-local parts stay on this machine: session clones and review lineages, scratch
 # patches, logs, screenshots, renders and recordings. Only packet documents and small hand-written
 # docs ship, which keeps the tracks around 7 MB instead of the 2.3 GB on disk. No document over 500 KB
