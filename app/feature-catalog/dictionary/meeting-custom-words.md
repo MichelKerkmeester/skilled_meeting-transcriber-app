@@ -35,7 +35,8 @@ The finished meeting transcript takes this path after the mic and system segment
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-vocabulary.swift` | Shared | line 8: MeetingVocabulary splits a line into speaker prefix and spoken text, replaces words and counts changed lines |
+| `native/sources/transcriber-core/meeting-transcript-dictionary.swift` | Shared | MeetingTranscriptDictionary holds the line rule: splitSpeakerPrefix, the applyReporting line walk and changedLineCount |
+| `native/sources/native-app/meeting-vocabulary.swift` | Shared | Forwards splitSpeakerPrefix, apply and applyOffMain to MeetingTranscriptDictionary as the app-side face of the line rule |
 | `native/sources/native-app/meeting-session.swift` | Shared | Applies the dictionary to the stitched transcript before the title and the notes |
 | `native/sources/native-app/controller.swift` | Handler | Builds live caption lines with `liveLine` and re-runs the replacement on a re-transcribed meeting |
 | `native/sources/native-app/audio-file-import-controller.swift` | Handler | Runs the replacement on an imported recording after diarization |
