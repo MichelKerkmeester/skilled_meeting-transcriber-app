@@ -71,7 +71,7 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 | `native/sources/native-app/controller.swift` | Handler | line 4467: createCustomMeetingTemplate stores a new custom template |
 | `native/sources/native-app/meeting-templates-view.swift` | Handler | line 976: TemplatesPage draws the list, the one-page document, the sample result, file panels and banners |
 | `native/sources/native-app/meeting-templates-view.swift` | Handler | line 15: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
-| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 3954: TemplatesDraftKeeper serializes kept-draft writes, restoration, conflict snapshots and file recovery |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 3963: TemplatesDraftKeeper serializes kept-draft writes, restoration, conflict snapshots and file recovery |
 | `native/sources/native-app/notes-template-layout.swift` | Handler | What the notes block editor does for a template layout: placeholder chips, the insert menu, read-only starters and the byte check |
 | `native/sources/native-app/design-system/molecules/form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |

@@ -42,7 +42,7 @@ An In person capture resolves `MeetingMicDiarizationResolution` with microphone 
 | `native/sources/native-app/meeting-session.swift` | Handler | line 192: MeetingMicDiarizationResolution turns microphone diarization on for an In person capture without changing the stored toggle |
 | `native/sources/native-app/meeting-session.swift` | Handler | line 2078: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
 | `native/sources/native-app/meeting-session.swift` | Handler | line 1471: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
-| `native/sources/native-app/transcription-runtime.swift` | Shared | line 1943: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 1944: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 147: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
 | `native/sources/native-app/pcm-chunk-recorder.swift` | Shared | line 8: PCMChunkRecorder writes the whole-meeting microphone track to disk |
 | `native/sources/native-app/transcript-formatter.swift` | Shared | Puts the "Local speaker" labels on the microphone lines |

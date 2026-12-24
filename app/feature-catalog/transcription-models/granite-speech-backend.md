@@ -51,8 +51,8 @@ Measured on this Mac with the Homebrew MLX shader library: Granite transcribed a
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 348: graniteSpeech41 downloads the pinned Granite Speech files into the MLX speech folder |
 | `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Transcription · Experimental" heading |
 | `native/sources/native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
-| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2512: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `native/sources/native-app/models-view.swift` | Handler | line 3197: deleteModelFiles removes the Granite Speech 4.1 cache folder |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2513: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
+| `native/sources/native-app/models-view.swift` | Handler | line 3198: deleteModelFiles removes the Granite Speech 4.1 cache folder |
 | `native/sources/native-app/native-file-transcriber.swift` | Shared | line 21: graniteSpeech41 maps `granite-speech-4.1` to the MLX speech backend |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 accepts `--model granite-speech-4.1` |
 | `native/Package.swift` | Shared | line 25: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
