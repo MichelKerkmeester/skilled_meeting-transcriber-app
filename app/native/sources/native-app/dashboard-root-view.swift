@@ -671,7 +671,7 @@ struct DashboardRootView: View {
                                 coordinator: controller.meetingChatCoordinator, docked: true,
                                 focusRequest: meetingsChrome.chatFocusRequest,
                                 onEscape: floats ? { meetingsChrome.closeChatPanel() } : nil,
-                                floats: floats))
+                                floats: floats, isFoldedAway: collapsed))
                     .equatable()
                     .id(appState.privateMode)
                     .frame(height: collapsed ? 0 : nil)
@@ -906,9 +906,11 @@ struct EquatableSidebarView: View, Equatable {
 /// The escape action stays out of the comparison. It closes the panel through the chrome object
 /// the root keeps in its state box, the same instance across a width step, so an older closure
 /// closes the same panel. Whether the action is there at all is compared, because its presence
-/// changes what Escape does. The shell serves this one bottom edge, where the composer's other
-/// inputs are constant. What the composer reads itself, appState, the coordinator, zoom and the
-/// environment, still reaches its body directly.
+/// changes what Escape does. The fold is compared because the composer stores no measured size
+/// while it is folded, so the pass that unfolds it must describe the view again with the fold
+/// off and measure the size of now. The shell serves this one bottom edge, where the composer's
+/// other inputs are constant. What the composer reads itself, appState, the coordinator, zoom and
+/// the environment, still reaches its body directly.
 struct EquatableMeetingChatView: View, Equatable {
     let content: MeetingChatView
 
@@ -916,6 +918,7 @@ struct EquatableMeetingChatView: View, Equatable {
         left.content.docked == right.content.docked
             && left.content.focusRequest == right.content.focusRequest
             && left.content.floats == right.content.floats
+            && left.content.isFoldedAway == right.content.isFoldedAway
             && (left.content.onEscape == nil) == (right.content.onEscape == nil)
             && left.content.appState === right.content.appState
             && left.content.controller === right.content.controller

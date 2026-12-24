@@ -46,6 +46,11 @@ struct MeetingChatView: View {
     var onWindowSidebarToggle: (() -> Void)? = nil
     /// True while the composer floats as the panel over the action bar, whose card is the field.
     var floats = false
+    /// True while the dashboard folds this composer away at height zero. The fold sits outside
+    /// this view, so the geometry inside keeps its natural size and cannot see it. While folded
+    /// no measured size is stored, so a width step runs no body, and the geometry writes hand
+    /// nil until the pass that shows the composer again hands the size of now.
+    var isFoldedAway = false
     /// Changes when the chat window asks an open find bar to close, before Escape closes the window.
     var closeFindRequest = 0
     /// Tells the chat window whether find is open, so Escape closes find first.
@@ -343,13 +348,14 @@ struct MeetingChatView: View {
                 inspector.frame(width: metrics.inspectorWidth(surface: effectiveSurfaceWidth))
             }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+        .onGeometryChange(for: CGSize?.self) { isFoldedAway ? nil : $0.size } action: { size in
+            // Folded away the value is nil, so a width step stores nothing and runs no body.
+            // The pass that shows the composer again changes the value from nil to the size of
+            // now and fires the action in the same layout pass, so nothing drawn ever reads a
+            // size from before the fold. Shown, both sizes are stored as before.
+            guard let size else { return }
             if surfaceHeight != size.height { surfaceHeight = size.height }
-            // Folded away at height zero the composer draws nothing, so a width step must not
-            // store the width and run the body again. The pass that shows the composer again
-            // carries the size it has then, so nothing drawn ever reads a width from before the
-            // fold. Shown, the width is stored as before.
-            if size.height > 0, surfaceWidth != size.width { surfaceWidth = size.width }
+            if surfaceWidth != size.width { surfaceWidth = size.width }
         }
         .transcriberKeyMonitor(isActive: showsHeader || showInspector, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
@@ -398,7 +404,9 @@ struct MeetingChatView: View {
                 conversation(turns: turns, scope: scope)
             }
             composer.layoutPriority(1)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { composerHeight = $0 }
+                .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.size.height } action: { height in
+                    if let height, composerHeight != height { composerHeight = height }
+                }
         }
         .transcriberKeyMonitor(isActive: (surface == .panel && docked && expanded) || isFinding,
                           editorShortcuts: [ChatPopoverKeys.find]) { command, _ in
@@ -516,7 +524,9 @@ struct MeetingChatView: View {
                     }
                 }
                 .scrollTargetLayout()
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView(axis: .vertical)).maxY } action: { conversationEnd = $0 }
+                .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.frame(in: .scrollView(axis: .vertical)).maxY } action: { end in
+                    if let end, conversationEnd != end { conversationEnd = end }
+                }
                 .padding(metrics.messagePadding)
                 .frame(maxWidth: metrics.messageColumnMaximumWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
@@ -525,7 +535,9 @@ struct MeetingChatView: View {
             .frame(height: surface == .panel && docked ? floatingConversationHeight : nil)
             .contentShape(Rectangle())
             .clipped()
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { conversationViewport = $0 }
+            .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.size.height } action: { height in
+                if let height, conversationViewport != height { conversationViewport = height }
+            }
             .overlay(alignment: .bottom) {
                 if MeetingChatConversationFade.continues(contentMaxY: conversationEnd, viewportHeight: conversationViewport) {
                     // A floating panel is a raised card, so the fade ends in that.
@@ -536,9 +548,10 @@ struct MeetingChatView: View {
     }
 
     /// The most the chat may take inside the floating panel, nil before the window is measured.
-    /// A meeting page keeps its action bar under the panel.
+    /// A meeting page keeps its action bar under the panel. The window size changes on every step
+    /// of a resize, so a folded composer, which shows nothing, does not read it.
     private var panelMaximumHeight: CGFloat? {
-        guard surface == .panel, let window = windowContentSize?.height else { return nil }
+        guard surface == .panel, !isFoldedAway, let window = windowContentSize?.height else { return nil }
         let below = TranscriberTheme.spacing16 + (appState.showsMeetingDocument ? rem(TranscriberActionBar.height) : 0)
         return ChatPopoverMetrics.live.floatingPanelMaximumHeight(windowHeight: window, belowPanel: below)
     }
@@ -859,11 +872,14 @@ struct MeetingChatView: View {
             if let skillQuery { skillSuggestions(skillQuery) }
             else if let mention { mentionSuggestions(mention) }
             composerBody(metrics)
-                .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                .onGeometryChange(for: CGSize?.self) { isFoldedAway ? nil : $0.size } action: { size in
                     // The probe sits on the composer body, a sibling the capped list cannot widen,
-                    // so the room it reports is the column's own width.
-                    composerBodyHeight = $0.height
-                    slashRoom = $0.width
+                    // so the room it reports is the column's own width. Folded away the value is
+                    // nil, so a width step stores no room, and the pass that shows the composer
+                    // again stores the room of now.
+                    guard let size else { return }
+                    composerBodyHeight = size.height
+                    slashRoom = size.width
                 }
         }
         // The lists, the chips and the field share one left and one right line, also in a wide window.

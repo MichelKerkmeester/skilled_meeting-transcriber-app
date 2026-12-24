@@ -13,9 +13,15 @@ import TranscriberCore
 // outside every screen that is never ordered in, the way the resize measuring suite hosts it,
 // with a store, a home and defaults of this test's own. Ten steps inside one layout class must
 // run neither the sidebar body nor the chat body on the Dictations page, where the composer is
-// mounted but folded away at height zero. What the sidebar shows, a zoom change and an unfolded
-// composer must still run the bodies again, and the unfolded composer must draw at the width the
-// window has then.
+// mounted but folded away at height zero.
+//
+// What the sidebar shows must still reach the drawing, and counting bodies cannot prove it:
+// SwiftUI follows what a content closure reads in that closure's own scope, so the rows redraw
+// without a run of the outer body. After each change the hosted sidebar column is compared with
+// a freshly hosted dashboard of the same state and size, by its accessibility nodes and by its
+// bitmap, so a sidebar that stayed old fails the check. A zoom change must still run the chat
+// body, because the chat reads the zoom directly, and the unfolded composer must draw where a
+// fresh host of the same width draws it.
 
 @Suite("Window resize body runs", .serialized)
 struct WindowResizeBodyRunsTests {
@@ -62,41 +68,58 @@ struct WindowResizeBodyRunsTests {
         #expect(PerformanceCounters.value(.chatBodyRuns) == chatBefore,
                 "a width step ran the folded chat body")
 
-        // What the sidebar shows must still run its body: a new folder in appState.
+        // What the sidebar shows must still reach the drawing. Each proof hosts a fresh dashboard
+        // of the same state and size next to the hosted one and compares the sidebar column, so
+        // a hosted sidebar that stayed old differs from the fresh one and fails.
+
+        // A new folder in appState, whose name must appear in the hosted tree.
         fixture.state.folders.append(MeetingFolder(id: 9_001, name: "Invented later folder",
                                                    parentID: nil, createdAt: "2026-01-01"))
-        fixture.draw()
-        try await fixture.settle(200)
-        let sidebarAfterFolder = PerformanceCounters.value(.sidebarBodyRuns)
-        #expect(sidebarAfterFolder > sidebarBefore, "a new folder did not run the sidebar body")
+        try await fixture.expectSidebarMatchesFreshHost()
+        try #require(fixture.sidebarLabel(containing: "Invented later folder") != nil,
+                     "the new folder's name is not in the sidebar's accessibility tree")
 
-        // The selected tab must still run it too. People keeps the composer mounted and folded.
+        // A folder renamed.
+        if let index = fixture.state.folders.firstIndex(where: { $0.id == 9_001 }) {
+            fixture.state.folders[index].name = "Invented renamed folder"
+        }
+        try await fixture.expectSidebarMatchesFreshHost()
+        try #require(fixture.sidebarLabel(containing: "Invented renamed folder") != nil,
+                     "the renamed folder's name is not in the sidebar's accessibility tree")
+
+        // The selected tab, and back. People keeps the composer mounted and folded.
         fixture.state.selectedTab = .people
-        fixture.draw()
-        try await fixture.settle(200)
-        #expect(PerformanceCounters.value(.sidebarBodyRuns) > sidebarAfterFolder,
-                "the selected tab did not run the sidebar body")
+        try await fixture.expectSidebarMatchesFreshHost()
         fixture.state.selectedTab = .dictations
-        fixture.draw()
-        try await fixture.settle(200)
+        try await fixture.expectSidebarMatchesFreshHost()
 
-        // A zoom change must still run both bodies, because both read the zoom directly rather
-        // than through the descriptions the steps repeat.
+        // A count the sidebar shows beside the folder.
+        fixture.state.meetingCountsByFolder[9_001] = 2
+        try await fixture.expectSidebarMatchesFreshHost()
+        try #require(fixture.sidebarLabel(containing: ", 2 meetings") != nil,
+                     "the folder's new count is not in the sidebar's accessibility tree")
+
+        // The zoom scale, and back. The chat body still runs on a zoom change, because the chat
+        // reads the zoom directly in its own body rather than through a compared description.
+        // The counter is read before any fresh host mounts, whose own composer would count too.
         let zoom = TranscriberTheme.zoom
         let restingScale = zoom.scale
         defer { zoom.setScale(restingScale) }
-        let sidebarBeforeZoom = PerformanceCounters.value(.sidebarBodyRuns)
         let chatBeforeZoom = PerformanceCounters.value(.chatBodyRuns)
         zoom.setScale(restingScale == 1 ? 1.25 : 1)
         fixture.draw()
-        try await fixture.settle(300)
-        #expect(PerformanceCounters.value(.sidebarBodyRuns) > sidebarBeforeZoom,
-                "a zoom change did not run the sidebar body")
+        try await fixture.settle(200)
         #expect(PerformanceCounters.value(.chatBodyRuns) > chatBeforeZoom,
                 "a zoom change did not run the chat body")
+        try await fixture.expectSidebarMatchesFreshHost()
         zoom.setScale(restingScale)
-        fixture.draw()
-        try await fixture.settle(300)
+        try await fixture.expectSidebarMatchesFreshHost()
+
+        // The sidebar folded to the rail, and back.
+        DashboardSidebarCommand.perform(fixture.presentation)
+        try await fixture.expectSidebarMatchesFreshHost(foldedToRail: true)
+        DashboardSidebarCommand.perform(fixture.presentation)
+        try await fixture.expectSidebarMatchesFreshHost()
 
         // The Meetings page with an open meeting. The door the fixture sets opens the chat panel
         // as the page appears, which unfolds the composer as the floating panel.
@@ -109,9 +132,8 @@ struct WindowResizeBodyRunsTests {
         #expect(PerformanceCounters.value(.chatBodyRuns) > chatBeforeUnfold,
                 "unfolding the composer did not run the chat body")
 
-        // It draws at the width the window has now. The send button sits at the trailing edge
-        // inside the window, and one more step while shown moves it with the window and runs the
-        // body again, because shown the width is stored as before.
+        // It draws inside the window at the width the window has now. The send button sits at the
+        // trailing edge inside the window.
         let send = try #require(fixture.node(identifier: ChatPopoverIdentifiers.send),
                                 "the unfolded composer drew no send button")
         let windowMaxX = fixture.window.frame.maxX
@@ -119,24 +141,34 @@ struct WindowResizeBodyRunsTests {
         #expect(send.frame.maxX <= windowMaxX + 1, "the composer draws past the window")
         #expect(send.frame.maxX >= windowMaxX - 160,
                 "the composer does not draw at the window's trailing edge")
+
+        // One more step while shown runs the body again, because shown the sizes are stored as
+        // before, and the composer still draws inside the window.
         let chatBeforeShownStep = PerformanceCounters.value(.chatBodyRuns)
         fixture.setWidth(fixture.window.frame.width - 8)
         fixture.draw()
         try await fixture.settle(200)
         fixture.draw()
-        let movedSend = try #require(fixture.node(identifier: ChatPopoverIdentifiers.send),
-                                     "the shown composer drew no send button after the step")
         #expect(PerformanceCounters.value(.chatBodyRuns) > chatBeforeShownStep,
                 "a width step with the composer shown did not run the chat body")
-        #expect(abs((movedSend.frame.maxX - send.frame.maxX) + 8) <= 3,
-                "the shown composer did not follow the window width")
+        let movedSend = try #require(fixture.node(identifier: ChatPopoverIdentifiers.send),
+                                     "the shown composer drew no send button after the step")
+        #expect(movedSend.frame.maxX <= fixture.window.frame.maxX + 1,
+                "the composer draws past the window after the step")
+
+        // Where the trailing edge stands at this width is set by the layout code, not by a fixed
+        // step. ChatPopoverMetrics caps the panel inside the visible column that
+        // visibleDetailWidth returns, and the detail column never goes below the window minimum,
+        // so an 8 point step does not move the edge by a fixed 8 points. The proof compares the
+        // drawn place with a freshly hosted dashboard of this width.
+        try await fixture.expectSendMatchesFreshHost()
     }
 }
 
 // MARK: - The fixture
 
-/// One node of the hosted window's accessibility tree, read through the selectors the rendered
-/// view probe uses, plus the identifier the probe does not read.
+/// One node of a hosted window's accessibility tree, read through the selectors the rendered
+/// view probe uses, plus the identifier and the label the probe reads.
 @MainActor
 private struct HostedNode {
     let node: NSObject
@@ -147,6 +179,7 @@ private struct HostedNode {
     }
 
     var identifier: String? { object("accessibilityIdentifier") as? String }
+    var label: String? { object("accessibilityLabel") as? String }
     var children: [Any] { object("accessibilityChildren") as? [Any] ?? [] }
 
     /// The element's frame in screen coordinates.
@@ -164,6 +197,19 @@ private struct HostedNode {
     }
 }
 
+/// One accessibility node of the sidebar column, with its frame relative to the window.
+private struct SidebarNode: Equatable {
+    let label: String?
+    let identifier: String?
+    let frame: CGRect
+}
+
+/// The sidebar column as one host draws it: its accessibility nodes and its bitmap.
+private struct SidebarColumn {
+    let nodes: [SidebarNode]
+    let bitmap: NSBitmapImageRep
+}
+
 @MainActor
 private final class ResizeBodyFixture {
     let home: URL
@@ -171,6 +217,8 @@ private final class ResizeBodyFixture {
     private(set) var window: NSWindow!
     private(set) var host: NSHostingView<AnyView>!
     private(set) var meetingID: Int64 = 0
+    /// The sidebar model of the hosted dashboard, held here so a check can fold it to the rail.
+    let presentation = DashboardSidebarPresentation()
     private var contentHeight: CGFloat = 800
     private var previousDefaults: [String: Any]?
     private var previousEnhanced: Any?
@@ -229,7 +277,8 @@ private final class ResizeBodyFixture {
     /// door opens the chat panel as a meeting page appears, the same door the screenshot
     /// reference uses. No meetings list mounts before the meeting page, so the door opens there.
     func hostDashboard(width: CGFloat) {
-        let root = DashboardRootView(appState: state, controller: controller)
+        let root = DashboardRootView(appState: state, controller: controller,
+                                     sidebarPresentation: presentation)
             .environment(\.meetingsListOpenPanel, .chat)
         host = NSHostingView(rootView: AnyView(root))
         window = NSWindow(
@@ -263,6 +312,148 @@ private final class ResizeBodyFixture {
         return HostedNode.all(host).first { $0.identifier == identifier }
     }
 
+    /// A label in the hosted window's accessibility tree that contains the given words.
+    func sidebarLabel(containing words: String) -> String? {
+        NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
+        return HostedNode.all(host).compactMap { $0.label }.first { $0.contains(words) }
+    }
+
+    /// The frame of a node relative to the window's content origin, so two windows at different
+    /// places compare equal when they draw the same.
+    func windowRelativeFrame(_ frame: CGRect, window: NSWindow) -> CGRect {
+        let origin = window.contentRect(forFrameRect: window.frame).origin
+        return CGRect(x: frame.minX - origin.x, y: frame.minY - origin.y,
+                      width: frame.width, height: frame.height)
+    }
+
+    func framesEqual(_ a: CGRect, _ b: CGRect, tolerance: CGFloat = 0.5) -> Bool {
+        abs(a.minX - b.minX) <= tolerance && abs(a.minY - b.minY) <= tolerance
+            && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
+    }
+
+    /// The sidebar column of one host: the accessibility nodes whose frames lie inside the
+    /// column, with frames relative to the window, and a bitmap of the column.
+    func sidebarColumn(host: NSView, window: NSWindow, columnWidth: CGFloat) -> SidebarColumn? {
+        NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
+        let origin = window.contentRect(forFrameRect: window.frame).origin
+        var nodes: [SidebarNode] = []
+        for element in HostedNode.all(host) {
+            let screen = element.frame
+            guard screen.width > 0, screen.height > 0,
+                  screen.minX.isFinite, screen.maxX.isFinite,
+                  screen.minY.isFinite, screen.maxY.isFinite else { continue }
+            let frame = CGRect(x: screen.minX - origin.x, y: screen.minY - origin.y,
+                               width: screen.width, height: screen.height)
+            guard frame.minX >= -0.5, frame.maxX <= columnWidth + 0.5 else { continue }
+            nodes.append(SidebarNode(label: element.label, identifier: element.identifier, frame: frame))
+        }
+        nodes.sort { a, b in
+            if a.frame.minY != b.frame.minY { return a.frame.minY < b.frame.minY }
+            if a.frame.minX != b.frame.minX { return a.frame.minX < b.frame.minX }
+            if (a.identifier ?? "") != (b.identifier ?? "") {
+                return (a.identifier ?? "") < (b.identifier ?? "")
+            }
+            return (a.label ?? "") < (b.label ?? "")
+        }
+        let rect = NSRect(x: 0, y: 0, width: columnWidth, height: host.bounds.height)
+        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: rect) else { return nil }
+        host.cacheDisplay(in: rect, to: bitmap)
+        return SidebarColumn(nodes: nodes, bitmap: bitmap)
+    }
+
+    /// Two node lists of the sidebar column, equal in label, identifier and frame within half a
+    /// point of the window.
+    func sidebarNodesEqual(_ a: [SidebarNode], _ b: [SidebarNode]) -> Bool {
+        guard a.count == b.count else { return false }
+        for (left, right) in zip(a, b) {
+            guard left.label == right.label, left.identifier == right.identifier else { return false }
+            guard framesEqual(left.frame, right.frame) else { return false }
+        }
+        return true
+    }
+
+    /// Two bitmaps of the sidebar column, equal within a small tolerance per pixel. A few pixels
+    /// may differ, which is what a clock hand or an animation frame changes. A column that stayed
+    /// old differs by whole rows, far past the allowance.
+    func bitmapsEqual(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Bool {
+        guard a.pixelsWide == b.pixelsWide, a.pixelsHigh == b.pixelsHigh,
+              a.samplesPerPixel == b.samplesPerPixel, a.bitsPerPixel == b.bitsPerPixel,
+              let aData = a.bitmapData, let bData = b.bitmapData else { return false }
+        let bytesPerPixel = max(1, a.bitsPerPixel / 8)
+        let allowance = 100
+        var mismatched = 0
+        for y in 0..<a.pixelsHigh {
+            let aRow = aData.advanced(by: y * a.bytesPerRow)
+            let bRow = bData.advanced(by: y * b.bytesPerRow)
+            for x in 0..<a.pixelsWide {
+                let aPixel = aRow.advanced(by: x * bytesPerPixel)
+                let bPixel = bRow.advanced(by: x * bytesPerPixel)
+                var differs = false
+                for byte in 0..<bytesPerPixel {
+                    if abs(Int(aPixel[byte]) - Int(bPixel[byte])) > 4 { differs = true; break }
+                }
+                if differs {
+                    mismatched += 1
+                    if mismatched > allowance { return false }
+                }
+            }
+        }
+        return true
+    }
+
+    /// Hosts a fresh dashboard of the same state and size next to the hosted one and checks that
+    /// the hosted sidebar column draws the same, by its accessibility nodes and by its bitmap.
+    /// Polls until they agree, at most three seconds, so a busy machine does not fail the check.
+    /// `foldedToRail` folds the fresh host's own sidebar model before it mounts, for the check
+    /// that folds the hosted sidebar to the rail.
+    func expectSidebarMatchesFreshHost(foldedToRail: Bool = false) async throws {
+        let fresh = FreshHost(fixture: self, foldedToRail: foldedToRail)
+        defer { fresh.close() }
+        let deadline = ContinuousClock.now + .seconds(3)
+        var nodesEqual = false
+        var bitmapEqual = false
+        while true {
+            draw()
+            fresh.draw()
+            let columnWidth = DashboardWindowLayout.inlineWidth(for: presentation.style)
+            let freshWidth = DashboardWindowLayout.inlineWidth(for: fresh.presentation.style)
+            if let mine = sidebarColumn(host: host, window: window, columnWidth: columnWidth),
+               let theirs = sidebarColumn(host: fresh.host, window: fresh.window, columnWidth: freshWidth) {
+                nodesEqual = sidebarNodesEqual(mine.nodes, theirs.nodes)
+                bitmapEqual = bitmapsEqual(mine.bitmap, theirs.bitmap)
+            }
+            if nodesEqual && bitmapEqual { return }
+            if ContinuousClock.now >= deadline { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(nodesEqual, "the hosted sidebar did not draw the nodes a fresh host draws")
+        #expect(bitmapEqual, "the hosted sidebar did not draw the bitmap a fresh host draws")
+    }
+
+    /// The shown composer must draw where a freshly hosted dashboard of this width draws it. The
+    /// layout code caps the panel inside the visible column and never lets the detail column go
+    /// below the window minimum, so a width step does not move the trailing edge by a fixed
+    /// number of points. Polls until the two send buttons agree, at most three seconds.
+    func expectSendMatchesFreshHost() async throws {
+        let fresh = FreshHost(fixture: self, foldedToRail: presentation.isCollapsed)
+        defer { fresh.close() }
+        let deadline = ContinuousClock.now + .seconds(3)
+        var equal = false
+        while true {
+            draw()
+            fresh.draw()
+            if let mine = node(identifier: ChatPopoverIdentifiers.send),
+               let theirs = fresh.node(identifier: ChatPopoverIdentifiers.send) {
+                equal = framesEqual(windowRelativeFrame(mine.frame, window: window),
+                                    windowRelativeFrame(theirs.frame, window: fresh.window))
+            }
+            if equal { return }
+            if ContinuousClock.now >= deadline { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(equal, "the shown composer did not draw where a fresh host of this width draws it")
+    }
+
     func close() {
         if let window {
             window.contentView = nil
@@ -273,5 +464,51 @@ private final class ResizeBodyFixture {
         }
         NSApp.accessibilitySetValue(previousEnhanced, forAttribute: enhancedAttribute)
         try? FileManager.default.removeItem(at: home)
+    }
+}
+
+/// A second dashboard of the same state and size, hosted beside the fixture's own window at the
+/// same off-screen place, with a sidebar model of its own. A fresh host draws the current state
+/// from its first layout, so it holds no stale drawing the hosted one could hide behind.
+@MainActor
+private final class FreshHost {
+    let window: NSWindow
+    let host: NSHostingView<AnyView>
+    let presentation: DashboardSidebarPresentation
+    private let enhancedAttribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
+
+    init(fixture: ResizeBodyFixture, foldedToRail: Bool) {
+        presentation = DashboardSidebarPresentation()
+        // In the regular mode the toggle remembers the collapsed choice, so the fresh host draws
+        // the rail from its first layout.
+        if foldedToRail { presentation.toggle() }
+        let root = DashboardRootView(appState: fixture.state, controller: fixture.controller,
+                                     sidebarPresentation: presentation)
+            .environment(\.meetingsListOpenPanel, .chat)
+        host = NSHostingView(rootView: AnyView(root))
+        let size = fixture.window.contentRect(forFrameRect: fixture.window.frame).size
+        window = NSWindow(
+            contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),
+            styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = host
+        host.frame = NSRect(origin: .zero, size: size)
+    }
+
+    func draw() {
+        host.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        CATransaction.flush()
+    }
+
+    func node(identifier: String) -> HostedNode? {
+        NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
+        return HostedNode.all(host).first { $0.identifier == identifier }
+    }
+
+    func close() {
+        window.contentView = nil
+        window.close()
     }
 }
