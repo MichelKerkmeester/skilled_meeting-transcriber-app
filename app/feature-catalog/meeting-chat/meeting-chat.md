@@ -39,7 +39,7 @@ The floating chat panel has the panel corner of 12 and stands 16 over the foot o
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 11: MeetingChatView draws the shared header, the turns and the composer |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 16: MeetingChatView draws the shared header, the turns and the composer |
 | `native/sources/native-app/chat-popover-chrome.swift` | Handler | `ChatHeaderBar`, `ChatMessageView`, `ChatComposerBar` and `ChatHistorySidebar` draw both surfaces |
 | `native/sources/native-app/chat-popover-metrics.swift` | Shared | `ChatPopoverMetrics` holds the 44 point header, the composer growth cap and the pill limit |
 | `native/sources/native-app/chat-window-controller.swift` | Handler | `ChatWindowController` opens the separate non-modal chat window at its remembered frame |

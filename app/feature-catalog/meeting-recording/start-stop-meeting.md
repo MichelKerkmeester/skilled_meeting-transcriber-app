@@ -60,8 +60,8 @@ When the live system chunks leave speech uncovered, the stop compares them with 
 | `native/sources/native-app/design-system/molecules/starting-bar.swift` | Component | line 10: TranscriberStartingBar stands where the recording bar comes until sound is recorded |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1849: settleDeletedLiveMeetings ends the recording status of empty deleted rows |
 | `native/sources/native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 2503: repairSystemSegmentsIfNeeded repairs uncovered system speech from the ranges of the recording |
-| `native/sources/native-app/system-repair-range-reader.swift` | Shared | line 14: SystemRepairRangeReader reads one range of a finished recording |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 2536: repairSystemSegmentsIfNeeded repairs uncovered system speech from the ranges of the recording |
+| `native/sources/native-app/system-repair-range-reader.swift` | Shared | line 19: SystemRepairRangeReader reads one range of a finished recording |
 
 ### Validation And Tests
 

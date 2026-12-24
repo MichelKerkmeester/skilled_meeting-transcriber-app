@@ -44,7 +44,7 @@ The payload carries `source`, `meetingID`, `onlyChanged`, `lineCount`, `changedL
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 59: DictionaryApplyRow is one replacement with its line |
 | `native/sources/transcriber-core/meeting-transcript-dictionary.swift` | Shared | line 103: applyReporting keeps each timestamp and speaker label and records each match with its line |
 | `native/sources/transcriber-core/meeting-transcript-dictionary.swift` | Shared | line 91: splitSpeakerPrefix finds the timestamp and speaker label of a line |
-| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 109: applyReporting replaces words and reports each match in reading order |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 113: applyReporting replaces words and reports each match in reading order |
 
 ### Validation And Tests
 

@@ -38,7 +38,7 @@ A new chat also shows four first questions. They stand in one row only where eac
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 954: prepare fills the composer from the selected action |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 983: prepare fills the composer from the selected action |
 | `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 749: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests

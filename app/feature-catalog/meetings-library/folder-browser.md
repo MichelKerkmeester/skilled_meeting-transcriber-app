@@ -72,7 +72,7 @@ A page list that the window cuts rests on whole rows under a fade and More below
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2731: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 3137: personLinks builds each person's card, People route, filter and rename |
 | `native/sources/native-app/controller.swift` | Handler | line 7330: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 816: meetingsSection draws one Meetings row with no folder rows under it |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 817: meetingsSection draws one Meetings row with no folder rows under it |
 | `native/sources/native-app/design-system/organisms/person-card.swift` | View | line 86: TranscriberAvatarStack draws up to three faces, collapsing to the count under width pressure |
 
 ### Validation And Tests
