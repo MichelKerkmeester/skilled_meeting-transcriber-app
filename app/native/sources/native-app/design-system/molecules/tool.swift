@@ -50,9 +50,9 @@ public struct TranscriberTool: View {
     public var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: theme.spacing12) {
-                section("Input", text: input)
-                section("Output", text: output)
-                section("Error", text: error)
+                section("Input", text: input, ink: TranscriberTheme.textPrimary)
+                section("Output", text: output, ink: TranscriberTheme.textPrimary)
+                section("Error", text: error, ink: TranscriberTheme.destructiveText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, theme.spacing10)
@@ -74,11 +74,12 @@ public struct TranscriberTool: View {
         .overlay(RoundedRectangle(cornerRadius: theme.cornerMedium).stroke(theme.border, lineWidth: 1))
     }
 
-    @ViewBuilder private func section(_ title: String, text: String?) -> some View {
+    @ViewBuilder private func section(_ title: String, text: String?, ink: Color) -> some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: theme.spacing4) {
                 Text(title).font(theme.metadata(.semibold)).foregroundStyle(theme.muted)
                 Text(verbatim: text).font(theme.codeFont(12))
+                    .foregroundStyle(ink)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }

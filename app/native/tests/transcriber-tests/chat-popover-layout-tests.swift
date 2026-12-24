@@ -146,6 +146,21 @@ struct ChatPopoverLayoutTests {
         #expect(!chrome.contains(".opacity(canSend ? 1 : TranscriberTheme.opacityMedium)"))
     }
 
+    @Test("a failed tool card draws its reason in the failure ink")
+    func toolReasonInk() throws {
+        let tool = try ChatPopoverTestSources.source("design-system/molecules/tool.swift")
+        #expect(tool.contains("section(\"Input\", text: input, ink: TranscriberTheme.textPrimary)"))
+        #expect(tool.contains("section(\"Output\", text: output, ink: TranscriberTheme.textPrimary)"))
+        #expect(tool.contains("section(\"Error\", text: error, ink: TranscriberTheme.destructiveText)"))
+        #expect(tool.contains(".foregroundStyle(ink)"))
+    }
+
+    @Test("a source passage centres its number and open arrow on the row")
+    func sourcePassageRowCentre() throws {
+        let passage = try ChatPopoverTestSources.source("design-system/molecules/source-passage.swift")
+        #expect(passage.contains("HStack(alignment: .center, spacing: theme.spacing10)"))
+    }
+
     @Test("streaming fade runs only while live and Reduce Motion removes it")
     func streamingFadeAndWaitingCopy() {
         #expect(ChatPopoverStreaming.shouldFade(isStreaming: true, reduceMotion: false))

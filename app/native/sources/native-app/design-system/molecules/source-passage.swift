@@ -25,7 +25,7 @@ public struct TranscriberSourcePassage: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: theme.spacing10) {
+            HStack(alignment: .center, spacing: theme.spacing10) {
                 Text("\(number)").font(theme.codeFont(11))
                     .frame(minWidth: theme.compactControlHeight, minHeight: theme.compactControlHeight)
                     .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerTiny))
