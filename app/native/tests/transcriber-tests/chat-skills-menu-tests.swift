@@ -291,8 +291,8 @@ struct ChatSkillsPanelTests {
         #expect(ChatSkillsMenu.slashMatches("zzz", catalog: catalog, order: [], hidden: []).isEmpty)
     }
 
-    @Test("the slash list suppresses Send, inserts a choice for review and keeps the literal draft on Escape")
-    func slashSuppressesSendAndKeepsDraftOnEscape() {
+    @Test("the slash list disables Send, inserts a choice for review and keeps the literal draft on Escape")
+    func slashDisablesSendAndKeepsDraftOnEscape() {
         #expect(MeetingChatComposerKeys.handlesSuggestionList(.escape, hasMatches: false))
         #expect(MeetingChatComposerKeys.handlesSuggestionList(.escape, hasMatches: true))
         #expect(MeetingChatComposerKeys.handlesSuggestionList(.choose, hasMatches: true))
@@ -306,8 +306,8 @@ struct ChatSkillsPanelTests {
         #expect(ChatSkillsMenu.slashKeep(query?.query ?? "") == "Keep /sum")
         #expect(ChatSkillsMenu.slashKeep(hir?.query ?? "") == "Keep /hir")
         let view = try? ChatSkillsTestSources.source("meeting-chat-view.swift")
-        #expect(view?.contains("showsSend: !suggestionsOwnSend,") == true)
-        // An "@" or "/" that matches nothing is ordinary text: Send stays and Return is not held.
+        #expect(view?.contains("canSend: !sendDisabled && !suggestionsOwnSend,") == true)
+        // An "@" or "/" that matches nothing is ordinary text: Send stays live and Return is not held.
         #expect(view?.contains("if let skillQuery, !slashMatches(skillQuery).isEmpty { return true }") == true)
         #expect(view?.contains("return !mentionMatches.isEmpty") == true)
         #expect(view?.contains("if let mention, MeetingChatComposerKeys.handlesSuggestionList(key, hasMatches: !mentionMatches.isEmpty) {") == true)
@@ -316,9 +316,9 @@ struct ChatSkillsPanelTests {
         #expect(view?.contains("Review before sending") == false || view?.contains("ChatSkillsMenu.slashReview") == true)
         #expect(view?.contains("keep: ChatSkillsMenu.slashKeep(query.query)") == true)
         let chrome = try? ChatSkillsTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome?.contains("let showsSend: Bool") == true)
-        #expect(chrome?.contains("if !showsSend {") == true)
-        #expect(chrome?.contains("Color.clear") == true)
+        // Send never leaves the composer row: it has one dim face for every reason it cannot send.
+        #expect(chrome?.contains("showsSend") == false)
+        #expect(chrome?.contains(".disabled(!canSend)") == true)
         let menu = try? ChatSkillsTestSources.source("chat-skills-menu.swift")
         #expect(menu?.contains("suppressesSend") == false)
         #expect(menu?.contains("static let slashReview = \"Review before sending\"") == true)

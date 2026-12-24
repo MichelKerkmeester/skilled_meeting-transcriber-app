@@ -89,12 +89,13 @@ extension ChatComposerRowTests {
     }
 
     /// Guards a lit Send beside an open "@" list, which asked the raw "@" text while Return attached.
-    @Test("An open @ list has no Send, and Command-Return attaches the meeting without asking")
+    @Test("An open @ list disables Send, and Command-Return attaches the meeting without asking")
     func openMentionListNeverSends() async throws {
         let chat = try await ChatComposerProbe(draft: "@")
         defer { chat.close() }
         let coordinator = chat.controller.meetingChatCoordinator
-        #expect(chat.probe.node(label: ChatPopoverCopy.sendLabel) == nil)
+        let listSend = try #require(chat.probe.node(label: ChatPopoverCopy.sendLabel))
+        #expect(!listSend.isEnabled)
         let editor = try #require(chat.editor)
         let commandReturn = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
@@ -108,13 +109,21 @@ extension ChatComposerRowTests {
         #expect(coordinator.composerDraft.isEmpty)
         #expect(chat.probe.node(label: ChatPopoverCopy.sendLabel) != nil)
 
-        // The button is gone, so the guard inside send itself is read from source.
+        // A disabled button cannot be pressed, so the guard inside send itself is read from source.
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/meeting-chat-view.swift"), encoding: .utf8)
         let send = try #require(view.range(of: "private func send() {"))
         let ask = try #require(view.range(of: "await coordinator.send(question:", range: send.upperBound..<view.endIndex))
         #expect(view[send.upperBound..<ask.lowerBound].contains("if let mention, !mentionMatches.isEmpty {"))
+    }
+
+    @Test("An @ that matches no meeting keeps a live Send")
+    func unmatchedMentionKeepsSend() async throws {
+        let chat = try await ChatComposerProbe(draft: "@zeppelin")
+        defer { chat.close() }
+        let send = try #require(chat.probe.node(label: ChatPopoverCopy.sendLabel))
+        #expect(send.isEnabled)
     }
 }
 

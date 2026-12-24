@@ -909,10 +909,9 @@ struct MeetingChatView: View {
             ChatComposerBar(
                 isFocused: composerFocused,
                 isBusy: coordinator.isBusy,
-                canSend: !sendDisabled,
+                canSend: !sendDisabled && !suggestionsOwnSend,
                 showsPlaceholder: coordinator.composerDraft.isEmpty,
                 drawsField: !floats,
-                showsSend: !suggestionsOwnSend,
                 onSend: { send() },
                 onStop: { coordinator.stop() },
                 leading: { composerPlusMenu(metrics: metrics) },

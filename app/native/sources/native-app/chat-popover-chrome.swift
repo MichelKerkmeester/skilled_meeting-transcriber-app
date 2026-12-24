@@ -270,7 +270,6 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     let showsPlaceholder: Bool
     let placeholder: String
     let drawsField: Bool
-    let showsSend: Bool
     let onSend: () -> Void
     let onStop: () -> Void
     let leading: Leading
@@ -283,7 +282,6 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         showsPlaceholder: Bool,
         placeholder: String = ChatPopoverCopy.placeholder,
         drawsField: Bool = true,
-        showsSend: Bool = true,
         onSend: @escaping () -> Void,
         onStop: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
@@ -295,7 +293,6 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         self.showsPlaceholder = showsPlaceholder
         self.placeholder = placeholder
         self.drawsField = drawsField
-        self.showsSend = showsSend
         self.onSend = onSend
         self.onStop = onStop
         self.leading = leading()
@@ -356,12 +353,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     private func sendOrStop(_ metrics: ChatPopoverMetrics) -> some View {
         // SF Symbols, which every button style draws, rather than stroked paths. A Send with
         // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
-        if !showsSend {
-            // An open suggestion list owns Return, so the send control is suppressed until it closes.
-            Color.clear
-                .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
-                .accessibilityHidden(true)
-        } else if isBusy {
+        // An open suggestion list that owns Return dims it the same way, so it never leaves the row.
+        if isBusy {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(ChatPopoverCopy.stopTitle)
                     .font(TranscriberTheme.caption())
