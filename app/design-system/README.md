@@ -1018,7 +1018,7 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 - Pass `fillsWidth: true` in a narrow panel that stacks several switches, so their tracks share one width and the segments stay at the leading edge.
 - Use the Menu panel through `TranscriberMenuButton` for four or more choices.
 
-Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:fillsWidth:title:symbol:shortcut:accessibilityTitle:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
+Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:fillsWidth:title:symbol:shortcut:accessibilityTitle:unset:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
 
 Component page: [Segmented control](./components/segmented-control/README.md)
 
@@ -1157,7 +1157,7 @@ The browser's one header row: back and forward, the full path from Meetings to t
 - Never open a menu from a click on a crumb. The menu belongs to the caret and the secondary click.
 - Use `TranscriberToolbarTabs` for flat sections that have no hierarchy.
 
-Swift: `TranscriberPathBar(crumbs:meta:history:visits:onFocusChange:onOpen:onBack:onForward:menuSections:controls:)` in `design-system/organisms/path-bar.swift`, with the crumbs from `FolderBrowserLogic.crumbs(location:selection:folders:summaries:meetings:)` or, for an opened meeting, `FolderBrowserLogic.documentCrumbs(meetingID:title:folderID:folders:)`. `forcedState` holds one part in a state for a picture.
+Swift: `TranscriberPathBar(crumbs:meta:history:visits:canGoBack:forcedState:onFocusChange:onOpen:onBack:onForward:menuSections:controls:)` in `design-system/organisms/path-bar.swift`, with the crumbs from `FolderBrowserLogic.crumbs(location:selection:folders:summaries:meetings:)` or, for an opened meeting, `FolderBrowserLogic.documentCrumbs(meetingID:title:folderID:folders:)`. `forcedState` holds one part in a state for a picture.
 
 Component page: [Path bar](./components/path-bar/README.md)
 
@@ -2049,7 +2049,7 @@ A slider over a few named steps, such as None, Low, Medium, High and Maximum for
 - Use `TranscriberSlider` for a compact step or range control in a toolbar or a popover.
 - Use `TranscriberSwitchStyle` for an on or off setting.
 
-Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `stepped-slider.swift`, sharing `TranscriberSliderTrack` with `TranscriberSlider` and the model `TranscriberSteppedSliderLogic`.
+Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:showsHeading:)` in `stepped-slider.swift`, sharing `TranscriberSliderTrack` with `TranscriberSlider` and the model `TranscriberSteppedSliderLogic`.
 
 Component page: [Stepped slider](./components/stepped-slider/README.md)
 
@@ -2071,7 +2071,7 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 - Use `TranscriberSearchBar` when the count and scope chip sit beside the field.
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
-Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `search-bar.swift`.
+Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:size:trailingText:shortPlaceholder:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:size:shortPlaceholder:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `search-bar.swift`.
 
 Component page: [Search field](./components/search-field/README.md)
 
