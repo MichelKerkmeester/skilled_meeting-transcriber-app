@@ -12,7 +12,7 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 
 **Usage.**
 
-- Use `MeetingCaptureModeSwitch` wherever a meeting's listening mode is chosen: Today cards, the meeting header, the floating transcript and the Meeting now overlay.
+- Use `MeetingCaptureModeSwitch` wherever a meeting's listening mode is chosen: Today cards, the floating transcript and the Meeting now overlay.
 - Use the `named` style in the Meeting now overlay so the source decision is never left to an icon alone.
 - Do not build an icon-only mode selector for the overlay.
 
