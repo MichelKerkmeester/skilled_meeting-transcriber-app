@@ -48,7 +48,7 @@ Preconditions:
 - Step 6: only the `Kestrelite` row is listed, the count label reads `1 of <total>` and the search field shows `Kestr`.
 - Step 7: every word is listed again and the count label reads your total.
 - Step 8: only the `vel more` row is listed with the `lantern` chip and the count label reads `1 of <total>`.
-- Library page review: the create row percentage lines up with word rows, one Tags submenu holds checkable tags and New tag, the check gutter never shifts columns in bulk mode, count actions read "Set match for 3 words" and "Add tag to 3 words", three tags show a 3 tags button opening the full tag names, the arrow gutter clears the focused field, and the narrow bar gives up Edit word first.
+- Library page review: the create row percentage lines up with word rows, one Tags submenu holds checkable tags and Add tag… (the marked-words page lists the full tag names plus New tag…), the check gutter never shifts columns in bulk mode, count actions read "Set match for 3 words" and "Add tag to 3 words", a word row's Tags cell shows its tags as chips while they all fit the column and collapses to a count button such as "3 tags" that opens the full tag names only when they do not fit (three tags that fit draw as three chips), the arrow gutter clears the focused field, and the narrow bar gives up Edit word first.
 - Zoom review: with text typed in the insertion row, or in a saved word's **Heard as** cell before Return, zoom in or narrow the window until the row stacks, then go back. The caret stays in the same field with the typed text, the saved word is not renamed by the change and Escape still puts it back.
 
 ### Evidence
