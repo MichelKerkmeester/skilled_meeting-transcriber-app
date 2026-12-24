@@ -288,6 +288,7 @@ GATE_TEST_FILTERS=(
   WindowResizeTests
   WindowResizeRepairTests
   WindowResizeBodyRunsTests
+  MeetingsRowBodyRunsTests
   ModelIdleKeeperTests
   TranscriptionCoordinatorIdleTests
   TranscriberSearchHighlightTests

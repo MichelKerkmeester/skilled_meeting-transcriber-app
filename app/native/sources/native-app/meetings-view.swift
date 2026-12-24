@@ -1169,7 +1169,8 @@ struct MeetingsView: View {
 
     /// What every layout of the page asks first: an open item menu keeps its own keys, then the
     /// folder name being typed and the Actions panel take theirs. Nil when none of them is up.
-    private func handleOpenSurfaceKey(_ command: TranscriberListCommand, root: [TranscriberActionSection]) -> Bool? {
+    /// The root comes as a closure built on demand, because a key most often reads none of it.
+    private func handleOpenSurfaceKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool? {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
         if let edit = folderEdit {
             if command == .escape {
@@ -1189,12 +1190,13 @@ struct MeetingsView: View {
         return false
     }
 
-    private func handlePanelKey(_ command: TranscriberListCommand, root: [TranscriberActionSection]) -> Bool {
+    private func handlePanelKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool {
         switch command {
         case .moveUp, .moveDown:
-            panel.move(by: command == .moveUp ? -1 : 1, root: root)
+            panel.move(by: command == .moveUp ? -1 : 1, root: root())
             return true
         case .activate:
+            let root = root()
             let current = panel.selectedID(root: root)
             if let action = TranscriberActionPanelLogic.flattened(panel.visibleSections(root: root)).first(where: { $0.id == current }) {
                 run(action)
@@ -1209,7 +1211,7 @@ struct MeetingsView: View {
         case .shortcut(let shortcut):
             if shortcut == MeetingsBottomEdge.actionsShortcut { closeActionPanel(); return true }
             if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
-            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: panel.currentSections(root: root)) else { return false }
+            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: panel.currentSections(root: root())) else { return false }
             run(action)
             return true
         }
@@ -2456,6 +2458,7 @@ struct MeetingsView: View {
     // MARK: FOLDER ACTION PANEL AND BAR
 
     private func folderActionSections(context: FolderContext) -> [TranscriberActionSection] {
+        let _ = PerformanceCounters.count(.meetingsActionTreeBuilds)
         // Every width and zoom builds this one list, whatever the page's action row also offers.
         var own: [TranscriberActionSection] = []
         var export: [TranscriberActionSection] = []
@@ -2730,7 +2733,16 @@ struct MeetingsView: View {
 
     private func handleFolderKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus,
                                  context: FolderContext, columns: [FolderBrowserColumn]) -> Bool {
-        let root = folderActionSections(context: context)
+        // The whole action tree of the panel costs more than a key that never reads it, so it is
+        // built on demand and once per key, on the paths that read it: the open panel and a key
+        // that may be an action's shortcut. A plain arrow builds none of it.
+        var builtRoot: [TranscriberActionSection]?
+        func root() -> [TranscriberActionSection] {
+            if let builtRoot { return builtRoot }
+            let sections = folderActionSections(context: context)
+            builtRoot = sections
+            return sections
+        }
         if let used = handleOpenSurfaceKey(command, root: root) { return used }
         if folderPathFocused, FolderBrowserLogic.pathKeeps(command) { return false }
         // The icon-size slider steps with Up and Down too while it holds the keyboard, and
@@ -2769,7 +2781,7 @@ struct MeetingsView: View {
             }
             if shortcut == .leftArrow { return folderLeftArrow(context: context) }
             if shortcut == .rightArrow { return folderRightArrow(context: context) }
-            if let action = TranscriberActionPanelLogic.action(for: shortcut, in: root) {
+            if let action = TranscriberActionPanelLogic.action(for: shortcut, in: root()) {
                 run(action)
                 return true
             }
@@ -3440,41 +3452,28 @@ private extension MeetingsView {
             case .none: showsFaces = false
             }
         }
-        // With room for one circle the stack draws the face of a lone person or the count of all. A
-        // meeting without people gets no stack: an empty one takes room and splits the row into
-        // a button for each of its words.
-        var faces: AnyView?
-        if !compact, showsFaces, !links.isEmpty {
-            faces = AnyView(TranscriberAvatarStack(links: links, meetingID: meeting.id,
-                                                   faces: faceAndCount ? 1 : oneFace ? nil : faceLimit)
-                .frame(maxWidth: oneFace ? rem(TranscriberBrowserMetrics.avatar) : nil))
-        }
+        // The row keeps its drawing while what it draws holds, so a key that moves the highlight
+        // rebuilds only the rows that changed. The shell compares every value the row draws and
+        // leaves the actions out, because they read the compared values or live state.
         func select() {
             if location != context.location { folderNavigate(to: location) }
             folderSelection = item
         }
-        return TranscriberListRow(icon: MeetingsListLogic.icon(for: meeting, recordingIsLive: recordingIsLive,
-                                                               isStarting: appState.isMeetingStarting,
-                                                               isPaused: appState.isMeetingRecordingPaused),
-                             title: meeting.title,
-                             subtitleLine: compact ? nil : subtitle,
-                             subtitleBadge: badge,
-                             subtitleLineHighlights: terms,
-                             titleHighlights: terms,
-                             accessories: shown,
-                             avatars: faces,
-                             // One pitch in every column, also where the row has a title alone.
-                             rowHeight: TranscriberListMetrics.avatarRowHeight,
-                             isSelected: context.chosen == item, accessibilityHint: "Open meeting",
-                             onSelect: select, onActivate: { controller.showMeetingDocument(id: meeting.id) })
-            .transcriberItemContextMenu(itemID: folderGridID(item), title: meeting.title,
-                                   lazySections: { meetingSections(meeting) },
-                                   onSelect: select, onClose: { titleQueryFocused = true })
-            .onDrag {
-                appState.folderDrag.begin(.meeting(meeting.id, from: meeting.folderID))
-            } preview: {
-                FolderDragChip(title: meeting.title)
-            }
+        return EquatableMeetingRowView(
+            meeting: meeting, isSelected: context.chosen == item,
+            icon: MeetingsListLogic.icon(for: meeting, recordingIsLive: recordingIsLive,
+                                         isStarting: appState.isMeetingStarting,
+                                         isPaused: appState.isMeetingRecordingPaused),
+            subtitleLine: compact ? nil : subtitle, badge: badge, highlights: terms, accessories: shown,
+            links: links, showsFaces: showsFaces, oneFace: oneFace,
+            faceLimit: faceAndCount ? 1 : oneFace ? nil : faceLimit,
+            listWidth: listWidth, compact: compact,
+            location: location, contextLocation: context.location, menuItemID: folderGridID(item),
+            onSelect: select, onActivate: { controller.showMeetingDocument(id: meeting.id) },
+            menuSections: { meetingSections(meeting) }, onMenuClose: { titleQueryFocused = true },
+            onDragBegin: { appState.folderDrag.begin(.meeting(meeting.id, from: meeting.folderID)) }
+        )
+        .equatable()
     }
 
     /// Measures a meeting row as it would draw in a list of `listWidth` points.
@@ -3620,7 +3619,7 @@ private extension MeetingsView {
         }
         .transcriberKeyMonitor(isActive: true, editorShortcuts: [MeetingsBottomEdge.askShortcut],
                                fieldTakesSpace: todayTakesSpace(context)) { command, focus in
-            if let used = handleOpenSurfaceKey(command, root: pristineActionSections) { return used }
+            if let used = handleOpenSurfaceKey(command, root: { pristineActionSections }) { return used }
             if folderPathFocused, FolderBrowserLogic.pathKeeps(command) { return false }
             return handleTodayKey(command, focus: focus, context: context) ?? handlePristineKey(command)
         }
@@ -3646,14 +3645,13 @@ private extension MeetingsView {
     /// The empty library has no row to walk, so its keys are the bar's, the panel's and the
     /// shortcuts the panel lists.
     func handlePristineKey(_ command: TranscriberListCommand) -> Bool {
-        let root = pristineActionSections
-        if let used = handleOpenSurfaceKey(command, root: root) { return used }
+        if let used = handleOpenSurfaceKey(command, root: { pristineActionSections }) { return used }
         switch command {
         case .escape: return handlePageEscape()
         case .shortcut(let shortcut):
             if shortcut == MeetingsBottomEdge.actionsShortcut { toggleActionPanel(); return true }
             if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
-            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: root) else { return false }
+            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: pristineActionSections) else { return false }
             run(action)
             return true
         case .moveUp, .moveDown, .activate, .itemMenu: return false
