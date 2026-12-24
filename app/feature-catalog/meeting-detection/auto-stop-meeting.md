@@ -59,6 +59,7 @@ Known limit: a second call that starts inside one recording is not monitored for
 | `native/sources/native-app/meeting-end-signals.swift` | Shared | `MeetingEndSignalReader` reads the armed source signals only |
 | `native/sources/native-app/meeting-assertion-auto-stop.swift` | Shared | `MeetingAutoStopObserver` polls the call assertion and `MeetingAutoStopFacts` applies the grace periods |
 | `native/sources/native-app/meeting-silence-scanner.swift` | Shared | `MeetingSilenceAutoStopTracker` is the silence safety net for unreliable sources |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | `MeetingDetectionService` runs the source-liveness pass in `applyMonitoringMode` and emits the `call_end_client_tracking` diagnostic line. `AudioAttributionService.requestTrackedSeedIfNeeded` runs the background seed scan |
 | `native/sources/native-app/controller.swift` | Handler | `handleCallEndDecision` and `syncMeetingAssertionAutoStop` wire the end paths to the recording |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `meeting_auto_stop` toggle and the call-end settings rows |
 | `native/sources/native-app/settings-section-list.swift` | Handler | Shows the rows in the "Recording" section |
