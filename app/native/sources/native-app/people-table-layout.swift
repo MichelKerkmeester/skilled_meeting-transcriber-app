@@ -149,10 +149,10 @@ enum PeopleTable {
     }
 
     /// The width the Name column needs to draw an unnamed voice's meeting title whole, in points at
-    /// the current zoom: the disclosure slot, the monogram and the calendar glyph, then the title.
+    /// the current zoom: the disclosure slot and the monogram, then the title.
     static func meetingLineWidth(_ title: String) -> CGFloat {
-        rem(disclosureSlotWidth) + rem(monogramSlotWidth) + TranscriberTheme.glyphSmall
-            + 3 * TranscriberTheme.spacing4 + TranscriberTheme.spacing2
+        rem(disclosureSlotWidth) + rem(monogramSlotWidth)
+            + 2 * TranscriberTheme.spacing4 + TranscriberTheme.spacing2
             + rem(TranscriberInlineTableMetrics.cellInset)
             + TranscriberTableMeasurement.textWidth(title, size: meetingLineTextSize)
     }

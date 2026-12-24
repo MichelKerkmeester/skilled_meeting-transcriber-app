@@ -1640,7 +1640,8 @@ struct TranscriberPopUpButton: View {
                                                   isEnabled: closed.isEnabled))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberMenuTriggerLogic.popUpEdge(isFormField: isFormField, looksEnabled: looksEnabled),
+                    .strokeBorder(isOpen && looksEnabled ? Color.clear
+                                  : TranscriberMenuTriggerLogic.popUpEdge(isFormField: isFormField, looksEnabled: looksEnabled),
                                   lineWidth: 1)
                     .allowsHitTesting(false)
             }

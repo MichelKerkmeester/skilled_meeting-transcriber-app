@@ -293,7 +293,7 @@ struct AboutAcknowledgementsTests {
         let listed = sections.flatMap(\.entries).map(\.id)
         let expected = AboutAcknowledgements.acknowledgements
             .map(\.id)
-            .filter { !AboutAcknowledgements.licensesCardIDs.contains($0) }
+            .filter { !AboutAcknowledgements.ownSectionIDs.contains($0) }
 
         #expect(Set(listed) == Set(expected))
         #expect(listed.count == expected.count)
@@ -313,7 +313,7 @@ struct AboutAcknowledgementsTests {
     func noticeSheetListsOwnCodeLast() {
         let listed = AboutAcknowledgements.noticeSheetEntries().map(\.id)
         let all = AboutAcknowledgements.acknowledgements.map(\.id)
-        let own = AboutAcknowledgements.licensesCardIDs
+        let own = AboutAcknowledgements.ownSectionIDs
 
         // Both keep their row, and every other entry keeps its place in the catalog order.
         #expect(listed.count == all.count)

@@ -140,8 +140,9 @@ enum AboutAcknowledgements {
     static let modelTermsSectionTitle = "Model terms"
     static let modelTermsSectionID = "model-terms"
 
-    /// Acknowledgements the About page's Licenses card already names, so its list does not repeat them.
-    static let licensesCardIDs: Set<String> = ["app", "inherited-code"]
+    /// The app itself and the code it builds on. The notices give each a section of its own, so the
+    /// page's list of components leaves them out.
+    static let ownSectionIDs: Set<String> = ["app", "inherited-code"]
 
     static let noticeIntro = """
     Skilled Transcriber is based on work by Pranav Hari, MIT. The app and its own code are \
@@ -787,11 +788,11 @@ enum AboutAcknowledgements {
         acknowledgements.filter { $0.group == group }
     }
 
-    /// The About page list in group order, without the entries the Licenses card already shows
+    /// The About page list in group order, without the app and the code it builds on
     /// and without groups left empty, so the page reads as headed groups rather than one long run.
     static func aboutPageSections() -> [AboutAcknowledgementSection] {
         AboutAcknowledgement.Group.allCases.compactMap { group in
-            let entries = acknowledgements(in: group).filter { !licensesCardIDs.contains($0.id) }
+            let entries = acknowledgements(in: group).filter { !ownSectionIDs.contains($0.id) }
             return entries.isEmpty ? nil : AboutAcknowledgementSection(group: group, entries: entries)
         }
     }
@@ -799,8 +800,8 @@ enum AboutAcknowledgements {
     /// The rows of the notices sheet's third-party section. The app and the code it inherits have
     /// their own sections above, so they stand last and real third-party components open the list.
     static func noticeSheetEntries() -> [AboutAcknowledgement] {
-        acknowledgements.filter { !licensesCardIDs.contains($0.id) }
-            + acknowledgements.filter { licensesCardIDs.contains($0.id) }
+        acknowledgements.filter { !ownSectionIDs.contains($0.id) }
+            + acknowledgements.filter { ownSectionIDs.contains($0.id) }
     }
 
     /// Every bundled license text keyed by its resource path, read once so the sheet never
