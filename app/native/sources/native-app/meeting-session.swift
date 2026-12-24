@@ -2435,7 +2435,7 @@ final class MeetingSession {
         recordedTime?.seconds(at: end) ?? max(end.timeIntervalSince(start), 0)
     }
 
-    /// What the whole-file speech pass found, with the sample count the file gave instead of
+    /// What the speech pass over the whole file found, with the sample count the file gave instead of
     /// the samples. Holding the count lets the repair pass release the recording before any
     /// transcription starts.
     private struct SystemSpeechAssessment {
@@ -2445,22 +2445,55 @@ final class MeetingSession {
         let fileSampleCount: Int
     }
 
-    /// Reads the whole system file for the speech detector and evaluates the transcript health.
-    /// The samples stay inside this call, so they are released when it returns, before any
-    /// transcription starts. The read stays whole-file on purpose: the detector carries a
-    /// recurrent state from chunk to chunk and the package offers no public call that continues
-    /// from a saved state, so segmenting in pieces cannot prove the same segments.
+    /// Reads the system file for the speech detector and evaluates the transcript health.
+    /// The walk reads the file in windows and carries the detector state from chunk to chunk,
+    /// so a long recording never lies in memory whole. Only the per-chunk probabilities are
+    /// kept and segmented once at the end with the same config as the whole-file read, which
+    /// gives the same segments because the chunks and the state chain are the same. A file the
+    /// walk cannot read is answered by the whole-file read.
     private func assessSystemSpeech(
         vadManager: VadManager,
         systemAudioURL: URL,
         existingSystemSegments: [SpeechSegment]
     ) async throws -> SystemSpeechAssessment {
-        let samples = try AudioConverter().resampleAudioFile(systemAudioURL)
+        let config = VadSegmentationConfig(maxSpeechDuration: 10.0, speechPadding: 0.15)
+        let initialState = await vadManager.makeStreamState()
+        let fileRead = try await SystemRepairRangeReader.walk(
+            file: systemAudioURL,
+            initialState: initialState
+        ) { chunk, state in
+            let result = try await vadManager.processStreamingChunk(chunk, state: state, config: config)
+            return (probability: result.probability, state: result.state)
+        }
+        let fileSegments: [VadSegment]
+        let fileSampleCount: Int
+        switch fileRead {
+        case .streamed(let probabilities, let streamedSampleCount):
+            // segmentSpeech(from:) reads only the probability of each result. The other fields
+            // are rebuilt as the whole-file read would have set them, with one shared empty
+            // state in place of the recurrent state the walk released.
+            let threshold = await vadManager.currentConfig.defaultThreshold
+            let emptyState = VadState.initial()
+            let results = probabilities.map { probability in
+                VadResult(
+                    probability: probability,
+                    isVoiceActive: probability >= threshold,
+                    processingTime: 0,
+                    outputState: emptyState
+                )
+            }
+            fileSegments = await vadManager.segmentSpeech(
+                from: results,
+                totalSamples: streamedSampleCount,
+                config: config
+            )
+            fileSampleCount = streamedSampleCount
+        case .wholeFile(let samples):
+            // A file the walk cannot read, in another format for example.
+            fileSegments = try await vadManager.segmentSpeech(samples, config: config)
+            fileSampleCount = samples.count
+        }
         // Positions in the file only cut audio. Everything compared or kept is on the meeting clock.
-        let fileSegments = try await vadManager.segmentSpeech(
-            samples,
-            config: VadSegmentationConfig(maxSpeechDuration: 10.0, speechPadding: 0.15)
-        )
         let speechSegments = Self.speechOnMeetingClock(fileSegments, trace: captureTrace.withLock { $0 })
         let health = MeetingTranscriptHealthMonitor.evaluate(
             existingSegments: existingSystemSegments,
@@ -2471,7 +2504,7 @@ final class MeetingSession {
             fileSegments: fileSegments,
             speechSegments: speechSegments,
             health: health,
-            fileSampleCount: samples.count
+            fileSampleCount: fileSampleCount
         )
     }
 
