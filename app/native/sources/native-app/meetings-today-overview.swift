@@ -1387,14 +1387,14 @@ private struct TodayCardView: View {
                     .truncationMode(.tail)
                 footer
                     .frame(height: footerHeight, alignment: .leading)
-                    // The focus ring of the footer's button reaches past its face and must clear
-                    // the title. The full card's bottom inset gives up the same, so only the
-                    // compact card grows, which has no inset to spare under its ring.
-                    .padding(.top, TranscriberTheme.spacing2)
+                    // The focus ring of the footer's button reaches 4 past its face and must clear
+                    // the title's descenders. The full card's bottom inset gives up what this adds,
+                    // so only the compact card grows, which has no inset to spare under its ring.
+                    .padding(.top, TranscriberTheme.spacing4)
             }
             .padding(.horizontal, MeetingsTodayOverviewMetrics.cardHorizontalInset)
             .padding(.top, isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
-            .padding(.bottom, isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing6)
+            .padding(.bottom, TranscriberTheme.spacing4)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

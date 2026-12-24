@@ -843,7 +843,9 @@ struct TodayBandPageTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/meetings-today-overview.swift"), encoding: .utf8)
         #expect(source.contains(".frame(height: footerHeight, alignment: .leading)"))
-        #expect(source.contains(".padding(.top, TranscriberTheme.spacing2)\n            }\n            .padding(.horizontal, MeetingsTodayOverviewMetrics.cardHorizontalInset)"))
+        #expect(source.contains(".padding(.top, TranscriberTheme.spacing4)\n            }\n            .padding(.horizontal, MeetingsTodayOverviewMetrics.cardHorizontalInset)"))
+        // The full card gives up under the button what the gap over it takes, so it keeps its height.
+        #expect(source.contains(".padding(.bottom, TranscriberTheme.spacing4)\n            .frame(maxWidth: .infinity, alignment: .topLeading)"))
     }
 
     @Test("A tight header drops the Command-T hint, then the count parts, and only then the date")
