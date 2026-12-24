@@ -157,7 +157,7 @@ struct ModelsListLayoutTests {
         #expect(!page.transcriberLooksEnabled)
     }
 
-    @Test("The pane never repeats the row's percent under its bar")
+    @Test("The pane repeats the row's percent only where no row is on screen and no amount is known")
     func paneLineSaysTheBytesOrNothing() {
         let bytes = ModelsDownloadLogic.summary(modelID: "m", variantID: "m", phase: .downloading,
                                                 completedBytes: 180_600_000, totalBytes: 430_000_000)
@@ -166,6 +166,10 @@ struct ModelsListLayoutTests {
         #expect(ModelsDownloadLogic.paneLine(fractionOnly) == nil)
         let preparing = ModelsDownloadLogic.summary(modelID: "m", variantID: "m", phase: .preparing, fraction: 0)
         #expect(ModelsDownloadLogic.paneLine(preparing) == "Preparing")
+        // The details view of a narrow page has no row beside it to carry the percent.
+        #expect(ModelsDownloadLogic.paneLine(fractionOnly, rowOnScreen: false) == "42%")
+        #expect(ModelsDownloadLogic.paneLine(bytes, rowOnScreen: false) == "181 MB of 430 MB")
+        #expect(ModelsDownloadLogic.paneLine(preparing, rowOnScreen: false) == "Preparing")
     }
 
     @Test("The details stand beside a list of at least 400, else as a view of their own")
@@ -241,6 +245,8 @@ struct ModelsListLayoutTests {
         // Fails when the chip loses its hover, open and focus states, or draws as a header filter.
         #expect(list.contains(".transcriberTriggerChrome(.bare)"))
         #expect(view.contains(".transcriberTriggerChrome(.field)"))
+        // Fails when the narrow details view forgets that its row is out of sight.
+        #expect(view.contains("paneLine(summary, rowOnScreen: !detailsReplaceList)"))
     }
 
     @Test("Precision fills its column as Language and Output do")

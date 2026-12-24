@@ -2224,7 +2224,8 @@ struct ModelsView: View {
                 if summary.paneShowsProgress, isDownloading || knowsBytes {
                     TranscriberProgressBar(fraction: summary.fraction, label: "Download")
                 }
-                if isDownloading || knowsBytes, let line = ModelsDownloadLogic.paneLine(summary) {
+                if isDownloading || knowsBytes,
+                   let line = ModelsDownloadLogic.paneLine(summary, rowOnScreen: !detailsReplaceList) {
                     Text(line)
                         .font(TranscriberTheme.caption())
                         .monospacedDigit()
@@ -3440,10 +3441,12 @@ private struct ModelsPaneFacts: View {
 
 extension ModelsDownloadLogic {
     /// The one line under the pane's bar: how much has arrived, or that the model is still being
-    /// prepared. The row carries the percent, so it never stands here as well.
-    static func paneLine(_ summary: ModelsDownloadSummary) -> String? {
+    /// prepared. A row on screen carries the percent, so it stands here only where there is no row
+    /// and no amount to say.
+    static func paneLine(_ summary: ModelsDownloadSummary, rowOnScreen: Bool = true) -> String? {
         let line = summary.paneShowsProgress ? summary.transferredText : summary.percentText
-        return line.isEmpty ? nil : line
+        if line.isEmpty { return rowOnScreen ? nil : summary.percentText }
+        return line
     }
 }
 

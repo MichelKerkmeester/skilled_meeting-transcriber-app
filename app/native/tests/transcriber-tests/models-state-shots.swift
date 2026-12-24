@@ -166,6 +166,8 @@ enum ModelsStateShots {
                 $0.showModels(.dictation, selecting: .family(.whisper))
             },
             download("31b-models-downloading-bytes", "A download with its bytes: the percent in the row, the bar, how much has arrived and one quiet line of facts", phase: .downloading),
+            download("31b2-models-downloading-fraction", "A download known only as a fraction: the bar, the percent in the row, and under the bar too where the details stand alone",
+                     phase: .downloading, totalBytes: nil),
             download("31m-models-paused", "A paused download: Paused in the row and the details, Resume download in the bar and on the button", phase: .paused,
                      message: "Paused. Resume to finish downloading."),
             // The details are asked for, so the sentence and Retry download also show where the page
@@ -180,7 +182,7 @@ enum ModelsStateShots {
     }
 
     private static func download(_ name: String, _ state: String, phase: ModelDownloadPhase,
-                                 message: String? = nil) -> Shot {
+                                 message: String? = nil, totalBytes: Int64? = 430_000_000) -> Shot {
         window(name, state, preview: ModelsRenderPreview(showsDetails: true)) { fixture in
             fixture.showModels(.streaming, selecting: .liveCaption)
             // The seeded scan reports the live-caption model as downloaded. A stopped phase needs
@@ -199,7 +201,7 @@ enum ModelsStateShots {
             library.downloadMessages[id] = message
             library.downloadSnapshots[id] = ModelDownloadProgress(
                 modelID: id, phase: phase, currentFile: "encoder/weights.bin",
-                completedBytes: 180_600_000, totalBytes: 430_000_000,
+                completedBytes: 180_600_000, totalBytes: totalBytes,
                 currentFileCompletedBytes: 100_000_000, currentFileTotalBytes: 300_000_000,
                 bytesPerSecond: phase == .downloading ? 12_400_000 : 0,
                 estimatedSecondsRemaining: phase == .downloading ? 20 : nil, retryCount: 0,
