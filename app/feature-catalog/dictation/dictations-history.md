@@ -36,6 +36,8 @@ The Matches board governs the page. The date filter is a labelled chip beside Al
 
 When no dictation exists yet, the page defers counts, filters and formatting tips until a first session and centers the shared empty state: "Dictate into any text field", "Place your cursor where you want the text.", the gesture row with the configured binding in a ready-to-read prompt key cap ("Hold <binding> and speak. Release to insert."), and the secondary "Change shortcut" button that opens the dictation shortcut in Shortcuts. The action bar reads "No dictations yet" beside Ask Command-J and Actions Command-K. A missing dictation shortcut or a missing microphone permission shows its own actionable state.
 
+---
+
 ## 3. SOURCE FILES
 
 ### Implementation
