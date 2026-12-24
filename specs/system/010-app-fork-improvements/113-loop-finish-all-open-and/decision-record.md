@@ -1778,6 +1778,14 @@ Answer:
 When it is finished (Recommended)
 ```
 
+### Q107
+<!-- source: chat:2fde55e1-b140-43a3-8cbd-814f2d37f799:2026-12-24, 23:06 -->
+
+Words of the operator:
+```text
+Im going to sleep continue with the iterative autonomous graph loop to get all planned transcriber work to completion, tested, verified and refined. Dont stop and wait on me to answer a question. Continue autonomously untill i wake up at 6/7 . Save this to state, goal, loop etc so it persist post in session handover
+```
+
 <!-- /ANCHOR:operator-answers-verbatim -->
 
 ---
