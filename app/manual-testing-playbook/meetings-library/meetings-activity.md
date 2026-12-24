@@ -52,7 +52,7 @@ Preconditions:
 - Step 6: the action bar at the top reads **Open meeting**, Return opens the fixture meeting page with the meetings column on its left and the path that starts at **Meetings**, and Escape returns to the feed, still on **All activity**.
 - Step 7: the list holds entries from the last two days only and the date menu now shows the words **Last 2 days**.
 - Step 8: the Command-K panel names the scope submenu **Activity type** with the current activity beside it, and choosing **Meetings** brings the meetings list back with the chip reading **All meetings**.
-- Step 9: the Insights screen opens with **INSIGHTS** in its header and a **Back to Meetings** link.
+- Step 9: the Insights screen opens with a header bar titled **Insights** and no back link. Escape is the way back and returns to the page Insights was opened from.
 
 ### Evidence
 
@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the fixture meeting is not in the library.
-- Undo: click **Back to Meetings**, clear the search field, set the date menu back to **All time** and set the scope menu back to **All meetings**.
+- Undo: press Escape, clear the search field, set the date menu back to **All time** and set the scope menu back to **All meetings**.
 
 ---
 
