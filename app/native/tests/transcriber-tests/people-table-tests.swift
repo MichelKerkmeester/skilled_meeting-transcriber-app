@@ -352,6 +352,16 @@ extension PeopleTableTests {
         #expect(PeopleTable.unnamedAccessibilityLabel(voice, now: now).contains("Zorvane quarterly planning"))
     }
 
+    @Test("An unnamed voice's meeting title starts on the line of the names, with no glyph before it")
+    func unnamedVoiceTitleHasNoLeadingGlyph() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/people-table.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        #expect(!source.contains("symbol: \"calendar\""))
+        #expect(source.contains(".accessibilityLabel(\"Meeting \\(presentation.meetingLine)\")"))
+    }
+
     @Test("An unnamed voice keeps Play with its sample and drops decorative bars before its title")
     func unnamedVoiceKeepsPlayAtMinimumWidth() {
         let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",

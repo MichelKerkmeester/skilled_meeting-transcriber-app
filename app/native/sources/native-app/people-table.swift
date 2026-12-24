@@ -414,19 +414,14 @@ struct PeopleVoiceTableRow: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .lineLimit(1)
                     if presentation.showsMeetingLine {
-                        HStack(spacing: TranscriberTheme.spacing4) {
-                            TranscriberStoredIcon(symbol: "calendar", size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                                .accessibilityHidden(true)
-                            Text(presentation.meetingLine)
-                                .font(TranscriberTheme.metadata())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                                .help(presentation.meetingLine)
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel("Meeting \(presentation.meetingLine)")
+                        // No glyph leads it, so the title starts on the line of the names.
+                        Text(presentation.meetingLine)
+                            .font(TranscriberTheme.metadata())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .help(presentation.meetingLine)
+                            .accessibilityLabel("Meeting \(presentation.meetingLine)")
                     }
                 }
                 // A person's name sits inside its cell's inset, so an unnamed voice starts there too.
