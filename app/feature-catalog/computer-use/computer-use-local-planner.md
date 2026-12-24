@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The on-device planner chooses each computer use step with a local Gemma model instead of a hosted model.
 
-The user meets it in Settings, where "Computer use planner provider" switches the planner between "ChatGPT" and "On-device". During a computer use run the planner picks one action for the next step.
+The user meets it in Settings, where "Planner provider" switches the planner between "ChatGPT" and "On-device". During a computer use run the planner picks one action for the next step.
 
 ---
 
