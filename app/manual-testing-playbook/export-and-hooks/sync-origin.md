@@ -39,7 +39,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the row carries a badge reading **Imported from Granola** next to the title.
-- Step 3: the header shows a **Created** line with no duration and carries no origin badge.
+- Step 3: the header shows its **Date** line with no duration and carries no origin badge.
 - Step 4: the meeting row in the feed carries its start time and duration and no origin badge.
 - Step 5: the row has no badge, so no origin help text shows.
 
@@ -54,7 +54,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click **Meetings** in the sidebar, because the badge is hidden while the **Granola** folder itself is open.
+1. Check the row in the folder you are in, because the badge stays on the row while the **Granola** folder itself is open.
 2. Check that the row is the imported one by its badge and by its missing duration.
 3. Open **Settings**, then **General** and read the **iCloud sync** section, because the **Record source** picker needs a linked phone.
 

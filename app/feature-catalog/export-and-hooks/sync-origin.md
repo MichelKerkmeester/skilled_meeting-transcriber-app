@@ -38,7 +38,6 @@ The badge appears in the dictation rows and in the meeting list. A "Record sourc
 | `native/sources/native-app/sync-origin-display.swift` | Shared | line 8: SyncOriginDisplay maps a source to its badge label and help text |
 | `native/sources/native-app/activity-list-layout.swift` | Handler | line 72: ActivityListLogic adds the label as a tag on an activity feed or Dictations row |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 59: MeetingsListLogic adds the label as a tag on a meeting list row |
-| `native/sources/native-app/meeting-list-item-view.swift` | Handler | Draws SyncOriginBadge on a meeting list row |
 | `native/sources/native-app/app-state.swift` | Shared | line 410: showsDeviceOriginFilter decides when the picker is offered |
 
 ### Validation And Tests
