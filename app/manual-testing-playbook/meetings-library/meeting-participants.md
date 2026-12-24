@@ -42,11 +42,11 @@ Preconditions:
 ### Expected Signals
 
 - Step 3: a popover opens under the gray line with the heading **People**.
-- Step 4: the popover says **No one has been added yet.** while its list is empty and offers **Find participants**. It also shows the line **AI may send part of this meeting to your provider.**
+- Step 4: the popover says **Nobody was added yet.** while its list is empty and offers **Find participants**. It also shows the line **AI may send part of this meeting to your provider.**
 - Step 5: the popover closes and an alert titled **Add person** opens with a **Name** field.
 - Step 6: the gray meta line beside the meeting title ends with `Captain Teasel`.
 - Step 7: the popover lists `Captain Teasel` and counts `1 person` beside its heading.
-- Step 8: the row leaves the list and the popover says **No one has been added yet.** again. The gray line under the title names no one.
+- Step 8: the row leaves the list and the popover says **Nobody was added yet.** again. The gray line under the title names no one.
 
 ### Evidence
 
