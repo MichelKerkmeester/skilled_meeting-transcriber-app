@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/133-loop-performance",
+  "spec_folder": "system/010-app-fork-improvements/133-loop-performance",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop performance",
+      "phase 133 loop performance",
+      "loop performance plan",
+      "loop performance tasks",
+      "loop performance implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "performance",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "repairs",
+      "rounds",
+      "measure"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "The operator asked for a loop that analyzes, researches and implements further performance improvements of the Skilled Transcriber app on its own, until it can say it has converged",
+    "created_at": "2026-12-24T21:30:00Z",
+    "last_save_at": "2026-12-24T21:30:00.000Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:90cfa2f47b501b0de7e45b860c763ed031e2a743338b1122f3c58ae49ee2c3c4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "56218bb752c7aa663075aac312334b8e83c794fefed00e317988e4e8df55c701",
+      "plan.md": "03b4eadc2456a0e0271a5388fe94a92c52689bf0c0ca668e3225d2e39faad94a",
+      "tasks.md": "c69912b2408dcc3e35f87b4df8d6a2bb2fab14f87b3cca50391ba754febd853b",
+      "implementation-summary.md": "0d22429c0ce30fcb0980ac60f6201cee1f5b7c235bcfdd9df6a5a605166168b3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

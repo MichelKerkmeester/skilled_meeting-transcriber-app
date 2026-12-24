@@ -1,0 +1,20 @@
+{
+  "level": "1",
+  "specFolder": "system/010-app-fork-improvements/133-loop-performance",
+  "description": "Phase 133: loop-performance",
+  "keywords": [
+    "phase",
+    "loop-performance"
+  ],
+  "lastUpdated": "2026-12-24T21:30:00.000Z",
+  "specId": "133",
+  "folderSlug": "loop-performance",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "24-12-26_21-30__loop-performance-packet-written-nothing-kept-yet.md"
+  ]
+}
