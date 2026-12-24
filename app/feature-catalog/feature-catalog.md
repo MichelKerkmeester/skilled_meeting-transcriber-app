@@ -1804,7 +1804,7 @@ See [`meetings-library/people-directory.md`](meetings-library/people-directory.m
 
 #### Description
 
-The meeting detail lists the other meetings that share at least one participant with the open meeting.
+The meeting context rail lists the meetings that share a participant first, under 'With the same people', then the other meetings of the open meeting's folder, five rows to a page. The shared group loads for every meeting, the folder group only when the meeting is filed.
 
 #### Current Reality
 
@@ -4507,5 +4507,6 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `veil-widgets` | [Widgets](app-shell/widgets.md) | fork-added |
 | `veil-sounds` | [Sound effects](app-shell/sound-effects.md) | fork-changed |
 | `veil-connector` | [Connector](app-shell/connector.md) | fork-added |
+| `insights-achievements` | [Achievements](search-and-insights/contribution-milestone.md) | fork-changed |
 | `mistral-transcription` | [Mistral transcription](transcription-models/mistral-backend.md) | fork-added |
 | `meeting-model-choice` | [Model choice per meeting](meeting-recording/meeting-model-choice.md) | fork-added |
