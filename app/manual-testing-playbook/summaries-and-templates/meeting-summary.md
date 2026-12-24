@@ -35,8 +35,8 @@ Preconditions:
 1. Click **Meetings** in the sidebar.
 2. Press Command-K and read the **Start meeting** row with its Command-N key cap. Then press Escape and press Command-N.
 3. Read the fixture script aloud at a normal pace.
-4. Click **Stop** in the meeting window.
-5. Wait until the amber **Processing** tag is gone and the **Notes** and **Transcript** tabs appear.
+4. Click **Stop** in the meeting window, then click **Stop and process** in the **Stop recording?** sheet.
+5. Wait until the **Processing on this Mac** banner is gone and the **Notes** and **Transcript** tabs appear.
 6. Read the notes in the **Notes** segment.
 7. Click **Settings** in the sidebar.
 8. Click the **Meetings** tab in the Settings page's section navigation, open **Advanced** under **Meeting summaries** and read **Output token limit**.
@@ -44,8 +44,8 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the panel lists **Start meeting** with a Command-N key cap and closes after Escape. After Command-N the meeting window opens with the title **Meeting** and a timer.
-- Step 4: a chip under the title reads **Processing**.
-- Step 5: the amber **Processing** tag is replaced by the **Notes** and **Transcript** tabs and the note editor is replaced by the finished notes.
+- Step 4: the meeting page shows the progress banner **Processing on this Mac** (in the Meetings list the row carries an amber **Processing** chip under its title).
+- Step 5: the banner is replaced by the **Notes** and **Transcript** tabs.
 - Step 6: the notes show headings and bullet lines and no line begins with `## Summary failed`.
 - Step 8: **Output token limit** reads **No added limit (default)**.
 
