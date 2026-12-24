@@ -2020,7 +2020,7 @@ struct WidgetEditorView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: showsEmpty && sideBySide ? .infinity : nil, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: sideBySide ? .infinity : nil, alignment: .topLeading)
     }
 
     /// Beside the panel the message stands in the middle of a well as high as the panel. Above the
@@ -2094,12 +2094,16 @@ struct WidgetEditorView: View {
         .allowsHitTesting(!loading)
         .frame(width: boardSize.width, height: boardSize.height)
         .padding(WidgetEditorMetrics.wellInset)
+        .overlay {
+            if loading || width == 0 { loadingTiles }
+        }
+        // Beside the panel the well takes the height a taller inspector gives the column, so both
+        // end on one line. The tiles and their loading stand-ins stay at the top.
+        .frame(minHeight: sideBySide ? boardSize.height + WidgetEditorMetrics.wellInset * 2 : nil,
+               maxHeight: sideBySide ? .infinity : nil, alignment: .top)
         .background {
             RoundedRectangle(cornerRadius: wellRadius)
                 .fill(TranscriberTheme.backgroundDeep)
-        }
-        .overlay {
-            if loading || width == 0 { loadingTiles }
         }
         .overlay {
             RoundedRectangle(cornerRadius: wellRadius)
