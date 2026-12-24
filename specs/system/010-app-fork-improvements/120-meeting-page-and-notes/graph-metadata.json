@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/120-meeting-page-and-notes",
+  "spec_folder": "system/010-app-fork-improvements/120-meeting-page-and-notes",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meeting page and notes",
+      "floating notes toolbar",
+      "notes divider block",
+      "meeting header breadcrumbs",
+      "assign speaker from transcript",
+      "meeting page and notes plan",
+      "meeting page and notes tasks",
+      "meeting page and notes acceptance criteria",
+      "meeting page and notes implementation summary"
+    ],
+    "key_topics": [
+      "meeting",
+      "page",
+      "notes",
+      "floating",
+      "toolbar",
+      "divider",
+      "block",
+      "header",
+      "breadcrumbs",
+      "assign",
+      "speaker",
+      "transcript"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/transcript-speaker-picker.swift",
+      "app/native/sources/native-app/design-system/molecules/transcript-turn.swift",
+      "app/native/sources/native-app/design-system/molecules/pane-header.swift",
+      "app/native/sources/native-app/design-system/molecules/notice.swift",
+      "app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/meeting-page-models.swift",
+      "app/native/sources/native-app/meetings-today-overview.swift",
+      "app/changelog/v0.1.1.0.md",
+      "app/native/tests/transcriber-tests/place-row-height-tests.swift",
+      "app/native/sources/native-app/meeting-recording-writer.swift",
+      "app/native/sources/native-app/meeting-mic-health-tracker.swift",
+      "app/native/tests/transcriber-tests/meeting-crash-recovery-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-speaker-picker.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/transcript-speaker-picker.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-turn.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/transcript-turn.swift",
+        "source": "derived"
+      },
+      {
+        "name": "pane-header.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/pane-header.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notice.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/notice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-folder-browser.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-state.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/app-state.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-page-models.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-page-models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-today-overview.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meetings-today-overview.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "place-row-height-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/place-row-height-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-recording-writer.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-recording-writer.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-mic-health-tracker.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-mic-health-tracker.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-crash-recovery-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-crash-recovery-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The operator reported five faults on the meeting page on 2026-12-21",
+    "created_at": "2026-12-21T14:49:48Z",
+    "last_save_at": "2026-12-22T22:31:19.902Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:68181710db841b7bae56799a7bbec8039251ce159c02db291a04490dda3df4ff",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6fb8b16be4d5686ce625df47437f16838b4d98ba5bcff05b0ffeb00436080d2d",
+      "plan.md": "25562199de7948f63cdd3911ba99c2565f49c0dfd621dba725c2fc4d7849f5ec",
+      "tasks.md": "864b34f38ba1450948834a9c93b75fcf8028eb311aa6f14dd668862d785e59e1",
+      "implementation-summary.md": "0f2e46738f575843a8f4667af83783d35276b9959f5a92b5d22bd343c384d301"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

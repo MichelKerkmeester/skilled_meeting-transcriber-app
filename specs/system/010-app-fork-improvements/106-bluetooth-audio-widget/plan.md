@@ -25,7 +25,7 @@ contextType: "implementation"
 | **Testing** | Swift Testing via `swift test` and the fork gate |
 
 ### Overview
-This phase ports Veil's Bluetooth audio widget and closes the plan. The device source follows `Veil/Sources/Veil/BluetoothAudio.swift:16-474` behind a fake source so tests need no hardware. Permission follows the Allow-press pattern at `BluetoothAudio.swift:10-14` and reads run only while a live widget is on screen. The widget hosts in the widget system from 101. The phase ends with the final integration pass over phases 097 to 105.
+This phase ports Veil's Bluetooth audio widget and closes the plan. The device source follows `Veil/Sources/Veil/BluetoothAudio.swift:16-492` behind the `BluetoothAudioSourceing` fake source and `BluetoothPermissionAsking` factory seams so tests need no hardware and no prompt. Permission follows the Allow-press pattern at `BluetoothAudio.swift:472-492` and reads run only while a live widget is on screen, with `WidgetView` starting and stopping the watcher. The widget hosts as the eighth widget kind in the widget system from 101 and draws on our design tokens. The phase ends with the final integration pass over phases 097 to 105. Four widget editor renders were re-taken, including the new `57d-widgets-bluetooth` shot.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -39,10 +39,10 @@ This phase ports Veil's Bluetooth audio widget and closes the plan. The device s
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
-- [ ] `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] All acceptance criteria met
+- [x] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
+- [x] `fork.sh build` ends with `ok`
+- [x] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -54,13 +54,15 @@ This phase ports Veil's Bluetooth audio widget and closes the plan. The device s
 Hardware behind a fake source, permission on explicit request, and an integration pass that reads every earlier phase
 
 ### Key Components
-- **Device source**: `S/bluetooth-audio.swift`, new, on `Veil/Sources/Veil/BluetoothAudio.swift:16-474`, behind a fake source seam.
-- **Widget**: `S/widgets/bluetooth-audio-widget.swift`, new, hosted by the widget system from 101.
-- **Permission**: asked on Allow only, on `Veil/Sources/Veil/BluetoothAudio.swift:10-14` and `:474`.
-- **Bluetooth tests**: `T/bluetooth-audio-tests.swift`, new, with the fake source.
+- **Device source**: `S/bluetooth-audio.swift`, new, on `Veil/Sources/Veil/BluetoothAudio.swift:16-492`, with `BluetoothAudio`, the `BluetoothAudioSourceing` seam, `SystemBluetoothAudioSource` over IOBluetooth, CoreBluetooth and CoreAudio, and `BluetoothAsker` behind the `BluetoothPermissionAsking` factory.
+- **Widget**: `S/widgets/bluetooth-audio-widget.swift`, new, on `Veil/Sources/Veil/BluetoothAudio.swift:494-602`, with `BluetoothAudioWidgetView` hosted as the eighth kind in the widget system from 101.
+- **Kind registration**: `S/widgets/my-widgets.swift`, `S/widgets/widget-kinds.swift` and `S/widgets/widget-editor.swift` add the Bluetooth kind, its editor case and the gallery enable fix.
+- **Permission**: asked on Allow only, on `Veil/Sources/Veil/BluetoothAudio.swift:472-492`, never at launch.
+- **Bluetooth tests**: `T/bluetooth-audio-tests.swift`, new, with the fake source, fake asker and render lines.
+- **Plist and docs**: `app/scripts/build_native_app.sh` adds `NSBluetoothAlwaysUsageDescription`, with the provenance, catalog, playbook, changelog and screenshot records updated.
 
 ### Data Flow
-While a live Bluetooth widget is on screen, the source reads paired devices on its own queue. The widget renders state and sends a switch on click. Permission is asked only on an Allow press. With no live widget, nothing scans.
+While a live Bluetooth widget is on screen, `WidgetView` calls `BluetoothAudio.start()`, which reads paired devices through the source on a utility queue every four seconds. The widget renders state and sends a switch on click, connecting a device when needed and then making it the sound output. Permission is asked only on an Allow press. With no live widget, the watcher count reaches zero, the timer stops and nothing scans.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -76,7 +78,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Device list tests with a fake Bluetooth source, output-switch tests, permission-denied tests, then the full gate twice at normal priority over the integrated tree. Bluetooth widget renders re-taken. The real-hardware check is the operator's. No tests were run for this planning packet.
+Device list tests with a fake Bluetooth source, output-switch tests, permission-denied tests, then the full gate twice at normal priority over the integrated tree. The focused run `scratch/focused.log` passes 57 tests in 9 suites with `gate exit=0`: `BluetoothAudioTests` (6 tests), `WidgetLayoutTests`, `WidgetDataTests`, `VeilProvenanceTests`, `DesignSystemConventionTests`, `UIPolishConventionTests`, `NativeDropdownGuardTests`, `ItemContextMenuConventionTests` and `DesignSystemManifestTests`. Four Bluetooth widget renders were re-taken and the new `57d-widgets-bluetooth` shot was added. The real-hardware check is the operator's.
 <!-- /ANCHOR:testing -->
 
 ---

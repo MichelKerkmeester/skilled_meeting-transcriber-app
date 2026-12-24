@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/131-remove-board",
+  "spec_folder": "system/010-app-fork-improvements/131-remove-board",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remove board",
+      "board removal",
+      "tasks view removal",
+      "menu zoom repair",
+      "board data purge",
+      "remove board plan",
+      "remove board tasks",
+      "remove board acceptance criteria",
+      "remove board implementation summary"
+    ],
+    "key_topics": [
+      "remove",
+      "board",
+      "removal",
+      "tasks",
+      "view",
+      "menu",
+      "zoom",
+      "repair",
+      "data",
+      "purge",
+      "plan",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/retired-feature-cleanup.swift",
+      "app/native/sources/transcriber-core/identity-migration.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/design-system/organisms/action-panel.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "scripts/gate-config.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "retired-feature-cleanup.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/retired-feature-cleanup.swift",
+        "source": "derived"
+      },
+      {
+        "name": "identity-migration.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/identity-migration.swift",
+        "source": "derived"
+      },
+      {
+        "name": "controller.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-state.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/app-state.swift",
+        "source": "derived"
+      },
+      {
+        "name": "action-panel.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/action-panel.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Board",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The Board",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The Board",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Board of packet 102 is not needed",
+    "created_at": "2026-12-22T19:00:00.000Z",
+    "last_save_at": "2026-12-23T01:51:42.844Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6a1d562be175515323f81fe59f37dbf5dac88898a4fa11d13e3104c781fe291a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5e050a2c3095c0dc1025260483b84762beb3a963e92823f3381730aabd56d553",
+      "plan.md": "07ddb203b87a48839f59b0dd8b965405ea606cd98a2632fc2f1adeba74f4a28d",
+      "tasks.md": "e2d4e4c172e6f195fbc5fce88555d8fc1618d559eedb1a109017d0e39808e64e",
+      "implementation-summary.md": "9811243d0aa7719a06b892c5323f06038cda68d7f3aff87e5ff8a017057f7923"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -9,7 +9,7 @@ contextType: "general"
 
 # Checklist: veil-port-cross-app-panel
 
-One line per thing that has to be true before this phase is called done. Planning lines are ticked from the r086 lane on 2026-12-18. Build lines stay unticked until the build lane runs and reads its own evidence.
+One line per thing that has to be true before this phase is called done. Planning lines are ticked from the r086 lane on 2026-12-18. The packet closed as superseded on 2026-12-19 before any build ran, so the Build lines are moot except CHK-101, whose recorded decision is why the phase was dropped.
 
 ## Planning
 
@@ -19,7 +19,7 @@ One line per thing that has to be true before this phase is called done. Plannin
 
 ## Build
 
-- [ ] CHK-101 The operator decision is recorded before any build.
+- [x] CHK-101 The operator decision is recorded before any build. Evidence: the operator decision of 2026-12-18 dropped the phase per the 086 research recommendation, recorded at `app/design-system/styles/veil-provenance.md:33` and in `spec.md` Status. No build ran.
 - [ ] CHK-102 The panel shows over other apps and dismisses on Escape in tests.
 - [ ] CHK-103 The hotkey tap is listen-only and the synthetic event tests pass.
 - [ ] CHK-104 The runtime swipe check on real hardware is the operator's row.
@@ -27,3 +27,5 @@ One line per thing that has to be true before this phase is called done. Plannin
 - [ ] CHK-191 `fork.sh build` ends with `ok`.
 - [ ] CHK-192 `validate.sh --strict` on this packet prints `RESULT: PASSED`.
 - [ ] CHK-193 Operator rows, deferred to the operator.
+
+Closure note, 2026-12-19 (veil lane): the packet closed as superseded, dropped per the 086 research recommendation (`app/design-system/styles/veil-provenance.md:33`). The phase was never built, so CHK-102 to CHK-193 are moot and stay unticked, not met. No panel, hotkey tap, swipe or blocker exists to test, render or check on real hardware. Operator rows are listed in `implementation-summary.md`.

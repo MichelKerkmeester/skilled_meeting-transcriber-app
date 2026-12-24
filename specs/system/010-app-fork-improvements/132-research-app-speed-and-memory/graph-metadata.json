@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/132-research-app-speed-and-memory",
+  "spec_folder": "system/010-app-fork-improvements/132-research-app-speed-and-memory",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research app speed and memory",
+      "phase 132 research app speed and memory",
+      "research app speed and memory plan",
+      "research app speed and memory tasks",
+      "research app speed and memory implementation summary"
+    ],
+    "key_topics": [
+      "research",
+      "app",
+      "speed",
+      "memory",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "operator",
+      "reports",
+      "still"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/frontier-seed.json"
+    ],
+    "entities": [],
+    "causal_summary": "The operator reports that the app still feels slow and laggy when the window is resized, and asked for memory leaks to be found, for the best speed, and whether parts should be rebuilt in Rust",
+    "created_at": "2026-12-24T10:07:27Z",
+    "last_save_at": "2026-12-24T11:41:30.097Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:6733387d065ab9fe17f347f7aa9f2cc92e66ad8b37f1caf41177992b65387658",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "00a049bb2d7f3ec7d00311ca641d370f6c22a3b262145ccd1108a84f70c0ea5e",
+      "plan.md": "ea808cc059e26b0c73e2bc905eb908959c8ff8063755eef18fa939e59c66068b",
+      "tasks.md": "077f5283f50e1361b9005a0ce2e44743c22d4d57c189ebe440d38fa0bff67671",
+      "implementation-summary.md": "1bc23cef16039be681e9b6d54050189c0cbc8673a8359689fe684194c4b8bbae",
+      "research/research.md": "5f7195945c9b45347085701ffe4742529d7cff544a054e2876a9299456970b40"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

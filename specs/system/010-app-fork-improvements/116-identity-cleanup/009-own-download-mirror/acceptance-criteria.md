@@ -41,6 +41,7 @@ contextType: "implementation"
 | AC-006 | R-006 | Given the staged mirror files under `PKT/scratch/`, When the upload gate is evaluated, Then `PKT/scratch/upload-command.txt` holds the exact operator repo tag upload command, nothing is uploaded, tagged or pushed in the lane and `PKT/scratch/operator-yes.md` stays absent until the operator writes it | Upload command names the operator repo and tag, no automatic upload path exists, no lane log records a push or tag and the operator yes remains the only gate. Observed 2026-12-22: scratch/upload-command.txt names the repository and the tag. Nothing was uploaded, and scratch/operator-yes.md does not exist | Met | - |
 | AC-007 | R-007 | Given the finished child tree, When verification runs, Then build, previews, 119 checker tests, model download, cleanup catalog, mirror host and checksum tests, two full gates with `Suite "Identity migration" passed` and strict validation pass, with outputs recorded in `PKT/scratch/mirror-evidence.md` | Both gate logs end `gate exit=0 seconds=<n>` with zero failures and equal counts, the new suite lines appear in both logs, `validate.sh` prints `RESULT: PASSED` and every evidence command has exit status and excerpt. Observed 2026-12-22: scratch/build.log prints the ok line for com.skilled.transcriber and build exit=0, both gate logs in scratch/ read 4069 tests in 344 suites passed with gate exit=0 at `ce4fe16a`, with ModelDownloadCoordinatorTests and CleanupModelUpdateTests in the gate | Met | - |
 | AC-008 | R-007 | Given the finished child tree, When strict validation and done-check run, Then strict validation prints `RESULT: PASSED` and `scripts/done-check.sh` has no automated FAIL except operator manual rows | `validate.sh PKT --strict --no-recursive` output and `PKT/scratch/done-check.log`. Observed 2026-12-22: scratch/done-check.log ends RESULT: PASS | Met | - |
+| AC-009 | R-008 | Given a stored choice of a removed cleanup download, in the current settings or in an earlier library, When the app loads it, Then the choice is a model the app offers, cleanup stays on or off, no download starts, and only a model folder whose record names the retired repository is deleted | `PostProcessorOptionTests`, `ComputerUseSettingsTests`, `IdentityMigrationTests` and `RetiredFeatureCleanupTests`. Observed 2026-12-22: on the code before, the four new stored-choice tests fail with 18 issues. After the change they pass | Met | - |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -48,5 +49,5 @@ contextType: "implementation"
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-Closeable: Yes. Every row is Met at head `6261b280`. The upload of the release waits for a fresh yes of the operator.
+Closeable: Yes. AC-001 to AC-008 are Met at head `6261b280`, AC-009 at `5ac22c32`. The upload of the release waits for a fresh yes of the operator.
 <!-- /ANCHOR:closure -->

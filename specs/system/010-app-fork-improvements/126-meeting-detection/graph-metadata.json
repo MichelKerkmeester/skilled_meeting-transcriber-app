@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/126-meeting-detection",
+  "spec_folder": "system/010-app-fork-improvements/126-meeting-detection",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/067-call-end-detection",
+        "reason": "This packet edits the end signal reader and the call end policy that 067 introduced and tuned. The rule table shape and the grace model stay as 067 left them, and the fixes extend them only where the code provably misreads a signal.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/067-call-end-detection",
+        "title": "call-end-detection"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/042-auto-record-calendar-calls",
+        "reason": "The auto-record decision and the detected start origin decide what a detected end does, and this packet changes when that end fires for browser calls.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/042-auto-record-calendar-calls",
+        "title": "auto-record-calendar-calls"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+        "reason": "Both packets read the same CoreAudio process objects and routes. This packet's reader change must not disturb the transcript filter's attribution.",
+        "source": "plan.md",
+        "spec_folder": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+        "title": "mic-bleed-transcript"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meeting detection keeps recording",
+      "wrong start prompt",
+      "no start prompt",
+      "meeting end signal reader",
+      "browser meeting candidate",
+      "call end room gone",
+      "meeting detection implementation plan",
+      "meeting detection technical approach",
+      "meeting detection testing strategy",
+      "meeting detection fix plan",
+      "meeting detection fix tasks",
+      "meeting detection implementation tasks"
+    ],
+    "key_topics": [
+      "meeting",
+      "detection",
+      "keeps",
+      "recording",
+      "wrong",
+      "start",
+      "prompt",
+      "end",
+      "signal",
+      "reader",
+      "browser",
+      "candidate"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-end-signals.swift",
+      "app/native/sources/native-app/meeting-call-end-policy.swift",
+      "app/native/sources/native-app/browser-meeting-activity-collector.swift",
+      "app/native/sources/native-app/audio-process-attribution-collector.swift",
+      "app/native/sources/native-app/meeting-candidate-resolver.swift",
+      "app/native/sources/native-app/meeting-monitor.swift",
+      "app/native/sources/native-app/meeting-signal-refresh-policy.swift",
+      "app/native/tests/transcriber-tests/meeting-signal-refresh-policy-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-detection-service-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-end-signals-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-end-signals-integration-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-call-end-policy-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift",
+      "app/native/tests/transcriber-tests/browser-meeting-activity-collector-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-end-signals.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-end-signals.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-call-end-policy.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-call-end-policy.swift",
+        "source": "derived"
+      },
+      {
+        "name": "browser-meeting-activity-collector.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/browser-meeting-activity-collector.swift",
+        "source": "derived"
+      },
+      {
+        "name": "audio-process-attribution-collector.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/audio-process-attribution-collector.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-candidate-resolver.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-candidate-resolver.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-monitor.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-monitor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-signal-refresh-policy.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-signal-refresh-policy.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-signal-refresh-policy-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-signal-refresh-policy-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detection-service-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-detection-service-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-end-signals-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-end-signals-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-end-signals-integration-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-end-signals-integration-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-call-end-policy-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-call-end-policy-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-candidate-resolver-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "browser-meeting-activity-collector-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/browser-meeting-activity-collector-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Google Meet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Three defects in the detection code produced the picked symptoms",
+    "created_at": "2026-12-21T14:59:42Z",
+    "last_save_at": "2026-12-22T05:41:17.491Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1cfe552ab92f791ce3b1133d8f73274977b25308ac47bb425d9c4e2bbee101e3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "604b994e80ce13a777468886be6a8adb8f0aa31b7a93d9adee1f2e9c8747b2e9",
+      "plan.md": "9d3e9e91daaba4570095b9c005b4b6bfbae7f238fe3e207250dfbe934c00d1fd",
+      "tasks.md": "7b063edd5066545aafbd4e6ffcb5b3f9711eae5e7fa7a23c45d9b010a612f894",
+      "decision-record.md": "87b47a230b9622ccbb105dc8fc37a30cbf5485e4669918b45c27b39c6e59986c",
+      "implementation-summary.md": "983787bf284dadb2ef54fe616c868de61f2583152b5399117ba935caaeaa33ed"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

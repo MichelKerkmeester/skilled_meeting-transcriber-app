@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/124-header-pages-and-templates",
+  "description": "Header pages and templates: shared header edit session, Templates redesign, People and Dictionary headers",
+  "keywords": [
+    "header",
+    "pages",
+    "templates",
+    "edit",
+    "session",
+    "people",
+    "dictionary",
+    "models",
+    "shortcuts",
+    "action",
+    "bar"
+  ],
+  "lastUpdated": "2026-12-21T20:30:00.000Z",
+  "specId": "124",
+  "folderSlug": "header-pages-and-templates",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

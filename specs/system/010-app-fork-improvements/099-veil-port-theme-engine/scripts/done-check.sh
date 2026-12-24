@@ -40,15 +40,15 @@ leg=0
 grep -Fq "$folder" "$PARENT/086-veil-feature-port/research/research.md" && leg=1
 report "$leg" "the 086 research names $folder in the phased port plan"
 
-# 4. Build leg. Planned, not built.
+# 4. Build leg: the theme model exists.
 leg=0
 [ -s app/native/sources/native-app/overlay-theme.swift ] && leg=1
-report "$leg" "the theme model exists at app/native/sources/native-app/overlay-theme.swift (planned, not built)"
+report "$leg" "the theme model exists at app/native/sources/native-app/overlay-theme.swift"
 
-# 5. Build leg. Planned, not built.
+# 5. Build leg: the theme codec suite is registered.
 leg=0
 grep -q 'OverlayThemeCodecTests' scripts/fork.sh && leg=1
-report "$leg" "the theme codec suite sits in TEST_FILTERS in scripts/fork.sh (planned, not built)"
+report "$leg" "the theme codec suite sits in TEST_FILTERS in scripts/fork.sh"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

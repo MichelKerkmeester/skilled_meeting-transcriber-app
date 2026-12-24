@@ -1,12 +1,12 @@
 {
   "specFolder": "system/010-app-fork-improvements/101-veil-port-widget-system",
-  "description": "Veil's widget system as in-app widgets: a data feed, the widget kinds, an editor and user-owned placement, with WidgetKit left for a later operator decision.",
+  "description": "Veil's widget system as in-app widgets on our design system: a data feed with sample and live sources, seven widget kinds, a gallery, inspector and resize, and user-owned placement per screen, with WidgetKit left out per the operator decision.",
   "keywords": [
     "veil port widget system",
     "phase 101",
     "veil port"
   ],
-  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "lastUpdated": "2026-12-20T09:00:00.000Z",
   "specId": "101",
   "folderSlug": "veil-port-widget-system",
   "parentChain": [

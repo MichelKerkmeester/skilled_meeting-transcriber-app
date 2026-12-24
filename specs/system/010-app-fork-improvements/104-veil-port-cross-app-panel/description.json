@@ -1,12 +1,12 @@
 {
   "specFolder": "system/010-app-fork-improvements/104-veil-port-cross-app-panel",
-  "description": "Veil's summonable cross-app panel: a full-screen menu over other apps, the double-Option hotkey, the three-finger swipe down and the space-swipe blocker. A droppable phase behind the operator decision that 064 deferred.",
+  "description": "Veil's summonable cross-app panel, dropped per the 086 research recommendation: the meeting overlay stays inside the app window as settled in 064 and the phase was never built.",
   "keywords": [
     "veil port cross app panel",
     "phase 104",
     "veil port"
   ],
-  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "lastUpdated": "2026-12-20T11:05:11.000Z",
   "specId": "104",
   "folderSlug": "veil-port-cross-app-panel",
   "parentChain": [

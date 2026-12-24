@@ -16,7 +16,9 @@
       "veil port theme engine",
       "phase 099 veil port theme engine",
       "veil port theme engine plan",
-      "veil port theme engine tasks"
+      "veil port theme engine tasks",
+      "veil port theme engine implementation summary",
+      "phase 099 implementation summary"
     ],
     "key_topics": [
       "veil",
@@ -26,18 +28,34 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "app",
       "one",
-      "dark",
-      "appearance",
-      "feature"
+      "dark"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/overlay-theme.swift",
+      "app/native/sources/native-app/overlay-theme-codec.swift",
+      "app/native/sources/native-app/appearance-view.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/design-system/styles/mapping.md",
+      "app/design-system/styles/veil-provenance.md",
+      "app/native/tests/transcriber-tests/overlay-theme-codec-tests.swift",
+      "app/native/tests/transcriber-tests/overlay-theme-conformance-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/assets/screenshots/screens/index.md",
+      "app/feature-catalog/app-shell/theme.md",
+      "app/feature-catalog/feature-catalog.md",
+      "app/manual-testing-playbook/app-shell/theme.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -56,6 +74,96 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-theme.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/overlay-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-theme-codec.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/overlay-theme-codec.swift",
+        "source": "derived"
+      },
+      {
+        "name": "appearance-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/appearance-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/settings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-section-list.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/settings-section-list.swift",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/veil-provenance.md",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-theme-codec-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/overlay-theme-codec-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-theme-conformance-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/overlay-theme-conformance-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "theme.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/theme.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -93,96 +201,26 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Appearance",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "conformance",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "round-trip",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "thumbnails",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Our app has one dark appearance",
     "created_at": "2026-12-18T21:15:34.434Z",
-    "last_save_at": "2026-12-22T09:40:12.021Z",
+    "last_save_at": "2026-12-21T23:51:12.868Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:820a4d80d706fc00dd1e5198608d25b306c1d5bcad5000d517045856229c760e",
+    "source_fingerprint": "sha256:1ecd8615f13e7c94f3067c6cacdbcbe4372bd39cb0f74a950dfeaf8f7cb999a8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "04ae01fb8a2fd865f5b962c226bc226edede183c90d3c164d90872a9c3c08029",
-      "plan.md": "c67cf265b77b5a7e1ffe6b6ad65ab0c93a478f9fd401d6c2a5e2a748210ce90f",
-      "tasks.md": "63a245eb259393cb13c7329d6019f6187885c45e561276a72c60d16809bb9d87"
+      "spec.md": "f8fd0c95d991fab0b498a60b66cd4a254333285a45d569625d60a16dda644453",
+      "plan.md": "4cb13cf318920d80934063d48ab78879c930355d465ccb83199200b514b24c70",
+      "tasks.md": "907d023dcd4daeace02e737f0e463792206acc528d79d3bab8f2a71a11798675",
+      "implementation-summary.md": "def8d499870e71ac91b3799dca7ecabaf0dbceeb0085a05d778a1462bb19c5a2"
     },
     "last_active_child_id": null,
     "last_active_at": null

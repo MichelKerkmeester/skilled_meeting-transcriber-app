@@ -122,7 +122,20 @@
     "system/010-app-fork-improvements/116-identity-cleanup",
     "system/010-app-fork-improvements/117-operator-navigation-and-pages",
     "system/010-app-fork-improvements/119-remove-time-turner-and-vidshots",
-    "system/010-app-fork-improvements/118-operator-page-design-fixes"
+    "system/010-app-fork-improvements/118-operator-page-design-fixes",
+    "system/010-app-fork-improvements/130-app-performance",
+    "system/010-app-fork-improvements/120-meeting-page-and-notes",
+    "system/010-app-fork-improvements/125-sidebar-insights-achievements",
+    "system/010-app-fork-improvements/131-remove-board",
+    "system/010-app-fork-improvements/121-meeting-now-overlay-and-island",
+    "system/010-app-fork-improvements/122-veil-board-calendar-widgets",
+    "system/010-app-fork-improvements/123-settings-page-nav",
+    "system/010-app-fork-improvements/124-header-pages-and-templates",
+    "system/010-app-fork-improvements/126-meeting-detection",
+    "system/010-app-fork-improvements/127-focus-rings-and-test-flakes",
+    "system/010-app-fork-improvements/128-mistral-transcription-and-model-choice",
+    "system/010-app-fork-improvements/129-design-rereview",
+    "system/010-app-fork-improvements/132-research-app-speed-and-memory"
   ],
   "manual": {
     "depends_on": [],
@@ -300,7 +313,7 @@
     ],
     "causal_summary": "The app research in packet 009 ranked 15 improvements to the Skilled Transcriber macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-22T09:40:12.220Z",
+    "last_save_at": "2026-12-24T11:41:09.518Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -308,13 +321,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:1eb95379ba96e8b24549e678e1f94db67b88ad3e9a35187a9ae1724d8dae8111",
+    "source_fingerprint": "sha256:b8fa2e9276158bffde6f112b519a65690578f1ddfade664e54ecebab99b0a435",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7e45605028b47dec890757fa71cb862fc65a8d96eabc1218e682c9a9b40bff0c",
+      "spec.md": "3494afb64cbce29e94224a437ccc978b169868072817395b978806ba4f0deee6",
       "decision-record.md": "82e435cfc060e825305d660ad9e7002d89d4ce4cc2fc711b7022cb5d0e3d4baa"
     },
-    "last_active_child_id": "system/010-app-fork-improvements/087-finder-folder-browser",
-    "last_active_at": "2026-12-18T08:58:53.568Z"
+    "last_active_child_id": "system/010-app-fork-improvements/132-research-app-speed-and-memory",
+    "last_active_at": "2026-12-24T11:41:09.518Z"
   }
 }

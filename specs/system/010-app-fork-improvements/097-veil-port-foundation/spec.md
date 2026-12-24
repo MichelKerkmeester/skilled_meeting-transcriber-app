@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 1 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-19 in the veil lane, the written licence grant from the Veil owner before any push deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 097 |
 | **Predecessor** | 086-veil-feature-port |
@@ -154,8 +154,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- The operator holds the written licence grant conversation with the Veil owner. This packet records the permission of 2026-12-17 and waits for the writing.
-- Whether the provenance record lives in `D/styles/` or in `references/`. Recommended: design system styles, beside mapping.md.
+- The operator holds the written licence grant conversation with the Veil owner. This packet records the permission of 2026-12-17 in `app/design-system/styles/veil-provenance.md` and waits for the writing. Still an operator item.
+- Resolved on 2026-12-19: the provenance record lives in `app/design-system/styles/veil-provenance.md`, beside `mapping.md`.
 <!-- /ANCHOR:questions -->
 
 ---

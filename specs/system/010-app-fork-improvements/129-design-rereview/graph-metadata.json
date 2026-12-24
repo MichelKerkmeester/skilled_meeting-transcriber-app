@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/129-design-rereview",
+  "spec_folder": "system/010-app-fork-improvements/129-design-rereview",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design rereview",
+      "design re-review packet",
+      "widgets page",
+      "twelve approved design changes",
+      "design rereview plan",
+      "design rereview order of slices",
+      "design rereview tasks",
+      "design rereview checklist",
+      "design rereview acceptance criteria",
+      "design rereview decisions",
+      "operator answers widgets page",
+      "design rereview summary"
+    ],
+    "key_topics": [
+      "design",
+      "rereview",
+      "re-review",
+      "packet",
+      "widgets",
+      "page",
+      "twelve",
+      "approved",
+      "changes",
+      "plan",
+      "order",
+      "slices"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/notes-block-editor.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/native/sources/native-app/design-system/atoms/button-style.swift",
+      "app/native/sources/native-app/design-system/organisms/action-bar.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/sources/native-app/models-view.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/meeting-chat-view.swift",
+      "app/native/sources/native-app/recording-confirmation.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "controller.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notes-block-editor.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/notes-block-editor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "button-style.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/atoms/button-style.swift",
+        "source": "derived"
+      },
+      {
+        "name": "action-bar.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/action-bar.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dashboard-root-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/dashboard-root-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-page.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/settings-page.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/models-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-chat-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-chat-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "recording-confirmation.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/recording-confirmation.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Several",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Several parts of the app look finished in a picture and are not wired: the notes switch is never drawn on a finished meeting, the live transcript does not follow, and the widget boards a person arranges are shown nowhere",
+    "created_at": "2026-12-22T06:43:18Z",
+    "last_save_at": "2026-12-22T07:00:07.528Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:99ad6ec9e6476b0a4874138b447a4a67dc063f706ea406b578b0398a1edf1e3f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3a24e32f28fd13503ff5a8e50db57b2db6eb5cf12480379155e9f88f49383283",
+      "plan.md": "eeab77bb66bf08c7c0054fc96c9ab6262adbec4c74d534b860c356d9b8ffb584",
+      "tasks.md": "d42fc9c55a3d361ba68f4747a6cc320de0f3b64f1ad8fb9af2a1c4697f333bb8",
+      "decision-record.md": "70dfc0d7f05f22641b604515a104058f7127c23957323a9e269ddb659633ed76",
+      "implementation-summary.md": "a6baa93ec8b441ea57562450e8a1d81717bc21a9d794d7e90c7a4bb28be828b3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

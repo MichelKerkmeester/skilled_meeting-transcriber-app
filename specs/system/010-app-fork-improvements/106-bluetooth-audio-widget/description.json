@@ -1,12 +1,12 @@
 {
   "specFolder": "system/010-app-fork-improvements/106-bluetooth-audio-widget",
-  "description": "Veil's Bluetooth audio widget: paired devices with connected and output state, click to switch output, permission asked on Allow, and the final integration pass over the port phases.",
+  "description": "Veil's Bluetooth audio widget on our design system: the paired device source behind hardware and permission seams, the eighth widget kind with connected and output state, click to connect and switch output, permission asked only from Allow, and the final integration pass over phases 097 to 105.",
   "keywords": [
     "bluetooth audio widget",
     "phase 106",
     "veil port"
   ],
-  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "lastUpdated": "2026-12-20T13:04:04.563Z",
   "specId": "106",
   "folderSlug": "bluetooth-audio-widget",
   "parentChain": [

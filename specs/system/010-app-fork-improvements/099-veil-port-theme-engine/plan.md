@@ -39,10 +39,10 @@ This phase ports Veil's theme engine onto our tokens. The theme model keeps Veil
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
-- [ ] `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] All acceptance criteria met
+- [x] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
+- [x] `fork.sh build` ends with `ok`
+- [x] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---

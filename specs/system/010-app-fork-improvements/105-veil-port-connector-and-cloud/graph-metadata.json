@@ -16,7 +16,9 @@
       "veil port connector and cloud",
       "phase 105 veil port connector and cloud",
       "veil port connector and cloud plan",
-      "veil port connector and cloud tasks"
+      "veil port connector and cloud tasks",
+      "veil port connector and cloud implementation summary",
+      "phase 105 implementation summary"
     ],
     "key_topics": [
       "veil",
@@ -26,18 +28,30 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "cli",
       "mcp",
-      "server",
-      "feature",
-      "specification"
+      "server"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-cli/connector/server.swift",
+      "app/native/sources/transcriber-cli/connector/tools.swift",
+      "app/native/sources/transcriber-cli/connector/theme-store.swift",
+      "app/native/sources/native-app/overlay-theme-preview.swift",
+      "app/design-system/styles/veil-provenance.md",
+      "app/feature-catalog/app-shell/connector.md",
+      "app/feature-catalog/feature-catalog.md",
+      "app/native/sources/transcriber-cli/README.md",
+      "scripts/done-check.sh",
+      "app/manual-testing-playbook/app-shell/connector.md",
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [
       {
@@ -56,6 +70,72 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "server.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-cli/connector/server.swift",
+        "source": "derived"
+      },
+      {
+        "name": "tools.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-cli/connector/tools.swift",
+        "source": "derived"
+      },
+      {
+        "name": "theme-store.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-cli/connector/theme-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-theme-preview.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/overlay-theme-preview.swift",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/veil-provenance.md",
+        "source": "derived"
+      },
+      {
+        "name": "connector.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/connector.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/native/sources/transcriber-cli/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
@@ -117,72 +197,26 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "protocol",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "schema",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Our CLI has no MCP server",
     "created_at": "2026-12-18T21:16:10.191Z",
-    "last_save_at": "2026-12-22T09:40:12.011Z",
+    "last_save_at": "2026-12-21T23:51:18.070Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5dd6f49d265db887fe4c975954f0f61f6e8e3e5392b1c4f44508258e3876f1e0",
+    "source_fingerprint": "sha256:4cad1fa94e130559575ff5e41602a95cbad7e4415b70db36571eecb4e71572b8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cfe3bf8a9ef16deb0b9df70d5927f13be174624678aa7707ba5738ef41989f77",
-      "plan.md": "f4e10808e84ffedca39a354a7c1301391a2e370a18978f10def4dcc12d01ad2b",
-      "tasks.md": "87bb5ce7d0176f9fbbebdf97c0189ed07e676fc5ca285d04a0552dcd88553c84"
+      "spec.md": "f5f186febc52f21cd728f9d2cbcb1fcc1b22646ebdd92e7e873a16db7ac0dd96",
+      "plan.md": "00f34309845f39b4a0a4674246cd84e5d1f9826b40a12f1e207fb1a7443b1544",
+      "tasks.md": "66d7311d68f445c4dedb5896328a69a4941b3ee27abf58879a9288bf3652eac4",
+      "implementation-summary.md": "40a5be56b407d3f1ba1d6dcc4c90a32ba6e37755a13c4ffea527fe5fddbe7eb7"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-18T21:00:00Z"
     last_updated_by: "rb112-session"
     recent_action: "Rebased onto the integration head on rb112"
-    next_safe_action: "Operator decides the pending defaults, installs when idle, ticks scratch/manual.md"
+    next_safe_action: "Operator decides the other pending defaults, installs when idle, ticks scratch/manual.md"
     blockers:
       - "Manual and VoiceOver rows need the installed app when nothing is recording"
     key_files:
@@ -101,6 +101,7 @@ Defaults taken, pending the operator:
 - Icons view draws meetings as rows inside folders and tiles only for folders. Default, pending operator.
 - The person filter chip sits beside the search field, before the sort chip. Default, pending operator.
 - The Today band's cards give way to the Up next line. Join stays on its button and Command-T, capture mode on its menu and Command-L, and live, processing and failed meetings show as status rows. Default, pending operator.
+  - 2026-12-22: the operator decided against this default. The Today band stands above All meetings and the Meetings root again, and the Up next line only takes its place while the band is folded. Packet `120-meeting-page-and-notes` holds the work as REQ-013 to REQ-015.
 - The hover delay is 500 ms, and no card opens while another panel is open. Default, pending operator.
 <!-- /ANCHOR:decisions -->
 

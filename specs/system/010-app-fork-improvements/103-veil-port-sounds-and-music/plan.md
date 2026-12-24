@@ -25,7 +25,7 @@ contextType: "implementation"
 | **Testing** | Swift Testing via `swift test` and the fork gate |
 
 ### Overview
-This phase ports Veil's sound system. The chime synthesizer follows `Veil/Sources/Veil/Sounds.swift:242`, the sound choices follow `Sounds.swift:6-127` and music control follows `Sounds.swift:127` behind a controller seam so tests use a fake. The pause flag follows the Veil default at `Veil/Sources/Veil/AppDelegate.swift:48-53`, where pauseMusic is false, and stays off until the operator turns it on. Nothing plays at launch.
+This phase ports Veil's sound system. The chime synthesizer follows `Veil/Sources/Veil/Sounds.swift:242`, the sound choices follow `Sounds.swift:6-124` and music control follows `Sounds.swift:127-239` behind controller and script seams so tests use a fake. The theme sound name sits on `ThemeStyle.sound` like Veil's theme style. The pause flag follows the Veil default at `Veil/Sources/Veil/AppDelegate.swift:48-53`, where pauseMusic is false, and stays off until the operator turns it on. Nothing plays at launch. The overlay view opens and closes the sound session, and no settings screen changes, so no screenshot is re-taken.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -39,10 +39,10 @@ This phase ports Veil's sound system. The chime synthesizer follows `Veil/Source
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
-- [ ] `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] All acceptance criteria met
+- [x] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
+- [x] `fork.sh build` ends with `ok`
+- [x] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -54,14 +54,17 @@ This phase ports Veil's sound system. The chime synthesizer follows `Veil/Source
 Sound choices behind a player seam and music control behind a controller seam, with defaults that stay quiet
 
 ### Key Components
-- **Sound player**: `S/overlay-sounds.swift`, new, on `Veil/Sources/Veil/Sounds.swift:6-127`.
-- **Chime synth**: `S/chime-synth.swift`, new, on `Veil/Sources/Veil/Sounds.swift:242`.
-- **Music control**: `S/music-control.swift`, new, on `Veil/Sources/Veil/Sounds.swift:127`, behind a controller seam.
-- **Catalog**: `app/feature-catalog/app-shell/sound-effects.md`, extended with the new choices.
-- **Sound tests**: `T/overlay-sounds-tests.swift` and `T/music-control-tests.swift`, new, with a fake music controller.
+- **Sound player**: `S/overlay-sounds.swift`, new, on `Veil/Sources/Veil/Sounds.swift:6-124`, with `OverlaySounds`, `OverlaySoundSettings`, `OverlaySoundChoice`, `OverlaySoundPlayer`, `OverlaySoundSession` and the `OverlaySoundOutput` seam with `NSSoundOutput`.
+- **Chime synth**: `S/chime-synth.swift`, new, on `Veil/Sources/Veil/Sounds.swift:242-376`, with `ChimeSynth`, its fourteen presets, the theme start sounds and `wav(for:)`.
+- **Music control**: `S/music-control.swift`, new, on `Veil/Sources/Veil/Sounds.swift:127-239`, with `MusicControl`, `NowPlaying`, the `MusicControlling` and `MusicScriptRunning` seams, `AppleScriptMusicRunner`, `NowPlayingModel` and `NowPlayingView`.
+- **Theme sound**: `S/overlay-theme.swift` gains `ThemeStyle.sound` and the designed preset sounds, sanitised through `OverlaySounds.isKnown`.
+- **Overlay hook**: `S/meeting-now-overlay-view.swift` opens the shared `OverlaySoundSession` when the overlay appears and closes it when the overlay leaves, skipped in frozen render states.
+- **Widget hooks**: `S/widgets/widget-editor.swift` installs `MusicControl.installWidgetHooks` on the shared `WidgetData` so live music widgets read now-playing.
+- **Catalog**: `app/feature-catalog/app-shell/sound-effects.md`, extended with the new choices, origin and source rows, with the `veil-sounds` feature row in `app/fork/features.tsv`.
+- **Sound tests**: `T/overlay-sounds-tests.swift` and `T/music-control-tests.swift`, new, with a recording output and fake music controllers.
 
 ### Data Flow
-The overlay open event asks the sound player for the chosen sound. Music control reads now-playing from Music and Spotify through the controller seam. The pause flag pauses music on overlay open and resumes on close. With the flag off, nothing pauses.
+The meeting overlay open event asks `OverlaySoundSession` for the chosen sound. The player resolves the choice through the theme sound lookup, the chime synth or the system and custom fallbacks, then plays it through `OverlaySoundOutput`. With pause music on, `MusicControl.pauseForOverlay` pauses running players that are playing and records them, and `resumeAfterOverlay` resumes only those on close. With the flag off, nothing pauses and nothing resumes. Music control reads now-playing from Spotify and Music through the controller seam and feeds the music widget and the now-playing view.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -77,7 +80,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Sound choice tests, pause-resume tests with a fake music controller, then the full gate twice at normal priority. No screen change, so no screenshot re-take. No tests were run for this planning packet.
+Sound choice tests, pause-resume tests with a fake music controller, then the full gate twice at normal priority. No screen changed, so no screenshot re-take. The focused run `scratch/focused.log` passes 44 tests in 6 suites with `gate exit=0`: `OverlaySoundsTests` (9 tests), `MusicControlTests` (7 tests), `VeilProvenanceTests`, `DesignSystemConventionTests`, `UIPolishConventionTests` and `NativeDropdownGuardTests`. Both full gates pass 3324 tests in 314 suites with zero failures and print 3 `MUSIC-RENDER` lines each.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -88,6 +91,7 @@ Sound choice tests, pause-resume tests with a fake music controller, then the fu
 - The overlay from 064 and the artwork from 100, whose open event the pause hooks
 - The apple-events entitlement already on, for music control
 - D3 of `goal.md`: any new suite gets its filter in `scripts/fork.sh`
+- The widget feed's `trackLoader` and `musicCommand` hooks from 101
 <!-- /ANCHOR:dependencies -->
 
 ---

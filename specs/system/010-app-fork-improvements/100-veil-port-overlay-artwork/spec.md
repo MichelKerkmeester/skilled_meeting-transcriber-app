@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 4 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-19 in the veil lane, the written licence grant from the Veil owner before any push and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 100 |
 | **Predecessor** | 099-veil-port-theme-engine |
@@ -148,8 +148,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Which compositions ship first. Recommended: the classic card plus three, the rest behind a flag.
-- The quality fallback tiers. Recommended: full, reduced, static, chosen by a measured frame test.
+- Answered: every `ThemeLayout` composition ships with the theme layout choice, with no flag hiding the designed layouts. Veil's `ThemeLayout` enum has thirteen cases (classic plus twelve named layouts) and the fourteen files under `Sources/Veil/Compositions/` are those twelve layout files plus `ThemeGrid.swift` and `CardParts.swift`, which the port carries in `compositions.swift`.
+- Answered: the quality tiers are full, reduced and static, stored in the `overlayArtworkQuality` default, with `OverlayArtworkQuality.tier(forFrameTimeMilliseconds:)` and `OverlayShaderScaleController` stepping down on measured GPU frame time and the static tier falling back to the Canvas artwork. A frame-budget check on each base machine is an operator item.
 <!-- /ANCHOR:questions -->
 
 ---

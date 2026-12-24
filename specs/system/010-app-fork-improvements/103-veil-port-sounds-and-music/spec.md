@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 7 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-20 in the veil lane, the written licence grant from the Veil owner before any push, the operator-held Spotify app registration and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 103 |
 | **Predecessor** | 102-veil-port-notes-board |
@@ -102,6 +102,11 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 | `app/feature-catalog/app-shell/sound-effects.md` | Modify | The new choices catalogued |
 | `T/overlay-sounds-tests.swift` | New | Sound choice tests |
 | `T/music-control-tests.swift` | New | Pause-resume tests with a fake music controller |
+| `S/overlay-theme.swift` | Modify | Theme sound name on the style and the designed presets, sanitised on read |
+| `S/meeting-now-overlay-view.swift` | Modify | Opens the overlay sound session when the overlay appears and closes it when it leaves |
+| `S/widgets/widget-editor.swift` | Modify | Installs the live now-playing hooks on the shared widget feed |
+
+The port also adds `S/overlay-sounds.swift` with `OverlaySoundChoice`, `OverlaySoundSettings`, `OverlaySounds`, `OverlaySoundOutput` and `NSSoundOutput`, `OverlaySoundPlayer` and `OverlaySoundSession`, and `S/music-control.swift` with `MusicApp`, `NowPlaying`, the `MusicScriptRunning` and `MusicControlling` seams, `AppleScriptMusicRunner`, `MusicControl`, `NowPlayingModel` and `NowPlayingView`. It changes `S/overlay-theme.swift` to carry the theme sound name, `S/meeting-now-overlay-view.swift` to hook the overlay open and close edges, and `S/widgets/widget-editor.swift` to install the live track loader and play command on the shared widget feed. No settings screen is added, so no screen changes and no screenshot re-take is required. The sound choice, volume, pause flag, custom file path and Spotify link live in UserDefaults under the Veil keys `sound`, `soundVolume`, `pauseMusic`, `customSoundPath`, `customSoundName` and `spotifyLink`. Both suites sit in `scripts/fork.sh` `TEST_FILTERS`: `OverlaySoundsTests` and `MusicControlTests`. The catalog entry `app/feature-catalog/app-shell/sound-effects.md` gains the overlay sound and music rows and the `fork-changed (veil-sounds)` origin, with the `veil-sounds` row in `app/fork/features.tsv`.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -147,8 +152,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Spotify registration: recommended Music first, Spotify when the operator registers the app.
-- The default sound: recommended our existing chime style, not a Veil preset.
+- Answered: Spotify registration stays with the operator for account features. Overlay playback and now-playing ride AppleScript like Veil's MusicControl, so no Spotify client id or key is committed, and a missing app or an invalid link falls back to Glass. The music widget keeps its clear not-configured state until `spotifyClientID` is set.
+- Answered: the default sound is the stored theme sound like Veil's default. Each designed theme names its own chime, the minimal Midnight, Ink and Dusk themes name none and fall back to Glass, and the pause flag defaults off.
 <!-- /ANCHOR:questions -->
 
 ---

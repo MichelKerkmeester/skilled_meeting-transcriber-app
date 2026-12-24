@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 3 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-19 in the veil lane, the written licence grant from the Veil owner before any push and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 099 |
 | **Predecessor** | 098-veil-port-calendar-accounts |

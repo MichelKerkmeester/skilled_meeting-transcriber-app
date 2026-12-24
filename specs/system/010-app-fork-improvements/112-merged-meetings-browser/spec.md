@@ -185,5 +185,6 @@ Defaults taken pending the operator, also listed in `implementation-summary.md`:
 2. Icons view draws meetings as rows inside folders, and tiles only for folders.
 3. The person filter chip sits beside the search field, before the sort chip.
 4. The Today band's cards give way to the Up next line, with live, processing and failed meetings as status rows.
+   - 2026-12-22: the operator decided against this default. The Today band stands above All meetings and the Meetings root again, and the Up next line only takes its place while the band is folded. Packet `120-meeting-page-and-notes` holds the work as REQ-013 to REQ-015.
 5. The hover delay is 500 ms.
 <!-- /ANCHOR:questions -->

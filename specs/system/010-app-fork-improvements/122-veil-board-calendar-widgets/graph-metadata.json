@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/122-veil-board-calendar-widgets",
+  "spec_folder": "system/010-app-fork-improvements/122-veil-board-calendar-widgets",
+  "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "veil board list",
+      "board loading states",
+      "veil note editor",
+      "calendar accounts card",
+      "widgets gallery editor",
+      "veil board calendar widgets plan",
+      "veil board calendar widgets tasks",
+      "veil board calendar widgets acceptance criteria",
+      "veil board calendar widgets implementation summary"
+    ],
+    "key_topics": [
+      "veil",
+      "board",
+      "list",
+      "loading",
+      "states",
+      "note",
+      "editor",
+      "calendar",
+      "accounts",
+      "card",
+      "widgets",
+      "gallery"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/gate-config.sh",
+      "app/native/sources/native-app/design-system/organisms/action-bar.swift",
+      "app/native/sources/native-app/calendar-integration-views.swift",
+      "app/native/sources/native-app/widgets/widget-editor.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/changelog/v0.1.1.0.md",
+      "app/design-system/README.md",
+      "app/design-system/components/action-bar/README.md",
+      "app/design-system/DESIGN.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate-config.sh",
+        "kind": "script",
+        "path": "scripts/gate-config.sh",
+        "source": "derived"
+      },
+      {
+        "name": "action-bar.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/action-bar.swift",
+        "source": "derived"
+      },
+      {
+        "name": "calendar-integration-views.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/calendar-integration-views.swift",
+        "source": "derived"
+      },
+      {
+        "name": "widget-editor.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/widgets/widget-editor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dashboard-root-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/dashboard-root-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "On Widgets",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Gallery Main",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Themes",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Build",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Veil",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The board page opened straight into a masonry of cards with no loading, failure or empty state, and edits made before the board file was read could be lost",
+    "created_at": "2026-12-21T19:30:56.286Z",
+    "last_save_at": "2026-12-22T22:31:12.773Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b552294b403282a41f864b42404aa2f5ac1d2eb4a9321d1d98853b85f1a42aba",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5221154f614f8006ba937e363a84fa5241fc3dd0fe01fc32330aa50efd40ac58",
+      "plan.md": "e9a342ef8f7c5f331be9bec7cc7e3e0cc0d7af3f5095752ce9e9efde500ca793",
+      "tasks.md": "4ba635affc31cbeeafee581c954538afd9100576ff0ee17a97e1c56945e268f8",
+      "implementation-summary.md": "2d30e81d20a970f54cde2bed989601f2f190314b3e74f5f7e5b291bdec875494"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Item completion check for this port phase. Planning legs read the packet docs,
-# the parent registration and the 086 research, and pass now. Build legs read the
-# app source and the gate filters, and stay FAIL until the build lane lands them,
-# so the script exits 1 while the phase is planned and not built. Read-only and
-# fast: no builds, no test suites and no network.
+# the parent registration and the 086 research. The phase was dropped, so the
+# closure legs read the app source and the gate filters to confirm it stays
+# unbuilt and that the drop is recorded. Read-only and fast: no builds, no test
+# suites and no network.
 set -uo pipefail
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git repository"; exit 1; }
@@ -40,15 +40,20 @@ leg=0
 grep -Fq "$folder" "$PARENT/086-veil-feature-port/research/research.md" && leg=1
 report "$leg" "the 086 research names $folder in the phased port plan"
 
-# 4. Build leg. Planned, not built.
+# 4. Closure leg. The phase was dropped, so no cross-app panel source exists.
 leg=0
-[ -s app/native/sources/native-app/cross-app-panel/panel-controller.swift ] && leg=1
-report "$leg" "the panel controller exists at app/native/sources/native-app/cross-app-panel/panel-controller.swift (planned, not built)"
+[ ! -e app/native/sources/native-app/cross-app-panel ] && leg=1
+report "$leg" "no cross-app panel source exists at app/native/sources/native-app/cross-app-panel (dropped phase)"
 
-# 5. Build leg. Planned, not built.
+# 5. Closure leg. The dropped phase adds no suite to the gate filters.
 leg=0
-grep -q 'CrossAppPanelTests' scripts/fork.sh && leg=1
-report "$leg" "the cross-app panel suite sits in TEST_FILTERS in scripts/fork.sh (planned, not built)"
+! grep -q 'CrossAppPanelTests' scripts/fork.sh && leg=1
+report "$leg" "no cross-app panel suite sits in TEST_FILTERS in scripts/fork.sh (dropped phase)"
+
+# 6. Closure leg. The spec records the drop and the summary records why.
+leg=0
+grep -q 'Superseded: dropped per the 086 research recommendation' "$PKT/spec.md" && [ -s "$PKT/implementation-summary.md" ] && leg=1
+report "$leg" "the packet spec records the superseded status and the implementation summary records why"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

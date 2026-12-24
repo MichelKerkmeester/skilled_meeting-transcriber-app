@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The app still fetches models and catalogs from upstream hosts that carry the old name",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-22T08:19:24.837Z",
+    "last_save_at": "2026-12-22T10:42:24.447Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:321f9d75dec9282d0daf87b09cbb0c5d91435102ba28849b0eac41903626e3e1",
+    "source_fingerprint": "sha256:c0c13fb6762be8de4d125a83f6530b3da646eb5344b854f2e4974d37ab286e81",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4bb1d80cfa4e817905e356b350139eac4f5e7c9138753de2b77b56515fc28539",
+      "spec.md": "b721322b4f0c2dc16a96b3433b2fe1bdb414a51cd38658b087197d95401e0858",
       "plan.md": "e8fb481c26abe9bb8cf9410feefcd05d8861121e57831079f76cf239378aac73",
-      "tasks.md": "be96d85e611a1a29476b4773881400e9765c450e3d21b49205b892aa767a4424",
-      "implementation-summary.md": "170b81c523e96e28cb315bcad038d2c0c7e62cd60748673f62c5e5453376e05c"
+      "tasks.md": "dd5a3fa90545681f379491e3c379b74f28467087edd1d196d961c1f44c4dabb1",
+      "implementation-summary.md": "aa73e24d0a1bd792f15881ea955a4579f80eeff1dd1ec02dc4c24669f9428e20"
     },
     "last_active_child_id": null,
     "last_active_at": null

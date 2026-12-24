@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Item completion check for this port phase. Planning legs read the packet docs,
-# the parent registration and the 086 research, and pass now. Build legs read the
-# app source and the gate filters, and stay FAIL until the build lane lands them,
-# so the script exits 1 while the phase is planned and not built. Read-only and
-# fast: no builds, no test suites and no network.
+# Item completion check for this port phase. The planning legs read the packet docs,
+# the parent registration and the 086 research. The build legs check the board
+# sources, all four test suites and the gate filters. Read-only and fast: no builds,
+# no test suites and no network.
 set -uo pipefail
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git repository"; exit 1; }
@@ -40,15 +39,24 @@ leg=0
 grep -Fq "$folder" "$PARENT/086-veil-feature-port/research/research.md" && leg=1
 report "$leg" "the 086 research names $folder in the phased port plan"
 
-# 4. Build leg. Planned, not built.
-leg=0
-[ -s app/native/sources/native-app/board/board-store.swift ] && leg=1
-report "$leg" "the board store exists at app/native/sources/native-app/board/board-store.swift (planned, not built)"
+# 4. Build leg: the board sources and test suites exist.
+leg=1
+for f in board-store.swift board-metrics.swift board-filter.swift masonry-layout.swift note-card.swift note-editor.swift rich-text.swift note-markdown.swift task-rail.swift task-parser.swift notes-area.swift board-view.swift; do
+  [ -s "app/native/sources/native-app/board/$f" ] || leg=0
+done
+[ -s app/native/tests/transcriber-tests/board-store-tests.swift ] || leg=0
+[ -s app/native/tests/transcriber-tests/task-parser-tests.swift ] || leg=0
+[ -s app/native/tests/transcriber-tests/note-markdown-tests.swift ] || leg=0
+[ -s app/native/tests/transcriber-tests/board-layout-tests.swift ] || leg=0
+report "$leg" "the board sources and all four test suites exist under board"
 
-# 5. Build leg. Planned, not built.
-leg=0
-grep -q 'TaskParserTests' scripts/fork.sh && leg=1
-report "$leg" "the task parser suite sits in TEST_FILTERS in scripts/fork.sh (planned, not built)"
+# 5. Build leg: every board suite is registered in TEST_FILTERS.
+leg=1
+grep -q 'BoardStoreTests' scripts/fork.sh || leg=0
+grep -q 'TaskParserTests' scripts/fork.sh || leg=0
+grep -q 'NoteMarkdownTests' scripts/fork.sh || leg=0
+grep -q 'BoardLayoutTests' scripts/fork.sh || leg=0
+report "$leg" "the board suites sit in TEST_FILTERS in scripts/fork.sh"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

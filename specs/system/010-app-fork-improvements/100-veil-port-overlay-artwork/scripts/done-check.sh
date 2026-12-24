@@ -40,15 +40,18 @@ leg=0
 grep -Fq "$folder" "$PARENT/086-veil-feature-port/research/research.md" && leg=1
 report "$leg" "the 086 research names $folder in the phased port plan"
 
-# 4. Build leg. Planned, not built.
-leg=0
-[ -s app/native/sources/native-app/overlay-artwork/shader-background.swift ] && leg=1
-report "$leg" "the shader layer exists at app/native/sources/native-app/overlay-artwork/shader-background.swift (planned, not built)"
+# 4. Build leg: the artwork sources exist.
+leg=1
+for f in animated-backgrounds.swift shader-background.swift compositions.swift urgency-motion.swift; do
+  [ -s "app/native/sources/native-app/overlay-artwork/$f" ] || leg=0
+done
+[ -s app/native/tests/transcriber-tests/overlay-artwork-tests.swift ] || leg=0
+report "$leg" "the artwork sources and test suite exist under overlay-artwork"
 
-# 5. Build leg. Planned, not built.
+# 5. Build leg: the artwork suite is registered.
 leg=0
 grep -q 'OverlayArtworkTests' scripts/fork.sh && leg=1
-report "$leg" "the artwork suite sits in TEST_FILTERS in scripts/fork.sh (planned, not built)"
+report "$leg" "the artwork suite sits in TEST_FILTERS in scripts/fork.sh"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

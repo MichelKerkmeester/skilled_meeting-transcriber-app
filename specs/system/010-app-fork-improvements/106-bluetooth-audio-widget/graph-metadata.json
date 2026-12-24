@@ -16,7 +16,9 @@
       "bluetooth audio widget",
       "phase 106 bluetooth audio widget",
       "bluetooth audio widget plan",
-      "bluetooth audio widget tasks"
+      "bluetooth audio widget tasks",
+      "bluetooth audio widget implementation summary",
+      "phase 106 implementation summary"
     ],
     "key_topics": [
       "bluetooth",
@@ -25,19 +27,33 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "app",
       "surface",
       "feature",
-      "specification",
-      "bluetooth-audio-widget",
-      "veil"
+      "specification"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/bluetooth-audio.swift",
+      "app/native/sources/native-app/widgets/bluetooth-audio-widget.swift",
+      "app/scripts/build_native_app.sh",
+      "app/native/tests/transcriber-tests/bluetooth-audio-tests.swift",
+      "app/design-system/styles/veil-provenance.md",
+      "app/feature-catalog/app-shell/widgets.md",
+      "app/feature-catalog/feature-catalog.md",
+      "app/manual-testing-playbook/app-shell/widgets.md",
+      "app/manual-testing-playbook/manual-testing-playbook.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/feature-catalog/app-shell/sound-effects.md",
+      "app/assets/screenshots/screens/index.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -56,6 +72,84 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "bluetooth-audio.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/bluetooth-audio.swift",
+        "source": "derived"
+      },
+      {
+        "name": "bluetooth-audio-widget.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/widgets/bluetooth-audio-widget.swift",
+        "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "bluetooth-audio-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/bluetooth-audio-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/veil-provenance.md",
+        "source": "derived"
+      },
+      {
+        "name": "widgets.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/widgets.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "app/manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "sound-effects.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/sound-effects.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -105,84 +199,26 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Hardware",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "tests",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "render",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Our app has no Bluetooth audio surface",
     "created_at": "2026-12-18T21:16:15.873Z",
-    "last_save_at": "2026-12-22T09:40:12.003Z",
+    "last_save_at": "2026-12-21T23:51:18.045Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f0ecda0da0d492c84ac3b539d8de661bc09e8441419edd6787ab8679a011bab7",
+    "source_fingerprint": "sha256:a0e1b9fd6368a44eda6c52426c5d1752cc75ee9ac31f9129e07a1f50ad4be812",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bafdb0703f25ca5e205b47cbb452336d0615267e26556a2537f93df4568b8bf8",
-      "plan.md": "a8d7db6d878828de75feb88c35e154bfab41ae2e00732e34be1990591d894e97",
-      "tasks.md": "e1eaa2638352f6802a5f12a5105ac526e405d1db556545dfb9c8557674141fbd"
+      "spec.md": "30da5a4fda379f8c7b90c48cb77d5d5ec3730228d0359b32b0559c9cf58b9d17",
+      "plan.md": "d0b4b25e4ef3354abed90a9d1e4706aa4f23708902f2bf50dc4a5db8086b4d6d",
+      "tasks.md": "972781ff24fc547584332d9127193035601e3b8a704a59faf242df2aa6a4c697",
+      "implementation-summary.md": "3c7ad29e1b510d6d9c06200bf194b84711fb0fa47d2efa9351b4d08d516324f8"
     },
     "last_active_child_id": null,
     "last_active_at": null

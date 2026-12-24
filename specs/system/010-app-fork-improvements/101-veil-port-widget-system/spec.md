@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 5 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-20 in the veil lane, the written licence grant from the Veil owner before any push and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 101 |
 | **Predecessor** | 100-veil-port-overlay-artwork |
@@ -87,9 +87,11 @@ Veil system stats: sampled only while a system widget watches at Veil/Sources/Ve
 4. User-owned placement stored per screen, adapted to window size
 
 ### Out of Scope
-- WidgetKit system widgets. Operator decision 4 in `R` section 6, recommended later
-- The notes board. Phase 102 owns it
+- WidgetKit system widgets. Operator decision 4 in `R` section 6, recommended later; the operator direction for this run keeps widgets in-app only with no WidgetKit target
+- The notes board. Phase 102 owns its board and widget kind
 - Bluetooth audio. Phase 106 owns it
+- Veil's other widget kinds outside the packet's list: the notes board, Bluetooth audio, day progress, free text, pictures and the breathing guide
+- Spotify and Music now-playing control and the overlay sound features. Phase 103 owns them
 
 ### Files to Change
 
@@ -103,6 +105,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 | `S/widgets/my-widgets.swift` | New | Placement storage, on `Veil/Sources/Veil/MyWidgets.swift:5-21` |
 | `T/widget-data-tests.swift` | New | Feed tests with sample data |
 | `T/widget-layout-tests.swift` | New | Adaptation tests across window sizes |
+
+The port also hosts the editor as a **Widgets** section in the Appearance pane of Settings, so `S/settings-view.swift` gains the section and `S/settings-section-list.swift` gains its search heading. Both suites are registered in `scripts/fork.sh` `TEST_FILTERS`: `WidgetDataTests` for `T/widget-data-tests.swift` and `WidgetLayoutTests` for `T/widget-layout-tests.swift`.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -148,8 +152,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- WidgetKit later or never. Recommended: in-app first, revisit after the port phases land (operator decision 4 in `R` section 6).
-- Which kinds ship first. Recommended: calendar, clock and up next, the rest behind flags.
+- Answered: WidgetKit stays a later or never operator decision. The operator direction for this run keeps the widgets in-app only, with no WidgetKit target and no System Extension.
+- Answered: every kind the packet lists ships together, so calendar, clock, up next, reminders, system stats, weather and music are all in the gallery with no hidden flags. Veil's extra kinds stay with phase 102 (notes board), phase 106 (Bluetooth audio) or out of the packet.
 <!-- /ANCHOR:questions -->
 
 ---

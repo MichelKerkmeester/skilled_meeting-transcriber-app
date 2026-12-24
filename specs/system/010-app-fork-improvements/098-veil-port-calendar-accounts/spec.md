@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 2 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-19 in the veil lane, the operator-held Microsoft Graph client id and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 098 |
 | **Predecessor** | 097-veil-port-foundation |
@@ -149,8 +149,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- The operator registers the Graph app and holds the client id. Recommended: delegated scopes only, public client, PKCE loopback as Veil does at `Veil/Sources/Veil/MicrosoftAuth.swift:8-16`.
-- Whether event editing lands in this phase or a later one. Recommended: read first, editing behind the consent flag in the same phase.
+- The operator registers the Graph app and holds the client id. Recommended: delegated scopes only, public client, PKCE loopback as Veil does at `Veil/Sources/Veil/MicrosoftAuth.swift:8-16`. Still an operator item: the client id is read from the `microsoftCalendarClientID` setting with an empty default, the feature shows its not-configured state, and no client id is committed.
+- Resolved on 2026-12-19: event editing landed in this phase behind the per-account consent flag, off by default. The detail, edit, confirm delete, RSVP and new-event views live in `app/native/sources/native-app/calendar-event-editing.swift` with round-trip tests through the client.
 <!-- /ANCHOR:questions -->
 
 ---

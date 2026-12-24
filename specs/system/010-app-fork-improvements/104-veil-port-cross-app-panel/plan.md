@@ -25,7 +25,7 @@ contextType: "implementation"
 | **Testing** | Swift Testing via `swift test` and the fork gate |
 
 ### Overview
-This phase plans Veil's cross-app panel and waits for the operator decision before any build. The panel follows `Veil/Sources/Veil/MenuOverlayView.swift` on an NSPanel controller like `Veil/Sources/Veil/OverlayController.swift:8`. The double-Option tap follows `Veil/Sources/Veil/DoubleTapHotkey.swift:8-51`, listen-only. The swipe follows `Veil/Sources/Veil/SwipeDownHotkey.swift:10` and the blocker follows `SpaceSwipeBlocker.swift:17`. The 064 overlay placement stands. Every other port phase stands without this one.
+This phase plans Veil's cross-app panel and waits for the operator decision before any build. The panel follows `Veil/Sources/Veil/MenuOverlayView.swift` on an NSPanel controller like `Veil/Sources/Veil/OverlayController.swift:8`. The double-Option tap follows `Veil/Sources/Veil/DoubleTapHotkey.swift:8-51`, listen-only. The swipe follows `Veil/Sources/Veil/SwipeDownHotkey.swift:10` and the blocker follows `SpaceSwipeBlocker.swift:17`. The 064 overlay placement stands. Every other port phase stands without this one. Closed as superseded on 2026-12-19: the operator decision of 2026-12-18 dropped the phase per the 086 research recommendation, recorded at `app/design-system/styles/veil-provenance.md:33`, and no build ran. The Definition of Done boxes stay unticked because the phase was dropped, not built.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -77,7 +77,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Hotkey gesture tests with synthetic events, panel focus tests, then the full gate twice at normal priority. Panel renders re-taken. The swipe itself is a runtime check on real hardware that only the operator can run. No tests were run for this planning packet.
+Hotkey gesture tests with synthetic events, panel focus tests, then the full gate twice at normal priority. Panel renders re-taken. The swipe itself is a runtime check on real hardware that only the operator can run. No tests were run for this planning packet. The phase closed as superseded on 2026-12-19, dropped per the 086 research recommendation, so no test, render, build or gate ran.
 <!-- /ANCHOR:testing -->
 
 ---

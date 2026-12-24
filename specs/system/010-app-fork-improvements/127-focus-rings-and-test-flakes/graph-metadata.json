@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/127-focus-rings-and-test-flakes",
+  "spec_folder": "system/010-app-fork-improvements/127-focus-rings-and-test-flakes",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "focus rings and test flakes",
+      "keyboard focus ring",
+      "focus ring after mouse click",
+      "zoom global metrics test",
+      "agent terminal guardrail test",
+      "focus rings and test flakes plan",
+      "focus rings and test flakes tasks",
+      "focus rings and test flakes acceptance criteria",
+      "focus rings and test flakes decision record",
+      "focus rings and test flakes implementation summary"
+    ],
+    "key_topics": [
+      "focus",
+      "rings",
+      "test",
+      "flakes",
+      "keyboard",
+      "ring",
+      "mouse",
+      "click",
+      "zoom",
+      "global",
+      "metrics",
+      "agent"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/design-system/components.json",
+      "app/native/sources/native-app/design-system/tokens/focus-modality.swift",
+      "app/native/sources/native-app/app-delegate.swift",
+      "app/native/sources/native-app/design-system/atoms/screen-control-styles.swift",
+      "app/native/sources/native-app/design-system/atoms/time-link.swift",
+      "app/native/sources/native-app/design-system/molecules/stats-line.swift",
+      "app/native/tests/transcriber-tests/design-system-atom-tests.swift",
+      "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift",
+      "app/native/tests/transcriber-tests/meetings-area-design-tests.swift",
+      "app/feature-catalog/app-shell/keyboard-focus.md",
+      "app/manual-testing-playbook/app-shell/keyboard-focus.md",
+      "app/design-system/README.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "focus-modality.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/tokens/focus-modality.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-delegate.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/app-delegate.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screen-control-styles.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/atoms/screen-control-styles.swift",
+        "source": "derived"
+      },
+      {
+        "name": "time-link.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/atoms/time-link.swift",
+        "source": "derived"
+      },
+      {
+        "name": "stats-line.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/stats-line.swift",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-atom-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/design-system-atom-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "agent-terminal-guardrail-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-area-design-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/meetings-area-design-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "keyboard-focus.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/keyboard-focus.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Shared",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Shared button styles and tab controls draw their focus ring from `@Environment(\\.isFocused)` or a local `@FocusState`",
+    "created_at": "2026-12-21T15:53:24.539Z",
+    "last_save_at": "2026-12-22T09:27:20.120Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:236b8fd0f9f90b8a9f14144a6e161c7f27e829d37edc3b8ce6e374b93eb5b571",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "95e85bb7050e30e476d3a9a959a307eb189b671f9f325c11adee9fdf23648bec",
+      "plan.md": "0d8f52604fa9f2fbcbc486cf832d132e1c0ca8e47a4832f33769933259a884cc",
+      "tasks.md": "35abc786f7f2027f2a1c70aab43ad35a1b121733fe6be166341f0e42e2537507",
+      "decision-record.md": "2640a0f39a9438c4c07557d9e915eff274d6795c37eaaf39020dcdf83d90747c",
+      "implementation-summary.md": "8907c8ae9c02fc04e618468a34ba3597080222dcbe838eb2ea9a99b2c2b030b4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration",
   "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration",
   "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -46,7 +47,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/manual.md",
+      "app/native/sources/native-app/identity-launch.swift",
       "app/native/sources/transcriber-core/model-source-table.swift",
       "app/maintenance/markers.json",
       "app/native/sources/transcriber-core/identity-bootstrap.swift",
@@ -94,9 +95,9 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
+        "name": "identity-launch.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/identity-launch.swift",
         "source": "derived"
       },
       {
@@ -210,7 +211,7 @@
     ],
     "causal_summary": "Every on-disk identity uses the inherited production identity",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-22T08:19:21.935Z",
+    "last_save_at": "2026-12-23T01:51:39.570Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +221,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ca287b06697e436987ecaa9e42176dbf0b598c87e1b06e04e1596567e9f0a631",
+    "source_fingerprint": "sha256:253c0eab9700b9cc69d88ad7d0e9c78c6e81298fcb2471d24419fbfbbcee4b79",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a39acf139f4c0f3707602705a0e428d9090a92decad2a5b1cfe0eb3f9db87e03",
       "plan.md": "46028b677a3b57446d9c220fb1fe1b6cba3d5ff24d6a5d207d56a2c2ee53a641",
-      "tasks.md": "dea5dcfd799c2cbbd35a664afb94fd8e3ea5b7724e30c9db69ee107d84006b4f",
-      "implementation-summary.md": "de81190e75a781e858400633d1c3e41da6c5ac2518d4a08a76a0ea7547241892"
+      "tasks.md": "a4a530fc75e2b4e5d27d2cb1150555570f5e5340eb51ba353a5c0ef2a27f4863",
+      "implementation-summary.md": "693610a6d56859565ba54bb403712bb48d19151bcd20c403476c77fbd2dece7e"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Item completion check for this port phase. Planning legs read the packet docs,
-# the parent registration and the 086 research, and pass now. Build legs read the
-# app source and the gate filters, and stay FAIL until the build lane lands them,
-# so the script exits 1 while the phase is planned and not built. Read-only and
-# fast: no builds, no test suites and no network.
+# Item completion check for this port phase. The planning legs read the packet docs,
+# the parent registration and the 086 research. The build legs check the sound and
+# music sources, both test suites and the gate filters. Read-only and fast: no builds,
+# no test suites and no network.
 set -uo pipefail
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git repository"; exit 1; }
@@ -40,15 +39,20 @@ leg=0
 grep -Fq "$folder" "$PARENT/086-veil-feature-port/research/research.md" && leg=1
 report "$leg" "the 086 research names $folder in the phased port plan"
 
-# 4. Build leg. Planned, not built.
-leg=0
-[ -s app/native/sources/native-app/chime-synth.swift ] && leg=1
-report "$leg" "the chime synth exists at app/native/sources/native-app/chime-synth.swift (planned, not built)"
+# 4. Build leg: the sound and music sources and both test suites exist.
+leg=1
+for f in chime-synth.swift overlay-sounds.swift music-control.swift; do
+  [ -s "app/native/sources/native-app/$f" ] || leg=0
+done
+[ -s app/native/tests/transcriber-tests/overlay-sounds-tests.swift ] || leg=0
+[ -s app/native/tests/transcriber-tests/music-control-tests.swift ] || leg=0
+report "$leg" "the sound and music sources and both test suites exist"
 
-# 5. Build leg. Planned, not built.
-leg=0
-grep -q 'OverlaySoundsTests' scripts/fork.sh && leg=1
-report "$leg" "the overlay sounds suite sits in TEST_FILTERS in scripts/fork.sh (planned, not built)"
+# 5. Build leg: both sound suites are registered in TEST_FILTERS.
+leg=1
+grep -q 'OverlaySoundsTests' scripts/fork.sh || leg=0
+grep -q 'MusicControlTests' scripts/fork.sh || leg=0
+report "$leg" "the sound suites sit in TEST_FILTERS in scripts/fork.sh"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

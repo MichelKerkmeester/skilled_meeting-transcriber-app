@@ -16,7 +16,9 @@
       "veil port foundation",
       "phase 097 veil port foundation",
       "veil port foundation plan",
-      "veil port foundation tasks"
+      "veil port foundation tasks",
+      "veil port foundation implementation summary",
+      "phase 097 implementation summary"
     ],
     "key_topics": [
       "veil",
@@ -25,19 +27,28 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "every",
       "later",
       "copies",
-      "behaviour",
-      "app",
-      "feature"
+      "behaviour"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md",
+      "app/design-system/styles/veil-provenance.md",
+      "app/design-system/styles/mapping.md",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
+      "app/design-system/tokens/tokens.json",
+      "app/native/tests/transcriber-tests/veil-provenance-tests.swift",
+      "app/native/tests/transcriber-tests/design-token-role-tests.swift",
+      "app/design-system/README.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -56,6 +67,60 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/veil-provenance.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "theme.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/tokens/theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/veil-provenance-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "design-token-role-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/design-token-role-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -129,60 +194,26 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "it",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase 1: Setup",
-        "kind": "heading",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Every later port phase copies Veil behaviour into our app",
     "created_at": "2026-12-18T21:15:18.860Z",
-    "last_save_at": "2026-12-22T09:40:12.004Z",
+    "last_save_at": "2026-12-21T23:51:12.627Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a24320c1efc774dd67f3cd6f14d87fde66e3744137e50fcfac1a98ee2a865790",
+    "source_fingerprint": "sha256:56ca648e13b772f8289e0a1628a762ee0aeb7b2384e1f3f39378f9c4eabebb0b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7b8cb711a72da26556b7e0cfc60bf734b9e372131d321362f65062fa37f72e48",
-      "plan.md": "11afdf157b3c0cc71bbe378c4816d461f45d9087c1e238acaf49eac207d11b78",
-      "tasks.md": "83fc15ad0680489c2057e9ad4fb2e3603cf1b0b26836af6d4071b269385e34d8"
+      "spec.md": "7e88fa1ed4892ae29c383006d1b1c809481568603ef2104ed9f49dd0576f19db",
+      "plan.md": "85004003c3c1e74a05ad2b4dcbf76dc0afec5b7f0a62805cc5005241baf59278",
+      "tasks.md": "b51a465c567a8124a8da00247acda87885d6eb902b2d48193cbe268ddc84e793",
+      "implementation-summary.md": "51f67818e858d1468f3c848dbd8ddad94c10ff5a94d4e2e385135225a56ef4a1"
     },
     "last_active_child_id": null,
     "last_active_at": null

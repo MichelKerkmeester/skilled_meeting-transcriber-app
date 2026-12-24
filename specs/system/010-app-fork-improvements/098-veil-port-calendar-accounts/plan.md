@@ -39,10 +39,10 @@ This phase adds a Microsoft Graph read client beside our Google client, on Veil'
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
-- [ ] `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] All acceptance criteria met. Evidence: REQ-001 to REQ-004 are covered by `MicrosoftCalendarClientTests` and `CalendarAccountLoopTests`, recorded in `implementation-summary.md` Verification.
+- [x] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`. Evidence: `scratch/focused2.log` reports 59 tests in 9 suites passed and `gate exit=0`, and `scratch/gate1.log` and `scratch/gate2.log` each report 3253 tests in 303 suites passed and `gate exit=0`.
+- [x] `fork.sh build` ends with `ok`. Evidence: `scratch/build.log` starts `head=d36e185f781d5c8e81e4a031f1153190f427bce2` and ends with the signed staging `ok` line and `build exit=0`.
+- [x] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`. Evidence: the closing records commit and the strict validator run recorded in `implementation-summary.md`.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -77,7 +77,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Provider fetch tests with fixture JSON, account dedupe tests, edit-scope refusal tests, then the full gate twice at normal priority. Calendar settings renders re-taken with the screenshot harness. No tests were run for this planning packet.
+Provider fetch tests with fixture JSON, account dedupe tests, edit-scope refusal tests, then the full gate twice at normal priority. Calendar settings renders re-taken with the screenshot harness. No tests were run for this planning packet. Build run: `scratch/focused2.log` passed 59 tests in 9 suites, both gate logs report 3253 tests in 303 suites passed, `scripts/fork.sh build` printed its `ok` line, the render log `scratch/render.log` wrote `28-settings-meetings` and `28-settings-meetings-full` with the new account rows, and `check_set.py` printed `RESULT: PASS`.
 <!-- /ANCHOR:testing -->
 
 ---

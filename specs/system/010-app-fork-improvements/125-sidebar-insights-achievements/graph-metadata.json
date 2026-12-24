@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/125-sidebar-insights-achievements",
+  "spec_folder": "system/010-app-fork-improvements/125-sidebar-insights-achievements",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sidebar insights achievements",
+      "start meeting sidebar button",
+      "sidebar live meeting pill",
+      "insights overview redesign",
+      "achievement system",
+      "sidebar insights achievements plan",
+      "sidebar insights achievements tasks",
+      "sidebar insights achievements acceptance criteria",
+      "sidebar insights achievements implementation summary"
+    ],
+    "key_topics": [
+      "sidebar",
+      "insights",
+      "achievements",
+      "start",
+      "meeting",
+      "button",
+      "live",
+      "pill",
+      "overview",
+      "redesign",
+      "achievement",
+      "system"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/achievements.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/design-system/organisms/achievement-card.swift",
+      "app/native/sources/native-app/contribution-milestone-prompt.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/insights-view.swift",
+      "app/native/sources/native-app/design-system/molecules/sparkline.swift",
+      "app/native/sources/native-app/design-system/organisms/donut-chart.swift",
+      "app/native/sources/native-app/design-system/molecules/stat-strip.swift",
+      "app/native/sources/native-app/design-system/organisms/bar-chart.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/design-system/molecules/notice.swift",
+      "app/native/sources/native-app/folder-sections.swift",
+      "app/native/sources/native-app/design-system/tokens/palette.swift",
+      "app/native/tests/transcriber-tests/sidebar-layout-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "achievements.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/achievements.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-store.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/dictation-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "achievement-card.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/achievement-card.swift",
+        "source": "derived"
+      },
+      {
+        "name": "contribution-milestone-prompt.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/contribution-milestone-prompt.swift",
+        "source": "derived"
+      },
+      {
+        "name": "controller.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "insights-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/insights-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sparkline.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/sparkline.swift",
+        "source": "derived"
+      },
+      {
+        "name": "donut-chart.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/donut-chart.swift",
+        "source": "derived"
+      },
+      {
+        "name": "stat-strip.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/stat-strip.swift",
+        "source": "derived"
+      },
+      {
+        "name": "bar-chart.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/bar-chart.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notice.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/molecules/notice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "folder-sections.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/folder-sections.swift",
+        "source": "derived"
+      },
+      {
+        "name": "palette.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/design-system/tokens/palette.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-layout-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/sidebar-layout-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request Build",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Starting",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Insights",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Starting a meeting needs a trip to the Meetings page, and a running meeting has no persistent handle outside it",
+    "created_at": "2026-12-21T18:49:00.000Z",
+    "last_save_at": "2026-12-22T20:31:01.643Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ede7784a917f07449d89b7401d51ad4eca51052dbc85a46724920cdbfe188f6d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9c1f2310c6272367538f5bd3999b03ae179cb39fe83997e6a5bb41e7993c24da",
+      "plan.md": "7ed02fdeee33e28d900bd0d4e245327b703a298caf7b3aae43e6849ec1c561bb",
+      "tasks.md": "a4092b958ebef312fa3375e32b47d9fc7a702c8483d0c3e1b5799e2698259a95",
+      "implementation-summary.md": "7c1490138bbdb083b9b90957dad4e39327642c64fe8c326b11170e1c20fcc126"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

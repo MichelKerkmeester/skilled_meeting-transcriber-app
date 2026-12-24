@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/128-mistral-transcription-and-model-choice",
+  "spec_folder": "system/010-app-fork-improvements/128-mistral-transcription-and-model-choice",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "mistral transcription",
+      "voxtral small transcribe",
+      "voxtral realtime",
+      "meeting model choice",
+      "transcriber model per meeting",
+      "make this the default model",
+      "mistral transcription plan",
+      "mistral audio api record",
+      "voxtral realtime message shapes",
+      "mistral transcription tasks",
+      "model choice tasks",
+      "mistral transcription acceptance criteria"
+    ],
+    "key_topics": [
+      "mistral",
+      "transcription",
+      "voxtral",
+      "small",
+      "transcribe",
+      "realtime",
+      "meeting",
+      "model",
+      "choice",
+      "transcriber",
+      "per",
+      "default"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/mistral-transcription-client.swift",
+      "app/native/sources/native-app/mistral-realtime-client.swift",
+      "app/native/sources/native-app/mistral-recorded-transcription.swift",
+      "app/native/sources/native-app/meeting-model-choice.swift",
+      "app/native/sources/native-app/meeting-model-menu.swift",
+      "app/native/sources/native-app/meeting-model-controller.swift",
+      "app/native/sources/transcriber-cli/mistral-command.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/mistral-connection-settings.swift",
+      "app/native/sources/native-app/meeting-model-surfaces.swift",
+      "scripts/app.sh",
+      "app/manual-testing-playbook/transcription-models/mistral-backend.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-transcription-client.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/mistral-transcription-client.swift",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-realtime-client.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/mistral-realtime-client.swift",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-recorded-transcription.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/mistral-recorded-transcription.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-model-choice.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-model-choice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-model-menu.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-model-menu.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-model-controller.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-model-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-command.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-cli/mistral-command.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-store.swift",
+        "kind": "file",
+        "path": "app/native/sources/transcriber-core/dictation-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-connection-settings.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/mistral-connection-settings.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-model-surfaces.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/meeting-model-surfaces.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app.sh",
+        "kind": "script",
+        "path": "scripts/app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "mistral-backend.md",
+        "kind": "doc",
+        "path": "app/manual-testing-playbook/transcription-models/mistral-backend.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app offers only local models for a finished recording and for live meeting text",
+    "created_at": "2026-12-21T23:33:49.810Z",
+    "last_save_at": "2026-12-22T10:16:35.937Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:cfd0b216b943f7d28b116740a91a7b2500bd88cfe4858ef66828161da6db600c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c34f1fdae53f94bcc1fbe9651cf34feb0d94491d16f72c66fb8e6617d88eacd2",
+      "plan.md": "8976b2df7f16c3242e948af792e71d0d5e7689c163adef6f1e15a289db366ca8",
+      "tasks.md": "97ae1a03b499b45377596731a86ea95e9bea6137494a04d6d26905c8a97be535",
+      "decision-record.md": "52c0a5d058c1ae3b660efa9324058186cb04c786e86269c3ea21ef8e6ee5466c",
+      "implementation-summary.md": "b0b95ca28cf831ca33abfa330f8c3486189693da9bd98fd602caabe2e7026094"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

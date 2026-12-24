@@ -16,7 +16,9 @@
       "veil port widget system",
       "phase 101 veil port widget system",
       "veil port widget system plan",
-      "veil port widget system tasks"
+      "veil port widget system tasks",
+      "veil port widget system implementation summary",
+      "phase 101 implementation summary"
     ],
     "key_topics": [
       "veil",
@@ -26,18 +28,35 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "app",
       "widgets",
-      "feature",
-      "specification",
-      "veil-port-widget-system"
+      "feature"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/widgets/widget-data.swift",
+      "app/native/sources/native-app/widgets/my-widgets.swift",
+      "app/native/sources/native-app/widgets/widget-kinds.swift",
+      "app/native/sources/native-app/widgets/widget-editor.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/design-system/styles/veil-provenance.md",
+      "app/native/tests/transcriber-tests/widget-data-tests.swift",
+      "app/native/tests/transcriber-tests/widget-layout-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/assets/screenshots/screens/index.md",
+      "app/assets/screenshots/screens/contact-sheet.html",
+      "app/feature-catalog/app-shell/widgets.md",
+      "app/feature-catalog/feature-catalog.md",
+      "app/manual-testing-playbook/app-shell/widgets.md",
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [
       {
@@ -56,6 +75,102 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "widget-data.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/widgets/widget-data.swift",
+        "source": "derived"
+      },
+      {
+        "name": "my-widgets.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/widgets/my-widgets.swift",
+        "source": "derived"
+      },
+      {
+        "name": "widget-kinds.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/widgets/widget-kinds.swift",
+        "source": "derived"
+      },
+      {
+        "name": "widget-editor.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/widgets/widget-editor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-view.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/settings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-section-list.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/settings-section-list.swift",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/veil-provenance.md",
+        "source": "derived"
+      },
+      {
+        "name": "widget-data-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/widget-data-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "widget-layout-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/widget-layout-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "contact-sheet.html",
+        "kind": "file",
+        "path": "app/assets/screenshots/screens/contact-sheet.html",
+        "source": "derived"
+      },
+      {
+        "name": "widgets.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/widgets.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
         "source": "derived"
       },
       {
@@ -87,102 +202,26 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement Our",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "tests",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "render",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "live",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Our app has no widgets",
     "created_at": "2026-12-18T21:15:47.031Z",
-    "last_save_at": "2026-12-22T09:40:11.992Z",
+    "last_save_at": "2026-12-21T23:51:12.570Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:976fc27a6fc777a8a2e5fb3d74985eb7325c09b4a3de95e5021e095949a67a3f",
+    "source_fingerprint": "sha256:6f4598de5c4f20bdd597a9ac85f9560faa587d90a224dcf9fa315da165339056",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "69d3cf25123885eba2b9c470dadb4391c917d7caf0ba3456b847de66103eac51",
-      "plan.md": "5730b6ca22ba065d4f0d85f7aef49831f16251ca8fea665f30e9ef3983fb9303",
-      "tasks.md": "15caa229381485143d0c996b906d1cbb45889ff7956e54cc8c06f4fe1c8cc884"
+      "spec.md": "32b126a795cbc9d56aa01f513b712ecd9f09d8067b203741c6e762cc005d20cc",
+      "plan.md": "5e3eb286fe31d9c0d30772e17c052406a68b0d71fc97b59ad44b734cb323994d",
+      "tasks.md": "dc52dc467d7b5f9e9adc4f4a9e8c71e9578e7aa866827822973cc785d0015e28",
+      "implementation-summary.md": "55b2424b6ff1a05c320b027cf7503d11aa7c1ed097e0e5598f4c7aac742147bc"
     },
     "last_active_child_id": null,
     "last_active_at": null

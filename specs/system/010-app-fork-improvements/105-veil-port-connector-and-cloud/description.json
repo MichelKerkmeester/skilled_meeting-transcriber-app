@@ -1,12 +1,14 @@
 {
   "specFolder": "system/010-app-fork-improvements/105-veil-port-connector-and-cloud",
-  "description": "Veil's connector as a local MCP server for themes, on Veil's tool shape, with any cloud sync off by default behind the operator decision.",
+  "description": "The local MCP connector for themes over stdio in transcriber-cli: Veil's eight theme tools on the 099 overlay theme engine, sample-data-only previews, refused light themes and calendar scopes, and theme library sync off by default with no network call.",
   "keywords": [
     "veil port connector and cloud",
     "phase 105",
-    "veil port"
+    "veil port",
+    "local theme connector",
+    "mcp"
   ],
-  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "lastUpdated": "2026-12-20T13:30:00.000Z",
   "specId": "105",
   "folderSlug": "veil-port-connector-and-cloud",
   "parentChain": [

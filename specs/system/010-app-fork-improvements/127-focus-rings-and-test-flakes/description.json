@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/127-focus-rings-and-test-flakes",
+  "description": "Focus rings and test flakes: shared keyboard-only focus modality for buttons, tabs and custom controls, plus verification of two already-landed test hardening fixes",
+  "keywords": [
+    "focus",
+    "ring",
+    "keyboard",
+    "mouse",
+    "tabs",
+    "buttons",
+    "design-system",
+    "zoom",
+    "metrics",
+    "agent-terminal",
+    "guardrail"
+  ],
+  "lastUpdated": "2026-12-21T16:10:00.000Z",
+  "specId": "127",
+  "folderSlug": "focus-rings-and-test-flakes",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

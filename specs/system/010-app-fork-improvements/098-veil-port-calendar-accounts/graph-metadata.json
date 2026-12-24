@@ -16,7 +16,9 @@
       "veil port calendar accounts",
       "phase 098 veil port calendar accounts",
       "veil port calendar accounts plan",
-      "veil port calendar accounts tasks"
+      "veil port calendar accounts tasks",
+      "veil port calendar accounts implementation summary",
+      "phase 098 implementation summary"
     ],
     "key_topics": [
       "veil",
@@ -26,18 +28,31 @@
       "phase",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "app",
       "reads",
-      "mac",
-      "calendars",
-      "eventkit"
+      "mac"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/microsoft-calendar-client.swift",
+      "app/native/sources/native-app/microsoft-calendar-auth.swift",
+      "app/native/sources/native-app/calendar-client.swift",
+      "app/native/sources/native-app/calendar-integration-views.swift",
+      "app/native/sources/native-app/calendar-event-editing.swift",
+      "app/native/tests/transcriber-tests/microsoft-calendar-client-tests.swift",
+      "app/native/tests/transcriber-tests/calendar-account-loop-tests.swift",
+      "app/design-system/styles/veil-provenance.md",
+      "app/feature-catalog/meeting-detection/google-calendar-account.md",
+      "app/feature-catalog/meetings-library/folder-browser.md",
+      "app/assets/screenshots/screens/index.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -56,6 +71,84 @@
         "name": "tasks.md",
         "kind": "doc",
         "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "microsoft-calendar-client.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/microsoft-calendar-client.swift",
+        "source": "derived"
+      },
+      {
+        "name": "microsoft-calendar-auth.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/microsoft-calendar-auth.swift",
+        "source": "derived"
+      },
+      {
+        "name": "calendar-client.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/calendar-client.swift",
+        "source": "derived"
+      },
+      {
+        "name": "calendar-integration-views.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/calendar-integration-views.swift",
+        "source": "derived"
+      },
+      {
+        "name": "calendar-event-editing.swift",
+        "kind": "file",
+        "path": "app/native/sources/native-app/calendar-event-editing.swift",
+        "source": "derived"
+      },
+      {
+        "name": "microsoft-calendar-client-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/microsoft-calendar-client-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "calendar-account-loop-tests.swift",
+        "kind": "file",
+        "path": "app/native/tests/transcriber-tests/calendar-account-loop-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "veil-provenance.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/veil-provenance.md",
+        "source": "derived"
+      },
+      {
+        "name": "google-calendar-account.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meeting-detection/google-calendar-account.md",
+        "source": "derived"
+      },
+      {
+        "name": "folder-browser.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/folder-browser.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -105,78 +198,26 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Provider",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "fixture JSON",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Our app reads the Mac calendars through EventKit and one Google account",
     "created_at": "2026-12-18T21:15:27.807Z",
-    "last_save_at": "2026-12-22T09:40:12.017Z",
+    "last_save_at": "2026-12-21T23:51:12.552Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ffde50dd97698b5682f13c66d76a1b6b6fe7f814ae240783d585b8a6b3e65d22",
+    "source_fingerprint": "sha256:fb0fb99e13acaf94bbb150e2f2889c4d8bb40bbe6ee222cf9f02cd51f5572f13",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "78e6f276298f5d55916eb88ae2a3f738a0d1875559954e44308b173e1eeec241",
-      "plan.md": "250e46f9fac00f865ef123cfe4e3d8bb9e6e9083d9db18652c0834653bcaaa04",
-      "tasks.md": "a48f381ae808bc47a659a39a8ce716a61a833b11cc39dabd6cfe2a3f2fcef4c7"
+      "spec.md": "9abb8b313ea816df69e4e0c67695ca1d12d225f4320e0d61baee0b5e59f7919d",
+      "plan.md": "21e7696bceedc6916d2a0690188c367b73304cb4ec87f87b8f7f14395a487dee",
+      "tasks.md": "ef473d91c886118324e82d1c928d8db03c7c4b5f75042f4a27bfc04575517bda",
+      "implementation-summary.md": "d9e2a08205562eec9618c4bb716ac12e0e2ebc41c16797b8eccfd29254ba91df"
     },
     "last_active_child_id": null,
     "last_active_at": null

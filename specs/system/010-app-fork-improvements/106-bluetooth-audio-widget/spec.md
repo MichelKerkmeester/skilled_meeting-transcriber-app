@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 10 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Done: closed on 2026-12-20 in the veil lane, the written licence grant from the Veil owner before any push, the real-hardware Bluetooth runtime check and manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 106 |
 | **Predecessor** | 105-veil-port-connector-and-cloud |
@@ -99,6 +99,21 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 | `S/bluetooth-audio.swift` | New | The device source, on `Veil/Sources/Veil/BluetoothAudio.swift:16-474` |
 | `S/widgets/bluetooth-audio-widget.swift` | New | The widget, hosted by the widget system from 101 |
 | `T/bluetooth-audio-tests.swift` | New | Device list, switch and permission tests with a fake source |
+| `S/widgets/my-widgets.swift` | Modify | The Bluetooth audio kind in `WidgetSpot.Kind` with its label, symbol, blurb, group and size limits |
+| `S/widgets/widget-kinds.swift` | Modify | `WidgetView` hosts the Bluetooth audio widget, its natural size, top alignment and live start and stop |
+| `S/widgets/widget-editor.swift` | Modify | The inspector handles the Bluetooth kind and the gallery enables every kind, including kinds without looks |
+| `app/scripts/build_native_app.sh` | Modify | Adds `NSBluetoothAlwaysUsageDescription` to the staged app Info.plist |
+| `app/design-system/styles/veil-provenance.md` | Modify | Registers both new ported files and the `BluetoothAudioTests` suite |
+| `app/feature-catalog/app-shell/widgets.md` | Modify | Describes the eight kinds, the Bluetooth audio widget and its tests and size rules |
+| `app/feature-catalog/app-shell/sound-effects.md` | Modify | Refreshes the moved `WidgetEditorModel` line hint |
+| `app/feature-catalog/feature-catalog.md` | Modify | The Widgets entry lists the eight kinds including Bluetooth audio |
+| `app/manual-testing-playbook/app-shell/widgets.md` | Modify | MUE-281 gains the Bluetooth audio widget, its Allow and denied states and the switch steps |
+| `app/manual-testing-playbook/manual-testing-playbook.md` | Modify | The MUE-281 summary lines name Bluetooth audio |
+| `app/changelog/v0.1.1.0.md` | Modify | The glance bullet, Widgets section and new Bluetooth Audio Widget section |
+| `T/widget-layout-tests.swift` | Modify | Injects the fake Bluetooth source so the kind renders without real hardware |
+| `T/screenshot-reference-render-tests.swift` | Modify | Names the Bluetooth audio kind in the widget editor states and adds the `57d-widgets-bluetooth` shot |
+
+The port implements `S/bluetooth-audio.swift` with `BluetoothAudio`, its `Device`, `Access`, `samples` and `sorted` members, the `BluetoothAudioSourceing` hardware seam, `SystemBluetoothAudioSource` over IOBluetooth, CoreBluetooth and CoreAudio, the `BluetoothPermissionAsking` seam with `BluetoothAsker`, and `BluetoothAudioTiming`. `S/widgets/bluetooth-audio-widget.swift` carries `BluetoothAudioWidgetView`, which draws the paired devices with connected and output state, click to connect and switch output, and the Allow Bluetooth and denied Open Settings states on the design tokens. The provenance lines are `Sources/Veil/BluetoothAudio.swift lines 16-492` for the source and `lines 494-602` for the widget, broader than the packet hint `:16-474` because the ported source includes the permission asker body through line 492. Nearby pairing search and its popover at `Veil/Sources/Veil/BluetoothAudio.swift:319-470` and `:604-676` are not ported, because the packet scopes paired devices and forbids always-on scanning, so devices pair in System Settings. The widget kind is registered in `my-widgets.swift`, `widget-kinds.swift` and `widget-editor.swift`, `WidgetView` starts the read while a live widget is on screen and stops it on disappear, and the gallery no longer disables kinds that have no looks. `BluetoothAudioTests` sits in `scripts/fork.sh` `TEST_FILTERS`. Four widget editor renders were re-taken (`57-widgets-editor`, `57b-widgets-editor-inspector`, `57c-widgets-editor-home` and the new `57d-widgets-bluetooth`), the two screenshot index Head lines and contact sheet follow, and the catalog, playbook, changelog and provenance records are updated.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -144,8 +159,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- The runtime check on real devices is the operator's. Recommended: one paired set, one switch, one deny.
-- Whether the widget joins the default widget set. Recommended: no, user-added only.
+- Answered: the runtime check on real devices is the operator's row. Recommended: one paired set, one switch, one deny.
+- Answered: the widget is user-added only and does not join a default board. Previews and tests use sample devices and the fake source, and the gallery adds the kind on the Widgets and Up next screens.
 <!-- /ANCHOR:questions -->
 
 ---

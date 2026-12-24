@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Item completion check for this port phase. Planning legs read the packet docs,
-# the parent registration and the 086 research, and pass now. Build legs read the
-# app source and the gate filters, and stay FAIL until the build lane lands them,
-# so the script exits 1 while the phase is planned and not built. Read-only and
+# Item completion check for this port phase. The planning legs read the packet docs,
+# the parent registration and the 086 research. The build legs check the Bluetooth
+# source, the Bluetooth widget, the test suite and the gate filter. Read-only and
 # fast: no builds, no test suites and no network.
 set -uo pipefail
 
@@ -40,15 +39,17 @@ leg=0
 grep -Fq "$folder" "$PARENT/086-veil-feature-port/research/research.md" && leg=1
 report "$leg" "the 086 research names $folder in the phased port plan"
 
-# 4. Build leg. Planned, not built.
-leg=0
-[ -s app/native/sources/native-app/bluetooth-audio.swift ] && leg=1
-report "$leg" "the Bluetooth source exists at app/native/sources/native-app/bluetooth-audio.swift (planned, not built)"
+# 4. Build leg: the Bluetooth source, the widget and the test suite exist.
+leg=1
+[ -s app/native/sources/native-app/bluetooth-audio.swift ] || leg=0
+[ -s app/native/sources/native-app/widgets/bluetooth-audio-widget.swift ] || leg=0
+[ -s app/native/tests/transcriber-tests/bluetooth-audio-tests.swift ] || leg=0
+report "$leg" "the Bluetooth source, widget and test suite exist"
 
-# 5. Build leg. Planned, not built.
+# 5. Build leg: the Bluetooth audio suite sits in TEST_FILTERS.
 leg=0
 grep -q 'BluetoothAudioTests' scripts/fork.sh && leg=1
-report "$leg" "the Bluetooth audio suite sits in TEST_FILTERS in scripts/fork.sh (planned, not built)"
+report "$leg" "the Bluetooth audio suite sits in TEST_FILTERS in scripts/fork.sh"
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi

@@ -39,10 +39,10 @@ This phase ports Veil's widget system as in-app widgets. The data feed follows `
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
-- [ ] `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] All acceptance criteria met
+- [x] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
+- [x] `fork.sh build` ends with `ok`
+- [x] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -58,7 +58,9 @@ A sampled data feed behind user-placed widgets, with samples as the test and pre
 - **Kinds**: `S/widgets/widget-kinds.swift`, new, on `Veil/Sources/Veil/WidgetKinds.swift:7-686`.
 - **Editor**: `S/widgets/widget-editor.swift`, new, on `Veil/Sources/Veil/HomeWidgetEditor.swift:15-1593`.
 - **Placement**: `S/widgets/my-widgets.swift`, new, on `Veil/Sources/Veil/MyWidgets.swift:5-21`.
-- **Widget tests**: `T/widget-data-tests.swift` and `T/widget-layout-tests.swift`, new.
+- **Widget tests**: `T/widget-data-tests.swift` (`WidgetDataTests`) and `T/widget-layout-tests.swift` (`WidgetLayoutTests`), new.
+- **Settings host**: `S/settings-view.swift` adds the **Widgets** section to the Appearance pane and `S/settings-section-list.swift` adds its search heading.
+- **Design-token chrome**: the ported views draw cards, text, buttons and icons with `TranscriberCard`, `TranscriberTheme` roles and shared controls rather than Veil's theme-coloured styling. `WidgetData` and `MyWidgets` follow Veil's feed and placement records, while the editor view is built fresh on the design system.
 
 ### Data Flow
 The scheduler and system sources feed WidgetData. Widget views read the feed and the active theme. The editor writes placement to storage. Samples replace the feed in previews and tests. System stats sample only while a system widget watches.
@@ -77,7 +79,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Widget data tests with sample feeds, layout adaptation tests across window sizes, then the full gate twice at normal priority. Widget page renders re-taken. No tests were run for this planning packet.
+Widget data tests with sample feeds, layout adaptation tests across window sizes, then the full gate twice at normal priority. Widget page renders re-taken: the Appearance page renders plus three widget editor renders (`57-widgets-editor`, `57b-widgets-editor-inspector`, `57c-widgets-editor-home`). The focused suite `WidgetDataTests` (6 tests) and `WidgetLayoutTests` (9 tests) pass, and the two full gates each report 3284 tests in 308 suites.
 <!-- /ANCHOR:testing -->
 
 ---

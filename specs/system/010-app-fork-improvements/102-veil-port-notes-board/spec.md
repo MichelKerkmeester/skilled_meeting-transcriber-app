@@ -20,9 +20,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 6 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Withdrawn by the operator on 2026-12-22: the whole Board was removed again in `131-remove-board`. Built and closed on 2026-12-20 in the veil lane |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 102 |
 | **Predecessor** | 101-veil-port-widget-system |
@@ -107,6 +107,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 | `T/board-store-tests.swift` | New | Store tests |
 | `T/task-parser-tests.swift` | New | Parser tests |
 | `T/note-markdown-tests.swift` | New | Markdown tests |
+
+The port also adds `S/board/board-metrics.swift` for the shared measurements, palette and shared parts, `S/board/board-filter.swift` for sorting and filtering, `S/board/notes-area.swift` for the notes grid and `S/board/board-view.swift` for the filter bar, board view and page host, all on their Veil sources. `S/board/note-editor.swift` holds `NoteSheet` and `LabelManager` and `S/board/rich-text.swift` holds the editor text view and format bar. The board is registered as the `Board` destination under Library in the sidebar: `S/app-state.swift`, `S/sidebar-order.swift` and `S/dashboard-root-view.swift` gain the tab, its label and icon, and the detail view. `T/board-layout-tests.swift` holds the masonry and render tests. All four suites sit in `scripts/fork.sh` `TEST_FILTERS`: `BoardStoreTests`, `TaskParserTests`, `NoteMarkdownTests` and `BoardLayoutTests`.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -152,8 +154,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Where the board lives in the sidebar. Recommended: beside Library, not inside a meeting.
-- Whether tasks sync to Reminders. Recommended: no, not in this phase.
+- Answered: the board sits in the sidebar as the Board destination under Library, beside Meetings and Templates, not inside a meeting.
+- Answered: tasks stay in the board's own file and do not sync to Reminders in this phase. The board has no cloud sync either, and phase 105 decides any sync shape.
 <!-- /ANCHOR:questions -->
 
 ---

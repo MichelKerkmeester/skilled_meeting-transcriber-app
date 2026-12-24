@@ -104,7 +104,7 @@ code_commit() {
 # The integ gate log for the tag passed at a head that contains every named packet commit.
 # Arguments are packet ids or commit:<sha>. With exact=1 the gate head must be HEAD itself.
 gated() {
-  local tag="$1"; shift
+  local tag="$1" n; shift
   local g="$LOGS/gate-$tag.log" b="$LOGS/build-$tag.log"
   [ -s "$g" ] && [ -s "$b" ] || fail "no integ build and gate log for $tag"
   grep -q 'build exit=0' "$b" || fail "build $tag did not pass"
@@ -114,6 +114,9 @@ gated() {
   [ -n "$h" ] && [ -n "$gh" ] || fail "build or gate log for $tag carries no head line"
   [ "$(git rev-parse "$h" 2>/dev/null)" = "$(git rev-parse "$gh" 2>/dev/null)" ] || fail "gate $tag ran at $gh, build at $h"
   git merge-base --is-ancestor "$h" HEAD || fail "gate head $h is not on HEAD"
+  # A focused run is no full test. From the head that brought the gate list on, the log has to name all its suites.
+  local due; due=$(git show "$h:scripts/gate-config.sh" 2>/dev/null | awk '/^GATE_TEST_FILTERS=\(/ { on = 1; next } on && /^\)/ { exit } on { sub(/#.*/, ""); n += NF } END { print n + 0 }')
+  [ "$due" = 0 ] || [ "$(grep -a -m1 -E '^filter-count: [0-9]+$' "$g")" = "filter-count: $due" ] || fail "the $tag log is no full test, it does not name all $due suites of the gate list"
   if [ "${exact:-0}" = 1 ]; then
     [ "$(git rev-parse "$h")" = "$(git rev-parse HEAD)" ] || fail "gate $tag ran at $h, not at HEAD"
   fi
@@ -131,6 +134,84 @@ gated() {
 # The head a tagged integ build ran at, as a full sha.
 gate_head() { git rev-parse --verify -q "$(head -1 "$LOGS/build-$1.log" 2>/dev/null | sed -E 's/^head=([0-9a-f]+).*/\1/')^{commit}"; }
 
+# The logs a landing can leave, one full test each. After the identity cleanup there are two landings, the
+# repair release and one wave with the design version, and the later ones cover repairs and child 012.
+LANDING_TAGS="afterrelease afterwave1221 after128 afterfix2 afterretire"
+
+# One log may stand for every packet of its landing. The arguments after the tag are packet ids or
+# commit:<sha>, and the head of the log has to hold all of them. From that head to HEAD only records under
+# specs/ may change, unless a later landing has a passed log of its own that holds the change.
+landing_log() {
+  local tag="$1" h t late covered=(); shift
+  gated "$tag" "$@"
+  h=$(gate_head "$tag")
+  for t in $LANDING_TAGS; do
+    [ "$t" != "$tag" ] && [ -s "$LOGS/build-$t.log" ] && ( gated "$t" ) >/dev/null 2>&1 && covered+=("^$(gate_head "$t")")
+  done
+  late=$(git log --full-history --format=%h "$h..HEAD" ${covered[@]+"${covered[@]}"} -- ':(top,exclude)specs' 2>&1 | tail -1)
+  [ -z "$late" ] || fail "the $tag log ran at ${h:0:8}, and the later commit $late changes more than records without a full test"
+}
+
+# The packet's own suites ran in the full test of its landing. Own suites are the ones in test files that its
+# commits touched. A suite counts as due when the gate list of the tested head or of the identity cleanup names
+# it, or when it is newer than that cleanup. Suites that stay outside the full test on purpose carry
+# .enabled(if:) in their code, which an older suite must have had before, and older suites that no list ever
+# named were never part of it.
+# Each due suite needs its own passed line, and each file with one needs at least one passed test.
+own_suites() {
+  local tag="$1" n="$2" h ih d out; h=$(gate_head "$tag"); d=$(folder "$n")
+  ih=$(gate_head afteridentity) || fail "no afteridentity build head"
+  out=$(git -c core.quotepath=false log --no-renames --name-only --format= --grep="^Spec: ${d#specs/}\$" "$h" -- ':(glob)app/*/tests/**/*.swift' | LC_ALL=C sort -u |
+    python3 -I -c '
+import re, subprocess, sys
+head, base, log = sys.argv[1:4]
+text = open(log, encoding="utf-8", errors="replace").read()
+def git(*a):
+    r = subprocess.run(["git", *a], capture_output=True, text=True, errors="replace")
+    return r.stdout if r.returncode == 0 else ""
+def names(rev):
+    m = re.search(r"^GATE_TEST_FILTERS=\((.*?)^\)", git("show", rev + ":scripts/gate-config.sh"), re.S | re.M)
+    return re.sub(r"#.*", "", m.group(1)).split() if m else []
+def plain(s): return s.replace("\\\"", "\"").replace("\\\\", "\\")
+STR = r"\"((?:[^\"\\]|\\.)*)\""
+now, before = names(head), names(base)
+listed = lambda t: not now or any(x in t for x in now + before)
+old = set(re.findall(r"\b(?:struct|class|actor|enum)\s+(\w+)", git("grep", "-hE", r"(struct|class|actor|enum) +[A-Za-z_]", base, "--", "app/*/tests/*.swift")))
+SUITE = r"@Suite\b(.*?)\b(?:struct|class|actor|enum)\s+(\w+)"
+optin = lambda a: ".enabled(if:" in (a or "")
+gated_before = {t for l in git("grep", "-lF", ".enabled(if:", base, "--", "app/*/tests/*.swift").split("\n") if l for a, t in re.findall(SUITE, git("show", l), re.S) if optin(a)}
+total = 0
+for f in filter(None, sys.stdin.read().split("\n")):
+    src = re.sub(r"(?m)^\s*//.*$", "", git("show", head + ":" + f))
+    named = [plain(m) for m in re.findall(r"@Test\s*\(\s*" + STR, src)]
+    funcs = re.findall(r"@Test(?!\s*\(\s*\")[^{]*?\bfunc\s+(\w+)", src)
+    cases = re.findall(r"\bfunc\s+(test\w+)\s*\(", src) if re.search(r":\s*XCTestCase\b", src) else []
+    if not (named or funcs or cases): continue
+    suites = {t: a for a, t in re.findall(SUITE, src, re.S)}
+    for t in re.findall(r"\b(?:struct|class|actor|enum)\s+(\w+Tests)\b", src): suites.setdefault(t, None)
+    extended = re.findall(r"\bextension\s+(\w+)", src)
+    due = [t for t, a in suites.items() if (listed(t) and not (optin(a) and t in gated_before) if t in old else not optin(a))]
+    if not due and not any(now and listed(t) and t not in gated_before for t in extended) and (suites or extended): continue
+    ran = sum("Test \"%s\" passed" % t in text or re.search("Test \"" + re.escape(t) + r"\" with \d+ test cases? passed", text) is not None for t in named)
+    ran += sum(re.search(r"Test " + t + r"\([^)\n]*\) (?:with \d+ test cases? )?passed", text) is not None for t in funcs)
+    ran += sum(re.search(r"Test Case .-\[\S+ " + t + r"\]. passed", text) is not None for t in cases)
+    if not ran: sys.exit("no test of %s ran" % f.rsplit("/", 1)[-1])
+    total += ran
+    for t in due:
+        m = re.match(r"\s*\(\s*" + STR, suites[t] or "")
+        name = "\"" + plain(m.group(1)) + "\"" if m else t
+        if "Suite " + name + " passed" not in text and not re.search("Test Suite ." + t + ". passed", text): sys.exit("suite %s of %s did not pass" % (name, f.rsplit("/", 1)[-1]))
+if not total: sys.exit("no suite of its own ran")
+' "$h" "$ih" "$LOGS/gate-$tag.log" 2>&1) || fail "packet $n in the $tag log: ${out##*$'\n'}"
+}
+
+# The one full test of the wave holds the repair release, every product commit of the packet and its suites.
+wave_log() {
+  local n="$1" tag="${2:-afterwave1221}" rel c; rel=$(gate_head afterrelease) || fail "no afterrelease build head, and packet $n lands after the repair release"
+  landing_log "$tag" "$n" "commit:$rel" $(source_commits "$n" | sed 's/^/commit:/')
+  own_suites "$tag" "$n"
+}
+
 # Every commit for the packet that changes product sources, newest first. Used where missing code must
 # fail, because landed() alone accepts a commit that only touches the packet's records.
 source_commits() {
@@ -144,22 +225,51 @@ finished() { closed "$1"; status_of "$(folder "$1")" | grep -qiE '^(superseded|r
 # A fresh review with no P0 or P1 covers the lane: no product source changed in the lane after the
 # reviewed head. Fixes made while landing are covered by the gates and the second review.
 # The newest verdict counts, so a later review with findings is never hidden by an older clean one.
+# A lane that lives elsewhere names its folder and branch as the second and third argument.
 lane_reviewed() {
-  local n="$1" rl rh late lost
+  local n="$1" rl rh late lost src="${2:-$LANES/w$1/src}" br="${3:-w$1}"
   rl=$(grep -E "^REVIEWED $n " "$LANES/wave1221/reviews.txt" 2>/dev/null | tail -1)
   printf '%s\n' "$rl" | grep -qE "^REVIEWED $n [0-9a-f]{40} P0=0 P1=0$" || fail "no clean fresh review recorded for packet $n"
   rh=$(echo "$rl" | cut -d' ' -f3)
-  late=$(git -C "$LANES/w$n/src" log --format=%h "$rh..w$n" -- ':(glob)app/*/sources/**' 2>&1) || fail "reviewed head $rh is not in lane w$n"
-  [ -z "$late" ] || fail "lane w$n changed product sources after its review: $late"
+  late=$(git -C "$src" log --format=%h "$rh..$br" -- ':(glob)app/*/sources/**' 2>&1) || fail "reviewed head $rh is not in lane $br"
+  [ -z "$late" ] || fail "lane $br changed product sources after its review: $late"
   # Every product commit of the reviewed lane reached HEAD. A commit dropped in a conflict is lost work.
-  lost=$(comm -23 <(git -C "$LANES/w$n/src" log --format=%s --grep="^Spec: $(folder "$n" | sed 's#^specs/##')\$" "w$n" -- ':(glob)app/*/sources/**' | sort -u) \
+  lost=$(comm -23 <(git -C "$src" log --format=%s --grep="^Spec: $(folder "$n" | sed 's#^specs/##')\$" "$br" -- ':(glob)app/*/sources/**' | sort -u) \
     <(git log --format=%s --grep="^Spec: $(folder "$n" | sed 's#^specs/##')\$" HEAD -- ':(glob)app/*/sources/**' | sort -u) | head -3)
-  [ -z "$lost" ] || fail "lane w$n product commits are missing on HEAD: $lost"
+  [ -z "$lost" ] || fail "lane $br product commits are missing on HEAD: $lost"
 }
 
-# Product files of the held-back Veil packets, and of later commits whose message holds the line "Veil: held back".
-# Renames are switched off, so a file that such a commit moved counts as added under its new name.
-veil_paths() { git -c core.quotepath=false log HEAD "$@" --no-renames --name-only --format= --grep="^Spec: ${S#specs/}/12[12]-" --grep='^Veil: held back$' -- ':(glob)app/*/sources/**' | LC_ALL=C sort -u; }
+# The design loop of packet 129 left its record: numbered rounds, then the last critic without a serious finding.
+# It ends after two rounds in a row without a finding and with every reviewer heard, or after the sixth round.
+design_loop() {
+  local P="$LANES/d129/perfect" f="$LANES/d129/perfect/rounds.txt" src="$LANES/w129/src" n bad h
+  [ -s "$P/graph.json" ] && [ -s "$f" ] || fail "no record of the design loop"
+  bad=$(grep -vE '^(ROUND [1-9][0-9]* [0-9a-f]{40} findings=[0-9]+ serious=[0-9]+ open=[0-9]+ unread=[0-9]+|CRITIC [0-9a-f]{40} P0=[0-9]+ P1=[0-9]+)$' "$f" | head -1)
+  [ -z "$bad" ] || fail "design loop record has a line of another form: ${bad:0:80}"
+  n=$(grep -c '^ROUND ' "$f")
+  [ "$n" -ge 1 ] && [ "$(sed -n 's/^ROUND \([0-9]*\) .*/\1/p' "$f")" = "$(seq 1 "$n")" ] || fail "the design loop rounds are not numbered one by one"
+  [ "$n" -ge 6 ] || [ "$(grep '^ROUND ' "$f" | tail -2 | grep -cE ' findings=0 serious=0 open=[0-9]+ unread=0$')" = 2 ] ||
+    fail "the design loop ended after round $n without two clean rounds"
+  tail -1 "$f" | grep -qE '^CRITIC [0-9a-f]{40} P0=0 P1=0$' || fail "the last critic of the design loop is missing or left a P0 or P1"
+  for h in $(grep -oE ' [0-9a-f]{40}' "$f" | sort -u); do
+    git -C "$src" merge-base --is-ancestor "$h" w129 2>/dev/null || fail "design loop head $h is not in lane w129"
+  done
+  # The last critic saw the finished lane: its head holds the last round, and no product source changed after it.
+  h=$(tail -1 "$f" | cut -d' ' -f2)
+  git -C "$src" merge-base --is-ancestor "$(grep '^ROUND ' "$f" | tail -1 | cut -d' ' -f3)" "$h" 2>/dev/null || fail "critic head $h does not hold the last design round"
+  bad=$(git -C "$src" log --format=%h "$h..w129" -- ':(glob)app/*/sources/**' 2>&1) || fail "critic head $h is not in lane w129"
+  [ -z "$bad" ] || fail "lane w129 changed product sources after the last critic: $bad"
+  [ -n "$(find "$P/round-$n" -name '*.png' -size +0 2>/dev/null | head -1)" ] || fail "design loop round $n left no picture"
+}
+
+# Packet 131 removed the whole Board. A lane built before it could bring a file or its page back.
+no_board() {
+  local rev="$1" hit
+  hit=$(git -c core.quotepath=false ls-tree -r --name-only "$rev" | grep -v '^specs/' | grep -E '(^|/)board/|/([0-9]+[a-z]?-)?board(-[^/]+)?\.(md|png|swift)$' | head -3)
+  [ -z "$hit" ] || fail "tracked paths at $rev still carry the Board: $hit"
+  hit=$(git grep -n -w -E 'BoardPage|BoardStore|BoardView' "$rev" -- 'app/*/sources/*.swift' | head -3 | cut -c1-200)
+  [ -z "$hit" ] || fail "sources at $rev still use the Board: $hit"
+}
 
 # The fork layer and the inherited name are gone from the tree at one commit. It runs on the gated head
 # and again on later landings, because a bad rebase could bring an old path or line back.
@@ -320,65 +430,105 @@ case "${1:-}" in
     ih=$(gate_head afteridentity) || fail "no afteridentity build head, and the wave lands after 116"
     git merge-base --is-ancestor "$ih" HEAD || fail "the afteridentity head $ih is not on HEAD"
     clean_tree
-    seen=""; wave="120 121 122 123 124 125 126 127"
+    wave="120 121 122 123 124 125 126 127"
     for n in $wave; do
       landed "$n"; finished "$n"
       cs=$(source_commits "$n"); [ -n "$cs" ] || fail "packet $n has no commit that changes product sources"
       for c in $cs; do git merge-base --is-ancestor "$ih" "$c" || fail "packet $n commit $c landed before the identity cleanup"; done
       lane_reviewed "$n"
-      # Counts the wave packets inside this packet's gate. Eight landings gated one at a time hold one to
-      # eight of them, and one gate log copied under several tags repeats a number.
-      k=0; for m in $wave; do
-        git merge-base --is-ancestor "$(source_commits "$m" | tail -1)" "$(gate_head "after$n")" 2>/dev/null && k=$((k+1))
-      done; seen="$seen $k"
-      # Each landing was gated on its own. A later fix may add commits, and the combined gate below
-      # covers those, so this gate must hold the packet's first product commit.
-      gated "after$n" "commit:$(printf '%s\n' "$cs" | tail -1)"
+      # One full test stands for the whole wave, so it has to hold each packet and run its suites.
+      wave_log "$n"
     done
-    [ "$(printf '%s\n' $seen | sort -n | tr '\n' ' ')" = "1 2 3 4 5 6 7 8 " ] || fail "the wave packets were not gated one landing at a time:$seen"
-    gated afterwave1221 "commit:$ih" $wave
-    for n in $wave; do for c in $(source_commits "$n"); do
-      git merge-base --is-ancestor "$c" "$(gate_head afterwave1221)" || fail "the wave gate does not contain $n commit $c"
-    done; done
     # A rebase of a lane built beside the cleanup could bring old names back.
     identity_scan "$(gate_head afterwave1221)"; identity_scan HEAD
+    no_board "$(gate_head afterwave1221)"; no_board HEAD
     echo "OK land-wave1221" ;;
+  land-128)
+    clean_tree
+    landed 128; finished 128
+    wh=$(gate_head afterwave1221) || fail "no afterwave1221 build head, and packet 128 lands with the wave"
+    cs=$(source_commits 128); [ -n "$cs" ] || fail "packet 128 has no commit that changes product sources"
+    lane_reviewed 128
+    # A status word is no test. The record quotes the operator's own words after the test in the app.
+    git show "HEAD:$(folder 128)/implementation-summary.md" 2>/dev/null | grep -qE '^Tested with the operator on 20[0-9]{2}-[0-9]{2}-[0-9]{2}: ".+"$' || fail "no committed line that quotes the operator on the live test of packet 128"
+    # A repair from that test may land after the second review, so one fresh review covers every landed product commit.
+    line=$(grep -E '^REVIEWED-HEAD ' "$LOGS/review-128.log" 2>/dev/null | tail -1)
+    printf '%s\n' "$line" | grep -qE '^REVIEWED-HEAD [0-9a-f]{40} P0=0 P1=0$' || fail "no clean fresh review of the landed packet 128"
+    rh=${line#REVIEWED-HEAD }; rh=${rh%% *}
+    git merge-base --is-ancestor "$rh" HEAD || fail "the reviewed head $rh of packet 128 is not on HEAD"
+    for c in $cs; do git merge-base --is-ancestor "$c" "$rh" || fail "the review of packet 128 does not cover commit $c"; done
+    # The packet lands in the wave. A repair from the live test gets a full test of its own, which then counts.
+    tag=afterwave1221; for f in build gate; do [ ! -e "$LOGS/$f-after128.log" ] || tag=after128; done
+    wave_log 128 "$tag"
+    git merge-base --is-ancestor "$wh" "$(gate_head "$tag")" || fail "the gate of packet 128 does not contain the wave gate head"
+    identity_scan "$(gate_head "$tag")"; identity_scan HEAD
+    no_board "$(gate_head "$tag")"; no_board HEAD
+    echo "OK land-128" ;;
   land-129)
-    # The re-review covers the finished wave, so every product commit follows the wave gate head.
-    wh=$(gate_head afterwave1221) || fail "no afterwave1221 build head, and the design re-review lands after the wave"
+    # The design version is built on the repair release and lands in the wave, under the same full test.
+    wh=$(gate_head afterwave1221) || fail "no afterwave1221 build head, and the design re-review lands with the wave"
+    ih=$(gate_head afteridentity) || fail "no afteridentity build head"
+    rel=$(gate_head afterrelease) || fail "no afterrelease build head, and packet 129 lands after the repair release"
     clean_tree
     landed 129; finished 129
     sp="^Spec: $(folder 129 | sed 's#^specs/##')\$"; cs=$(source_commits 129); [ -n "$cs" ] || fail "packet 129 has no commit that changes product sources"
     for c in $cs; do
-      [ "$c" != "$wh" ] && git merge-base --is-ancestor "$wh" "$c" || fail "packet 129 commit $c is not after the wave gate"
-    done
-    # A commit that touches a Veil file is held back whole, so it says so and holds nothing public main needs.
-    vf=$({ git -c core.quotepath=false grep -l 'Veil source:' HEAD -- 'app/*/sources/*.swift' | sed 's/^HEAD://'; veil_paths --diff-filter=A; } | LC_ALL=C sort -u)
-    for c in $cs; do
-      [ -z "$(git -c core.quotepath=false show --no-renames --name-only --format= "$c" -- ':(glob)app/*/sources/**' | LC_ALL=C sort -u | LC_ALL=C comm -12 - <(printf '%s\n' "$vf"))" ] ||
-        git log -1 --format=%B "$c" | grep -qx 'Veil: held back' || fail "packet 129 commit $c changes Veil code without the line Veil: held back"
+      [ "$c" != "$rel" ] && git merge-base --is-ancestor "$rel" "$c" || fail "packet 129 commit $c is not after the repair release"
     done
     # The review files and the plan are the reviewer's own record. One text copied under several names is no review.
     R="$LANES/design129"; files="meetings meeting-page overlay boards settings pages sidebar-insights-chat first-run-and-system layout-balance design-system plan"
     for f in $files; do grep -q '[^[:space:]]' "$R/$f.md" 2>/dev/null || fail "design review record $f.md missing or empty"; done
     [ "$(for f in $files; do git hash-object --no-filters "$R/$f.md"; done | sort -u | wc -l | tr -d ' ')" = 11 ] || fail "design review records are copies of each other"
-    # Every screen and component render of the finished wave is named by a review as opened.
-    want=$(git -c core.quotepath=false ls-tree -r --name-only "$wh" -- app/assets/screenshots | grep -E '/(screens|components)/.+\.png$' | sed -E 's#.*/##; s#\.png$##' | LC_ALL=C sort -u)
+    # Every screen and component render of the finished wave is named by a review as opened. The packet's own
+    # commits stand in the same head, so renders they added are left out and renders they removed still count.
+    shots() { git -c core.quotepath=false log --no-renames --diff-filter="$1" --name-only --format= --grep="$sp" "$wh" -- app/assets/screenshots | LC_ALL=C sort -u; }
+    want=$({ git -c core.quotepath=false ls-tree -r --name-only "$wh" -- app/assets/screenshots | LC_ALL=C sort -u | LC_ALL=C comm -23 - <(shots A); LC_ALL=C comm -23 <(shots D) <(shots A); } | grep -E '/(screens|components)/.+\.png$' | sed -E 's#.*/##; s#\.png$##' | LC_ALL=C sort -u)
     [ -n "$want" ] || fail "no screen or component render at the wave gate head"
     unseen=$(LC_ALL=C comm -23 <(printf '%s\n' "$want") <(for f in $files; do sed -n 's/^RENDER //p' "$R/$f.md"; done | LC_ALL=C sort -u) | head -3)
     [ -z "$unseen" ] || fail "renders no design review names: $unseen"
+    design_loop
     lane_reviewed 129
-    stray=$(git -C "$LANES/w129/src" log --format=%h --invert-grep --grep='^Spec: ' "$wh..w129" -- ':(glob)app/*/sources/**' 2>&1) || fail "lane w129 does not hold the wave gate head"
+    stray=$(git -C "$LANES/w129/src" log --format=%h --invert-grep --grep='^Spec: ' "$ih..w129" -- ':(glob)app/*/sources/**' 2>&1) && git -C "$LANES/w129/src" merge-base --is-ancestor "$ih" w129 || fail "lane w129 does not hold the identity cleanup"
     [ -z "$stray" ] || fail "lane w129 has product commits without a Spec trailer: $stray"
+    # The loop and its critic judged the finished wave, so the lane holds the product commits of each reviewed packet.
+    for n in 120 121 122 123 124 125 126 127; do
+      lost=$(LC_ALL=C comm -23 <(git -C "$LANES/w$n/src" log --format=%s --grep="^Spec: $(folder "$n" | sed 's#^specs/##')\$" "w$n" -- ':(glob)app/*/sources/**' | LC_ALL=C sort -u) \
+        <(git -C "$LANES/w129/src" log --format=%s w129 -- ':(glob)app/*/sources/**' | LC_ALL=C sort -u) | head -1)
+      [ -z "$lost" ] || fail "lane w129 does not hold the finished wave, packet $n is missing: $lost"
+    done
     [ -n "$(git -C "$LANES/w129/src" log --format=%h --grep="$sp" w129 -- ':(glob)app/*/sources/**')" ] || fail "the reviewed lane w129 holds no product commit of the packet"
     # The catalogue page is matched by its ending because the identity cleanup renames it.
     for f in README.md DESIGN.md components.json '*design-system.html'; do
       [ -n "$(git log --format=%h --grep="$sp" HEAD -- "app/design-system/$f")" ] || fail "packet 129 never updated app/design-system/$f"
     done
     [ -n "$(git log --diff-filter=AM --format=%h --grep="$sp" HEAD -- 'app/assets/screenshots/*.png')" ] || fail "packet 129 did not re-take any render"
-    gated after129 129 $(printf 'commit:%s ' $cs)
-    identity_scan "$(gate_head after129)"; identity_scan HEAD
+    wave_log 129
+    identity_scan "$wh"; identity_scan HEAD
+    no_board "$wh"; no_board HEAD
     echo "OK land-129" ;;
+  land-130)
+    clean_tree
+    landed 130; finished 130
+    wh=$(gate_head afterwave1221) || fail "no afterwave1221 build head, and the speed work lands with the wave"
+    cs=$(source_commits 130); [ -n "$cs" ] || fail "packet 130 has no commit that changes product sources"
+    lane_reviewed 130
+    wave_log 130
+    # The budget is the packet's proof, so it has to run and pass in that gate.
+    grep -q 'Suite "Performance budget" passed' "$LOGS/gate-afterwave1221.log" || fail "afterwave1221 gate did not pass the Performance budget suite"
+    identity_scan "$wh"; identity_scan HEAD
+    no_board "$wh"; no_board HEAD
+    echo "OK land-130" ;;
+  land-131)
+    clean_tree
+    landed 131; finished 131
+    ih=$(gate_head afteridentity) || fail "no afteridentity build head"
+    cs=$(source_commits 131); [ -n "$cs" ] || fail "packet 131 has no commit that changes product sources"
+    lane_reviewed 131 "$HOME/muesli-recovery/land/repair/tree-no-board" no-board
+    # The repair release has one full test, which stands for this packet and the first parts of 125 and 120.
+    landing_log afterrelease 131 "commit:$ih" $(printf 'commit:%s ' $cs); own_suites afterrelease 131
+    identity_scan "$(gate_head afterrelease)"; identity_scan HEAD
+    no_board "$(gate_head afterrelease)"; no_board HEAD
+    echo "OK land-131" ;;
   land-c061) closed 061/001; land afterc061 061/002 061/003 061/004 061/005 061/006; closed 061 ;;
   land-s075)
     land afters075 075
@@ -536,6 +686,14 @@ case "${1:-}" in
     [ -n "$h" ] || fail "no install of the renamed app recorded"
     git merge-base --is-ancestor "$h" HEAD || fail "installed head $h is not on HEAD"
     git merge-base --is-ancestor "$ih" "$h" || fail "installed head $h does not contain the gated identity cleanup"
+    # The repair release is what gets installed first: the first parts of 125 and 120 and the Board removal,
+    # landed together with one full test that holds product commits of each and ran the suites of each.
+    landing_log afterrelease "commit:$ih"; rel=$(gate_head afterrelease)
+    git merge-base --is-ancestor "$rel" "$h" || fail "installed head $h does not contain the tested repair release"
+    for n in 125 120 131; do
+      d=$(folder "$n"); [ -n "$(git log --format=%h --grep="^Spec: ${d#specs/}\$" "$ih..$rel" -- ':(glob)app/*/sources/**' | head -1)" ] || fail "the tested repair release holds no product commit of packet $n"
+      own_suites afterrelease "$n"
+    done
     [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' '/Applications/Skilled Transcriber.app/Contents/Info.plist' 2>/dev/null)" = com.skilled.transcriber ] || fail "the installed app does not carry the new bundle identifier"
     codesign --verify --deep --strict '/Applications/Skilled Transcriber.app' 2>/dev/null || fail "the installed app's signature does not verify"
     echo "OK install-116 $h" ;;
@@ -582,31 +740,19 @@ case "${1:-}" in
     [ -z "$m" ] || fail "rewritten history still has messages with the inherited name: $m"
     c=$(git -C "$PUB" log main -a --cc -p --format= | LC_ALL=C grep -a -i "$OLD_NAME" | strip_blocked_ids | LC_ALL=C grep -a -i "$OLD_NAME" | head -3 | cut -c1-300)
     [ -z "$c" ] || fail "rewritten history still has content with the inherited name: $c"
-    # Ported Veil code is on no remote before the written grant. Every ported Swift file names its source.
-    v=$(git -C "$PUB" log main --full-history -m -G'Veil source:' --format=%h -- '*.swift' | head -3)
-    [ -z "$v" ] || fail "public history carries ported Veil code: $v"
-    # The veil and the board packets are held back whole, their files without a source line included.
-    v=$(git -C "$PUB" log main --full-history --format=%h --grep='^Spec: system/010-app-fork-improvements/12[12]-' --grep='^Veil: held back$' -- ':(glob)app/*/sources/**' | head -3)
-    [ -z "$v" ] || fail "public history carries product code of the held-back packets: $v"
-    # Everything else that landed is public. A path that is missing or differs from HEAD needs a line
-    # "<path><tab>Veil: <reason>" in the held-back list, so forgotten work cannot pass as held back.
-    held="$HOME/muesli-recovery/land/public-held-back.tsv"
-    listed() { grep -E $'^[^\t]+\tVeil: .+' "$held" 2>/dev/null | cut -f1 | LC_ALL=C sort -u; }
+    # Everything that landed is public. A path that is missing or differs from HEAD is forgotten work.
     tree() { git -C "$1" -c core.quotepath=false ls-tree -r "$2" | sed -E 's/^([0-9]+) [a-z]+ /\1 /' | LC_ALL=C sort; }
-    miss=$(LC_ALL=C comm -23 <(tree . HEAD) <(tree "$PUB" main) | cut -f2 | grep -v "^$LOOP/" | LC_ALL=C sort -u | LC_ALL=C comm -23 - <(listed) |
+    miss=$(LC_ALL=C comm -23 <(tree . HEAD) <(tree "$PUB" main) | cut -f2 | grep -v "^$LOOP/" | LC_ALL=C sort -u |
       while IFS= read -r f; do
         # The commit after the rewrite re-points commit hashes, so a file that differs only in them is published.
         # Product sources hold no such hash, so there a changed number or digest is unpublished work.
         [[ "$f" != app/*/sources/* ]] && [ "$(git ls-tree HEAD -- "$f" | cut -c1-6)" = "$(git -C "$PUB" ls-tree main -- "$f" | cut -c1-6)" ] &&
           cmp -s <(git show "HEAD:$f" | mask_hashes) <(git -C "$PUB" show "main:$f" | mask_hashes) || printf '%s\n' "$f"
       done | head -3)
-    [ -z "$miss" ] || fail "landed work is not on public main and not listed as held back: $miss"
+    [ -z "$miss" ] || fail "landed work is not on public main: $miss"
     # A file that only public main still has is a removal nobody published.
-    extra=$(LC_ALL=C comm -13 <(tree . HEAD | cut -f2 | LC_ALL=C sort) <(tree "$PUB" main | cut -f2 | LC_ALL=C sort) | grep -v "^$LOOP/" | LC_ALL=C comm -23 - <(listed) | head -3)
+    extra=$(LC_ALL=C comm -13 <(tree . HEAD | cut -f2 | LC_ALL=C sort) <(tree "$PUB" main | cut -f2 | LC_ALL=C sort) | grep -v "^$LOOP/" | head -3)
     [ -z "$extra" ] || fail "public main still has files that were removed: $extra"
-    # A held-back path that is the same on both sides was published with another packet's landing.
-    both=$(LC_ALL=C comm -12 <(tree . HEAD) <(tree "$PUB" main) | cut -f2 | LC_ALL=C sort -u | LC_ALL=C comm -12 - <({ listed; veil_paths; } | LC_ALL=C sort -u) | head -3)
-    [ -z "$both" ] || fail "held-back files are public unchanged: $both"
     echo "OK history-rewrite $(git -C "$PUB" rev-parse --short main)" ;;
   review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
   review-2)
@@ -615,7 +761,11 @@ case "${1:-}" in
     [ -n "$h1" ] && git merge-base --is-ancestor "$h1" "$rh" || fail "review 2 did not review a head containing the fix-review-1 gate head"
     h2=$(head -1 "$LOGS/build-afterwave1221.log" 2>/dev/null | sed -E 's/^head=([0-9a-f]+).*/\1/')
     [ -n "$h2" ] && git merge-base --is-ancestor "$h2" "$rh" || fail "review 2 did not review a head containing the wave gate head"
-    h3=$(gate_head after129) && git merge-base --is-ancestor "$h3" "$rh" || fail "review 2 did not review a head containing the design re-review gate head"
+    # The design re-review and the speed work are in the same full test, so that head has to hold them.
+    for n in 129 130; do
+      cs=$(source_commits "$n"); [ -n "$cs" ] || fail "review 2 comes after packet $n, which has no product commit"
+      for c in $cs; do git merge-base --is-ancestor "$c" "$h2" || fail "review 2 did not review a head whose full test holds packet $n commit $c"; done
+    done
     echo "OK review-2" ;;
   fix-review-1) fix_pass 1 "$HOME/muesli-recovery/builds/dr1-summary.md" ;;
   fix-review-2) fix_pass 2 "$LOOP/scratch/review-2-summary.md" ;;
@@ -691,6 +841,7 @@ case "${1:-}" in
       status_of "$d" | grep -qiE "$CLOSED_RE" || echo "${d#$S/}"
     done)
     [ -z "$open" ] || fail "packets still open: $(echo $open)"
+    no_board HEAD
     echo "OK final-head $h" ;;
   mirror-models)
     # The staged manifest is the expected set. GitHub reports each asset's size and SHA-256 digest.

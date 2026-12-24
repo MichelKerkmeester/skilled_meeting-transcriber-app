@@ -39,10 +39,10 @@ This phase writes what every later port phase reads. The provenance record names
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`
-- [ ] `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] All acceptance criteria met. Evidence: SC-001 to SC-003 are met in `implementation-summary.md` Verification, `VeilProvenanceTests` and `DesignTokenRoleTests` pass, both gate runs pass and `validate.sh --strict` prints `RESULT: PASSED`.
+- [x] The focused suites pass and the full gate runs twice at normal priority, ending `gate exit=0`. Evidence: `scratch/focused.log` passed 14 tests in 3 suites, `scratch/gate1.log` and `scratch/gate2.log` each report 3235 tests in 301 suites passed and `gate exit=0`.
+- [x] `fork.sh build` ends with `ok`. Evidence: `scratch/build.log` starts `head=e1311362cd311bf73b7dd2c4a41797c9cdbeece6` and ends with the signed staging `ok` line and `build exit=0`.
+- [x] Docs updated (spec/plan/tasks and `implementation-summary.md`) and `validate.sh --strict` prints `RESULT: PASSED`. Evidence: the closing records commit and the strict validator run recorded in `implementation-summary.md`.
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -77,7 +77,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Focused first: `swift test --filter 'VeilProvenanceTests|DesignTokenRoleTests'`. Then the full gate twice at normal priority through `scripts/fork.sh`. No screen changes, so no screenshot re-take. No tests were run for this planning packet.
+Focused first: `swift test --filter 'VeilProvenanceTests|DesignTokenRoleTests'`. Then the full gate twice at normal priority through `scripts/fork.sh`. No screen changes, so no screenshot re-take. No tests were run for this planning packet. Build run: `scratch/focused.log` passed 14 tests in 3 suites (`DesignTokenExportTests`, `VeilProvenanceTests`, `DesignTokenRoleTests`), both gate logs report 3235 tests in 301 suites passed, and `scripts/fork.sh build` printed its `ok` line.
 <!-- /ANCHOR:testing -->
 
 ---

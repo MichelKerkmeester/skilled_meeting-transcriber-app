@@ -1,12 +1,12 @@
 {
   "specFolder": "system/010-app-fork-improvements/102-veil-port-notes-board",
-  "description": "Veil's notes board beside our meetings: masonry notes with colours and labels, rich text, markdown and a task rail with parsing and due chips.",
+  "description": "Veil's notes board beside meetings on our design system: a board store in its own file, a masonry of note cards with colours, labels, checklists, rich text and markdown, a task rail with quick parsing and due chips, and the Board destination under Library.",
   "keywords": [
     "veil port notes board",
     "phase 102",
     "veil port"
   ],
-  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "lastUpdated": "2026-12-20T10:00:00.000Z",
   "specId": "102",
   "folderSlug": "veil-port-notes-board",
   "parentChain": [

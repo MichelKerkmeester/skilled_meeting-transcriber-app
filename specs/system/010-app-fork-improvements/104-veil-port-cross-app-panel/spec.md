@@ -20,14 +20,15 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, port phase 8 of the 086 Veil research |
-| **Status** | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
+| **Status** | Superseded: dropped per the 086 research recommendation, the meeting overlay stays inside the app window as settled in 064, closed on 2026-12-19 |
 | **Created** | 2026-12-18 |
-| **Branch** | `main` of the fork, no feature branch |
+| **Branch** | `veil` in the lane clone, no push |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 104 |
 | **Predecessor** | 103-veil-port-sounds-and-music |
 | **Successor** | 105-veil-port-connector-and-cloud |
 | **Handoff Criteria** | The phase builds on its own lane, the focused suites and two full gate runs pass at normal priority, `fork.sh build` prints `ok` and `validate.sh --strict` on this packet prints `RESULT: PASSED`. |
+| **Closure** | Closed as superseded on 2026-12-19 in the veil lane. The operator decision of 2026-12-18 dropped the cross-app panel per the 086 research recommendation, recorded at `app/design-system/styles/veil-provenance.md:33`. The meeting overlay stays inside the app window as settled in 064 (`064-meeting-now-overlay/spec.md:81`, `:132`). No app code, test, render, build or gate ran. The reason and evidence sit in `implementation-summary.md`. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -149,8 +150,8 @@ Path note: `S` is `app/native/sources/native-app/`, `C` is `app/native/sources/t
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- The operator decision on the cross-app panel. Recommended: droppable, the meeting overlay stays inside our window per 064 (operator decision 1 in `R` section 6).
-- The Accessibility grant flow. Recommended: ask on first use with our permission guide.
+- Answered: the cross-app panel is dropped per the 086 research recommendation, recorded at `app/design-system/styles/veil-provenance.md:33`. The meeting overlay stays inside the app window as settled in 064 (`064-meeting-now-overlay/spec.md:81`, `:132`). The phase was never built.
+- Answered: the Accessibility grant flow is moot because the phase was dropped. No global tap, swipe or blocker is ported.
 <!-- /ANCHOR:questions -->
 
 ---
