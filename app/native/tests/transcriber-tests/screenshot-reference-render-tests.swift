@@ -5463,6 +5463,17 @@ enum ComponentCatalog {
         }
     }
 
+    /// The switch cell of the states row. Rest draws the switch off and every other state on,
+    /// so the row proves six states where an always-on switch drew rest and selected alike.
+    /// The switch style and its tokens are unchanged.
+    private struct ForcedSwitchCell: View {
+        @Environment(\.transcriberForcedInteractionState) private var forced
+
+        var body: some View {
+            Toggle("", isOn: .constant(forced != .rest)).labelsHidden().toggleStyle(.transcriberSwitch)
+        }
+    }
+
     /// One labeled state of a component, the label in a narrow column on the left.
     private struct StateRow<Content: View>: View {
         let label: String
@@ -5790,7 +5801,7 @@ enum ComponentCatalog {
                     row("small") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.transcriberSwitch).controlSize(.small) }
                     row("compact on") { Toggle("Compact", isOn: .constant(true)).labelsHidden().toggleStyle(.transcriberCompactSwitch) }
                     row("compact off") { Toggle("Compact", isOn: .constant(false)).labelsHidden().toggleStyle(.transcriberCompactSwitch) }
-                    row("states") { forcedRow("switch") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.transcriberSwitch) } }
+                    row("states") { forcedRow("switch") { ForcedSwitchCell() } }
                 })
             },
             gallery("segmented-switch", "Segmented control: regular, compact, with symbols, tinted, disabled, keyed and full width") { _ in
