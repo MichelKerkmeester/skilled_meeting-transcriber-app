@@ -224,6 +224,30 @@ struct DesignSystemAtomTests {
         #expect(rest != pressed && hover != pressed, "a forced press changes nothing")
     }
 
+    @Test("an open trigger looks different from a pressed one")
+    func triggerOpenDiffersFromPressed() async throws {
+        func pixels(_ view: some View) async throws -> Data {
+            let window = RenderWindow(view)
+            defer { window.close() }
+            await window.settle(4)
+            return try #require(window.pixels(), "the trigger did not render")
+        }
+        func popUp(isOpen: Bool) -> some View {
+            Button {} label: { Text("English") }
+                .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: false, isHovering: false, isEnabled: true))
+        }
+        let openPopUp = try await pixels(popUp(isOpen: true))
+        let pressedPopUp = try await pixels(popUp(isOpen: false).environment(\.transcriberForcedInteractionState, .pressed))
+        #expect(openPopUp != pressedPopUp, "an open pop-up looks pressed")
+        for face in TranscriberTriggerFace.allCases {
+            let open = try await pixels(Text("English").padding(.horizontal, TranscriberTheme.spacing12)
+                .transcriberTriggerChrome(face, isOpen: true, isFocused: false))
+            let pressed = try await pixels(Text("English").padding(.horizontal, TranscriberTheme.spacing12)
+                .transcriberTriggerChrome(face, isPressed: true, isFocused: false))
+            #expect(open != pressed, "an open \(face) face looks pressed")
+        }
+    }
+
     @Test("a multi-line well rings for the keyboard, never for a click or while disabled")
     func textAreaRing() async throws {
         defer { TranscriberFocusModality.shared.setInput(.keyboard) }

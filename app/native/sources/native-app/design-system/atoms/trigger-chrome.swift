@@ -4,9 +4,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The one look of a control that opens a list of choices. A trigger wears one of three faces, so
 // a reader can tell a form field from a header filter, and both answer the pointer, stay filled
-// while their panel is open and show the shared keyboard ring. The chrome owns fill, border,
-// height and hit shape, which reaches the hit floor where the face is drawn lower. The label keeps
-// its own text, padding and caret.
+// with a stronger edge while their panel is open and show the shared keyboard ring. The chrome owns
+// fill, border, height and hit shape, which reaches the hit floor where the face is drawn lower.
+// The label keeps its own text, padding and caret.
 import SwiftUI
 
 // MARK: - 1. FACES
@@ -48,6 +48,13 @@ enum TranscriberTriggerChromeLogic {
                             forced: TranscriberForcedInteractionState?) -> TranscriberInteraction {
         TranscriberInteraction(isHovered: isHovered, isPressed: isPressed || isOpen, isFocused: false,
                                isEnabled: isEnabled, forced: forced)
+    }
+
+    /// The edge of a drawn face. An open trigger is filled as a pressed one is, so its stronger
+    /// edge is what tells the two apart.
+    static func edge(isOpen: Bool, looksEnabled: Bool) -> Color {
+        guard looksEnabled else { return TranscriberTheme.listBorder }
+        return isOpen ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder
     }
 }
 
@@ -140,7 +147,7 @@ private struct TranscriberTriggerChrome: ViewModifier {
             .overlay {
                 if face.showsBorder(isHovered: interaction.showsHover, isOpen: open,
                                     isFocused: focused || interaction.showsFocus) {
-                    shape.strokeBorder(interaction.looksEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder,
+                    shape.strokeBorder(TranscriberTriggerChromeLogic.edge(isOpen: open, looksEnabled: interaction.looksEnabled),
                                        lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 }

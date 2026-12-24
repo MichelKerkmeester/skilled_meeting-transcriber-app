@@ -224,6 +224,14 @@ private struct TranscriberTriggerButtonFace: View {
             .background {
                 shape.fill(TranscriberTriggerButtonStyle.fill(interaction, isOpen: isOpen))
             }
+            .overlay {
+                // The open fill is the pressed one, so the edge is what tells the two apart.
+                if isOpen && interaction.looksEnabled {
+                    shape.strokeBorder(TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: true),
+                                       lineWidth: TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
+                }
+            }
             .transcriberFocusRing(shape, isFocused: isFocused)
     }
 }

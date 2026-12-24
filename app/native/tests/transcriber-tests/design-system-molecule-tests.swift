@@ -501,6 +501,10 @@ struct DesignSystemMoleculeTests {
         let rest = TranscriberTriggerChromeLogic.interaction(isHovered: false, isOpen: false, isPressed: false,
                                                              isEnabled: true, forced: nil)
         #expect(rest.overlayOpacity == 0)
+        // Open and pressed share a fill, so the edge of an open face is the stronger one.
+        #expect(TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: true) == TranscriberTheme.borderStrong)
+        #expect(TranscriberTriggerChromeLogic.edge(isOpen: false, looksEnabled: true) == TranscriberTheme.surfaceBorder)
+        #expect(TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: false) == TranscriberTheme.listBorder)
         #expect(TranscriberTriggerFace.field.minimumHeight == 28)
         #expect(TranscriberTriggerFace.chip.minimumHeight == 28)
         #expect(TranscriberTriggerFace.bare.minimumHeight == nil)
