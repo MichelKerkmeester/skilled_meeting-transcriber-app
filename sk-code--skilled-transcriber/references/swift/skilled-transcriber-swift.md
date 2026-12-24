@@ -147,4 +147,4 @@ Every Swift file is renamed to kebab-case. The `.swift` ending stays.
 
 ## 8. SHARED SWIFT SURFACE
 
-The generic Swift surface from `075-sk-code-alignment` Track A is the authority for style, quality standards, SwiftUI state, concurrency and the generic Swift checklist. In the Skilled checkout it lives under `.skilled/skills/sk-code/sk-code-skilled/references/swift/` and `.skilled/skills/sk-code/sk-code-skilled/assets/checklists/swift-checklist.md`. When Track A is not present, keep only the local rules above and record the gap.
+The generic Swift surface from `075-sk-code-alignment` Track A is the authority for style, quality standards, SwiftUI state, concurrency and the generic Swift checklist. When 075 Track A is landed in the Skilled checkout it lives under `.skilled/skills/sk-code/sk-code-skilled/references/swift/` and `.skilled/skills/sk-code/sk-code-skilled/assets/checklists/swift-checklist.md`. Today Track A is not landed there, as the 075 spec's Handoff Criteria and Scope Boundary record. When Track A is not present, keep only the local rules above and record the gap.
