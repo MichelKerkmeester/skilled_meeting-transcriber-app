@@ -21,7 +21,7 @@ With the floating indicator, a person sees the marker only when it is idle and n
 
 ## 2. HOW IT WORKS
 
-`ComputerUseCursorOverlay` holds the shared marker. `ComputerUseToolExecutor` calls its `show` method with an element frame or a screenshot coordinate for an element click, a point click, a drag, an element scroll, a pointer move and a text field focus. For the scroll, the pointer move and the focus the marker appears after the action.
+`ComputerUseCursorOverlay` holds the shared marker. `ComputerUseToolExecutor` calls its `show` method with an element frame or a screenshot coordinate for an element click, a point click, a drag, an element scroll, a pointer move, a text field focus and a secondary action. The marker appears before the action for the element click, the point click and the secondary action. For the text field focus it appears before the click into the field. The element scroll and the pointer move show the marker after their action. A drag shows it at the start and at the end.
 
 When the floating indicator is attached, `show` passes the point and label to `showComputerUseCursor`. That method returns without a marker unless the indicator is idle, no cancellation control is active and no Quill answer is open. A computer use run sets a cancellation control, so the stationary transcript and the Stop control remain. With a notch indicator and no cancellation control, it shows the label as the notch status, or "Computer use" when no label came.
 
