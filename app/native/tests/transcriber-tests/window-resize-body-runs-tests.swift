@@ -171,6 +171,58 @@ struct WindowResizeBodyRunsTests {
         }
         try await fixture.expectSendMatchesFreshHost()
     }
+
+    @Test("folder navigation adds no root run for its bar")
+    @MainActor
+    func folderNavigationAddsNoRootRunForBar() async throws {
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        fixture.controller.showMeetingsHome()
+        let chrome = MeetingsListChrome()
+        fixture.hostDashboard(width: 1_400, chrome: chrome)
+        fixture.draw()
+        try await fixture.settle(1_000)
+        fixture.draw()
+        try await fixture.settle(200)
+
+        let initialRuns = PerformanceCounters.value(.dashboardBodyRuns)
+        try #require(initialRuns > 0, "the dashboard root body is not counted")
+        let beforeBar = PerformanceCounters.value(.dashboardBodyRuns)
+        chrome.bar = MeetingsActionBarContent(title: "Invented replacement bar")
+        fixture.draw()
+        try await fixture.settle(200)
+        fixture.draw()
+        #expect(PerformanceCounters.value(.dashboardBodyRuns) == beforeBar,
+                "a bar write ran the dashboard root body")
+        #expect(fixture.sidebarLabel(containing: "Invented replacement bar") != nil,
+                "the replacement bar did not reach the drawing")
+
+        let folderID = try #require(fixture.state.folders.first?.id)
+        // The folder page publishes its bar from onChange and onAppear during this navigation.
+        // The root keeps only its layout read of the navigation state, which can describe it once.
+        let beforeOpen = PerformanceCounters.value(.dashboardBodyRuns)
+        fixture.controller.openFolderBrowser(.folder(folderID))
+        fixture.draw()
+        try await fixture.settle(500)
+        fixture.draw()
+        try await fixture.settle(200)
+        let openRuns = PerformanceCounters.value(.dashboardBodyRuns) - beforeOpen
+        #expect(openRuns <= 1, "opening a folder ran the root body \(openRuns) times")
+        try await fixture.expectWindowMatchesFreshHost()
+
+        fixture.draw()
+        try await fixture.settle(200)
+        let beforeBack = PerformanceCounters.value(.dashboardBodyRuns)
+        fixture.controller.showMeetingsHome()
+        fixture.draw()
+        try await fixture.settle(500)
+        fixture.draw()
+        try await fixture.settle(200)
+        let backRuns = PerformanceCounters.value(.dashboardBodyRuns) - beforeBack
+        #expect(backRuns <= 1, "returning to the list ran the root body \(backRuns) times")
+        try await fixture.expectWindowMatchesFreshHost()
+    }
 }
 
 // MARK: - The fixture
@@ -214,6 +266,12 @@ private struct SidebarNode: Equatable {
 
 /// The sidebar column as one host draws it: its accessibility nodes and its bitmap.
 private struct SidebarColumn {
+    let nodes: [SidebarNode]
+    let bitmap: NSBitmapImageRep
+}
+
+/// The complete content of one hosted window, using the same node value as the column probe.
+private struct WindowSnapshot {
     let nodes: [SidebarNode]
     let bitmap: NSBitmapImageRep
 }
@@ -284,10 +342,17 @@ private final class ResizeBodyFixture {
     /// Hosts the dashboard in a window far outside every screen that is never ordered in. The
     /// door opens the chat panel as a meeting page appears, the same door the screenshot
     /// reference uses. No meetings list mounts before the meeting page, so the door opens there.
-    func hostDashboard(width: CGFloat) {
-        let root = DashboardRootView(appState: state, controller: controller,
-                                     sidebarPresentation: presentation)
-            .environment(\.meetingsListOpenPanel, .chat)
+    func hostDashboard(width: CGFloat, chrome: MeetingsListChrome? = nil) {
+        let dashboard: DashboardRootView
+        if let chrome {
+            dashboard = DashboardRootView(appState: state, controller: controller,
+                                          sidebarPresentation: presentation,
+                                          meetingsChrome: chrome)
+        } else {
+            dashboard = DashboardRootView(appState: state, controller: controller,
+                                          sidebarPresentation: presentation)
+        }
+        let root = dashboard.environment(\.meetingsListOpenPanel, .chat)
         host = NSHostingView(rootView: AnyView(root))
         window = NSWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: contentHeight),
@@ -369,6 +434,31 @@ private final class ResizeBodyFixture {
         return SidebarColumn(nodes: nodes, bitmap: bitmap)
     }
 
+    /// The whole hosting view, with every finite accessibility frame relative to the window.
+    func windowSnapshot(host: NSView, window: NSWindow) -> WindowSnapshot? {
+        NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
+        var nodes: [SidebarNode] = []
+        for element in HostedNode.all(host) {
+            let screen = element.frame
+            guard screen.minX.isFinite, screen.maxX.isFinite,
+                  screen.minY.isFinite, screen.maxY.isFinite else { continue }
+            nodes.append(SidebarNode(label: element.label, identifier: element.identifier,
+                                     frame: windowRelativeFrame(screen, window: window)))
+        }
+        nodes.sort { a, b in
+            if a.frame.minY != b.frame.minY { return a.frame.minY < b.frame.minY }
+            if a.frame.minX != b.frame.minX { return a.frame.minX < b.frame.minX }
+            if (a.identifier ?? "") != (b.identifier ?? "") {
+                return (a.identifier ?? "") < (b.identifier ?? "")
+            }
+            return (a.label ?? "") < (b.label ?? "")
+        }
+        let rect = NSRect(origin: .zero, size: host.bounds.size)
+        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: rect) else { return nil }
+        host.cacheDisplay(in: rect, to: bitmap)
+        return WindowSnapshot(nodes: nodes, bitmap: bitmap)
+    }
+
     /// Two node lists of the sidebar column, equal in label, identifier and frame within half a
     /// point of the window.
     func sidebarNodesEqual(_ a: [SidebarNode], _ b: [SidebarNode]) -> Bool {
@@ -436,6 +526,29 @@ private final class ResizeBodyFixture {
         }
         #expect(nodesEqual, "the hosted sidebar did not draw the nodes a fresh host draws")
         #expect(bitmapEqual, "the hosted sidebar did not draw the bitmap a fresh host draws")
+    }
+
+    /// Compares the complete hosted window with a fresh dashboard of the same state and size.
+    func expectWindowMatchesFreshHost() async throws {
+        let fresh = FreshHost(fixture: self, foldedToRail: presentation.isCollapsed)
+        defer { fresh.close() }
+        let deadline = ContinuousClock.now + .seconds(3)
+        var nodesEqual = false
+        var bitmapEqual = false
+        while true {
+            draw()
+            fresh.draw()
+            if let mine = windowSnapshot(host: host, window: window),
+               let theirs = windowSnapshot(host: fresh.host, window: fresh.window) {
+                nodesEqual = sidebarNodesEqual(mine.nodes, theirs.nodes)
+                bitmapEqual = bitmapsEqual(mine.bitmap, theirs.bitmap)
+            }
+            if nodesEqual && bitmapEqual { return }
+            if ContinuousClock.now >= deadline { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(nodesEqual, "the hosted window did not draw the nodes a fresh host draws")
+        #expect(bitmapEqual, "the hosted window did not draw the bitmap a fresh host draws")
     }
 
     /// The shown composer must draw where a freshly hosted dashboard of this width draws it. The
