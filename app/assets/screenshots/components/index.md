@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 71ec01b77a5d17439b16cb2b8b0fcf4a8ca27989
-tree: that commit as committed, built in the test host with the fixture harness
+Head: c92d2609c5c6179f68ccc7fab1a1d923c1df5db6
+tree: the working tree at e757bf2e for the earlier sets, at aa698627 for the twelve folded chat galleries, and at ad90355a for the markdown response, tool and activity row galleries re-taken after the convention token fix, at d08a30c3 for the page header gallery, and at 1359a8c8 for the sidebar and donut chart galleries, at c4b5f4d1 for the chart, stat strip, list row, notice, action bar and achievement galleries, and at f04ba73a and 251253b6 for the notice, bar chart, calendar heatmap, stat strip and sparkline galleries, and at e5ad959c for the achievement, bar chart, sparkline, stat strip, creation actions, action panel and pop-up button galleries, and at a756756b for the three Today card galleries, then at 0cc609ef for the same three, all drawn in the test host with the fixture harness. On 2026-12-22 all galleries were drawn once more at e46c5208 and compared with the drawing before them: only two moving galleries differ, so none was replaced, and up to ff2447b5 the app sources changed only in the text of a system alert, which no picture shows. Up to 5ac22c32 they changed in the cleanup model list, a licence row and the first launch, which no gallery shows. The settings rows gallery was drawn there again and matches. Up to fce1bf70 they changed in how a downloaded cleanup model is chosen, and the settings rows gallery drawn there differs only in faint shading, and at 9228a3c8 for the page actions gallery
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 124 component galleries, grouped by tier and stored under `dark/`
+pictures: 129 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `TranscriberForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -76,7 +76,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 49 | decision-row | Decision row | `app/design-system/components/decision-row/README.md` | `app/native/sources/native-app/design-system/molecules/decision-row.swift` | [dark](./dark/decision-row.png) |
 | 50 | action-item-row | Action item row | `app/design-system/components/action-item-row/README.md` | `app/native/sources/native-app/design-system/molecules/action-item-row.swift` | [dark](./dark/action-item-row.png) |
 | 51 | transcript-turn | Transcript turn | `app/design-system/components/transcript-turn/README.md` | `app/native/sources/native-app/design-system/molecules/transcript-turn.swift` | [dark](./dark/transcript-turn.png) |
-| 52 | recording-bar | Recording bar | `app/design-system/components/recording-bar/README.md` | `app/native/sources/native-app/design-system/molecules/recording-bar.swift` | [dark](./dark/recording-bar.png) |
+| 52 | recording-bar | Recording bar | `app/design-system/components/recording-bar/README.md` | `app/native/sources/native-app/design-system/organisms/recording-bar.swift` | [dark](./dark/recording-bar.png) |
 | 53 | block-handle | Block handle | `app/design-system/components/block-handle/README.md` | `app/native/sources/native-app/design-system/molecules/block-handle.swift` | [dark](./dark/block-handle.png) |
 | 54 | page-actions | Page actions | `app/design-system/components/page-actions/README.md` | `app/native/sources/native-app/design-system/molecules/page-actions.swift` | [dark](./dark/page-actions.png) |
 | 55 | stat-strip | Stat strip | `app/design-system/components/stat-strip/README.md` | `app/native/sources/native-app/design-system/molecules/stat-strip.swift` | [dark](./dark/stat-strip.png) |
@@ -101,6 +101,11 @@ The component manifest in `app/design-system/components.json` names each compone
 | 74 | tool | Tool | `app/design-system/components/tool/README.md` | `app/native/sources/native-app/design-system/molecules/tool.swift` | [dark](./dark/tool.png) |
 | 75 | markdown-box | Markdown box | `app/design-system/components/markdown-box/README.md` | `app/native/sources/native-app/design-system/organisms/markdown-layout.swift` | [dark](./dark/markdown-box.png) |
 | 76 | markdown-response | Markdown response | `app/design-system/components/markdown-response/README.md` | `app/native/sources/native-app/design-system/organisms/markdown-response.swift` | [dark](./dark/markdown-response.png) |
+| 77 | sparkline | Sparkline | `app/design-system/components/sparkline/README.md` | `app/native/sources/native-app/design-system/molecules/sparkline.swift` | [dark](./dark/sparkline.png) |
+| 78 | achievement-badge | Achievement badge | `app/design-system/components/achievement-badge/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-badge.png) |
+| 79 | achievement-card | Achievement card | `app/design-system/components/achievement-card/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-card.png) |
+| 80 | achievement-gallery | Achievement gallery | `app/design-system/components/achievement-gallery/README.md` | `app/native/sources/native-app/design-system/organisms/achievement-card.swift` | [dark](./dark/achievement-gallery.png) |
+| 81 | settings-form-skeleton | Settings form skeleton | `app/design-system/components/settings-form-skeleton/README.md` | `app/native/sources/native-app/design-system/organisms/setting-row.swift` | [dark](./dark/settings-form-skeleton.png) |
 
 ## Tier 2
 
@@ -130,6 +135,9 @@ The component manifest in `app/design-system/components.json` names each compone
 | 22 | notch-instruction | Notch instruction | `app/design-system/components/notch-instruction/README.md` | `app/native/sources/native-app/design-system/organisms/notch-instruction.swift` | [dark](./dark/notch-instruction.png) |
 | 23 | quill-answer-panel | Quill answer panel | `app/design-system/components/quill-answer-panel/README.md` | `app/native/sources/native-app/design-system/organisms/quill-answer-panel.swift` | [dark](./dark/quill-answer-panel.png) |
 | 24 | recording-indicator-style-picker | Recording indicator style picker | `app/design-system/components/recording-indicator-style-picker/README.md` | `app/native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | [dark](./dark/recording-indicator-style-picker.png) |
+| 25 | donut-chart | Donut chart | `app/design-system/components/donut-chart/README.md` | `app/native/sources/native-app/design-system/organisms/donut-chart.swift` | [dark](./dark/donut-chart.png) |
+| 26 | meeting-model-control | Meeting model control | `app/design-system/components/meeting-model-control/README.md` | `app/native/sources/native-app/design-system/organisms/meeting-model-control.swift` | [dark](./dark/meeting-model-control.png) |
+| 27 | bluetooth-audio-panel | Bluetooth audio panel | `app/design-system/components/bluetooth-audio-panel/README.md` | `app/native/sources/native-app/design-system/organisms/bluetooth-audio-panel.swift` | [dark](./dark/bluetooth-audio-panel.png) |
 
 ## Extra galleries
 
@@ -146,8 +154,6 @@ Shared sheets and earlier renders kept as extras.
 | form-parts | [dark](./dark/form-parts.png) |
 | keyed-segments | [dark](./dark/keyed-segments.png) |
 | live-transcript-bubbles | [dark](./dark/live-transcript-bubbles.png) |
-| meeting-discard-sheet | [dark](./dark/meeting-discard-sheet.png) |
-| meeting-discard-sheet-processing | [dark](./dark/meeting-discard-sheet-processing.png) |
 | meeting-row | [dark](./dark/meeting-row.png) |
 | new-feature-badges | [dark](./dark/new-feature-badges.png) |
 | page-header | [dark](./dark/page-header.png) |
@@ -159,5 +165,4 @@ Shared sheets and earlier renders kept as extras.
 | today-card-action-rows-hover | [dark](./dark/today-card-action-rows-hover.png) |
 | today-card-action-rows-pressed | [dark](./dark/today-card-action-rows-pressed.png) |
 | today-card-action-rows-rest | [dark](./dark/today-card-action-rows-rest.png) |
-| today-card-stop-warning | [dark](./dark/today-card-stop-warning.png) |
 | transcript-bubbles | [dark](./dark/transcript-bubbles.png) |
