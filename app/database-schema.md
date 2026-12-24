@@ -152,8 +152,8 @@ delta. Row IDs stay in memory; the pending total survives history deletion.
 ### Credentials outside SQLite
 
 `ConfigStore` retains hydrated provider credentials in memory but serializes empty
-credential fields to `config.json`. OpenAI, Anthropic, custom API keys, custom
-credential commands and request headers share a typed Keychain item. ChatGPT
+credential fields to `config.json`. OpenAI, Anthropic, Mistral, custom API keys,
+custom credential commands and request headers share a typed Keychain item. ChatGPT
 OAuth and Google Calendar OAuth use separate items. A stored OpenRouter
 credential from an earlier version is removed on load. The service namespace
 is derived from the standardized application-support directory, separating stable
