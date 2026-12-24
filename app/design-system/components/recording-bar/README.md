@@ -1,6 +1,6 @@
 #### Recording bar
 
-The live recording state row of the meeting page: the recording dot, state word, elapsed timer, capture mode, the sound the meeting records, and the Mark, Pause and Stop controls. Tier 1, a single molecule built from the shared buttons and icons. Follows Untitled UI's button and badge patterns.
+The live recording state row of the meeting page: the recording dot, state word, elapsed timer, capture mode, the sound the meeting records, and the Mark, Pause and Stop controls. Tier 1, a single organism built from the shared buttons and icons. Follows Untitled UI's button and badge patterns.
 
 **Anatomy.** A 7 point recording dot, `Recording` or `Paused` in the state ink, the tabular elapsed timer, a 16 point divider, the capture mode as a chip with its glyph and a caret, the wave and the trailing Mark, Pause or Resume and Stop buttons. `TranscriberRecordingBarLogic` owns the words. `RecordingLevelHistory` keeps the last levels, ten a second, and says when it has been quiet for ten seconds. A level is the louder of the microphone and the call audio in a Live meeting and the microphone alone in person, both measured as the root mean square in decibels against full scale.
 
