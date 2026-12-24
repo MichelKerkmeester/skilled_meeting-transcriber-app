@@ -903,8 +903,7 @@ enum AboutVersionLogic {
             return AboutVersionBlock(title: "Skilled Transcriber is up to date", installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false, systemImage: "checkmark.circle")
         case .checking:
-            return AboutVersionBlock(title: "Checking for updates", installedLine: installed,
-                                     message: "Looking for the latest version.",
+            return AboutVersionBlock(title: "Checking for updates", installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false,
                                      systemImage: "arrow.triangle.2.circlepath")
         case .busy(let message):

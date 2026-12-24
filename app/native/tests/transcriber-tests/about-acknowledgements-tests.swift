@@ -521,6 +521,9 @@ struct AboutNoticesViewTests {
         let checking = AboutVersionLogic.block(installedVersion: "0.2.0", status: .checking)
         #expect(!AboutView.versionLine(checking).contains("appcast"))
         #expect(AboutView.versionLine(checking).hasSuffix("· 0.2.0"))
+        // The title already says it is looking, so no sentence repeats it.
+        #expect(checking.message == nil)
+        #expect(AboutView.reasonLine(checking) == nil)
         // The reason takes its own one line and the installed version keeps the line under the
         // title, so two update states never jump the cards below by more than one line.
         let failed = AboutVersionLogic.block(installedVersion: "0.2.0", status: .failed(message: "The feed could not be read."))
