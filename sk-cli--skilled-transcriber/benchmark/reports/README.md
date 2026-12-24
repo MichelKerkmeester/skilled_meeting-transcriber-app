@@ -17,7 +17,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Each row below is one run folder. Add a row by hand when a run folder lands, newest first.
+Each row below is one run folder. `record-playbook-run.cjs` appends the row itself when it writes a run folder. Add a row by hand only for a run folder the recorder did not write, newest first.
 
 ---
 
