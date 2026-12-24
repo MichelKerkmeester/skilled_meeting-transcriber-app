@@ -163,7 +163,7 @@ The script writes `<scratch>/generated/<id>.md` and `<id>.json` (template, folde
 | `--list` | Nothing | Prints target count and Daily/Meeting split; `--print-ids` prints IDs only |
 | `--generate --out-dir DIR` | `<DIR>/generated/<id>.md` and `.json` | Never prints meeting content; skips existing files unless `--force`; refuses written notes |
 | `--validate --out-dir DIR` | Nothing | Checks required headings, order, failure markers and minimum length |
-| `--apply-notes --out-dir DIR` | Notes via `transcriber-cli update-notes` and per-meeting backups | `--dry-run` previews; read-back and transcript hash checked |
+| `--apply-notes --out-dir DIR` | Notes via `transcriber-cli meetings update-notes` and per-meeting backups | `--dry-run` previews; read-back and transcript hash checked |
 | `--apply-templates` | Closed-app DB transaction and database backup | Refuses while Skilled Transcriber runs; `--dry-run` counts rows; checks integrity |
 
 `--ids` narrows every mode, `--apply-templates` included, and an id that is no target stops the run before it changes anything. `--exclude` wins over `--ids`. `--batch-index` and `--batch-count` only work together.
