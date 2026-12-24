@@ -47,6 +47,7 @@ Distilled from `references/code-conventions.md` lines 213-252 at commit `2a15bfa
 - Python files open with a shebang and encoding line when present, then three `#` lines: `# ` plus 63 `─` characters, `# MODULE: <Name>` and the same rule line. The name is the stem in title case, such as `Build Native App`.
 - A Python docstring does not apply. Do not add or edit one.
 - Shell files open with line 1 unchanged, then three `#` lines: the rule line, `# COMPONENT: <NAME IN CAPITALS>` and the rule line. The header is lines 2 to 4.
+- A shell script carries exactly one `# SPDX-License-Identifier: Apache-2.0` line directly under the three-line header. Every script in `scripts/` and `app/scripts/` keeps that line today.
 - The checker enforces only a non-empty name after the prefix, so the exceptions below are convention, not checked rule.
 - A shell test script may move TEST to the end of the name or shorten the stem: `APP INSTALL TEST` for `test_app_install.sh`, `UPDATE FEED PUBLICATION TEST` for `test_update_feed_publication.sh` and `DEV SEED TEST` for `test_dev_seed_from_prod.sh`.
 - A shell wrapper may carry a descriptive name: `APP WRAPPER` for `app.sh` and `TRANSCRIBER SPM CACHE` for `spm_cache.sh`.
@@ -72,5 +73,5 @@ python3 -I -m unittest discover -s scripts/checks -p "test_*.py"
 ```
 
 - `bash -n` and `shellcheck` print no output when they pass.
-- `convention_check.py` ends with `violations=<n>`. The checker reads only the header of a shell file.
+- `convention_check.py` ends with `violations=<n>`. The checker checks the header and the SPDX-License-Identifier line of a shell file and none of the comment rules. A shell file without exactly one expected SPDX line fails with spdx-missing.
 - The conversion unit tests end with `OK`.
