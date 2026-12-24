@@ -85,7 +85,7 @@ App Formatting suggestion dismissal uses the bundle-local UserDefaults array
 `dictationFormatting.dismissedSuggestions`, containing application bundle IDs.
 Missing means none dismissed. This presentation preference does not alter usage
 records or formatting rules and is not synced, exported or sent to telemetry.
-Dismissed apps remain available through Add App.
+Dismissed apps remain available through Add app.
 
 ### Analytics preference outside SQLite
 
