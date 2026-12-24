@@ -657,8 +657,8 @@ is a `.transcriber(.tinted, shape: .capsule)` button when on and `.quiet` when o
 card takes `transcriberCard(inset:)`: a `backgroundRaised` fill, `cornerMedium` and a
 `surfaceBorder` hairline.
 
-Spacing sits on the scale 2, 4, 6, 8, 12, 16, 20, 24 and 32pt (`spacing4` to
-`spacing32`, with `spacing6`). Opacities come from one set: `opacityFaint` 0.05,
+Spacing sits on the scale 2, 4, 6, 8, 12, 16, 20, 24 and 32pt (`spacing2` to
+`spacing32`). Opacities come from one set: `opacityFaint` 0.05,
 `opacitySubtle` 0.10, `opacityLight` 0.20, `opacityMedium` 0.40, `opacityStrong`
 0.60 and `opacityHeavy` 0.80. The accent and destructive tints keep their own
 roles, and a data scale such as the Insights heatmap keeps its own ramp.
