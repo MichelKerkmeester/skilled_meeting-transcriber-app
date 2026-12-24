@@ -54,7 +54,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 27 | slider | Slider | `app/design-system/components/slider/README.md` | `app/native/sources/native-app/design-system/molecules/slider.swift` | [dark](./dark/slider.png) |
 | 28 | sort-chip | Sort chip | `app/design-system/components/sort-chip/README.md` | `app/native/sources/native-app/design-system/organisms/sort-chip.swift` | [dark](./dark/sort-chip.png) |
 | 29 | folder-tile | Folder tile | `app/design-system/components/folder-tile/README.md` | `app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/folder-tile.png) |
-| 30 | path-bar | Path bar | `app/design-system/components/path-bar/README.md` | `app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/path-bar.png) |
+| 30 | path-bar | Path bar | `app/design-system/components/path-bar/README.md` | `app/native/sources/native-app/design-system/organisms/path-bar.swift` | [dark](./dark/path-bar.png) |
 | 31 | avatar-stack | Avatar stack | `app/design-system/components/avatar-stack/README.md` | `app/native/sources/native-app/design-system/organisms/person-card.swift` | [dark](./dark/avatar-stack.png) |
 | 32 | pop-up-button | Pop-up button | `app/design-system/components/pop-up-button/README.md` | `app/native/sources/native-app/design-system/organisms/menu-panel.swift` | [dark](./dark/pop-up-button.png) |
 | 33 | overlay-dismiss-layer | Overlay dismiss layer | `app/design-system/components/overlay-dismiss-layer/README.md` | `app/native/sources/native-app/design-system/molecules/overlay-dismiss-layer.swift` | [dark](./dark/overlay-dismiss-layer.png) |
