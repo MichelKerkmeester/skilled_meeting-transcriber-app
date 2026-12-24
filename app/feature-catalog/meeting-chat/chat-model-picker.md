@@ -30,7 +30,7 @@ A chat's settings are a `MeetingChatSettings` record in the session's JSON body,
 
 The chat settings panel docks at the trailing edge of the chat window when the window is at least 988 points wide (268 history + 420 conversation minimum + 300 inspector), and overlays the conversation in the floating panel or a narrower window. It holds the model, the thinking level, a creativity slider, standing instructions, the meeting context, the "Search saved meetings" switch, Reset and "Use for new chats". The editor shows inherited instructions. Clearing them keeps this chat free of instructions until Reset. It shows "Files are read when attached. Meeting content goes only to the selected model. Web search is off." Escape closes the panel after find and before the window.
 
-Creativity sets the request temperature only where `ChatCreativityPolicy` allows it: Anthropic, OpenRouter, Ollama, LM Studio, a custom endpoint and OpenAI models without reasoning. Claude Code, ChatGPT and Gemma on this Mac show the slider off with the reason. Instructions follow the fixed source rules in the system prompt and never reach a title or a summary request.
+Creativity sets the request temperature only where `ChatCreativityPolicy` allows it: Anthropic, Ollama, LM Studio, a custom endpoint and OpenAI models without reasoning. Claude Code, ChatGPT and Gemma on this Mac show the slider off with the reason. Instructions follow the fixed source rules in the system prompt and never reach a title or a summary request.
 
 ---
 
