@@ -42,7 +42,7 @@ Signed-off-by: Your Name <your-email@example.com>
 
 A DCO sign-off is different from a cryptographic Git commit signature. Every non-merge commit in a pull request must contain a valid `Signed-off-by` trailer. The contributor who authored a commit must provide its sign-off. Maintainers will not sign on another contributor's behalf or override a missing sign-off.
 
-This requirement applies to every pull request merged after adoption of this policy, including pull requests that were already open when the policy was adopted. If an existing pull request contains unsigned commits, amend or rebase those commits with `--signoff`, or follow the individual remediation instructions reported by the DCO check.
+This requirement applies to every pull request merged after adoption of this policy, including pull requests that were already open when the policy was adopted. If an existing pull request contains unsigned commits, amend or rebase those commits with `--signoff`, or follow the individual remediation instructions reported by the maintainers.
 
 ---
 
@@ -66,7 +66,7 @@ If you used an AI coding tool or agent, you remain responsible for every contrib
 
 ### Checks
 
-CI runs the conversion checker tests, the convention check and the README screenshot check, which verifies that the README screenshots match the screenshot library. The Swift test shards run only in the local Mac gate. A DCO check verifies the `Signed-off-by` trailer on every non-merge commit. The local app gate runs on a Mac through `bash scripts/app.sh build` from the repository root.
+CI runs the conversion checker tests, the convention check and the README screenshot check, which verifies that the README screenshots match the screenshot library. The Swift test shards run only in the local Mac gate. The local app gate runs on a Mac through `bash scripts/app.sh build` from the repository root.
 
 ### What Reviewers Look For
 
