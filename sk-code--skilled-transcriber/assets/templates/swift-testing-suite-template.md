@@ -44,7 +44,13 @@ import Testing
 struct <FeatureName>Tests {
     @Test("<behaviour sentence>")
     func <behaviourName>() throws {
-        // Each suite defines its own Fixture type nested in the suite. The one shared Fixture is the file-scope class in screenshot-reference-render-tests.swift, which the *-state-shots.swift and *-render-shots.swift catalogs read through ScreenshotReferenceRenderTests.Shot.
+        // Most suites build their values inline and declare no Fixture type. The suites
+        // that declare one nest it in the suite, and cleanup-v2-tests.swift keeps its one
+        // local to a @Test function inside the suite. The one shared Fixture is the
+        // file-scope class in screenshot-reference-render-tests.swift, which the
+        // *-state-shots.swift and *-render-shots.swift catalogs read through
+        // ScreenshotReferenceRenderTests.Shot. A few further suites keep fixture state in
+        // a holder named Harness or Sample instead.
         let fixture = try <Fixture>.make()
         let value = try #require(fixture.<entry>)
         #expect(value == "<expected>")
