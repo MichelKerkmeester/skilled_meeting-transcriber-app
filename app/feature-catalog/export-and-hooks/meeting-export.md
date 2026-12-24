@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Export menu on a meeting writes its notes, transcript or full record to a Markdown or PDF file.
 
-"Export" sits in the Command-K panel of an open meeting, with Command-E. Its page offers the current document under a "Notes" or "Transcript" header as "Export notes as PDF" and "Export notes as Markdown" or "Export transcript as PDF" and "Export transcript as Markdown", plus "Export full meeting as PDF" and "Export full meeting as Markdown" under a "Full meeting" header. It is disabled while the notes or the transcript are being edited. The compact quick notes header keeps an "Export" menu with the same items.
+"Export" sits in the Command-K panel of an open meeting, with Command-E. Its page offers the current document under a "Notes" or "Transcript" header as "Export notes as PDF" and "Export notes as Markdown" or "Export transcript as PDF" and "Export transcript as Markdown", plus "Export full meeting as PDF" and "Export full meeting as Markdown" under a "Full meeting" header. It is disabled while the transcript is being edited. The compact quick notes header keeps an "Export" menu with the same items.
 
 ---
 
