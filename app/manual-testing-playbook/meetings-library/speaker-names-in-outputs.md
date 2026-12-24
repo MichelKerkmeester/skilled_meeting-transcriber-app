@@ -41,7 +41,7 @@ Preconditions:
 5. Press Command-E, choose **Export transcript as Markdown** and click Save.
 6. Press Command-K, choose **Regenerate with** and then the item that begins **Use Settings**.
 7. Click **Notes** and read the summary that replaced the earlier notes.
-8. Click **Chat** in the sidebar, click the button whose help text reads **Attach a meeting with @** and click the row of the fixture meeting in the list.
+8. Click **Chat** in the sidebar, click the plus button at the composer, whose help reads **More chat options**, and choose **@ Attach a meeting…**, or type @ in the composer, then click the row of the fixture meeting in the list headed **Attach a meeting**.
 9. Type `What did the two speakers agree on?` and press Command-Return.
 10. Open the source list under the answer and read a passage preview.
 
