@@ -96,7 +96,7 @@ scripts/checks/check_notes_page.sh 50 20000 1000
 
 The last line is `cases=<n> failed=<n> steps=<n> exact=<n>/<n> seeds_failed=<n> slow=<n> slash_menus=<n>`.
 
-The arguments are the number of seeds, the steps for each seed and the first seed. Without them it runs 60 seeds of 80 steps, the same set the app tests run. It compiles `notes-block-document.swift`, `notes-block-interactions.swift` and `notes-block-page.swift` with `notes-page-run.swift` and `notes-page-cases.swift` in a temporary folder, so it needs no app build, no package and no window. A failure prints its seed, its step, the notes before the step and what they became. A command that never ran fails the check as well, and so does a key or a Duplicate that takes more than 50 milliseconds in 300 lines kept as their source. A pass covers the page alone. The text view and its menus are checked by the app tests.
+The arguments are the number of seeds, the steps for each seed and the first seed. Without them it runs 60 seeds of 80 steps from first seed 1. The app tests run the same 60 seeds from the same first seed with 120 steps per seed, because at 80 steps the default seeds never apply a strikethrough mark. It compiles `notes-block-document.swift`, `notes-block-interactions.swift` and `notes-block-page.swift` with `notes-page-run.swift` and `notes-page-cases.swift` in a temporary folder, so it needs no app build, no package and no window. A failure prints its seed, its step, the notes before the step and what they became. A command that never ran fails the check as well, and so does a key or a Duplicate that takes more than 50 milliseconds in 300 lines kept as their source. A pass covers the page alone. The text view and its menus are checked by the app tests.
 
 ---
 
