@@ -229,7 +229,7 @@ enum FoundationStateShots {
                                   subtitle: "Changes the name in every list", highlightsQuery: true),
                 TranscriberAction(id: "model", title: "Recommended model", symbol: "sparkles",
                                   badges: [TranscriberActionBadge(text: "On this Mac")], highlightsQuery: true),
-                TranscriberAction(id: "person", title: "Meeting in person", symbol: "person.2", isChosen: true, mark: .on, highlightsQuery: true),
+                TranscriberAction(id: "person", title: MeetingCaptureModeControl.inPersonLabel, symbol: "person.2", isChosen: true, mark: .on, highlightsQuery: true),
             ]),
             TranscriberActionSection(id: "library", title: "Library", actions: [
                 TranscriberAction(id: "import", title: "Import a recording…", symbol: "square.and.arrow.down", isEnabled: false,
