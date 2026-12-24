@@ -63,14 +63,14 @@ struct TranscriberBridgeDeviceIdentityTests {
         return record
     }
 
-    @Test("The pairing waiting line counts down and offers a retry once setup expires")
+    @Test("The pairing waiting line counts down and then only says that setup expired")
     func pairingWaitingStatus() {
         #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 0) == "Waiting for iPhone or iPad… 60s")
         #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 45) == "Waiting for iPhone or iPad… 15s")
         #expect(!IPhoneBridgeWaitingLogic.isExpired(elapsed: 59))
         #expect(IPhoneBridgeWaitingLogic.isExpired(elapsed: 60))
         #expect(IPhoneBridgeWaitingLogic.remainingSeconds(elapsed: 75) == 0)
-        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60).contains("Try again"))
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60) == "Setup expired.")
     }
 
     @Test("An expired code is covered and the link button says Copied for two seconds")

@@ -183,8 +183,9 @@ enum ICloudSyncQRCodePresentationPolicy {
 }
 
 // MARK: - 13b. PAIRING WAIT STATUS
-/// The waiting line of the pairing sheet is a timed status: it counts down and offers a retry once
-/// setup expires instead of spinning forever.
+/// The waiting line of the pairing sheet is a timed status: it counts down and says when setup has
+/// expired instead of spinning forever. The way to retry stands on the covered code, so the line does
+/// not repeat it.
 enum IPhoneBridgeWaitingLogic {
     static let timeoutSeconds = 60
 
@@ -197,7 +198,7 @@ enum IPhoneBridgeWaitingLogic {
     }
 
     static func statusText(elapsed: Int) -> String {
-        if isExpired(elapsed: elapsed) { return "Setup expired. Try again to connect your device." }
+        if isExpired(elapsed: elapsed) { return "Setup expired." }
         return "Waiting for iPhone or iPad… \(remainingSeconds(elapsed: elapsed))s"
     }
 }
