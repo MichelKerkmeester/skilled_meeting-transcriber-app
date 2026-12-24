@@ -21,7 +21,7 @@ Open this when a change alters behaviour or documentation and must leave the cat
 
 ### Purpose
 
-State what every change owes the docs: one catalog entry with anchored source and symbol, one playbook scenario per entry, a changelog bullet in both changelog folders, the screenshot index, README alignment, the four checkers and the land `DOCS` line.
+State what every change owes the docs: one catalog entry with anchored source and symbol, one playbook scenario per entry, a changelog bullet in both changelog folders, the screenshot index, README alignment, the four land checkers and the land `DOCS` line.
 
 ### When to Use
 
@@ -71,7 +71,7 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ## 5. CHECKERS AND THE DOCS LINE
 
-The four checkers run from the repository root with `python3 -I`:
+The four land checkers run from the repository root with `python3 -I`:
 
 ```bash
 python3 -I scripts/checks/convention_check.py app
@@ -82,5 +82,5 @@ python3 -I scripts/checks/check_readme_images.py --root .
 
 - `convention_check.py` ends with `violations=<n>`. `check_catalog_anchors.py` ends with `entries=<n> anchors=<n> violations=<n>`. `check_playbook_scenarios.py` ends with `scenarios=<n> entries=<n> violations=<n>`. `check_readme_images.py` prints `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` and then `RESULT: PASS` or `RESULT: FAIL`.
 - `DOCS` is a line in the land note that names one doc path per line, or `DOCS none <reason>`. Every path it names must be touched by the change. The retired `node-check.sh` checked that in its `check_change_set` function.
-- The 059 loop and its `node-check.sh` are retired records kept for history: the script carries a RETIRED header dated 2026-12-18, and ADR-003 in the 059 decision record states that nothing may present them as runnable. The checks that run today are the four `scripts/checks/` checkers listed above and the packet `done-check.sh` scripts.
+- The 059 loop and its `node-check.sh` are retired records kept for history: the script carries a RETIRED header dated 2026-12-18, and ADR-003 in the 059 decision record states that nothing may present them as runnable. A land runs the four checkers listed above (`references/verification.md` section 3) and the packet `done-check.sh` scripts. `scripts/checks/` also holds `check_notice_lines.py` and the shell checker `scripts/checks/check_notes_page.sh`. `scripts/check_licenses.sh` runs `check_notice_lines.py` as `python3 -I scripts/checks/check_notice_lines.py --root .`.
 - The retired `check_change_set` also required a changelog bullet under `changelog/` or `app/changelog/`, catalog and playbook updates when `app/.../sources/` changes, and root catalog and playbook updates when a root script other than `scripts/fork.sh` changed. `scripts/fork.sh` no longer exists, which is one reason the check is retired.
