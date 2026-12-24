@@ -43,10 +43,10 @@ struct MeetingsNextMeeting: Equatable {
     let expandsFinished: Bool
 }
 
-/// What a meeting row draws of its people: every face its list allows, one circle with the face or
-/// the count, or none.
+/// What a meeting row draws of its people: every face its list allows, one face with the count of
+/// the others, one circle with the face or the count, or none.
 enum MeetingRowFaces: Equatable {
-    case full, one, none
+    case full, faceAndCount, one, none
 }
 
 /// What Return or Space does with the selected stop of the list.
@@ -378,11 +378,14 @@ enum MeetingsListLogic {
         !(titleIsCut && previewNamesPeople)
     }
 
-    /// The faces give way in steps: down to one circle where that leaves the title whole, and away
-    /// only where the title would still be cut beside it.
-    static func rowFaces(titleIsCut: Bool, cutBesideOneFace: @autoclosure () -> Bool,
+    /// The faces give way in steps: to one face with the count, then to one circle, each where it
+    /// leaves the title whole, and away only where the title would still be cut beside the circle.
+    /// A row that has no face with a count to offer counts that step as cutting.
+    static func rowFaces(titleIsCut: Bool, cutBesideFaceAndCount: @autoclosure () -> Bool = true,
+                         cutBesideOneFace: @autoclosure () -> Bool,
                          previewNamesPeople: Bool) -> MeetingRowFaces {
         if keepsFaces(titleIsCut: titleIsCut, previewNamesPeople: previewNamesPeople) { return .full }
+        if keepsFaces(titleIsCut: cutBesideFaceAndCount(), previewNamesPeople: previewNamesPeople) { return .faceAndCount }
         return keepsFaces(titleIsCut: cutBesideOneFace(), previewNamesPeople: previewNamesPeople) ? .one : .none
     }
 
@@ -420,9 +423,10 @@ enum MeetingsListLogic {
     /// The room beside a meeting row's glyph, with the sizes the row draws itself with, so the title
     /// and the words of the second line are measured against one row. `rowWidth` is in points as
     /// drawn. A badge on the second line lets the words reach up to the end, so no spring stands there.
+    /// A `faceLimit` of 1 is one circle, unless `faceAndCount` asks for one face beside the count.
     @MainActor
     static func meetingRowRoom(rowWidth: CGFloat, accessories: [TranscriberListAccessory], people: Int,
-                               faceLimit: Int?, badgeOnSecondLine: Bool,
+                               faceLimit: Int?, badgeOnSecondLine: Bool, faceAndCount: Bool = false,
                                beforeWords: CGFloat = 0) -> (room: CGFloat, roomWithoutFaces: CGFloat) {
         let end = accessories.compactMap { accessory -> CGFloat? in
             switch accessory {
@@ -432,8 +436,9 @@ enum MeetingsListLogic {
             default: return nil
             }
         }
-        // A stack narrowed to one face draws a single circle, whoever else took part.
-        let faces = faceLimit == 1 ? (people > 0 ? rem(TranscriberBrowserMetrics.avatar) : 0)
+        // A stack narrowed to one circle draws only that, whoever else took part.
+        let faces = faceAndCount ? rem(facesWidth(people: people, limit: 1))
+            : faceLimit == 1 ? (people > 0 ? rem(TranscriberBrowserMetrics.avatar) : 0)
             : rem(facesWidth(people: people, limit: faceLimit ?? TranscriberBrowserMetrics.avatarLimit))
         return secondLineRoom(
             rowWidth: rowWidth, inset: rem(TranscriberListMetrics.rowInset),
@@ -445,11 +450,13 @@ enum MeetingsListLogic {
     /// Whether a meeting's title would be cut beside everything else its row draws.
     @MainActor
     static func cutsTitle(_ title: String, rowWidth: CGFloat, accessories: [TranscriberListAccessory],
-                          people: Int, faceLimit: Int?, badgeOnSecondLine: Bool = false) -> Bool {
+                          people: Int, faceLimit: Int?, badgeOnSecondLine: Bool = false,
+                          faceAndCount: Bool = false) -> Bool {
         let font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberListMetrics.titleSize), weight: .medium)
         let width = ceil((title as NSString).size(withAttributes: [.font: font]).width)
         return width > meetingRowRoom(rowWidth: rowWidth, accessories: accessories, people: people,
-                                      faceLimit: faceLimit, badgeOnSecondLine: badgeOnSecondLine).room + 0.5
+                                      faceLimit: faceLimit, badgeOnSecondLine: badgeOnSecondLine,
+                                      faceAndCount: faceAndCount).room + 0.5
     }
 
     /// A folder path, outermost name first, cut from its front until it fits `room`, as

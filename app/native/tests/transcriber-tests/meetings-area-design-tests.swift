@@ -751,7 +751,7 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsListLogic.facesWidth(people: 5, limit: 3) == 84)
     }
 
-    @Test("At the Columns list width of a 1120 window the faces narrow to one before the title is cut")
+    @Test("At the Columns list width of a 1120 window the faces narrow to one and the count before the title is cut")
     func facesNarrowInTheColumnsListAt1120() {
         // The window less the sidebar and its line.
         let panes = MeetingsPaneWidths.resolve(pane: 1_120 - DashboardWindowLayout.sidebarWidth - 1)
@@ -763,11 +763,15 @@ struct MeetingsAreaDesignTests {
         let title = "Zorvane quarterly planning"
         let cut = MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3, faceLimit: faces)
         #expect(cut)
-        // Beside one circle the title stands whole, so the count of the people stays on the row.
+        // One face and the count of two more take less, and leave the title whole.
+        let cutBesideFaceAndCount = MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3,
+                                                                faceLimit: faces, faceAndCount: true)
+        #expect(!cutBesideFaceAndCount)
         let cutBesideOne = MeetingsListLogic.cutsTitle(title, rowWidth: row, accessories: columns, people: 3, faceLimit: 1)
         #expect(!cutBesideOne)
-        #expect(MeetingsListLogic.rowFaces(titleIsCut: cut, cutBesideOneFace: cutBesideOne,
-                                           previewNamesPeople: true) == .one)
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: cut, cutBesideFaceAndCount: cutBesideFaceAndCount,
+                                           cutBesideOneFace: cutBesideOne,
+                                           previewNamesPeople: true) == .faceAndCount)
     }
 
     @Test("The person and the place shorten before the sort loses its name")
@@ -1222,6 +1226,24 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches { page.chrome.bar?.primaryEnabled == false })
         #expect(page.chrome.bar?.primaryLabel == "Open meeting")
         #expect(page.chrome.bar?.secondaryEnabled == false)
+    }
+
+    @Test("In the Columns list of a 1120 window a row of three people draws a face and the count of two more")
+    func aFaceAndTheCountInTheColumnsListAt1120() async throws {
+        let page = try MeetingsListPage(width: rem(1_120 - DashboardWindowLayout.sidebarWidth - 1), view: .columns)
+        defer { page.close() }
+        let start = Date().addingTimeInterval(-86_400)
+        let id = try page.store.insertMeeting(
+            title: "Zorvane quarterly planning", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_500), rawTranscript: "", formattedNotes: "", micAudioPath: nil,
+            systemAudioPath: nil)
+        for name in ["Avery Quinn", "Jordan Vale", "Sam Ortega"] {
+            let address = name.lowercased().replacingOccurrences(of: " ", with: ".") + "@example.com"
+            try page.store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+                participantIdentifier: "email:\(address)", displayName: name, emailAddress: address))
+        }
+        page.controller.syncAppState()
+        #expect(await page.reaches { page.probe.nodes.contains { $0.label == "2 more people" } })
     }
 
     /// The cue is hidden from VoiceOver, so no rendered node names it and this reads the source.

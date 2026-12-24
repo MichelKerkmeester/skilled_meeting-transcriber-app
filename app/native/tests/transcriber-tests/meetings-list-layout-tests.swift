@@ -1337,6 +1337,13 @@ struct MeetingsShortPageTests {
         #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideOneFace: true, previewNamesPeople: true) == MeetingRowFaces.none)
         // Without a preview to name them, the people stay on the row in full.
         #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideOneFace: true, previewNamesPeople: false) == .full)
+        // A face with the count comes before the lone circle, wherever it leaves the title whole.
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideFaceAndCount: false, cutBesideOneFace: false,
+                                           previewNamesPeople: true) == .faceAndCount)
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: true, cutBesideFaceAndCount: true, cutBesideOneFace: false,
+                                           previewNamesPeople: true) == .one)
+        #expect(MeetingsListLogic.rowFaces(titleIsCut: false, cutBesideFaceAndCount: false, cutBesideOneFace: false,
+                                           previewNamesPeople: true) == .full)
     }
 
     @Test("A start reads Starting before its id is published, and an older stopped recording stays Interrupted")

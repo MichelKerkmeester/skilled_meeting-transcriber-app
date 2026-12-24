@@ -3404,6 +3404,7 @@ private extension MeetingsView {
                                                           faceLimit: faceLimit, listWidth: listWidth,
                                                           badgeOnSecondLine: badge != nil))
         var showsFaces = true
+        var faceAndCount = false
         // A path too wide for the line loses its front, never the folder the meeting stands in.
         if !compact, folderNames.count > 1 {
             let room = secondLineRoom(badge: badge?.text, accessories: shown, people: links.count,
@@ -3421,24 +3422,31 @@ private extension MeetingsView {
         }
         // Last, a title that would be cut takes room from the faces, where the preview names the people.
         if showsFaces, !compact, !links.isEmpty {
-            func cuts(beside limit: Int?) -> Bool {
+            func cuts(beside limit: Int?, faceAndCount: Bool = false) -> Bool {
                 rowCrowdsTitle(meeting.title, accessories: shown, people: links.count, faceLimit: limit,
-                               listWidth: listWidth, badgeOnSecondLine: badge != nil)
+                               listWidth: listWidth, badgeOnSecondLine: badge != nil, faceAndCount: faceAndCount)
             }
+            // A face beside the count stands between the full stack and the lone circle. Tight and
+            // crowded rows have already given up room and keep their own form.
+            let offersFaceAndCount = links.count > 1 && !tight && !crowded && !oneFace
             switch MeetingsListLogic.rowFaces(titleIsCut: cuts(beside: oneFace ? 1 : faceLimit),
+                                              cutBesideFaceAndCount: !offersFaceAndCount
+                                                  || cuts(beside: faceLimit, faceAndCount: true),
                                               cutBesideOneFace: cuts(beside: 1),
                                               previewNamesPeople: context.showsPane) {
             case .full: break
+            case .faceAndCount: faceAndCount = true
             case .one: oneFace = true
             case .none: showsFaces = false
             }
         }
-        // With room for one face the stack draws the face of one person and the count of more. A
+        // With room for one circle the stack draws the face of a lone person or the count of all. A
         // meeting without people gets no stack: an empty one takes room and splits the row into
         // a button for each of its words.
         var faces: AnyView?
         if !compact, showsFaces, !links.isEmpty {
-            faces = AnyView(TranscriberAvatarStack(links: links, meetingID: meeting.id, faces: oneFace ? nil : faceLimit)
+            faces = AnyView(TranscriberAvatarStack(links: links, meetingID: meeting.id,
+                                                   faces: faceAndCount ? 1 : oneFace ? nil : faceLimit)
                 .frame(maxWidth: oneFace ? rem(TranscriberBrowserMetrics.avatar) : nil))
         }
         func select() {
@@ -3471,10 +3479,12 @@ private extension MeetingsView {
 
     /// Measures a meeting row as it would draw in a list of `listWidth` points.
     func rowCrowdsTitle(_ title: String, accessories: [TranscriberListAccessory], people: Int,
-                        faceLimit: Int?, listWidth: CGFloat, badgeOnSecondLine: Bool = false) -> Bool {
+                        faceLimit: Int?, listWidth: CGFloat, badgeOnSecondLine: Bool = false,
+                        faceAndCount: Bool = false) -> Bool {
         MeetingsListLogic.cutsTitle(
             title, rowWidth: rowsWidth(in: listWidth) - 2 * MeetingsViewMetrics.plateInset,
-            accessories: accessories, people: people, faceLimit: faceLimit, badgeOnSecondLine: badgeOnSecondLine)
+            accessories: accessories, people: people, faceLimit: faceLimit, badgeOnSecondLine: badgeOnSecondLine,
+            faceAndCount: faceAndCount)
     }
 
     /// Fits the words after a row's badge into what the title column has left.
