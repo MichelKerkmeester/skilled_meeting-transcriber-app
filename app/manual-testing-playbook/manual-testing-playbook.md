@@ -4309,7 +4309,7 @@ Prompt: `I want to read the app version, check the licenses and open the folder 
 
 Needs: none
 
-Desired user-visible outcome: The tagline, version and guidance show, the report and notices sheets open and close, the licenses and acknowledgements show and the Open button reveals the folder printed on the page.
+Desired user-visible outcome: The tagline, version and guidance show, the report and notices sheets open and close, the licenses and acknowledgements show and the **Open data folder** button reveals the app data folder in Finder and the page prints no folder path.
 
 #### Test Execution
 > **Feature File:** [MUE-204](app-shell/about-screen.md)
