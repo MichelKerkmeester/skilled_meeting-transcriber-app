@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone, like a voice note.
 
-An event with a meeting link starts as a Live meeting and an event without one as In person, unless **Settings > Meetings > Recording > Capture mode** says otherwise. An upcoming Today card carries the switch at the end of its time line, and its context menu, the Up next line's menu and the Command-K panel list it as "Switch to In person" or "Switch to Live meeting" for an upcoming event, so the mode is picked before the meeting starts. While a meeting records, the same control sits beside Stop on its page, in the live meeting row's actions with Command-L and in the floating live transcript, so the mode can switch on the spot. The meeting page names the mode on its recording tag, and a finished meeting names it in the header line, such as "Live meeting, then In person".
+An event with a meeting link starts as a Live meeting and an event without one as In person, unless **Settings > Meetings > Recording > Capture mode** says otherwise. An upcoming Today card carries the switch at the end of its time line, and its context menu, the Up next line's menu and the Command-K panel list it as "Switch to In person" or "Switch to Live meeting" for an upcoming event, so the mode is picked before the meeting starts. While a meeting records, the mode can switch on the spot. On its page the control beside Stop is the recording bar's capture mode chip with the mode icon, mode word and caret. The chip opens a menu titled "Capture mode, <mode>" whose "Capture mode" section lists Live meeting and In person. The live meeting row's actions offer the switch with Command-L and the floating live transcript carries the segmented control. The meeting page names the mode on that chip, and a finished meeting names it in the header line, such as "Live meeting, then In person".
 
 ---
 
@@ -41,7 +41,7 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 | `native/sources/native-app/meetings-today-overview.swift` | Handler | line 1474: timeLine puts the control at the end of a card's time line |
 | `native/sources/native-app/controller.swift` | Handler | line 11131: setCaptureMode keeps an event's choice; line 11007: setActiveMeetingCaptureMode switches the live meeting |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1823: liveCaptureMode feeds the recording bar and the page state |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1823: liveCaptureMode feeds the header control and the recording tag |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1823: liveCaptureMode feeds the capture mode chip beside Stop and the menu it opens |
 | `native/sources/native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 75: action returns the panel's hit zones for the two segments of the capture mode control |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 69: captureModeMenuEntries builds the Record as section |

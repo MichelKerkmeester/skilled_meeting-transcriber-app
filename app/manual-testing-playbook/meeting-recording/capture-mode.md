@@ -28,7 +28,7 @@ Preconditions:
 
 - Feature ID: MUE-200
 - Feature Name: Live meeting or In person
-- Scenario Objective: The menu of an upcoming Today card switches the event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
+- Scenario Objective: The menu of an upcoming Today card switches the event between Live meeting and In person, the meeting starts in the chosen mode, a live switch from the capture mode chip beside Stop moves the chip's mode word to the new mode, and the finished meeting names both modes in its header line.
 - Exact Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 ### Exact Command Sequence
@@ -38,7 +38,7 @@ Preconditions:
 3. Right-click the line again, pick **Switch to Live meeting**, then right-click it once more and pick **Switch to In person**.
 4. Press Command-T to join the event and start its recording.
 5. Read the opening line of the fixture script aloud.
-6. In the meeting header, click the left segment of the control beside Stop.
+6. In the meeting header, click the capture mode chip beside Stop and pick **Live meeting** in the menu it opens.
 7. Read the closing line of the fixture script aloud.
 8. Click **Stop** in the meeting header, then open the finished meeting from **Meetings**.
 
@@ -48,7 +48,7 @@ Preconditions:
 - Step 2: the menu closes and the event now records In person.
 - Step 3: the menu offers **Switch to In person** after the first switch and **Switch to Live meeting** after the second, so the event ends on In person.
 - Step 4: the meeting starts and the bar shows the state word **Recording** with the running timer, then a divider, then the mode control reading **In person** (its menu titled **Capture mode, In person**).
-- Step 6: after the switch the mode control reads **Live meeting**. With audio capture refused instead, the control returns to In person and the bar reads **Couldn't switch to Live meeting**.
+- Step 6: the chip opens a menu titled **Capture mode, In person** whose **Capture mode** section lists **Live meeting** and **In person** with the mode in force checked. After the switch the chip's mode word reads **Live meeting**. With audio capture refused instead, the chip reads In person back and the bar reads **Couldn't switch to Live meeting**.
 - Step 8: the header line of the finished meeting reads **Live meeting, then In person** or **In person, then Live meeting** as the switch landed.
 
 ### Evidence
@@ -57,8 +57,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the menu of an upcoming Today card switches the event both ways, the meeting starts In person, the live switch moves the control and the tag together, or a refusal reads the old mode back with the bar notice, and the finished header names both modes.
-- FAIL when the menu switch does not hold, the meeting starts as a Live meeting after the menu set In person, the control shows a mode the tag does not, or a refused switch leaves the control on the mode it could not reach.
+- PASS when the menu of an upcoming Today card switches the event both ways, the meeting starts In person, the live switch moves the chip's mode word to the new mode, or a refusal reads the old mode back on the chip with the bar notice, and the finished header names both modes.
+- FAIL when the menu switch does not hold, the meeting starts as a Live meeting after the menu set In person, the chip's mode word does not read the new mode after an accepted switch, or a refused switch leaves the chip on the mode it could not reach.
 
 ### Failure Triage
 

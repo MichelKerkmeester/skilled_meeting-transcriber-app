@@ -942,14 +942,14 @@ Desired user-visible outcome: The panel entry swaps between **Pause recording** 
 ### MUE-200 | Live meeting or In person
 
 #### Description
-The menu of an upcoming Today card switches an event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
+The menu of an upcoming Today card switches an event between Live meeting and In person, the meeting starts in the chosen mode, a live switch from the capture mode chip beside Stop moves the chip's mode word to the new mode, and the finished meeting names both modes in its header line.
 
 #### Scenario Contract
 Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 Needs: recording, model-download, permission, calendar-event
 
-Desired user-visible outcome: The card's menu switches the event both ways, the meeting starts In person, a live switch moves the control and the tag together or reads the old mode back with a bar notice, and the finished header names both modes.
+Desired user-visible outcome: The card's menu switches the event both ways, the meeting starts In person, a live switch moves the chip's mode word to the new mode or reads the old mode back with a bar notice, and the finished header names both modes.
 
 #### Test Execution
 > **Feature File:** [MUE-200](meeting-recording/capture-mode.md)
