@@ -4804,3 +4804,6 @@ Retired ids, never given to another scenario: `MUE-263`, the Board, removed on 2
 | MUE-266 | Model choice per meeting | Meeting recording | [MUE-266](meeting-recording/meeting-model-choice.md) |
 | MUE-267 | Mistral transcription | Transcription models | [MUE-267](transcription-models/mistral-backend.md) |
 | MUE-268 | Summary output limit | Summaries and templates | [MUE-268](summaries-and-templates/summary-output-limit.md) |
+| MUE-269 | Phonon-2.5 backend | Transcription models | [MUE-269](transcription-models/phonon-backend.md) |
+| MUE-270 | Parakeet Live live caption model | Transcription models | [MUE-270](transcription-models/parakeet-live-backend.md) |
+| MUE-271 | Preview of the final model live caption backend | Transcription models | [MUE-271](transcription-models/final-model-preview.md) |
