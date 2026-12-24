@@ -1300,7 +1300,8 @@ struct NotchIndicatorTests {
         }
         // The capsule's round border reaches in at the corners, so parts are read from the middle.
         // The plate of the stop button is taller than its glyph, so pause and stop are read from
-        // the band the glyphs stand in. A label of two lines leaves that band empty.
+        // the band the glyphs stand in. A label of two lines leaves that band empty. The plate is
+        // too dim to count as ink, so Stop is read by its glyph.
         let columns = (4 * scale)..<(bitmap.pixelsWide - 4 * scale)
         let rows = scale..<(bitmap.pixelsHigh - scale)
         let middle = (7 * scale)..<(bitmap.pixelsHigh - 7 * scale)
@@ -1318,7 +1319,10 @@ struct NotchIndicatorTests {
         var gaps = zip(parts, parts.dropFirst()).map { CGFloat($1.start - $0.end - 1) / CGFloat(scale) }
         // The camera sits between the waveform and pause and carries both of their gaps.
         if housed { gaps[2] = (gaps[2] - island.cutout.width) / 2 }
-        let ends = [CGFloat(parts[0].start) / CGFloat(scale), size.width - CGFloat(parts[4].end + 1) / CGFloat(scale)]
+        var ends = [CGFloat(parts[0].start) / CGFloat(scale), size.width - CGFloat(parts[4].end + 1) / CGFloat(scale)]
+        // The eye measures to Stop's plate, which reaches the margin of its glyph on both sides.
+        gaps[3] -= RecordingIslandLayout.controlMargin
+        ends[1] -= RecordingIslandLayout.controlMargin
         #expect((gaps + ends).allSatisfy { abs($0 - RecordingIslandLayout.gap) <= 2.5 }, "gaps \(gaps) ends \(ends)")
         let label = rows.filter { y in (parts[1].start + 20 * scale..<parts[1].end + 1).contains { inked($0, y) } }
         // Two lines beside the housing fill more of its height than one, with even air around them.

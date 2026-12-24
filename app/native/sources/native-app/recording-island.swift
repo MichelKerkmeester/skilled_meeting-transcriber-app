@@ -9,12 +9,12 @@ import AppKit
 import SwiftUI
 
 // MARK: - 2. LAYOUT
-/// The recording island's fixed slots. The eye measures from glyph to glyph, and a control's
-/// glyph is smaller than its click target, so every gap is set between what is drawn: one even
-/// `gap` between discard, the label, the waveform, pause and stop, and the same at each end. The
-/// slots are fixed, so the pill never grows or shrinks while the level moves. Only a notice or the
-/// standing clock of a pause widens the label, and it grows the pill to the left, so the waveform,
-/// pause and stop never move.
+/// The recording island's fixed slots. The eye measures between what is drawn, and a bare control's
+/// glyph is smaller than its click target, while Stop draws a plate out to the edge of its own. So
+/// every gap is set between what is drawn: one even `gap` between discard, the label, the waveform,
+/// pause and Stop's plate, and the same at each end. The slots are fixed, so the pill never grows or
+/// shrinks while the level moves. Only a notice or the standing clock of a pause widens the label,
+/// and it grows the pill to the left, so the waveform, pause and stop never move.
 enum RecordingIslandLayout {
     /// The space the eye sees between two neighbours and at each end.
     static let gap = TranscriberTheme.fixed.spacing12
@@ -25,8 +25,8 @@ enum RecordingIslandLayout {
     static let controlMargin = (control - controlInk) / 2
     /// Slot spacing beside one control, whose own margin is part of the gap.
     static let controlGap = gap - controlMargin
-    /// Slot spacing between two controls.
-    static let controlPairGap = gap - 2 * controlMargin
+    /// Slot spacing between a bare control and a plated one, where only the glyph carries a margin.
+    static let controlPairGap = controlGap
     static let labelWidth: CGFloat = 70
     /// The widest label a notice may take before it shrinks and then truncates.
     static let noticeWidth: CGFloat = 400
@@ -83,7 +83,7 @@ enum RecordingIslandLayout {
 
     /// Pause and stop, which fit inside the 78 point clearance the menu bar's privacy item needs.
     static var rightWingWidth: CGFloat {
-        controlGap + control + controlPairGap + control + controlGap
+        controlGap + control + controlPairGap + control + gap
     }
 
     /// All five parts in one row, for a display without a camera housing.
@@ -224,7 +224,9 @@ struct RecordingIslandView: View {
             pauseButton
             stopButton
         }
-        .padding(.horizontal, Layout.controlGap)
+        .padding(.leading, Layout.controlGap)
+        // Stop's plate is drawn to the edge of its slot, so the end takes the whole gap.
+        .padding(.trailing, Layout.gap)
     }
 
     /// The trash glyph the app's menus give the same action, so the control never reads as Hide.
