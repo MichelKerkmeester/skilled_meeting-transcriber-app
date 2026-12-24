@@ -85,6 +85,7 @@ public struct CustomWordMatcher {
         let replacement: String
         let matchingThreshold: Double
         let tokens: [String]
+        let tokenCharacters: [[Character]]
         let normalizedPhrase: String
 
         init?(id: UUID, word: String, replacement: String, matchingThreshold: Double) {
@@ -95,6 +96,9 @@ public struct CustomWordMatcher {
             self.replacement = replacement
             self.matchingThreshold = matchingThreshold
             self.tokens = tokens
+            // The characters of each token stay on the entry, so a comparison works on
+            // ready characters rather than splitting the token string.
+            tokenCharacters = tokens.map { Array($0) }
             normalizedPhrase = tokens.joined(separator: " ")
         }
 
@@ -119,15 +123,15 @@ public struct CustomWordMatcher {
         }
         guard !entries.isEmpty else { return CustomWordReport(text: text, replacements: []) }
 
-        let entriesByTokenCount = Dictionary(grouping: entries, by: { $0.tokens.count })
-        let tokenCounts = entriesByTokenCount.keys.sorted(by: >)
-        let (words, separators) = spacedWords(in: text)
+        let run = Run(text: text, entries: entries)
+        let words = run.words
+        let separators = run.separators
         var result = ""
         var replacements: [CustomWordReplacement] = []
         var index = 0
 
         while index < words.count {
-            guard let match = bestMatch(in: words, separators: separators, startingAt: index, tokenCounts: tokenCounts, entriesByTokenCount: entriesByTokenCount) else {
+            guard let match = run.bestMatch(at: index) else {
                 result += words[index]
                 if index < separators.count { result.append(separators[index]) }
                 index += 1
@@ -184,82 +188,170 @@ public struct CustomWordMatcher {
         let kind: CustomWordReplacement.Kind
     }
 
+    /// One transcript word with what the matcher works out from it once per pass, so a
+    /// window that holds the word reuses it. `parts` is nil when the word is only
+    /// boundary punctuation and has no core.
+    private struct PreparedWord {
+        let parts: TokenParts?
+        let core: String
+        let characters: [Character]
+    }
+
+    /// The entries that share a token count, in dictionary order, with the exact match
+    /// index beside them.
+    private struct EntryGroup {
+        private(set) var entries: [Entry] = []
+        private(set) var firstEntryByPhrase: [String: Entry] = [:]
+
+        init() {}
+
+        mutating func append(_ entry: Entry) {
+            entries.append(entry)
+            // A phrase that two entries share goes to the entry that stands first in
+            // the dictionary, which is the entry the exact match reports.
+            if firstEntryByPhrase[entry.normalizedPhrase] == nil {
+                firstEntryByPhrase[entry.normalizedPhrase] = entry
+            }
+        }
+    }
+
     private static let boundaryPunctuation = CharacterSet(charactersIn: ".,!?;:\"'()[]{}")
 
-    private static func bestMatch(
-        in words: [String],
-        separators: [Character],
-        startingAt index: Int,
-        tokenCounts: [Int],
-        entriesByTokenCount: [Int: [Entry]]
-    ) -> Match? {
-        for count in tokenCounts {
-            guard count > 0, index + count <= words.count, let entries = entriesByTokenCount[count] else { continue }
-            // A phrase stands on one line. A match over the end of a line would join two lines.
-            guard !separators[index..<(index + count - 1)].contains(where: \.isNewline) else { continue }
-            let window = Array(words[index..<(index + count)])
-            let parts = window.compactMap(tokenParts)
-            guard parts.count == count else { continue }
-            guard preservesPhraseBoundaryPunctuation(parts) else { continue }
+    /// One apply pass over a text. Each transcript word keeps its parts, its lowercased
+    /// core and the characters of the core from a single preparation, the exact match is
+    /// a dictionary lookup per token count, and one pair of Jaro flag buffers serves
+    /// every comparison.
+    private final class Run {
+        let words: [String]
+        let separators: [Character]
+        let prepared: [PreparedWord]
+        let tokenCounts: [Int]
+        let groups: [Int: EntryGroup]
+        var candidateFlags: [Bool]
+        var entryFlags: [Bool]
 
-            let candidateTokens = parts.map { $0.core.lowercased() }
-            let candidate = candidateTokens.joined(separator: " ")
-            if let exact = entries.first(where: { $0.normalizedPhrase == candidate }) {
-                return Match(
-                    text: parts[0].prefix + exact.replacement + parts[count - 1].suffix,
-                    consumed: count,
-                    entry: exact,
-                    similarity: 1.0,
-                    kind: .exact
-                )
+        init(text: String, entries: [Entry]) {
+            let (words, separators) = CustomWordMatcher.spacedWords(in: text)
+            self.words = words
+            self.separators = separators
+            prepared = words.map { word in
+                let parts = CustomWordMatcher.tokenParts(for: word)
+                let core = parts?.core.lowercased() ?? ""
+                return PreparedWord(parts: parts, core: core, characters: Array(core))
             }
 
-            var bestEntry: Entry?
-            var bestScore = 0.0
+            var groups: [Int: EntryGroup] = [:]
             for entry in entries {
-                guard let score = similarity(candidateTokens: candidateTokens, entry: entry) else { continue }
-                if score > bestScore {
-                    bestScore = score
-                    bestEntry = entry
+                groups[entry.tokens.count, default: EntryGroup()].append(entry)
+            }
+            self.groups = groups
+            tokenCounts = groups.keys.sorted(by: >)
+
+            // Each buffer holds the longest side it serves, so every pair fits and a
+            // pair clears only the range it reads.
+            let longestCandidate = prepared.map { $0.characters.count }.max() ?? 0
+            let longestEntryToken = entries.map { entry in entry.tokenCharacters.map { $0.count }.max() ?? 0 }.max() ?? 0
+            candidateFlags = [Bool](repeating: false, count: longestCandidate)
+            entryFlags = [Bool](repeating: false, count: longestEntryToken)
+        }
+
+        func bestMatch(at index: Int) -> Match? {
+            for count in tokenCounts {
+                guard count > 0, index + count <= words.count, let group = groups[count] else { continue }
+                // A phrase stands on one line. A match over the end of a line would join two lines.
+                guard !separators[index..<(index + count - 1)].contains(where: \.isNewline) else { continue }
+                let window = prepared[index..<(index + count)]
+                // A word without a core makes the window something other than a phrase.
+                guard window.allSatisfy({ $0.parts != nil }) else { continue }
+                guard CustomWordMatcher.preservesPhraseBoundaryPunctuation(in: window) else { continue }
+                guard let firstParts = window.first?.parts, let lastParts = window.last?.parts else { continue }
+
+                let candidate = window.map { $0.core }.joined(separator: " ")
+                if let exact = group.firstEntryByPhrase[candidate] {
+                    return Match(
+                        text: firstParts.prefix + exact.replacement + lastParts.suffix,
+                        consumed: count,
+                        entry: exact,
+                        similarity: 1.0,
+                        kind: .exact
+                    )
+                }
+
+                // The entries keep their dictionary order and the comparison stays
+                // strict, so a tie keeps the first entry that reached the best score.
+                var bestEntry: Entry?
+                var bestScore = 0.0
+                for entry in group.entries {
+                    guard let score = similarity(at: index, count: count, entry: entry, bestScore: bestScore) else { continue }
+                    if score > bestScore {
+                        bestScore = score
+                        bestEntry = entry
+                    }
+                }
+
+                if let bestEntry {
+                    return Match(
+                        text: firstParts.prefix + bestEntry.replacement + lastParts.suffix,
+                        consumed: count,
+                        entry: bestEntry,
+                        similarity: bestScore,
+                        kind: .fuzzy
+                    )
                 }
             }
 
-            if let bestEntry {
-                return Match(
-                    text: parts[0].prefix + bestEntry.replacement + parts[count - 1].suffix,
-                    consumed: count,
-                    entry: bestEntry,
-                    similarity: bestScore,
-                    kind: .fuzzy
-                )
-            }
+            return nil
         }
 
-        return nil
+        /// The score of one entry against the window that starts at `index`, or nil when
+        /// the entry does not match. A pair whose upper bound stays under the threshold
+        /// cannot match, and one whose bound stays under the best score cannot win, so
+        /// both skip the comparison. `upperBound` carries the proof.
+        private func similarity(at index: Int, count: Int, entry: Entry, bestScore: Double) -> Double? {
+            let entryTokens = entry.tokenCharacters
+            guard entryTokens.count == count else { return nil }
+
+            if count == 1 {
+                let candidate = prepared[index].characters
+                let bound = CustomWordMatcher.upperBound(candidate, entryTokens[0])
+                if bound < entry.matchingThreshold - CustomWordMatcher.boundSlack { return nil }
+                if bound <= bestScore - CustomWordMatcher.boundSlack { return nil }
+                let score = CustomWordMatcher.jaroWinkler(candidate, entryTokens[0], flags1: &candidateFlags, flags2: &entryFlags)
+                return score >= entry.matchingThreshold ? score : nil
+            }
+
+            // Every token must reach the threshold, so one bounded token under it ends
+            // the entry, and the mean of the bounds must be able to beat the best score.
+            var boundSum = 0.0
+            for tokenIndex in 0..<count {
+                let bound = CustomWordMatcher.upperBound(prepared[index + tokenIndex].characters, entryTokens[tokenIndex])
+                if bound < entry.matchingThreshold - CustomWordMatcher.boundSlack { return nil }
+                boundSum += bound
+            }
+            if boundSum / Double(count) <= bestScore - CustomWordMatcher.boundSlack { return nil }
+
+            var sum = 0.0
+            for tokenIndex in 0..<count {
+                let candidate = prepared[index + tokenIndex].characters
+                let score = CustomWordMatcher.jaroWinkler(candidate, entryTokens[tokenIndex], flags1: &candidateFlags, flags2: &entryFlags)
+                guard score >= entry.matchingThreshold else { return nil }
+                sum += score
+            }
+            return sum / Double(count)
+        }
     }
 
-    private static func preservesPhraseBoundaryPunctuation(_ parts: [TokenParts]) -> Bool {
-        guard parts.count > 1 else { return true }
+    private static func preservesPhraseBoundaryPunctuation(in window: ArraySlice<PreparedWord>) -> Bool {
+        guard window.count > 1 else { return true }
 
-        for i in 0..<parts.count {
-            if i > 0, !parts[i].prefix.isEmpty { return false }
-            if i < parts.count - 1, !parts[i].suffix.isEmpty { return false }
+        for (offset, word) in window.enumerated() {
+            // The caller allows only words with a core into a window.
+            guard let parts = word.parts else { return false }
+            if offset > 0, !parts.prefix.isEmpty { return false }
+            if offset < window.count - 1, !parts.suffix.isEmpty { return false }
         }
 
         return true
-    }
-
-    private static func similarity(candidateTokens: [String], entry: Entry) -> Double? {
-        guard candidateTokens.count == entry.tokens.count else { return nil }
-
-        if entry.tokens.count == 1 {
-            let score = jaroWinklerSimilarity(candidateTokens[0], entry.tokens[0])
-            return score >= entry.matchingThreshold ? score : nil
-        }
-
-        let tokenScores = zip(candidateTokens, entry.tokens).map(jaroWinklerSimilarity)
-        guard tokenScores.allSatisfy({ $0 >= entry.matchingThreshold }) else { return nil }
-        return tokenScores.reduce(0, +) / Double(tokenScores.count)
     }
 
     private static func tokenParts(for token: String) -> TokenParts? {
@@ -294,12 +386,20 @@ public struct CustomWordMatcher {
 
     /// Computes Jaro-Winkler similarity between two strings (0.0 to 1.0).
     public static func jaroWinklerSimilarity(_ s1: String, _ s2: String) -> Double {
-        let jaro = jaroSimilarity(s1, s2)
+        let chars1 = Array(s1)
+        let chars2 = Array(s2)
+        var flags1 = [Bool](repeating: false, count: chars1.count)
+        var flags2 = [Bool](repeating: false, count: chars2.count)
+        return jaroWinkler(chars1, chars2, flags1: &flags1, flags2: &flags2)
+    }
+
+    /// Jaro-Winkler over prepared characters. The flag buffers serve many pairs, so each
+    /// must hold at least as many flags as its side has characters.
+    private static func jaroWinkler(_ chars1: [Character], _ chars2: [Character], flags1: inout [Bool], flags2: inout [Bool]) -> Double {
+        let jaro = jaroSimilarity(chars1, chars2, flags1: &flags1, flags2: &flags2)
         guard jaro > 0 else { return 0 }
 
         // Winkler modification: boost for common prefix (up to 4 chars)
-        let chars1 = Array(s1)
-        let chars2 = Array(s2)
         let prefixLen = min(4, min(chars1.count, chars2.count))
         var commonPrefix = 0
         for i in 0..<prefixLen {
@@ -313,34 +413,35 @@ public struct CustomWordMatcher {
         return jaro + Double(commonPrefix) * 0.1 * (1.0 - jaro)
     }
 
-    /// Computes Jaro similarity between two strings.
-    private static func jaroSimilarity(_ s1: String, _ s2: String) -> Double {
-        let chars1 = Array(s1)
-        let chars2 = Array(s2)
+    /// Computes Jaro similarity between two prepared character arrays.
+    private static func jaroSimilarity(_ chars1: [Character], _ chars2: [Character], flags1: inout [Bool], flags2: inout [Bool]) -> Double {
+        let count1 = chars1.count
+        let count2 = chars2.count
 
-        if chars1.isEmpty && chars2.isEmpty { return 1.0 }
-        if chars1.isEmpty || chars2.isEmpty { return 0.0 }
+        if count1 == 0 && count2 == 0 { return 1.0 }
+        if count1 == 0 || count2 == 0 { return 0.0 }
         if chars1 == chars2 { return 1.0 }
 
-        let matchWindow = max(chars1.count, chars2.count) / 2 - 1
-        guard matchWindow >= 0 else { return 0.0 }
+        // The buffers hold an earlier pair, so clear the ranges this pair reads.
+        for i in 0..<count1 { flags1[i] = false }
+        for i in 0..<count2 { flags2[i] = false }
 
-        var s1Matches = [Bool](repeating: false, count: chars1.count)
-        var s2Matches = [Bool](repeating: false, count: chars2.count)
+        let matchWindow = max(count1, count2) / 2 - 1
+        guard matchWindow >= 0 else { return 0.0 }
 
         var matches: Double = 0
         var transpositions: Double = 0
 
         // Find matches
-        for i in 0..<chars1.count {
+        for i in 0..<count1 {
             let start = max(0, i - matchWindow)
-            let end = min(chars2.count - 1, i + matchWindow)
+            let end = min(count2 - 1, i + matchWindow)
             guard start <= end else { continue }
 
             for j in start...end {
-                if s2Matches[j] || chars1[i] != chars2[j] { continue }
-                s1Matches[i] = true
-                s2Matches[j] = true
+                if flags2[j] || chars1[i] != chars2[j] { continue }
+                flags1[i] = true
+                flags2[j] = true
                 matches += 1
                 break
             }
@@ -350,15 +451,49 @@ public struct CustomWordMatcher {
 
         // Count transpositions
         var k = 0
-        for i in 0..<chars1.count {
-            guard s1Matches[i] else { continue }
-            while !s2Matches[k] { k += 1 }
+        for i in 0..<count1 {
+            guard flags1[i] else { continue }
+            while !flags2[k] { k += 1 }
             if chars1[i] != chars2[k] { transpositions += 1 }
             k += 1
         }
 
         let m = matches
         let t = transpositions / 2.0
-        return (m / Double(chars1.count) + m / Double(chars2.count) + (m - t) / m) / 3.0
+        return (m / Double(count1) + m / Double(count2) + (m - t) / m) / 3.0
+    }
+
+    /// The margin a bound comparison keeps, because the bound is exact arithmetic and
+    /// rounding moves it by a few ulps. A pair is skipped only when its bound stays this
+    /// far below the threshold or the best score.
+    private static let boundSlack = 1e-9
+
+    /// An upper bound on the Jaro-Winkler score of a pair, from the two lengths and the
+    /// shared prefix. The matches m never exceed the shorter length, so m/c1 and m/c2
+    /// stay within shorter/c1 and shorter/c2, and (m - t)/m stays within 1 because the
+    /// transpositions t are never negative, which bounds the Jaro step by
+    /// (shorter/c1 + shorter/c2 + 1)/3. The Winkler step adds p * 0.1 * (1 - jaro) with
+    /// the shared prefix p and grows with jaro while p stays at 4 or less, so the bound
+    /// still holds after that step.
+    private static func upperBound(_ chars1: [Character], _ chars2: [Character]) -> Double {
+        let count1 = chars1.count
+        let count2 = chars2.count
+        // An empty side scores 0.0, or 1.0 when both sides are empty, and 1.0 covers both.
+        guard count1 > 0, count2 > 0 else { return 1.0 }
+
+        let shorter = Double(min(count1, count2))
+        let jaroBound = (shorter / Double(count1) + shorter / Double(count2) + 1.0) / 3.0
+
+        var commonPrefix = 0
+        let prefixLen = min(4, min(count1, count2))
+        for i in 0..<prefixLen {
+            if chars1[i] == chars2[i] {
+                commonPrefix += 1
+            } else {
+                break
+            }
+        }
+
+        return jaroBound + Double(commonPrefix) * 0.1 * (1.0 - jaroBound)
     }
 }
