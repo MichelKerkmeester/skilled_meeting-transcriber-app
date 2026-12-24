@@ -532,6 +532,7 @@ private final class ResizeBodyFixture {
         let deadline = ContinuousClock.now + .seconds(3)
         var nodesEqual = false
         var bitmapEqual = false
+        var difference = ""
         while true {
             draw()
             fresh.draw()
@@ -539,12 +540,14 @@ private final class ResizeBodyFixture {
                let theirs = windowSnapshot(host: fresh.host, window: fresh.window) {
                 nodesEqual = sidebarNodesEqual(mine.nodes, theirs.nodes)
                 bitmapEqual = bitmapsEqual(mine.bitmap, theirs.bitmap)
+                let pair = zip(mine.nodes, theirs.nodes).first { !sidebarNodesEqual([$0], [$1]) }
+                difference = "\(mine.nodes.count) and \(theirs.nodes.count) nodes, first \(String(describing: pair))"
             }
             if nodesEqual && bitmapEqual { return }
             if ContinuousClock.now >= deadline { break }
             try await Task.sleep(for: .milliseconds(50))
         }
-        #expect(nodesEqual, "the hosted window did not draw the nodes a fresh host draws")
+        #expect(nodesEqual, "the hosted window did not draw the nodes a fresh host draws: \(difference)")
         #expect(bitmapEqual, "the hosted window did not draw the bitmap a fresh host draws")
     }
 

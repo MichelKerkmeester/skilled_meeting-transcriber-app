@@ -50,7 +50,7 @@ struct MeetingsRowBodyRunsTests {
             #expect(rows <= 2, "arrow press \(press) ran \(rows) row bodies")
             #expect(tree == 0, "arrow press \(press) built the action tree \(tree) times")
             let selected = fixture.selectedMeetingIDs()
-            #expect(selected.count <= 1, "after arrow press \(press) these meetings all draw as selected: \(selected.sorted())")
+            #expect(selected.count <= 1, "after arrow press \(press) these meetings all draw as selected: \(selected.sorted()) \(fixture.selectedWords())")
         }
 
         // Walk on until the highlight stands on a meeting row, reading the selected row from the
@@ -320,9 +320,18 @@ private final class RowBodyFixture {
             let words = RenderedAccessibilityNode.all(node.node).flatMap { element in
                 [element.label, element.value, element.help].compactMap { $0 }
             }
+            // The row of a place names its latest meeting and is selected beside the meeting's own row.
+            if words.contains(where: { $0.hasPrefix("Latest, ") }) { continue }
             for (title, id) in titles where words.contains(where: { $0.contains(title) }) { found.insert(id) }
         }
         return found
+    }
+
+    /// What each selected element says, for the message of a failed check.
+    func selectedWords() -> [String] {
+        nodes().filter(\.isSelected).map { node in
+            "\(node.role ?? "?") \(node.frame) " + node.text.joined(separator: " / ")
+        }
     }
 
     func close() {
