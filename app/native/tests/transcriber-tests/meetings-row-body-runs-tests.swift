@@ -25,7 +25,7 @@ struct MeetingsRowBodyRunsTests {
         let fixture = try RowBodyFixture()
         defer { fixture.close() }
         try fixture.prepare()
-        fixture.host()
+        fixture.hostPage()
         fixture.draw()
         try await fixture.settle(400)
         fixture.draw()
@@ -249,7 +249,7 @@ private final class RowBodyFixture {
     private var fixedNow: Date?
 
     /// Hosts the page in a window far outside every screen that is never ordered in.
-    func host() {
+    func hostPage() {
         let size = NSSize(width: 1400, height: 1200)
         let page = MeetingsView(appState: state, controller: controller, chrome: MeetingsListChrome())
             .environment(\.meetingsTodayNow, fixedNow)
