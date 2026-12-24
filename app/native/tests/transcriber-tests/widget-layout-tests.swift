@@ -761,6 +761,59 @@ struct WidgetLayoutTests {
         #expect(await waitUntil(pumping: host) { abs(reading.width - 700) < 1 }, "still \(reading.width) wide")
     }
 
+    @Test("beside the inspector the board column and its hint end on the line of a taller inspector card")
+    func boardColumnEndsWithTheInspector() async throws {
+        let (defaults, name) = try scratchDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+        let model = WidgetEditorModel.sample(defaults: defaults, now: fixedNow)
+        model.session.fit(to: WidgetEditorModel.defaultPage)
+        // A countdown to a date has the most options, so its inspector stands taller than the board.
+        var countdown = WidgetSpot(kind: .upNext, look: "countdown")
+        countdown.options?.target = WidgetOptions.target(fixedNow.addingTimeInterval(9 * 86_400))
+        countdown.options?.label = "Launch day"
+        model.session.add(countdown.kind)
+        model.session.update(0) { $0.options = countdown.options }
+        model.session.selected = 0
+        let probe = RenderedViewProbe(
+            WidgetEditorView(session: model.session, data: model.data, reminders: model.reminders, stats: model.stats,
+                             live: false, now: fixedNow),
+            width: 900, height: 1_200
+        )
+        await probe.settle()
+        defer { probe.close() }
+        let hint = try #require(probe.node(containing: "Drag to arrange"))
+        // Done closes the inspector, one inset above the bottom of its card. Screen y grows upwards.
+        let done = try #require(probe.node(label: "Done"))
+        let cardBottom = done.frame.minY - WidgetEditorMetrics.panelInset
+        #expect(abs(hint.frame.minY - cardBottom) <= 2, "hint \(hint.frame.minY), card \(cardBottom)")
+    }
+
+    @Test("a calendar card too narrow for its title and actions trails them on the content's right line",
+          arguments: [CGFloat(372), 220])
+    func wrappedCalendarActionsTrail(width: CGFloat) async throws {
+        let card = CalendarCard(title: "Calendar accounts") {
+            Button {} label: { TranscriberButtonLabel("Connect Google") }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+            Button {} label: { TranscriberButtonLabel("Connect Microsoft") }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+        } content: {
+            EmptyView()
+        }
+        let probe = RenderedViewProbe(card, width: rem(width), height: rem(200))
+        await probe.settle()
+        defer { probe.close() }
+        let title = try #require(probe.node(containing: "Calendar accounts"))
+        let google = try #require(probe.node(label: "Connect Google"))
+        let microsoft = try #require(probe.node(label: "Connect Microsoft"))
+        let rightLine = probe.window.frame.maxX - CalendarCardMetrics.innerPadding
+        #expect(microsoft.frame.maxY <= title.frame.minY, "the actions did not wrap")
+        #expect(abs(microsoft.frame.maxX - rightLine) <= 1.5, "\(microsoft.frame.maxX) of \(rightLine)")
+        // Under each other, both end on that line.
+        if google.frame.minY >= microsoft.frame.maxY {
+            #expect(abs(google.frame.maxX - rightLine) <= 1.5, "\(google.frame.maxX) of \(rightLine)")
+        }
+    }
+
     @Test("the arrow keys reach the nearest widget on that side and stop at the edge")
     func keyboardNeighbours() {
         func spot(_ x: Double, _ y: Double) -> WidgetSpot {

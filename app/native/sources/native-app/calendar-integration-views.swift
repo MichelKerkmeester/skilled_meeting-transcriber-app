@@ -641,7 +641,7 @@ struct CalendarCard<Actions: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             // The buttons go under the title in a card too narrow for both, and under each other
             // where even the two of them do not fit side by side, so the card never pushes its
-            // column past the window.
+            // column past the window. Wrapped, they keep the right line the rows end on.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     heading
@@ -652,11 +652,13 @@ struct CalendarCard<Actions: View, Content: View>: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     heading
                     HStack(spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .padding(.vertical, CalendarCardMetrics.rowPadding)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     heading
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
+                    VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .padding(.vertical, CalendarCardMetrics.rowPadding)
             }
