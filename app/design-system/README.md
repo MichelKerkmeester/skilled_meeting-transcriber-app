@@ -642,9 +642,8 @@ resting value in `textPrimary` at the field's one font, and shows the native tex
 only while the field edits. A plain native field draws its title in the value's
 color, so an empty field read as filled, and AppKit draws a resting field's text
 in a heavier face of the bundled font. `textPlaceholder` is the tertiary step: on
-the field fill it reads 4.61:1 in Light, 5.94:1 in Dark and 8.42:1 in Ultra Dark,
-against 14.81, 13.62 and 19.80 for the value. It meets 4.5:1 because a
-placeholder is often the only label a field shows. `borderStrong` is the border
+the field fill it reads 5.46:1, against 18.17 for the value. It meets 4.5:1
+because a placeholder is often the only label a field shows. `borderStrong` is the border
 role for field and checkbox edges and reaches 3:1 on page and card surfaces.
 `surfaceBorder` stays for dividers and cards.
 
@@ -670,8 +669,8 @@ compositing:
 
 | Depth | Kinds | Treatment |
 | --- | --- | --- |
-| Lifted | `.primary`, `.success`, `.recording` | Black lower lip (Light 14%, Dark 26%; Increase Contrast 24%/40%) plus a 1pt inset rim (10%, 20% with Increase Contrast) in the same shade the hover overlay uses, so it moves away from the label. |
-| Edge | `.secondary`, `.raised` | Neutral lip beneath the bottom border (Light 6%, Dark 20%; 12%/32%). None in Ultra Dark, whose 28% white border already carries the edge. |
+| Lifted | `.primary`, `.recording` | Black lower lip (26%, 40% with Increase Contrast) plus a 1pt inset rim (10%, 20% with Increase Contrast) in the same shade the hover overlay uses, so it moves away from the label. |
+| Edge | `.secondary`, `.raised` | A 1pt white highlight along the top edge (10%, 16% with Increase Contrast). No lip. |
 | Rim | `.tinted` | Quieter accent rim (14%, 26% with Increase Contrast); no lip. |
 | Flat | `.quiet`, `.destructive`, `.destructiveTinted`, `compresses: false`, pressed, disabled | Existing fills/borders; quiet controls reserve their ring for keyboard focus. |
 
@@ -832,8 +831,8 @@ bounds, actions and keyboard-focus ring. There is no glass on reading surfaces,
 list rows or the expanded native chat editor. Do not layer the solid button
 bevel or a custom blur behind native glass.
 
-Ultra Dark, Reduce Transparency, Increase Contrast, disabled controls and
-macOS versions before 26 use the solid raised style. Reduce Motion disables
+Reduce Transparency, Increase Contrast, disabled controls and macOS versions
+before 26 use the solid raised style. Reduce Motion disables
 interactive glass reactions while retaining an immediate pressed fill. A glass control does not morph into other surfaces, and glass controls near each other
 must share a `GlassEffectContainer`. Keep this prototype limited until native
 visual, accessibility and performance validation supports broader adoption.
