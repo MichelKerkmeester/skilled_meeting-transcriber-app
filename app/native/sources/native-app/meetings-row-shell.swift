@@ -38,9 +38,9 @@ struct EquatableMeetingRowView: View, Equatable {
     let showsFaces: Bool
     let oneFace: Bool
     let faceLimit: Int?
-    /// The width the row was laid out for and whether it is the compact form, which decide how
-    /// much of the description fits on the row.
-    let listWidth: CGFloat
+    /// Whether the row draws its compact form. The width it was described for stays out: the page
+    /// has already turned it into the words and faces above, so a resize step that changes none of
+    /// them leaves the row alone.
     let compact: Bool
     /// The place the row stands in and the place the page shows. The select action compares them
     /// to decide whether it first navigates to the row's place.
@@ -67,7 +67,6 @@ struct EquatableMeetingRowView: View, Equatable {
             && left.showsFaces == right.showsFaces
             && left.oneFace == right.oneFace
             && left.faceLimit == right.faceLimit
-            && left.listWidth == right.listWidth
             && left.compact == right.compact
             && left.location == right.location
             && left.contextLocation == right.contextLocation

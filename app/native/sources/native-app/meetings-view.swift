@@ -3467,7 +3467,7 @@ private extension MeetingsView {
             subtitleLine: compact ? nil : subtitle, badge: badge, highlights: terms, accessories: shown,
             links: links, showsFaces: showsFaces, oneFace: oneFace,
             faceLimit: faceAndCount ? 1 : oneFace ? nil : faceLimit,
-            listWidth: listWidth, compact: compact,
+            compact: compact,
             location: location, contextLocation: context.location, menuItemID: folderGridID(item),
             onSelect: select, onActivate: { controller.showMeetingDocument(id: meeting.id) },
             menuSections: { meetingSections(meeting) }, onMenuClose: { titleQueryFocused = true },

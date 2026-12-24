@@ -54,7 +54,8 @@ struct ActionBarHeaderTests {
     @Test("The dashboard draws the list screens' bar along the top and keeps only the composer at the foot")
     func hostDrawsTheBarOnTop() throws {
         let host = try ActionBarHeaderSources.source("dashboard-root-view.swift")
-        #expect(host.contains(".safeAreaInset(edge: .top, spacing: 0) {\n                        VStack(spacing: 0) {\n                            headerBar"))
+        #expect(host.contains(".safeAreaInset(edge: .top, spacing: 0) {\n                        DashboardHeaderView("))
+        #expect(host.contains("var body: some View {\n        VStack(spacing: 0) {\n            headerBar"))
         let bottomStart = try #require(host.range(of: "private func bottomEdge(windowWidth: CGFloat) -> some View {"))
         let headerStart = try #require(host.range(of: "private var headerBar: some View {"))
         let bottomBody = host[bottomStart.upperBound..<headerStart.lowerBound]

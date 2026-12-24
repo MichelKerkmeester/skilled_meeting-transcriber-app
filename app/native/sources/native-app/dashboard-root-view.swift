@@ -633,101 +633,7 @@ struct EquatableMeetingChatView: View, Equatable {
     var body: some View { content }
 }
 
-// MARK: - 8. HEADER
-private struct DashboardHeaderView: View {
-    let appState: AppState
-    let controller: TranscriberController
-    let meetingsChrome: MeetingsListChrome
-    let windowWidth: CGFloat
-    let usesCompactQuickNotes: Bool
-
-    var body: some View {
-        VStack(spacing: 0) {
-            headerBar
-            // The meeting browser draws the notice under its own search rows.
-            if !showsMeetingBrowser { FilingNoticeBar(appState: appState) }
-            MeetingAudioWarningPageHeadNotice(
-                appState: appState,
-                widthWithoutSidebar: usesCompactQuickNotes ? windowWidth : nil)
-        }
-    }
-
-    private var showsMeetingBrowser: Bool {
-        appState.selectedTab == .meetings && !showsMeetingDocument
-            && !meetingsChrome.showsPeople && !appState.meetingsActivity.showsFeed
-    }
-
-    private var bottomEdgeLayout: (composer: MeetingsBottomEdge.Composer, showsActionBar: Bool) {
-        MeetingsBottomEdge.layout(
-            tab: appState.selectedTab,
-            navigation: appState.meetingsNavigationState,
-            searchActive: appState.isSearchActive,
-            showsPeople: meetingsChrome.showsPeople,
-            chatPanelOpen: meetingsChrome.chatPanelOpen,
-            documentOpen: showsMeetingDocument
-        )
-    }
-
-    /// The list screens' action bar, drawn as the first row of the page so the selected item's
-    /// actions and the Actions panel sit at the top, joined to the page header under it.
-    @ViewBuilder
-    private var headerBar: some View {
-        if bottomEdgeLayout.showsActionBar, let bar = meetingsChrome.bar {
-            TranscriberActionBar(
-                title: bar.title,
-                detail: bar.detail,
-                context: bar.context,
-                titleSymbol: appState.selectedTab.barSymbol,
-                toast: bar.toast,
-                toastActionLabel: bar.toastActionLabel,
-                onToastAction: { meetingsChrome.toastActionRequest &+= 1 },
-                notice: barNotice.map { $0.noticeView(appState: appState, controller: controller) },
-                hintLabel: bar.hintLabel,
-                hintShortcut: bar.hintShortcut,
-                onHint: { meetingsChrome.hintRequest &+= 1 },
-                secondaryLabel: bar.secondaryLabel,
-                secondaryShortcut: bar.secondaryShortcut,
-                secondaryEnabled: bar.secondaryEnabled,
-                onSecondary: { meetingsChrome.secondaryRequest &+= 1 },
-                primaryLabel: bar.primaryLabel,
-                onPrimary: { meetingsChrome.primaryRequest &+= 1 },
-                primaryEnabled: bar.primaryEnabled,
-                primaryShortcut: bar.primaryShortcut,
-                primaryEscapeHint: bar.primaryEscapeHint,
-                onAsk: bar.showsAsk ? {
-                    // The same window Command-J opens on the page that asks in a window.
-                    if bar.asksInWindow { controller.showMeetingChatWindow() } else { meetingsChrome.toggleChatPanel() }
-                } : nil,
-                onActions: { meetingsChrome.actionsRequest &+= 1 },
-                editSession: bar.editSession,
-                onSave: { meetingsChrome.primaryRequest &+= 1 },
-                onCancel: { meetingsChrome.cancelRequest &+= 1 },
-                onShowError: { meetingsChrome.showErrorRequest &+= 1 }
-            )
-            // The bar hangs in a safe area inset, so without this a click between two buttons
-            // would reach the row that has scrolled under it.
-            .transcriberWindowDragArea()
-        }
-    }
-
-    /// The notice a list screen's bar carries; none over a meeting page and none on an empty
-    /// Dictations page before a first session exists.
-    private var barNotice: ActivityNotice? {
-        guard !showsMeetingDocument, !appState.isSearchActive else { return nil }
-        if appState.selectedTab == .dictations, appState.dictationRows.isEmpty { return nil }
-        return ActivityNotice.current(tab: appState.selectedTab,
-                                      formattingInvited: ActivityNotice.formattingInvited(appState.config),
-                                      syncInvited: ActivityNotice.syncInvited(appState.config),
-                                      iCloudFailed: appState.iCloudBridgeState == .error,
-                                      sessionSuppressed: appState.dictationsSetupTipsDismissed)
-    }
-
-    private var showsMeetingDocument: Bool {
-        appState.showsMeetingDocument
-    }
-}
-
-// MARK: - 9. BOTTOM EDGE
+// MARK: - 8. BOTTOM EDGE
 private struct DashboardBottomEdgeView: View {
     let appState: AppState
     let controller: TranscriberController
@@ -821,6 +727,100 @@ private struct DashboardBottomEdgeView: View {
             return true
         }
         return false
+    }
+}
+
+// MARK: - 9. HEADER
+private struct DashboardHeaderView: View {
+    let appState: AppState
+    let controller: TranscriberController
+    let meetingsChrome: MeetingsListChrome
+    let windowWidth: CGFloat
+    let usesCompactQuickNotes: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            headerBar
+            // The meeting browser draws the notice under its own search rows.
+            if !showsMeetingBrowser { FilingNoticeBar(appState: appState) }
+            MeetingAudioWarningPageHeadNotice(
+                appState: appState,
+                widthWithoutSidebar: usesCompactQuickNotes ? windowWidth : nil)
+        }
+    }
+
+    private var showsMeetingBrowser: Bool {
+        appState.selectedTab == .meetings && !showsMeetingDocument
+            && !meetingsChrome.showsPeople && !appState.meetingsActivity.showsFeed
+    }
+
+    private var bottomEdgeLayout: (composer: MeetingsBottomEdge.Composer, showsActionBar: Bool) {
+        MeetingsBottomEdge.layout(
+            tab: appState.selectedTab,
+            navigation: appState.meetingsNavigationState,
+            searchActive: appState.isSearchActive,
+            showsPeople: meetingsChrome.showsPeople,
+            chatPanelOpen: meetingsChrome.chatPanelOpen,
+            documentOpen: showsMeetingDocument
+        )
+    }
+
+    /// The list screens' action bar, drawn as the first row of the page so the selected item's
+    /// actions and the Actions panel sit at the top, joined to the page header under it.
+    @ViewBuilder
+    private var headerBar: some View {
+        if bottomEdgeLayout.showsActionBar, let bar = meetingsChrome.bar {
+            TranscriberActionBar(
+                title: bar.title,
+                detail: bar.detail,
+                context: bar.context,
+                titleSymbol: appState.selectedTab.barSymbol,
+                toast: bar.toast,
+                toastActionLabel: bar.toastActionLabel,
+                onToastAction: { meetingsChrome.toastActionRequest &+= 1 },
+                notice: barNotice.map { $0.noticeView(appState: appState, controller: controller) },
+                hintLabel: bar.hintLabel,
+                hintShortcut: bar.hintShortcut,
+                onHint: { meetingsChrome.hintRequest &+= 1 },
+                secondaryLabel: bar.secondaryLabel,
+                secondaryShortcut: bar.secondaryShortcut,
+                secondaryEnabled: bar.secondaryEnabled,
+                onSecondary: { meetingsChrome.secondaryRequest &+= 1 },
+                primaryLabel: bar.primaryLabel,
+                onPrimary: { meetingsChrome.primaryRequest &+= 1 },
+                primaryEnabled: bar.primaryEnabled,
+                primaryShortcut: bar.primaryShortcut,
+                primaryEscapeHint: bar.primaryEscapeHint,
+                onAsk: bar.showsAsk ? {
+                    // The same window Command-J opens on the page that asks in a window.
+                    if bar.asksInWindow { controller.showMeetingChatWindow() } else { meetingsChrome.toggleChatPanel() }
+                } : nil,
+                onActions: { meetingsChrome.actionsRequest &+= 1 },
+                editSession: bar.editSession,
+                onSave: { meetingsChrome.primaryRequest &+= 1 },
+                onCancel: { meetingsChrome.cancelRequest &+= 1 },
+                onShowError: { meetingsChrome.showErrorRequest &+= 1 }
+            )
+            // The bar hangs in a safe area inset, so without this a click between two buttons
+            // would reach the row that has scrolled under it.
+            .transcriberWindowDragArea()
+        }
+    }
+
+    /// The notice a list screen's bar carries; none over a meeting page and none on an empty
+    /// Dictations page before a first session exists.
+    private var barNotice: ActivityNotice? {
+        guard !showsMeetingDocument, !appState.isSearchActive else { return nil }
+        if appState.selectedTab == .dictations, appState.dictationRows.isEmpty { return nil }
+        return ActivityNotice.current(tab: appState.selectedTab,
+                                      formattingInvited: ActivityNotice.formattingInvited(appState.config),
+                                      syncInvited: ActivityNotice.syncInvited(appState.config),
+                                      iCloudFailed: appState.iCloudBridgeState == .error,
+                                      sessionSuppressed: appState.dictationsSetupTipsDismissed)
+    }
+
+    private var showsMeetingDocument: Bool {
+        appState.showsMeetingDocument
     }
 }
 
