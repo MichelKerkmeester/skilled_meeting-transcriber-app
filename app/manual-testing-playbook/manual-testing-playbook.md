@@ -4736,7 +4736,6 @@ Retired ids, never given to another scenario: `MUE-263`, the Board, removed on 2
 | MUE-197 | Sound effects | App shell | [MUE-197](app-shell/sound-effects.md) |
 | MUE-198 | App updates | App shell | [MUE-198](app-shell/updates.md) |
 | MUE-199 | What's New in Skilled Transcriber | App shell | [MUE-199](app-shell/whats-new.md) |
-| MUE-250 | Microphone bleed filter | Meeting recording | [MUE-250](meeting-recording/bleed-filter.md) |
 | MUE-252 | Meeting now overlay | Meeting detection | [MUE-252](meeting-detection/meeting-now-overlay.md) |
 | MUE-201 | Privacy mode | App shell | [MUE-201](app-shell/privacy-mode.md) |
 | MUE-202 | Diagnostic incident reports | App shell | [MUE-202](app-shell/diagnostics.md) |
