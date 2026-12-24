@@ -1762,7 +1762,7 @@ struct TemplatesPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// The row above the document: what is open, or Back in one column. Save and Cancel live in the
+    /// The row above the document: what is open, after Back in one column. Save and Cancel live in the
     /// page header, so the document carries no commit buttons of its own. In one column the list is
     /// out of sight, so the row also carries its two ways to add a template, on a line of their own
     /// where the first one cannot hold them.
@@ -1771,18 +1771,27 @@ struct TemplatesPage: View {
         if singleColumn {
             TemplatesNarrowHeaderLayout(rowHeight: TemplatesViewMetrics.firstRowHeight,
                                         spacing: TranscriberTheme.spacing8) {
-                backButton
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    backButton
+                    templateKindLabel(label)
+                }
                 HStack(spacing: TranscriberTheme.spacing8) { addTemplateButtons }
             }
         } else {
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text(label)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                templateKindLabel(label)
                 Spacer(minLength: TranscriberTheme.spacing8)
             }
             .frame(height: TemplatesViewMetrics.firstRowHeight)
         }
+    }
+
+    /// Names what kind of template is open, in both layouts.
+    private func templateKindLabel(_ label: String) -> some View {
+        Text(label)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .lineLimit(1)
     }
 
     @ViewBuilder

@@ -803,6 +803,19 @@ extension MeetingTemplatesPageTests {
         #expect(!view.contains("TranscriberNotice(style: .info, presentation: .panel, title: notice.title"))
     }
 
+    @Test("the one column editor names the kind of template beside Back")
+    func oneColumnHeaderNamesTheKind() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
+                              encoding: .utf8)
+        let row = try #require(view.components(separatedBy: "private func detailHeaderRow(").last?
+            .components(separatedBy: "private func templateKindLabel(").first)
+        let narrow = try #require(row.components(separatedBy: "} else {").first)
+        #expect(narrow.contains("backButton\n                    templateKindLabel(label)"))
+    }
+
     private func invalidSkeleton(lineCount: Int = 11) -> String {
         var lines = ["# {{title}}", "", "Date: {{date}} >> {{attendees}}"]
         for index in 4...lineCount { lines.append("Line \(index)") }
